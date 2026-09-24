@@ -34,6 +34,6 @@ class Rrd extends Facade
 {
     protected static function getFacadeAccessor(): string
     {
-        return \LibreNMS\Data\Store\Rrd::class;
+        return \LibreNMS\RRD\RrdOperations::class;
     }
 }

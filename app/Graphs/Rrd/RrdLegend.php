@@ -6,8 +6,8 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesSum;
+use App\Facades\Rrd;
 use Closure;
-use LibreNMS\Data\Store\Rrd;
 
 /**
  * rrdtool wraps or cuts off legend lines that are too long, so columns and labels are fitted to the image width

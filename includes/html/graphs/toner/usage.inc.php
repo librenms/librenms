@@ -1,6 +1,5 @@
 <?php
 
-use App\Facades\Rrd;
 use LibreNMS\Util\Color;
 
 $scale_min = '0';

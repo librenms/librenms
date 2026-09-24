@@ -1,7 +1,6 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 
 require 'includes/html/graphs/common.inc.php';
 

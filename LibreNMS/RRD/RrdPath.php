@@ -27,7 +27,7 @@
 namespace LibreNMS\RRD;
 
 use App\Facades\LibrenmsConfig;
-use LibreNMS\Data\Store\Rrd;
+use App\Facades\Rrd;
 
 final readonly class RrdPath implements \Stringable
 {
