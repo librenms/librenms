@@ -79,7 +79,7 @@ foreach ($accs as $acc) {
         }
 
         $colour = \App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter");
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($name, 36);
+        $descr = Rrd::fixedSafeDescr($name, 36);
         $rrd_options[] = 'DEF:in' . $this_id . "=$this_rrd:" . $prefix . 'IN:AVERAGE';
         $rrd_options[] = 'DEF:out' . $this_id . "temp=$this_rrd:" . $prefix . 'OUT:AVERAGE';
         $rrd_options[] = 'CDEF:inB' . $this_id . '=in' . $this_id . ",$multiplier,*";

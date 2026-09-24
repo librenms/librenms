@@ -42,7 +42,7 @@ foreach ($dbq as $ds) {
             $colour = $ds['colour'];
         }
 
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($ds['ds_label'], $descr_len);
+        $descr = Rrd::fixedSafeDescr($ds['ds_label'], $descr_len);
 
         $rrd_options[] = $ds['ds_draw'] . ':' . $ds_name . '#' . $colour . ':' . $descr;
         $rrd_options[] = 'GPRINT:' . $ds_name . ':LAST:%6.2lf%s';

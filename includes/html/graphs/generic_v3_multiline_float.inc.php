@@ -1,7 +1,5 @@
 <?php
 
-use App\Facades\Rrd;
-
 require 'includes/html/graphs/common.inc.php';
 
 if ($width > '500') {
@@ -42,7 +40,7 @@ foreach ($rrd_list as $i => $rrd) {
     $ds = $rrd['ds'];
     $filename = $rrd['filename'];
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
     $id = 'ds' . $i;
 
     $rrd_options[] = 'DEF:' . $rrd['ds'] . $i . '=' . $rrd['filename'] . ':' . $rrd['ds'] . ':AVERAGE';
@@ -101,7 +99,7 @@ foreach ($rrd_list as $i => $rrd) {
     $rrd_options[] = 'GPRINT:' . $t_defname . $i . ':AVERAGE:%6.' . $float_precision . 'lf%s\\n';
 
     if ($printtotal === 1) {
-        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . \Rrd::safeDescr($total_units);
+        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . Rrd::safeDescr($total_units);
     }
 
     $rrd_options[] = 'COMMENT:\\n';

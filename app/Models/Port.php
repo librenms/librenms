@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Data\TimeSeries\MetricIdentity;
+use App\Facades\Rrd;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -119,7 +120,7 @@ class Port extends DeviceRelatedModel
             DB::table('ports_perms')->where('port_id', $port->port_id)->delete();
             DB::table('ports_stack')->where('low_port_id', $port->port_id)->orWhere('high_port_id', $port->port_id)->delete();
 
-            \Rrd::purge($port->device?->hostname, \Rrd::portName($port->port_id)); // purge all port rrd files
+            Rrd::purge($port->device?->hostname, Rrd::portName($port->port_id)); // purge all port rrd files
         });
     }
 

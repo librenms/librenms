@@ -4,7 +4,6 @@
 // Extend script: snmp/strongswan.py  (snmpd: `extend strongswan /usr/local/bin/strongswan.py`)
 
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
 

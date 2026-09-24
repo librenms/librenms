@@ -84,7 +84,7 @@ $rrd_options[] = 'COMMENT:\\n';
 
 foreach ($modules as $index => $module) {
     $color = $colors[$index % count($colors)];
-    $rrd_options[] = "AREA:$module#$color:" . \LibreNMS\Data\Store\Rrd::fixedSafeDescr($module, 16) . ':STACK';
+    $rrd_options[] = "AREA:$module#$color:" . Rrd::fixedSafeDescr($module, 16) . ':STACK';
     $rrd_options[] = "GPRINT:$module:LAST:%6.2lf";
     $rrd_options[] = "GPRINT:$module:MIN:%6.2lf";
     $rrd_options[] = "GPRINT:$module:MAX:%6.2lf";

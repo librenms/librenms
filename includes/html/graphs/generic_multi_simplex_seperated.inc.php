@@ -1,7 +1,6 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -108,7 +107,7 @@ foreach ($rrd_list ?? [] as $i => $rrd) {
     $rrd_options[] = 'GPRINT:' . $t_defname . $i . ':AVERAGE:%5.' . $float_precision . 'lf%s\\n';
 
     if (! $nototal) {
-        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . \Rrd::safeDescr($total_units);
+        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . Rrd::safeDescr($total_units);
     }
 
     $rrd_options[] = 'COMMENT:\\n';

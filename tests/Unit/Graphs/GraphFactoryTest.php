@@ -3,10 +3,13 @@
 namespace LibreNMS\Tests\Unit\Graphs;
 
 use App\Data\Graphing\GraphParameters;
+use App\Data\Graphing\GraphPageContext;
+use App\Data\Graphing\Legacy\LegacyAuthResult;
 use App\Graphs\Bill\HistoricbitsGraph;
 use App\Graphs\Device\NetstatIpGraph;
 use App\Graphs\GraphFactory;
 use App\Graphs\Legacy\LegacyGraph;
+use App\Graphs\Legacy\LegacyGraphScript;
 use LibreNMS\Exceptions\InvalidGraph;
 use LibreNMS\Tests\TestCase;
 
@@ -23,6 +26,21 @@ class GraphFactoryTest extends TestCase
     public function test_it_falls_back_to_legacy_graphs(): void
     {
         $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_poller_perf'])));
+    }
+
+    public function test_legacy_graphs_resolve_the_global_rrd_facade_alias(): void
+    {
+        $script = LegacyGraphScript::find('application', 'mysql_query_cache');
+        $this->assertNotNull($script);
+
+        $auth = new LegacyAuthResult(true, new GraphPageContext, [
+            'device' => ['hostname' => 'example'],
+            'app' => (object) ['app_id' => 7],
+        ]);
+        $result = $script->runGraph($auth, new GraphParameters(['type' => 'application_mysql_query_cache']));
+
+        $this->assertSame('example/app-mysql-7.rrd', $result->rrdFiles[0]->relativePath());
+        $this->assertStringContainsString('Commands', $result->rrdOptions[0]);
     }
 
     public function test_it_rejects_unknown_graphs(): void

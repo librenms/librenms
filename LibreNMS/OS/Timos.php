@@ -629,7 +629,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             $traffic_id = $svcId . '.' . $sapPortId . '.' . $specialQinQIdentifier;
 
             //create SAP graphs
-            $rrd_name = \LibreNMS\Data\Store\Rrd::safeName('sap-' . $traffic_id);
+            $rrd_name = \App\Facades\Rrd::safeName('sap-' . $traffic_id);
             $rrd_def = RrdDefinition::make()
                 ->addDataset('sapIngressBits', 'COUNTER', 0)
                 ->addDataset('sapEgressBits', 'COUNTER', 0)

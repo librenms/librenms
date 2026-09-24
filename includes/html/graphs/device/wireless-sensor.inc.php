@@ -56,7 +56,7 @@ foreach ($sensors as $index => $sensor) {
     $colour_index = $index % count(\App\Facades\LibrenmsConfig::get('graph_colours.mixed'));
     $colour = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$colour_index");
 
-    $sensor_descr_fixed = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor['sensor_descr'], 28);
+    $sensor_descr_fixed = Rrd::fixedSafeDescr($sensor['sensor_descr'], 28);
     $rrd_file = Rrd::name($device['hostname'], ['wireless-sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']]);
     $rrd_options[] = "DEF:sensor$sensor_id=$rrd_file:sensor:AVERAGE";
 

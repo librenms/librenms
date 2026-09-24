@@ -93,11 +93,13 @@ final class DatastoreTest extends TestCase
     public function testReset(): void
     {
         $rrd = WeakReference::create($this->app->make('Datastore')->getStores()[0]);
-        $this->assertSame($rrd->get(), \App\Facades\Rrd::getFacadeRoot(), 'Facade should resolve the same Rrd instance');
+        $operations = WeakReference::create(\App\Facades\Rrd::getFacadeRoot());
+        $this->assertSame($rrd->get()->getStats(), \App\Facades\Rrd::getStats(), 'The store and facade should share statistics');
 
         DatastoreServiceProvider::reset($this->app);
 
         $this->assertNull($rrd->get(), 'Rrd should be released (and terminated) by reset');
+        $this->assertNull($operations->get(), 'RRD operations should be released by reset');
 
         LibrenmsConfig::set('rrd.enable', false);
         LibrenmsConfig::set('graphite.enable', true);

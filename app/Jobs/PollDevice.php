@@ -31,7 +31,6 @@ use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\RRD\RrdDefinition;
-use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Module;
 use LibreNMS\Util\ModuleList;
 use Throwable;
@@ -103,7 +102,7 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
         }
 
         $methodResults = new PerDeviceMethodResults($this->device);
-        $this->initRrdDirectory();
+        Rrd::initStorage($this->device);
         PollingDevice::dispatch($this->device);
         $this->os = OS::make($this->deviceArray);
         $this->os->setMethodResults($methodResults);
@@ -224,13 +223,6 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
                 Log::info("#### Unload poller module $module ####\n");
                 ModulePolled::dispatch($this->device, $module);
             }
-        }
-    }
-
-    private function initRrdDirectory(): void
-    {
-        if (LibrenmsConfig::get('rrd.enable', true)) {
-            Rrd::checkDirExists(RrdPath::make($this->device->hostname));
         }
     }
 
