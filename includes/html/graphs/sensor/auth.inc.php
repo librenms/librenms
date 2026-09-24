@@ -1,6 +1,5 @@
 <?php
 
-use App\Facades\Rrd;
 use App\Models\Sensor;
 
 if (is_numeric($vars['id'])) {

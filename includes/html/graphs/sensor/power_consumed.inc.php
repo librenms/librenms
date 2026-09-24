@@ -2,7 +2,6 @@
 
 // This is a workaround to avoid duplicate SI metrics like kkWh.
 
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Util\Number;
 
 $sensor['sensor_descr_fixed'] = Rrd::fixedSafeDescr($sensor->sensor_descr, 25);

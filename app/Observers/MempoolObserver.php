@@ -26,9 +26,9 @@
 
 namespace App\Observers;
 
+use App\Facades\Rrd;
 use App\Models\Mempool;
 use Log;
-use Rrd;
 
 class MempoolObserver
 {

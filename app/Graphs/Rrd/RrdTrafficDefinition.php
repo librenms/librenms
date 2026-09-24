@@ -6,8 +6,8 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesSum;
 use App\Data\Graphing\TrafficOptions;
+use App\Facades\Rrd;
 use Closure;
-use LibreNMS\Data\Store\Rrd;
 
 /**
  * Adds transferred bytes, comparison and prediction lines to a series definition.

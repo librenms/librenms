@@ -30,6 +30,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use LibreNMS\Data\Store\Datastore;
+use LibreNMS\RRD\RrdOperations;
 
 class DatastoreServiceProvider extends ServiceProvider
 {
@@ -50,6 +51,8 @@ class DatastoreServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->singleton(RrdOperations::class);
+
         // set up bindings
         foreach (self::STORES as $store) {
             $this->app->singleton($store);
@@ -75,7 +78,7 @@ class DatastoreServiceProvider extends ServiceProvider
      */
     public static function reset(Application $app): void
     {
-        foreach ([...self::STORES, ...array_keys(self::CLIENTS), 'Datastore'] as $abstract) {
+        foreach ([...self::STORES, ...array_keys(self::CLIENTS), 'Datastore', RrdOperations::class] as $abstract) {
             $app->forgetInstance($abstract);
             Facade::clearResolvedInstance($abstract);
         }

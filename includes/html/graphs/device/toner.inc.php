@@ -1,7 +1,6 @@
 <?php
 
 use App\Facades\DeviceCache;
-use App\Facades\Rrd;
 use LibreNMS\Util\Color;
 
 require 'includes/html/graphs/common.inc.php';

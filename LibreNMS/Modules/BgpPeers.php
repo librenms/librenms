@@ -29,6 +29,7 @@ namespace LibreNMS\Modules;
 
 use App\Actions\Device\AutoDiscoverDevice;
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
 use App\Models\Device;
@@ -36,7 +37,6 @@ use App\Models\Eventlog;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;

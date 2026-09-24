@@ -127,6 +127,10 @@ before, unless `datastore.canonical_metrics` is enabled.
 datastores. Identify the metric by its clean measurement and tags: the graph
 finds the file under either name.
 
+Individual stores implement `LibreNMS\Interfaces\Data\Datastore`. RRD-specific
+operations, including file naming and directory operations, are provided
+through the `Rrd` facade.
+
 ## 3. Add the graph to the device's Graphs tab
 
 Class discovery makes a graph renderable. Listing it on the device's
