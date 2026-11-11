@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\AlertTemplate;
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Template;
 use LibreNMS\Tests\TestCase;
 
@@ -20,21 +21,15 @@ final class AlertTemplateSstiTest extends TestCase
             'state' => 1,
             'display' => $maliciousDisplay,
             'name' => 'Test Rule',
-            'template' => (new AlertTemplate)->forceFill([
-                'name' => 'Default Alert Template',
-                'title' => '',
-                'title_rec' => '',
-                'template' => '{{ $alert->title }}',
-            ]),
-            'alert' => [
-                'state' => 1,
-                'display' => $maliciousDisplay,
-                'name' => 'Test Rule',
-            ],
         ];
 
-        $tpl = new Template();
-        $renderedTitle = $tpl->getTitle($data);
+        $tpl = new Template((new AlertTemplate)->forceFill([
+            'name' => 'Default Alert Template',
+            'title' => '',
+            'title_rec' => '',
+            'template' => '{{ $alert->title }}',
+        ]));
+        $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertFalse($GLOBALS['__test_ssti_flag'], 'Blade expressions in device display string should not be evaluated');
         $this->assertEquals('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
@@ -48,21 +43,15 @@ final class AlertTemplateSstiTest extends TestCase
             'state' => 1,
             'display' => 'my-switch-01',
             'name' => 'Ping Latency',
-            'template' => (new AlertTemplate)->forceFill([
-                'name' => 'Custom Template',
-                'title' => 'Custom Alert: {{ $alert->display }} - {{ $alert->name }}',
-                'title_rec' => 'Recovered: {{ $alert->display }}',
-                'template' => '{{ $alert->title }}',
-            ]),
-            'alert' => [
-                'state' => 1,
-                'display' => 'my-switch-01',
-                'name' => 'Ping Latency',
-            ],
         ];
 
-        $tpl = new Template();
-        $renderedTitle = $tpl->getTitle($data);
+        $tpl = new Template((new AlertTemplate)->forceFill([
+            'name' => 'Custom Template',
+            'title' => 'Custom Alert: {{ $alert->display }} - {{ $alert->name }}',
+            'title_rec' => 'Recovered: {{ $alert->display }}',
+            'template' => '{{ $alert->title }}',
+        ]));
+        $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertEquals('Custom Alert: my-switch-01 - Ping Latency', $renderedTitle);
     }
@@ -77,21 +66,15 @@ final class AlertTemplateSstiTest extends TestCase
             'state' => 1,
             'display' => $maliciousDisplay,
             'name' => 'Test Rule',
-            'template' => (new AlertTemplate)->forceFill([
-                'name' => 'Default Alert Template',
-                'title' => '',
-                'title_rec' => '',
-                'template' => '{{ $alert->title }}',
-            ]),
-            'alert' => [
-                'state' => 1,
-                'display' => $maliciousDisplay,
-                'name' => 'Test Rule',
-            ],
         ];
 
-        $tpl = new Template();
-        $renderedTitle = $tpl->getTitle($data);
+        $tpl = new Template((new AlertTemplate)->forceFill([
+            'name' => 'Default Alert Template',
+            'title' => '',
+            'title_rec' => '',
+            'template' => '{{ $alert->title }}',
+        ]));
+        $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertFalse($GLOBALS['__test_ssti_flag_directive'], 'Blade directives like @php in device display string should not be evaluated');
         $this->assertEquals('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
@@ -105,20 +88,14 @@ final class AlertTemplateSstiTest extends TestCase
             'state' => 1,
             'display' => 'router & switch',
             'name' => 'Test Rule',
-            'template' => (new AlertTemplate)->forceFill([
-                'name' => 'Broken Template',
-                'title' => '{{ $alert->invalidMethod() }}',
-                'template' => '{{ $alert->title }}',
-            ]),
-            'alert' => [
-                'state' => 1,
-                'display' => 'router & switch',
-                'name' => 'Test Rule',
-            ],
         ];
 
-        $tpl = new Template();
-        $renderedTitle = $tpl->getTitle($data);
+        $tpl = new Template((new AlertTemplate)->forceFill([
+            'name' => 'Broken Template',
+            'title' => '{{ $alert->invalidMethod() }}',
+            'template' => '{{ $alert->title }}',
+        ]));
+        $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertEquals('Alert for device router & switch - Test Rule', $renderedTitle);
     }
