@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Modules;
 
+use App\Facades\DeviceCache;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
@@ -15,7 +16,7 @@ use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
-use LibreNMS\Modules\Ipv6Addresses;
+use LibreNMS\OS;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
 use Mockery;
@@ -46,7 +47,7 @@ final class Ipv6AddressesTest extends TestCase
 
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')->andReturnUsing(
-            fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse([
+            fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse(str_starts_with($oid, 'IP-MIB::') ? [] : [
                 $oid . ($options->numericIndexes ? $numericIndex : $formattedIndex) => $oid === 'IPV6-MIB::ipv6AddrPfxLength' ? '64' : '1',
             ])
         );
@@ -54,7 +55,9 @@ final class Ipv6AddressesTest extends TestCase
         $this->app->instance(SnmpQueryBuilder::class, new SnmpQueryBuilder($backend)->device($device));
         PortCache::shouldReceive('getIdFromIfIndex')->with('9', $device)->andReturn(71);
 
-        $addresses = new Ipv6Addresses()->discoverIpv6Mib($device);
+        DeviceCache::fake($device);
+        $deviceArray = ['device_id' => 1, 'os' => 'generic'];
+        $addresses = OS::make($deviceArray)->discoverIpv6Addresses();
 
         if ($expected === null) {
             $this->assertCount(0, $addresses);
