@@ -61,10 +61,8 @@ trait IpMib
     {
         $silentContexts = [];
         $ips = $this->discoverIpMibIpv6Addresses($silentContexts);
-
-        // IPV6-MIB is walked without a context, so the silent contexts do not apply to it
         if ($ips->isEmpty()) {
-            return $this->discoverIpv6MibAddresses();
+            $ips = $this->discoverIpv6MibAddresses();
         }
 
         return $ips->merge($this->getDevice()->ipv6()->whereIn('ipv6_addresses.context_name', $silentContexts)->get()
@@ -130,7 +128,7 @@ trait IpMib
     }
 
     /**
-     * Discover addresses from the legacy IPv6-MIB.
+     * Discover addresses from the legacy IPv6-MIB. It has no context, so they belong to the default context.
      *
      * Some agents add a length subidentifier to the fixed-length IPv6 address index.
      * Some FS switches return an ASCII IPv6 address with its CIDR prefix.
@@ -138,59 +136,55 @@ trait IpMib
     private function discoverIpv6MibAddresses(): Collection
     {
         $device = $this->getDevice();
-        $ips = new Collection;
-        foreach ($device->getVrfContexts() as $context_name) {
-            $ips = $ips->merge(SnmpQuery::numericIndex()->walk([
-                'IPV6-MIB::ipv6AddrPfxLength',
-                'IPV6-MIB::ipv6AddrType',
-            ])->throwIfConnectionError()->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($context_name, $device): ?Ipv6Address {
-                try {
-                    if (count($ipv6AddrIndex) === 17 && $ipv6AddrIndex[0] === '16') {
-                        array_shift($ipv6AddrIndex);
-                    }
 
-                    if (count($ipv6AddrIndex) < 16 || ! array_all($ipv6AddrIndex, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
+        return SnmpQuery::numericIndex()->walk([
+            'IPV6-MIB::ipv6AddrPfxLength',
+            'IPV6-MIB::ipv6AddrType',
+        ])->throwIfConnectionError()->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($device): ?Ipv6Address {
+            try {
+                if (count($ipv6AddrIndex) === 17 && $ipv6AddrIndex[0] === '16') {
+                    array_shift($ipv6AddrIndex);
+                }
+
+                if (count($ipv6AddrIndex) < 16 || ! array_all($ipv6AddrIndex, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
+                    throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
+                }
+
+                if (count($ipv6AddrIndex) === 16) {
+                    $ip = IPv6::fromSnmpString(implode('.', $ipv6AddrIndex));
+                } else {
+                    $textAddress = implode('', array_map(fn (string $octet): string => chr((int) $octet), $ipv6AddrIndex));
+                    if (! preg_match('/\A[0-9a-fA-F:.]+\/[0-9]{1,3}\z/', $textAddress)) {
                         throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
                     }
 
-                    if (count($ipv6AddrIndex) === 16) {
-                        $ip = IPv6::fromSnmpString(implode('.', $ipv6AddrIndex));
-                    } else {
-                        $textAddress = implode('', array_map(fn (string $octet): string => chr((int) $octet), $ipv6AddrIndex));
-                        if (! preg_match('/\A[0-9a-fA-F:.]+\/[0-9]{1,3}\z/', $textAddress)) {
-                            throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
-                        }
-
-                        $ip = new IPv6($textAddress);
-                        if ((string) $ip->cidr !== (string) ($data['IPV6-MIB::ipv6AddrPfxLength'] ?? '')) {
-                            throw new InvalidIpException('IPv6-MIB address index prefix does not match ipv6AddrPfxLength: ' . $textAddress);
-                        }
+                    $ip = new IPv6($textAddress);
+                    if ((string) $ip->cidr !== (string) ($data['IPV6-MIB::ipv6AddrPfxLength'] ?? '')) {
+                        throw new InvalidIpException('IPv6-MIB address index prefix does not match ipv6AddrPfxLength: ' . $textAddress);
                     }
-
-                    $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
-                        'stateless' => 'linklayer',
-                        'stateful' => 'manual',
-                        'unknown' => 'unknown',
-                        default => 'other',
-                    };
-
-                    return new Ipv6Address([
-                        'port_id' => PortCache::getIdFromIfIndex($ipv6IfIndex, $device),
-                        'ipv6_address' => $ip->uncompressed(),
-                        'ipv6_compressed' => $ip->compressed(),
-                        'ipv6_prefixlen' => $data['IPV6-MIB::ipv6AddrPfxLength'] ?? '',
-                        'ipv6_origin' => $origin,
-                        'context_name' => $context_name,
-                    ]);
-                } catch (InvalidIpException $invalidIpException) {
-                    Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
-
-                    return null;
                 }
-            }));
-        }
 
-        return $ips->filter();
+                $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
+                    'stateless' => 'linklayer',
+                    'stateful' => 'manual',
+                    'unknown' => 'unknown',
+                    default => 'other',
+                };
+
+                return new Ipv6Address([
+                    'port_id' => PortCache::getIdFromIfIndex($ipv6IfIndex, $device),
+                    'ipv6_address' => $ip->uncompressed(),
+                    'ipv6_compressed' => $ip->compressed(),
+                    'ipv6_prefixlen' => $data['IPV6-MIB::ipv6AddrPfxLength'] ?? '',
+                    'ipv6_origin' => $origin,
+                    'context_name' => '',
+                ]);
+            } catch (InvalidIpException $invalidIpException) {
+                Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
+
+                return null;
+            }
+        })->filter();
     }
 
     /**
