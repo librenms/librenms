@@ -5,59 +5,162 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
-use App\Facades\PortCache;
 use App\Models\Device;
-use App\Models\DevicePollingMethod;
-use App\Models\Secret;
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Port;
+use App\Models\Vrf;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
-use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Enum\SecretType;
+use LibreNMS\Modules\Ipv6Addresses;
 use LibreNMS\OS;
-use LibreNMS\Polling\Method\Config\SnmpConfig;
-use LibreNMS\Tests\TestCase;
+use LibreNMS\Tests\DBTestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-final class Ipv6AddressesTest extends TestCase
+final class Ipv6AddressesTest extends DBTestCase
 {
+    use DatabaseTransactions;
+
+    private const string TIMEOUT = 'Timeout: No Response from udp:192.0.2.9:161';
+
+    private const array WALKS = [
+        'IP-MIB::ipAddressTable' => <<<'SNMP'
+            IP-MIB::ipAddressIfIndex[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01"] = 3
+            IP-MIB::ipAddressPrefix[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01"] = IP-MIB::ipAddressPrefixOrigin[3][ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:00"][64]
+            IP-MIB::ipAddressOrigin[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01"] = manual
+            SNMP,
+    ];
+
+    private const array CHANGED_WALKS = [
+        'IP-MIB::ipAddressTable' => <<<'SNMP'
+            IP-MIB::ipAddressIfIndex[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:02"] = 3
+            IP-MIB::ipAddressPrefix[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:02"] = IP-MIB::ipAddressPrefixOrigin[3][ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:00"][64]
+            IP-MIB::ipAddressOrigin[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:02"] = manual
+            SNMP,
+    ];
+
+    private const array VRF_WALKS = [
+        'IP-MIB::ipAddressTable' => <<<'SNMP'
+            IP-MIB::ipAddressIfIndex[ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01"] = 4
+            IP-MIB::ipAddressPrefix[ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01"] = IP-MIB::ipAddressPrefixOrigin[4][ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:00"][64]
+            IP-MIB::ipAddressOrigin[ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01"] = manual
+            SNMP,
+    ];
+
+    private const array NO_PREFIX_POINTER_WALKS = [
+        'IP-MIB::ipAddressTable' => <<<'SNMP'
+            IP-MIB::ipAddressIfIndex[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01"] = 3
+            IP-MIB::ipAddressOrigin[ipv6]["20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01"] = manual
+            SNMP,
+        'IP-MIB::ipAddressPrefixOrigin' => null,
+    ];
+
+    private const array VRF_NO_PREFIX_POINTER_WALKS = [
+        'IP-MIB::ipAddressTable' => <<<'SNMP'
+            IP-MIB::ipAddressIfIndex[ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01"] = 4
+            IP-MIB::ipAddressOrigin[ipv6]["20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01"] = manual
+            SNMP,
+        'IP-MIB::ipAddressPrefixOrigin' => null,
+    ];
+
+    private const array IPV6_MIB_WALKS = [
+        'IPV6-MIB::ipv6AddrPfxLength' => 'IPV6-MIB::ipv6AddrPfxLength.3.32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.3 = 64',
+        'IPV6-MIB::ipv6AddrType' => 'IPV6-MIB::ipv6AddrType.3.32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.3 = stateful',
+    ];
+
+    private Device $device;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->device = Device::factory()->create(['os' => 'generic']);
+        Port::factory()->for($this->device)->create(['ifIndex' => 3]);
+    }
+
+    public function testIpMibAddressesAreDiscovered(): void
+    {
+        $this->discover();
+
+        $this->assertSame(['2001:db8::1/64'], $this->addresses());
+    }
+
+    public function testIpv6MibAddressesAreDiscoveredWhenIpMibListsNone(): void
+    {
+        $this->discover(['' => self::IPV6_MIB_WALKS]);
+
+        $this->assertSame(['2001:db8::3/64'], $this->addresses());
+    }
+
+
+
+
+    public function testVrfContextWhosePrefixWalkDoesNotAnswerKeepsItsAddresses(): void
+    {
+        $this->createVrf();
+
+        $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS]);
+        $this->discover(['' => self::CHANGED_WALKS, 'red' => self::VRF_NO_PREFIX_POINTER_WALKS]);
+
+        $this->assertSame(['2001:db8::2/64', '2001:db8:1::1/64 red'], $this->addresses());
+    }
+
+    public function testAddressesAreKeptWhenTheDeviceDoesNotAnswer(): void
+    {
+        $this->discover();
+        $this->discover(['' => null]);
+
+        $this->assertSame(['2001:db8::1/64'], $this->addresses());
+    }
+
+    public function testAddressesAreKeptWhenTheIpv6MibWalkDoesNotAnswer(): void
+    {
+        $this->discover(['' => self::IPV6_MIB_WALKS]);
+        $this->discover(['' => ['IPV6-MIB::ipv6AddrPfxLength' => null, 'IPV6-MIB::ipv6AddrType' => null]]);
+
+        $this->assertSame(['2001:db8::3/64'], $this->addresses());
+    }
+
+    public function testAddressesAreKeptWhenThePrefixWalkDoesNotAnswer(): void
+    {
+        $this->discover();
+        $this->discover(['' => self::NO_PREFIX_POINTER_WALKS]);
+
+        $this->assertSame(['2001:db8::1/64'], $this->addresses());
+    }
+
+    public function testAddressesAreRemovedWhenTheDeviceListsNone(): void
+    {
+        $this->discover();
+        $this->discover(['' => []]);
+
+        $this->assertSame([], $this->addresses());
+    }
+
+    public function testVrfContextThatDoesNotAnswerKeepsItsAddresses(): void
+    {
+        $this->createVrf();
+
+        $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS]);
+        $this->discover(['' => self::CHANGED_WALKS, 'red' => null]);
+
+        $this->assertSame(['2001:db8::2/64', '2001:db8:1::1/64 red'], $this->addresses());
+    }
+
     #[DataProvider('legacyAddressIndexes')]
     public function testDiscoversLegacyIpv6Address(string $numericIndex, string $formattedIndex, ?string $expected): void
     {
-        $device = new Device(['hostname' => '192.0.2.1']);
-        $device->device_id = 1;
-        $device->setRelation('attribs', new Collection);
-        $device->setRelation('vrfs', new Collection);
-
-        $secret = new Secret([
-            'secret_type' => SecretType::SnmpCommunity,
-            'data' => ['community' => 'test-community'],
-        ]);
-        $method = new DevicePollingMethod([
-            'method_type' => PollingMethodType::Snmp,
-            'enabled' => true,
-            'affects_availability' => true,
-        ]);
-        $method->setRelation('device', $device);
-        $method->setRelation('secret', $secret);
-        $device->setRelation('pollingMethods', collect([$method]));
-
+        $port = Port::factory()->for($this->device)->create(['ifIndex' => 9]);
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')->andReturnUsing(
-            fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse(str_starts_with($oid, 'IP-MIB::') ? [] : [
+            fn (string $target, string $oid, mixed $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse(str_starts_with($oid, 'IP-MIB::') ? [] : [
                 $oid . ($options->numericIndexes ? $numericIndex : $formattedIndex) => $oid === 'IPV6-MIB::ipv6AddrPfxLength' ? '64' : '1',
             ])
         );
 
-        $this->app->instance(SnmpQueryBuilder::class, new SnmpQueryBuilder($backend)->device($device));
-        PortCache::shouldReceive('getIdFromIfIndex')->with('9', $device)->andReturn(71);
-
-        DeviceCache::fake($device);
-        $deviceArray = ['device_id' => 1, 'os' => 'generic'];
-        $addresses = OS::make($deviceArray)->discoverIpv6Addresses();
+        $addresses = $this->makeOs($backend)->discoverIpv6Addresses();
 
         if ($expected === null) {
             $this->assertCount(0, $addresses);
@@ -68,7 +171,7 @@ final class Ipv6AddressesTest extends TestCase
         $this->assertCount(1, $addresses);
         $address = $addresses->first();
         $this->assertSame($expected, $address->ipv6_compressed);
-        $this->assertSame(71, $address->port_id);
+        $this->assertSame($port->port_id, $address->port_id);
         $this->assertSame('64', (string) $address->ipv6_prefixlen);
     }
 
@@ -141,5 +244,48 @@ final class Ipv6AddressesTest extends TestCase
                 null,
             ],
         ];
+    }
+
+    private function createVrf(): void
+    {
+        Port::factory()->for($this->device)->create(['ifIndex' => 4]);
+        Vrf::factory()->for($this->device)->create(['vrf_name' => 'red', 'context_name' => 'red', 'context_verified' => true, 'context_enabled' => true]);
+    }
+
+    /**
+     * @param  array<string, array<string, string|null>|null>  $contexts  walk output by context and OID, null when it does not answer
+     */
+    private function discover(array $contexts = ['' => self::WALKS]): void
+    {
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid, mixed $config, SnmpQueryOptions $options) use ($contexts) {
+            $walks = array_key_exists($options->context, $contexts) ? $contexts[$options->context] : [];
+            if ($walks === null || (array_key_exists($oid, $walks) && $walks[$oid] === null)) {
+                return new RawSnmpResponse('', self::TIMEOUT, 1);
+            }
+
+            return new RawSnmpResponse($walks[$oid] ?? '');
+        });
+
+        (new Ipv6Addresses)->discover($this->makeOs($backend));
+    }
+
+    private function makeOs(SnmpBackendInterface $backend): OS
+    {
+        $this->app->instance(SnmpBackendInterface::class, $backend);
+
+        DeviceCache::setPrimary($this->device->device_id);
+        $deviceArray = DeviceCache::refresh($this->device->device_id)->toArray();
+
+        return OS::make($deviceArray);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function addresses(): array
+    {
+        return $this->device->ipv6()->orderBy('ipv6_address')->get()
+            ->map(fn ($ip) => trim("$ip->ipv6_compressed/$ip->ipv6_prefixlen $ip->context_name"))->all();
     }
 }
