@@ -137,7 +137,7 @@ trait IpMib
     {
         $device = $this->getDevice();
 
-        return SnmpQuery::numericIndex()->walk([
+        return SnmpQuery::numericIndex()->enumStrings()->walk([
             'IPV6-MIB::ipv6AddrPfxLength',
             'IPV6-MIB::ipv6AddrType',
         ])->throwIfConnectionError()->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($device): ?Ipv6Address {
@@ -164,7 +164,7 @@ trait IpMib
                     }
                 }
 
-                $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
+                $origin = match ($data['IPV6-MIB::ipv6AddrType'] ?? null) {
                     'stateless' => 'linklayer',
                     'stateful' => 'manual',
                     'unknown' => 'unknown',
