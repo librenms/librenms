@@ -5475,7 +5475,14 @@
         },
         "modules.ports.version": {
             "default": 1,
-            "type": "integer"
+            "group": "poller",
+            "section": "ports",
+            "order": 1,
+            "type": "select",
+            "options": {
+                "1": "1",
+                "2": "2"
+            }
         },
         "mono_font": {
             "default": "DejaVuSansMono",
