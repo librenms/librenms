@@ -26,7 +26,9 @@
 
 namespace LibreNMS\OS;
 
+use App\Facades\Rrd;
 use App\Models\Device;
+use App\Models\WirelessSensor as WirelessSensorModel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
@@ -41,8 +43,10 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSsrDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessUtilizationDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdPath;
 
 class Pmp extends OS implements
     OSPolling,
@@ -53,7 +57,8 @@ class Pmp extends OS implements
     WirelessUtilizationDiscovery,
     WirelessSsrDiscovery,
     WirelessClientsDiscovery,
-    WirelessErrorsDiscovery
+    WirelessErrorsDiscovery,
+    WirelessSensorRrdSource
 {
     public static function cnMaestroConnectionStatus(string $status): int
     {
@@ -315,6 +320,18 @@ class Pmp extends OS implements
                 null
             ),
         ];
+    }
+
+    /**
+     * Keep the history of the legacy signal sensor
+     */
+    public function wirelessSensorRrdSource(WirelessSensorModel $sensor): ?RrdPath
+    {
+        if ($sensor->sensor_type !== 'pmp-rx') {
+            return null;
+        }
+
+        return Rrd::name($this->getDevice()->hostname, ['sensor', 'signal', 'cambium', '.1.3.6.1.4.1.161.19.3.2.2.21.0']);
     }
 
     /**
