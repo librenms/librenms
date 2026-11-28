@@ -177,17 +177,8 @@ final class PortsTest extends InMemoryDbTestCase
         $this->requireSnmpsim();
         $this->freezeTime();
         LibrenmsConfig::set('modules.ports.version', 2);
-        $device = Device::factory()->create(['hostname' => $this->getSnmpsimIp(), 'os' => 'ios']);
-        DeviceCache::setPrimary($device->device_id);
-        $device = DeviceCache::refresh($device->device_id);
-        $method = new DevicePollingMethod([
-            'method_type' => PollingMethodType::Snmp, 'enabled' => true,
-            'settings' => ['port' => $this->getSnmpsimPort(), 'max_repeaters' => 30],
-        ]);
-        $method->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'ios']]));
-        $device->setRelation('pollingMethods', collect([$method]));
-        $attributes = $device->getAttributes();
-        $os = OS::make($attributes);
+        $os = $this->recordedDevice('ios', 'ios');
+        $device = $os->getDevice();
         $module = new Ports;
         $store = Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing();
         $requested = [];
@@ -220,11 +211,53 @@ final class PortsTest extends InMemoryDbTestCase
 
         $this->travel(300)->seconds();
         $device->setAttrib('selected_ports', 'true');
+        $down = $device->ports()->where('ifIndex', 65)->sole();
+        $lastSample = now()->timestamp - 300;
+        $down->update([
+            'disabled' => false, 'ifAdminStatus' => 'down', 'ifOperStatus' => 'down',
+            'ifLastChange' => 1, 'poll_time' => $lastSample,
+        ]);
         $module->poll($os, $store);
         $this->assertEquals($port->ifInOctets, $port->fresh()->ifInOctets);
         $this->assertEquals(55615, $port->fresh()->ifInErrors);
         $this->assertEquals(300, $port->fresh()->poll_period);
+        $down->refresh();
+        $this->assertEquals(4525, $down->ifLastChange);
+        $this->assertEquals($lastSample, $down->poll_time);
         $this->assertEmpty(array_intersect($linkProperties, $requested));
+    }
+
+    public function testAirfiberLtuUsesCumulativePacketCounters(): void
+    {
+        $this->requireSnmpsim();
+        $os = $this->recordedDevice('airos-af-ltu', 'airos-af-ltu_1.4.0');
+        $device = $os->getDevice();
+        $os->discoverPorts()->sync($device);
+        $ports = $device->ports()->where('ifIndex', 2)->get()->keyBy('ifIndex')->all();
+
+        $rows = $os->pollPorts($ports, false);
+
+        $this->assertSame('up', $rows[2]['ifOperStatus']);
+        $this->assertSame('22098571397723', $rows[2]['ifHCInOctets']);
+        $this->assertSame('1386480001277', $rows[2]['ifHCOutOctets']);
+        $this->assertSame('0', $rows[2]['ifHCInUcastPkts']);
+        $this->assertSame('6', $rows[2]['ifHCOutUcastPkts']);
+    }
+
+    public function testEtherLikeCountersAreStoredWhenTheIndexColumnIsMissing(): void
+    {
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create();
+        foreach ([1, 2] as $index) {
+            $device->ports()->create(['ifIndex' => $index, 'ifType' => 'ethernetCsmacd']);
+        }
+        $os = $this->os($device);
+        $os->expects('pollPorts')->andReturn([1 => ['dot3StatsFCSErrors' => '0'], 2 => ['dot3StatsIndex' => '2']]);
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->expects('put')->with($device, 'ports', Mockery::any(), Mockery::any())->twice();
+        $store->expects('put')->with($device, 'dot3', Mockery::any(), Mockery::on(fn ($fields) => $fields['dot3StatsFCSErrors'] === '0'));
+
+        new Ports()->poll($os, $store);
     }
 
     public function testSparseHighCapacityColumnUsesThe32BitCounterForMissingInterfaces(): void
@@ -349,6 +382,22 @@ final class PortsTest extends InMemoryDbTestCase
         $os->expects('pollPortRows')->with($ports->all(), false)->andReturn($samples);
 
         $this->assertSame([1 => $samples[1], 2 => $samples[2], 4 => $samples[4]], $os->pollPorts($ports->all(), false));
+    }
+
+    private function recordedDevice(string $osName, string $community): OS
+    {
+        $device = Device::factory()->create(['hostname' => $this->getSnmpsimIp(), 'os' => $osName]);
+        DeviceCache::setPrimary($device->device_id);
+        $device = DeviceCache::refresh($device->device_id);
+        $method = new DevicePollingMethod([
+            'method_type' => PollingMethodType::Snmp, 'enabled' => true,
+            'settings' => ['port' => $this->getSnmpsimPort(), 'max_repeaters' => 30],
+        ]);
+        $method->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => $community]]));
+        $device->setRelation('pollingMethods', collect([$method]));
+        $attributes = $device->getAttributes();
+
+        return OS::make($attributes);
     }
 
     private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface
