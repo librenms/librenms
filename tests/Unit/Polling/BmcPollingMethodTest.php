@@ -6,6 +6,7 @@ use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Secret;
 use Illuminate\Support\Collection;
+use LibreNMS\Data\Source\BmcSnmp;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
@@ -17,6 +18,7 @@ use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\Methods\BmcPollingMethod;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Polling\Secrets\Data\SnmpCommunitySecretData;
+use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
@@ -44,6 +46,39 @@ final class BmcPollingMethodTest extends TestCase
 
         $this->assertSame('host.example.com', $method->defaults(new Device(['hostname' => 'host.example.com']))['hostname']);
         $this->assertSame('', $method->defaults()['hostname']);
+    }
+
+    public function testDefaultsIgnoreEmptyIpmiSettings(): void
+    {
+        $device = new Device(['hostname' => 'host.example.com']);
+        $device->setRelation('pollingMethods', new Collection([
+            new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => []]),
+        ]));
+
+        $this->assertSame('host.example.com', (new BmcPollingMethod)->defaults($device)['hostname']);
+    }
+
+    public function testBmcSnmpUsesTheConfigCredential(): void
+    {
+        $device = $this->device(snmpSecret: ['community' => 'host-community']);
+        $bmc = new DevicePollingMethod(['method_type' => PollingMethodType::Bmc]);
+        $bmc->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'persisted-bmc-community']]));
+        $device->setRelation('pollingMethods', $device->pollingMethods->push($bmc));
+
+        $target = BmcSnmp::device($device, $this->bmcConfig('candidate-community'));
+        $config = (new SnmpPollingMethod)->config($target, $target->pollingMethod(PollingMethodType::Snmp));
+
+        $this->assertSame('candidate-community', $config->community);
+    }
+
+    public function testBmcSnmpBuildsTheV3CredentialFromTheConfig(): void
+    {
+        $config = $this->bmcConfigFromSecret(new SnmpV3SecretData(authname: 'candidate-user', authlevel: 'noAuthNoPriv'));
+        $secret = BmcSnmp::secret($config);
+
+        $this->assertNotNull($secret);
+        $this->assertSame(SecretType::SnmpV3, $secret->secret_type);
+        $this->assertSame('candidate-user', $secret->data['authname']);
     }
 
     public function testConfigUsesTheHostSnmpSettings(): void
@@ -122,9 +157,14 @@ final class BmcPollingMethodTest extends TestCase
         return $device;
     }
 
-    private function bmcConfig(): BmcConfig
+    private function bmcConfig(string $community = 'shared'): BmcConfig
     {
-        $base = SnmpConfig::make((new SnmpPollingMethod)->defaults(), new SnmpCommunitySecretData(community: 'shared'));
+        return $this->bmcConfigFromSecret(new SnmpCommunitySecretData(community: $community));
+    }
+
+    private function bmcConfigFromSecret(SnmpCommunitySecretData|SnmpV3SecretData $secret): BmcConfig
+    {
+        $base = SnmpConfig::make((new SnmpPollingMethod)->defaults(), $secret);
 
         return new BmcConfig(
             hostname: 'idrac.example.com',

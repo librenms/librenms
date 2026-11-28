@@ -4,9 +4,13 @@ namespace LibreNMS\Data\Source;
 
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
+use App\Models\Secret;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Polling\Method\Config\BmcConfig;
+use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
+use LibreNMS\Polling\Secrets\Definitions\SnmpV3SecretDefinition;
 
 /**
  * Builds a device object that points at the BMC or iDRAC, so the SNMP query
@@ -26,14 +30,13 @@ final class BmcSnmp
         }
 
         $snmp = $device->pollingMethod(PollingMethodType::Snmp);
-        $bmc = $device->pollingMethod(PollingMethodType::Bmc);
 
         $queryMethod = new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp,
             'enabled' => true,
             'settings' => $snmp->settings ?? [],
         ]);
-        $secret = $bmc->secret ?? $snmp->secret;
+        $secret = self::secret($config);
         if ($secret !== null) {
             $queryMethod->setRelation('secret', $secret);
         }
@@ -50,5 +53,36 @@ final class BmcSnmp
         $target->setRelation('pollingMethods', $methods);
 
         return $target;
+    }
+
+    /**
+     * The credential of the config, so the query uses the same credential as the check, even before a candidate is saved.
+     */
+    public static function secret(BmcConfig $config): ?Secret
+    {
+        if ($config->version === 'v3') {
+            return new Secret([
+                'description' => 'BMC ' . $config->hostname,
+                'secret_type' => SecretType::SnmpV3,
+                'data' => new SnmpV3SecretData(
+                    authname: $config->authname,
+                    authlevel: $config->authlevel ?? SnmpV3SecretDefinition::DEFAULT_AUTHLEVEL,
+                    authpass: $config->authpass,
+                    authalgo: $config->authalgo ?? SnmpV3SecretDefinition::DEFAULT_AUTHALGO,
+                    cryptoalgo: $config->cryptoalgo ?? SnmpV3SecretDefinition::DEFAULT_CRYPTOALGO,
+                    cryptopass: $config->cryptopass,
+                )->toArray(),
+            ]);
+        }
+
+        if ($config->community === null) {
+            return null;
+        }
+
+        return new Secret([
+            'description' => 'BMC ' . $config->hostname,
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => $config->community],
+        ]);
     }
 }

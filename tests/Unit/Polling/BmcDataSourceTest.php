@@ -5,6 +5,7 @@ namespace LibreNMS\Tests\Unit\Polling;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Secret;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
@@ -86,12 +87,19 @@ final class BmcDataSourceTest extends TestCase
         $source = $this->source();
         $this->bindBmcBackend();
         $sensors = $source->discoverSensors(SensorType::cases());
+        $sensors->each(function (Sensor $sensor): void {
+            $sensor->sensor_id = match ($sensor->sensor_descr) {
+                'Fan 1' => 1,
+                'Fan 2' => 2,
+                default => 3,
+            };
+        });
         $eloquent = new \Illuminate\Database\Eloquent\Collection($sensors->all());
 
         $this->assertSame([
-            $sensors->firstWhere('sensor_descr', 'Fan 1')->sensor_id => '3600',
-            $sensors->firstWhere('sensor_descr', 'Fan 2')->sensor_id => '7200',
-            $sensors->firstWhere('sensor_class', 'state')->sensor_id => '3',
+            1 => '3600',
+            2 => '7200',
+            3 => '3',
         ], $source->pollSensors($eloquent));
     }
 
