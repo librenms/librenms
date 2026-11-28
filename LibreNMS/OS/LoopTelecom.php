@@ -4,12 +4,20 @@ namespace LibreNMS\OS;
 
 class LoopTelecom extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $traffic = [];
-        if ($knownPorts !== null) {
-            $traffic = array_column($this->portTable('L-AM3440-A-Private::ethernetCountTable'), null, 'ethernetCountName');
-        }
+        return $this->ethernetPortRows([]);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $traffic = array_column($this->portTable('L-AM3440-A-Private::ethernetCountTable'), null, 'ethernetCountName');
+
+        return $this->ethernetPortRows($traffic);
+    }
+
+    private function ethernetPortRows(array $traffic): array
+    {
         $ports = [];
         foreach ($this->portTable('L-AM3440-A-Private::ethernetStatusTable') as $row) {
             if (! isset($row['ethernetStatusName'])) {

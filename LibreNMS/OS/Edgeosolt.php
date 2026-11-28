@@ -43,13 +43,24 @@ class Edgeosolt extends \LibreNMS\OS
         }
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = [];
-        $columns = $knownPorts === null ? ['ubntSfpUp'] : ['ubntSfpUp', 'ubntSfpRxBytes', 'ubntSfpTxBytes'];
-        if ($knownPorts === null || $this->portAssociationMode() !== 'ifIndex') {
+        return $this->sfpPortRows(['ubntSfpUp', 'ubntSfpName']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $columns = ['ubntSfpUp', 'ubntSfpRxBytes', 'ubntSfpTxBytes'];
+        if ($this->portAssociationMode() !== 'ifIndex') {
             $columns[] = 'ubntSfpName';
         }
+
+        return $this->sfpPortRows($columns);
+    }
+
+    private function sfpPortRows(array $columns): array
+    {
+        $ports = [];
         foreach ($this->portTable(array_map(fn ($column) => "UBNT-UFIBER-MIB::$column", $columns)) as $index => $row) {
             $ports[1000 + $index] = $this->mapPortFields($row, [
                 'ifName' => 'ubntSfpName',

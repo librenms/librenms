@@ -59,10 +59,13 @@ class Asa extends Shared\Cisco
         return [];
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function portDiscoveryOids(): array
     {
-        return $knownPorts === null
-            ? $this->discoverIfMibRows([])
-            : $this->pollIfMibRows($knownPorts, $selected, []);
+        return [];
+    }
+
+    protected function portPollingOids(bool $selected): array
+    {
+        return [];
     }
 }

@@ -8,15 +8,19 @@ class Procera extends Shared\Unix
      * @author     Paul Heinrichs <pdheinrichs@gmail.com>
      * @copyright  2017 Paul Heinrichs
      */
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $oids = ['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive'];
-        if ($knownPorts !== null) {
-            $oids[] = 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable';
-        } else {
-            $oids[] = 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia';
-        }
+        return $this->withPacketLogicPorts(parent::discoverPortRows(), 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia');
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withPacketLogicPorts(parent::pollPortRows($knownPorts, $selected), 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable');
+    }
+
+    private function withPacketLogicPorts(array $ports, string $extraOid): array
+    {
+        $oids = ['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', $extraOid];
         foreach ($this->portTable($oids) as $key => $row) {
             if (! isset($row['channelName'])) {
                 continue;

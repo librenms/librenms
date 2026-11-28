@@ -4,16 +4,24 @@ namespace LibreNMS\OS;
 
 class MxNos extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $oids = [];
-        if ($knownPorts !== null) {
-            $oids[] = 'MOXA-TCST-MIB::tcstStatGroupTable';
-        }
-        if ($knownPorts === null || $this->portAssociationMode() === 'ifAlias') {
+        return $this->withMoxaPortData(parent::discoverPortRows(), ['MOXA-PORT-MIB::portConfigDescription']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $oids = ['MOXA-TCST-MIB::tcstStatGroupTable'];
+        if ($this->portAssociationMode() === 'ifAlias') {
             $oids[] = 'MOXA-PORT-MIB::portConfigDescription';
         }
+
+        return $this->withMoxaPortData($ports, $oids);
+    }
+
+    private function withMoxaPortData(array $ports, array $oids): array
+    {
         foreach ($this->portTable($oids) as $index => $row) {
             $ports[$index] = $this->mapPortFields($row, [
                 'ifInOctets' => 'tcstStatRxTotalOctets',

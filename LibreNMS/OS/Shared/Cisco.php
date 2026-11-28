@@ -1714,17 +1714,18 @@ class Cisco extends OS implements
         };
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function portDiscoveryOids(): array
     {
-        if ($knownPorts !== null) {
-            return parent::collectPortRows($knownPorts, $selected);
-        }
-
-        $ports = $this->discoverIfMibRows([
-            'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus', 'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
+        return [
+            ...parent::portDiscoveryOids(), 'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
             'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
             'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
-        ]);
+        ];
+    }
+
+    protected function discoverPortRows(): array
+    {
+        $ports = parent::discoverPortRows();
         foreach ($ports as &$port) {
             if (isset($port['vlanTrunkPortEncapsulationOperType']) && $port['vlanTrunkPortEncapsulationOperType'] !== 'notApplicable') {
                 $port['ifTrunk'] = $port['vlanTrunkPortEncapsulationOperType'];

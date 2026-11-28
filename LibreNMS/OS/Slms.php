@@ -4,9 +4,9 @@ namespace LibreNMS\OS;
 
 class Slms extends Generic
 {
-    protected function discoverIfMibRows(array $extraOids): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverIfMibRows($extraOids);
+        $ports = parent::discoverPortRows();
         $physical = [];
         foreach ($this->portTable('ZHONE-INTERFACE-TRANSLATION-MIB::zhonePhysicalIfIndex', true) as $key => $data) {
             $parts = explode('.', $key);

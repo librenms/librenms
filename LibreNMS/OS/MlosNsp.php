@@ -4,10 +4,19 @@ namespace LibreNMS\OS;
 
 class MlosNsp extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $rows = $this->portTable($knownPorts === null ? 'TRELLIX-SENSOR-CONF-MIB::intfPortTable' : ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table']);
+        return $this->withTrellixPorts(parent::discoverPortRows(), 'TRELLIX-SENSOR-CONF-MIB::intfPortTable');
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withTrellixPorts(parent::pollPortRows($knownPorts, $selected), ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table']);
+    }
+
+    private function withTrellixPorts(array $ports, string|array $oids): array
+    {
+        $rows = $this->portTable($oids);
         $speeds = [1 => 10000000, 100000000, 1000000000, 10000000000, 40000000000];
         foreach (array_values($rows) as $index => $row) {
             if (! isset($row['intfPortIfDescr'])) {

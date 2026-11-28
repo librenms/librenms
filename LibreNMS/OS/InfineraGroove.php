@@ -57,9 +57,18 @@ class InfineraGroove extends \LibreNMS\OS
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
+        return $this->withGroovePorts(parent::discoverPortRows(), ['Entry']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withGroovePorts(parent::pollPortRows($knownPorts, $selected), ['Entry', 'Statistics']);
+    }
+
+    private function withGroovePorts(array $ports, array $tables): array
+    {
         foreach (['eth100g' => 100, 'eth40g' => 40, 'eth10g' => 10, 'fc16g' => 16, 'fc8g' => 8] as $type => $speed) {
             $columns = ['ifAlias' => 'AliasName', 'ifAdminStatus' => 'AdminStatus', 'ifOperStatus' => 'OperStatus'];
             foreach (['In', 'Out'] as $direction) {
@@ -68,10 +77,7 @@ class InfineraGroove extends \LibreNMS\OS
                 }
             }
             $map = array_map(fn ($column) => $type . $column, $columns);
-            $oids = ["CORIANT-GROOVE-MIB::{$type}Entry"];
-            if ($knownPorts !== null) {
-                $oids[] = "CORIANT-GROOVE-MIB::{$type}Statistics";
-            }
+            $oids = array_map(fn ($table) => "CORIANT-GROOVE-MIB::$type$table", $tables);
             foreach ($this->portTable($oids, true) as $key => $row) {
                 $parts = explode('.', $key);
                 if (count($parts) !== 5 || ! isset($row[$type . 'AdminStatus'])) {

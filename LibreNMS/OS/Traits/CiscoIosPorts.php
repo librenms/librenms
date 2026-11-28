@@ -9,11 +9,17 @@ trait CiscoIosPorts
 {
     private const CIE_FIELDS = ['InRuntsErrs', 'InGiantsErrs', 'InFramingErrs', 'InOverrunErrs', 'InIgnored', 'InAbortErrs', 'InputQueueDrops', 'OutputQueueDrops'];
 
-    protected function pollIfMibRows(array $knownPorts, bool $selected, array $extraOids): array
+    protected function portPollingOids(bool $selected): array
     {
         $columns = $selected ? array_map(fn ($field) => 'CISCO-IF-EXTENSION-MIB::cieIf' . $field, self::CIE_FIELDS)
             : ['CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable'];
-        $ports = parent::pollIfMibRows($knownPorts, $selected, [...$extraOids, ...$columns]);
+
+        return [...parent::portPollingOids($selected), ...$columns];
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
         foreach ($ports as &$port) {
             if (isset($port['cieIfInRuntsErrs'])) {
                 foreach (self::CIE_FIELDS as $field) {

@@ -4,13 +4,20 @@ namespace LibreNMS\OS;
 
 class Cnmatrix extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        if ($knownPorts !== null && $this->portAssociationMode() !== 'ifAlias') {
-            return $ports;
-        }
+        return $this->withPortAliases(parent::discoverPortRows());
+    }
 
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+
+        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+    }
+
+    private function withPortAliases(array $ports): array
+    {
         foreach ($this->portTable('ARICENT-CFA-MIB::ifMainDesc') as $index => $values) {
             if (isset($ports[$index], $values['ifMainDesc'])) {
                 $ports[$index]['ifAlias'] = $values['ifMainDesc'];

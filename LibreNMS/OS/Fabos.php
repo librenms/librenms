@@ -193,13 +193,20 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
         })->filter();  // Filter out null values
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        if ($knownPorts !== null && $this->portAssociationMode() !== 'ifAlias') {
-            return $ports;
-        }
+        return $this->withPortAliases(parent::discoverPortRows());
+    }
 
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+
+        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+    }
+
+    private function withPortAliases(array $ports): array
+    {
         foreach ($this->portTable('SW-MIB::swFCPortName') as $index => $values) {
             $index = (int) $index + 1073741823;
             if (isset($ports[$index], $values['swFCPortName'])) {

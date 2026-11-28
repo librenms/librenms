@@ -712,11 +712,11 @@ class Port extends DeviceRelatedModel
     }
 
     /**
-     * @return HasMany<PortStatistic, $this>
+     * @return HasOne<PortStatistic, $this>
      */
-    public function statistics(): HasMany
+    public function statistics(): HasOne
     {
-        return $this->hasMany(PortStatistic::class, 'port_id');
+        return $this->hasOne(PortStatistic::class, 'port_id');
     }
 
     /**
