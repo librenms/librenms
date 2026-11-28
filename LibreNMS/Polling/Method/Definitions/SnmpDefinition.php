@@ -8,6 +8,10 @@ use LibreNMS\Enum\SecretType;
 
 final class SnmpDefinition extends PollingMethodDefinition
 {
+    public function __construct(private readonly bool $forDeviceAdd = false)
+    {
+    }
+
     public function icon(): string
     {
         return 'fa-server';
@@ -15,14 +19,17 @@ final class SnmpDefinition extends PollingMethodDefinition
 
     public function fields(): array
     {
+        $version = FieldDefinition::make('version', 'select')
+            ->options(['v2c' => 'v2c', 'v1' => 'v1']);
+
+        if ($this->forDeviceAdd) {
+            $version->options(['v1' => 'v1', 'v2c' => 'v2c', 'v3' => 'v3'])->placeholder('Automatic');
+        } else {
+            $version->forSecretTypes(SecretType::SnmpCommunity);
+        }
+
         return [
-            // a v3 secret is always v3, so the version is only chosen for a community
-            'version' => FieldDefinition::make('version', 'select')
-                ->options([
-                    'v2c' => 'v2c',
-                    'v1' => 'v1',
-                ])
-                ->forSecretTypes(SecretType::SnmpCommunity),
+            'version' => $version,
 
             'transport' => FieldDefinition::make('transport', 'select')
                 ->options([

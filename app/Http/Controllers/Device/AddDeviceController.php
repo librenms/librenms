@@ -24,6 +24,7 @@ use LibreNMS\Exceptions\HostSysnameExistsException;
 use LibreNMS\Exceptions\HostUnreachableException;
 use LibreNMS\Exceptions\MissingSecretException;
 use LibreNMS\Exceptions\SnmpVersionUnsupportedException;
+use LibreNMS\Polling\Method\Definitions\SnmpDefinition;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 class AddDeviceController
@@ -75,14 +76,14 @@ class AddDeviceController
 
         $availableMethods = collect(PollingMethodType::known())->map(function (PollingMethodType $type) use ($secrets): array {
             $method = $this->pollingMethods->get($type);
-            $definition = $method->definition();
+            $definition = $type === PollingMethodType::Snmp ? new SnmpDefinition(forDeviceAdd: true) : $method->definition();
 
             return [
                 'type' => $type->value,
                 'label' => $type->label(),
                 'icon' => $definition->icon(),
                 ...PollingMethodSecretForm::make($method, $secrets, "methods['" . $type->value . "'].formData"),
-                'settings_fields' => $definition->settingsFields($method->defaults(), "methods['" . $type->value . "'].settingsData", "secretTypes['" . $type->value . "']"),
+                'settings_fields' => $definition->settingsFields($method->defaults(), "methods['" . $type->value . "'].settingsData"),
                 'settings_keys' => array_keys($definition->fields()),
                 'default_affects_availability' => $method->defaultAffectsAvailability(),
             ];
@@ -122,7 +123,6 @@ class AddDeviceController
                     'settingsData' => old("polling_methods.{$type}.settings", array_fill_keys($method['settings_keys'], '')),
                 ]];
             })->all(),
-            'secret_type_by_id' => collect($availableMethods)->mapWithKeys(fn (array $m) => [$m['type'] => (object) $m['secret_type_by_id']])->all(),
             'all_types' => collect($availableMethods)->map(fn ($m) => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
             'store_url' => route('device.add.store'),
         ];

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretMode;
+use LibreNMS\Polling\Method\Definitions\SnmpDefinition;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 class StoreDeviceRequest extends FormRequest
@@ -76,7 +77,8 @@ class StoreDeviceRequest extends FormRequest
 
             // Settings validation rules
             $rules["polling_methods.{$method}.settings"] = ['nullable', 'array'];
-            foreach ($pollingMethod->definition()->rules() as $key => $rule) {
+            $definition = $type === PollingMethodType::Snmp ? new SnmpDefinition(forDeviceAdd: true) : $pollingMethod->definition();
+            foreach ($definition->rules() as $key => $rule) {
                 $rules["polling_methods.{$method}.settings.{$key}"] = $rule;
             }
         }
