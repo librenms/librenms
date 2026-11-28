@@ -129,6 +129,9 @@ the string to the equivalent OID representation.
   values of the limits from an OID. With the value true, LibreNMS skips
   the divisor and the multiplier for the `_limit` values. It still
   applies `user_func` to the `_limit` values
+- `sensor_type` (optional): replaces the OS name as the sensor type. Only
+  use it to match sensors moved from legacy PHP discovery, so they keep
+  their history.
 - `descr` (required): the visible label of this sensor. It is a key in
   the table or a fixed string. It can hold `{{ index }}`.
 - `group` (optional): it groups the sensors in the web interface under
