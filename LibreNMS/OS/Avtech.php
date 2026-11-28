@@ -115,14 +115,30 @@ class Avtech extends OS
             $sensorIndex = 'ramax-' . md5((string) $index);
 
             if ($type === SensorType::State) {
-                $sensors->push($this->avtechSensor($type, $oid, $sensorIndex, $descr, $value, 1, 'avtech-switch')->withStates([
+                $sensors->push(new Sensor([
+                    'sensor_class' => $type->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => $sensorIndex,
+                    'sensor_type' => 'avtech-switch',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 1,
+                    'sensor_current' => $value / 1,
+                ])->withStates([
                     ['value' => 0, 'generic' => -1, 'descr' => 'Off'],
                     ['value' => 1, 'generic' => 0, 'descr' => 'On'],
                 ]));
                 continue;
             }
 
-            $sensors->push($this->avtechSensor($type, $oid, $sensorIndex, $descr, $value, 100));
+            $sensors->push(new Sensor([
+                'sensor_class' => $type->value,
+                'sensor_oid' => $oid,
+                'sensor_index' => $sensorIndex,
+                'sensor_type' => 'avtech',
+                'sensor_descr' => $descr,
+                'sensor_divisor' => 100,
+                'sensor_current' => $value / 100,
+            ]));
         }
 
         return $sensors;
@@ -134,12 +150,10 @@ class Avtech extends OS
     private function discoverRoomAlert32(string $product, bool $hasLabels): Collection
     {
         $sensors = new Collection;
-        $base = '.1.3.6.1.4.1.20916.1' . ".$product.1";
+        $base = ".1.3.6.1.4.1.20916.1.$product.1";
         $data = SnmpQuery::numeric()->walk($base)->values();
 
-        $label = function (int $group, string $id, string $default) use ($data, $base, $hasLabels): string {
-            return $hasLabels ? (trim((string) ($data["$base.4.$group.$id.0"] ?? '')) ?: $default) : $default;
-        };
+        $label = (fn (int $group, string $id, string $default): string => $hasLabels ? (trim((string) ($data["$base.4.$group.$id.0"] ?? '')) ?: $default) : $default);
 
         foreach ($data as $oid => $value) {
             if (! is_numeric($value) || ! str_starts_with($oid, "$base.")) {
@@ -149,30 +163,78 @@ class Avtech extends OS
             $suffix = substr($oid, strlen($base) + 1);
 
             if (preg_match('/^1\.5\.(\d+)\.0$/', $suffix, $matches)) {
-                $sensors->push($this->avtechSensor(SensorType::Voltage, $oid, "$matches[1].0", "Analog $matches[1]", $value, 1)->fill([
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Voltage->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].0",
+                    'sensor_type' => 'avtech',
+                    'sensor_descr' => "Analog $matches[1]",
+                    'sensor_divisor' => 1,
+                    'sensor_current' => $value / 1,
+                ])->fill([
                     'sensor_limit_low' => 0,
                     'sensor_limit' => 5,
                 ]));
             } elseif (preg_match('/^1\.6\.(\d+)\.0$/', $suffix, $matches)) {
                 $descr = $label(5, $matches[1], "Relay $matches[1]");
-                $sensors->push($this->avtechSensor(SensorType::State, $oid, "$matches[1].0", $descr, $value, 1, 'relay')->withStates([
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::State->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].0",
+                    'sensor_type' => 'relay',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 1,
+                    'sensor_current' => $value / 1,
+                ])->withStates([
                     ['value' => 0, 'generic' => 0, 'descr' => 'Open'],
                     ['value' => 1, 'generic' => 0, 'descr' => 'Closed'],
                 ]));
             } elseif (preg_match('/^2\.(\d+)\.1\.0$/', $suffix, $matches) && $value != 0) {
                 $descr = $label(2, $matches[1], "Sensor $matches[1]");
-                $sensors->push($this->avtechSensor(SensorType::Temperature, $oid, "$matches[1].1.0", $descr, $value, 100));
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Temperature->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].1.0",
+                    'sensor_type' => 'avtech',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 100,
+                    'sensor_current' => $value / 100,
+                ]));
             } elseif (preg_match('/^2\.(\d+)\.3\.0$/', $suffix, $matches) && $value >= 2) {
                 $descr = $label(2, $matches[1], "Sensor $matches[1]");
-                $sensors->push($this->avtechSensor(SensorType::Humidity, $oid, "$matches[1].3.0", $descr, $value, 100));
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Humidity->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].3.0",
+                    'sensor_type' => 'avtech',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 100,
+                    'sensor_current' => $value / 100,
+                ]));
             } elseif (preg_match('/^3\.(\d+)\.0$/', $suffix, $matches)) {
                 $descr = $label(3, $matches[1], "Switch $matches[1]");
-                $sensors->push($this->avtechSensor(SensorType::State, $oid, "$matches[1].0", $descr, $value, 1, 'switch')->withStates([
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::State->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].0",
+                    'sensor_type' => 'switch',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 1,
+                    'sensor_current' => $value / 1,
+                ])->withStates([
                     ['value' => 0, 'generic' => -1, 'descr' => 'Off'],
                     ['value' => 1, 'generic' => 0, 'descr' => 'On'],
                 ]));
             } elseif (! $hasLabels && preg_match('/^4\.(\d+)\.4\.1\.2\.0$/', $suffix, $matches) && $value != 0) {
-                $sensors->push($this->avtechSensor(SensorType::Temperature, $oid, "$matches[1].4.1.2.0", "WiSH $matches[1] Internal", $value, 100));
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Temperature->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$matches[1].4.1.2.0",
+                    'sensor_type' => 'avtech',
+                    'sensor_descr' => "WiSH $matches[1] Internal",
+                    'sensor_divisor' => 100,
+                    'sensor_current' => $value / 100,
+                ]));
             }
         }
 
@@ -218,18 +280,5 @@ class Avtech extends OS
         }
 
         return $labels;
-    }
-
-    private function avtechSensor(SensorType $type, string $oid, int|string $index, string $descr, int|float|string $value, int $divisor, string $sensorType = 'avtech'): Sensor
-    {
-        return new Sensor([
-            'sensor_class' => $type->value,
-            'sensor_oid' => $oid,
-            'sensor_index' => $index,
-            'sensor_type' => $sensorType,
-            'sensor_descr' => $descr,
-            'sensor_divisor' => $divisor,
-            'sensor_current' => $value / $divisor,
-        ]);
     }
 }
