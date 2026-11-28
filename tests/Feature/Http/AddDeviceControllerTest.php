@@ -403,8 +403,9 @@ final class AddDeviceControllerTest extends DBTestCase
 
         $device = Device::where('hostname', '192.0.2.40')->firstOrFail();
         $snmp = $device->pollingMethod(PollingMethodType::Snmp);
-        $this->assertSame($secrets[$matchingType]->id, $snmp?->secret_id);
-        $this->assertSame($version === 'v3' ? [] : ['version' => $version], $snmp?->settings);
+        $this->assertNotNull($snmp);
+        $this->assertSame($secrets[$matchingType]->id, $snmp->secret_id);
+        $this->assertSame($version === 'v3' ? [] : ['version' => $version], $snmp->settings);
     }
 
     public function testStoreRequiresAPollingMethod(): void
