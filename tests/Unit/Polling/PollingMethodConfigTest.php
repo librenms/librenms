@@ -10,9 +10,11 @@ use App\Models\Secret;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\BmcConfig;
 use LibreNMS\Polling\Method\Config\IpmiConfig;
 use LibreNMS\Polling\Method\Config\PollingMethodConfig;
 use LibreNMS\Polling\Method\Config\UnixAgentConfig;
+use LibreNMS\Polling\Method\Methods\BmcPollingMethod;
 use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\IpmiPollingMethod;
 use LibreNMS\Polling\Method\Methods\PollingMethod;
@@ -162,6 +164,35 @@ final class PollingMethodConfigTest extends TestCase
         $this->assertSame(6230, $config->port);
         $this->assertSame(3, $config->ciphersuite);
         $this->assertSame('lanplus', $config->type);
+    }
+
+    public function testBmcDefaultsToTheIpmiHostAndUsesTheHostSnmpSettings(): void
+    {
+        $ipmi = new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['hostname' => 'bmc.example.com']]);
+        $snmp = new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'settings' => ['port' => 1161]]);
+        $snmp->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'shared']]));
+        $device = new Device(['hostname' => 'host.example.com']);
+        $device->setRelation('pollingMethods', new Collection([$ipmi, $snmp]));
+
+        $method = new BmcPollingMethod;
+        $config = $this->config($method, $this->deviceMethod(PollingMethodType::Bmc, device: $device));
+
+        $this->assertInstanceOf(BmcConfig::class, $config);
+        $this->assertSame('bmc.example.com', $config->hostname); // the IPMI host
+        $this->assertSame(1161, $config->port); // the host's SNMP settings
+        $this->assertSame('shared', $config->community); // the host's SNMP credential
+    }
+
+    public function testBmcStoredHostnameAndSecretWin(): void
+    {
+        $device = new Device(['hostname' => 'host.example.com']);
+        $method = new BmcPollingMethod;
+        $deviceMethod = $this->deviceMethod(PollingMethodType::Bmc, ['hostname' => 'idrac.example.com'], ['community' => 'bmc-community'], $device);
+
+        $config = $this->config($method, $deviceMethod);
+
+        $this->assertSame('idrac.example.com', $config->hostname);
+        $this->assertSame('bmc-community', $config->community);
     }
 
     public function testStoredBoolSettingsSelectTheirFormOption(): void

@@ -3,6 +3,7 @@
 return [
     'affects_availability' => 'Affects availability',
     'methods' => [
+        'bmc' => 'BMC (SNMP)',
         'snmp' => 'SNMP',
         'icmp' => 'ICMP',
         'ipmi' => 'IPMI',
@@ -11,6 +12,9 @@ return [
         'unknown' => 'Unknown',
     ],
     'method_settings' => [
+        'bmc' => [
+            'hostname' => 'BMC Address',
+        ],
         'icmp' => [
             'ip_version' => 'IP Version',
         ],

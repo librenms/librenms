@@ -72,7 +72,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
 
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
+        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::Bmc, PollingMethodType::UnixAgent];
     }
 
     public function setSubmodules(?array $submodules): void

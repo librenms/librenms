@@ -4,6 +4,7 @@ namespace LibreNMS\Polling\Method;
 
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Polling\Method\Config\PollingMethodConfig;
+use LibreNMS\Polling\Method\Methods\BmcPollingMethod;
 use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\IpmiPollingMethod;
 use LibreNMS\Polling\Method\Methods\PollingMethod;
@@ -23,6 +24,7 @@ class PollingMethodRegistry
     public function get(PollingMethodType $type): PollingMethod
     {
         return resolve(match ($type) {
+            PollingMethodType::Bmc => BmcPollingMethod::class,
             PollingMethodType::Icmp => IcmpPollingMethod::class,
             PollingMethodType::Ipmi => IpmiPollingMethod::class,
             PollingMethodType::ProxmoxApi => ProxmoxApiPollingMethod::class,

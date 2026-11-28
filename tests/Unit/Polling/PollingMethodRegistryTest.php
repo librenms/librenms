@@ -7,6 +7,7 @@ use App\Models\DevicePollingMethod;
 use App\Models\Secret;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Methods\BmcPollingMethod;
 use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\IpmiPollingMethod;
 use LibreNMS\Polling\Method\Methods\ProxmoxApiPollingMethod;
@@ -22,6 +23,7 @@ final class PollingMethodRegistryTest extends TestCase
     {
         $registry = new PollingMethodRegistry;
 
+        $this->assertInstanceOf(BmcPollingMethod::class, $registry->get(PollingMethodType::Bmc));
         $this->assertInstanceOf(IcmpPollingMethod::class, $registry->get(PollingMethodType::Icmp));
         $this->assertInstanceOf(IpmiPollingMethod::class, $registry->get(PollingMethodType::Ipmi));
         $this->assertInstanceOf(ProxmoxApiPollingMethod::class, $registry->get(PollingMethodType::ProxmoxApi));
@@ -57,6 +59,7 @@ final class PollingMethodRegistryTest extends TestCase
 
         $snmp = $registry->get(PollingMethodType::Snmp);
         $this->assertSame([SecretType::SnmpCommunity, SecretType::SnmpV3], $snmp->secretTypes());
+        $this->assertSame([SecretType::SnmpCommunity, SecretType::SnmpV3], $registry->get(PollingMethodType::Bmc)->secretTypes());
     }
 
     public function testSecretTypeFrom(): void
@@ -89,6 +92,7 @@ final class PollingMethodRegistryTest extends TestCase
     {
         $registry = new PollingMethodRegistry;
 
+        $this->assertFalse($registry->get(PollingMethodType::Bmc)->defaultAffectsAvailability());
         $this->assertTrue($registry->get(PollingMethodType::Icmp)->defaultAffectsAvailability());
         $this->assertFalse($registry->get(PollingMethodType::Ipmi)->defaultAffectsAvailability());
         $this->assertFalse($registry->get(PollingMethodType::ProxmoxApi)->defaultAffectsAvailability());
