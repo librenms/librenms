@@ -1452,11 +1452,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $columns = $this->portAssociationMode() === 'ifIndex'
-            ? self::VRF_PORT_COUNTERS
-            : self::VRF_PORT_METADATA + self::VRF_PORT_COUNTERS;
+        $identity = array_intersect_key(self::VRF_PORT_METADATA, array_flip($this->portIdentityColumns()));
 
-        return $this->withVrfPorts($ports, $columns);
+        return $this->withVrfPorts($ports, $identity + self::VRF_PORT_COUNTERS);
     }
 
     private function withVrfPorts(array $ports, array $map): array

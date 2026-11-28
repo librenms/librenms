@@ -149,7 +149,7 @@ final readonly class PortMeasurement
         if (isset($row['cie'])) {
             self::storeExtra($store, $device, $port, 'drops', 'cie', 'DERIVE', $row['cie']);
         }
-        if (isset($row['dot3StatsIndex']) && $port->ifType === 'ethernetCsmacd') {
+        if ($port->ifType === 'ethernetCsmacd' && array_any(self::ETHERLIKE, fn ($field) => isset($row['dot3Stats' . $field]))) {
             $counters = [];
             foreach (self::ETHERLIKE as $field) {
                 $counters['dot3Stats' . $field] = $row['dot3Stats' . $field] ?? null;

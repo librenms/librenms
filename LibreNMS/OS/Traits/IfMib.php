@@ -164,7 +164,11 @@ trait IfMib
 
     private function selectedPortData(array $selected, array $identity, array $columns, array $extraOids): array
     {
-        $rows = $this->getPortColumns(array_keys($selected), $this->ifMibOids(['ifOperStatus', 'ifAdminStatus', ...$identity]));
+        $linkFields = ['ifOperStatus', 'ifAdminStatus'];
+        if (in_array('ifLastChange', $columns, true)) {
+            $linkFields[] = 'ifLastChange';
+        }
+        $rows = $this->getPortColumns(array_keys($selected), $this->ifMibOids([...$linkFields, ...$identity]));
         $active = [];
         foreach ($selected as $index => $port) {
             $row = $rows[$index] ?? [];
@@ -181,7 +185,7 @@ trait IfMib
         if (! $active) {
             return $rows;
         }
-        $fields = array_diff($columns, ['ifOperStatus', 'ifAdminStatus']);
+        $fields = array_diff($columns, $linkFields);
         $details = $this->getPortColumns($active, [...$this->ifMibOids($fields), ...$extraOids]);
 
         return array_replace_recursive($rows, $details);
@@ -217,7 +221,7 @@ trait IfMib
             return ['EtherLike-MIB::dot3StatsTable'];
         }
 
-        return array_map(fn ($field) => 'EtherLike-MIB::dot3Stats' . $field, ['Index', ...PortMeasurement::ETHERLIKE]);
+        return array_map(fn ($field) => 'EtherLike-MIB::dot3Stats' . $field, PortMeasurement::ETHERLIKE);
     }
 
     protected function portTable(string|array $oids, bool $enumStrings = false): array
