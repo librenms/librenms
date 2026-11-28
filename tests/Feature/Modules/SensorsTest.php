@@ -195,6 +195,8 @@ EOT;
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'drac', 'index' => '1'] && $fields == ['sensor' => 3600]);
         $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'drac', 'index' => '2'] && $fields == ['sensor' => 7200]);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $this->device->hostname, 'class' => 'state', 'type' => 'drsGlobalSystemStatus', 'index' => 'drsGlobalSystemStatus.0'] && $fields == ['sensor' => 3]);
 
         $os = $this->os();
         (new Sensors)->poll($os, $datastore);

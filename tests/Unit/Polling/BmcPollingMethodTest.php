@@ -84,7 +84,7 @@ final class BmcPollingMethodTest extends TestCase
             ->once()
             ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.674.10892.5.1.1.1', '', 0));
 
-        $result = (new BmcPollingMethod($backend))->probe($this->device(), $this->bmcConfig());
+        $result = new BmcPollingMethod($backend)->probe($this->device(), $this->bmcConfig());
 
         $this->assertTrue($result->isSuccess());
         $this->assertSame('drac', $result->stat('bmc_os'));
@@ -97,7 +97,7 @@ final class BmcPollingMethodTest extends TestCase
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('get')->once()->andReturn(new RawSnmpResponse('', 'Timeout: No Response from idrac.example.com', 1));
 
-        $result = (new BmcPollingMethod($backend))->probe($this->device(), $this->bmcConfig());
+        $result = new BmcPollingMethod($backend)->probe($this->device(), $this->bmcConfig());
 
         $this->assertFalse($result->isSuccess());
         $this->assertNotEmpty($result->errorMessage());

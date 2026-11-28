@@ -59,25 +59,33 @@ final readonly class BmcDataSource implements SensorsDiscovery, SensorsPolling
     }
 
     /**
+     * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
      *
      * @throws SnmpConnectionException
      */
-    public function discoverSensors(): Collection
+    public function discoverSensors(array $types): Collection
     {
         $yaml = $this->sensorsYaml();
         $sensors = new Collection;
 
-        if (empty($yaml)) {
+        $sections = [];
+        foreach ($types as $type) {
+            if (! empty($yaml[$type->value]['data'])) {
+                $sections[$type->value] = $yaml[$type->value];
+            }
+        }
+
+        if (empty($sections)) {
             return $sensors;
         }
 
         // items may use data walked for other items and sensor classes
-        $walked = YamlDiscoveryDefinition::walkAll($yaml, [], $this->bmcDevice());
+        $walked = YamlDiscoveryDefinition::walkAll($sections, [], $this->bmcDevice());
 
-        foreach (SensorType::cases() as $type) {
-            $section = $yaml[$type->value] ?? [];
-            if (empty($section['data'])) {
+        foreach ($types as $type) {
+            $section = $sections[$type->value] ?? null;
+            if ($section === null) {
                 continue;
             }
 

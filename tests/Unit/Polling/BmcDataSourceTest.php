@@ -10,6 +10,7 @@ use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Polling\Method\Config\BmcConfig;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\DataSources\BmcDataSource;
@@ -42,7 +43,7 @@ final class BmcDataSourceTest extends TestCase
         $source = $this->source();
         $this->bindBmcBackend();
 
-        $sensors = $source->discoverSensors();
+        $sensors = $source->discoverSensors(SensorType::cases());
 
         $this->assertCount(3, $sensors); // two fans and the system state
 
@@ -61,19 +62,30 @@ final class BmcDataSourceTest extends TestCase
         $this->assertSame('.1.3.6.1.4.1.674.10892.5.2.1.0', $state->sensor_oid);
     }
 
+    public function testDiscoverOnlyRequestedSensorTypes(): void
+    {
+        $source = $this->source();
+        $this->bindBmcBackend();
+
+        $sensors = $source->discoverSensors([SensorType::Fanspeed]);
+
+        $this->assertCount(2, $sensors);
+        $this->assertSame(['fanspeed', 'fanspeed'], $sensors->pluck('sensor_class')->all());
+    }
+
     public function testNoSensorsWithoutYamlForTheBmcOs(): void
     {
         $source = $this->source('generic');
         $this->bindBmcBackend();
 
-        $this->assertCount(0, $source->discoverSensors());
+        $this->assertCount(0, $source->discoverSensors(SensorType::cases()));
     }
 
     public function testPollSensorsQueriesTheBmc(): void
     {
         $source = $this->source();
         $this->bindBmcBackend();
-        $sensors = $source->discoverSensors();
+        $sensors = $source->discoverSensors(SensorType::cases());
         $eloquent = new \Illuminate\Database\Eloquent\Collection($sensors->all());
 
         $this->assertSame([
