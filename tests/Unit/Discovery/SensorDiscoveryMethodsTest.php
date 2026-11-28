@@ -81,7 +81,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             {
                 $this->called[] = 'entity';
 
-                return new Collection([$this->makeSensor('temperature', 'entity'), $this->makeSensor('dbm', 'entity')]);
+                return new Collection([new Sensor(['sensor_class' => 'temperature', 'sensor_type' => 'entity', 'sensor_index' => 0]), new Sensor(['sensor_class' => 'dbm', 'sensor_type' => 'entity', 'sensor_index' => 0])]);
             }
 
             /**
@@ -92,7 +92,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             {
                 $this->called[] = 'states';
 
-                return new Collection([$this->makeSensor('state', 'states')]);
+                return new Collection([new Sensor(['sensor_class' => 'state', 'sensor_type' => 'states', 'sensor_index' => 0])]);
             }
 
             /**
@@ -103,7 +103,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             {
                 $this->called[] = 'mislabeled';
 
-                return new Collection([$this->makeSensor('temperature', 'mislabeled'), $this->makeSensor('voltage', 'mislabeled')]);
+                return new Collection([new Sensor(['sensor_class' => 'temperature', 'sensor_type' => 'mislabeled', 'sensor_index' => 0]), new Sensor(['sensor_class' => 'voltage', 'sensor_type' => 'mislabeled', 'sensor_index' => 0])]);
             }
 
             /**
@@ -114,7 +114,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             {
                 $this->called[] = 'anything';
 
-                return new Collection([$this->makeSensor('humidity', 'anything')]);
+                return new Collection([new Sensor(['sensor_class' => 'humidity', 'sensor_type' => 'anything', 'sensor_index' => 0])]);
             }
 
             protected function discoverLegacySensors(array $types): Collection
@@ -130,11 +130,6 @@ final class SensorDiscoveryMethodsTest extends TestCase
             public function discoverYamlSensors(array $types): Collection
             {
                 return new Collection;
-            }
-
-            private function makeSensor(string $class, string $type): Sensor
-            {
-                return new Sensor(['sensor_class' => $class, 'sensor_type' => $type, 'sensor_index' => 0]);
             }
         };
     }
