@@ -24,7 +24,6 @@ use LibreNMS\Exceptions\HostSysnameExistsException;
 use LibreNMS\Exceptions\HostUnreachableException;
 use LibreNMS\Exceptions\MissingSecretException;
 use LibreNMS\Exceptions\SnmpVersionUnsupportedException;
-use LibreNMS\Polling\Method\Definitions\SnmpDefinition;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 class AddDeviceController
@@ -76,7 +75,7 @@ class AddDeviceController
 
         $availableMethods = collect(PollingMethodType::known())->map(function (PollingMethodType $type) use ($secrets): array {
             $method = $this->pollingMethods->get($type);
-            $definition = $type === PollingMethodType::Snmp ? new SnmpDefinition(forDeviceAdd: true) : $method->definition();
+            $definition = $method->definition()->forDeviceAddForm();
 
             return [
                 'type' => $type->value,

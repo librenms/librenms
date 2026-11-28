@@ -8,7 +8,7 @@ use App\Models\DevicePollingMethod;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 readonly class BuildDefaultPollingMethods
@@ -39,11 +39,7 @@ readonly class BuildDefaultPollingMethods
         $secret = $this->resolveSecret->execute($device, $type, $data, $errorKeyPrefix);
         // A v3 selection is represented by the secret type, so it is not in the stored settings.
         $version = $type === PollingMethodType::Snmp ? ($data['settings']['version'] ?? null) : null;
-        $requiredSecretType = match ($version) {
-            'v3' => SecretType::SnmpV3,
-            'v1', 'v2c' => SecretType::SnmpCommunity,
-            default => null,
-        };
+        $requiredSecretType = is_string($version) ? (SnmpConfig::SECRET_TYPE_BY_VERSION[$version] ?? null) : null;
 
         if ($secret !== null) {
             if ($requiredSecretType !== null && $secret->secret_type !== $requiredSecretType) {

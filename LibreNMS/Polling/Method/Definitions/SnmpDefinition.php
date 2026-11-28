@@ -5,10 +5,11 @@ namespace LibreNMS\Polling\Method\Definitions;
 use App\View\FieldSchema\FieldDefinition;
 use LibreNMS\Enum\PortAssociationMode;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 
 final class SnmpDefinition extends PollingMethodDefinition
 {
-    public function __construct(private readonly bool $forDeviceAdd = false)
+    public function __construct(private readonly bool $forDeviceAddForm = false)
     {
     }
 
@@ -17,15 +18,20 @@ final class SnmpDefinition extends PollingMethodDefinition
         return 'fa-server';
     }
 
+    public function forDeviceAddForm(): self
+    {
+        return new self(forDeviceAddForm: true);
+    }
+
     public function fields(): array
     {
-        $version = FieldDefinition::make('version', 'select')
-            ->options(['v2c' => 'v2c', 'v1' => 'v1']);
+        $version = FieldDefinition::make('version', 'select');
 
-        if ($this->forDeviceAdd) {
-            $version->options(['v1' => 'v1', 'v2c' => 'v2c', 'v3' => 'v3'])->placeholder('Automatic');
+        if ($this->forDeviceAddForm) {
+            $versions = array_keys(SnmpConfig::SECRET_TYPE_BY_VERSION);
+            $version->options(array_combine($versions, $versions))->placeholder('Automatic');
         } else {
-            $version->forSecretTypes(SecretType::SnmpCommunity);
+            $version->options(['v2c' => 'v2c', 'v1' => 'v1'])->forSecretTypes(SecretType::SnmpCommunity);
         }
 
         return [
