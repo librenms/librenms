@@ -106,7 +106,7 @@ trait LegacySensorDiscovery
         }
         $this->legacyPreCacheData = $pre_cache;
 
-        if ($withYaml && $this->getName() !== 'avtech') {
+        if ($withYaml) {
             $sections = [];
             foreach ($this->getDiscovery()['modules'] ?? [] as $data) {
                 foreach ($data as $key => $section) {
