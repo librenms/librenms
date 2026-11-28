@@ -124,10 +124,19 @@ class AirosAf extends OS implements
         ];
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $radio = $this->portTable($knownPorts === null ? ['UBNT-AirFIBER-MIB::rxOctetsOK'] : 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry')[1] ?? [];
+        return $this->withRadioStats(parent::discoverPortRows(), ['UBNT-AirFIBER-MIB::rxOctetsOK']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withRadioStats(parent::pollPortRows($knownPorts, $selected), 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry');
+    }
+
+    private function withRadioStats(array $ports, string|array $oids): array
+    {
+        $radio = $this->portTable($oids)[1] ?? [];
         if (isset($radio['rxOctetsOK'])) {
             foreach ($ports as &$port) {
                 if (($port['ifDescr'] ?? '') === 'eth0') {

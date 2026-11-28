@@ -4,7 +4,17 @@ namespace LibreNMS\OS;
 
 class ExalinkFusion extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
+    {
+        return $this->fusionPortRows();
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->fusionPortRows();
+    }
+
+    private function fusionPortRows(): array
     {
         $ports = [];
         foreach ($this->portTable('EXALINK-FUSION-MIB::fusionPortTable', true) as $key => $row) {

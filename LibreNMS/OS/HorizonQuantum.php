@@ -153,13 +153,19 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $oids = ['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable'];
-        if ($knownPorts !== null) {
-            $oids[] = 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable';
-        }
+        return $this->withEthernetPorts(parent::discoverPortRows(), []);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withEthernetPorts(parent::pollPortRows($knownPorts, $selected), ['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable']);
+    }
+
+    private function withEthernetPorts(array $ports, array $statsOids): array
+    {
+        $oids = ['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', ...$statsOids];
         $rows = $this->portTable($oids);
         foreach ($rows as $row) {
             if (! isset($row['hzQtmEnetPortIndex'])) {

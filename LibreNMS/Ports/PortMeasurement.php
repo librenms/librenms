@@ -20,6 +20,16 @@ final readonly class PortMeasurement
     public const array BASE = ['ifInOctets', 'ifOutOctets', 'ifInErrors', 'ifOutErrors', 'ifInUcastPkts', 'ifOutUcastPkts'];
     public const array COUNTERS = [...self::BASE, 'ifInNUcastPkts', 'ifOutNUcastPkts', 'ifInDiscards', 'ifOutDiscards',
         'ifInUnknownProtos', 'ifInBroadcastPkts', 'ifOutBroadcastPkts', 'ifInMulticastPkts', 'ifOutMulticastPkts'];
+    public const array HIGH_CAPACITY_COUNTERS = [
+        'ifInOctets' => 'ifHCInOctets',
+        'ifInUcastPkts' => 'ifHCInUcastPkts',
+        'ifInMulticastPkts' => 'ifHCInMulticastPkts',
+        'ifInBroadcastPkts' => 'ifHCInBroadcastPkts',
+        'ifOutOctets' => 'ifHCOutOctets',
+        'ifOutUcastPkts' => 'ifHCOutUcastPkts',
+        'ifOutMulticastPkts' => 'ifHCOutMulticastPkts',
+        'ifOutBroadcastPkts' => 'ifHCOutBroadcastPkts',
+    ];
     public const array ETHERLIKE = ['AlignmentErrors', 'FCSErrors', 'SingleCollisionFrames', 'MultipleCollisionFrames',
         'SQETestErrors', 'DeferredTransmissions', 'LateCollisions', 'ExcessiveCollisions', 'InternalMacTransmitErrors',
         'CarrierSenseErrors', 'FrameTooLongs', 'InternalMacReceiveErrors', 'SymbolErrors'];
@@ -69,11 +79,12 @@ final readonly class PortMeasurement
     public static function sample(Port $port, array $row, int $time): array
     {
         $period = $port->poll_time ? $time - $port->poll_time : null;
-        $previous = $port->getRawOriginal() + ($port->statistics->first()?->getRawOriginal() ?? []);
+        $previous = $port->getRawOriginal() + ($port->statistics?->getRawOriginal() ?? []);
         $base = ['poll_time' => $time, 'poll_prev' => $port->poll_time, 'poll_period' => $period];
         $extended = [];
         foreach (self::COUNTERS as $field) {
-            $hc = $row['ifHC' . substr($field, 2)] ?? null;
+            $highCapacityField = self::HIGH_CAPACITY_COUNTERS[$field] ?? null;
+            $hc = $highCapacityField === null ? null : ($row[$highCapacityField] ?? null);
             $current = ctype_digit((string) $hc) ? $hc : ($row[$field] ?? null);
             $current = ctype_digit((string) $current) ? $current : null;
             $old = $previous[$field] ?? null;

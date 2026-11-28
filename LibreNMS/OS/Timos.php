@@ -1410,27 +1410,39 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * @author     Vitali Kari <vitali.kari@gmail.com>
      * @copyright  2018 Vitali Kari
      */
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    private const array VRF_PORT_METADATA = [
+        'ifName' => 'vRtrIfName',
+        'ifAlias' => 'vRtrIfAlias',
+        'ifDescr' => 'vRtrIfDescription',
+        'ifSpeed' => 'vRtrIfSpeed',
+        'ifType' => 'vRtrIfType',
+        'ifMtu' => 'vRtrIfMtu',
+    ];
+
+    private const array VRF_PORT_COUNTERS = [
+        'ifHCInOctets' => 'vRtrIfRxBytes',
+        'ifHCOutOctets' => 'vRtrIfTxBytes',
+        'ifHCInUcastPkts' => 'vRtrIfRxPkts',
+        'ifHCOutUcastPkts' => 'vRtrIfTxPkts',
+    ];
+
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $map = [
-            'ifName' => 'vRtrIfName',
-            'ifAlias' => 'vRtrIfAlias',
-            'ifDescr' => 'vRtrIfDescription',
-            'ifSpeed' => 'vRtrIfSpeed',
-            'ifType' => 'vRtrIfType',
-            'ifMtu' => 'vRtrIfMtu',
-            'ifHCInOctets' => 'vRtrIfRxBytes',
-            'ifHCOutOctets' => 'vRtrIfTxBytes',
-            'ifHCInUcastPkts' => 'vRtrIfRxPkts',
-            'ifHCOutUcastPkts' => 'vRtrIfTxPkts',
-        ];
-        $inventory = ['ifName', 'ifDescr', 'ifAlias', 'ifType', 'ifMtu', 'ifSpeed'];
-        if ($knownPorts === null) {
-            $map = array_intersect_key($map, array_flip($inventory));
-        } elseif ($this->portAssociationMode() === 'ifIndex') {
-            $map = array_diff_key($map, array_flip($inventory));
-        }
+        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $columns = $this->portAssociationMode() === 'ifIndex'
+            ? self::VRF_PORT_COUNTERS
+            : self::VRF_PORT_METADATA + self::VRF_PORT_COUNTERS;
+
+        return $this->withVrfPorts($ports, $columns);
+    }
+
+    private function withVrfPorts(array $ports, array $map): array
+    {
         $columns = array_map(fn ($field) => "TIMETRA-VRTR-MIB::$field", $map);
         foreach ($this->portTable($columns, true) as $key => $row) {
             $index = substr(strrchr($key, '.'), 1);

@@ -10,10 +10,19 @@ class Cmm extends Generic
         return array_filter(parent::portMetricColumns(), fn ($field) => ! str_starts_with($field, 'ifHC'));
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $rows = $this->portTable([$knownPorts === null ? 'CMM3-MIB::portNumber' : 'CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable']);
+        return $this->withSwitchPorts(parent::discoverPortRows(), 'CMM3-MIB::portNumber');
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withSwitchPorts(parent::pollPortRows($knownPorts, $selected), 'CMM3-MIB::cmmSwitchTable');
+    }
+
+    private function withSwitchPorts(array $ports, string $switchOid): array
+    {
+        $rows = $this->portTable([$switchOid, 'CMM3-MIB::cmmPortTable']);
         foreach (array_values($rows) as $index => $row) {
             if (! isset($row['portNumber'])) {
                 continue;

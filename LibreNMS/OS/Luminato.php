@@ -4,9 +4,18 @@ namespace LibreNMS\OS;
 
 class Luminato extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
+        return $this->withPortStatus(parent::discoverPortRows());
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withPortStatus(parent::pollPortRows($knownPorts, $selected));
+    }
+
+    private function withPortStatus(array $ports): array
+    {
         foreach ($ports as &$port) {
             if (empty($port['ifOperStatus']) && isset($port['ifConnectorPresent'])) {
                 $port['ifOperStatus'] = $port['ifConnectorPresent'] === 'true' ? 'up' : 'down';

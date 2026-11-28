@@ -4,9 +4,9 @@ namespace LibreNMS\OS;
 
 class Fortisandbox extends Generic
 {
-    protected function discoverIfMibRows(array $extraOids): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverIfMibRows($extraOids);
+        $ports = parent::discoverPortRows();
         foreach ($ports as &$port) {
             if (($port['ifHighSpeed'] ?? 0) > 2147483647) {
                 unset($port['ifHighSpeed']);

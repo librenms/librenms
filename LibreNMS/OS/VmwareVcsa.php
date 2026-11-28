@@ -4,13 +4,20 @@ namespace LibreNMS\OS;
 
 class VmwareVcsa extends Shared\Unix
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        if ($knownPorts !== null && $this->portAssociationMode() === 'ifIndex') {
-            return $ports;
-        }
+        return $this->withPortNames(parent::discoverPortRows());
+    }
 
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+
+        return $this->portAssociationMode() !== 'ifIndex' ? $this->withPortNames($ports) : $ports;
+    }
+
+    private function withPortNames(array $ports): array
+    {
         foreach ($ports as &$port) {
             if (preg_match('/Device ([a-z0-9]+) at /', $port['ifDescr'] ?? '', $match)) {
                 $port['ifName'] = $match[1];

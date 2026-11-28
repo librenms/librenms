@@ -4,13 +4,24 @@ namespace LibreNMS\OS;
 
 class Bison extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = [];
-        $columns = $knownPorts === null ? ['vifCvid'] : ['vifRxOctets', 'vifTxOctets', 'vifRxPkts', 'vifTxPkts'];
-        if ($knownPorts === null || $this->portAssociationMode() !== 'ifIndex') {
+        return $this->virtualPortRows(['vifCvid', 'vifName', 'vifPort']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $columns = ['vifRxOctets', 'vifTxOctets', 'vifRxPkts', 'vifTxPkts'];
+        if ($this->portAssociationMode() !== 'ifIndex') {
             array_push($columns, 'vifName', 'vifPort');
         }
+
+        return $this->virtualPortRows($columns);
+    }
+
+    private function virtualPortRows(array $columns): array
+    {
+        $ports = [];
         foreach ($this->portTable(array_map(fn ($column) => "BISON-ROUTER-MIB::$column", $columns)) as $index => $row) {
             $ports[1000 + $index] = $this->mapPortFields($row, [
                 'ifDescr' => 'vifName',

@@ -4,13 +4,20 @@ namespace LibreNMS\OS;
 
 class Ecosdn extends Generic
 {
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        if ($knownPorts !== null && $this->portAssociationMode() !== 'ifAlias') {
-            return $ports;
-        }
+        return $this->withPortAliases(parent::discoverPortRows());
+    }
 
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        $ports = parent::pollPortRows($knownPorts, $selected);
+
+        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+    }
+
+    private function withPortAliases(array $ports): array
+    {
         $aliases = \SnmpQuery::numeric()->walk('.1.3.6.1.4.1.45555.3.2.1.10')->throwIfConnectionError()->values();
         foreach ($ports as $index => &$port) {
             $oid = ".1.3.6.1.4.1.45555.3.2.1.10.$index";

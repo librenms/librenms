@@ -128,10 +128,19 @@ class AirosAfLtu extends OS implements
         return $sensors;
     }
 
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::collectPortRows($knownPorts, $selected);
-        $ethernet = $this->portTable($knownPorts === null ? ['UBNT-AFLTU-MIB::afLTUethConnected'] : 'UBNT-AFLTU-MIB::afLTUethStats', true)[0] ?? [];
+        return $this->withEthernetStats(parent::discoverPortRows(), ['UBNT-AFLTU-MIB::afLTUethConnected']);
+    }
+
+    protected function pollPortRows(array $knownPorts, bool $selected): array
+    {
+        return $this->withEthernetStats(parent::pollPortRows($knownPorts, $selected), 'UBNT-AFLTU-MIB::afLTUethStats');
+    }
+
+    private function withEthernetStats(array $ports, string|array $oids): array
+    {
+        $ethernet = $this->portTable($oids, true)[0] ?? [];
         foreach ($ports as $index => &$port) {
             if (($port['ifDescr'] ?? '') !== 'eth0') {
                 continue;

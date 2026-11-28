@@ -93,7 +93,7 @@ final class PortsTest extends InMemoryDbTestCase
         $module->poll($os, $store);
         $port->refresh();
         $this->assertEquals(3, $port->ifInOctets_rate);
-        $this->assertEquals(6, $port->statistics()->sole()->ifInDiscards_delta);
+        $this->assertEquals(6, $port->statistics?->ifInDiscards_delta);
         $this->assertEquals(10000000000, $port->ifSpeed);
         $this->assertSame('000102030405', $port->getRawOriginal('ifPhysAddress'));
         $this->assertSame('transit', $port->port_descr_type);
@@ -315,6 +315,40 @@ final class PortsTest extends InMemoryDbTestCase
         $module->discover($os);
         $module->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
         $this->assertEquals(45, $device->ports()->sole()->ifInOctets);
+    }
+
+    public function testAliasAssociationUsesTheSameFallbacksAndOverridesInDiscoveryAndPolling(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
+            'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['port_association_mode' => 'ifAlias'],
+        ])]));
+        $device->setAttrib('ifName:eth2', 'Local alias');
+        $rows = [
+            1 => ['ifName' => 'eth1', 'ifDescr' => 'Uplink', 'ifAlias' => '   '],
+            2 => ['ifDescr' => 'eth2', 'ifAlias' => 'Reported alias'],
+            3 => ['ifName' => 'eth3', 'ifDescr' => 'Downlink', 'ifAlias' => 'Original alias'],
+            4 => ['ifName' => 'eth4', 'ifDescr' => 'Customer port', 'ifAlias' => 'Vendor alias'],
+        ];
+        $os = Mockery::mock(OS::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $os->allows('getDevice')->andReturn($device);
+        $os->expects('discoverPortRows')->andReturn($rows);
+
+        $os->discoverPorts()->sync($device);
+        $ports = $device->ports()->get()->keyBy('ifIndex');
+        $this->assertSame('Uplink', $ports[1]->ifAlias);
+        $this->assertSame('Local alias', $ports[2]->ifAlias);
+        $device->setAttrib('ifName:eth2', 1);
+
+        $samples = [
+            1 => ['ifInOctets' => '10'] + $rows[1],
+            2 => ['ifInOctets' => '20'] + $rows[2],
+            3 => ['ifName' => 'eth5', 'ifAlias' => 'Replacement alias', 'ifInOctets' => '30', 'keepStoredAlias' => true] + $rows[3],
+            4 => ['ifAlias' => '', 'ifInOctets' => '40', 'keepStoredAlias' => true] + $rows[4],
+        ];
+        $os->expects('pollPortRows')->with($ports->all(), false)->andReturn($samples);
+
+        $this->assertSame([1 => $samples[1], 2 => $samples[2], 4 => $samples[4]], $os->pollPorts($ports->all(), false));
     }
 
     private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface

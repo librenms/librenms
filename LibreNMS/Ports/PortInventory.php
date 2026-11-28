@@ -12,7 +12,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Util\Mac;
-use LibreNMS\Util\StringHelpers;
 
 final readonly class PortInventory
 {
@@ -43,24 +42,19 @@ final readonly class PortInventory
                 if (! ctype_digit((string) $index)) {
                     continue;
                 }
-                $data = $this->metadata($row);
-                if ($data['ifName'] === '' && $data['ifDescr'] === '' && $data['ifAlias'] === '') {
+                $identity = PortIdentity::normalize($row);
+                if ($identity['ifName'] === '' && $identity['ifDescr'] === '' && $identity['ifAlias'] === '') {
                     $missing->forget($byIndex->get($index)?->port_id);
                     continue;
                 }
-                if (! $filter->accepts($data + $row)) {
+                if (! $filter->accepts($identity + $row)) {
                     continue;
                 }
-                $name = $data['ifName'] === '' ? $data['ifDescr'] : $data['ifName'];
-                $override = $device->getAttrib("ifName:$name");
-                $data['ifName'] = $name;
-                $data['ifDescr'] = $data['ifDescr'] === '' ? $name : $data['ifDescr'];
-                $alias = $override === '1' ? $byName->get($name)?->ifAlias : $override;
-                if (! empty($row['keepStoredAlias'])) {
-                    $alias ??= $byIndex->get($index)?->ifAlias;
-                }
-                $data['ifAlias'] = $alias ?? ($data['ifAlias'] === '' ? $data['ifDescr'] : $data['ifAlias']);
-                $data['ifIndex'] = $index;
+                $identity = PortIdentity::withFallbacks($identity);
+                $name = $identity['ifName'];
+                [$alias, $override] = PortIdentity::localAlias($device, $name, $byName, empty($row['keepStoredAlias']) ? null : $byIndex->get($index));
+                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
+                $data = $identity + ['ifIndex' => $index] + $this->metadata($row);
                 $key = $data[$this->association];
                 $port = ($byIdentity === null || $key === '') ? $byIndex->get($index)
                     : $this->matchIdentity($byIdentity->get($key), $index, $key);
@@ -117,20 +111,18 @@ final readonly class PortInventory
         }
 
         // The index moved. Reserve the original port if another row still reports its identity there.
-        $oldIndex = $candidates->keys()->first();
+        $port = $candidates->first();
+        $reported = PortIdentity::withFallbacks(PortIdentity::normalize($this->rows[$port->ifIndex] ?? []));
 
-        return ($this->rows[$oldIndex][$this->association] ?? null) === $key ? null : $candidates->first();
+        return $reported[$this->association] === $key ? null : $port;
     }
 
     /** @return array<model-property<Port>, mixed> */
     private function metadata(array $row): array
     {
-        $data = array_intersect_key($row, array_flip(['ifName', 'ifAlias', 'ifDescr', 'ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
+        $data = array_intersect_key($row, array_flip(['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
             'ifDuplex', 'ifTrunk', 'ifVlan', 'pagpOperationMode', 'pagpPortState', 'pagpPartnerDeviceId', 'pagpPartnerLearnMethod',
             'pagpPartnerIfIndex', 'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex']));
-        foreach (['ifName', 'ifAlias', 'ifDescr'] as $field) {
-            $data[$field] = trim(StringHelpers::inferEncoding($data[$field] ?? '') ?? '');
-        }
         if (isset($row['dot3StatsDuplexStatus'])) {
             $data['ifDuplex'] = $row['dot3StatsDuplexStatus'];
         }

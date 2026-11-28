@@ -3,46 +3,30 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Facades\LibrenmsConfig;
+use App\Models\Port;
+use LibreNMS\Ports\PortIdentity;
 use LibreNMS\Ports\PortInventory;
 use LibreNMS\Ports\PortMeasurement;
 use SnmpQuery;
 
 trait IfMib
 {
-    private const array HIGH_CAPACITY_COUNTERS = [
-        'ifInOctets' => 'ifHCInOctets',
-        'ifInUcastPkts' => 'ifHCInUcastPkts',
-        'ifInMulticastPkts' => 'ifHCInMulticastPkts',
-        'ifInBroadcastPkts' => 'ifHCInBroadcastPkts',
-        'ifOutOctets' => 'ifHCOutOctets',
-        'ifOutUcastPkts' => 'ifHCOutUcastPkts',
-        'ifOutMulticastPkts' => 'ifHCOutMulticastPkts',
-        'ifOutBroadcastPkts' => 'ifHCOutBroadcastPkts',
-    ];
-
     public function discoverPorts(): PortInventory
     {
-        return new PortInventory($this->collectPortRows(null, false), association: $this->portAssociationMode());
+        return new PortInventory($this->discoverPortRows(), association: $this->portAssociationMode());
     }
 
-    /**
-     * Collect rows for discovery ($knownPorts is null) or for a poll of the supplied interfaces.
-     *
-     * @param  array<int, \App\Models\Port>|null  $knownPorts
-     */
-    protected function collectPortRows(?array $knownPorts, bool $selected): array
+    protected function portDiscoveryOids(): array
     {
-        return $knownPorts === null
-            ? $this->discoverIfMibRows(['Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'])
-            : $this->pollIfMibRows($knownPorts, $selected, $this->etherLikeOids($selected));
+        return ['Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'];
     }
 
-    protected function discoverIfMibRows(array $extraOids): array
+    protected function discoverPortRows(): array
     {
         $ifX = $this->hasBrokenIfXEntry()
             ? ['ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts']
             : ['ifXTable'];
-        $rows = $this->portTable([...$this->ifMibOids(['ifTable', ...$ifX]), ...$extraOids], true);
+        $rows = $this->portTable([...$this->ifMibOids(['ifTable', ...$ifX]), ...$this->portDiscoveryOids()], true);
         $available = [];
         $bridgeIndexes = null;
         foreach ($rows as $bridgePort => $row) {
@@ -70,23 +54,24 @@ trait IfMib
         if ($ports === []) {
             return [];
         }
-        $rows = array_intersect_key($this->collectPortRows($ports, $selected), $ports);
+        $rows = array_intersect_key($this->pollPortRows($ports, $selected), $ports);
         $association = $this->portAssociationMode();
         if ($association === 'ifIndex') {
             return $rows;
         }
 
+        $device = $this->getDevice();
+        $portsByName = $association === 'ifAlias' ? collect($ports)->keyBy('ifName') : null;
         // An ifIndex can be reused between discoveries. Wait for discovery to associate the new interface.
         foreach ($rows as $index => $row) {
-            $identity = $row[$association] ?? null;
-            if ($association === 'ifAlias') {
-                $override = $this->getDevice()->getAttrib('ifName:' . ($row['ifName'] ?? ''));
-                $identity = $override === '1' ? $ports[$index]->ifAlias : ($override ?? $identity);
+            $port = $ports[$index];
+            $identity = PortIdentity::withFallbacks(PortIdentity::normalize($row));
+            if ($portsByName !== null) {
+                $keepStoredAlias = ! empty($row['keepStoredAlias']) && $port->ifName === $identity['ifName'];
+                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName, $keepStoredAlias ? $port : null);
+                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
             }
-            if (($identity ?? '') === '') {
-                $identity = $row[$association === 'ifDescr' ? 'ifName' : 'ifDescr'] ?? '';
-            }
-            if (trim((string) $identity) !== (string) $ports[$index]->getRawOriginal($association)) {
+            if ($identity[$association] !== (string) $port->getRawOriginal($association)) {
                 unset($rows[$index]);
             }
         }
@@ -94,8 +79,10 @@ trait IfMib
         return $rows;
     }
 
-    protected function pollIfMibRows(array $knownPorts, bool $selected, array $extraOids): array
+    /** @param array<int, Port> $knownPorts */
+    protected function pollPortRows(array $knownPorts, bool $selected): array
     {
+        $extraOids = $this->portPollingOids($selected);
         $identity = $this->portIdentityColumns();
         $stored = $this->getDevice()->getAttrib('ports_if_mib_columns');
         $columns = $this->portMetricColumns();
@@ -147,7 +134,7 @@ trait IfMib
             return $columns;
         }
 
-        return [...$columns, ...array_values(self::HIGH_CAPACITY_COUNTERS)];
+        return [...$columns, ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS)];
     }
 
     private function regularPortData(array $indexes, array $columns, array $extraOids, bool $columnsDiscovered): array
@@ -160,7 +147,7 @@ trait IfMib
         }
 
         // Prefer the 64-bit column when the device supports both widths.
-        $fallbacks = array_intersect(self::HIGH_CAPACITY_COUNTERS, $columns);
+        $fallbacks = array_intersect(PortMeasurement::HIGH_CAPACITY_COUNTERS, $columns);
         $fallbacks = array_intersect_key($fallbacks, array_flip($columns));
         $primary = array_diff($columns, array_keys($fallbacks));
         $rows = $this->portTable([...$this->ifMibOids($primary), ...$extraOids], true);
@@ -221,7 +208,7 @@ trait IfMib
         return $rows;
     }
 
-    private function etherLikeOids(bool $selected): array
+    protected function portPollingOids(bool $selected): array
     {
         if (! LibrenmsConfig::get('enable_ports_etherlike')) {
             return [];
