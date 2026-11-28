@@ -83,9 +83,7 @@ final class AvtechTest extends InMemoryDbTestCase
     }
 
     /**
-     * The walked avtech oids that are not of the given mib, every one when it is null
-     *
-     * @return list<string>
+     * @return list<string> walked avtech oids not of $mib
      */
     private function otherProducts(?string $mib): array
     {
@@ -94,9 +92,7 @@ final class AvtechTest extends InMemoryDbTestCase
     }
 
     /**
-     * An avtech device, $next is the answer to the getnext of the products subtree, which must not be sent when it is null.
-     * The walks of the $timeouts oids time out, the others answer nothing.
-     *
+     * @param  RawSnmpResponse|string|null  $next  the getnext answer, null when it must not be sent
      * @param  list<string>  $timeouts
      */
     private function avtech(string $sysObjectId, RawSnmpResponse|string|null $next = null, array $timeouts = []): OS

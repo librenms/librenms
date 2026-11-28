@@ -36,10 +36,8 @@ use SnmpQuery;
 
 class Avtech extends OS
 {
-    /** an oid under the products subtree, the first group is the product number */
     private const string PRODUCT_OID = '/^\.?1\.3\.6\.1\.4\.1\.20916\.1\.(\d+)(\.|$)/';
 
-    /** @var array<string, SensorType> RoomAlert MAX channel types */
     private const array MAX_CHANNEL_TYPES = [
         'Temperature' => SensorType::Temperature,
         'Humidity' => SensorType::Humidity,
@@ -50,20 +48,16 @@ class Avtech extends OS
         'Switch' => SensorType::State,
     ];
 
-    /** @var list<string> RoomAlert MAX channel group labels that do not name the sensor */
+    /** group labels that do not name the sensor */
     private const array MAX_GENERIC_GROUP_LABELS = ['Temperature & Humidity', 'Wireless', 'Temperature', 'Humidity'];
 
-    /** the product number, 0 when the device has none, null when it did not answer, false until it is looked up */
-    private int|false|null $product = false;
-
     /**
-     * The yaml has the sensors of every model, only walk those of the product of the device.
-     *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
      * @return array<string, array<int|string, mixed>>
      */
     protected function walkSensorYaml(array $yaml): array
     {
+        // only walk the yaml of the device's product
         foreach ($yaml as $class => $section) {
             $yaml[$class]['data'] = array_values(array_filter(
                 $section['data'] ?? [],
@@ -74,36 +68,24 @@ class Avtech extends OS
         return parent::walkSensorYaml($yaml);
     }
 
-    /**
-     * The sysObjectID is the product oid, the S models have the bare enterprise oid instead.
-     * Their product is that of the first oid of the products subtree.
-     * Every product matches when the device does not answer.
-     */
     private function isProduct(int $product): bool
     {
-        if ($this->product === false) {
-            $this->product = null;
-            $oid = (string) $this->getDevice()->sysObjectID;
+        $oid = (string) $this->getDevice()->sysObjectID;
 
-            if (! preg_match(self::PRODUCT_OID, $oid)) {
-                $response = SnmpQuery::numeric()->next('.1.3.6.1.4.1.20916.1');
-                if ($response->hasConnectionError()) {
-                    return true;
-                }
-
-                $oid = (string) array_key_first($response->values());
+        // the S models have the bare enterprise oid
+        if (! preg_match(self::PRODUCT_OID, $oid)) {
+            $response = SnmpQuery::cache()->numeric()->next('.1.3.6.1.4.1.20916.1');
+            if ($response->hasConnectionError()) {
+                return true;
             }
 
-            $this->product = preg_match(self::PRODUCT_OID, $oid, $matches) ? (int) $matches[1] : 0;
+            $oid = (string) array_key_first($response->values());
         }
 
-        return $this->product === null || $this->product === $product;
+        return preg_match(self::PRODUCT_OID, $oid, $matches) && (int) $matches[1] === $product;
     }
 
     /**
-     * The channels of the RoomAlert MAX, their type gives the sensor class.
-     * They are named after their sensor and, when it has a label of its own, their channel group.
-     *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors(SensorType::Charge, SensorType::Count, SensorType::Humidity, SensorType::Signal, SensorType::State, SensorType::Temperature)]
@@ -114,7 +96,6 @@ class Avtech extends OS
             return $sensors;
         }
 
-        // the numeric channelKey is the index of the sensors
         $channels = SnmpQuery::numericIndex()->walk([
             'ROOMALERT-MAX-BASE-STATION-MIB::channelGroupReference',
             'ROOMALERT-MAX-BASE-STATION-MIB::channelType',
@@ -136,7 +117,7 @@ class Avtech extends OS
                 continue;
             }
 
-            // the group reference is baseMac_sensorMac_groupType_groupIndex
+            // baseMac_sensorMac_groupType_groupIndex
             $groupReference = $channel['ROOMALERT-MAX-BASE-STATION-MIB::channelGroupReference'] ?? '';
             $sensorName = $sensorNames[explode('_', $groupReference)[1] ?? ''] ?? null;
             $groupLabel = $groupLabels[$groupReference] ?? null;
@@ -179,9 +160,6 @@ class Avtech extends OS
     }
 
     /**
-     * The numbered sensors of the RoomAlert 32E/W, the MIB gives each one its own scalar.
-     * It has no labels, its WiSH sensors are where the other models have their labels.
-     *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors(SensorType::Humidity, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
@@ -274,10 +252,7 @@ class Avtech extends OS
     }
 
     /**
-     * The RoomAlert MAX sensor names by MAC address as the group reference has it, such as 00:BE:44:EA:3E:CA.
-     * The numeric index is the six bytes of the address.
-     *
-     * @return array<string, string>
+     * @return array<string, string> by MAC address, such as 00:BE:44:EA:3E:CA
      */
     private function roomAlertMaxSensorNames(): array
     {
@@ -293,10 +268,7 @@ class Avtech extends OS
     }
 
     /**
-     * The RoomAlert MAX channel group labels by group reference.
-     * The numeric index is the length of the reference followed by its characters.
-     *
-     * @return array<string, string>
+     * @return array<string, string> by group reference
      */
     private function roomAlertMaxGroupLabels(): array
     {
