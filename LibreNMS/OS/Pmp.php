@@ -35,6 +35,7 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessErrorsDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
+use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSsrDiscovery;
@@ -46,6 +47,7 @@ use LibreNMS\RRD\RrdDefinition;
 class Pmp extends OS implements
     OSPolling,
     WirelessRssiDiscovery,
+    WirelessPowerDiscovery,
     WirelessSnrDiscovery,
     WirelessFrequencyDiscovery,
     WirelessUtilizationDiscovery,
@@ -286,6 +288,30 @@ class Pmp extends OS implements
                 'pmp',
                 0,
                 'Cambium RSSI',
+                null
+            ),
+        ];
+    }
+
+    /**
+     * Discover wireless receive power (SM only). This is in dBm. Type is power.
+     *
+     * @return list<WirelessSensor>
+     */
+    public function discoverWirelessPower(): array
+    {
+        if ($this->isAp()) {
+            return [];
+        }
+
+        return [
+            new WirelessSensor(
+                WirelessSensorType::Power,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.161.19.3.2.2.21.0', // WHISP-SM-MIB::radioDbmInt.0
+                'pmp-rx',
+                0,
+                'Cambium Receive Power',
                 null
             ),
         ];
