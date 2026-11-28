@@ -9,6 +9,7 @@ use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Modules\Core;
 use LibreNMS\Polling\Method\Config\BmcConfig;
 use LibreNMS\Polling\Method\Config\PollingMethodConfig;
@@ -111,11 +112,15 @@ final class BmcPollingMethod extends PollingMethod
 
         $bmc = BmcSnmp::device($device, $config);
         $bmc->sysDescr = (string) $sysDescr->value();
-        $bmc->sysObjectID = (string) $backend->get($config->hostname, ['SNMPv2-MIB::sysObjectID.0'], $config, $options)->value();
+
+        // the usual detection matches sysObjectID numerically
+        $oidOptions = SnmpQueryOptions::quickPrint();
+        $oidOptions->oidFormat = SnmpOidOutput::Numeric;
+        $bmc->sysObjectID = (string) $backend->get($config->hostname, ['SNMPv2-MIB::sysObjectID.0'], $config, $oidOptions)->value();
 
         return ProbeResult::success([
             'bmc_os' => Core::detectOS($bmc, false),
-            'sysDescr' => (string) $sysDescr->value(),
+            'sysDescr' => (string) $bmc->sysDescr,
             'sysObjectID' => (string) $bmc->sysObjectID,
         ]);
     }

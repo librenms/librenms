@@ -8,8 +8,10 @@ use App\Models\Secret;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Polling\Method\Config\BmcConfig;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\Methods\BmcPollingMethod;
@@ -77,7 +79,8 @@ final class BmcPollingMethodTest extends TestCase
             ->once()
             ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysDescr.0 = Dell Out-of-band SNMP Agent for Remote Access Controller', '', 0));
         $backend->shouldReceive('get')
-            ->withArgs(fn (string $target, array $oids) => $oids === ['SNMPv2-MIB::sysObjectID.0'])
+            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) => $oids === ['SNMPv2-MIB::sysObjectID.0']
+                && $options->oidFormat === SnmpOidOutput::Numeric)
             ->once()
             ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.674.10892.5.1.1.1', '', 0));
 
