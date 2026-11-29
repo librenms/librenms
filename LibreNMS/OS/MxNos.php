@@ -20,6 +20,11 @@ class MxNos extends Generic
         return $this->withMoxaPortData($ports, $oids);
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  list<string>  $oids
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withMoxaPortData(array $ports, array $oids): array
     {
         foreach ($this->portTable($oids) as $index => $row) {

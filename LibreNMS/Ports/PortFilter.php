@@ -8,8 +8,14 @@ use Illuminate\Support\Str;
 final readonly class PortFilter
 {
     private bool $allowEmptyDescription;
+
+    /** @var array<array-key, string> */
     private array $allowed;
+
+    /** @var array<string, array<array-key, string>> */
     private array $excluded;
+
+    /** @var array<string, array<array-key, string>> */
     private array $patterns;
 
     public function __construct(?string $os)
@@ -28,6 +34,7 @@ final readonly class PortFilter
         ];
     }
 
+    /** @param array<string, mixed> $port */
     public function accepts(array $port): bool
     {
         $description = $port['ifDescr'] ?? '';

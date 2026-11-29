@@ -9,11 +9,16 @@ class NokiaIsam extends Generic
     public function discoverPorts(): PortInventory
     {
         $ports = $this->discoverPortRows();
-        $complete = $this->addIhubPorts($ports, ['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
+        $ihub = $this->ihubPortRows(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
+        $ports = array_replace_recursive($ports, $ihub ?? []);
 
-        return new PortInventory($this->withCustomerAliases($ports), $complete, $this->portAssociationMode());
+        return new PortInventory($this->withCustomerAliases($ports), $ihub !== null, $this->portAssociationMode());
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withCustomerAliases(array $ports): array
     {
         foreach ($this->portTable('ITF-MIB-EXT::asamIfExtCustomerId') as $index => $row) {
@@ -25,22 +30,26 @@ class NokiaIsam extends Generic
         return $ports;
     }
 
-    private function addIhubPorts(array &$ports, array $oids): bool
+    /**
+     * @param  array<int, string>  $oids
+     * @return array<array-key, array<string, mixed>>|null
+     */
+    private function ihubPortRows(array $oids): ?array
     {
         // Some ISAMs expose no ihub context. Its absence must not retire previously seen ports.
         $context = \SnmpQuery::context('ihub')->hideMib()->enumStrings()->walk($oids);
         if ($context->hasConnectionError() || $context->exitCode !== 0) {
-            return false;
+            return null;
         }
-        $context->valuesByIndex($ports);
 
-        return true;
+        return $context->valuesByIndex();
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $this->addIhubPorts($ports, $this->ifMibOids([...$this->portIdentityColumns(), ...$this->portMetricColumns()]));
+        $ihub = $this->ihubPortRows($this->ifMibOids([...$this->portIdentityColumns(), ...$this->portMetricColumns()]));
+        $ports = array_replace_recursive($ports, $ihub ?? []);
         if ($this->portAssociationMode() === 'ifAlias') {
             $ports = $this->withCustomerAliases($ports);
         }

@@ -14,6 +14,7 @@ interface PortDataSource
      * Return measurements for discovered interfaces, keyed by their inventory index.
      *
      * @param  array<int, Port>  $ports  Enabled ports indexed by ifIndex.
+     * @return array<int, array<string, mixed>>
      */
     public function pollPorts(array $ports, bool $selected): array;
 }

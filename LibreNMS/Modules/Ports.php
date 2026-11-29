@@ -92,7 +92,11 @@ class Ports extends LegacyModule
         }
     }
 
-    /** @param Collection<int, Port> $ports */
+    /**
+     * @param  Collection<int, Port>  $ports
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, float|int|string|null>>
+     */
     private function recordSamples(Device $device, Collection $ports, array $rows, int $time): array
     {
         $base = $extended = $samples = [];

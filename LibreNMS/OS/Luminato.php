@@ -14,6 +14,10 @@ class Luminato extends Generic
         return $this->withPortStatus(parent::pollPortRows($knownPorts, $selected));
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPortStatus(array $ports): array
     {
         foreach ($ports as &$port) {

@@ -44,12 +44,14 @@ final readonly class PortMeasurement
         }
     }
 
+    /** @return array{PortPwrAllocated: mixed, PortPwrAvailable: mixed, PortConsumption: mixed, PortMaxPwrDrawn: mixed} */
     public static function powerFields(mixed $allocated, mixed $available, mixed $consumption, mixed $peak): array
     {
         return ['PortPwrAllocated' => $allocated, 'PortPwrAvailable' => $available,
             'PortConsumption' => $consumption, 'PortMaxPwrDrawn' => $peak];
     }
 
+    /** @param array<string, mixed> $row */
     public static function updateLink(Device $device, Port $port, array $row): void
     {
         $data = Arr::only($row, ['ifAdminStatus', 'ifOperStatus']);
@@ -75,7 +77,12 @@ final readonly class PortMeasurement
         $port->save();
     }
 
-    /** Build the main and extended counter rows from the last committed sample. */
+    /**
+     * Build the main and extended counter rows from the last committed sample.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array{array<string, float|int|string|null>, array<string, float|int|string|null>}
+     */
     public static function sample(Port $port, array $row, int $time): array
     {
         $period = $port->poll_time ? $time - $port->poll_time : null;
@@ -110,6 +117,10 @@ final readonly class PortMeasurement
         return [$base, $extended];
     }
 
+    /**
+     * @param  array<string, float|int|string|null>  $counters
+     * @param  array<string, mixed>  $row
+     */
     public function store(DataStorageInterface $store, Device $device, Port $port, array $counters, array $row): void
     {
         $fields = [];
@@ -158,6 +169,7 @@ final readonly class PortMeasurement
         }
     }
 
+    /** @param array<string, mixed> $fields */
     private static function storeExtra(DataStorageInterface $store, Device $device, Port $port, string $measurement, string $suffix, string $type, array $fields): void
     {
         $definition = RrdDefinition::make();

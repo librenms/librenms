@@ -17,6 +17,10 @@ class AdvaFsp150cp extends Generic
         return $association === 'ifIndex' ? $ports : $this->withPhysicalPortNames($ports, includeAlias: $association === 'ifAlias');
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPhysicalPortNames(array $ports, bool $includeAlias = true): array
     {
         $oids = $includeAlias ? ['FSP150-MIB::fsp150IfConfigUserString'] : [];

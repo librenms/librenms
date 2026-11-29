@@ -22,6 +22,11 @@ class CxrTs extends Generic
         return $this->withSerialPorts($ports, $oids);
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  list<string>  $oids
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withSerialPorts(array $ports, array $oids): array
     {
         foreach ($this->portTable($oids, true) as $index => $row) {

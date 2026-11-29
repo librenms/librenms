@@ -15,7 +15,7 @@ use LibreNMS\Util\Mac;
 
 final readonly class PortInventory
 {
-    /** @param array<int, array> $rows Interfaces keyed by ifIndex. */
+    /** @param array<array-key, array<string, mixed>> $rows Raw discovery rows keyed by SNMP index. */
     public function __construct(public array $rows, public bool $complete = true, private string $association = 'ifIndex')
     {
     }
@@ -117,7 +117,10 @@ final readonly class PortInventory
         return $reported[$this->association] === $key ? null : $port;
     }
 
-    /** @return array<model-property<Port>, mixed> */
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<model-property<Port>, mixed>
+     */
     private function metadata(array $row): array
     {
         $data = array_intersect_key($row, array_flip(['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
