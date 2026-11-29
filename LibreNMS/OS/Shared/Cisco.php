@@ -1223,7 +1223,12 @@ class Cisco extends OS implements
                 $vrfs->push($vrf);
             }
 
-            $vrf->context_name ??= Oid::stringFromOid((string) $index);
+            $context = Oid::stringFromOid((string) $index);
+            if (str_starts_with($context, 'vpls_') && empty($vrf->mplsVpnVrfRouteDistinguisher)) {
+                continue;
+            }
+
+            $vrf->context_name ??= $context;
         }
 
         return $vrfs;
