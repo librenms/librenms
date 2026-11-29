@@ -137,7 +137,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
             'context_name' => 'ctx-blue',
             'context_manual' => true,
             'vrf_manual' => true,
-            'context_enabled' => false,
+            'context_enabled' => true,
         ]);
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($device);
@@ -149,8 +149,8 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
 
         $module->discover($os);
 
-        $this->assertFalse($device->vrfs()->sole()->context_enabled);
-        $this->assertSame([], $module->probed);
+        $this->assertTrue($device->vrfs()->sole()->context_enabled);
+        $this->assertSame(['ctx-blue'], $module->probed);
     }
 }
 
