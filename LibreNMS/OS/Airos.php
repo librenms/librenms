@@ -109,11 +109,6 @@ class Airos extends OS implements
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.6.1.4.1'; //UBNT-AirMAX-MIB::ubntAirMaxCapacity.1
 
-        // airOS 8 still answers ubntAirMaxCapacity, but always with 0
-        if (! \SnmpQuery::get($oid)->value()) {
-            return [];
-        }
-
         return [
             new WirelessSensor(WirelessSensorType::Capacity, $this->getDeviceId(), $oid, 'airos', 1, 'airMAX Capacity'),
         ];
@@ -206,11 +201,6 @@ class Airos extends OS implements
     {
         $oidAirMax = '.1.3.6.1.4.1.41112.1.4.6.1.3.1'; //OLD UBNT-AirMAX-MIB::ubntAirMaxQuality.1
 
-        // airOS 8 still answers ubntAirMaxQuality, but always with 0
-        if (! \SnmpQuery::get($oidAirMax)->value()) {
-            return [];
-        }
-
         return [
             new WirelessSensor(WirelessSensorType::Quality, $this->getDeviceId(), $oidAirMax, 'airos', 1, 'airMAX Quality'),
         ];
@@ -232,7 +222,7 @@ class Airos extends OS implements
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $rx_oid, 'airos-rx', 1, 'Rx Rate'),
         ];
 
-        // Link capacity per associated station, in kbps. On airOS 8 the airMAX capacity is always 0.
+        // Link capacity per associated station, in kbps. On airOS 8.7 the airMAX capacity stays at 0.
         // Discovery does not apply the multiplier to the current value, so pass it already in bps.
         $stations = \SnmpQuery::numericIndex()->walk([
             'UBNT-AirMAX-MIB::ubntStaName',
