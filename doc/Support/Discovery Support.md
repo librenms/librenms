@@ -189,16 +189,6 @@ with history data.
 Contexts come from the device (CISCO-CONTEXT-MAPPING-MIB) or are added under Device -> Edit -> Routing.
 Each discovery checks that a context answers. The routing modules walk the default context and every
 context that answered, unless it is disabled under Device -> Edit -> Routing.
-Newly discovered or manually added contexts are enabled by default; use
-Device -> Edit -> Routing to enable or disable individual contexts.
-The default SNMP context, VLAN contexts and an explicitly configured device
-SNMP context are not affected. Data from disabled, removed, or non-answering
-VRF contexts can be removed under Device -> Edit -> Routing. Historical routes
-are retained according to the normal route retention policy. Some modules also
-remove data for removed contexts during their normal synchronization.
-The routing page shows whether removable context data is present (excluding
-historical routes) and prompts for cleanup when a context with removable data
-is disabled. Declining keeps the data.
 
 `cisco-cef`: CEF detection and support.
 
