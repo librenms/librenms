@@ -108,14 +108,14 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         ]);
         $mapping = [
             (string) Oid::encodeString('vpls_existing') => 'existing',
+            (string) Oid::encodeString('vpls_empty_rd') => 'empty-rd',
             (string) Oid::encodeString('normal') => 'normal',
+            (string) Oid::encodeString('vpls_with_rd') => 'with-rd',
             (string) Oid::encodeString('VPLS_upper') => 'upper',
             (string) Oid::encodeString('vpls_manual') => 'manual',
             (string) Oid::encodeString('vpls_unlisted') => 'unlisted',
             (string) Oid::encodeString('vpls_alternate') => 'alternate',
             (string) Oid::encodeString('regular') => 'alternate',
-            (string) Oid::encodeString('vpls_with_rd') => 'with-rd',
-            (string) Oid::encodeString('vpls_empty_rd') => 'empty-rd',
         ];
         $response = Mockery::mock(SnmpResponse::class);
         $response->shouldReceive('throwIfConnectionError')->andReturnSelf();
@@ -130,7 +130,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $os->shouldReceive('getDevice')->andReturn($device);
         $os->shouldReceive('discoverVrfs')->andReturnUsing(fn () => $cisco->mapContexts(collect([
             new VrfModel(['vrf_oid' => '1', 'vrf_name' => 'existing', 'context_name' => null]),
-            new VrfModel(['vrf_oid' => '2', 'vrf_name' => 'normal']),
+            new VrfModel(['vrf_oid' => '2', 'vrf_name' => 'normal', 'mplsVpnVrfRouteDistinguisher' => '65000:2']),
             new VrfModel(['vrf_oid' => '3', 'vrf_name' => 'upper']),
             new VrfModel(['vrf_oid' => '4', 'vrf_name' => 'manual']),
             new VrfModel(['vrf_oid' => '5', 'vrf_name' => 'alternate']),
