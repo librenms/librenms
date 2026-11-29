@@ -4,7 +4,9 @@ namespace App\Policies;
 
 use App\Facades\Permissions;
 use App\Models\IsisAdjacency;
+use App\Models\Port;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class IsisAdjacencyPolicy
 {
@@ -38,7 +40,9 @@ class IsisAdjacencyPolicy
      */
     public function view(User $user, IsisAdjacency $isisAdjacency): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
+        // The list scope (hasPortAccess) returns every adjacency to a port.viewAll holder,
+        // so view() must grant the same rows or show/relationship links would 403 what the list shows.
+        if ($this->hasGlobalPermission($user, 'viewAll') || Gate::forUser($user)->allows('viewAll', Port::class)) {
             return true;
         }
 

@@ -223,6 +223,24 @@ final class IsisAdjacencyApiTest extends DBTestCase
         $this->getJson(self::URI . '/' . $hidden->id)->assertForbidden();
     }
 
+    public function testPortViewAllSeesEveryAdjacencyInListAndShow(): void
+    {
+        // port.viewAll grants all adjacencies in the list (hasPortAccess), so the adjacency's own
+        // view policy must agree: self link and the port relationship resolve rather than 403.
+        // The device relationship still depends on device access, by the related resource's own policy.
+        $adjacency = $this->adjacencyOnDevice(Device::factory()->create(), ['isisISAdjNeighSysID' => 'visible']);
+        Sanctum::actingAs($this->userWithPermissions(['routing.view', 'port.viewAll']));
+
+        $this->getJson(self::URI)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.attributes.neighborSystemId', 'visible');
+        $this->getJson(self::URI . '/' . $adjacency->id)->assertOk();
+        $this->getJson(self::URI . '/' . $adjacency->id . '/port')->assertOk();
+        // no device grant, so the device the adjacency points at is still its own resource's call
+        $this->getJson(self::URI . '/' . $adjacency->id . '/device')->assertForbidden();
+    }
+
     public function testDeviceAndPortRelationshipEndpoints(): void
     {
         $device = Device::factory()->create();
