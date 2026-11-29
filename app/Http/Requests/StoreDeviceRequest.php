@@ -76,7 +76,7 @@ class StoreDeviceRequest extends FormRequest
 
             // Settings validation rules
             $rules["polling_methods.{$method}.settings"] = ['nullable', 'array'];
-            foreach ($pollingMethod->definition()->rules() as $key => $rule) {
+            foreach ($pollingMethod->definition()->forDeviceAddForm()->rules() as $key => $rule) {
                 $rules["polling_methods.{$method}.settings.{$key}"] = $rule;
             }
         }
