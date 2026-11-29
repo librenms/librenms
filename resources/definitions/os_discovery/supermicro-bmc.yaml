@@ -6,6 +6,8 @@ modules:
             - ATEN-IPMI-MIB::bmcMinorVesion.0
             - ATEN-IPMI-MIB::bmcBuildVesion.0
         version_template: '{{ ATEN-IPMI-MIB::bmcMajorVesion.0 }}.{{ ATEN-IPMI-MIB::bmcMinorVesion.0 }}.{{ ATEN-IPMI-MIB::bmcBuildVesion.0 }}'
+        version_replace:
+            - '/\.$/' # some BMC firmwares (e.g. X10 3.88, X11SSH 1.71) have no build number
         features: ATEN-IPMI-MIB::biosVesion.0
         features_template: "Bios {{ ATEN-IPMI-MIB::biosVesion.0 }}"
         serial: ATEN-IPMI-MIB::productSerialNumber.0
