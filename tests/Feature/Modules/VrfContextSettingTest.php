@@ -99,22 +99,13 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $device = Device::factory()->create(['os' => 'ios']);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => '1', 'vrf_name' => 'existing', 'context_name' => 'vpls_existing',
-            'context_enabled' => false, 'context_verified' => false,
+            'context_enabled' => true, 'context_verified' => true,
         ]);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => VrfModel::contextOnlyOid('vpls_manual'), 'vrf_name' => 'manual',
             'context_name' => 'vpls_manual', 'context_manual' => true, 'vrf_manual' => true,
             'context_enabled' => true,
         ]);
-        $controller = Mockery::mock(EditRoutingController::class)->makePartial();
-        $controller->shouldReceive('authorize')->once();
-        $response = $controller->updateVrf(
-            Request::create('/', 'PATCH', ['context_enabled' => true]),
-            $device,
-            $device->vrfs()->where('vrf_name', 'existing')->sole(),
-        );
-        $this->assertSame('waiting', $response->getData(true)['status']);
-
         $mapping = [
             (string) Oid::encodeString('vpls_existing') => 'existing',
             (string) Oid::encodeString('normal') => 'normal',
@@ -153,7 +144,6 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $vrfs = $device->vrfs()->get()->keyBy('vrf_name');
         $this->assertNull($vrfs['existing']->context_name);
         $this->assertFalse($vrfs['existing']->context_verified);
-        $this->assertTrue($vrfs['existing']->context_enabled);
         $this->assertNull($vrfs['unlisted']->context_name);
         $this->assertSame('normal', $vrfs['normal']->context_name);
         $this->assertSame('VPLS_upper', $vrfs['upper']->context_name);

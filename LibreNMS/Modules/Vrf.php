@@ -181,8 +181,6 @@ class Vrf implements Module
     private function updateContextStatus(VrfModel $vrf, ?VrfModel $existing, bool $checkContexts): void
     {
         if ($vrf->context_name === null) {
-            // Discovery may omit the attribute; sync must still clear an existing context.
-            $vrf->context_name = null;
             $vrf->context_verified = false;
             $vrf->context_failures = 0;
 
