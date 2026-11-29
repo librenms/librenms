@@ -64,7 +64,8 @@
                                     <span :class="statuses[vrf.status].class" :title="statuses[vrf.status].title" x-text="statuses[vrf.status].text"></span>
                                 </td>
                                 <td>
-                                    <span x-text="vrf.context === null ? '-' : (dataContexts.some(item => item.name === vrf.context) ? @js(__('Data present')) : @js(__('No data')))"></span>
+                                    <span x-show="! cleanupContexts.some(item => item.name === vrf.context)"
+                                          x-text="vrf.context === null ? '-' : (dataContexts.some(item => item.name === vrf.context) ? @js(__('Data present')) : @js(__('No data')))"></span>
                                     <template x-if="cleanupContexts.some(item => item.name === vrf.context)">
                                         <button type="button" class="btn btn-xs btn-danger"
                                                 x-on:click="cleanup(cleanupContexts.find(item => item.name === vrf.context))"
