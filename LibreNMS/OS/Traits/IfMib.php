@@ -16,11 +16,13 @@ trait IfMib
         return new PortInventory($this->discoverPortRows(), association: $this->portAssociationMode());
     }
 
+    /** @return list<string> */
     protected function portDiscoveryOids(): array
     {
         return ['Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'];
     }
 
+    /** @return array<array-key, array<string, mixed>> */
     protected function discoverPortRows(): array
     {
         $ifX = $this->hasBrokenIfXEntry()
@@ -79,7 +81,10 @@ trait IfMib
         return $rows;
     }
 
-    /** @param array<int, Port> $knownPorts */
+    /**
+     * @param  array<int, Port>  $knownPorts
+     * @return array<array-key, array<string, mixed>>
+     */
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $extraOids = $this->portPollingOids($selected);
@@ -101,6 +106,7 @@ trait IfMib
         return $rows;
     }
 
+    /** @return list<string> */
     protected function portIdentityColumns(): array
     {
         return match ($this->portAssociationMode()) {
@@ -122,11 +128,18 @@ trait IfMib
         return in_array($hardware, array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($this->getName(), 'bad_ifXEntry', [])), true);
     }
 
+    /**
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, string>  $columns
+     * @return array<TKey, string>
+     */
     protected function ifMibOids(array $columns): array
     {
         return array_map(fn ($field) => "IF-MIB::$field", $columns);
     }
 
+    /** @return array<int, string> */
     protected function portMetricColumns(): array
     {
         $columns = ['ifOperStatus', 'ifAdminStatus', 'ifLastChange', ...PortMeasurement::COUNTERS];
@@ -137,6 +150,12 @@ trait IfMib
         return [...$columns, ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS)];
     }
 
+    /**
+     * @param  list<int>  $indexes
+     * @param  list<string>  $columns
+     * @param  list<string>  $extraOids
+     * @return array<array-key, array<string, mixed>>
+     */
     private function regularPortData(array $indexes, array $columns, array $extraOids, bool $columnsDiscovered): array
     {
         $snmp = $this->getDevice()->polling()->snmp();
@@ -162,6 +181,13 @@ trait IfMib
         return $fallback ? array_replace_recursive($rows, $this->portTable($this->ifMibOids($fallback), true)) : $rows;
     }
 
+    /**
+     * @param  array<int, Port>  $selected
+     * @param  list<string>  $identity
+     * @param  array<int, string>  $columns
+     * @param  list<string>  $extraOids
+     * @return array<array-key, array<string, mixed>>
+     */
     private function selectedPortData(array $selected, array $identity, array $columns, array $extraOids): array
     {
         $linkFields = ['ifOperStatus', 'ifAdminStatus'];
@@ -191,6 +217,11 @@ trait IfMib
         return array_replace_recursive($rows, $details);
     }
 
+    /**
+     * @param  list<int>  $indexes
+     * @param  array<array-key, string>  $columns
+     * @return array<array-key, array<string, mixed>>
+     */
     private function getPortColumns(array $indexes, array $columns): array
     {
         $rows = [];
@@ -212,6 +243,7 @@ trait IfMib
         return $rows;
     }
 
+    /** @return list<string> */
     protected function portPollingOids(bool $selected): array
     {
         if (! LibrenmsConfig::get('enable_ports_etherlike')) {
@@ -224,6 +256,10 @@ trait IfMib
         return array_map(fn ($field) => 'EtherLike-MIB::dot3Stats' . $field, PortMeasurement::ETHERLIKE);
     }
 
+    /**
+     * @param  string|array<array-key, string>  $oids
+     * @return array<array-key, array<string, mixed>>
+     */
     protected function portTable(string|array $oids, bool $enumStrings = false): array
     {
         $query = SnmpQuery::device($this->getDevice())->hideMib();
@@ -239,7 +275,13 @@ trait IfMib
         return $response->valuesByIndex();
     }
 
-    /** Map available vendor columns to IF-MIB names, retaining genuine zeroes. */
+    /**
+     * Map available vendor columns to IF-MIB names, retaining genuine zeroes.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, string>  $columns
+     * @return array<string, mixed>
+     */
     protected function mapPortFields(array $row, array $columns): array
     {
         $fields = [];

@@ -16,6 +16,10 @@ class Advantech extends Generic
         return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPortAliases(array $ports): array
     {
         foreach ($this->portTable('ADVANTECH-EKI-PRONEER-MIB::description') as $index => $values) {

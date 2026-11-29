@@ -24,6 +24,10 @@ class Wavence extends Generic
         return $ports;
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withoutNullPortNames(array $ports): array
     {
         foreach ($ports as &$port) {

@@ -14,6 +14,11 @@ class MlosNsp extends Generic
         return $this->withTrellixPorts(parent::pollPortRows($knownPorts, $selected), ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table']);
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  string|list<string>  $oids
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withTrellixPorts(array $ports, string|array $oids): array
     {
         $rows = $this->portTable($oids);

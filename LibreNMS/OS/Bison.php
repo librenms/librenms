@@ -19,6 +19,10 @@ class Bison extends Generic
         return $this->virtualPortRows($columns);
     }
 
+    /**
+     * @param  list<string>  $columns
+     * @return array<int, array<string, mixed>>
+     */
     private function virtualPortRows(array $columns): array
     {
         $ports = [];

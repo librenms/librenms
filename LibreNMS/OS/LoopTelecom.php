@@ -16,6 +16,10 @@ class LoopTelecom extends Generic
         return $this->ethernetPortRows($traffic);
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $traffic
+     * @return array<int, array<string, mixed>>
+     */
     private function ethernetPortRows(array $traffic): array
     {
         $ports = [];

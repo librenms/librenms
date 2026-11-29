@@ -14,6 +14,7 @@ class ExalinkFusion extends Generic
         return $this->fusionPortRows();
     }
 
+    /** @return array<int, array<string, mixed>> */
     private function fusionPortRows(): array
     {
         $ports = [];

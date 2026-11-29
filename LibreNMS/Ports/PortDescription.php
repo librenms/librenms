@@ -22,6 +22,7 @@ final class PortDescription
             && str_ends_with($file, '.php') && is_file($file) ? $file : null;
     }
 
+    /** @param array<string, mixed> $row */
     public function apply(Port $port, Device $device, array $row, ?string $override): void
     {
         if ($this->file !== null) {
@@ -33,6 +34,10 @@ final class PortDescription
         $port->port_descr_speed = $device->getAttrib('port_descr_speed:' . $port->ifName, $port->port_descr_speed);
     }
 
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
     private function parse(Port $model, Device $deviceModel, array $row, ?string $override): array
     {
         if (! $this->callback) {

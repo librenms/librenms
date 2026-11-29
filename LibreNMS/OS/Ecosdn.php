@@ -16,6 +16,10 @@ class Ecosdn extends Generic
         return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPortAliases(array $ports): array
     {
         $aliases = \SnmpQuery::numeric()->walk('.1.3.6.1.4.1.45555.3.2.1.10')->throwIfConnectionError()->values();

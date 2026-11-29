@@ -16,6 +16,10 @@ class VmwareVcsa extends Shared\Unix
         return $this->portAssociationMode() !== 'ifIndex' ? $this->withPortNames($ports) : $ports;
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPortNames(array $ports): array
     {
         foreach ($ports as &$port) {

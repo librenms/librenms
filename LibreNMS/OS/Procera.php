@@ -18,6 +18,10 @@ class Procera extends Shared\Unix
         return $this->withPacketLogicPorts(parent::pollPortRows($knownPorts, $selected), 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable');
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withPacketLogicPorts(array $ports, string $extraOid): array
     {
         $oids = ['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', $extraOid];

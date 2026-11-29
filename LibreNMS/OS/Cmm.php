@@ -20,6 +20,10 @@ class Cmm extends Generic
         return $this->withSwitchPorts(parent::pollPortRows($knownPorts, $selected), 'CMM3-MIB::cmmSwitchTable');
     }
 
+    /**
+     * @param  array<array-key, array<string, mixed>>  $ports
+     * @return array<array-key, array<string, mixed>>
+     */
     private function withSwitchPorts(array $ports, string $switchOid): array
     {
         $rows = $this->portTable([$switchOid, 'CMM3-MIB::cmmPortTable']);
