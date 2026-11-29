@@ -185,6 +185,35 @@ final class VrfContextCleanupTest extends InMemoryDbTestCase
         $this->assertSame(1, $device->bgppeers()->count());
     }
 
+    public function testRoutingReportsStoredDataForActiveAndInactiveContexts(): void
+    {
+        $this->withoutMiddleware(CheckInstalled::class);
+        Role::findOrCreate('admin');
+        $admin = User::factory()->create(['enabled' => 1]);
+        $admin->assignRole('admin');
+        $device = Device::factory()->create();
+        $active = Vrf::factory()->for($device)->create([
+            'vrf_name' => 'blue', 'context_name' => 'blue', 'context_enabled' => true, 'context_verified' => true,
+        ]);
+        Vrf::factory()->for($device)->create([
+            'vrf_name' => 'empty', 'context_name' => 'empty', 'context_enabled' => false,
+        ]);
+        foreach (['', 'blue', 'BLUE', 'removed'] as $context) {
+            BgpPeer::factory()->for($device)->create(['context_name' => $context]);
+        }
+        Route::factory()->for($device)->create(['context_name' => 'empty', 'port_id' => 0]);
+
+        $response = $this->actingAs($admin)->get(route('device.edit.routing', $device))->assertOk()
+            ->assertSee('Data present')->assertSee('No data');
+        $this->assertEqualsCanonicalizing(['blue', 'BLUE', 'removed'], array_column($response->viewData('data_contexts'), 'name'));
+        $this->assertEqualsCanonicalizing(['BLUE', 'removed'], array_column($response->viewData('cleanup_contexts'), 'name'));
+
+        $response = $this->actingAs($admin)->patchJson(route('device.edit.routing.vrf.update', [$device, $active]), ['context_enabled' => false])
+            ->assertOk();
+        $this->assertEqualsCanonicalizing(['blue', 'BLUE', 'removed'], array_column($response->json('data_contexts'), 'name'));
+        $this->assertEqualsCanonicalizing(['blue', 'BLUE', 'removed'], array_column($response->json('cleanup_contexts'), 'name'));
+    }
+
     public function testBgpAndOspfv3EarlyReturnsKeepInactiveRows(): void
     {
         $device = Device::factory()->create();

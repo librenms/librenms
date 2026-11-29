@@ -50,13 +50,12 @@ class EditRoutingController
         return view('device.edit.routing', [
             'device' => $device,
             'vrfs' => $this->vrfs($device),
-            'cleanup_contexts' => VrfContextCleanup::candidates($device),
             'peers' => $device->bgppeers()
                 ->orderBy('bgpPeerRemoteAs')
                 ->orderBy('bgpPeerIdentifier')
                 ->get(),
             'can_update_peers' => Gate::allows('update', BgpPeer::class),
-        ]);
+        ] + $this->contextData($device));
     }
 
     /**
@@ -94,8 +93,7 @@ class EditRoutingController
         return response()->json([
             'message' => __('VRF :vrf added', ['vrf' => $vrf->vrf_name]),
             'vrfs' => $this->vrfs($device),
-            'cleanup_contexts' => VrfContextCleanup::candidates($device),
-        ]);
+        ] + $this->contextData($device));
     }
 
     public function updateVrf(Request $request, Device $device, VrfModel $vrf): JsonResponse
@@ -124,9 +122,7 @@ class EditRoutingController
 
         $vrf->save();
 
-        return response()->json($this->vrfData($device, $vrf) + [
-            'cleanup_contexts' => VrfContextCleanup::candidates($device),
-        ]);
+        return response()->json($this->vrfData($device, $vrf) + $this->contextData($device));
     }
 
     /**
@@ -141,8 +137,7 @@ class EditRoutingController
 
         return response()->json([
             'vrfs' => $this->vrfs($device),
-            'cleanup_contexts' => VrfContextCleanup::candidates($device),
-        ]);
+        ] + $this->contextData($device));
     }
 
     public function cleanupContext(Request $request, Device $device): JsonResponse
@@ -157,6 +152,19 @@ class EditRoutingController
         VrfContextCleanup::clean($device, $context);
 
         return response()->json(['message' => __('Data for context :context was removed.', ['context' => $context])]);
+    }
+
+    /**
+     * @return array{data_contexts: list<array{name: string, token: string}>, cleanup_contexts: list<array{name: string, token: string}>}
+     */
+    private function contextData(Device $device): array
+    {
+        $contexts = VrfContextCleanup::storedContexts($device);
+
+        return [
+            'data_contexts' => $contexts,
+            'cleanup_contexts' => VrfContextCleanup::candidates($device, $contexts),
+        ];
     }
 
     /**

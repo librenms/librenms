@@ -4,9 +4,10 @@
     <x-device.page :device="$device">
         <x-device.edit-tabs :device="$device" tab="routing" />
 
-        <div x-data="deviceRouting(@js(['vrfs' => $vrfs, 'cleanupContexts' => $cleanup_contexts, 'storeUrl' => route('device.edit.routing.vrf.store', $device), 'cleanupUrl' => route('device.edit.routing.context.cleanup', $device)]))">
+        <div x-data="deviceRouting(@js(['vrfs' => $vrfs, 'dataContexts' => $data_contexts, 'cleanupContexts' => $cleanup_contexts, 'storeUrl' => route('device.edit.routing.vrf.store', $device), 'cleanupUrl' => route('device.edit.routing.context.cleanup', $device)]))">
             <x-panel :title="__('VRFs')">
                 <p class="text-muted">{{ __('Routing modules (BGP, OSPF, IP addresses, ARP, IPv6 neighbors) poll each VRF through its SNMP context.') }}</p>
+                <p class="text-muted">{{ __('Data indicates removable context data; historical routes are not included and are kept during cleanup.') }}</p>
                 <div class="table-responsive">
                     <table id="vrf-contexts" class="table table-hover table-condensed">
                         <thead>
@@ -63,6 +64,7 @@
                                     <span :class="statuses[vrf.status].class" :title="statuses[vrf.status].title" x-text="statuses[vrf.status].text"></span>
                                 </td>
                                 <td>
+                                    <span x-text="vrf.context === null ? '-' : (dataContexts.some(item => item.name === vrf.context) ? @js(__('Data present')) : @js(__('No data')))"></span>
                                     <template x-if="cleanupContexts.some(item => item.name === vrf.context)">
                                         <button type="button" class="btn btn-xs btn-danger"
                                                 x-on:click="cleanup(cleanupContexts.find(item => item.name === vrf.context))"
@@ -153,6 +155,7 @@
         document.addEventListener('alpine:init', () => {
             Alpine.data('deviceRouting', (config) => ({
                 vrfs: config.vrfs,
+                dataContexts: config.dataContexts,
                 cleanupContexts: config.cleanupContexts,
                 newContext: '',
                 pending: {},
@@ -212,8 +215,11 @@
 
                     this.request(vrf.update_url, 'PATCH', vrf.update_url, {context_enabled: enabled})
                         .then((updated) => {
+                            this.dataContexts = updated.data_contexts;
                             this.cleanupContexts = updated.cleanup_contexts;
                             Object.assign(vrf, updated);
+                            const context = this.cleanupContexts.find(item => item.name === vrf.context);
+                            if (! enabled && context) this.cleanup(context);
                         })
                         .catch(() => input.checked = ! enabled);
                 },
@@ -225,6 +231,7 @@
                     this.request('add', 'POST', config.storeUrl, {context: context})
                         .then((response) => {
                             this.vrfs = response.vrfs;
+                            this.dataContexts = response.data_contexts;
                             this.cleanupContexts = response.cleanup_contexts;
                             this.newContext = '';
                             toastr.success(response.message);
@@ -238,6 +245,7 @@
                     this.request(vrf.destroy_url, 'DELETE', vrf.destroy_url)
                         .then((response) => {
                             this.vrfs = response.vrfs;
+                            this.dataContexts = response.data_contexts;
                             this.cleanupContexts = response.cleanup_contexts;
                         })
                         .catch(() => {});
@@ -249,6 +257,7 @@
 
                     this.request(vrf.update_url, 'PATCH', vrf.update_url, {context_name: context})
                         .then((updated) => {
+                            this.dataContexts = updated.data_contexts;
                             this.cleanupContexts = updated.cleanup_contexts;
                             Object.assign(vrf, updated);
                         })

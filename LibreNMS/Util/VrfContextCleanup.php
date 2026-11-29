@@ -21,10 +21,8 @@ class VrfContextCleanup
     /**
      * @return list<array{name: string, token: string}>
      */
-    public static function candidates(Device $device): array
+    public static function storedContexts(Device $device): array
     {
-        $device->unsetRelation('vrfs');
-        $active = $device->getVrfContexts();
         $contexts = [];
 
         foreach (self::RELATIONSHIPS as $relationship) {
@@ -32,7 +30,7 @@ class VrfContextCleanup
             $column = $query->getRelated()->qualifyColumn('context_name');
             foreach ($query->whereNotNull($column)->select($column)->cursor() as $model) {
                 $context = $model->context_name;
-                if ($context !== '' && ! in_array($context, $active, true)) {
+                if ($context !== '') {
                     $contexts[base64_encode($context)] = $context;
                 }
             }
@@ -41,6 +39,21 @@ class VrfContextCleanup
         return collect($contexts)->sort()->values()
             ->map(fn (string $context) => ['name' => $context, 'token' => base64_encode($context)])
             ->all();
+    }
+
+    /**
+     * @param  list<array{name: string, token: string}>|null  $contexts
+     * @return list<array{name: string, token: string}>
+     */
+    public static function candidates(Device $device, ?array $contexts = null): array
+    {
+        $device->unsetRelation('vrfs');
+        $active = $device->getVrfContexts();
+
+        return array_values(array_filter(
+            $contexts ?? self::storedContexts($device),
+            fn (array $context) => ! in_array($context['name'], $active, true),
+        ));
     }
 
     public static function clean(Device $device, string $context): void

@@ -198,6 +198,9 @@ SNMP context are not affected. Data from disabled, removed, or non-answering
 VRF contexts can be removed under Device -> Edit -> Routing. Historical routes
 are retained according to the normal route retention policy. Some modules also
 remove data for removed contexts during their normal synchronization.
+The routing page shows whether removable context data is present (excluding
+historical routes) and prompts for cleanup when a context with removable data
+is disabled. Declining keeps the data.
 
 `cisco-cef`: CEF detection and support.
 
