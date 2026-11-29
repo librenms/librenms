@@ -109,6 +109,11 @@ class Airos extends OS implements
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.6.1.4.1'; //UBNT-AirMAX-MIB::ubntAirMaxCapacity.1
 
+        // airOS 8 still answers ubntAirMaxCapacity, but always with 0
+        if (! \SnmpQuery::get($oid)->value()) {
+            return [];
+        }
+
         return [
             new WirelessSensor(WirelessSensorType::Capacity, $this->getDeviceId(), $oid, 'airos', 1, 'airMAX Capacity'),
         ];
@@ -201,6 +206,11 @@ class Airos extends OS implements
     {
         $oidAirMax = '.1.3.6.1.4.1.41112.1.4.6.1.3.1'; //OLD UBNT-AirMAX-MIB::ubntAirMaxQuality.1
 
+        // airOS 8 still answers ubntAirMaxQuality, but always with 0
+        if (! \SnmpQuery::get($oidAirMax)->value()) {
+            return [];
+        }
+
         return [
             new WirelessSensor(WirelessSensorType::Quality, $this->getDeviceId(), $oidAirMax, 'airos', 1, 'airMAX Quality'),
         ];
@@ -217,10 +227,29 @@ class Airos extends OS implements
         $tx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.9.1'; //UBNT-AirMAX-MIB::ubntWlStatTxRate.1
         $rx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.10.1'; //UBNT-AirMAX-MIB::ubntWlStatRxRate.1
 
-        return [
+        $sensors = [
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $tx_oid, 'airos-tx', 1, 'Tx Rate'),
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $rx_oid, 'airos-rx', 1, 'Rx Rate'),
         ];
+
+        // Link capacity per associated station, in kbps. On airOS 8 the airMAX capacity is always 0.
+        $stations = \SnmpQuery::numericIndex()->walk([
+            'UBNT-AirMAX-MIB::ubntStaName',
+            'UBNT-AirMAX-MIB::ubntStaTxCapacity',
+            'UBNT-AirMAX-MIB::ubntStaRxCapacity',
+        ])->valuesByIndex();
+
+        foreach ($stations as $index => $station) {
+            $name = $station['UBNT-AirMAX-MIB::ubntStaName'] ?? $index;
+            if (isset($station['UBNT-AirMAX-MIB::ubntStaTxCapacity'])) {
+                $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.17.' . $index, 'airos-tx-capacity', $index, "Tx Capacity $name", $station['UBNT-AirMAX-MIB::ubntStaTxCapacity'], 1000);
+            }
+            if (isset($station['UBNT-AirMAX-MIB::ubntStaRxCapacity'])) {
+                $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.18.' . $index, 'airos-rx-capacity', $index, "Rx Capacity $name", $station['UBNT-AirMAX-MIB::ubntStaRxCapacity'], 1000);
+            }
+        }
+
+        return $sensors;
     }
 
     /**
