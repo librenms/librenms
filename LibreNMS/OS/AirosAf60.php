@@ -56,10 +56,10 @@ class AirosAf60 extends OS implements
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'af60StaTxCapacity', [], 'UI-AF60-MIB', 'ubnt', '-OteQUsb');
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'af60StaRxCapacity', $oids, 'UI-AF60-MIB', 'ubnt', '-OteQUsb');
 
-        // Discovery does not apply the multiplier to the current value, so pass it already in bps.
+        // Discovery does not apply the multiplier to the current value, so pass it already in bps. A missing value stays null, so discovery fetches it.
         foreach ($oids as $index => $entry) {
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.7.' . $index, 'airos-af60-TX', 1, 'Tx Capacity', $entry['af60StaTxCapacity'] * 1000, 1000); //UI-AF60-MIB::af60StaTxCapacity
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.8.' . $index, 'airos-af60-RX', 1, 'Rx Capacity', $entry['af60StaRxCapacity'] * 1000, 1000); //UI-AF60-MIB::af60StaRxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.7.' . $index, 'airos-af60-TX', 1, 'Tx Capacity', isset($entry['af60StaTxCapacity']) ? $entry['af60StaTxCapacity'] * 1000 : null, 1000); //UI-AF60-MIB::af60StaTxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.8.' . $index, 'airos-af60-RX', 1, 'Rx Capacity', isset($entry['af60StaRxCapacity']) ? $entry['af60StaRxCapacity'] * 1000 : null, 1000); //UI-AF60-MIB::af60StaRxCapacity
         }
 
         return $sensors;
