@@ -241,6 +241,17 @@ final class IsisAdjacencyApiTest extends DBTestCase
         $this->getJson(self::URI . '/' . $adjacency->id . '/device')->assertForbidden();
     }
 
+    public function testPortViewAllWithoutRoutingPermissionIsDenied(): void
+    {
+        // port.viewAll alone grants no routing visibility: viewAny denies the list, so show must agree.
+        // Routing view permission is required before port.viewAll can widen row access.
+        $adjacency = $this->adjacencyOnDevice(Device::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(['port.viewAll']));
+
+        $this->getJson(self::URI)->assertForbidden();
+        $this->getJson(self::URI . '/' . $adjacency->id)->assertForbidden();
+    }
+
     public function testDeviceAndPortRelationshipEndpoints(): void
     {
         $device = Device::factory()->create();

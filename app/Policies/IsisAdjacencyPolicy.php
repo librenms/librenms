@@ -40,14 +40,16 @@ class IsisAdjacencyPolicy
      */
     public function view(User $user, IsisAdjacency $isisAdjacency): bool
     {
-        // The list scope (hasPortAccess) returns every adjacency to a port.viewAll holder,
-        // so view() must grant the same rows or show/relationship links would 403 what the list shows.
-        if ($this->hasGlobalPermission($user, 'viewAll') || Gate::forUser($user)->allows('viewAll', Port::class)) {
+        if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
+        // The list (viewAny + the hasPortAccess scope) returns every adjacency to a routing-view user who
+        // also holds port.viewAll, so view() grants those same rows. Routing view permission is still
+        // required first, so a port.viewAll user with no routing permission is denied here as in the list.
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($isisAdjacency->device_id, $user)
+            && (Gate::forUser($user)->allows('viewAll', Port::class)
+                || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
                 || Permissions::canAccessPort($isisAdjacency->port_id, $user));
     }
 
