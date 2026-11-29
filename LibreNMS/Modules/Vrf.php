@@ -26,7 +26,6 @@
 
 namespace LibreNMS\Modules;
 
-use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\Vrf as VrfModel;
@@ -157,7 +156,7 @@ class Vrf implements Module
         foreach ($vrfs as $vrf) {
             $vrf->mplsVpnVrfDescription ??= '';
             $saved = $existing->get($vrf->getCompositeKey());
-            $vrf->context_enabled = $saved->context_enabled ?? $vrf->context_enabled ?? LibrenmsConfig::get('snmp.vrf_contexts', true);
+            $vrf->context_enabled = $saved->context_enabled ?? $vrf->context_enabled ?? true;
             if ($vrf->isDefault()) {
                 $vrf->context_name = null; // the default VRF is walked without a context
             }
