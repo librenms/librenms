@@ -94,9 +94,17 @@ JSON;
     "Id": "Power",
     "ConsumedPowerWatts": 540.2,
     "PowerSupplies": [
-        { "Name": "Power Supply 1", "ReadingWatts": 120.5 },
+        { "Name": "Power Supply 1", "ReadingWatts": 120.5, "Status": { "State": "Enabled", "Health": "OK" } },
         { "Name": "Power Supply 2", "ReadingWatts": null }
     ]
+}
+JSON;
+
+    private const string CHASSIS_1_OUTPUT = <<<'JSON'
+{
+    "Id": "1",
+    "Name": "System Chassis",
+    "Status": { "State": "Enabled", "Health": "OK" }
 }
 JSON;
 
@@ -163,15 +171,15 @@ JSON;
         $readings = $this->probe()->stat('readings', []);
 
         $this->assertSame(
-            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage', 'Power Supply 1', 'Power Consumption'],
+            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage', 'Power Supply 1', 'Power Supply 1 Health', 'Power Supply 1 State', 'Power Consumption', 'System Chassis Health'],
             array_column($readings, 'name')
         );
         $this->assertSame(
-            ['temperature', 'temperature', 'fanspeed', 'voltage', 'power', 'power_consumed'],
+            ['temperature', 'temperature', 'fanspeed', 'voltage', 'power', 'state', 'state', 'power_consumed', 'state'],
             array_column($readings, 'class')
         );
         $this->assertEquals(
-            [47.0, 25.5, 3600.0, 12.1, 120.5, 540.2],
+            [47.0, 25.5, 3600.0, 12.1, 120.5, 0.0, 1.0, 540.2, 0.0],
             array_column($readings, 'value')
         );
         $this->assertSame(
@@ -181,11 +189,36 @@ JSON;
                 '/Chassis/1/Thermal/Fan 1',
                 '/Chassis/1/Thermal/PS1 Voltage',
                 '/Chassis/1/Power/Power Supply 1',
+                '/Chassis/1/Power/Power Supply 1 Health',
+                '/Chassis/1/Power/Power Supply 1 State',
                 '/Chassis/1/Power/Power Consumption',
+                '/Chassis/1/System Chassis Health',
             ],
             array_column($readings, 'source')
         );
         // readings without a value and without thresholds are not crawled
+    }
+
+    public function testProbeEncodesUnknownStates(): void
+    {
+        $power = <<<'JSON'
+{
+    "Id": "Power",
+    "PowerSupplies": [
+        { "Name": "PS1", "ReadingWatts": null, "Status": { "State": "Quiesce", "Health": "Unknown" } }
+    ]
+}
+JSON;
+        Http::fake(fn (Request $request) => match ($request->url()) {
+            'https://bmc.example.com/redfish/v1/Chassis' => Http::response(self::CHASSIS_OUTPUT),
+            'https://bmc.example.com/redfish/v1/Chassis/1/Power' => Http::response($power),
+            default => Http::response([], 404),
+        });
+        $readings = $this->probe()->stat('readings', []);
+
+        $this->assertSame(['PS1 Health', 'PS1 State'], array_column($readings, 'name'));
+        $this->assertSame(['state', 'state'], array_column($readings, 'class'));
+        $this->assertEquals([5.0, 100.0], array_column($readings, 'value'));
     }
 
     public function testProbeSkipsMissingResources(): void
@@ -455,6 +488,7 @@ JSON;
     {
         Http::fake(fn (Request $request) => match ($request->url()) {
             'https://bmc.example.com/redfish/v1/Chassis' => Http::response(self::CHASSIS_OUTPUT),
+            'https://bmc.example.com/redfish/v1/Chassis/1' => Http::response(self::CHASSIS_1_OUTPUT),
             'https://bmc.example.com/redfish/v1/Chassis/1/Thermal' => Http::response(self::THERMAL_OUTPUT),
             'https://bmc.example.com/redfish/v1/Chassis/1/Power' => Http::response(self::POWER_OUTPUT),
             default => Http::response([], 404),

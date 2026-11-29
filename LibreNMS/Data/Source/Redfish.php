@@ -42,6 +42,18 @@ use LibreNMS\Util\Rewrite;
  */
 class Redfish
 {
+    /**
+     * The states of a Redfish Status block as sensor values, unknown states map to 100.
+     *
+     * @var array<string, float>
+     */
+    private const array HEALTH_STATES = ['ok' => 0, 'warning' => 1, 'critical' => 2, 'unacceptable' => 3, 'absent' => 4, 'unknown' => 5];
+
+    /**
+     * @var array<string, float>
+     */
+    private const array STATE_STATES = ['enabled' => 1, 'disabled' => 0, 'fieldreplaced' => 2, 'offline' => 3, 'inremediation' => 4];
+
     public function __construct(
         private readonly RedfishConfig $method,
     ) {
@@ -118,6 +130,49 @@ class Redfish
     }
 
     /**
+     * The state reading of a resource, the string of the Health or State field of its Status
+     * block mapped to a number. Null when the resource does not report the state.
+     *
+     * @param  array<string, mixed>  $resource
+     * @param  array<string, float>  $states
+     * @return Reading|null
+     */
+    private function stateReading(string $chassisId, array $resource, string $field, array $states, string $resourcePath): ?array
+    {
+        $state = (string) ($resource['Status'][$field] ?? '');
+        if ($state === '') {
+            return null;
+        }
+
+        $name = trim((string) ($resource['Name'] ?? '') . ' ' . $field);
+
+        return [
+            'name' => $name,
+            'class' => 'state',
+            'value' => $states[strtolower($state)] ?? 100.0,
+            'warn_low' => null,
+            'warn_high' => null,
+            'crit_low' => null,
+            'crit_high' => null,
+            'chassis' => $chassisId,
+            'source' => "$resourcePath/$name",
+        ];
+    }
+
+    /**
+     * @param  list<Reading>  $readings
+     * @param  array<string, mixed>  $resource
+     * @param  array<string, float>  $states
+     */
+    private function appendStateReading(array &$readings, string $chassisId, array $resource, string $field, array $states, string $resourcePath): void
+    {
+        $reading = $this->stateReading($chassisId, $resource, $field, $states, $resourcePath);
+        if ($reading !== null) {
+            $readings[] = $reading;
+        }
+    }
+
+    /**
      * Not every chassis exposes thermal or power resources, or reports values in them:
      * some BMCs only populate the per-sensor resources of the Sensors collection, others
      * (e.g. Dell) report the values and thresholds only in the per-sensor resources.
@@ -150,6 +205,8 @@ class Redfish
         $power = $this->get($powerPath) ?? [];
         foreach ((array) ($power['PowerSupplies'] ?? []) as $sensor) {
             $readings[] = $this->reading($chassisId, $sensor, 'power', 'ReadingWatts', $powerPath);
+            $this->appendStateReading($readings, $chassisId, $sensor, 'Health', self::HEALTH_STATES, $powerPath);
+            $this->appendStateReading($readings, $chassisId, $sensor, 'State', self::STATE_STATES, $powerPath);
         }
 
         $name = 'Power Consumption';
@@ -167,6 +224,8 @@ class Redfish
                 'source' => "$powerPath/$name",
             ];
         }
+
+        $this->appendStateReading($readings, $chassisId, $resource, 'Health', self::HEALTH_STATES, "/Chassis/$chassisId");
 
         return $this->mergeReadings($readings, $this->sensorReadings($chassisId, $sensorsPath));
     }
