@@ -99,7 +99,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $device = Device::factory()->create(['os' => 'ios']);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => '1', 'vrf_name' => 'existing', 'context_name' => 'vpls_existing',
-            'context_enabled' => true, 'context_verified' => true,
+            'context_enabled' => false, 'context_verified' => false,
         ]);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => VrfModel::contextOnlyOid('vpls_manual'), 'vrf_name' => 'manual',
