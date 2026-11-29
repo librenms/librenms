@@ -99,7 +99,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $device = Device::factory()->create(['os' => 'ios']);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => '1', 'vrf_name' => 'existing', 'context_name' => 'vpls_existing',
-            'context_enabled' => false, 'context_verified' => false,
+            'context_enabled' => true, 'context_verified' => true,
         ]);
         VrfModel::factory()->for($device)->create([
             'vrf_oid' => VrfModel::contextOnlyOid('vpls_manual'), 'vrf_name' => 'manual',
@@ -129,7 +129,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($device);
         $os->shouldReceive('discoverVrfs')->andReturnUsing(fn () => $cisco->mapContexts(collect([
-            new VrfModel(['vrf_oid' => '1', 'vrf_name' => 'existing']),
+            new VrfModel(['vrf_oid' => '1', 'vrf_name' => 'existing', 'context_name' => null]),
             new VrfModel(['vrf_oid' => '2', 'vrf_name' => 'normal']),
             new VrfModel(['vrf_oid' => '3', 'vrf_name' => 'upper']),
             new VrfModel(['vrf_oid' => '4', 'vrf_name' => 'manual']),
@@ -144,7 +144,8 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $vrfs = $device->vrfs()->get()->keyBy('vrf_name');
         $this->assertNull($vrfs['existing']->context_name);
         $this->assertFalse($vrfs['existing']->context_verified);
-        $this->assertNull($vrfs['unlisted']->context_name);
+        $this->assertTrue($vrfs['existing']->context_enabled);
+        $this->assertFalse($vrfs->has('unlisted'));
         $this->assertSame('normal', $vrfs['normal']->context_name);
         $this->assertSame('VPLS_upper', $vrfs['upper']->context_name);
         $this->assertSame('vpls_manual', $vrfs['manual']->context_name);
@@ -248,6 +249,10 @@ class VrfContextSettingTestCisco extends Cisco
     {
     }
 
+    /**
+     * @param  Collection<int, VrfModel>  $vrfs
+     * @return Collection<int, VrfModel>
+     */
     public function mapContexts(Collection $vrfs): Collection
     {
         return $this->addVrfContexts($vrfs);

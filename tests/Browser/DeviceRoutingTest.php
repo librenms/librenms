@@ -54,10 +54,14 @@ final class DeviceRoutingTest extends DuskTestCase
                     }));
                 JS;
             $rows = $browser->script($state)[0];
-            $this->assertSame(['label' => 'Data present', 'button' => false], $rows['active']);
-            $this->assertSame(['label' => null, 'button' => true], $rows['disabled']);
-            $this->assertSame(['label' => 'No data', 'button' => false], $rows['empty']);
-            $this->assertSame(['label' => '-', 'button' => false], $rows['no-context']);
+            foreach ([
+                'active' => ['Data present', false],
+                'disabled' => [null, true],
+                'empty' => ['No data', false],
+                'no-context' => ['-', false],
+            ] as $name => $expected) {
+                $this->assertSame($expected, [$rows[$name]['label'], $rows[$name]['button']]);
+            }
 
             $browser->script(<<<'JS'
                 window.confirm = () => false;
@@ -66,7 +70,8 @@ final class DeviceRoutingTest extends DuskTestCase
                 row.cells[0].querySelector('input').click();
                 JS);
             $browser->waitUntil("Array.from(document.querySelectorAll('#vrf-contexts tbody tr')).some(row => row.cells[1]?.innerText.trim() === 'active' && row.cells[5]?.querySelector('button'))");
-            $this->assertSame(['label' => null, 'button' => true], $browser->script($state)[0]['active']);
+            $active = $browser->script($state)[0]['active'];
+            $this->assertSame([null, true], [$active['label'], $active['button']]);
         });
     }
 }
