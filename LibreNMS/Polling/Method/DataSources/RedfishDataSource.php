@@ -35,7 +35,7 @@ use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Polling\Method\ProbeResult;
 
 /**
- * @phpstan-type Reading array{name: string, class: string, value: float|null, warn_low: float|null, warn_high: float|null, crit_low: float|null, crit_high: float|null, chassis: string, source: string}
+ * @phpstan-import-type Reading from \LibreNMS\Data\Source\Redfish
  */
 final readonly class RedfishDataSource implements SensorsDiscovery, SensorsPolling
 {

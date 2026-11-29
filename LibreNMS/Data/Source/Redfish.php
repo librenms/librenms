@@ -104,6 +104,24 @@ class Redfish
     }
 
     /**
+     * @return Reading
+     */
+    private function makeReading(string $name, string $class, ?float $value, string $chassis, string $source, ?float $warnLow = null, ?float $warnHigh = null, ?float $critLow = null, ?float $critHigh = null): array
+    {
+        return [
+            'name' => $name,
+            'class' => $class,
+            'value' => $value,
+            'warn_low' => $warnLow,
+            'warn_high' => $warnHigh,
+            'crit_low' => $critLow,
+            'crit_high' => $critHigh,
+            'chassis' => $chassis,
+            'source' => $source,
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $sensor
      * @return Reading
      */
@@ -111,17 +129,7 @@ class Redfish
     {
         $name = (string) ($sensor['Name'] ?? "Unknown $class");
 
-        return [
-            'name' => $name,
-            'class' => $class,
-            'value' => $this->value($sensor[$readingField] ?? null),
-            'warn_low' => null,
-            'warn_high' => null,
-            'crit_low' => null,
-            'crit_high' => null,
-            'chassis' => $chassisId,
-            'source' => "$resourcePath/$name",
-        ];
+        return $this->makeReading($name, $class, $this->value($sensor[$readingField] ?? null), $chassisId, "$resourcePath/$name");
     }
 
     private function value(mixed $reading): ?float
@@ -146,17 +154,7 @@ class Redfish
 
         $name = trim((string) ($resource['Name'] ?? '') . ' ' . $field);
 
-        return [
-            'name' => $name,
-            'class' => 'state',
-            'value' => $states[strtolower($state)] ?? 100.0,
-            'warn_low' => null,
-            'warn_high' => null,
-            'crit_low' => null,
-            'crit_high' => null,
-            'chassis' => $chassisId,
-            'source' => "$resourcePath/$name",
-        ];
+        return $this->makeReading($name, 'state', $states[strtolower($state)] ?? 100.0, $chassisId, "$resourcePath/$name");
     }
 
     /**
@@ -212,17 +210,7 @@ class Redfish
         $name = 'Power Consumption';
         $consumed = $this->value($power['ConsumedPowerWatts'] ?? $power['PowerConsumedWatts'] ?? null);
         if ($consumed !== null) {
-            $readings[] = [
-                'name' => $name,
-                'class' => 'power_consumed',
-                'value' => $consumed,
-                'warn_low' => null,
-                'warn_high' => null,
-                'crit_low' => null,
-                'crit_high' => null,
-                'chassis' => $chassisId,
-                'source' => "$powerPath/$name",
-            ];
+            $readings[] = $this->makeReading($name, 'power_consumed', $consumed, $chassisId, "$powerPath/$name");
         }
 
         $this->appendStateReading($readings, $chassisId, $resource, 'Health', self::HEALTH_STATES, "/Chassis/$chassisId");
@@ -338,28 +326,29 @@ class Redfish
         }
 
         $thresholds = (array) ($sensor['Thresholds'] ?? []);
+        $name = (string) ($sensor['Name'] ?? "Unknown $class");
 
-        return [
-            'name' => (string) ($sensor['Name'] ?? "Unknown $class"),
-            'class' => $class,
-            'value' => $this->value($sensor['Reading'] ?? null),
-            'warn_low' => $this->value($thresholds['LowerCaution']['Reading'] ?? null),
-            'warn_high' => $this->value($thresholds['UpperCaution']['Reading'] ?? null),
-            'crit_low' => $this->value($thresholds['LowerCritical']['Reading'] ?? null),
-            'crit_high' => $this->value($thresholds['UpperCritical']['Reading'] ?? null),
-            'chassis' => $chassisId,
-            'source' => $path,
-        ];
+        return $this->makeReading(
+            $name,
+            $class,
+            $this->value($sensor['Reading'] ?? null),
+            $chassisId,
+            $path,
+            $this->value($thresholds['LowerCaution']['Reading'] ?? null),
+            $this->value($thresholds['UpperCaution']['Reading'] ?? null),
+            $this->value($thresholds['LowerCritical']['Reading'] ?? null),
+            $this->value($thresholds['UpperCritical']['Reading'] ?? null)
+        );
     }
 
     /**
      * A Redfish reference (e.g. the Thermal link of a chassis resource) as path relative to /redfish/v1,
-     * the standard path when the reference is missing or does not point at this service.
+     * null when the reference is missing or does not point at this service.
      */
-    private function linkedPath(mixed $reference, string $default): string
+    private function redfishPath(mixed $reference): ?string
     {
         if (! is_string($reference) || $reference === '') {
-            return $default;
+            return null;
         }
 
         $path = parse_url($reference, PHP_URL_PATH) ?? '';
@@ -367,20 +356,23 @@ class Redfish
             return substr($path, strlen('/redfish/v1'));
         }
 
-        return $default;
+        return null;
     }
 
     /**
-     * The path of a collection member, relative to /redfish/v1.
+     * The reference path of a chassis sensor resource, the standard path when the reference is missing or foreign.
+     */
+    private function linkedPath(mixed $reference, string $default): string
+    {
+        return $this->redfishPath($reference) ?? $default;
+    }
+
+    /**
+     * The reference path of a collection member, the collection path with its name when the reference is missing or foreign.
      */
     private function memberPath(mixed $reference, string $sensorsPath): string
     {
-        $path = is_string($reference) ? (parse_url($reference, PHP_URL_PATH) ?? '') : '';
-        if (str_starts_with($path, '/redfish/v1/')) {
-            return substr($path, strlen('/redfish/v1'));
-        }
-
-        return $sensorsPath . '/' . basename($path !== '' ? $path : (string) $reference);
+        return $this->redfishPath($reference) ?? $sensorsPath . '/' . basename((string) $reference);
     }
 
     /**
@@ -430,12 +422,13 @@ class Redfish
 
         // 404 and 5xx mean the resource is missing or the BMC cannot serve it (e.g. Dell answers 501
         // for resources it does not implement), treat it as absent instead of failing the check
-        if ($response->status() === 404 || $response->status() >= 500) {
+        $status = $response->status();
+        if ($status === 404 || $status >= 500) {
             return null;
         }
 
         if (! $response->successful()) {
-            throw new RedfishConnectionFailed(match ((int) $response->status()) {
+            throw new RedfishConnectionFailed(match ($status) {
                 401, 403 => "Redfish authentication failed on {$this->method->hostname} (HTTP {$response->status()})",
                 default => "Redfish $path failed on {$this->method->hostname} (HTTP {$response->status()})",
             });

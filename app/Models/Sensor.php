@@ -23,6 +23,13 @@ use LibreNMS\Util\Time;
 #[ObservedBy([SensorObserver::class])]
 class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
 {
+    /**
+     * The poller types of sensors without a stable sensor_index, their metrics are stored by description.
+     *
+     * @var list<string>
+     */
+    private const array DESC_LABEL_TYPES = ['ipmi', 'redfish'];
+
     use HasFactory;
 
     public $timestamps = false;
@@ -268,7 +275,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
      */
     public function metricIdentity(string $measurement): MetricIdentity
     {
-        $byDescr = in_array($this->poller_type, ['ipmi', 'redfish'], true) || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
+        $byDescr = in_array($this->poller_type, self::DESC_LABEL_TYPES, true) || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
 
         return new MetricIdentity($measurement, [
             'hostname' => (string) $this->device?->hostname,
@@ -280,7 +287,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
 
     public function labels(): array
     {
-        if (in_array($this->poller_type, ['ipmi', 'redfish'], true)) {
+        if (in_array($this->poller_type, self::DESC_LABEL_TYPES, true)) {
             return [
                 'class' => $this->sensor_class,
                 'type' => $this->sensor_type,
