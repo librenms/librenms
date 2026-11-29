@@ -143,10 +143,29 @@ class Redfish
         foreach ((array) ($thermal['Fans'] ?? []) as $sensor) {
             $readings[] = $this->reading($chassisId, $sensor, 'fanspeed', 'ReadingRPM', $thermalPath);
         }
+        foreach ((array) ($thermal['Voltages'] ?? []) as $sensor) {
+            $readings[] = $this->reading($chassisId, $sensor, 'voltage', 'ReadingVolts', $thermalPath);
+        }
 
         $power = $this->get($powerPath) ?? [];
         foreach ((array) ($power['PowerSupplies'] ?? []) as $sensor) {
             $readings[] = $this->reading($chassisId, $sensor, 'power', 'ReadingWatts', $powerPath);
+        }
+
+        $name = 'Power Consumption';
+        $consumed = $this->value($power['ConsumedPowerWatts'] ?? $power['PowerConsumedWatts'] ?? null);
+        if ($consumed !== null) {
+            $readings[] = [
+                'name' => $name,
+                'class' => 'power_consumed',
+                'value' => $consumed,
+                'warn_low' => null,
+                'warn_high' => null,
+                'crit_low' => null,
+                'crit_high' => null,
+                'chassis' => $chassisId,
+                'source' => "$powerPath/$name",
+            ];
         }
 
         return $this->mergeReadings($readings, $this->sensorReadings($chassisId, $sensorsPath));
@@ -251,6 +270,7 @@ class Redfish
         $class = match ((string) ($sensor['ReadingType'] ?? '')) {
             'Temperature' => 'temperature',
             'Rotational' => 'fanspeed',
+            'Voltage' => 'voltage',
             'Power', 'InstantaneousPower' => 'power',
             default => null,
         };

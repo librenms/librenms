@@ -105,6 +105,17 @@ EOT;
             'source' => '/Chassis/1/Thermal/Fan 1',
         ],
         [
+            'name' => 'PS1 Voltage',
+            'class' => 'voltage',
+            'value' => 12.1,
+            'warn_low' => null,
+            'warn_high' => null,
+            'crit_low' => null,
+            'crit_high' => null,
+            'chassis' => '1',
+            'source' => '/Chassis/1/Thermal/PS1 Voltage',
+        ],
+        [
             'name' => 'Power Supply 1',
             'class' => 'power',
             'value' => 120.5,
@@ -114,6 +125,17 @@ EOT;
             'crit_high' => null,
             'chassis' => '1',
             'source' => '/Chassis/1/Power/Power Supply 1',
+        ],
+        [
+            'name' => 'Power Consumption',
+            'class' => 'power_consumed',
+            'value' => 540.2,
+            'warn_low' => null,
+            'warn_high' => null,
+            'crit_low' => null,
+            'crit_high' => null,
+            'chassis' => '1',
+            'source' => '/Chassis/1/Power/Power Consumption',
         ],
     ];
 
@@ -181,18 +203,19 @@ EOT;
 
         $sensors = $os->getDevice()->sensors()->orderBy('sensor_index')->get();
         $this->assertSame(
-            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'Power Supply 1'],
+            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage', 'Power Supply 1', 'Power Consumption'],
             $sensors->pluck('sensor_descr')->all()
         );
-        $this->assertSame(['redfish', 'redfish', 'redfish', 'redfish'], $sensors->pluck('poller_type')->all());
+        $this->assertSame(['redfish', 'redfish', 'redfish', 'redfish', 'redfish', 'redfish'], $sensors->pluck('poller_type')->all());
         $this->assertSame(
-            ['temperature', 'temperature', 'fanspeed', 'power'],
+            ['temperature', 'temperature', 'fanspeed', 'voltage', 'power', 'power_consumed'],
             $sensors->pluck('sensor_class')->all()
         );
-        $this->assertEquals([0, 1, 2, 3], $sensors->pluck('sensor_index')->all());
+        $this->assertEquals([0, 1, 2, 3, 4, 5], $sensors->pluck('sensor_index')->all());
         $this->assertEquals(47, $sensors[0]->sensor_current);
         $this->assertEquals(25.5, $sensors[1]->sensor_current);
         $this->assertEquals(3600, $sensors[2]->sensor_current);
+        $this->assertEquals(12.1, $sensors[3]->sensor_current);
         $this->assertEquals(95, $sensors[0]->sensor_limit);
         $this->assertEquals(80, $sensors[0]->sensor_limit_warn);
         $this->assertEquals(960, $sensors[2]->sensor_limit_low_warn);
@@ -207,13 +230,17 @@ EOT;
         $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
             && $tags == ['hostname' => $os->getDevice()->hostname, 'class' => 'fanspeed', 'type' => 'redfish', 'descr' => 'Fan 1'] && $fields == ['sensor' => 3600]);
         $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $os->getDevice()->hostname, 'class' => 'voltage', 'type' => 'redfish', 'descr' => 'PS1 Voltage'] && $fields == ['sensor' => 12.1]);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
             && $tags == ['hostname' => $os->getDevice()->hostname, 'class' => 'power', 'type' => 'redfish', 'descr' => 'Power Supply 1'] && $fields == ['sensor' => 120.5]);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $os->getDevice()->hostname, 'class' => 'power_consumed', 'type' => 'redfish', 'descr' => 'Power Consumption'] && $fields == ['sensor' => 540.2]);
 
         $this->assertTrue($module->shouldPoll($os));
         $module->poll($os, $datastore);
 
         $this->assertEquals(
-            [47, 25.5, 3600, 120.5],
+            [47, 25.5, 3600, 12.1, 120.5, 540.2],
             $os->getDevice()->sensors()->orderBy('sensor_index')->pluck('sensor_current')->all()
         );
     }
@@ -434,7 +461,7 @@ EOT;
         $this->fakeMethod(RedfishPollingMethod::class, true, ['readings' => $readings]);
 
         $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->times(3)->withArgs(fn ($measurement, $fields, $tags) => $tags['type'] == 'redfish' && $tags['descr'] != 'Fan 1');
+        $datastore->shouldReceive('write')->times(5)->withArgs(fn ($measurement, $fields, $tags) => $tags['type'] == 'redfish' && $tags['descr'] != 'Fan 1');
 
         $module->poll($os, $datastore);
 

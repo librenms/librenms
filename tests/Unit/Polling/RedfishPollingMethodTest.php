@@ -82,6 +82,9 @@ JSON;
     "Fans": [
         { "Name": "Fan 1", "ReadingRPM": 3600 },
         { "Name": "Fan 2", "ReadingRPM": null }
+    ],
+    "Voltages": [
+        { "Name": "PS1 Voltage", "ReadingVolts": 12.1 }
     ]
 }
 JSON;
@@ -89,6 +92,7 @@ JSON;
     private const string POWER_OUTPUT = <<<'JSON'
 {
     "Id": "Power",
+    "ConsumedPowerWatts": 540.2,
     "PowerSupplies": [
         { "Name": "Power Supply 1", "ReadingWatts": 120.5 },
         { "Name": "Power Supply 2", "ReadingWatts": null }
@@ -159,15 +163,15 @@ JSON;
         $readings = $this->probe()->stat('readings', []);
 
         $this->assertSame(
-            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'Power Supply 1'],
+            ['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage', 'Power Supply 1', 'Power Consumption'],
             array_column($readings, 'name')
         );
         $this->assertSame(
-            ['temperature', 'temperature', 'fanspeed', 'power'],
+            ['temperature', 'temperature', 'fanspeed', 'voltage', 'power', 'power_consumed'],
             array_column($readings, 'class')
         );
         $this->assertEquals(
-            [47.0, 25.5, 3600.0, 120.5],
+            [47.0, 25.5, 3600.0, 12.1, 120.5, 540.2],
             array_column($readings, 'value')
         );
         $this->assertSame(
@@ -175,7 +179,9 @@ JSON;
                 '/Chassis/1/Thermal/CPU Temp',
                 '/Chassis/1/Thermal/Inlet Temp',
                 '/Chassis/1/Thermal/Fan 1',
+                '/Chassis/1/Thermal/PS1 Voltage',
                 '/Chassis/1/Power/Power Supply 1',
+                '/Chassis/1/Power/Power Consumption',
             ],
             array_column($readings, 'source')
         );
@@ -192,7 +198,7 @@ JSON;
         });
         $readings = $this->probe()->stat('readings', []);
 
-        $this->assertSame(['CPU Temp', 'Inlet Temp', 'Fan 1'], array_column($readings, 'name'));
+        $this->assertSame(['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage'], array_column($readings, 'name'));
     }
 
     public function testProbeUsesTheSensorsCollectionWhenThermalAndPowerAreMissing(): void
@@ -208,9 +214,8 @@ JSON;
         });
         $readings = $this->probe()->stat('readings', []);
 
-        // voltage readings have no sensor class, they are not crawled
-        $this->assertSame(['System Board Fan 1', 'CPU1 Temp'], array_column($readings, 'name'));
-        $this->assertSame(['fanspeed', 'temperature'], array_column($readings, 'class'));
+        $this->assertSame(['System Board Fan 1', 'CPU1 Temp', 'PS1 Voltage'], array_column($readings, 'name'));
+        $this->assertSame(['fanspeed', 'temperature', 'voltage'], array_column($readings, 'class'));
         $fan = $readings[0];
         $this->assertEquals(6720.0, $fan['value']);
         $this->assertEquals(960.0, $fan['warn_low']);
@@ -322,7 +327,7 @@ JSON;
         });
         $readings = $this->probe()->stat('readings', []);
 
-        $this->assertSame(['System Board Fan 1', 'CPU1 Temp'], array_column($readings, 'name'));
+        $this->assertSame(['System Board Fan 1', 'CPU1 Temp', 'PS1 Voltage'], array_column($readings, 'name'));
     }
 
     public function testProbeFollowsTheChassisLinks(): void
@@ -369,8 +374,8 @@ JSON;
 
         $this->assertSame(
             [
-                'Chassis 1 CPU Temp', 'Chassis 1 Inlet Temp', 'Chassis 1 Fan 1',
-                'Chassis 2 CPU Temp', 'Chassis 2 Inlet Temp', 'Chassis 2 Fan 1',
+                'Chassis 1 CPU Temp', 'Chassis 1 Inlet Temp', 'Chassis 1 Fan 1', 'Chassis 1 PS1 Voltage',
+                'Chassis 2 CPU Temp', 'Chassis 2 Inlet Temp', 'Chassis 2 Fan 1', 'Chassis 2 PS1 Voltage',
             ],
             array_column($readings, 'name')
         );
@@ -385,7 +390,7 @@ JSON;
         });
         $readings = $this->probe()->stat('readings', []);
 
-        $this->assertSame(['CPU Temp', 'Inlet Temp', 'Fan 1'], array_column($readings, 'name'));
+        $this->assertSame(['CPU Temp', 'Inlet Temp', 'Fan 1', 'PS1 Voltage'], array_column($readings, 'name'));
         // the chassis id with a colon is used as-is in the request url
         Http::assertSent(fn (Request $request) => $request->url() === 'https://bmc.example.com/redfish/v1/Chassis/Enclosure.Internal.0-0:RAID.Integrated.1-1/Thermal');
     }
