@@ -38,12 +38,20 @@ __Conditions__ can be any of:
 - Less `<`
 - Less or Equal `<=`
 - Regex `REGEXP`
+- IP in prefix
+- IP not in prefix
 
 A __Value__ is an entity or any data. A macro or another column name as
 a value needs backticks around it. Examples are \`macros.past_60m\` and
 \`processors.processor_perc_warn\`.
 
 __Note__: Regex accepts MySQL regular expressions.
+
+__Note__: IP in prefix and IP not in prefix take an IPv4 or IPv6
+prefix, such as `192.0.2.0/24` or `2001:db8::/32`. Like the other
+conditions, they test each row, so IP not in prefix matches a device
+with any address outside the prefix. A value that isn't an IP address
+matches neither.
 
 Arithmetic is also valid.
 

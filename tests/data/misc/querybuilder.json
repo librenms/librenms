@@ -187,5 +187,54 @@
         "device_groups.id = 1",
         "SELECT * FROM devices,device_group_device,device_groups WHERE (devices.device_id = ? AND devices.device_id = device_group_device.device_id AND device_group_device.device_group_id = device_groups.id) AND device_groups.id = 1",
         ["select * from `devices` left join `device_group_device` on `devices`.`device_id` = `device_group_device`.`device_id` left join `device_groups` on `device_group_device`.`device_group_id` = `device_groups`.`id` where (`device_groups`.`id` = ?)", ["1"]]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"ipv4_addresses.ipv4_address","field":"ipv4_addresses.ipv4_address","type":"string","input":"text","operator":"ip_in_prefix","value":"192.168.30.77/25"}],"valid":true},
+        "(LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv4_addresses.ipv4_address, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(ipv4_addresses.ipv4_address, '/', 1)) BETWEEN X'c0a81e00' AND X'c0a81e7f')",
+        "SELECT * FROM devices,ports,ipv4_addresses WHERE (devices.device_id = ? AND devices.device_id = ports.device_id AND ports.port_id = ipv4_addresses.port_id) AND (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv4_addresses.ipv4_address, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(ipv4_addresses.ipv4_address, '/', 1)) BETWEEN X'c0a81e00' AND X'c0a81e7f')",
+        ["select * from `devices` left join `ports` on `devices`.`device_id` = `ports`.`device_id` left join `ipv4_addresses` on `ports`.`port_id` = `ipv4_addresses`.`port_id` where ((LENGTH(INET6_ATON(SUBSTRING_INDEX(`ipv4_addresses`.`ipv4_address`, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(`ipv4_addresses`.`ipv4_address`, '/', 1)) BETWEEN X'c0a81e00' AND X'c0a81e7f'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"ipv4_networks.ipv4_network","field":"ipv4_networks.ipv4_network","type":"string","input":"text","operator":"ip_not_in_prefix","value":"192.0.2.1/32"}],"valid":true},
+        "NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv4_networks.ipv4_network, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(ipv4_networks.ipv4_network, '/', 1)) BETWEEN X'c0000201' AND X'c0000201')",
+        "SELECT * FROM devices,ports,ipv4_addresses,ipv4_networks WHERE (devices.device_id = ? AND devices.device_id = ports.device_id AND ports.port_id = ipv4_addresses.port_id AND ipv4_addresses.ipv4_network_id = ipv4_networks.ipv4_network_id) AND NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv4_networks.ipv4_network, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(ipv4_networks.ipv4_network, '/', 1)) BETWEEN X'c0000201' AND X'c0000201')",
+        ["select * from `devices` left join `ports` on `devices`.`device_id` = `ports`.`device_id` left join `ipv4_addresses` on `ports`.`port_id` = `ipv4_addresses`.`port_id` left join `ipv4_networks` on `ipv4_addresses`.`ipv4_network_id` = `ipv4_networks`.`ipv4_network_id` where (NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(`ipv4_networks`.`ipv4_network`, '/', 1))) = 4 AND INET6_ATON(SUBSTRING_INDEX(`ipv4_networks`.`ipv4_network`, '/', 1)) BETWEEN X'c0000201' AND X'c0000201'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"devices.ip","field":"devices.ip","type":"string","input":"text","operator":"ip_in_prefix","value":"0.0.0.0/0"}],"valid":true},
+        "(LENGTH(devices.ip) = 4 AND devices.ip BETWEEN X'00000000' AND X'ffffffff')",
+        "SELECT * FROM devices WHERE (devices.device_id = ?) AND (LENGTH(devices.ip) = 4 AND devices.ip BETWEEN X'00000000' AND X'ffffffff')",
+        ["select * from `devices` where ((LENGTH(`devices`.`ip`) = 4 AND `devices`.`ip` BETWEEN X'00000000' AND X'ffffffff'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"ipv6_addresses.ipv6_address","field":"ipv6_addresses.ipv6_address","type":"string","input":"text","operator":"ip_in_prefix","value":"2001:db8::1/128"}],"valid":true},
+        "(LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv6_addresses.ipv6_address, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(ipv6_addresses.ipv6_address, '/', 1)) BETWEEN X'20010db8000000000000000000000001' AND X'20010db8000000000000000000000001')",
+        "SELECT * FROM devices,ports,ipv6_addresses WHERE (devices.device_id = ? AND devices.device_id = ports.device_id AND ports.port_id = ipv6_addresses.port_id) AND (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv6_addresses.ipv6_address, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(ipv6_addresses.ipv6_address, '/', 1)) BETWEEN X'20010db8000000000000000000000001' AND X'20010db8000000000000000000000001')",
+        ["select * from `devices` left join `ports` on `devices`.`device_id` = `ports`.`device_id` left join `ipv6_addresses` on `ports`.`port_id` = `ipv6_addresses`.`port_id` where ((LENGTH(INET6_ATON(SUBSTRING_INDEX(`ipv6_addresses`.`ipv6_address`, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(`ipv6_addresses`.`ipv6_address`, '/', 1)) BETWEEN X'20010db8000000000000000000000001' AND X'20010db8000000000000000000000001'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"ipv6_networks.ipv6_network","field":"ipv6_networks.ipv6_network","type":"string","input":"text","operator":"ip_not_in_prefix","value":"2001:db8:8000::/33"}],"valid":true},
+        "NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv6_networks.ipv6_network, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(ipv6_networks.ipv6_network, '/', 1)) BETWEEN X'20010db8800000000000000000000000' AND X'20010db8ffffffffffffffffffffffff')",
+        "SELECT * FROM devices,ports,ipv6_addresses,ipv6_networks WHERE (devices.device_id = ? AND devices.device_id = ports.device_id AND ports.port_id = ipv6_addresses.port_id AND ipv6_addresses.ipv6_network_id = ipv6_networks.ipv6_network_id) AND NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(ipv6_networks.ipv6_network, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(ipv6_networks.ipv6_network, '/', 1)) BETWEEN X'20010db8800000000000000000000000' AND X'20010db8ffffffffffffffffffffffff')",
+        ["select * from `devices` left join `ports` on `devices`.`device_id` = `ports`.`device_id` left join `ipv6_addresses` on `ports`.`port_id` = `ipv6_addresses`.`port_id` left join `ipv6_networks` on `ipv6_addresses`.`ipv6_network_id` = `ipv6_networks`.`ipv6_network_id` where (NOT (LENGTH(INET6_ATON(SUBSTRING_INDEX(`ipv6_networks`.`ipv6_network`, '/', 1))) = 16 AND INET6_ATON(SUBSTRING_INDEX(`ipv6_networks`.`ipv6_network`, '/', 1)) BETWEEN X'20010db8800000000000000000000000' AND X'20010db8ffffffffffffffffffffffff'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"devices.ip","field":"devices.ip","type":"string","input":"text","operator":"ip_in_prefix","value":"::/0"}],"valid":true},
+        "(LENGTH(devices.ip) = 16 AND devices.ip BETWEEN X'00000000000000000000000000000000' AND X'ffffffffffffffffffffffffffffffff')",
+        "SELECT * FROM devices WHERE (devices.device_id = ?) AND (LENGTH(devices.ip) = 16 AND devices.ip BETWEEN X'00000000000000000000000000000000' AND X'ffffffffffffffffffffffffffffffff')",
+        ["select * from `devices` where ((LENGTH(`devices`.`ip`) = 16 AND `devices`.`ip` BETWEEN X'00000000000000000000000000000000' AND X'ffffffffffffffffffffffffffffffff'))", []]
+    ],
+    [
+        "",
+        {"condition":"AND","rules":[{"id":"bgpPeers.bgpPeerIdentifier","field":"bgpPeers.bgpPeerIdentifier","type":"string","input":"text","operator":"ip_in_prefix","value":"10.0.0.0/33\" OR \"1\"=\"1"}],"valid":true},
+        "0 = 1",
+        "SELECT * FROM devices,bgpPeers WHERE (devices.device_id = ? AND devices.device_id = bgpPeers.device_id) AND 0 = 1",
+        ["select * from `devices` left join `bgpPeers` on `devices`.`device_id` = `bgpPeers`.`device_id` where (0 = 1)", []]
     ]
 ]
