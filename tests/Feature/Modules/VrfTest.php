@@ -120,7 +120,7 @@ final class VrfTest extends DBTestCase
         ]));
         $os->shouldReceive('discoverVrfPorts')->andReturn(collect());
 
-        (new TestVrfModule([]))->discover($os);
+        new TestVrfModule([])->discover($os);
 
         $vrf = $this->device->vrfs()->sole();
         $this->assertNull($vrf->context_name);

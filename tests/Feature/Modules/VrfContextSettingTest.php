@@ -94,7 +94,7 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $this->assertSame(['', 'ctx-blue'], $device->getVrfContexts());
     }
 
-    public function testCiscoVplsContextsWithoutRouteDistinguishersAreNotAssignedByDiscovery(): void
+    public function testCiscoVplsContextsAreNotAssignedByDiscovery(): void
     {
         $device = Device::factory()->create(['os' => 'ios']);
         VrfModel::factory()->for($device)->create([
@@ -150,14 +150,18 @@ final class VrfContextSettingTest extends InMemoryDbTestCase
         $this->assertSame('VPLS_upper', $vrfs['upper']->context_name);
         $this->assertSame('vpls_manual', $vrfs['manual']->context_name);
         $this->assertSame('regular', $vrfs['alternate']->context_name);
-        $this->assertSame('vpls_with_rd', $vrfs['with-rd']->context_name);
+        $this->assertSame('65000:1', $vrfs['with-rd']->mplsVpnVrfRouteDistinguisher);
+        $this->assertNull($vrfs['with-rd']->context_name);
+        $this->assertFalse($vrfs['with-rd']->context_verified);
         $this->assertNull($vrfs['empty-rd']->context_name);
-        $this->assertEqualsCanonicalizing(['normal', 'VPLS_upper', 'vpls_manual', 'regular', 'vpls_with_rd'], $module->probed);
+        $this->assertEqualsCanonicalizing(['normal', 'VPLS_upper', 'vpls_manual', 'regular'], $module->probed);
 
         $device->unsetRelation('vrfs');
         $module->probed = [];
         $module->discover($os);
         $this->assertNull($device->vrfs()->where('vrf_name', 'existing')->sole()->context_name);
+        $this->assertNull($device->vrfs()->where('vrf_name', 'with-rd')->sole()->context_name);
+        $this->assertNotContains('vpls_with_rd', $module->probed);
         $this->assertContains('vpls_manual', $module->probed);
     }
 
