@@ -27,6 +27,8 @@
 
 namespace LibreNMS\OS;
 
+use App\Facades\PortCache;
+use App\Models\Port;
 use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
@@ -42,84 +44,73 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
      */
     public function discoverTransceivers(): Collection
     {
-        $snmpData = SnmpQuery::cache()
-            ->hideMib()
-            ->walk('ENTITY-MIB::entPhysicalTable')
-            ->table(1);
-
-        if (empty($snmpData)) {
+        $entPhysical = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalTable');
+        if (! $entPhysical->isValid(true)) {
             return new Collection;
         }
 
-        $ports = $this->getDevice()
-            ->ports()
-            ->get(['port_id', 'ifIndex', 'ifName', 'ifDescr']);
-
         $sensorValues = SnmpQuery::cache()
-            ->hideMib()
             ->walk('ENTITY-SENSOR-MIB::entPhySensorValue')
-            ->table(1);
+            ->pluck();
 
-        $ddmTransceivers = collect($snmpData)
-            ->filter(fn (array $ent, $sensorIdx) => str_starts_with((string) ($ent['entPhysicalDescr'] ?? ''), 'DOM ')
-                && (empty($sensorValues) || ! in_array((string) ($sensorValues[$sensorIdx]['entPhySensorValue'] ?? '-1000000000'), ['-1000000000', '-2147483648', '0'], true)))
-            ->mapWithKeys(function (array $ent, $sensorIdx) use ($snmpData) {
-                $xcvrIndex = $this->findTransceiverEntityIndex($sensorIdx, $snmpData);
+        $ddmIfIndexes = $entPhysical->mapTable(function (array $ent, int|string $index) use ($sensorValues): ?int {
+            $descr = (string) ($ent['ENTITY-MIB::entPhysicalDescr'] ?? '');
+            if (
+                ! str_starts_with($descr, 'DOM ')
+                || (! empty($sensorValues) && in_array((string) ($sensorValues[$index] ?? '-1000000000'), ['-1000000000', '-2147483648', '0'], true))
+                || ! preg_match('/for\s+([^\s:]+)/i', $descr, $m)
+            ) {
+                return null;
+            }
 
-                return $xcvrIndex !== null ? [$xcvrIndex => true] : [];
-            });
+            return $this->findPort($m[1])?->ifIndex;
+        })->filter()->keyBy(fn ($ifIndex) => $ifIndex);
 
-        return collect($snmpData)
-            ->filter(fn (array $ent) => ! empty($ent['entPhysicalModelName'])
-                && str_starts_with((string) ($ent['entPhysicalDescr'] ?? ''), 'Xcvr for '))
-            ->map(function (array $ent, $index) use ($ports, $ddmTransceivers) {
-                $descr = (string) ($ent['entPhysicalDescr'] ?? '');
-                $candidates = array_filter(array_unique([
-                    ! empty($ent['entPhysicalAlias']) ? (string) $ent['entPhysicalAlias'] : null,
-                    (string) preg_replace('/^Xcvr for ([^:\s]+).*$/', '$1', $descr),
-                ]));
+        return $entPhysical->mapTable(function (array $ent, int|string $index) use ($ddmIfIndexes): ?Transceiver {
+            $descr = (string) ($ent['ENTITY-MIB::entPhysicalDescr'] ?? '');
+            if (empty($ent['ENTITY-MIB::entPhysicalModelName']) || ! str_starts_with($descr, 'Xcvr for ')) {
+                return null;
+            }
 
-                $port = null;
-                foreach ($candidates as $alias) {
-                    $port = $ports
-                        ->filter(fn ($p) => $p->ifName === $alias
-                            || str_starts_with((string) $p->ifName, $alias . '/')
-                            || $p->ifDescr === $alias
-                            || str_starts_with((string) $p->ifDescr, $alias . '/'))
-                        ->sortBy('ifIndex')
-                        ->first();
-                    if ($port) {
-                        break;
-                    }
+            $candidates = array_filter(array_unique([
+                ! empty($ent['ENTITY-MIB::entPhysicalAlias']) ? (string) $ent['ENTITY-MIB::entPhysicalAlias'] : null,
+                (string) preg_replace('/^Xcvr for ([^:\s]+).*$/', '$1', $descr),
+            ]));
+
+            $port = null;
+            foreach ($candidates as $alias) {
+                $port = $this->findPort($alias);
+                if ($port) {
+                    break;
                 }
+            }
 
-                if (! $port) {
-                    return null;
+            if (! $port) {
+                return null;
+            }
+
+            $type = $ent['ENTITY-MIB::entPhysicalModelName'] ?? null;
+            $cable = null;
+            if (preg_match('/^Xcvr for ([^:]+): .* type (\S+) media (.+)$/', $descr, $m)) {
+                $type = $m[3] !== 'Unknown' ? "{$m[2]} {$m[3]}" : $m[2];
+                if (preg_match('/-CR\d*$/', $m[3])) {
+                    $cable = 'Copper';
                 }
+            }
 
-                $type = $ent['entPhysicalModelName'] ?? null;
-                $cable = null;
-                if (preg_match('/^Xcvr for ([^:]+): .* type (\S+) media (.+)$/', $descr, $m)) {
-                    $type = $m[3] !== 'Unknown' ? "{$m[2]} {$m[3]}" : $m[2];
-                    if (preg_match('/-CR\d*$/', $m[3])) {
-                        $cable = 'Copper';
-                    }
-                }
-
-                return new Transceiver([
-                    'port_id' => (int) $port->port_id,
-                    'index' => (string) $index,
-                    'type' => $type,
-                    'vendor' => $ent['entPhysicalMfgName'] ?? null,
-                    'revision' => $ent['entPhysicalHardwareRev'] ?? null,
-                    'model' => $ent['entPhysicalModelName'] ?? null,
-                    'serial' => $ent['entPhysicalSerialNum'] ?? null,
-                    'cable' => $cable,
-                    'ddm' => $ddmTransceivers->has($index),
-                    'entity_physical_index' => (int) $index,
-                ]);
-            })
-            ->filter();
+            return new Transceiver([
+                'port_id' => (int) $port->port_id,
+                'index' => (string) $index,
+                'type' => $type,
+                'vendor' => $ent['ENTITY-MIB::entPhysicalMfgName'] ?? null,
+                'revision' => $ent['ENTITY-MIB::entPhysicalHardwareRev'] ?? null,
+                'model' => $ent['ENTITY-MIB::entPhysicalModelName'] ?? null,
+                'serial' => $ent['ENTITY-MIB::entPhysicalSerialNum'] ?? null,
+                'cable' => $cable,
+                'ddm' => $ddmIfIndexes->has($port->ifIndex),
+                'entity_physical_index' => $port->ifIndex,
+            ]);
+        })->filter();
     }
 
     /**
@@ -177,14 +168,12 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
         $descr = $sensor->sensor_descr;
         if (preg_match('/DOM /i', $descr)) {
             $sensor->group = 'SFPs';
-            $entities = SnmpQuery::cache()->hideMib()->walk([
-                'ENTITY-MIB::entPhysicalDescr',
-                'ENTITY-MIB::entPhysicalContainedIn',
-            ])->table(1);
-            $xcvrIndex = $this->findTransceiverEntityIndex($sensor->sensor_index, $entities);
-            if ($xcvrIndex !== null) {
-                $sensor->entPhysicalIndex = (string) $xcvrIndex;
-                $sensor->group = 'transceiver';
+            if (preg_match('/for\s+([^\s:]+)/i', $descr, $m)) {
+                $port = $this->findPort($m[1]);
+                if ($port) {
+                    $sensor->entPhysicalIndex = (string) $port->ifIndex;
+                    $sensor->group = 'transceiver';
+                }
             }
         } elseif (preg_match('/PwrCon/', $descr)) {
             $unit = explode(' ', $descr)[0];
@@ -203,30 +192,11 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     }
 
     /**
-     * Walk up ENTITY-MIB containment to find the parent transceiver entity index.
-     *
-     * @param  array<int|string, array<string, mixed>>  $entities
+     * Resolve an Arista port by ifName, falling back to /1 for channelized QSFP ports.
      */
-    private function findTransceiverEntityIndex(int|string|null $index, array $entities): ?int
+    private function findPort(string $name): ?Port
     {
-        if ($index === null) {
-            return null;
-        }
-
-        $parent = $entities[$index]['entPhysicalContainedIn'] ?? null;
-        $visited = [];
-        while (is_numeric($parent)) {
-            $parentId = (int) $parent;
-            if ($parentId <= 0 || ! isset($entities[$parentId]) || isset($visited[$parentId])) {
-                break;
-            }
-            $visited[$parentId] = true;
-            if (str_starts_with((string) ($entities[$parentId]['entPhysicalDescr'] ?? ''), 'Xcvr for ')) {
-                return $parentId;
-            }
-            $parent = $entities[$parentId]['entPhysicalContainedIn'] ?? null;
-        }
-
-        return null;
+        return PortCache::getByIfName($name, $this->getDevice())
+            ?? PortCache::getByIfName("$name/1", $this->getDevice());
     }
 }
