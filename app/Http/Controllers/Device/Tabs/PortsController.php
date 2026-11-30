@@ -43,7 +43,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use LibreNMS\Enum\ProcessType;
 use LibreNMS\Interfaces\UI\DeviceTab;
+use LibreNMS\Util\ModuleList;
 
 class PortsController implements DeviceTab
 {
@@ -108,7 +110,7 @@ class PortsController implements DeviceTab
                 : $this->filterFields($device->device_id),
             'submenu' => [
                 $this->getTabs($device),
-                __('Graphs') => $this->getGraphLinks(),
+                __('Graphs') => $this->getGraphLinks($device),
             ],
             'dropdownLinks' => [],
             'filter' => $request->array('filter'),
@@ -355,7 +357,7 @@ class PortsController implements DeviceTab
     /**
      * @return array[]
      */
-    private function getGraphLinks(): array
+    private function getGraphLinks(Device $device): array
     {
         $graph_links = [
             [
@@ -388,7 +390,7 @@ class PortsController implements DeviceTab
             ],
         ];
 
-        if (LibrenmsConfig::get('enable_ports_etherlike')) {
+        if ((new ModuleList)->moduleStatus(ProcessType::Poller, 'ports-ethernet-stats', $device)->isEnabled()) {
             $graph_links[] = [
                 'name' => __('port.graphs.etherlike'),
                 'url' => 'graphs?type=etherlike',
