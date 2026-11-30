@@ -56,6 +56,7 @@ trait QBridgeMib
             }
 
             return [0 => $byMac];
+        }
 
         // The table is indexed by dot1qVlanFdbId, which is indexed by dot1qVlanTimeMark (ignored) and VLAN number
         $fdbIdToVlan = [];
