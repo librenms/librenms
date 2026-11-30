@@ -26,10 +26,21 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Device;
 use LibreNMS\OS;
 
 class FsSwitch extends OS
 {
+    public function discoverOS(Device $device): void
+    {
+        parent::discoverOS($device); // yaml
+
+        // the IES3110 puts its base MAC address in entPhysicalSerialNum: "System MAC: 64-9d-99-..."
+        if (str_starts_with((string) $device->serial, 'System MAC:')) {
+            $device->serial = null;
+        }
+    }
+
     public static function normalizeTransceiverValues($value): float
     {
         // Convert fixed-point integer thresholds to float
