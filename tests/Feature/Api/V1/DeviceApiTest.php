@@ -24,7 +24,7 @@ final class DeviceApiTest extends DBTestCase
 
     private function actingAsAdmin(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
     }
 
     /**
@@ -37,7 +37,7 @@ final class DeviceApiTest extends DBTestCase
         $user->givePermissionTo(Permission::findOrCreate('api.access'));
         $user->devicesOwned()->attach(array_map(fn (Device $device) => $device->device_id, $devices));
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
     }
 
     public function testShowIsAJsonApiDocument(): void
@@ -173,7 +173,7 @@ final class DeviceApiTest extends DBTestCase
     public function testDocumentShapeIsFrozen(): void
     {
         $device = Device::factory()->create();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $data = $this->getJson("/api/v1/devices/$device->device_id")->assertOk()->json('data');
 

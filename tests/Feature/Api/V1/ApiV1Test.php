@@ -139,7 +139,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testApiAccessPermissionIsRequired(): void
     {
-        Sanctum::actingAs($this->userWithPermissions(['device.viewAll']));
+        Sanctum::actingAs($this->userWithPermissions(['device.viewAll']), ['*']);
 
         $this->getJson('/api/v1/system')
             ->assertForbidden()
@@ -149,7 +149,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testResourceRequiresViewAny(): void
     {
-        Sanctum::actingAs($this->userWithPermissions(['api.access'], role: null));
+        Sanctum::actingAs($this->userWithPermissions(['api.access'], role: null), ['*']);
 
         $this->getJson('/api/v1/system')->assertOk();
         $this->getJson(self::URI)
@@ -170,7 +170,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testUnknownEndpointIsJsonApiNotFound(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson('/api/v1/unknown')
             ->assertNotFound()
@@ -181,7 +181,7 @@ final class ApiV1Test extends DBTestCase
     public function testUnsupportedMethodIsJsonApiError(): void
     {
         $device = Device::factory()->create();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->postJson(self::URI, ['data' => []])->assertStatus(405)->assertJsonPath('errors.0.status', '405');
         $this->deleteJson(self::URI . '/' . $device->device_id)->assertStatus(405);
@@ -190,7 +190,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testUnsupportedQueryParametersAreBadRequests(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $parameters = [
             'sort=unknown' => 'sort',
@@ -215,7 +215,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testUnknownLowercaseQueryParametersAreBadRequests(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson(self::URI . '?sorts=hostname')
             ->assertStatus(400)
@@ -227,7 +227,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testAcceptNegotiation(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $acceptable = [
             'application/vnd.api+json',
@@ -273,7 +273,7 @@ final class ApiV1Test extends DBTestCase
     public function testDocumentsHaveTopLevelMembers(): void
     {
         $device = Device::factory()->create();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson(self::URI . '/' . $device->device_id)
             ->assertJsonPath('jsonapi.version', '1.1')
@@ -335,7 +335,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testUnknownRecordIsJsonApiNotFound(): void
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson(self::URI . '/999999')
             ->assertNotFound()

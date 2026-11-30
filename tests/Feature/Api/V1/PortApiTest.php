@@ -36,7 +36,7 @@ final class PortApiTest extends DBTestCase
     public function testShowIsAJsonApiDocument(): void
     {
         $port = Port::factory()->for(Device::factory())->create(['ifName' => 'eth0', 'ifOperStatus' => 'up', 'deleted' => 0]);
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson("/api/v1/ports/$port->port_id")
             ->assertOk()
@@ -56,7 +56,7 @@ final class PortApiTest extends DBTestCase
     {
         $device = Device::factory()->create();
         Port::factory()->count(2)->for($device)->create();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $response = $this->getJson("/api/v1/ports?filter[device]=$device->device_id&include=device")
             ->assertOk()
@@ -74,7 +74,7 @@ final class PortApiTest extends DBTestCase
         Port::factory()->for($port->device)->create();
         $user = $this->apiUser();
         $user->portsOwned()->attach($port->port_id);
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
 
         $this->getJson('/api/v1/ports?include=device')
             ->assertOk()
@@ -92,7 +92,7 @@ final class PortApiTest extends DBTestCase
         $port = Port::factory()->for(Device::factory())->create();
         $user = $this->apiUser();
         $user->devicesOwned()->attach($port->device_id);
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
 
         $this->getJson("/api/v1/ports/$port->port_id/device")
             ->assertOk()
@@ -104,7 +104,7 @@ final class PortApiTest extends DBTestCase
     {
         $port = Port::factory()->for(Device::factory())->create();
         Device::whereKey($port->device_id)->delete();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $this->getJson("/api/v1/ports/$port->port_id/device")->assertNotFound();
     }
@@ -114,7 +114,7 @@ final class PortApiTest extends DBTestCase
         $ports = Port::factory()->count(5)->for(Device::factory())->create()
             ->each(fn (Port $port) => $port->device()->associate(Device::factory()->create())->save());
         $ids = $ports->pluck('port_id')->implode(',');
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $queries = function (int $pageSize) use ($ids): int {
             DeviceCache::flush();
@@ -132,7 +132,7 @@ final class PortApiTest extends DBTestCase
     public function testDeviceRelationshipRequiresAccessToThePort(): void
     {
         $port = Port::factory()->for(Device::factory())->create();
-        Sanctum::actingAs($this->apiUser());
+        Sanctum::actingAs($this->apiUser(), ['*']);
 
         $this->getJson("/api/v1/ports/$port->port_id/device")->assertForbidden();
     }
@@ -140,7 +140,7 @@ final class PortApiTest extends DBTestCase
     public function testShowRequiresAccessToThePort(): void
     {
         $port = Port::factory()->for(Device::factory())->create();
-        Sanctum::actingAs($this->apiUser());
+        Sanctum::actingAs($this->apiUser(), ['*']);
 
         $this->getJson("/api/v1/ports/$port->port_id")->assertForbidden();
     }
@@ -151,7 +151,7 @@ final class PortApiTest extends DBTestCase
         $eth1 = Port::factory()->for($device)->create(['ifName' => 'eth1', 'disabled' => 0]);
         $eth0 = Port::factory()->for($device)->create(['ifName' => 'eth0', 'disabled' => 0]);
         Port::factory()->for($device)->create(['ifName' => 'eth2', 'disabled' => 1]);
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $ids = array_column($this->getJson("/api/v1/devices/$device->device_id/ports?filter[isPollingEnabled]=true&sort=name")->assertOk()->json('data'), 'id');
 
@@ -165,7 +165,7 @@ final class PortApiTest extends DBTestCase
     public function testDocumentShapeIsFrozen(): void
     {
         $port = Port::factory()->for(Device::factory())->create();
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['*']);
 
         $data = $this->getJson("/api/v1/ports/$port->port_id")->assertOk()->json('data');
 
