@@ -28,8 +28,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Laravel\Sanctum\PersonalAccessToken;
+use LibreNMS\Util\ApiTokenPermissions;
 
 class ApiAccessController extends Controller implements HasMiddleware
 {
@@ -50,6 +52,8 @@ class ApiAccessController extends Controller implements HasMiddleware
 
         return view('user.api-access', [
             'tokens' => $tokens,
+            'resourceOptions' => ApiTokenPermissions::resourceOptions(),
+            'allMethods' => ApiTokenPermissions::METHODS,
         ]);
     }
 
@@ -58,12 +62,20 @@ class ApiAccessController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'description' => 'nullable|string|max:255',
             'expires_in' => 'nullable|integer|min:1',
+            'methods' => 'nullable|array|min:1',
+            'methods.*' => ['string', Rule::in(ApiTokenPermissions::METHODS)],
+            'resources' => 'nullable|array',
+            'resources.*' => ['string', Rule::in(array_keys(config('api_token_resources', [])))],
         ]);
 
         $name = ! empty($validated['description']) ? $validated['description'] : 'api-token';
         $expiresAt = ! empty($validated['expires_in']) ? now()->addDays((int) $validated['expires_in']) : null;
+        $abilities = ApiTokenPermissions::abilitiesFromSelection(
+            $validated['methods'] ?? ApiTokenPermissions::METHODS,
+            $validated['resources'] ?? []
+        );
 
-        $token = $request->user()->createToken($name, ['*'], $expiresAt);
+        $token = $request->user()->createToken($name, $abilities, $expiresAt);
 
         return redirect()
             ->route('api-access.index')
@@ -127,9 +139,10 @@ class ApiAccessController extends Controller implements HasMiddleware
     {
         $token = $this->tokenOwnedByUser($request, $id);
         $name = $token->name;
+        $abilities = ! empty($token->abilities) ? $token->abilities : ['*'];
         $expiresAt = ! is_null($token->expires_at) && ! $token->expires_at->isPast() ? $token->expires_at : null;
         $token->delete();
-        $newToken = $request->user()->createToken($name, ['*'], $expiresAt);
+        $newToken = $request->user()->createToken($name, $abilities, $expiresAt);
 
         return redirect()
             ->route('api-access.index')

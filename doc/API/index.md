@@ -16,10 +16,52 @@ To create a token:
 - Click **Create API access token**.
 - Enter an optional description.
 - Select a token expiration (e.g. Never, 7 days, 30 days, 90 days, 1 year, or a custom number of days).
+- Choose the **allowed HTTP methods** and, optionally, the **allowed resources** (see below).
 - Click **Create**.
 - Copy the generated API token immediately. For security, tokens are stored as SHA-256 hashes and will only be displayed once upon creation or reset.
 
 API tokens are generated in the format `{id}|{secret}` (for example: `1|abc123...`).
+
+### Restricting a token's permissions
+
+By default a new token is allowed every HTTP method and every resource, exactly like before this
+feature existed. You can restrict a token at creation time:
+
+- **HTTP methods** — Select only `GET` to create a read-only token. Any request using a method the
+  token was not granted is rejected with `HTTP 403 Forbidden`, regardless of what the request
+  tries to do.
+- **Resources** — Optionally restrict the token to specific resource groups (Devices, Ports,
+  Alerts, Bills, Locations, Inventory, Routing / BGP, VLANs, VRFs, Logs, System / Pollers). Leave
+  every resource unchecked to allow all of them. A handful of endpoints that do not belong to any
+  resource (`/api/v0/ping`, `/api/v0/system`) are always reachable, since they expose no
+  LibreNMS data.
+
+A token's permissions can never exceed what its owner's account is already allowed to do: the
+effective permissions of a request are always the **intersection** of the user's own RBAC
+permissions and the token's own restrictions. An administrator who creates a read-only token gets
+a token that can only read, even though the administrator account itself can write. A
+`global-read` user's token can never write, no matter which HTTP methods are selected on it. This
+is enforced on every request, server-side, and is independent of anything the browser sends.
+
+Resetting a token (generating a new secret for the same token) keeps its existing HTTP
+method/resource restrictions; it does not reset them to full access.
+
+### Upgrading from an earlier LibreNMS version
+
+Every API token that existed before this feature was added keeps working exactly as before: such
+tokens are internally marked as full access (every HTTP method, every resource) and nothing about
+their behavior changes after upgrading. The same applies to tokens created with
+`php artisan api-token:create` or any other code path that does not explicitly restrict a token.
+
+### Limitations
+
+- A token's resource restriction only covers endpoints that are already gated by a LibreNMS
+  permission in the API routes. Restricting a token's resources denies it access to any endpoint
+  whose resource has not been added to `config/api_token_resources.php` yet (fail closed), rather
+  than silently allowing it.
+- A token's method/resource restrictions can currently only be set when the token is created (or
+  preserved across a reset); there is no API/UI to edit them on an existing token afterwards. To
+  change a token's restrictions, create a new one.
 
 ## Authentication
 

@@ -42,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnforceJson::class,  // prevent redirect to login page
             \App\Http\Middleware\LogApiAuthFailure::class,
             'auth:sanctum',
+            \App\Http\Middleware\EnforceApiTokenAbilities::class,
         ]);
 
         // must wrap authentication to see its failures
@@ -58,6 +59,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureApiV1Enabled::class,
             \App\Http\Middleware\EnforceJsonApi::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\EnforceApiTokenAbilities::class,
         ]);
 
         $middleware->alias([

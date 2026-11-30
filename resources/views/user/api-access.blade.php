@@ -37,6 +37,7 @@
         <thead>
             <tr>
                 <th>{{ __('Description') }}</th>
+                <th>{{ __('Permissions') }}</th>
                 <th>{{ __('Created') }}</th>
                 <th>{{ __('Last used') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -73,6 +74,9 @@
                             >
                         </div>
                     </td>
+                    <td>
+                        <span class="label" :class="token.permissions_label === @js(__('Full access')) ? 'label-default' : 'label-info'" x-text="token.permissions_label"></span>
+                    </td>
                     <td x-text="token.created_human"></td>
                     <td x-text="token.last_used_human"></td>
                     <td>
@@ -98,7 +102,7 @@
                 </tr>
             </template>
             <tr x-show="tokens.length === 0">
-                <td colspan="6">{{ __('No API tokens yet.') }}</td>
+                <td colspan="7">{{ __('No API tokens yet.') }}</td>
             </tr>
         </tbody>
     </table>
@@ -146,6 +150,41 @@
                         <button type="button" class="btn btn-default" @click="createExpiresIn = 90">90 {{ __('days') }}</button>
                         <button type="button" class="btn btn-default" @click="createExpiresIn = 365">1 {{ __('year') }}</button>
                     </div>
+                </div>
+            </div>
+            <hr>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{ __('Permissions') }}</label>
+                <div class="col-sm-9">
+                    <div class="btn-group btn-group-xs" role="group">
+                        <button type="button" class="btn btn-default" @click="setFullAccess()">{{ __('Full access') }}</button>
+                        <button type="button" class="btn btn-default" @click="setReadOnly()">{{ __('Read-only') }}</button>
+                    </div>
+                    <p class="help-block">{{ __('A token can never do more than your own account is allowed to do; these settings only narrow it further.') }}</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{ __('Allowed HTTP methods') }}</label>
+                <div class="col-sm-9">
+                    @foreach ($allMethods as $method)
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="methods[]" value="{{ $method }}" x-model="createMethods">
+                            {{ $method }}
+                        </label>
+                    @endforeach
+                    <p class="help-block">{{ __('GET only creates a read-only token. Unauthorized methods are rejected with HTTP 403.') }}</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{ __('Allowed resources') }}</label>
+                <div class="col-sm-9">
+                    @foreach ($resourceOptions as $resource)
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="resources[]" value="{{ $resource['key'] }}" x-model="createResources">
+                            {{ $resource['label'] }}
+                        </label>
+                    @endforeach
+                    <p class="help-block">{{ __('Leave all unchecked to allow every resource (subject to the methods above and your own permissions).') }}</p>
                 </div>
             </div>
         </form>
@@ -212,6 +251,7 @@ function apiAccessManager() {
         return [
             'id' => $token->id,
             'name' => (string) $token->name,
+            'permissions_label' => \LibreNMS\Util\ApiTokenPermissions::describe((array) ($token->abilities ?? ['*'])),
             'created_human' => $token->created_at?->diffForHumans() ?? '—',
             'last_used_human' => $token->last_used_at?->diffForHumans() ?? __('Never'),
             'expires_at' => $token->expires_at?->toIso8601String(),
@@ -237,6 +277,18 @@ function apiAccessManager() {
 
     createModalOpen: false,
     createExpiresIn: @js(old('expires_in', '')),
+    allMethods: @js($allMethods),
+    createMethods: @js(old('methods', $allMethods)),
+    createResources: @js(old('resources', [])),
+
+    setFullAccess() {
+      this.createMethods = [...this.allMethods];
+      this.createResources = [];
+    },
+
+    setReadOnly() {
+      this.createMethods = ['GET'];
+    },
 
     startEditDescription(token, event) {
       this.editingTokenId = token.id;
@@ -371,6 +423,8 @@ function apiAccessManager() {
 
     openCreateModal() {
       this.createExpiresIn = @js(old('expires_in', ''));
+      this.createMethods = [...this.allMethods];
+      this.createResources = [];
       this.createModalOpen = true;
     },
   };
