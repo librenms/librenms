@@ -22,6 +22,7 @@ class PortPoe extends PortRelatedModel
         'available',
         'allocated',
         'peak',
+        'class',
         'enabled',
         'status',
     ];
@@ -33,6 +34,7 @@ class PortPoe extends PortRelatedModel
             'available' => 'float',
             'allocated' => 'float',
             'peak' => 'float',
+            'class' => 'integer',
             'enabled' => 'boolean',
             'status' => PoeStatus::class,
         ];

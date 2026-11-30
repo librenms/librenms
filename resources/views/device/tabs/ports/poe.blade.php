@@ -29,7 +29,7 @@
             </dl>
             @if($data['graphs'])
                 @foreach($data['supplyVoltages'] as $sensor)
-                    <x-graph-row loading="lazy" :type="$sensor->getGraphType()" :vars="['id' => $sensor->sensor_id]" :title="$sensor->sensor_descr" columns="responsive" />
+                    <x-graph-row loading="lazy" :type="$sensor->getGraphType()" :vars="['id' => $sensor->sensor_id]" :title="$sensor->sensor_descr" columns="responsive" legend="yes" />
                 @endforeach
             @endif
         </x-panel>
@@ -43,6 +43,9 @@
                         <tr>
                             <th scope="col">{{ __('Port') }}</th>
                             <th scope="col">{{ __('port.poe.title') }}</th>
+                            @if($data['hasClass'])
+                                <th scope="col" class="tw:text-right!">{{ __('port.poe.class') }}</th>
+                            @endif
                             @foreach($data['powerColumns'] as $column)
                                 <th scope="col" class="tw:text-right! tw:whitespace-nowrap">{{ __("port.poe.$column") }}</th>
                             @endforeach
@@ -67,6 +70,9 @@
                                         <span class="tw:ml-2 text-muted">{{ $port->poe->status->label() }}</span>
                                     @endif
                                 </td>
+                                @if($data['hasClass'])
+                                    <td class="tw:text-right tw:tabular-nums tw:align-middle!">{{ $port->poe->class ?? '—' }}</td>
+                                @endif
                                 @foreach($data['powerColumns'] as $column)
                                     <td class="tw:text-right tw:tabular-nums tw:whitespace-nowrap tw:align-middle! {{ $column === 'consumption' ? 'tw:font-semibold' : '' }}">
                                         <x-poe-watts :value="$port->poe->$column" />
@@ -78,12 +84,12 @@
                             </tr>
                             @if($data['graphs'] && ($port->poe->hasPowerReadings() || $voltage))
                                 <tr>
-                                    <td colspan="{{ 2 + count($data['powerColumns']) + ($data['voltages']->isNotEmpty() ? 1 : 0) }}">
+                                    <td colspan="{{ 2 + ($data['hasClass'] ? 1 : 0) + count($data['powerColumns']) + ($data['voltages']->isNotEmpty() ? 1 : 0) }}">
                                         @if($port->poe->hasPowerReadings())
-                                            <x-graph-row loading="lazy" type="port_poe" :port="$port" columns="responsive" />
+                                            <x-graph-row loading="lazy" type="port_poe" :port="$port" columns="responsive" legend="yes" />
                                         @endif
                                         @if($voltage)
-                                            <x-graph-row loading="lazy" :type="$voltage->getGraphType()" :vars="['id' => $voltage->sensor_id]" :title="__('port.poe.voltage')" columns="responsive" />
+                                            <x-graph-row loading="lazy" :type="$voltage->getGraphType()" :vars="['id' => $voltage->sensor_id]" :title="__('port.poe.voltage')" columns="responsive" legend="yes" />
                                         @endif
                                     </td>
                                 </tr>

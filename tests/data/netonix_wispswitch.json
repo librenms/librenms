@@ -3340,6 +3340,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3349,6 +3350,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "48vh"
                 },
@@ -3358,6 +3360,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "24v"
                 },
@@ -3367,6 +3370,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "24v"
                 },
@@ -3376,6 +3380,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3385,6 +3390,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3394,6 +3400,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "24vh"
                 },
@@ -3403,6 +3410,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3412,6 +3420,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "48v"
                 },
@@ -3421,6 +3430,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3430,6 +3440,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3439,6 +3450,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3448,6 +3460,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 },
@@ -3457,6 +3470,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 0,
                     "status": "off"
                 }

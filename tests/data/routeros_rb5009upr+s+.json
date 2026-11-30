@@ -3308,6 +3308,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "on"
                 },
@@ -3317,6 +3318,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": null,
                     "status": "short_circuit"
                 },
@@ -3326,6 +3328,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "on"
                 },
@@ -3335,6 +3338,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "on"
                 },
@@ -3344,6 +3348,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": null,
                     "status": "short_circuit"
                 },
@@ -3353,6 +3358,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": 1,
                     "status": "on"
                 },
@@ -3362,6 +3368,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": null,
                     "status": "short_circuit"
                 },
@@ -3371,6 +3378,7 @@
                     "available": null,
                     "allocated": null,
                     "peak": null,
+                    "class": null,
                     "enabled": null,
                     "status": "short_circuit"
                 }

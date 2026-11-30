@@ -33,7 +33,7 @@ final class PortsPoeTest extends DBTestCase
      * @param  array<string, float|null>  $expected
      */
     #[DataProvider('recordedDevices')]
-    public function testRecordedPowerIsMappedToPorts(string $osName, string $snmprec, int $count, int $ifIndex, array $expected, ?string $status = null, ?bool $enabled = null): void
+    public function testRecordedPowerIsMappedToPorts(string $osName, string $snmprec, int $count, int $ifIndex, array $expected, ?string $status = null, ?bool $enabled = null, ?int $class = null): void
     {
         $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
         $os = $this->os($osName, $snmprec);
@@ -53,21 +53,23 @@ final class PortsPoeTest extends DBTestCase
         $this->assertSame($expected, $power[$port_id]->only(['allocated', 'available', 'consumption', 'peak']));
         $this->assertSame($status, $power[$port_id]->status?->value);
         $this->assertSame($enabled, $power[$port_id]->enabled);
+        $this->assertSame($class, $power[$port_id]->class);
     }
 
     /**
-     * @return array<string, array{string, string, int, int, array<string, float|null>, 5?: ?string, 6?: bool}>
+     * @return array<string, array{string, string, int, int, array<string, float|null>, 5?: ?string, 6?: ?bool, 7?: int}>
      */
     public static function recordedDevices(): array
     {
         return [
             'cisco' => ['ios', 'ios_2960x', 120, 10103, ['allocated' => 16.8, 'available' => 16.8, 'consumption' => 6.952, 'peak' => 8.904], null, true],
+            'huawei status and class' => ['vrp', 'vrp_5720-vrf', 144, 62, ['allocated' => 30.0, 'available' => 30.0, 'consumption' => 6.307, 'peak' => 8.798], 'on', true, 4],
             'huawei enabled at zero draw' => ['vrp', 'vrp_5720', 48, 6, ['allocated' => 0.0, 'available' => 30.0, 'consumption' => 0.0, 'peak' => 0.0], null, true],
-            'tp-link in 0.1W' => ['jetstream', 'jetstream_sg2218p', 16, 49154, ['allocated' => null, 'available' => 7.0, 'consumption' => 2.6, 'peak' => null], 'on', true],
+            'tp-link in 0.1W' => ['jetstream', 'jetstream_sg2218p', 16, 49154, ['allocated' => null, 'available' => 7.0, 'consumption' => 2.6, 'peak' => null], 'on', true, 3],
             'brocade disabled' => ['ironware', 'ironware', 53, 1, ['allocated' => null, 'available' => 0.0, 'consumption' => 0.0, 'peak' => null], null, false],
             'alcatel virtual chassis' => ['aos7', 'aos7', 48, 1003, ['allocated' => null, 'available' => 95.0, 'consumption' => 10.0, 'peak' => null]],
             'linksys disabled' => ['linksys-ss', 'linksys-ss_lgs318p', 18, 49, ['allocated' => null, 'available' => 30.0, 'consumption' => 0.0, 'peak' => null], null, false],
-            'cisco small business' => ['ciscosb', 'ciscosb_sg300-28pp', 24, 49, ['allocated' => null, 'available' => 31.5, 'consumption' => 3.9, 'peak' => null]],
+            'cisco small business' => ['ciscosb', 'ciscosb_sg300-28pp', 24, 49, ['allocated' => null, 'available' => 31.5, 'consumption' => 3.9, 'peak' => null], 'on'],
             'eltex' => ['eltex-mes23xx', 'eltex-mes23xx_mes2324p', 24, 49, ['allocated' => null, 'available' => 30.0, 'consumption' => 3.9, 'peak' => null]],
             'netonix mode only' => ['netonix', 'netonix_wispswitch', 14, 2, ['allocated' => null, 'available' => null, 'consumption' => null, 'peak' => null], '48vh', true],
             'routeros in 0.1W' => ['routeros', 'routeros_rb5009upr+s+', 8, 2, ['allocated' => null, 'available' => null, 'consumption' => 9.1, 'peak' => null], 'on'],
@@ -169,7 +171,7 @@ final class PortsPoeTest extends DBTestCase
     {
         $device = Device::factory()->create();
         $port = Port::factory()->for($device)->create(['ifAlias' => 'Hallway access point']);
-        PortPoe::factory()->for($port)->create(['consumption' => 4.5, 'status' => 'on']);
+        PortPoe::factory()->for($port)->create(['consumption' => 4.5, 'status' => 'on', 'class' => 4]);
         $modeOnly = Port::factory()->for($device)->create();
         PortPoe::factory()->for($modeOnly)->create([
             'status' => '48vh', 'consumption' => null, 'available' => null, 'allocated' => null, 'peak' => null,
@@ -179,7 +181,7 @@ final class PortsPoeTest extends DBTestCase
         $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
             ->get(route('device.ports', ['device' => $device, 'view' => 'poe']))
             ->assertSeeText('4.5 W')
-            ->assertSeeText('Hallway access point')
+            ->assertSeeTextInOrder(['Class', 'Hallway access point'])
             ->assertSeeText('48VH')
             ->assertDontSeeText('99.999 W');
 
@@ -277,6 +279,38 @@ final class PortsPoeTest extends DBTestCase
             ->assertDontSee("sensor_voltage&amp;from=-1d&amp;id=$voltage->sensor_id", false);
     }
 
+    public function testPoeReadingsCanBeFiltered(): void
+    {
+        $device = Device::factory()->create();
+        $camera = Port::factory()->for($device)->create(['ifIndex' => 1, 'ifAlias' => 'Camera']);
+        $phone = Port::factory()->for($device)->create(['ifIndex' => 2, 'ifAlias' => 'Phone']);
+        $idle = Port::factory()->for($device)->create(['ifIndex' => 3, 'ifAlias' => 'Idle']);
+        PortPoe::factory()->for($camera)->create(['consumption' => 12.5, 'status' => PoeStatus::On, 'class' => 4, 'enabled' => true, 'allocated' => null]);
+        PortPoe::factory()->for($phone)->create(['consumption' => 3.2, 'status' => PoeStatus::On, 'class' => 2, 'enabled' => true, 'allocated' => null]);
+        PortPoe::factory()->for($idle)->create(['consumption' => 0, 'status' => PoeStatus::WaitingForLoad, 'class' => null, 'enabled' => true, 'allocated' => null]);
+        $this->actingAs(User::factory()->read()->create(['enabled' => 1]));
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe']))
+            ->assertSee('PoE status')
+            ->assertSee('PoE class')
+            ->assertSee('Class 4')
+            ->assertSee('PoE power draw (W)')
+            ->assertDontSee('PoE allocated power (W)', false);
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'filter' => ['poe.consumption' => ['gt' => 5]]]))
+            ->assertSeeText('Camera')
+            ->assertDontSeeText('Phone')
+            ->assertDontSeeText('Idle');
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'filter' => ['poe.status' => ['eq' => 'waiting_for_load']]]))
+            ->assertSeeText('Idle')
+            ->assertDontSeeText('Camera');
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'basic', 'filter' => ['poe.class' => ['eq' => 2]]]))
+            ->assertSeeText('Phone')
+            ->assertDontSeeText('Camera');
+    }
+
     public function testPoeTabShowsSupplyVoltagesOfPortGroups(): void
     {
         $device = Device::factory()->create();
@@ -351,6 +385,9 @@ final class PortsPoeTest extends DBTestCase
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated.1.5' => '15400',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption.1.5' => '4100',
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable.1.5' => '1',
+            'POWER-ETHERNET-MIB::pethPsePortDetectionStatus.1.5' => '3',
+            'POWER-ETHERNET-MIB::pethPsePortPowerClassifications.1.5' => '5',
+            'POWER-ETHERNET-MIB::pethPsePortDetectionStatus.2.3' => '1',
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable.2.3' => '2',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated.2.3' => '30000',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated.3.1' => '30000',
@@ -366,6 +403,37 @@ final class PortsPoeTest extends DBTestCase
         $this->assertSame(30.0, $power[$fast->port_id]->allocated);
         $this->assertTrue($power[$catalyst->port_id]->enabled);
         $this->assertFalse($power[$fast->port_id]->enabled);
+        $this->assertSame(PoeStatus::On, $power[$catalyst->port_id]->status);
+        $this->assertSame(4, $power[$catalyst->port_id]->class);
+        $this->assertSame(PoeStatus::Disabled, $power[$fast->port_id]->status);
+        $this->assertNull($power[$fast->port_id]->class);
+    }
+
+    public function testCiscoSmallBusinessStatusIsReadFromItsDescription(): void
+    {
+        $os = $this->os('ciscosb', 'ciscosb');
+        $ports = [];
+        foreach ([1 => 'on', 2 => 'overload', 3 => 'disabled', 4 => 'waiting_for_load', 5 => 'off'] as $ifIndex => $expected) {
+            $ports[$expected] = Port::factory()->for($os->getDevice())->create(['ifIndex' => $ifIndex]);
+        }
+        $output = 'CISCOSB-POE-MIB::rlPethPsePortOutputPower';
+        $description = 'CISCOSB-POE-MIB::rlPethPsePortStatusDescription';
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
+            "$output.1.1" => '3900', "$description.1.1" => 'Port is on - valid capacitor/resistor detected',
+            "$output.1.2" => '0', "$description.1.2" => 'Port is off. Overload state',
+            "$output.1.3" => '0', "$description.1.3" => 'Port is off. User setting',
+            "$output.1.4" => '0', "$description.1.4" => 'Port is off - detection is in process',
+            "$output.1.5" => '0', "$description.1.5" => 'Port is off. Main supply voltage is high',
+        ]));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $this->assertInstanceOf(PoePolling::class, $os);
+        $power = $os->pollPoe()->keyBy('port_id');
+
+        foreach ($ports as $expected => $port) {
+            $this->assertSame($expected, $power[$port->port_id]->status?->value);
+        }
     }
 
     public function testPoeIsEnabledGloballyByDefaultAndUnsupportedSystemsAreSkipped(): void

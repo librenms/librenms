@@ -44,6 +44,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use LibreNMS\Util\ModuleList;
@@ -327,6 +328,7 @@ class PortsController implements DeviceTab
                 false => 1,
                 null => 2,
             }),
+            'hasClass' => $ports->whereNotNull('poe.class')->isNotEmpty(),
             'powerColumns' => array_filter(['consumption', 'available', 'allocated', 'peak'], fn (string $column): bool => $ports->whereNotNull("poe.$column")->isNotEmpty()),
         ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
     }
@@ -518,6 +520,63 @@ class PortsController implements DeviceTab
         return $saved;
     }
 
+    /**
+     * PoE fields for the readings this device has
+     *
+     * @return array<array{key: string, label: string, type: string, options?: array<string, string>}>
+     */
+    private function poeFilterFields(int $deviceId): array
+    {
+        $readings = PortPoe::whereIn('port_id', Port::where('device_id', $deviceId)->select('port_id'))
+            ->get(['status', 'class', 'consumption', 'available', 'allocated', 'peak']);
+        if ($readings->isEmpty()) {
+            return [];
+        }
+
+        $fields = [[
+            'key' => 'poe',
+            'label' => __('port.poe.title'),
+            'type' => 'select',
+            'options' => [
+                'enabled' => __('Enabled'),
+                'disabled' => __('Disabled'),
+                'unknown' => __('Unknown'),
+            ],
+        ]];
+
+        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status) => $status->label());
+        if ($statuses->isNotEmpty()) {
+            $fields[] = [
+                'key' => 'poe.status',
+                'label' => __('port.poe.filter.status'),
+                'type' => 'select',
+                'options' => $statuses->mapWithKeys(fn (PoeStatus $status) => [$status->value => $status->label()])->all(),
+            ];
+        }
+
+        $classes = $readings->pluck('class')->filter(fn (?int $class) => $class !== null)->unique()->sort();
+        if ($classes->isNotEmpty()) {
+            $fields[] = [
+                'key' => 'poe.class',
+                'label' => __('port.poe.filter.class'),
+                'type' => 'select',
+                'options' => $classes->mapWithKeys(fn (int $class) => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
+            ];
+        }
+
+        foreach (['consumption', 'available', 'allocated', 'peak'] as $column) {
+            if ($readings->whereNotNull($column)->isNotEmpty()) {
+                $fields[] = [
+                    'key' => "poe.$column",
+                    'label' => __("port.poe.filter.$column"),
+                    'type' => 'number',
+                ];
+            }
+        }
+
+        return $fields;
+    }
+
     private function filterFields(int $device_id): array
     {
         return [
@@ -582,16 +641,7 @@ class PortsController implements DeviceTab
                 'label' => __('port.errors'),
                 'type' => 'boolean',
             ],
-            ...(Port::where('device_id', $device_id)->whereHas('poe')->exists() ? [[
-                'key' => 'poe',
-                'label' => __('port.poe.title'),
-                'type' => 'select',
-                'options' => [
-                    'enabled' => __('Enabled'),
-                    'disabled' => __('Disabled'),
-                    'unknown' => __('Unknown'),
-                ],
-            ]] : []),
+            ...$this->poeFilterFields($device_id),
             [
                 'key' => 'ignore',
                 'label' => __('Ignored'),

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->double('available')->nullable();
             $table->double('allocated')->nullable();
             $table->double('peak')->nullable();
+            $table->unsignedTinyInteger('class')->nullable();
             $table->string('status', 32)->nullable();
             $table->boolean('enabled')->nullable();
         });

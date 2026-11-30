@@ -13,6 +13,7 @@ enum PoeStatus: string
     case Starting = 'starting';
     case Disabled = 'disabled';
     case WaitingForLoad = 'waiting_for_load';
+    case Test = 'test';
     case Passive24v = '24v';
     case Passive48v = '48v';
     case Passive24vh = '24vh';
@@ -24,6 +25,7 @@ enum PoeStatus: string
     case VoltageLow = 'voltage_low';
     case CurrentLow = 'current_low';
     case HardwareFault = 'hardware_fault';
+    case Fault = 'fault';
     case OverTemperature = 'over_temperature';
     case PowerReset = 'power_reset';
     case ControllerError = 'controller_error';

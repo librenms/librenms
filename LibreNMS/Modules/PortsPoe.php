@@ -84,6 +84,7 @@ class PortsPoe implements Module
                 'available' => $poe->available,
                 'allocated' => $poe->allocated,
                 'peak' => $poe->peak,
+                'class' => $poe->class,
                 'enabled' => $poe->enabled,
                 'status' => $poe->status,
             ];
@@ -138,7 +139,7 @@ class PortsPoe implements Module
             'ports_poe' => $this->samples($device)
                 ->join('ports', 'ports.port_id', '=', 'ports_poe.port_id')
                 ->orderBy('ports.ifIndex')
-                ->get(['ports.ifIndex', 'consumption', 'available', 'allocated', 'peak', 'enabled', 'status']),
+                ->get(['ports.ifIndex', 'consumption', 'available', 'allocated', 'peak', 'class', 'enabled', 'status']),
         ];
     }
 

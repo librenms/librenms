@@ -5,6 +5,7 @@ namespace LibreNMS\OS\Traits;
 use App\Facades\PortCache;
 use App\Models\PortPoe;
 use Illuminate\Support\Collection;
+use LibreNMS\Enum\PoeStatus;
 use SnmpQuery;
 
 trait CiscoPowerEthernet
@@ -16,6 +17,8 @@ trait CiscoPowerEthernet
     {
         $supplies = SnmpQuery::walk([
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
+            'POWER-ETHERNET-MIB::pethPsePortDetectionStatus',
+            'POWER-ETHERNET-MIB::pethPsePortPowerClassifications',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortEnable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable',
@@ -48,6 +51,22 @@ trait CiscoPowerEthernet
                     'available' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable'] / 1000 : null,
                     'consumption' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption'] / 1000 : null,
                     'peak' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn'] / 1000 : null,
+                    'class' => match ($supply['POWER-ETHERNET-MIB::pethPsePortPowerClassifications'] ?? null) {
+                        '1' => 0,
+                        '2' => 1,
+                        '3' => 2,
+                        '4' => 3,
+                        '5' => 4,
+                        default => null,
+                    },
+                    'status' => match ($supply['POWER-ETHERNET-MIB::pethPsePortDetectionStatus'] ?? null) {
+                        '1' => PoeStatus::Disabled,
+                        '2' => PoeStatus::WaitingForLoad, // searching
+                        '3' => PoeStatus::On, // deliveringPower
+                        '4', '6' => PoeStatus::Fault, // fault, otherFault
+                        '5' => PoeStatus::Test,
+                        default => null,
+                    },
                     'enabled' => match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
                         '1' => true,
                         '2' => false,

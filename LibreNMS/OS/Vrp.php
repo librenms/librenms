@@ -50,6 +50,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
@@ -892,6 +893,8 @@ class Vrp extends OS implements
             'HUAWEI-POE-MIB::hwPoePortMaximumPower',
             'HUAWEI-POE-MIB::hwPoePortConsumingPower',
             'HUAWEI-POE-MIB::hwPoePortPeakPower',
+            'HUAWEI-POE-MIB::hwPoePortPowerStatus',
+            'HUAWEI-POE-MIB::hwPoePortPdClass',
         ])->throwIfConnectionError()->valuesByIndex();
 
         $power = new Collection;
@@ -904,6 +907,16 @@ class Vrp extends OS implements
                     'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
                     'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
                     'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
+                    'class' => isset($supply['HUAWEI-POE-MIB::hwPoePortPdClass']) && $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] <= 8 ? (int) $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] : null, // 255 without a powered device
+                    'status' => match (strtolower($supply['HUAWEI-POE-MIB::hwPoePortPowerStatus'] ?? '')) {
+                        '' => null,
+                        'powered' => PoeStatus::On,
+                        'detecting', 'searching' => PoeStatus::WaitingForLoad,
+                        'disabled' => PoeStatus::Disabled,
+                        'legacy disable' => PoeStatus::Nonstandard, // a legacy device while legacy detection is off
+                        'overload' => PoeStatus::Overload,
+                        default => PoeStatus::Unknown,
+                    },
                     'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
                         '1' => true,
                         '2' => false,

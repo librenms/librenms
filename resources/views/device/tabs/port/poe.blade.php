@@ -11,6 +11,12 @@
                     <dd>{{ $power->status->label() }}</dd>
                 </div>
             @endif
+            @if($power->class !== null)
+                <div>
+                    <dt>{{ __('port.poe.class') }}</dt>
+                    <dd class="tw:tabular-nums">{{ $power->class }}</dd>
+                </div>
+            @endif
             @foreach(['consumption', 'available', 'allocated', 'peak'] as $column)
                 @if($power->$column !== null)
                     <div>
@@ -32,10 +38,10 @@
 @if($hasGraph || $voltage)
     <x-panel :title="__('port.poe.history')">
         @if($hasGraph)
-            <x-graph-row type="port_poe" :port="$port" columns="responsive" />
+            <x-graph-row type="port_poe" :port="$port" columns="responsive" legend="yes" />
         @endif
         @if($voltage)
-            <x-graph-row :type="$voltage->getGraphType()" :vars="['id' => $voltage->sensor_id]" :title="__('port.poe.voltage')" columns="responsive" />
+            <x-graph-row :type="$voltage->getGraphType()" :vars="['id' => $voltage->sensor_id]" :title="__('port.poe.voltage')" columns="responsive" legend="yes" />
         @endif
     </x-panel>
 @endif

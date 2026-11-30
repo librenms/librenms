@@ -295,6 +295,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass',
         ])->throwIfConnectionError()->valuesByIndex();
         if (empty($supplies)) {
             return new Collection;
@@ -328,6 +329,14 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     // reported in 0.1W
                     'available' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] / 10 : null,
                     'consumption' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] / 10 : null,
+                    'class' => match ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass'] ?? null) {
+                        '0' => 0,
+                        '1' => 1,
+                        '2' => 2,
+                        '3' => 3,
+                        '4' => 4,
+                        default => null, // class-not-defined(7)
+                    },
                     'status' => $status,
                     'enabled' => match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
                         '1' => true,
