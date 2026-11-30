@@ -7,7 +7,7 @@ use LibreNMS\Polling\Data\PortPower;
 interface PoePolling
 {
     /**
-     * Poll the power over ethernet usage of the device's ports
+     * Poll power over Ethernet readings and status for the device's ports.
      *
      * @return array<int, PortPower> keyed by port_id
      */

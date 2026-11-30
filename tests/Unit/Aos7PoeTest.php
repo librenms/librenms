@@ -30,7 +30,7 @@ class Aos7PoeTest extends TestCase
         $this->assertCount(96, $values);
 
         $query = \Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('walk')->once()->with(array_values($oids))->andReturn(new SnmpResponse($values));
+        $query->shouldReceive('walk')->once()->with(['POWER-ETHERNET-MIB::pethPsePortAdminEnable', ...array_values($oids)])->andReturn(new SnmpResponse($values));
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
         // Deliberately use unrelated ifIndexes to verify mapping by physical port name.

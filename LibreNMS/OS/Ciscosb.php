@@ -33,10 +33,15 @@ use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\MarvellPowerEthernet;
+use LibreNMS\Polling\Data\PortPower;
 
-class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery
+class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoePolling
 {
+    use MarvellPowerEthernet;
+
     protected ?string $entityVendorTypeMib = 'CISCO-ENTITY-VENDORTYPE-OID-MIB';
 
     public function discoverEntityPhysical(): Collection
@@ -162,5 +167,11 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery
                 break;
             }
         }
+    }
+
+    /** @return array<int, PortPower> */
+    public function pollPoe(): array
+    {
+        return $this->pollMarvellPoe('CISCOSB-POE-MIB');
     }
 }

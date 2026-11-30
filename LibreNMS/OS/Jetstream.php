@@ -291,6 +291,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
     {
         $supplies = SnmpQuery::walk([
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
         ])->valuesByIndex();
@@ -312,7 +313,26 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                 $limit = is_numeric($limit) ? $limit * 100 : null;
                 $consumption = $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] ?? null;
                 $consumption = is_numeric($consumption) ? $consumption * 100 : null;
-                $power[$port->port_id] = new PortPower($limit, $limit, $consumption, $limit);
+                $status = match ((string) ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus'] ?? '')) {
+                    '' => null,
+                    '0' => 'off',
+                    '1' => 'starting',
+                    '2' => 'on',
+                    '3' => 'overload',
+                    '4' => 'short_circuit',
+                    '5' => 'nonstandard',
+                    '6' => 'voltage_high',
+                    '7' => 'voltage_low',
+                    '8' => 'hardware_fault',
+                    '9' => 'over_temperature',
+                    default => 'unknown',
+                };
+                $enabled = match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
+                    '1' => true,
+                    '0' => false,
+                    default => null,
+                };
+                $power[$port->port_id] = new PortPower(available: $limit, consumption: $consumption, status: $status, enabled: $enabled);
             }
         }
 

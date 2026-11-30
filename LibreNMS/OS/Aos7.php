@@ -457,6 +457,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     public function pollPoe(): array
     {
         $supplies = SnmpQuery::walk([
+            'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum',
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
         ])->valuesByIndex();
@@ -470,9 +471,14 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
 
             $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
             $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
-            if ($port_id && is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0) {
-                // Allocated power and peak draw are not exposed.
-                $power[$port_id] = new PortPower(null, $maximum, $actual, null);
+            $enabled = PortPower::adminEnabled($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null);
+            $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
+            if ($port_id && ($hasPower || $enabled !== null)) {
+                $power[$port_id] = new PortPower(
+                    available: $hasPower ? $maximum : null,
+                    consumption: $hasPower ? $actual : null,
+                    enabled: $enabled,
+                );
             }
         }
 

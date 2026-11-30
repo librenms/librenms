@@ -5,7 +5,7 @@ namespace LibreNMS\Polling\Data;
 use LibreNMS\Util\Number;
 
 /**
- * Power over ethernet usage of one port, in milliwatts
+ * Power over Ethernet readings in milliwatts and reported PoE status of one port.
  */
 final readonly class PortPower
 {
@@ -14,8 +14,14 @@ final readonly class PortPower
     public int|float|null $consumption;
     public int|float|null $peak;
 
-    public function __construct(mixed $allocated, mixed $available, mixed $consumption, mixed $peak)
-    {
+    public function __construct(
+        mixed $allocated = null,
+        mixed $available = null,
+        mixed $consumption = null,
+        mixed $peak = null,
+        public ?string $status = null,
+        public ?bool $enabled = null,
+    ) {
         $this->allocated = self::milliwatts($allocated);
         $this->available = self::milliwatts($available);
         $this->consumption = self::milliwatts($consumption);
@@ -35,8 +41,17 @@ final readonly class PortPower
         ];
     }
 
+    public static function adminEnabled(int|string|null $value): ?bool
+    {
+        return match ((string) $value) {
+            '1' => true,
+            '2' => false,
+            default => null,
+        };
+    }
+
     private static function milliwatts(mixed $value): int|float|null
     {
-        return is_numeric($value) ? Number::cast($value) : null;
+        return is_numeric($value) && $value >= 0 ? Number::cast($value) : null;
     }
 }

@@ -1,19 +1,19 @@
 <?php
 
 $oids = [
-    'PortConsumption',
-    'PortPwrAvailable',
-    'PortPwrAllocated',
-    'PortMaxPwrDrawn',
+    'PortConsumption' => __('port.poe.draw'),
+    'PortPwrAvailable' => __('port.poe.available'),
+    'PortPwrAllocated' => __('port.poe.allocated'),
+    'PortMaxPwrDrawn' => __('port.poe.peak'),
 ];
 
 $i = 0;
 $rrd_filename = get_port_rrdfile_path($device['hostname'], $port['port_id'], 'poe');
 
 if (Rrd::checkRrdExists($rrd_filename)) {
-    foreach ($oids as $oid) {
+    foreach ($oids as $oid => $label) {
         $rrd_list[$i]['filename'] = $rrd_filename;
-        $rrd_list[$i]['descr'] = substr($oid, 4);
+        $rrd_list[$i]['descr'] = $label;
         $rrd_list[$i]['ds'] = $oid;
         $i++;
     }

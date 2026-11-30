@@ -2,12 +2,15 @@
 
 namespace LibreNMS\Tests\Feature\Http;
 
+use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\JuniAtmVp;
 use App\Models\Port;
 use App\Models\PortVlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\File;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -42,6 +45,27 @@ final class PortTabTest extends TestCase
             ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => '../../etc']))
             ->assertOk()
             ->assertSee('<span class="pagemenu-selected">', false);
+    }
+
+    public function testPoeHistoryRemainsAvailableBeforeTheFirstSnapshot(): void
+    {
+        $port = $this->port();
+        $rrdDir = sys_get_temp_dir() . '/librenms-poe-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrdDir);
+        LibrenmsConfig::set('rrdcached', '');
+
+        try {
+            $path = Rrd::name($port->device->hostname, Rrd::portName($port->port_id, 'poe'))->fullPath();
+            File::ensureDirectoryExists(dirname($path));
+            touch($path);
+
+            $this->actingAs($this->admin())
+                ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
+                ->assertSeeText('PoE power history')
+                ->assertDontSeeText('Latest PoE readings');
+        } finally {
+            File::deleteDirectory($rrdDir);
+        }
     }
 
     public function testNotesViewAndSave(): void

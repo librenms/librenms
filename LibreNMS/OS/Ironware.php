@@ -693,15 +693,21 @@ class Ironware extends Foundry implements PoePolling
     {
         $power = [];
         $supplies = SnmpQuery::walk([
+            'FOUNDRY-POE-MIB::snAgentPoePortControl',
             'FOUNDRY-POE-MIB::snAgentPoePortWattage',
             'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
         ])->valuesByIndex();
 
         foreach ($supplies as $ifIndex => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
-            if ($port_id && isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'])) {
-                $limit = $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'];
-                $power[$port_id] = new PortPower($limit, $limit, $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] ?? null, $limit);
+            if ($port_id) {
+                $limit = $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'] ?? null;
+                $enabled = match ((string) ($supply['FOUNDRY-POE-MIB::snAgentPoePortControl'] ?? '')) {
+                    '2' => false,
+                    '3', '4' => true,
+                    default => null,
+                };
+                $power[$port_id] = new PortPower(available: $limit, consumption: $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] ?? null, enabled: $enabled);
             }
         }
 

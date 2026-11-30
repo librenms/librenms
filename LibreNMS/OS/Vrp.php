@@ -903,6 +903,7 @@ class Vrp extends OS implements
                     $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] ?? null,
                     $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] ?? null,
                     $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] ?? null,
+                    enabled: PortPower::adminEnabled($supply['HUAWEI-POE-MIB::hwPoePortEnable']),
                 );
             }
         }

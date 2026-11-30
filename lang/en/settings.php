@@ -1894,7 +1894,7 @@ return [
             ],
             'ports-poe' => [
                 'description' => 'PoE',
-                'help' => 'Power over Ethernet usage of each port',
+                'help' => 'Power over Ethernet readings and status for each port',
             ],
             'ports-ethernet-stats' => [
                 'description' => 'Ethernet Statistics',

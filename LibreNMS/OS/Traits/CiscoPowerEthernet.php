@@ -14,6 +14,7 @@ trait CiscoPowerEthernet
     public function pollPoe(): array
     {
         $supplies = SnmpQuery::walk([
+            'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption',
@@ -37,12 +38,13 @@ trait CiscoPowerEthernet
         $power = [];
         foreach ($supplies as $index => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndexes[$index] ?? null, $this->getDevice());
-            if ($port_id && isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'])) {
+            if ($port_id) {
                 $power[$port_id] = new PortPower(
-                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'],
+                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'] ?? null,
                     $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable'] ?? null,
                     $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption'] ?? null,
                     $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn'] ?? null,
+                    enabled: PortPower::adminEnabled($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null),
                 );
             }
         }

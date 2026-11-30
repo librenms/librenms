@@ -30,9 +30,11 @@ use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Plugins\Hooks\DeviceOverviewHook;
@@ -105,8 +107,14 @@ class OverviewController implements DeviceTab
             ->orderBy('ifName')
             ->get();
 
+        $poeSummary = Gate::allows('viewAny', Port::class)
+            ? PortPoe::summarize(PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
+                ->get(['consumption_mw', 'enabled', 'status']))
+            : null;
+
         return [
             'activePorts' => $activePorts,
+            'poeSummary' => $poeSummary,
             'eventlogs' => $eventlogs,
             'eventPorts' => $eventPorts,
             'graylog' => LibrenmsConfig::get('graylog.server') ? [

@@ -442,6 +442,14 @@ class Port extends DeviceRelatedModel
     }
 
     /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
+    }
+
+    /**
      * @return BelongsToMany<Bill, $this>
      */
     public function bills(): BelongsToMany

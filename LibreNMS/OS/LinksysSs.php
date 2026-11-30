@@ -23,11 +23,14 @@ class LinksysSs extends OS implements PoePolling
         ])->valuesByIndex();
 
         foreach ($supplies as $index => $supply) {
-            // indexed by group.ifIndex
-            $port_id = PortCache::getIdFromIfIndex(explode('.', (string) $index)[1], $this->getDevice());
+            $port_id = PortCache::getIdFromIfIndex(explode('.', (string) $index)[1] ?? null, $this->getDevice());
             if ($port_id && isset($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'])) {
                 $limit = $supply['LINKSYS-POE-MIB::rlPethPsePortPowerLimit'] ?? null;
-                $power[$port_id] = new PortPower($limit, $limit, $supply['LINKSYS-POE-MIB::rlPethPsePortOutputPower'] ?? null, $limit);
+                $power[$port_id] = new PortPower(
+                    available: $limit,
+                    consumption: $supply['LINKSYS-POE-MIB::rlPethPsePortOutputPower'] ?? null,
+                    enabled: PortPower::adminEnabled($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable']),
+                );
             }
         }
 

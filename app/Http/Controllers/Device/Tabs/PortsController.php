@@ -32,6 +32,7 @@ use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Link;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortSecurity;
 use App\Models\Pseudowire;
 use App\Models\UserPref;
@@ -97,6 +98,7 @@ class PortsController implements DeviceTab
             'links' => $this->linksData($device),
             'transceivers' => $this->transceiversData($device),
             'xdsl' => $this->xdslData($device),
+            'poe' => $this->poeData($device, $request),
             'portsecurity' => $this->portSecurityData($device),
             'graphs', 'mini_graphs' => $this->graphData($device, $request),
             default => $this->portData($device, $request),
@@ -109,7 +111,7 @@ class PortsController implements DeviceTab
                 ? PortSecurity::filterFieldDefinitions($device->device_id)
                 : $this->filterFields($device->device_id),
             'submenu' => [
-                $this->getTabs($device),
+                $this->getTabs($device, $request),
                 __('Graphs') => $this->getGraphLinks($device),
             ],
             'dropdownLinks' => [],
@@ -122,7 +124,7 @@ class PortsController implements DeviceTab
 
     private function portData(Device $device, Request $request): array
     {
-        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl'];
+        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl', 'poe:port_id,enabled,status,consumption_mw'];
         if ($this->detail) {
             $relationships[] = 'links';
             $relationships[] = 'transceivers';
@@ -306,6 +308,21 @@ class PortsController implements DeviceTab
         return ['links' => $device->links];
     }
 
+    private function poeData(Device $device, Request $request): array
+    {
+        $ports = PortPoe::visiblePorts($device, $request->user())->with('poe')->orderBy('ifIndex')->get()
+            ->each(fn (Port $port) => $port->setRelation('device', $device));
+
+        return [
+            'poePorts' => $ports->sortBy(fn (Port $port): int => match ($port->poe?->enabledState()) {
+                true => 0,
+                false => 1,
+                null => 2,
+            }),
+            'powerColumns' => array_filter(PortPoe::POWER_COLUMNS, fn ($label, $column) => $ports->whereNotNull("poe.$column")->isNotEmpty(), ARRAY_FILTER_USE_BOTH),
+        ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
+    }
+
     private function portSecurityData(Device $device): array
     {
         return [
@@ -316,7 +333,7 @@ class PortsController implements DeviceTab
         ];
     }
 
-    private function getTabs(Device $device): array
+    private function getTabs(Device $device, Request $request): array
     {
         $tabs = [
             ['name' => __('Basic'), 'url' => 'basic', 'class' => 'sync-filter-url'],
@@ -345,6 +362,10 @@ class PortsController implements DeviceTab
 
         if ($device->portsAdsl()->exists() || $device->portsVdsl()->exists()) {
             $tabs[] = ['name' => __('port.tabs.xdsl'), 'url' => 'xdsl'];
+        }
+
+        if (PortPoe::visiblePorts($device, $request->user())->exists()) {
+            $tabs[] = ['name' => __('port.poe.title'), 'url' => 'poe'];
         }
 
         if (PortSecurity::where('device_id', $device->device_id)->exists()) {

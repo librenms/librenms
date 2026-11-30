@@ -6183,7 +6183,7 @@
             "order": 346,
             "group": "poller",
             "section": "poller_modules",
-            "default": false,
+            "default": true,
             "type": "boolean"
         },
         "poller_modules.ports-ethernet-stats": {

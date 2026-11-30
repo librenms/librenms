@@ -36,6 +36,7 @@ use App\Models\Ipv4Mac;
 use App\Models\JuniAtmVp;
 use App\Models\MacAccounting;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
@@ -53,7 +54,6 @@ class PortController extends Controller implements DeviceTab
         'port_upkts' => ['Packets (Unicast)', ''],
         'port_nupkts' => ['Packets (Non Unicast)', ''],
         'port_errors' => ['Errors', ''],
-        'port_poe' => ['PoE', 'poe'],
         'port_etherlike' => ['Ethernet Errors', 'dot3'],
         'port_cie' => ['Detailed Interface Errors', 'cie'],
     ];
@@ -117,7 +117,12 @@ class PortController extends Controller implements DeviceTab
 
         $port->setRelation('device', $device);
 
+        $poe = ($port->deleted || $port->disabled) ? null : $port->poe;
+        $hasPoeGraph = Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, 'poe')));
         $views = $this->views($device, $port);
+        if ($poe !== null || $hasPoeGraph) {
+            $views['poe'] = __('port.poe.title');
+        }
         $view = $request->string('view', 'graphs')->value();
         $view = isset($views[$view]) || in_array($view, ['macaccounting', 'junose-atm-vp']) ? $view : 'graphs';
 
@@ -131,6 +136,7 @@ class PortController extends Controller implements DeviceTab
             'portsWithEvents' => (new PortsController)->portsWithEvents($device->device_id, [$port->port_id]),
             'viewData' => match ($view) {
                 'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
+                'poe' => ['power' => $poe, 'powerColumns' => PortPoe::POWER_COLUMNS, 'hasGraph' => $hasPoeGraph],
                 'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
                 'realtime' => $this->realtime($device, $request),
                 'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],
