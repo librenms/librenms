@@ -1,0 +1,97 @@
+# The gateway serves the pCO variables of the unit behind it as scalars, analog ones as
+# Opaque floats, and -32768 for a probe the unit does not have.
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::retAirTempValue
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.540.{{ $index }}'
+                    index: retAirTempValue
+                    descr: Return Temperature
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgretHiTThrsr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowTThrsr
+                    skip_values: &absent -32768
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::supAirTempValue
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.548.{{ $index }}'
+                    index: supAirTempValue
+                    descr: Supply Temperature
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgsupHiTThrsr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgsupLowTThrsr
+                    skip_values: *absent
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::twRetTr
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.556.{{ $index }}'
+                    index: twRetTr
+                    descr: System Return Temperature
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgretHiTThrsr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowTThrsr
+                    skip_values: *absent
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::twSupTr
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.557.{{ $index }}'
+                    index: twSupTr
+                    descr: System Supply Temperature
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgsupHiTThrsr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgsupLowTThrsr
+                    skip_values: *absent
+        humidity:
+            data:
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::retAirHumValue
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.536.{{ $index }}'
+                    index: retAirHumValue
+                    descr: Return Humidity
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgretHiHumThrsRelr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowHumThrsRelr
+                    skip_values: *absent
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::twRetHr
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.555.{{ $index }}'
+                    index: twRetHr
+                    descr: System Return Humidity
+                    high_limit: BOSS-SNMP-AGENT-MIB::cfgretHiHumThrsRelr
+                    low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowHumThrsRelr
+                    skip_values: *absent
+        pressure:
+            data:
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::lPCirc1Value
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.506.{{ $index }}'
+                    index: lPCirc1Value
+                    descr: Suction Pressure Circuit 1
+                    multiplier: 100
+                    skip_values: *absent
+        percent:
+            data:
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::fanReqMask
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.362.{{ $index }}'
+                    index: fanReqMask
+                    descr: Fan Request
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::coolingReqMask
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.392.{{ $index }}'
+                    index: coolingReqMask
+                    descr: Cooling Request
+        state:
+            data:
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::glbAl
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.561.{{ $index }}'
+                    index: glbAl
+                    descr: Unit Alarm
+                    state_name: bossGlbAl
+                    states:
+                        - { value: 1, generic: 2, descr: alarm }
+                        - { value: 2, generic: 0, descr: normal }
+                -
+                    oid: BOSS-SNMP-AGENT-MIB::glbWa
+                    num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.562.{{ $index }}'
+                    index: glbWa
+                    descr: Unit Warning
+                    state_name: bossGlbWa
+                    states:
+                        - { value: 1, generic: 1, descr: warning }
+                        - { value: 2, generic: 0, descr: normal }
