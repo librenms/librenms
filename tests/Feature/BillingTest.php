@@ -104,6 +104,25 @@ class BillingTest extends DBTestCase
         $this->assertEquals(0, $rates['rate_average']);
     }
 
+    public function testBitsGraphDataUsesTheSameFiveMinuteBucketsAsBilling(): void
+    {
+        $bill = Bill::factory()->create();
+        $this->addSample($bill, $this->start + 10, 150, 300, 600);
+        $this->addSample($bill, $this->start + 160, 150, 600, 1200);
+        $this->addSample($bill, $this->start + 310, 300, 600, 1200);
+        $this->addSample($bill, $this->start + 610, 300, 1200, 2400);
+
+        $graph = Billing::getBitsGraphData($bill->bill_id, $this->start, $this->start + 900, 1);
+        $this->assertEquals([24, 16, 32], $graph['in_data']);
+        $this->assertEquals([48, 32, 64], $graph['out_data']);
+        $this->assertEquals([72, 48, 96], $graph['tot_data']);
+
+        $rates = Billing::getRates($bill->bill_id, $this->dbDate($this->start), $this->dbDate($this->start + 900), 'agg');
+        $this->assertEquals($graph['in_data'][0], $rates['rate_95th_in']);
+        $this->assertEquals($graph['out_data'][0], $rates['rate_95th_out']);
+        $this->assertEquals($graph['tot_data'][0], $rates['rate_95th']);
+    }
+
     public function testBillingPeriodExcludesStartAndIncludesEnd(): void
     {
         $bill = Bill::factory()->create();
