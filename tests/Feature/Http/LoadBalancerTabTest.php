@@ -76,7 +76,7 @@ final class LoadBalancerTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'device_bigip_ltm_vs_bytes']))
             ->assertOk()
-            ->assertSee('type=device_bigip_ltm_vs_bytes', false)
+            ->assertSee('type=device_bigip_ltm_vs_bytes&legend=no')
             ->assertSee('id=' . $vs->id, false);
 
         $this->actingAs($this->admin())
@@ -159,7 +159,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('web &lt;vs&gt;', false)
             ->assertSee('192.0.2.10:80')
             ->assertSeeInOrder(['Traffic In', 'Traffic Out', '8 kbps', '16 kbps'])
-            ->assertSee('type=netscalervsvr_conns', false)
+            ->assertSee('type=netscalervsvr_conns&legend=yes')
             ->assertDontSee('type=netscalervsvr_bits', false);
 
         $this->assertLabel('label-warning', 'outOfService', (string) $response->getContent());

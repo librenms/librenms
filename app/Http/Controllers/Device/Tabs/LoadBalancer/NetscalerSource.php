@@ -115,4 +115,9 @@ class NetscalerSource implements LoadBalancerSource
             'netscalervsvr_hitmiss' => 'Hit/Miss',
         ] : [];
     }
+
+    public function graphLegends(): bool
+    {
+        return true;
+    }
 }

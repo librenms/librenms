@@ -10,7 +10,7 @@
             @forelse($tunnels as $entry)
                 <x-panel title="{{ $entry['local_addr'] }} » {{ $entry['peer_addr'] }}">
                     <div class="row">
-                        <x-graph-row :type="'ipsectunnel_' . $graph" :vars="['id' => $entry['id']]" />
+                        <x-graph-row :type="'ipsectunnel_' . $graph" :vars="['id' => $entry['id']]" legend="yes" />
                     </div>
                 </x-panel>
             @empty

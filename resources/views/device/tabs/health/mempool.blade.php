@@ -10,7 +10,7 @@
         <x-slot:heading>
             <h3 class="panel-title">{{ __('Overview') }} @if($system)<span class="pull-right">{{ $usage($system) }}</span>@endif</h3>
         </x-slot:heading>
-        <x-graph-row type="device_mempool" :device="$device" columns="responsive" />
+        <x-graph-row type="device_mempool" :device="$device" columns="responsive" legend="yes" />
     </x-panel>
 @endif
 
@@ -19,6 +19,6 @@
         <x-slot:heading>
             <h3 class="panel-title">{{ $mempool->mempool_descr }} <span class="pull-right">{{ $usage($mempool) }}</span></h3>
         </x-slot:heading>
-        <x-graph-row type="mempool_usage" :device="$device" :vars="['id' => $mempool->mempool_id]" columns="responsive" />
+        <x-graph-row type="mempool_usage" :device="$device" :vars="['id' => $mempool->mempool_id]" columns="responsive" legend="yes" />
     </x-panel>
 @endforeach

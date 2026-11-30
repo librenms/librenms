@@ -114,6 +114,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'link' => $link,
             'graphs' => [],
             'graphVars' => [],
+            'legend' => $source?->graphLegends() ? 'yes' : 'no',
         ];
 
         if ($source === null || ! $section) {
