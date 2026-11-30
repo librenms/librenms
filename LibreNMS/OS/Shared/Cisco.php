@@ -1216,7 +1216,7 @@ class Cisco extends OS implements
                 continue; // bridge domain contexts, the default VRF is walked without a context
             }
 
-            if (str_starts_with($context, 'vpls_') && empty($vrf->mplsVpnVrfRouteDistinguisher)) {
+            if (str_starts_with($context, 'vpls_')) {
                 continue; // VPLS bridge contexts
             }
 
