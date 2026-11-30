@@ -1,8 +1,14 @@
 modules:
     os:
-        hardware: TPLINK-SYSINFO-MIB::tpSysInfoHwVersion.0
+        # Older JetStream firmwares (TL-SG3210 v2 1.9.x, TL-SG3216 2.1.x, TL-SG3424 1.0.x)
+        # have no TPLINK-SYSINFO-MIB but report model and firmware in RMON2-MIB.
+        hardware:
+            - TPLINK-SYSINFO-MIB::tpSysInfoHwVersion.0
+            - RMON2-MIB::probeHardwareRev.0
         serial: TPLINK-SYSINFO-MIB::tpSysInfoSerialNum.0
-        version: TPLINK-SYSINFO-MIB::tpSysInfoSwVersion.0
+        version:
+            - TPLINK-SYSINFO-MIB::tpSysInfoSwVersion.0
+            - RMON2-MIB::probeSoftwareRev.0
     mempools:
         data:
             -

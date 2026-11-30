@@ -40,6 +40,7 @@ return [
             'port_association_mode' => 'Port Association Mode',
         ],
         'unix-agent' => [
+            'use_localhost' => 'Use localhost',
             'port' => 'Unix Agent Port',
             'timeout' => 'Unix Agent Timeout',
         ],
@@ -61,6 +62,7 @@ return [
     'method_exists' => 'This polling method is already configured for this device.',
     'select_credential' => 'Select an existing credential',
     'credential_type_mismatch' => 'This type of secret can not be used with this polling method and settings, for example a community with SNMP v3.',
+    'snmp_version_secret_mismatch' => 'SNMP :version requires a secret of type :type.',
     'reachability_failed' => 'Could not connect to :hostname using :method.',
     'reachability_check_failed' => 'Reachability Check Failed',
     'validation_failed' => 'Validation Failed',
