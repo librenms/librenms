@@ -72,9 +72,4 @@ interface LoadBalancerSource
      * @return array<string, string> graph type => title
      */
     public function itemGraphs(LoadBalancerSection $section): array;
-
-    /**
-     * Show graph legends, false when graphs draw a line per item and the legend would bury them
-     */
-    public function graphLegends(): bool;
 }

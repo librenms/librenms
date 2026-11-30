@@ -111,9 +111,4 @@ class CiscoAceSource implements LoadBalancerSource
             default => [],
         };
     }
-
-    public function graphLegends(): bool
-    {
-        return true;
-    }
 }

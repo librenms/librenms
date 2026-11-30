@@ -76,7 +76,7 @@ final class LoadBalancerTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'device_bigip_ltm_vs_bytes']))
             ->assertOk()
-            ->assertSee('type=device_bigip_ltm_vs_bytes&legend=no')
+            ->assertSee('type=device_bigip_ltm_vs_bytes&legend=yes')
             ->assertSee('id=' . $vs->id, false);
 
         $this->actingAs($this->admin())

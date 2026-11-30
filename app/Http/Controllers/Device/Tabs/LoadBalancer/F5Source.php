@@ -188,11 +188,6 @@ class F5Source implements LoadBalancerSource
         return self::ITEM_GRAPHS[$section->value] ?? [];
     }
 
-    public function graphLegends(): bool
-    {
-        return false;
-    }
-
     /**
      * The section specific LoadBalancerItem arguments
      *
