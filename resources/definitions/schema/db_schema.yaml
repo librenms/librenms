@@ -1943,6 +1943,7 @@ ports_poe:
     - { Field: available, Type: double, 'Null': true, Extra: '' }
     - { Field: allocated, Type: double, 'Null': true, Extra: '' }
     - { Field: peak, Type: double, 'Null': true, Extra: '' }
+    - { Field: class, Type: 'tinyint unsigned', 'Null': true, Extra: '' }
     - { Field: status, Type: varchar(32), 'Null': true, Extra: '' }
     - { Field: enabled, Type: tinyint, 'Null': true, Extra: '' }
   Indexes:
