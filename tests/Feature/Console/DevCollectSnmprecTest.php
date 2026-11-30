@@ -6,11 +6,30 @@ use App\Console\Commands\DevCollectSnmprec;
 use App\Console\DynamicInputOption;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Tests\TestCase;
 
 final class DevCollectSnmprecTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function testUntypedValuesAreUnparsed(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $hasUnparsedValues = new \ReflectionMethod($command, 'hasUnparsedValues');
+
+        // -OQ output has no types: only the empty sysName can be converted
+        $this->assertTrue($hasUnparsedValues->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.2.0' => '.1.3.6.1.4.1.8691.10.1240',
+            '.1.3.6.1.2.1.1.1.0' => 'E1240',
+            '.1.3.6.1.2.1.1.5.0' => '',
+        ])));
+
+        $this->assertFalse($hasUnparsedValues->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.1.0' => 'STRING: E1240',
+            '.1.3.6.1.2.1.1.4.0' => 'No Such Object available on this agent at this OID',
+        ])));
+    }
 
     public function testHelpOutput(): void
     {
