@@ -392,6 +392,10 @@ return [
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
     ],
+    'maintenance:submit-stats' => [
+        'description' => 'Submit anonymous usage statistics, if enabled',
+        'failed' => 'Could not submit stats: :error',
+    ],
     'maintenance:discover-ssl-certificates' => [
         'description' => 'Discover SSL certificates on devices (HTTPS port 443)',
         'options' => [
