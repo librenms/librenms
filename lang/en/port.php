@@ -125,7 +125,7 @@ return [
         'upkts' => 'Unicast Packets',
         'nupkts' => 'Non-Unicast Packets',
         'errors' => 'Errors',
-        'etherlike' => 'Etherlike',
+        'etherlike' => 'Ethernet Errors',
     ],
     'mtu_label' => 'MTU :mtu',
     'tabs' => [
