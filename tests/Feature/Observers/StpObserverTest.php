@@ -28,7 +28,11 @@ use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Stp;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
+use Mockery;
 
 final class StpObserverTest extends DBTestCase
 {
@@ -76,5 +80,44 @@ final class StpObserverTest extends DBTestCase
                 ->exists(),
             'An increase in topChanges must log a topology change.'
         );
+    }
+
+    public function testPollWithoutTopChangesKeepsTheStoredCounter(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        /** @var Stp $stp */
+        $stp = Stp::factory()->create([
+            'device_id' => $device->device_id,
+            'timeSinceTopologyChange' => '2145200',
+            'topChanges' => 3,
+        ]);
+        $deviceArray = $device->toArray();
+        $os = OS::make($deviceArray);
+
+        // One poll where the agent omits the counter, then one where it returns it unchanged.
+        foreach ([[], ['BRIDGE-MIB::dot1dStpTopChanges.0' => '3']] as $counter) {
+            $this->fakeStpPoll(['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0' => '214550000'] + $counter);
+            $os->pollStpInstances(collect([$stp]))->each->save();
+            $this->assertSame(3, (int) $stp->fresh()->topChanges);
+        }
+
+        $this->assertFalse(
+            Eventlog::where('device_id', $device->device_id)
+                ->where('type', 'stp')
+                ->where('message', 'like', 'STP topology changed after:%')
+                ->exists(),
+            'A poll that omits dot1dStpTopChanges must not make the next poll log a topology change.'
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $values
+     */
+    private function fakeStpPoll(array $values): void
+    {
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('context', 'enumStrings')->andReturnSelf();
+        $query->shouldReceive('get')->andReturn(new SnmpResponse($values));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
     }
 }

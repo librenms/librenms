@@ -168,7 +168,10 @@ trait BridgeMib
             ])->values();
 
             $instance->timeSinceTopologyChange = substr($data['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0;
-            $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0;
+            // Keep the stored counter when the agent omits it: storing 0 would make the next real value look like a topology change.
+            if (isset($data['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+                $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'];
+            }
             $instance->designatedRoot = Mac::parseBridge($data['BRIDGE-MIB::dot1dStpDesignatedRoot.0'] ?? '')->hex();
             $instance->rootBridge = $instance->bridgeAddress == $instance->designatedRoot; // dr might have changed
         });
