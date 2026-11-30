@@ -1216,16 +1216,12 @@ class Cisco extends OS implements
                 continue; // bridge domain contexts, the default VRF is walked without a context
             }
 
-            $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
-                ?? $vrfs->first(fn (Vrf $vrf) => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
-
             if (str_starts_with($context, 'vpls_')) {
-                // Remove the automatic context name if it exists
-                if ($vrf?->context_name !== null && !$vrf->context_manual) {
-                    $vrf->context_name = null;
-                }
                 continue; // VPLS bridge contexts
             }
+
+            $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
+                ?? $vrfs->first(fn (Vrf $vrf) => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
 
             if ($vrf === null) {
                 $vrf = new Vrf(['vrf_oid' => $vrfName, 'vrf_name' => $vrfName, 'mplsVpnVrfDescription' => '']);
