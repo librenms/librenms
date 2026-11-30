@@ -188,7 +188,6 @@ $shared_oids = [
 ];
 
 $dot3_oids = [
-    'dot3StatsIndex',
     'dot3StatsDuplexStatus',
 ];
 
@@ -309,9 +308,6 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         }
         if ($device['os'] != 'asa') {
             $fetched_data_string .= 'dot3StatsDuplexStatus ';
-            if (LibrenmsConfig::get('enable_ports_poe') || LibrenmsConfig::get('enable_ports_etherlike')) {
-                $port_stats = snmpwalk_cache_oid($device, 'dot3StatsIndex', $port_stats, 'EtherLike-MIB');
-            }
             $dot3StatsDuplexStatusSnmpFlags = '-OQUs';
             if ($device['os'] == 'bintec-beip-plus') {
                 $dot3StatsDuplexStatusSnmpFlags = '-Cc';
@@ -937,11 +933,6 @@ foreach ($ports as $port) {
             }
 
             // End Update PAgP
-            // Do EtherLike-MIB
-            if (LibrenmsConfig::get('enable_ports_etherlike')) {
-                include 'ports/port-etherlike.inc.php';
-            }
-
             // Do PoE MIBs
             if (LibrenmsConfig::get('enable_ports_poe')) {
                 include 'ports/port-poe.inc.php';

@@ -254,11 +254,8 @@ class PortController extends Controller implements DeviceTab
         $exists = [];
 
         return collect($graphs)
-            ->filter(function ($graph, $type) use ($device, $port, &$exists) {
+            ->filter(function ($graph) use ($device, $port, &$exists) {
                 $suffix = $graph[1];
-                if ($type == 'port_etherlike' && ! LibrenmsConfig::get('enable_ports_etherlike')) {
-                    return false;
-                }
 
                 return $exists[$suffix] ??= Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, $suffix)));
             })
