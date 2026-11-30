@@ -64,54 +64,71 @@ class UcdDiskio implements Module
      */
     public function discover(OS $os): void
     {
-        $this->poll($os);
+        $this->collectAndSyncDisks($os);
     }
 
     /**
      * @inheritDoc
      */
-    public function poll(OS $os, ?DataStorageInterface $datastore = null): void
+    public function poll(OS $os, DataStorageInterface $datastore): void
+    {
+        foreach ($this->collectAndSyncDisks($os) as $sample) {
+            $tags = [
+                'rrd_name' => ['ucd_diskio', $sample['name']],
+                'rrd_def' => RrdDefinition::make()
+                    ->addDataset('read', 'DERIVE', 0, 125000000000)
+                    ->addDataset('written', 'DERIVE', 0, 125000000000)
+                    ->addDataset('reads', 'DERIVE', 0, 125000000000)
+                    ->addDataset('writes', 'DERIVE', 0, 125000000000),
+                'descr' => $sample['name'],
+            ];
+
+            $datastore->put($os->getDeviceArray(), 'ucd_diskio', $tags, $sample['fields']);
+        }
+    }
+
+    /**
+     * @return list<array{name: string, fields: array{read: ?string, written: ?string, reads: ?string, writes: ?string}}>
+     */
+    private function collectAndSyncDisks(OS $os): array
     {
         $oids = SnmpQuery::hideMib()->walk('UCD-DISKIO-MIB::diskIOTable')->table(1);
-        $ucddisk = new Collection;
+        $disks = new Collection;
+        $samples = [];
 
         foreach ($oids as $diskData) {
-            if (is_array($diskData)) { // invalid snmp response
-                if ($this->valid_disk($os, $diskData['diskIODevice']) &&
-                    ($diskData['diskIONRead'] > '0' || $diskData['diskIONWritten'] > '0')) {
-                    $ucddisk->push(new DiskIo([
-                        'diskio_index' => $diskData['diskIOIndex'],
-                        'diskio_descr' => $diskData['diskIODevice'],
-                    ]));
-
-                    $tags = [
-                        'rrd_name' => ['ucd_diskio', $diskData['diskIODevice']],
-                        'rrd_def' => RrdDefinition::make()
-                            ->addDataset('read', 'DERIVE', 0, 125000000000)
-                            ->addDataset('written', 'DERIVE', 0, 125000000000)
-                            ->addDataset('reads', 'DERIVE', 0, 125000000000)
-                            ->addDataset('writes', 'DERIVE', 0, 125000000000),
-                        'descr' => $diskData['diskIODevice'],
-                    ];
-
-                    $fields = [
-                        'read' => $diskData['diskIONReadX'],
-                        'written' => $diskData['diskIONWrittenX'],
-                        'reads' => $diskData['diskIOReads'],
-                        'writes' => $diskData['diskIOWrites'],
-                    ];
-
-                    if ($datastore) {
-                        $datastore->put($os->getDeviceArray(), 'ucd_diskio', $tags, $fields);
-                    }
-                } else {
-                    Log::info('Skip Disk: ' . $diskData['diskIODevice']);
-                }
+            if (! isset($diskData['diskIOIndex'], $diskData['diskIODevice'])) {
+                continue;
             }
+
+            $bytesRead = $diskData['diskIONReadX'] ?? $diskData['diskIONRead'] ?? null;
+            $bytesWritten = $diskData['diskIONWrittenX'] ?? $diskData['diskIONWritten'] ?? null;
+            if (! $this->valid_disk($os, $diskData['diskIODevice']) || ($bytesRead <= 0 && $bytesWritten <= 0)) {
+                Log::info('Skip Disk: ' . $diskData['diskIODevice']);
+
+                continue;
+            }
+
+            $disks->push(new DiskIo([
+                'diskio_index' => $diskData['diskIOIndex'],
+                'diskio_descr' => $diskData['diskIODevice'],
+            ]));
+
+            $samples[] = [
+                'name' => $diskData['diskIODevice'],
+                'fields' => [
+                    'read' => $bytesRead,
+                    'written' => $bytesWritten,
+                    'reads' => $diskData['diskIOReads'] ?? null,
+                    'writes' => $diskData['diskIOWrites'] ?? null,
+                ],
+            ];
         }
 
-        ModuleModelObserver::observe(\App\Models\DiskIo::class);
-        $this->syncModels($os->getDevice(), 'diskIo', $ucddisk);
+        ModuleModelObserver::observe(DiskIo::class);
+        $this->syncModels($os->getDevice(), 'diskIo', $disks);
+
+        return $samples;
     }
 
     /**
