@@ -12,8 +12,6 @@ return [
         'enabled' => 'PoE enabled',
         'disabled' => 'PoE disabled',
         'enablement_unknown' => 'PoE setting unknown',
-        'reported_draw' => 'Reported port draw',
-        'reporting_draw' => '{1} :count port reports draw|[2,*] :count ports report draw',
         'no_readings' => 'No PoE readings are available for this device.',
         'history' => 'PoE power history',
         'watts' => ':value W',

@@ -172,7 +172,6 @@ final class PortsPoeTest extends DBTestCase
 
         $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
             ->get(route('device.ports', ['device' => $device, 'view' => 'poe']))
-            ->assertSeeText('Reported port draw')
             ->assertSeeText('4.5 W')
             ->assertSeeText('Hallway access point')
             ->assertSeeText('48VH')
@@ -221,7 +220,7 @@ final class PortsPoeTest extends DBTestCase
         $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
             ->get(route('device.overview', ['device' => $device]))
             ->assertSee('href="' . route('device.ports', ['device' => $device, 'view' => 'poe']) . '"', false)
-            ->assertSeeTextInOrder(['Reported port draw', '2.75 W', '2 ports report draw', 'PoE enabled', '1', 'PoE disabled', '1'])
+            ->assertSeeTextInOrder(['2.75 W', 'PoE enabled', '1', 'PoE disabled', '1'])
             ->assertDontSeeText('PoE setting unknown');
     }
 
@@ -233,8 +232,7 @@ final class PortsPoeTest extends DBTestCase
 
         $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
             ->get(route('device.overview', ['device' => $device]))
-            ->assertSeeText('PoE enabled')
-            ->assertDontSeeText('Reported port draw');
+            ->assertSeeText('PoE enabled');
 
         $port->update(['deleted' => 1]);
 
