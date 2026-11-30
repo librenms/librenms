@@ -254,12 +254,15 @@ final class MaintenanceScheduleApiTest extends DBTestCase
     public function testViewPermissionIsRequired(): void
     {
         $schedule = $this->schedule();
+        // create both users first, acting as one switches the default guard used for new permissions
+        $withoutPermission = $this->userWithPermissions([]);
+        $withPermission = $this->userWithPermissions(['alert-schedule.view']);
 
-        Sanctum::actingAs($this->userWithPermissions([]));
+        Sanctum::actingAs($withoutPermission);
         $this->getJson(self::URI)->assertForbidden();
         $this->getJson(self::URI . '/' . $schedule->schedule_id)->assertForbidden();
 
-        Sanctum::actingAs($this->userWithPermissions(['alert-schedule.view']));
+        Sanctum::actingAs($withPermission);
         $this->getJson(self::URI)->assertOk();
         $this->getJson(self::URI . '/' . $schedule->schedule_id)->assertOk();
     }
