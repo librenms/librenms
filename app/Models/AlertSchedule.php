@@ -218,9 +218,9 @@ class AlertSchedule extends Model
         $now = CarbonImmutable::now('UTC');
 
         $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $status) => match ($status) {
-            'active' => $q->isActive(),
+            'active' => $this->scopeIsActive($q),
             'lapsed' => $q->where('end', '<', $now),
-            default => $q->where('end', '>=', $now)->whereNot(fn (Builder $active) => $active->isActive()),
+            default => $q->where('end', '>=', $now)->whereNot(fn (Builder $active) => $this->scopeIsActive($active)),
         });
     }
 
