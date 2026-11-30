@@ -131,6 +131,7 @@ final class MaintenanceScheduleApiTest extends DBTestCase
         $this->getJson(self::URI . '/' . $schedule->schedule_id)
             ->assertOk()
             ->assertJsonPath('data.attributes.endAt', null)
+            ->assertJsonPath('data.attributes.status', 'active')
             ->assertJsonPath('data.attributes.recurringDays', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
     }
 
@@ -170,16 +171,40 @@ final class MaintenanceScheduleApiTest extends DBTestCase
         $scheduled = $this->schedule(['start' => Carbon::now()->addDay(), 'end' => Carbon::now()->addDays(2)]);
         $recurringActive = $this->recurringSchedule('1', '2026-06-01 09:00', '9000-09-09 17:00');
         $recurringScheduled = $this->recurringSchedule('2', '2026-06-01 09:00', '9000-09-09 17:00');
+        $recurringNotStarted = $this->recurringSchedule('1', '2026-06-22 09:00', '9000-09-09 17:00');
+        $recurringEveryDay = $this->recurringSchedule(null, '2026-06-01 09:00', '9000-09-09 17:00');
         Sanctum::actingAs(User::factory()->admin()->create());
 
-        $ids = 'filter[id][in]=' . implode(',', array_map(fn (AlertSchedule $schedule) => $schedule->schedule_id, [$active, $lapsed, $scheduled, $recurringActive, $recurringScheduled]));
-        $expect = fn (AlertSchedule ...$schedules) => array_map(fn (AlertSchedule $schedule) => (string) $schedule->schedule_id, $schedules);
+        $statuses = [
+            'active' => [$active, $recurringActive, $recurringEveryDay],
+            'lapsed' => [$lapsed],
+            'scheduled' => [$scheduled, $recurringScheduled, $recurringNotStarted],
+        ];
+        $ids = 'filter[id][in]=' . implode(',', array_map(fn (AlertSchedule $schedule) => $schedule->schedule_id, array_merge(...array_values($statuses))));
+        $expect = function (AlertSchedule ...$schedules): array {
+            $ids = array_map(fn (AlertSchedule $schedule) => (string) $schedule->schedule_id, $schedules);
+            sort($ids);
 
-        $this->assertSame($expect($active, $recurringActive), $this->ids("?$ids&filter[status]=active"));
-        $this->assertSame($expect($lapsed), $this->ids("?$ids&filter[status]=lapsed"));
-        $this->assertSame($expect($scheduled, $recurringScheduled), $this->ids("?$ids&filter[status]=scheduled"));
-        $this->assertSame($expect($lapsed, $scheduled, $recurringScheduled), $this->ids("?$ids&filter[status][neq]=active"));
-        $this->assertSame($expect($active, $lapsed, $recurringActive), $this->ids("?$ids&filter[status][in]=active,lapsed"));
+            return $ids;
+        };
+        $actual = function (string $query): array {
+            $ids = $this->ids($query);
+            sort($ids);
+
+            return $ids;
+        };
+
+        foreach ($statuses as $status => $schedules) {
+            $this->assertSame($expect(...$schedules), $actual("?$ids&filter[status]=$status"), "filter[status]=$status");
+
+            // the status attribute agrees with the filter
+            foreach ($schedules as $schedule) {
+                $this->getJson(self::URI . '/' . $schedule->schedule_id)->assertJsonPath('data.attributes.status', $status);
+            }
+        }
+
+        $this->assertSame($expect(...$statuses['lapsed'], ...$statuses['scheduled']), $actual("?$ids&filter[status][neq]=active"));
+        $this->assertSame($expect(...$statuses['active'], ...$statuses['lapsed']), $actual("?$ids&filter[status][in]=active,lapsed"));
     }
 
     public function testFilterByBehaviorAndRecurring(): void

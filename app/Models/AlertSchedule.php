@@ -188,16 +188,22 @@ class AlertSchedule extends Model
         }
 
         // recurring
+        if ($now < $this->start) {
+            return AlertScheduleStatus::SET;
+        }
+
         $now_time = $now->secondsSinceMidnight();
         $start_time = $this->start->secondsSinceMidnight();
         $end_time = $this->end->secondsSinceMidnight();
-        $after_start = $now > $this->start;
         $spans_days = $start_time > $end_time;
 
         // check inside start and end times or outside start and end times (if we span a day)
-        $active = $spans_days ? ($after_start && ($now_time < $end_time || $now_time >= $start_time)) : ($now_time >= $start_time && $now_time < $end_time);
+        $active = $spans_days ? ($now_time < $end_time || $now_time >= $start_time) : ($now_time >= $start_time && $now_time < $end_time);
 
-        return $active && Str::contains($this->attributes['recurring_day'], $now->format('N')) ? AlertScheduleStatus::ACTIVE : AlertScheduleStatus::SET;
+        // no days means every day, the same as scopeIsActive()
+        $days = $this->attributes['recurring_day'] ?? null;
+
+        return $active && ($days === null || Str::contains($days, $now->format('N'))) ? AlertScheduleStatus::ACTIVE : AlertScheduleStatus::SET;
     }
 
     // ---- Filters ----
