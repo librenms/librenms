@@ -4,6 +4,7 @@ namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -44,6 +45,12 @@ final class MetricNamesTest extends TestCase
         $this->assertSame(['sensor_class' => 'voltage', 'sensor_type' => 'ipmi', 'sensor_descr' => 'PSU 1'], $legacy->tagsOf($ipmi));
         $this->assertSame(['sensor', 'voltage', 'ipmi', 'PSU 1'], $legacy->rrdNameOf($ipmi));
 
+        $vp = new MetricIdentity('atm_vp', ['hostname' => 'localhost', 'ifIndex' => 42, 'vp' => 7]);
+        $legacy = new MetricNames()->storedAs($vp);
+        $this->assertSame('atm-vp', $legacy?->measurement);
+        $this->assertSame(['ifIndex' => 42, 'vp_id' => 7], $legacy->tagsOf($vp));
+        $this->assertSame(['vp', '42', '7'], $legacy->rrdNameOf($vp));
+
         $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
         $legacy = new MetricNames()->storedAs($ping);
         $this->assertSame('icmp-perf', $legacy?->measurement);
@@ -57,6 +64,18 @@ final class MetricNamesTest extends TestCase
 
         $this->assertNull($names->storedAs($this->processor()));
         $this->assertNotNull($names->legacyOf($this->processor()));
+    }
+
+    public function testDiskIoKeepsItsStoredNames(): void
+    {
+        $metric = new MetricIdentity('ucd_diskio', ['hostname' => 'localhost', 'descr' => 'sda']);
+        $legacy = new MetricNames()->legacyOf($metric);
+
+        $this->assertNotNull($legacy);
+        $this->assertSame('ucd_diskio', $legacy->measurement);
+        $this->assertSame(['descr' => 'sda'], $legacy->tagsOf($metric));
+        $this->assertSame(['ucd_diskio', 'sda'], $legacy->rrdNameOf($metric));
+        $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
     }
 
     public function testAMetricThatWasAlwaysCleanHasNoOtherNames(): void
