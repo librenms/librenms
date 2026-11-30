@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Modules;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DiskIo;
@@ -34,7 +35,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
@@ -70,20 +71,26 @@ class UcdDiskio implements Module
     /**
      * @inheritDoc
      */
-    public function poll(OS $os, DataStorageInterface $datastore): void
+    public function poll(OS $os, WriteInterface $datastore): void
     {
-        foreach ($this->collectAndSyncDisks($os) as $sample) {
-            $tags = [
-                'rrd_name' => ['ucd_diskio', $sample['name']],
-                'rrd_def' => RrdDefinition::make()
-                    ->addDataset('read', 'DERIVE', 0, 125000000000)
-                    ->addDataset('written', 'DERIVE', 0, 125000000000)
-                    ->addDataset('reads', 'DERIVE', 0, 125000000000)
-                    ->addDataset('writes', 'DERIVE', 0, 125000000000),
-                'descr' => $sample['name'],
-            ];
+        $device = $os->getDevice();
+        $rrdDefinition = RrdDefinition::make()
+            ->addDataset('read', 'DERIVE', 0, 125000000000)
+            ->addDataset('written', 'DERIVE', 0, 125000000000)
+            ->addDataset('reads', 'DERIVE', 0, 125000000000)
+            ->addDataset('writes', 'DERIVE', 0, 125000000000);
 
-            $datastore->put($os->getDeviceArray(), 'ucd_diskio', $tags, $sample['fields']);
+        foreach ($this->collectAndSyncDisks($os) as $sample) {
+            $metric = new MetricIdentity('ucd_diskio', [
+                'hostname' => $device->hostname,
+                'descr' => $sample['name'],
+            ]);
+
+            $datastore->write($metric->measurement, $sample['fields'], $metric->tags, [
+                'metric' => $metric,
+                'rrd_def' => $rrdDefinition,
+                'device' => $device,
+            ]);
         }
     }
 
@@ -92,35 +99,35 @@ class UcdDiskio implements Module
      */
     private function collectAndSyncDisks(OS $os): array
     {
-        $oids = SnmpQuery::hideMib()->walk('UCD-DISKIO-MIB::diskIOTable')->table(1);
+        $oids = SnmpQuery::walk('UCD-DISKIO-MIB::diskIOTable')->table(1);
         $disks = new Collection;
         $samples = [];
 
         foreach ($oids as $diskData) {
-            if (! isset($diskData['diskIOIndex'], $diskData['diskIODevice'])) {
+            if (! isset($diskData['UCD-DISKIO-MIB::diskIOIndex'], $diskData['UCD-DISKIO-MIB::diskIODevice'])) {
                 continue;
             }
 
-            $bytesRead = $diskData['diskIONReadX'] ?? $diskData['diskIONRead'] ?? null;
-            $bytesWritten = $diskData['diskIONWrittenX'] ?? $diskData['diskIONWritten'] ?? null;
-            if (! $this->valid_disk($os, $diskData['diskIODevice']) || ($bytesRead <= 0 && $bytesWritten <= 0)) {
-                Log::info('Skip Disk: ' . $diskData['diskIODevice']);
+            $bytesRead = $diskData['UCD-DISKIO-MIB::diskIONReadX'] ?? $diskData['UCD-DISKIO-MIB::diskIONRead'] ?? null;
+            $bytesWritten = $diskData['UCD-DISKIO-MIB::diskIONWrittenX'] ?? $diskData['UCD-DISKIO-MIB::diskIONWritten'] ?? null;
+            if (! $this->valid_disk($os, $diskData['UCD-DISKIO-MIB::diskIODevice']) || ($bytesRead <= 0 && $bytesWritten <= 0)) {
+                Log::info('Skip Disk: ' . $diskData['UCD-DISKIO-MIB::diskIODevice']);
 
                 continue;
             }
 
             $disks->push(new DiskIo([
-                'diskio_index' => $diskData['diskIOIndex'],
-                'diskio_descr' => $diskData['diskIODevice'],
+                'diskio_index' => $diskData['UCD-DISKIO-MIB::diskIOIndex'],
+                'diskio_descr' => $diskData['UCD-DISKIO-MIB::diskIODevice'],
             ]));
 
             $samples[] = [
-                'name' => $diskData['diskIODevice'],
+                'name' => $diskData['UCD-DISKIO-MIB::diskIODevice'],
                 'fields' => [
                     'read' => $bytesRead,
                     'written' => $bytesWritten,
-                    'reads' => $diskData['diskIOReads'] ?? null,
-                    'writes' => $diskData['diskIOWrites'] ?? null,
+                    'reads' => $diskData['UCD-DISKIO-MIB::diskIOReads'] ?? null,
+                    'writes' => $diskData['UCD-DISKIO-MIB::diskIOWrites'] ?? null,
                 ],
             ];
         }
