@@ -168,7 +168,7 @@ exit
     The correction is a manual installation of the `composer` package. For a global installation:
     ```
     curl -fsSL --compressed https://getcomposer.org/composer-stable.phar -o /usr/local/bin/composer
-    chmod +x /usr/bin/composer
+    chmod +x /usr/local/bin/composer
     ```
 
 ## Set timezone
