@@ -21,7 +21,10 @@ class SearchPageTest extends SearchTestCase
             ->assertViewHas('hasQuery', true)
             ->assertViewHas('filterFields', fn ($fields) => array_column($fields, 'key') === ['source', 'device_id', 'device.groups.id', 'port_id', 'ifAlias', 'vlan', 'ifType'])
             ->assertViewHas('resultsUrl', route('search.results'))
-            ->assertSeeInOrder([__('search.mac_format'), __('search.per_page')]);
+            ->assertSeeInOrder([__('search.mac_format'), __('search.per_page')])
+            ->assertSee("window.Alpine.data('searchHost'", false);
+
+        $this->get(route('about'))->assertOk()->assertDontSee("window.Alpine.data('searchHost'", false);
     }
 
     public function testSavedFiltersAreApplied(): void
@@ -71,7 +74,7 @@ class SearchPageTest extends SearchTestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->getJson(route('ajax.search.devices', ['search' => 'viewall-test']))
-            ->assertJsonPath('groups.0.url', route('search', ['q' => 'viewall-test', 'filter' => ['source' => ['eq' => 'device']]]));
+            ->assertJsonPath('groups.0.url', route('devices', ['filter' => ['search' => ['contains' => 'viewall-test']]]));
         $this->actingAs($admin)->getJson(route('ajax.search.fdb', ['search' => '02:fa:ca:de:00:01']))
             ->assertJsonPath('groups.0.url', route('search', ['q' => '02:fa:ca:de:00:01', 'filter' => ['source' => ['eq' => 'fdb']]]));
         // too short to be a MAC on the search page, so there is nothing to link to
@@ -100,11 +103,11 @@ class SearchPageTest extends SearchTestCase
         $this->actingAs($this->admin())->get(route('search'))->assertSeeInOrder([$link, 'href="' . route('ports') . '"'], false);
 
         $user = User::factory()->create(['enabled' => 1]);
-        $this->actingAs($user)->get(url('about'))->assertOk()->assertDontSee($link, false);
+        $this->actingAs($user)->get(route('about'))->assertOk()->assertDontSee($link, false);
         $this->actingAs($user)->get(route('search'))->assertForbidden();
 
         $user->assignRole('user');
-        $this->actingAs($user->fresh())->get(url('about'))->assertOk()->assertSee($link, false);
+        $this->actingAs($user->fresh())->get(route('about'))->assertOk()->assertSee($link, false);
         $this->actingAs($user->fresh())->get(route('search'))->assertOk();
     }
 }

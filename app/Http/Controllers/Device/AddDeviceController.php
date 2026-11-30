@@ -75,14 +75,14 @@ class AddDeviceController
 
         $availableMethods = collect(PollingMethodType::known())->map(function (PollingMethodType $type) use ($secrets): array {
             $method = $this->pollingMethods->get($type);
-            $definition = $method->definition();
+            $definition = $method->definition()->forDeviceAddForm();
 
             return [
                 'type' => $type->value,
                 'label' => $type->label(),
                 'icon' => $definition->icon(),
                 ...PollingMethodSecretForm::make($method, $secrets, "methods['" . $type->value . "'].formData"),
-                'settings_fields' => $definition->settingsFields($method->defaults(), "methods['" . $type->value . "'].settingsData", "secretTypes['" . $type->value . "']"),
+                'settings_fields' => $definition->settingsFields($method->defaults(), "methods['" . $type->value . "'].settingsData"),
                 'settings_keys' => array_keys($definition->fields()),
                 'default_affects_availability' => $method->defaultAffectsAvailability(),
             ];
@@ -98,7 +98,7 @@ class AddDeviceController
         $defaultDisplayTemplate = LibrenmsConfig::get('device_display_default', '{{ $hostname }}');
 
         $addDeviceConfig = [
-            'hostname' => old('hostname', ''),
+            'hostname' => old('hostname', is_string($request->query('hostname')) ? $request->query('hostname') : ''),
             'display_template' => old('display_template', ''),
             'default_display_template' => $defaultDisplayTemplate,
             'display_variables' => $this->displayVariables(),
@@ -118,11 +118,10 @@ class AddDeviceController
                     'secret_id' => old("polling_methods.{$type}.secret_id", ''),
                     'secret_type' => old("polling_methods.{$type}.secret_type", $method['secret_types'][0]['type'] ?? ''),
                     'description' => old("polling_methods.{$type}.description", ''),
-                    'formData' => old("polling_methods.{$type}.secret_data", $method['schema_defaults'] ?? []),
+                    'formData' => old("polling_methods.{$type}.secret_data") ?: $method['schema_defaults'],
                     'settingsData' => old("polling_methods.{$type}.settings", array_fill_keys($method['settings_keys'], '')),
                 ]];
             })->all(),
-            'secret_type_by_id' => collect($availableMethods)->mapWithKeys(fn (array $m) => [$m['type'] => (object) $m['secret_type_by_id']])->all(),
             'all_types' => collect($availableMethods)->map(fn ($m) => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
             'store_url' => route('device.add.store'),
         ];
@@ -227,7 +226,7 @@ class AddDeviceController
         return response()->json([
             'status' => 'ok',
             'message' => __('Device added successfully'),
-            'redirect' => route('device', ['device' => $device->device_id ?? 0]),
+            'redirect' => route('device.overview', ['device' => $device->device_id ?? 0]),
         ]);
     }
 }

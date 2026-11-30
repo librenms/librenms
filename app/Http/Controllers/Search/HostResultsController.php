@@ -47,7 +47,7 @@ class HostResultsController extends Controller
     /**
      * Loopback and link local addresses are in use on many hosts, so they don't identify this one
      */
-    private const LOCAL_NETWORKS = ['127.0.0.0/8', '169.254.0.0/16', '::1/128', 'fe80::/10'];
+    private const array LOCAL_NETWORKS = ['127.0.0.0/8', '169.254.0.0/16', '::1/128', 'fe80::/10'];
 
     public function __invoke(HostSearchRequest $request, Dns $dns): JsonResponse
     {
@@ -76,9 +76,10 @@ class HostResultsController extends Controller
             return null;
         }
 
-        $host = (new HostLookup($request->user()))->find([$target], follow: true)[0];
+        $host = new HostLookup($request->user())->find([$target], follow: true)[0];
 
-        $subnet = (new SubnetLookup($request->user()))->find($host);
+        $searchedIp = $term->isExactIp() ? $term->ip : null;
+        $subnet = new SubnetLookup($request->user())->find($host, $searchedIp);
 
         if ($host->isNotSeen()) {
             // not a host, but it may be the start of an IPv6 address, or the name or serial number of a device
@@ -89,15 +90,21 @@ class HostResultsController extends Controller
         }
 
         $device = $this->titleDevice($host);
-        $nameUrl = $target->hostname === null && $device === null ? $this->nameUrl($host) : null;
-        $query = trim($request->validated('q') ?? '');
+        $viewUrl = fn (string $view): string => route('search', ['q' => $request->searchText(), 'view' => $view]);
+
+        $html = $request->validated('view') === 'locations' && $host->currentLocations() !== []
+            ? view('search.locations', ['host' => $host, 'summaryUrl' => $viewUrl('host')])
+            : view('search.host', ['host' => $host, 'titleDevice' => $device, 'subnet' => $subnet, 'locationsUrl' => $viewUrl('locations')]);
 
         return response()->json([
             'mode' => 'host',
-            'heading' => view('search.partials.heading', ['host' => $host, 'name' => $target->hostname, 'device' => $device, 'nameUrl' => $nameUrl])->render(),
-            'html' => $request->validated('view') === 'locations' && $host->currentLocations() !== []
-                ? view('search.locations', ['host' => $host, 'summaryUrl' => route('search', ['q' => $query, 'view' => 'host'])])->render()
-                : view('search.host', ['host' => $host, 'titleDevice' => $device, 'subnet' => $subnet, 'locationsUrl' => route('search', ['q' => $query, 'view' => 'locations'])])->render(),
+            'heading' => view('search.partials.heading', [
+                'host' => $host,
+                'name' => $target->hostname,
+                'device' => $device,
+                'nameUrl' => $this->nameUrl($host, $searchedIp),
+            ])->render(),
+            'html' => $html->render(),
         ]);
     }
 
@@ -118,9 +125,9 @@ class HostResultsController extends Controller
     /**
      * Where the page asks for the reverse DNS name after showing the host, the lookup can be slow
      */
-    private function nameUrl(HostRecord $host): ?string
+    private function nameUrl(HostRecord $host, ?IP $searchedIp = null): ?string
     {
-        $ips = collect($host->ips)
+        $ips = collect($searchedIp === null ? $host->ips : [$searchedIp])
             ->reject(fn (IP $ip): bool => $ip->inNetworks(self::LOCAL_NETWORKS))
             ->take(3)
             ->map(fn (IP $ip): string => $ip->compressed())
@@ -161,8 +168,8 @@ class HostResultsController extends Controller
     private function listResponse(HostSearchRequest $request): JsonResponse
     {
         $query = $request->listQuery();
-        $sort = $request->validated('sort') ?? $query->defaultSort();
-        $direction = $request->validated('dir') ?? 'asc';
+        $sort = $request->sort();
+        $direction = $request->direction();
         $results = $query->build($sort, $direction)
             ->paginate((int) ($request->validated('per_page') ?? 25))
             ->withPath(route('search'))
@@ -184,7 +191,7 @@ class HostResultsController extends Controller
             'dir' => $direction,
             'summary' => $this->summary($request, $query, $results->total()),
             'html' => view('search.list', [
-                'hosts' => (new HostLookup($request->user()))->find($keys),
+                'hosts' => new HostLookup($request->user())->find($keys),
                 'results' => $results,
                 'sort' => $sort,
                 'direction' => $direction,
@@ -225,7 +232,7 @@ class HostResultsController extends Controller
             'mode' => 'not_found',
             'total' => 0,
             'html' => view('search.not-found', [
-                'query' => trim($request->validated('q') ?? ''),
+                'query' => $request->searchText(),
                 'resolved' => $resolved,
                 'hasFilters' => $request->filters() !== [],
                 'subnet' => $subnet,
