@@ -61,7 +61,7 @@ modules:
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
-                    group: Ports
+                    group: poe
                     index: 'mtxrPOEVoltage.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
@@ -103,7 +103,7 @@ modules:
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
-                    group: Ports
+                    group: poe
                     divisor: 1000
                     index: 'mtxrPOECurrent.{{ $index }}'
                 -

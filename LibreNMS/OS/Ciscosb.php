@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\EntPhysical;
+use App\Models\PortPoe;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
@@ -36,7 +37,6 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\MarvellPowerEthernet;
-use LibreNMS\Polling\Data\PortPower;
 
 class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoePolling
 {
@@ -169,8 +169,10 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoePollin
         }
     }
 
-    /** @return array<int, PortPower> */
-    public function pollPoe(): array
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function pollPoe(): Collection
     {
         return $this->pollMarvellPoe('CISCOSB-POE-MIB');
     }

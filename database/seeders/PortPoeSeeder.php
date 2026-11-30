@@ -18,7 +18,7 @@ class PortPoeSeeder extends Seeder
         $device = Device::factory()->create(['os' => 'ios']);
         foreach (range(1, 4) as $index) {
             $port = Port::factory()->for($device)->create(['ifIndex' => $index, 'ifName' => "Gi1/0/$index"]);
-            PortPoe::factory()->for($port)->create($index === 4 ? ['consumption_mw' => 0] : []);
+            PortPoe::factory()->for($port)->create($index === 4 ? ['consumption' => 0] : []);
         }
     }
 }

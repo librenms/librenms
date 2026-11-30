@@ -12,23 +12,16 @@ class PortPoe extends PortRelatedModel
     /** @use HasFactory<\Database\Factories\PortPoeFactory> */
     use HasFactory;
 
-    public const array POWER_COLUMNS = [
-        'consumption_mw' => 'port.poe.draw',
-        'available_mw' => 'port.poe.available',
-        'allocated_mw' => 'port.poe.allocated',
-        'peak_mw' => 'port.poe.peak',
-    ];
-
     protected $table = 'ports_poe';
     protected $primaryKey = 'port_id';
     public $incrementing = false;
     public $timestamps = false;
     protected $fillable = [
         'port_id',
-        'consumption_mw',
-        'available_mw',
-        'allocated_mw',
-        'peak_mw',
+        'consumption',
+        'available',
+        'allocated',
+        'peak',
         'enabled',
         'status',
     ];
@@ -36,18 +29,18 @@ class PortPoe extends PortRelatedModel
     protected function casts(): array
     {
         return [
-            'consumption_mw' => 'float',
-            'available_mw' => 'float',
-            'allocated_mw' => 'float',
-            'peak_mw' => 'float',
+            'consumption' => 'float',
+            'available' => 'float',
+            'allocated' => 'float',
+            'peak' => 'float',
             'enabled' => 'boolean',
             'status' => PoeStatus::class,
         ];
     }
 
-    public function enabledState(): ?bool
+    public function hasPowerReadings(): bool
     {
-        return $this->enabled ?? $this->status?->impliesEnabled() ?? ($this->consumption_mw > 0 ? true : null);
+        return $this->consumption !== null || $this->available !== null || $this->allocated !== null || $this->peak !== null;
     }
 
     /** @return Builder<Port> */
@@ -65,19 +58,19 @@ class PortPoe extends PortRelatedModel
      */
     public static function summarize(Collection $readings): array
     {
-        $states = $readings->countBy(fn (PortPoe $reading): string => match ($reading->enabledState()) {
+        $states = $readings->countBy(fn (PortPoe $reading): string => match ($reading->enabled) {
             true => 'enabled',
             false => 'disabled',
             null => 'unknown',
         });
-        $reportingDraw = $readings->whereNotNull('consumption_mw');
+        $reportingDraw = $readings->whereNotNull('consumption');
 
         return [
             'portCount' => $readings->count(),
             'enabledCount' => $states->get('enabled', 0),
             'disabledCount' => $states->get('disabled', 0),
             'unknownCount' => $states->get('unknown', 0),
-            'totalDraw' => $reportingDraw->isEmpty() ? null : $reportingDraw->sum('consumption_mw'),
+            'totalDraw' => $reportingDraw->isEmpty() ? null : $reportingDraw->sum('consumption'),
             'reportingDraw' => $reportingDraw->count(),
         ];
     }

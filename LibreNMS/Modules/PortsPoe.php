@@ -16,6 +16,7 @@ use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
+use LibreNMS\Util\Number;
 
 class PortsPoe implements Module
 {
@@ -65,30 +66,36 @@ class PortsPoe implements Module
 
         $samples = [];
         $graphSamples = [];
-        foreach ($readings as $portId => $power) {
-            $port = PortCache::get($portId);
+        foreach ($readings as $poe) {
+            $port = PortCache::get($poe->port_id);
             if ($port === null || $port->device_id !== $os->getDeviceId() || $port->deleted || $port->disabled) {
                 continue;
             }
 
-            $fields = $power->fields();
-            $hasPower = array_any($fields, fn (int|float|null $value): bool => $value !== null);
-            if (! $hasPower && $power->status === null && $power->enabled === null) {
+            $poe->enabled ??= $poe->status?->impliesEnabled() ?? ($poe->consumption > 0 ? true : null);
+            $hasPower = $poe->hasPowerReadings();
+            if (! $hasPower && $poe->status === null && $poe->enabled === null) {
                 continue;
             }
 
             $samples[] = [
-                'port_id' => $portId,
-                'consumption_mw' => $power->consumption,
-                'available_mw' => $power->available,
-                'allocated_mw' => $power->allocated,
-                'peak_mw' => $power->peak,
-                'enabled' => $power->enabled,
-                'status' => $power->status,
+                'port_id' => $poe->port_id,
+                'consumption' => $poe->consumption,
+                'available' => $poe->available,
+                'allocated' => $poe->allocated,
+                'peak' => $poe->peak,
+                'enabled' => $poe->enabled,
+                'status' => $poe->status,
             ];
 
             if ($hasPower) {
-                $graphSamples[$portId] = ['fields' => $fields, 'ifName' => (string) $port->ifName];
+                // the rrd keeps milliwatts
+                $graphSamples[$poe->port_id] = ['ifName' => (string) $port->ifName, 'fields' => [
+                    'PortPwrAllocated' => self::milliwatts($poe->allocated),
+                    'PortPwrAvailable' => self::milliwatts($poe->available),
+                    'PortConsumption' => self::milliwatts($poe->consumption),
+                    'PortMaxPwrDrawn' => self::milliwatts($poe->peak),
+                ]];
             }
         }
 
@@ -131,8 +138,13 @@ class PortsPoe implements Module
             'ports_poe' => $this->samples($device)
                 ->join('ports', 'ports.port_id', '=', 'ports_poe.port_id')
                 ->orderBy('ports.ifIndex')
-                ->get(['ports.ifIndex', 'consumption_mw', 'available_mw', 'allocated_mw', 'peak_mw', 'enabled', 'status']),
+                ->get(['ports.ifIndex', 'consumption', 'available', 'allocated', 'peak', 'enabled', 'status']),
         ];
+    }
+
+    private static function milliwatts(int|float|null $watts): int|float|null
+    {
+        return $watts === null ? null : Number::cast(round($watts * 1000, 3));
     }
 
     /** @return Builder<PortPoe> */

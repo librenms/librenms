@@ -3,25 +3,28 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Facades\PortCache;
-use LibreNMS\Polling\Data\PortPower;
+use App\Models\PortPoe;
+use Illuminate\Support\Collection;
 use SnmpQuery;
 
 trait CiscoPowerEthernet
 {
     /**
-     * @return array<int, PortPower>
+     * @return Collection<int, PortPoe>
      */
-    public function pollPoe(): array
+    public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
+            'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortEnable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn',
         ])->throwIfConnectionError()->valuesByIndex();
+
         if (empty($supplies)) {
-            return [];
+            return new Collection;
         }
 
         // supplies are indexed by group.port
@@ -35,17 +38,26 @@ trait CiscoPowerEthernet
             }
         }
 
-        $power = [];
+        $power = new Collection;
         foreach ($supplies as $index => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndexes[$index] ?? null, $this->getDevice());
             if ($port_id) {
-                $power[$port_id] = new PortPower(
-                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'] ?? null,
-                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable'] ?? null,
-                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption'] ?? null,
-                    $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn'] ?? null,
-                    enabled: PortPower::adminEnabled($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null),
-                );
+                $power->push(new PortPoe([
+                    'port_id' => $port_id,
+                    'allocated' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'] / 1000 : null,
+                    'available' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable'] / 1000 : null,
+                    'consumption' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption'] / 1000 : null,
+                    'peak' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn'] / 1000 : null,
+                    'enabled' => match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                        '1' => true,
+                        '2' => false,
+                        default => null,
+                    } ?? match ($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortEnable'] ?? null) {
+                        '1', '2', '3' => true, // auto, static, limit
+                        '4' => false,
+                        default => null,
+                    },
+                ]));
             }
         }
 

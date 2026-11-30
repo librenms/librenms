@@ -3,30 +3,40 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Facades\PortCache;
-use LibreNMS\Polling\Data\PortPower;
+use App\Models\PortPoe;
+use Illuminate\Support\Collection;
 use SnmpQuery;
 
 trait MarvellPowerEthernet
 {
-    /** @return array<int, PortPower> */
-    protected function pollMarvellPoe(string $mib): array
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    protected function pollMarvellPoe(string $mib): Collection
     {
-        $output = "{$mib}::rlPethPsePortOutputPower";
-        $operatingLimit = "{$mib}::rlPethPsePortOperPowerLimit";
-        $configuredLimit = "{$mib}::rlPethPsePortPowerLimit";
-        $adminEnable = 'POWER-ETHERNET-MIB::pethPsePortAdminEnable';
-        $rows = SnmpQuery::walk([$output, $operatingLimit, $configuredLimit, $adminEnable])->throwIfConnectionError()->table(2);
+        $rows = SnmpQuery::walk([
+            "$mib::rlPethPsePortOutputPower",
+            "$mib::rlPethPsePortOperPowerLimit",
+            "$mib::rlPethPsePortPowerLimit",
+            'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
+        ])->throwIfConnectionError()->table(2);
 
-        $power = [];
+        $power = new Collection;
         foreach ($rows as $ports) {
             foreach ($ports as $ifIndex => $row) {
                 $portId = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
-                if ($portId !== null && isset($row[$output])) {
-                    $power[$portId] = new PortPower(
-                        available: $row[$operatingLimit] ?? $row[$configuredLimit] ?? null,
-                        consumption: $row[$output],
-                        enabled: PortPower::adminEnabled($row[$adminEnable] ?? null),
-                    );
+                if ($portId !== null && isset($row["$mib::rlPethPsePortOutputPower"])) {
+                    $limit = $row["$mib::rlPethPsePortOperPowerLimit"] ?? $row["$mib::rlPethPsePortPowerLimit"] ?? null;
+                    $power->push(new PortPoe([
+                        'port_id' => $portId,
+                        'available' => $limit === null ? null : $limit / 1000,
+                        'consumption' => $row["$mib::rlPethPsePortOutputPower"] / 1000,
+                        'enabled' => match ($row['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                            '1' => true,
+                            '2' => false,
+                            default => null,
+                        },
+                    ]));
                 }
             }
         }

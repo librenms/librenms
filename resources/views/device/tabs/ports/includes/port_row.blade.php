@@ -9,7 +9,7 @@
             </x-port-link>
 
             <div class="tw:hidden tw:has-[*]:inline-flex tw:items-center tw:gap-0.5 tw:border-s tw:border-gray-300 tw:ps-2 tw:dark:border-dark-gray-200">
-                @if($port->relationLoaded('poe') && ! $port->deleted && ! $port->disabled && $port->poe?->enabledState() === true)
+                @if($port->relationLoaded('poe') && ! $port->deleted && ! $port->disabled && $port->poe?->enabled === true)
                     <x-port-indicator icon="fa-bolt" tone="success" :label="__('port.poe.enabled')"
                         class="tw:not-dark:[&_i]:text-green-700"
                         :href="route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe'])" />

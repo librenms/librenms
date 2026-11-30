@@ -54,7 +54,7 @@ final class PortTabTest extends TestCase
             ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]))
             ->assertDontSee("port/$port->port_id?view=poe", false);
 
-        PortPoe::factory()->for($port)->create(['consumption_mw' => 4500]);
+        PortPoe::factory()->for($port)->create(['consumption' => 4.5]);
 
         $this->actingAs($admin)
             ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))

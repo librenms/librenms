@@ -33,6 +33,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
+use App\Models\PortPoe;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
 use App\Models\Transceiver;
@@ -50,7 +51,6 @@ use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\AlcatelMacAddressMib;
-use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
@@ -452,9 +452,9 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     }
 
     /**
-     * @return array<int, PortPower>
+     * @return Collection<int, PortPoe>
      */
-    public function pollPoe(): array
+    public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
@@ -462,7 +462,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $power = [];
+        $power = new Collection;
         foreach ($supplies as $index => $supply) {
             // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
             [$group, $portNumber] = explode('.', (string) $index);
@@ -471,14 +471,19 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
 
             $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
             $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
-            $enabled = PortPower::adminEnabled($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null);
+            $enabled = match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                '1' => true,
+                '2' => false,
+                default => null,
+            };
             $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
             if ($port_id && ($hasPower || $enabled !== null)) {
-                $power[$port_id] = new PortPower(
-                    available: $hasPower ? $maximum : null,
-                    consumption: $hasPower ? $actual : null,
-                    enabled: $enabled,
-                );
+                $power->push(new PortPoe([
+                    'port_id' => $port_id,
+                    'available' => $hasPower ? $maximum / 1000 : null,
+                    'consumption' => $hasPower ? $actual / 1000 : null,
+                    'enabled' => $enabled,
+                ]));
             }
         }
 

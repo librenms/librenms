@@ -5,11 +5,12 @@ namespace LibreNMS\Tests\Unit;
 use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\PortPoe;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\OS;
-use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Tests\TestCase;
 
 class Aos7PoeTest extends TestCase
@@ -43,10 +44,10 @@ class Aos7PoeTest extends TestCase
         ]);
         $power = $this->pollPoe();
 
-        $this->assertEqualsCanonicalizing([$ports[71], $ports[72], $ports[73]], array_keys($power));
-        $this->assertSame(10000, $power[$ports[71]]->consumption);
-        $this->assertSame(9700, $power[$ports[72]]->consumption);
-        $this->assertSame(95000, $power[$ports[71]]->available);
+        $this->assertEqualsCanonicalizing([$ports[71], $ports[72], $ports[73]], $power->keys()->all());
+        $this->assertSame(10.0, $power[$ports[71]]->consumption);
+        $this->assertSame(9.7, $power[$ports[72]]->consumption);
+        $this->assertSame(95.0, $power[$ports[71]]->available);
     }
 
     public function testIdlePortReportsZeroConsumptionAndUnknownUnavailableMetrics(): void
@@ -62,11 +63,11 @@ class Aos7PoeTest extends TestCase
         $power = $this->pollPoe();
 
         $this->assertSame([
-            'PortPwrAllocated' => null,
-            'PortPwrAvailable' => 95000,
-            'PortConsumption' => 0,
-            'PortMaxPwrDrawn' => null,
-        ], $power[$ports[71]]->fields());
+            'allocated' => null,
+            'available' => 95.0,
+            'consumption' => 0.0,
+            'peak' => null,
+        ], $power[$ports[71]]->only(['allocated', 'available', 'consumption', 'peak']));
     }
 
     /**
@@ -82,14 +83,14 @@ class Aos7PoeTest extends TestCase
     }
 
     /**
-     * @return array<int, PortPower>
+     * @return Collection<int, PortPoe> by port_id
      */
-    private function pollPoe(): array
+    private function pollPoe(): Collection
     {
         $attributes = DeviceCache::refresh($this->device->device_id)->toArray();
         $os = OS::make($attributes);
         $this->assertInstanceOf(OS\Aos7::class, $os);
 
-        return $os->pollPoe();
+        return $os->pollPoe()->keyBy('port_id');
     }
 }

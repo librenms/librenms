@@ -109,7 +109,7 @@ class OverviewController implements DeviceTab
 
         $poeSummary = Gate::allows('viewAny', Port::class)
             ? PortPoe::summarize(PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
-                ->get(['consumption_mw', 'enabled', 'status']))
+                ->get(['consumption', 'enabled', 'status']))
             : null;
 
         return [
@@ -178,7 +178,7 @@ class OverviewController implements DeviceTab
         ];
 
         [$categorySensors, $classSensors] = $device->sensors
-            ->where('group', '!=', 'transceiver')
+            ->whereNotIn('group', ['transceiver', 'poe'])
             ->partition(fn (Sensor $sensor): bool => $sensor->category !== null);
         $categorySensors = $categorySensors->groupBy(fn (Sensor $sensor): string => $sensor->category->value);
         $classSensors = $classSensors->groupBy('sensor_class');

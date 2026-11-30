@@ -407,8 +407,8 @@ cache:
     - { Field: value, Type: mediumtext, 'Null': false, Extra: '' }
     - { Field: expiration, Type: int, 'Null': false, Extra: '' }
   Indexes:
-    cache_key_unique: { Name: cache_key_unique, Columns: [key], Unique: true, Type: BTREE }
     cache_expiration_index: { Name: cache_expiration_index, Columns: [expiration], Unique: false, Type: BTREE }
+    cache_key_unique: { Name: cache_key_unique, Columns: [key], Unique: true, Type: BTREE }
 cache_locks:
   Columns:
     - { Field: key, Type: varchar(255), 'Null': false, Extra: '' }
@@ -1936,6 +1936,19 @@ ports_perms:
     - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
+ports_poe:
+  Columns:
+    - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: consumption, Type: double, 'Null': true, Extra: '' }
+    - { Field: available, Type: double, 'Null': true, Extra: '' }
+    - { Field: allocated, Type: double, 'Null': true, Extra: '' }
+    - { Field: peak, Type: double, 'Null': true, Extra: '' }
+    - { Field: status, Type: varchar(32), 'Null': true, Extra: '' }
+    - { Field: enabled, Type: tinyint, 'Null': true, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [port_id], Unique: true, Type: BTREE }
+  Constraints:
+    ports_poe_port_id_foreign: { name: ports_poe_port_id_foreign, foreign_key: port_id, table: ports, key: port_id, extra: 'ON DELETE CASCADE' }
 ports_stack:
   Columns:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }

@@ -11,10 +11,10 @@ return new class extends Migration
         Schema::create('ports_poe', function (Blueprint $table): void {
             $table->unsignedInteger('port_id')->primary();
             $table->foreign('port_id')->references('port_id')->on('ports')->cascadeOnDelete();
-            $table->double('consumption_mw')->nullable();
-            $table->double('available_mw')->nullable();
-            $table->double('allocated_mw')->nullable();
-            $table->double('peak_mw')->nullable();
+            $table->double('consumption')->nullable();
+            $table->double('available')->nullable();
+            $table->double('allocated')->nullable();
+            $table->double('peak')->nullable();
             $table->string('status', 32)->nullable();
             $table->boolean('enabled')->nullable();
         });

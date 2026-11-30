@@ -14,7 +14,11 @@
     ] as [$state, $count, $enabled])
         @if($enabled !== null || $count > 0)
             <x-poe-state :enabled="$enabled" :count="$count"
-                :href="route('device.ports', ['device' => $device->device_id, 'view' => 'poe', 'state' => $state])" />
+                :href="route('device.ports', ['device' => $device->device_id, 'view' => 'poe', 'filter' => ['poe' => ['eq' => $state]]])" />
         @endif
     @endforeach
+
+    @if($slot->isNotEmpty())
+        <div class="tw:ms-auto">{{ $slot }}</div>
+    @endif
 </div>

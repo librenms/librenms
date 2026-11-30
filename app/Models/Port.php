@@ -57,6 +57,7 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'poe',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -397,6 +398,15 @@ class Port extends DeviceRelatedModel
             default => $q->where('ifOperStatus', '!=', 'up')
                 ->where(fn (Builder $sub) => $sub->where('ifAdminStatus', '!=', 'down')->orWhereNull('ifAdminStatus')),
         });
+    }
+
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
     }
 
     /**

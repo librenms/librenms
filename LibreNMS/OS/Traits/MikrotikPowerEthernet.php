@@ -3,27 +3,28 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Facades\PortCache;
+use App\Models\PortPoe;
+use Illuminate\Support\Collection;
 use LibreNMS\Enum\PoeStatus;
-use LibreNMS\Polling\Data\PortPower;
 use SnmpQuery;
 
 trait MikrotikPowerEthernet
 {
-    /** @return array<int, PortPower> */
-    public function pollPoe(): array
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function pollPoe(): Collection
     {
-        $statusOid = 'MIKROTIK-MIB::mtxrPOEStatus';
-        $powerOid = 'MIKROTIK-MIB::mtxrPOEPower';
-        $rows = SnmpQuery::displayHints(false)->walk([$statusOid, $powerOid])->throwIfConnectionError()->valuesByIndex();
+        $rows = SnmpQuery::displayHints(false)->walk(['MIKROTIK-MIB::mtxrPOEStatus', 'MIKROTIK-MIB::mtxrPOEPower'])->throwIfConnectionError()->valuesByIndex();
 
-        $power = [];
+        $power = new Collection;
         foreach ($rows as $ifIndex => $row) {
             $portId = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
             if ($portId === null) {
                 continue;
             }
 
-            $status = match ((string) ($row[$statusOid] ?? '')) {
+            $status = match ((string) ($row['MIKROTIK-MIB::mtxrPOEStatus'] ?? '')) {
                 '' => null,
                 '1' => PoeStatus::Disabled,
                 '2' => PoeStatus::WaitingForLoad,
@@ -42,12 +43,11 @@ trait MikrotikPowerEthernet
                 '15' => PoeStatus::LowVoltageTooLow,
                 default => PoeStatus::Unknown,
             };
-            $draw = $row[$powerOid] ?? null;
-            $power[$portId] = new PortPower(
-                consumption: is_numeric($draw) ? $draw * 100 : null,
-                status: $status,
-                enabled: $status?->impliesEnabled(),
-            );
+            $power->push(new PortPoe([
+                'port_id' => $portId,
+                'consumption' => isset($row['MIKROTIK-MIB::mtxrPOEPower']) ? $row['MIKROTIK-MIB::mtxrPOEPower'] / 10 : null, // reported in 0.1W
+                'status' => $status,
+            ]));
         }
 
         return $power;

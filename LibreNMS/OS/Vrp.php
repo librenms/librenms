@@ -35,6 +35,7 @@ use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\Mempool;
+use App\Models\PortPoe;
 use App\Models\PortsFdb;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
@@ -66,7 +67,6 @@ use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\EntityMib;
-use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -882,11 +882,10 @@ class Vrp extends OS implements
     }
 
     /**
-     * @return array<int, PortPower>
+     * @return Collection<int, PortPoe>
      */
-    public function pollPoe(): array
+    public function pollPoe(): Collection
     {
-        $power = [];
         $supplies = SnmpQuery::walk([
             'HUAWEI-POE-MIB::hwPoePortEnable',
             'HUAWEI-POE-MIB::hwPoePortReferencePower',
@@ -895,16 +894,22 @@ class Vrp extends OS implements
             'HUAWEI-POE-MIB::hwPoePortPeakPower',
         ])->throwIfConnectionError()->valuesByIndex();
 
+        $power = new Collection;
         foreach ($supplies as $ifIndex => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
             if ($port_id && isset($supply['HUAWEI-POE-MIB::hwPoePortEnable'])) {
-                $power[$port_id] = new PortPower(
-                    $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] ?? null,
-                    $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] ?? null,
-                    $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] ?? null,
-                    $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] ?? null,
-                    enabled: PortPower::adminEnabled($supply['HUAWEI-POE-MIB::hwPoePortEnable']),
-                );
+                $power->push(new PortPoe([
+                    'port_id' => $port_id,
+                    'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
+                    'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
+                    'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
+                    'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
+                    'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
+                        '1' => true,
+                        '2' => false,
+                        default => null,
+                    },
+                ]));
             }
         }
 

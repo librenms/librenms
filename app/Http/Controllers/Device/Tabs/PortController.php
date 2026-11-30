@@ -36,7 +36,6 @@ use App\Models\Ipv4Mac;
 use App\Models\JuniAtmVp;
 use App\Models\MacAccounting;
 use App\Models\Port;
-use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
@@ -135,7 +134,7 @@ class PortController extends Controller implements DeviceTab
             'portsWithEvents' => (new PortsController)->portsWithEvents($device->device_id, [$port->port_id]),
             'viewData' => match ($view) {
                 'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
-                'poe' => ['power' => $poe, 'powerColumns' => PortPoe::POWER_COLUMNS, 'hasGraph' => array_any(array_keys(PortPoe::POWER_COLUMNS), fn (string $column): bool => $poe?->$column !== null)],
+                'poe' => ['power' => $poe, 'hasGraph' => (bool) $poe?->hasPowerReadings(), 'voltage' => $this->sensors($device, $port)->where('group', 'poe')->where('sensor_class', 'voltage')->first()],
                 'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
                 'realtime' => $this->realtime($device, $request),
                 'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],

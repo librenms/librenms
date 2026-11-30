@@ -87,7 +87,7 @@ class PortsController implements DeviceTab
             'order' => 'in:asc,desc',
             'from' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
             'to' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
-            'state' => 'in:enabled,disabled,unknown',
+            'graphs' => 'boolean',
             ...Port::filterValidationRules(),
             ...PortSecurity::filterValidationRules(),
         ]);
@@ -125,7 +125,7 @@ class PortsController implements DeviceTab
 
     private function portData(Device $device, Request $request): array
     {
-        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl', 'poe:port_id,enabled,status,consumption_mw'];
+        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl', 'poe:port_id,enabled,status,consumption'];
         if ($this->detail) {
             $relationships[] = 'links';
             $relationships[] = 'transceivers';
@@ -313,20 +313,21 @@ class PortsController implements DeviceTab
     {
         $ports = PortPoe::visiblePorts($device, $request->user())->with('poe')->orderBy('ifIndex')->get()
             ->each(fn (Port $port) => $port->setRelation('device', $device));
-        $state = $request->query('state');
-        $poePorts = $state === null ? $ports : $ports->filter(fn (Port $port): bool => $port->poe?->enabledState() === match ($state) {
-            'enabled' => true,
-            'disabled' => false,
-            default => null,
-        });
+        $filters = $request->array('filter');
+        $poePorts = $filters ? $ports->whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->applyFilters($filters)->pluck('port_id')) : $ports;
+
+        $voltages = $device->sensors()->where('group', 'poe')->where('sensor_class', 'voltage')->get();
 
         return [
-            'poePorts' => $poePorts->sortBy(fn (Port $port): int => match ($port->poe?->enabledState()) {
+            'graphs' => $request->boolean('graphs'),
+            'voltages' => $voltages->where('entPhysicalIndex_measured', 'ports')->keyBy('entPhysicalIndex'),
+            'supplyVoltages' => $voltages->where('entPhysicalIndex_measured', '!=', 'ports'),
+            'poePorts' => $poePorts->sortBy(fn (Port $port): int => match ($port->poe?->enabled) {
                 true => 0,
                 false => 1,
                 null => 2,
             }),
-            'powerColumns' => array_filter(PortPoe::POWER_COLUMNS, fn ($label, $column) => $ports->whereNotNull("poe.$column")->isNotEmpty(), ARRAY_FILTER_USE_BOTH),
+            'powerColumns' => array_filter(['consumption', 'available', 'allocated', 'peak'], fn (string $column): bool => $ports->whereNotNull("poe.$column")->isNotEmpty()),
         ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
     }
 
@@ -581,6 +582,16 @@ class PortsController implements DeviceTab
                 'label' => __('port.errors'),
                 'type' => 'boolean',
             ],
+            ...(Port::where('device_id', $device_id)->whereHas('poe')->exists() ? [[
+                'key' => 'poe',
+                'label' => __('port.poe.title'),
+                'type' => 'select',
+                'options' => [
+                    'enabled' => __('Enabled'),
+                    'disabled' => __('Disabled'),
+                    'unknown' => __('Unknown'),
+                ],
+            ]] : []),
             [
                 'key' => 'ignore',
                 'label' => __('Ignored'),

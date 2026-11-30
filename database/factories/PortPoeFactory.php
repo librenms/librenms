@@ -16,10 +16,10 @@ class PortPoeFactory extends Factory
     {
         return [
             'port_id' => Port::factory(),
-            'consumption_mw' => $this->faker->numberBetween(1000, 14000),
-            'available_mw' => 30000,
-            'allocated_mw' => 15400,
-            'peak_mw' => 15000,
+            'consumption' => $this->faker->randomFloat(3, 1, 14),
+            'available' => 30,
+            'allocated' => 15.4,
+            'peak' => 15,
             'status' => PoeStatus::On,
         ];
     }

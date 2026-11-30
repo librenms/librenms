@@ -1,7 +1,7 @@
 <?php
 
 $oids = [
-    'PortConsumption' => __('port.poe.draw'),
+    'PortConsumption' => __('port.poe.consumption'),
     'PortPwrAvailable' => __('port.poe.available'),
     'PortPwrAllocated' => __('port.poe.allocated'),
     'PortMaxPwrDrawn' => __('port.poe.peak'),

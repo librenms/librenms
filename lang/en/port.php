@@ -4,7 +4,9 @@ return [
     'poe' => [
         'title' => 'PoE',
         'readings' => 'Latest PoE readings',
-        'draw' => 'Power draw',
+        'consumption' => 'Power draw',
+        'voltage' => 'Voltage',
+        'supply_voltage' => 'Supply voltage',
         'available' => 'Available power',
         'allocated' => 'Allocated power',
         'peak' => 'Peak draw',

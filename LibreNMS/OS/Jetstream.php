@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv6Address;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\Route;
 use App\Models\Vlan;
@@ -45,7 +46,6 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
-use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Util\IPv6;
 use SnmpQuery;
 
@@ -286,9 +286,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
     }
 
     /**
-     * @return array<int, PortPower>
+     * @return Collection<int, PortPoe>
      */
-    public function pollPoe(): array
+    public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus',
@@ -297,10 +297,10 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
         ])->throwIfConnectionError()->valuesByIndex();
         if (empty($supplies)) {
-            return [];
+            return new Collection;
         }
 
-        $power = [];
+        $power = new Collection;
         foreach ($this->getDevice()->ports as $port) {
             // supplies are indexed by the last number of the port name
             if (! preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)$#i', (string) $port->ifDescr, $matches)) {
@@ -309,11 +309,6 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
 
             $supply = $supplies[$matches[1]] ?? [];
             if (isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus'])) {
-                // reported in 0.1W
-                $limit = $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] ?? null;
-                $limit = is_numeric($limit) ? $limit * 100 : null;
-                $consumption = $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] ?? null;
-                $consumption = is_numeric($consumption) ? $consumption * 100 : null;
                 $status = match ((string) ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus'] ?? '')) {
                     '' => null,
                     '0' => PoeStatus::Off,
@@ -328,12 +323,18 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     '9' => PoeStatus::OverTemperature,
                     default => PoeStatus::Unknown,
                 };
-                $enabled = match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
-                    '1' => true,
-                    '0' => false,
-                    default => null,
-                };
-                $power[$port->port_id] = new PortPower(available: $limit, consumption: $consumption, status: $status, enabled: $enabled);
+                $power->push(new PortPoe([
+                    'port_id' => $port->port_id,
+                    // reported in 0.1W
+                    'available' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] / 10 : null,
+                    'consumption' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] / 10 : null,
+                    'status' => $status,
+                    'enabled' => match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
+                        '1' => true,
+                        '0' => false,
+                        default => null,
+                    },
+                ]));
             }
         }
 

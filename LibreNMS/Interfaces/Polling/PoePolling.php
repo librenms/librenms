@@ -2,18 +2,20 @@
 
 namespace LibreNMS\Interfaces\Polling;
 
+use App\Models\PortPoe;
+use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\SnmpConnectionException;
-use LibreNMS\Polling\Data\PortPower;
 
 interface PoePolling
 {
     /**
-     * Poll power over Ethernet readings and status for the device's ports.
+     * Poll power over Ethernet readings in watts and the status of the device's ports.
      * Ports left out are removed, call throwIfConnectionError() on the queries so a device that did not answer keeps its readings.
+     * Leave enabled null when the device does not report it, it is implied from the status or the power draw.
      *
-     * @return array<int, PortPower> keyed by port_id
+     * @return Collection<int, PortPoe>
      *
      * @throws SnmpConnectionException when the device did not answer, the last readings are kept
      */
-    public function pollPoe(): array;
+    public function pollPoe(): Collection;
 }
