@@ -1,0 +1,16 @@
+os: fiery
+group: printer
+text: 'EFI Fiery'
+ifname: true
+type: printer
+icon: generic
+over:
+    - { graph: device_toner, text: Toner }
+discovery:
+    -
+        sysObjectID:
+            - .1.3.6.1.4.1.2136.2.
+discovery_modules:
+    printer-supplies: true
+poller_modules:
+    printer-supplies: true
