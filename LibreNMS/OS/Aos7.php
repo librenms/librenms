@@ -47,15 +47,17 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\AlcatelMacAddressMib;
+use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling
+class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling, PoePolling
 {
     use AlcatelMacAddressMib;
 
@@ -447,5 +449,33 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
+    }
+
+    /**
+     * @return array<int, PortPower>
+     */
+    public function pollPoe(): array
+    {
+        $supplies = SnmpQuery::walk([
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
+        ])->valuesByIndex();
+
+        $power = [];
+        foreach ($supplies as $index => $supply) {
+            // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
+            [$group, $portNumber] = explode('.', (string) $index);
+            $ifName = (intdiv((int) $group, 1000) + 1) . '/' . ((int) $group % 1000) . '/' . $portNumber;
+            $port_id = PortCache::getIdFromIfName($ifName, $this->getDevice());
+
+            $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
+            $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
+            if ($port_id && is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0) {
+                // Allocated power and peak draw are not exposed.
+                $power[$port_id] = new PortPower(null, $maximum, $actual, null);
+            }
+        }
+
+        return $power;
     }
 }

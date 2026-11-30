@@ -42,11 +42,13 @@ use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\RouteDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
+use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Util\IPv6;
 use SnmpQuery;
 
-class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery
+class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery, PoePolling
 {
     private ?PortFinder $portFinder = null;
 
@@ -280,5 +282,40 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         $this->portFinder ??= PortFinder::forDevice($this->getDeviceId());
 
         return ($this->portFinder->byDescr('gigabitEthernet 1/0/' . $bridgePort) ?? $this->portFinder->byName('gigabitEthernet1/0/' . $bridgePort))->port_id ?? 0;
+    }
+
+    /**
+     * @return array<int, PortPower>
+     */
+    public function pollPoe(): array
+    {
+        $supplies = SnmpQuery::walk([
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
+        ])->valuesByIndex();
+        if (empty($supplies)) {
+            return [];
+        }
+
+        $power = [];
+        foreach ($this->getDevice()->ports as $port) {
+            // supplies are indexed by the last number of the port name
+            if (! preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)$#i', (string) $port->ifDescr, $matches)) {
+                continue;
+            }
+
+            $supply = $supplies[$matches[1]] ?? [];
+            if (isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus'])) {
+                // reported in 0.1W
+                $limit = $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] ?? null;
+                $limit = is_numeric($limit) ? $limit * 100 : null;
+                $consumption = $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] ?? null;
+                $consumption = is_numeric($consumption) ? $consumption * 100 : null;
+                $power[$port->port_id] = new PortPower($limit, $limit, $consumption, $limit);
+            }
+        }
+
+        return $power;
     }
 }

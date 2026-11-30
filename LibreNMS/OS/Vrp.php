@@ -62,9 +62,11 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\EntityMib;
+use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -85,7 +87,8 @@ class Vrp extends OS implements
     TransceiverDiscovery,
     OSDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    PoePolling
 {
     use SyncsModels;
     use EntityMib {EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical; }
@@ -876,5 +879,34 @@ class Vrp extends OS implements
         }
 
         return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+    }
+
+    /**
+     * @return array<int, PortPower>
+     */
+    public function pollPoe(): array
+    {
+        $power = [];
+        $supplies = SnmpQuery::walk([
+            'HUAWEI-POE-MIB::hwPoePortEnable',
+            'HUAWEI-POE-MIB::hwPoePortReferencePower',
+            'HUAWEI-POE-MIB::hwPoePortMaximumPower',
+            'HUAWEI-POE-MIB::hwPoePortConsumingPower',
+            'HUAWEI-POE-MIB::hwPoePortPeakPower',
+        ])->valuesByIndex();
+
+        foreach ($supplies as $ifIndex => $supply) {
+            $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
+            if ($port_id && isset($supply['HUAWEI-POE-MIB::hwPoePortEnable'])) {
+                $power[$port_id] = new PortPower(
+                    $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] ?? null,
+                    $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] ?? null,
+                    $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] ?? null,
+                    $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] ?? null,
+                );
+            }
+        }
+
+        return $power;
     }
 }

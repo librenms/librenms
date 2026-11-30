@@ -31,11 +31,13 @@ use App\Models\Device;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS\Shared\Foundry;
+use LibreNMS\Polling\Data\PortPower;
 use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class Ironware extends Foundry
+class Ironware extends Foundry implements PoePolling
 {
     /**
      * @return Collection<int, Neighbor>
@@ -682,5 +684,27 @@ class Ironware extends Foundry
         ];
 
         $this->getDevice()->hardware = str_replace(array_keys($rewrite_ironware_hardware), array_values($rewrite_ironware_hardware), $this->getDevice()->hardware);
+    }
+
+    /**
+     * @return array<int, PortPower>
+     */
+    public function pollPoe(): array
+    {
+        $power = [];
+        $supplies = SnmpQuery::walk([
+            'FOUNDRY-POE-MIB::snAgentPoePortWattage',
+            'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
+        ])->valuesByIndex();
+
+        foreach ($supplies as $ifIndex => $supply) {
+            $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
+            if ($port_id && isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'])) {
+                $limit = $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'];
+                $power[$port_id] = new PortPower($limit, $limit, $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] ?? null, $limit);
+            }
+        }
+
+        return $power;
     }
 }

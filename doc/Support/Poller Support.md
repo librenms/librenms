@@ -54,6 +54,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.ucd-mib true
     lnms config:set poller_modules.ipSystemStats true
     lnms config:set poller_modules.ports true
+    lnms config:set poller_modules.ports-poe false
     lnms config:set poller_modules.ports-ethernet-stats false
     lnms config:set poller_modules.nac false
     lnms config:set poller_modules.bgp-peers true
@@ -138,6 +139,8 @@ polling methods of the device.
 ports that the configuration options ignore.
 
 `xdsl`: this module collects more metrics for xdsl interfaces.
+
+`ports-poe`: Power over Ethernet usage of each port.
 
 `ports-ethernet-stats`: Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions.
 

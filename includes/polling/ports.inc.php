@@ -323,98 +323,6 @@ if (file_exists($os_file)) {
     require $os_file;
 }
 
-if (LibrenmsConfig::get('enable_ports_poe')) {
-    // Code by OS device
-
-    if ($device['os'] == 'ios' || $device['os'] == 'iosxe') {
-        $fetched_data_string .= 'cpeExtPsePortTable ';
-        $port_stats_poe = snmpwalk_cache_oid($device, 'cpeExtPsePortTable', [], 'CISCO-POWER-ETHERNET-EXT-MIB');
-        $port_ent_to_if = snmpwalk_cache_oid($device, 'portIfIndex', [], 'CISCO-STACK-MIB');
-
-        if (! $port_ent_to_if) {
-            $ifTable_ifDescr = snmpwalk_cache_oid($device, 'ifDescr', [], 'IF-MIB');
-            $port_ent_to_if = [];
-            foreach ($ifTable_ifDescr as $if_index => $if_descr) {
-                /*
-                The ...EthernetX/Y/Z SNMP entries on Catalyst 9x00 iosxe
-                are cpeExtStuff.X.Z instead of cpeExtStuff.X.Y.Z
-                We need to ignore the middle subslot number so this is slot.port
-                */
-                if (preg_match('/^[a-z]+ethernet(\d+)\/(\d+)(?:\/(\d+))?$/i', (string) $if_descr['ifDescr'], $matches)) {
-                    $port_ent_to_if[$matches[1] . '.' . ($matches[3] ?? $matches[2])] = ['portIfIndex' => $if_index];
-                }
-            }
-        }
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            //We replace the ENTITY EntIndex by the IfIndex using the portIfIndex table (stored in $port_ent_to_if).
-            //Result is merged into $port_stats
-            if ($port_ent_to_if[$p_index] && $port_ent_to_if[$p_index]['portIfIndex'] && $port_stats[$port_ent_to_if[$p_index]['portIfIndex']]) {
-                $port_stats[$port_ent_to_if[$p_index]['portIfIndex']] += $p_stats;
-            }
-        }
-    } elseif ($device['os'] == 'vrp') {
-        $fetched_data_string .= 'HwPoePortTable ';
-
-        $vrp_poe_oids = [
-            'hwPoePortReferencePower',
-            'hwPoePortMaximumPower',
-            'hwPoePortConsumingPower',
-            'hwPoePortPeakPower',
-            'hwPoePortEnable',
-        ];
-
-        foreach ($vrp_poe_oids as $oid) {
-            $port_stats = snmpwalk_cache_oid($device, $oid, $port_stats, 'HUAWEI-POE-MIB');
-        }
-    } elseif ($device['os'] == 'linksys-ss') {
-        $fetched_data_string .= 'rlPethPsePort ';
-
-        $linksys_poe_oids = [
-            'pethPsePortAdminEnable',
-            'rlPethPsePortPowerLimit',
-            'rlPethPsePortOutputPower',
-        ];
-
-        $port_stats_temp = [];
-        foreach ($linksys_poe_oids as $oid) {
-            $port_stats_temp = snmpwalk_cache_oid($device, $oid, $port_stats_temp, 'LINKSYS-POE-MIB:POWER-ETHERNET-MIB');
-        }
-        foreach ($port_stats_temp as $key => $value) {
-            //remove the group index and only keep the ifIndex
-            [$group_id, $if_id] = explode('.', (string) $key);
-            $port_stats[$if_id] = array_merge($port_stats[$if_id], $value);
-        }
-    } elseif ($device['os'] == 'jetstream') {
-        $fetched_data_string .= 'tpPoePortConfigTable ';
-        $port_stats_poe = snmpwalk_cache_oid($device, 'tpPoePortConfigTable', [], 'TPLINK-POWER-OVER-ETHERNET-MIB');
-        $ifTable_ifDescr = snmpwalk_cache_oid($device, 'ifDescr', [], 'IF-MIB');
-
-        $port_ent_to_if = [];
-        foreach ($ifTable_ifDescr as $if_index => $if_descr) {
-            if (preg_match('/^[a-z]+ethernet \d+\/\d+\/(\d+)$/i', (string) $if_descr['ifDescr'], $matches)) {
-                $port_ent_to_if[$matches[1]] = $if_index;
-            }
-        }
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            $if_id = $port_ent_to_if[$p_index];
-            if (is_array($port_stats[$if_id])) {
-                $port_stats[$if_id] = array_merge($port_stats[$if_id], $p_stats);
-            }
-        }
-    } elseif ($device['os'] == 'ironware') {
-        $fetched_data_string .= 'snAgentPoePortTable ';
-        $port_stats_poe = SnmpQuery::hideMib()->walk('FOUNDRY-POE-MIB::snAgentPoePortTable')->table(1);
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            if (is_array($port_stats[$p_index])) {
-                $port_stats[$p_index] = array_merge($port_stats[$p_index], $p_stats);
-            }
-        }
-    }
-}
-
 if (isset($device['os_group']) && $device['os_group'] == 'cisco' && $device['os'] != 'asa') {
     foreach ($pagp_oids as $oid) {
         $pagp_port_stats = snmpwalk_cache_oid($device, $oid, [], 'CISCO-PAGP-MIB');
@@ -931,12 +839,7 @@ foreach ($ports as $port) {
                     }
                 }
             }
-
             // End Update PAgP
-            // Do PoE MIBs
-            if (LibrenmsConfig::get('enable_ports_poe')) {
-                include 'ports/port-poe.inc.php';
-            }
 
             if ($device['os'] == 'ios' || $device['os'] == 'iosxe') {
                 include 'ports/cisco-if-extension.inc.php';

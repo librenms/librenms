@@ -6179,6 +6179,13 @@
             "default": false,
             "type": "boolean"
         },
+        "poller_modules.ports-poe": {
+            "order": 346,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": false,
+            "type": "boolean"
+        },
         "poller_modules.ports-ethernet-stats": {
             "order": 347,
             "group": "poller",
