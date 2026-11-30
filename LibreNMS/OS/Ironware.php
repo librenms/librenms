@@ -696,7 +696,7 @@ class Ironware extends Foundry implements PoePolling
             'FOUNDRY-POE-MIB::snAgentPoePortControl',
             'FOUNDRY-POE-MIB::snAgentPoePortWattage',
             'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
 
         foreach ($supplies as $ifIndex => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());

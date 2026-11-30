@@ -7,7 +7,9 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\PortPoe;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\PoePolling;
@@ -53,9 +55,12 @@ class PortsPoe implements Module
             return;
         }
 
-        $readings = $os->pollPoe();
-        if ($readings === []) {
-            return; // nothing answered, possibly an snmp failure, keep the last readings
+        try {
+            $readings = $os->pollPoe();
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, PoE readings were not updated: ' . $e->getMessage());
+
+            return;
         }
 
         $samples = [];

@@ -460,7 +460,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum',
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
 
         $power = [];
         foreach ($supplies as $index => $supply) {

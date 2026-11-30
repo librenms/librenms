@@ -2,6 +2,7 @@
 
 namespace LibreNMS\Polling\Data;
 
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Util\Number;
 
 /**
@@ -19,7 +20,7 @@ final readonly class PortPower
         mixed $available = null,
         mixed $consumption = null,
         mixed $peak = null,
-        public ?string $status = null,
+        public ?PoeStatus $status = null,
         public ?bool $enabled = null,
     ) {
         $this->allocated = self::milliwatts($allocated);

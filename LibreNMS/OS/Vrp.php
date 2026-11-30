@@ -893,7 +893,7 @@ class Vrp extends OS implements
             'HUAWEI-POE-MIB::hwPoePortMaximumPower',
             'HUAWEI-POE-MIB::hwPoePortConsumingPower',
             'HUAWEI-POE-MIB::hwPoePortPeakPower',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
 
         foreach ($supplies as $ifIndex => $supply) {
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());

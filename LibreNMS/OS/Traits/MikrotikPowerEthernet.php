@@ -3,6 +3,7 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Facades\PortCache;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Polling\Data\PortPower;
 use SnmpQuery;
 
@@ -13,7 +14,7 @@ trait MikrotikPowerEthernet
     {
         $statusOid = 'MIKROTIK-MIB::mtxrPOEStatus';
         $powerOid = 'MIKROTIK-MIB::mtxrPOEPower';
-        $rows = SnmpQuery::displayHints(false)->walk([$statusOid, $powerOid])->valuesByIndex();
+        $rows = SnmpQuery::displayHints(false)->walk([$statusOid, $powerOid])->throwIfConnectionError()->valuesByIndex();
 
         $power = [];
         foreach ($rows as $ifIndex => $row) {
@@ -24,32 +25,28 @@ trait MikrotikPowerEthernet
 
             $status = match ((string) ($row[$statusOid] ?? '')) {
                 '' => null,
-                '1' => 'disabled',
-                '2' => 'waiting_for_load',
-                '3' => 'on',
-                '4' => 'overload',
-                '5' => 'short_circuit',
-                '6' => 'voltage_low',
-                '7' => 'current_low',
-                '8' => 'power_reset',
-                '9' => 'voltage_high',
-                '10' => 'controller_error',
-                '11' => 'controller_upgrade',
-                '12' => 'poe_in_detected',
-                '13' => 'no_valid_psu',
-                '14' => 'controller_init',
-                '15' => 'low_voltage_too_low',
-                default => 'unknown',
+                '1' => PoeStatus::Disabled,
+                '2' => PoeStatus::WaitingForLoad,
+                '3' => PoeStatus::On,
+                '4' => PoeStatus::Overload,
+                '5' => PoeStatus::ShortCircuit,
+                '6' => PoeStatus::VoltageLow,
+                '7' => PoeStatus::CurrentLow,
+                '8' => PoeStatus::PowerReset,
+                '9' => PoeStatus::VoltageHigh,
+                '10' => PoeStatus::ControllerError,
+                '11' => PoeStatus::ControllerUpgrade,
+                '12' => PoeStatus::PoeInDetected,
+                '13' => PoeStatus::NoValidPsu,
+                '14' => PoeStatus::ControllerInit,
+                '15' => PoeStatus::LowVoltageTooLow,
+                default => PoeStatus::Unknown,
             };
             $draw = $row[$powerOid] ?? null;
             $power[$portId] = new PortPower(
                 consumption: is_numeric($draw) ? $draw * 100 : null,
                 status: $status,
-                enabled: match ($status) {
-                    'disabled' => false,
-                    'waiting_for_load', 'on' => true,
-                    default => null,
-                },
+                enabled: $status?->impliesEnabled(),
             );
         }
 

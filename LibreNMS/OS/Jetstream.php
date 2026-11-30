@@ -37,6 +37,7 @@ use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Discovery\Neighbors\PortFinder;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\RouteDiscovery;
@@ -294,7 +295,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
             'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
         if (empty($supplies)) {
             return [];
         }
@@ -315,17 +316,17 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                 $consumption = is_numeric($consumption) ? $consumption * 100 : null;
                 $status = match ((string) ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus'] ?? '')) {
                     '' => null,
-                    '0' => 'off',
-                    '1' => 'starting',
-                    '2' => 'on',
-                    '3' => 'overload',
-                    '4' => 'short_circuit',
-                    '5' => 'nonstandard',
-                    '6' => 'voltage_high',
-                    '7' => 'voltage_low',
-                    '8' => 'hardware_fault',
-                    '9' => 'over_temperature',
-                    default => 'unknown',
+                    '0' => PoeStatus::Off,
+                    '1' => PoeStatus::Starting,
+                    '2' => PoeStatus::On,
+                    '3' => PoeStatus::Overload,
+                    '4' => PoeStatus::ShortCircuit,
+                    '5' => PoeStatus::Nonstandard,
+                    '6' => PoeStatus::VoltageHigh,
+                    '7' => PoeStatus::VoltageLow,
+                    '8' => PoeStatus::HardwareFault,
+                    '9' => PoeStatus::OverTemperature,
+                    default => PoeStatus::Unknown,
                 };
                 $enabled = match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
                     '1' => true,

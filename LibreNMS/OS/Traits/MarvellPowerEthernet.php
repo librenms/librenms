@@ -15,7 +15,7 @@ trait MarvellPowerEthernet
         $operatingLimit = "{$mib}::rlPethPsePortOperPowerLimit";
         $configuredLimit = "{$mib}::rlPethPsePortPowerLimit";
         $adminEnable = 'POWER-ETHERNET-MIB::pethPsePortAdminEnable';
-        $rows = SnmpQuery::walk([$output, $operatingLimit, $configuredLimit, $adminEnable])->table(2);
+        $rows = SnmpQuery::walk([$output, $operatingLimit, $configuredLimit, $adminEnable])->throwIfConnectionError()->table(2);
 
         $power = [];
         foreach ($rows as $ports) {

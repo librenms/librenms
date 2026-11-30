@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Modules\PortsPoe;
@@ -49,7 +50,7 @@ final class PortsPoeTest extends DBTestCase
         $this->assertCount($count, $power);
         $port_id = Port::where('device_id', $os->getDeviceId())->where('ifIndex', $ifIndex)->value('port_id');
         $this->assertSame($expected, $power[$port_id]->fields());
-        $this->assertSame($status, $power[$port_id]->status);
+        $this->assertSame($status, $power[$port_id]->status?->value);
         $this->assertSame($enabled, $power[$port_id]->enabled);
     }
 
@@ -106,7 +107,7 @@ final class PortsPoeTest extends DBTestCase
         $this->assertNull($deleted->poe);
     }
 
-    public function testPollingStoresModeOnlyAndKeepsTheLatestSampleAcrossMissedPolls(): void
+    public function testPollingStoresModeOnlyKeepsReadingsWhenTheDeviceDoesNotAnswerAndRemovesUnreportedPorts(): void
     {
         $os = $this->os('netonix', 'netonix_wispswitch');
         $port = Port::factory()->for($os->getDevice())->create(['ifIndex' => 2]);
@@ -114,9 +115,10 @@ final class PortsPoeTest extends DBTestCase
         $otherDeviceSample = PortPoe::factory()->create();
         $oid = 'NETONIX-SWITCH-MIB::poeStatus';
         $query = Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('walk')->with($oid)->times(3)->andReturn(
+        $query->shouldReceive('walk')->with($oid)->times(4)->andReturn(
             new SnmpResponse(["$oid.2" => '5', "$oid.3" => '3']),
             new SnmpResponse(["$oid.2" => '1']),
+            new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1),
             new SnmpResponse([]),
         );
         $this->app->instance(SnmpQueryBuilder::class, $query);
@@ -125,8 +127,8 @@ final class PortsPoeTest extends DBTestCase
         $module = new PortsPoe;
 
         $module->poll($os, $datastore);
-        $this->assertSame('48vh', $port->poe()->value('status'));
-        $this->assertSame('48v', $stopped->poe()->value('status'));
+        $this->assertSame(PoeStatus::Passive48vh, $port->poe()->value('status'));
+        $this->assertSame(PoeStatus::Passive48v, $stopped->poe()->value('status'));
 
         $module->poll($os, $datastore);
         $this->assertFalse($stopped->poe()->exists());
@@ -134,11 +136,15 @@ final class PortsPoeTest extends DBTestCase
         $module->poll($os, $datastore);
 
         $this->assertTrue($module->dataExists($os->getDevice()));
-        $this->assertSame('off', $port->poe->status);
+        $this->assertSame(PoeStatus::Off, $port->poe->status);
         $this->assertFalse($port->poe->enabled);
         $this->assertNull($port->poe->consumption_mw);
-        $this->assertSame(1, $module->cleanup($os->getDevice()));
+
+        $module->poll($os, $datastore);
         $this->assertFalse($module->dataExists($os->getDevice()));
+
+        PortPoe::factory()->for($port)->create();
+        $this->assertSame(1, $module->cleanup($os->getDevice()));
         $this->assertModelExists($otherDeviceSample);
     }
 

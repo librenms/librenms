@@ -19,13 +19,13 @@ trait CiscoPowerEthernet
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption',
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
         if (empty($supplies)) {
             return [];
         }
 
         // supplies are indexed by group.port
-        $ifIndexes = SnmpQuery::walk('CISCO-STACK-MIB::portIfIndex')->pluck('CISCO-STACK-MIB::portIfIndex');
+        $ifIndexes = SnmpQuery::walk('CISCO-STACK-MIB::portIfIndex')->throwIfConnectionError()->pluck('CISCO-STACK-MIB::portIfIndex');
         if (empty($ifIndexes)) {
             foreach ($this->getDevice()->ports as $port) {
                 // Catalyst 9x00 skips the subslot: ...EthernetX/Y/Z is X.Z

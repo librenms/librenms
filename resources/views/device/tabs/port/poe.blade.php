@@ -8,7 +8,7 @@
             @if($power->status !== null)
                 <div>
                     <dt>{{ __('port.poe.status') }}</dt>
-                    <dd>{{ $power->statusLabel() }}</dd>
+                    <dd>{{ $power->status->label() }}</dd>
                 </div>
             @endif
             @foreach($powerColumns as $column => $label)

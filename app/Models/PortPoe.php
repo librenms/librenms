@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Collection;
+use LibreNMS\Enum\PoeStatus;
 
 class PortPoe extends PortRelatedModel
 {
@@ -40,21 +41,13 @@ class PortPoe extends PortRelatedModel
             'allocated_mw' => 'float',
             'peak_mw' => 'float',
             'enabled' => 'boolean',
+            'status' => PoeStatus::class,
         ];
-    }
-
-    public function statusLabel(): ?string
-    {
-        return $this->status === null ? null : __("port.poe.states.{$this->status}");
     }
 
     public function enabledState(): ?bool
     {
-        return $this->enabled ?? match ($this->status) {
-            'disabled' => false,
-            'on', 'starting', 'waiting_for_load', '24v', '48v', '24vh', '48vh' => true,
-            default => $this->consumption_mw > 0 ? true : null,
-        };
+        return $this->enabled ?? $this->status?->impliesEnabled() ?? ($this->consumption_mw > 0 ? true : null);
     }
 
     /** @return Builder<Port> */

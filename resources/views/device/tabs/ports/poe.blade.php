@@ -31,8 +31,8 @@
                                 </th>
                                 <td class="tw:align-middle!">
                                     <x-poe-state :enabled="$port->poe->enabledState()" />
-                                    @if($port->poe->statusLabel() && ! in_array($port->poe->status, ['disabled', 'unknown']))
-                                        <span class="tw:ml-2 text-muted">{{ $port->poe->statusLabel() }}</span>
+                                    @if($port->poe->status && ! in_array($port->poe->status, [\LibreNMS\Enum\PoeStatus::Disabled, \LibreNMS\Enum\PoeStatus::Unknown], true))
+                                        <span class="tw:ml-2 text-muted">{{ $port->poe->status->label() }}</span>
                                     @endif
                                 </td>
                                 @foreach($data['powerColumns'] as $column => $label)
