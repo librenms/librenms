@@ -20,7 +20,7 @@ final class DeviceOverviewSensorNamesTest extends TestCase
             'device_id' => $device->device_id,
             'sensor_class' => SensorType::State->value,
             'sensor_index' => 'portDataStatus.3',
-            'sensor_descr' => '3: Serial Port 3',
+            'sensor_descr' => 'Serial Port 3',
             'group' => 'Serial Port',
         ]);
         Sensor::factory()->create([
@@ -37,7 +37,7 @@ final class DeviceOverviewSensorNamesTest extends TestCase
             ->pluck('description')
             ->all();
 
-        $this->assertContains('3: Serial Port 3', $descriptions);
+        $this->assertContains('Serial Port 3', $descriptions);
         $this->assertContains('Gi1/0/1 Rx Power', $descriptions);
     }
 }
