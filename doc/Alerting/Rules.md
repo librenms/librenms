@@ -48,10 +48,10 @@ a value needs backticks around it. Examples are \`macros.past_60m\` and
 __Note__: Regex accepts MySQL regular expressions.
 
 __Note__: IP in prefix and IP not in prefix take an IPv4 or IPv6
-prefix, such as `192.0.2.0/24` or `2001:db8::/32`. Like the other
-conditions, they test each row, so IP not in prefix matches a device
-with any address outside the prefix. A value that isn't an IP address
-matches neither.
+prefix, such as `192.0.2.0/24` or `2001:db8::/32`, and test the address
+part of the field. Like the other conditions, they test each row, so IP
+not in prefix matches a device with any address outside the prefix. A
+value that isn't an IP address matches neither.
 
 Arithmetic is also valid.
 

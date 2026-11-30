@@ -55,6 +55,8 @@ class QueryBuilderParser implements \JsonSerializable
         'not_regex' => 'NOT REGEXP',
         'in' => 'IN',
         'not_in' => 'NOT IN',
+        'ip_in_prefix' => 'IP IN PREFIX',
+        'ip_not_in_prefix' => 'IP NOT IN PREFIX',
     ];
 
     protected static array $values = [
@@ -204,7 +206,7 @@ class QueryBuilderParser implements \JsonSerializable
         $field = $rule['field'];
         $builder_op = $rule['operator'];
 
-        if ($builder_op == 'ip_in_prefix' || $builder_op == 'ip_not_in_prefix') {
+        if ($expand && ($builder_op == 'ip_in_prefix' || $builder_op == 'ip_not_in_prefix')) {
             return $this->ipInPrefix($field, $rule['value'], $builder_op == 'ip_not_in_prefix');
         }
 
