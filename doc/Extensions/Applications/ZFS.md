@@ -50,5 +50,6 @@ time out if snmpd calls the script directly. To include the `zpool status`
 output for the display, add the `-s` argument to the cron command.
 
     ```bash
+    PATH=/usr/sbin:/usr/bin:/sbin:/bin
     */5 * * * * root /etc/snmp/zfs -b -w -q
     ```
