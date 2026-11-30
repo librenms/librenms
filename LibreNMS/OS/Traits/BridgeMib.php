@@ -79,6 +79,8 @@ trait BridgeMib
         $bridgeMac = $bridge->hex();
         $drBridge = Mac::parseBridge($stp['BRIDGE-MIB::dot1dStpDesignatedRoot.0'] ?? '');
         \Log::info(sprintf('VLAN: %s Bridge: %s DR: %s', $vlan ?: 1, $bridge->readable(), $drBridge->readable()));
+        // Keep the stored counter when the agent omits it: storing 0 would make the next poll look like a topology change.
+        $storedTopChanges = $this->getDevice()->stpInstances->first(fn (Stp $stored) => $stored->getCompositeKey() === (string) $vlan)?->topChanges;
 
         $instance = new Stp([
             'vlan' => $vlan,
@@ -87,7 +89,7 @@ trait BridgeMib
             'protocolSpecification' => $stp['BRIDGE-MIB::dot1dStpProtocolSpecification.0'] ?? 'unknown',
             'priority' => $stp['BRIDGE-MIB::dot1dStpPriority.0'] ?? 0,
             'timeSinceTopologyChange' => substr($stp['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0,
-            'topChanges' => $stp['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0,
+            'topChanges' => $stp['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? $storedTopChanges ?? 0,
             'designatedRoot' => $drBridge->hex(),
             'rootCost' => $stp['BRIDGE-MIB::dot1dStpRootCost.0'] ?? 0,
             'rootPort' => $stp['BRIDGE-MIB::dot1dStpRootPort.0'] ?? 0,

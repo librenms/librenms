@@ -30,6 +30,7 @@ use App\Models\Stp;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Modules\Stp as StpModule;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
@@ -96,7 +97,7 @@ final class StpObserverTest extends DBTestCase
 
         // One poll where the agent omits the counter, then one where it returns it unchanged.
         foreach ([[], ['BRIDGE-MIB::dot1dStpTopChanges.0' => '3']] as $counter) {
-            $this->fakeStpPoll(['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0' => '214550000'] + $counter);
+            $this->fakeSnmp(['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0' => '214550000'] + $counter);
             $os->pollStpInstances(collect([$stp]))->each->save();
             $this->assertSame(3, (int) $stp->fresh()->topChanges);
         }
@@ -110,14 +111,36 @@ final class StpObserverTest extends DBTestCase
         );
     }
 
+    public function testDiscoveryWithoutTopChangesKeepsTheStoredCounter(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        Stp::factory()->create([
+            'device_id' => $device->device_id,
+            'timeSinceTopologyChange' => '2145200',
+            'topChanges' => 3,
+        ]);
+        $deviceArray = $device->toArray();
+        $os = OS::make($deviceArray);
+
+        // The first value answers the protocol check (3 = ieee8021d); the agent omits the counter.
+        $this->fakeSnmp([
+            'BRIDGE-MIB::dot1dStpProtocolSpecification.0' => '3',
+            'BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0' => '214550000',
+        ]);
+        (new StpModule)->discover($os);
+
+        $this->assertSame(3, (int) Stp::where('device_id', $device->device_id)->value('topChanges'));
+    }
+
     /**
-     * @param  array<string, string>  $values
+     * @param  array<string, string>  $values  answer to every get; walks return nothing
      */
-    private function fakeStpPoll(array $values): void
+    private function fakeSnmp(array $values): void
     {
         $query = Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('context', 'enumStrings')->andReturnSelf();
+        $query->shouldReceive('context', 'enumStrings', 'cache')->andReturnSelf();
         $query->shouldReceive('get')->andReturn(new SnmpResponse($values));
+        $query->shouldReceive('walk')->andReturn(new SnmpResponse);
         $this->app->instance(SnmpQueryBuilder::class, $query);
     }
 }
