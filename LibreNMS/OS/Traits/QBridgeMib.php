@@ -49,16 +49,13 @@ trait QBridgeMib
             return [];
         }
 
-        // Some agents (TP-Link DSL routers) index the table by row number instead of FDB id and MAC address,
-        // so the MAC has to be read from dot1qTpFdbAddress and the VLAN is unknown
-        if (! is_array(reset($table)['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? [])) {
+        if (! is_array(array_first($table)['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? null)) {
             $byMac = [];
             foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qTpFdbAddress')->pluck() as $row => $mac) {
                 $byMac[$mac] = $table[$row]['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? 0;
             }
 
             return [0 => $byMac];
-        }
 
         // The table is indexed by dot1qVlanFdbId, which is indexed by dot1qVlanTimeMark (ignored) and VLAN number
         $fdbIdToVlan = [];
