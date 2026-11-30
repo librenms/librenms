@@ -161,8 +161,6 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('notconfig', fn ($key) => ! LibrenmsConfig::get($key));
         Blade::if('admin', fn () => auth()->check() && auth()->user()->hasRole('admin')); // TODO remove
 
-        Blade::directive('deviceUrl', fn ($arguments) => "<?php echo \LibreNMS\Util\Url::deviceUrl($arguments); ?>");
-
         // Graphing
         Blade::directive('signedGraphUrl', fn ($vars) => "<?php echo \LibreNMS\Util\Url::forExternalGraph($vars); ?>");
 
@@ -297,7 +295,8 @@ class AppServiceProvider extends ServiceProvider
                 return $request->header('X-Auth-Token')
                     ?? $request->bearerToken()
                     ?? $request->query('api_token')
-                    ?? $request->input('api_token');
+                    ?? $request->input('api_token')
+                    ?? $request->getPassword();
             }
 
             return $request->bearerToken();
