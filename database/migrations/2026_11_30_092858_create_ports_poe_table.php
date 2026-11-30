@@ -16,7 +16,6 @@ return new class extends Migration
             $table->double('allocated_mw')->nullable();
             $table->double('peak_mw')->nullable();
             $table->string('status', 32)->nullable();
-            $table->timestamp('sampled_at');
             $table->boolean('enabled')->nullable();
         });
     }

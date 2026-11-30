@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // enable_ports_poe is replaced by the ports-poe poller module setting
-        if (LibrenmsConfig::get('enable_ports_poe')) {
-            LibrenmsConfig::persist('poller_modules.ports-poe', true);
+        // enable_ports_poe is replaced by the ports-poe poller module setting, which is enabled by default
+        if (LibrenmsConfig::has('enable_ports_poe') && ! LibrenmsConfig::get('enable_ports_poe')) {
+            LibrenmsConfig::persist('poller_modules.ports-poe', false);
         }
 
         DB::table('config')->where('config_name', 'enable_ports_poe')->delete();

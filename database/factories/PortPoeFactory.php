@@ -20,7 +20,6 @@ class PortPoeFactory extends Factory
             'allocated_mw' => 15400,
             'peak_mw' => 15000,
             'status' => 'on',
-            'sampled_at' => now(),
         ];
     }
 }

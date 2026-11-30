@@ -87,6 +87,7 @@ class PortsController implements DeviceTab
             'order' => 'in:asc,desc',
             'from' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
             'to' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
+            'state' => 'in:enabled,disabled,unknown',
             ...Port::filterValidationRules(),
             ...PortSecurity::filterValidationRules(),
         ]);
@@ -312,9 +313,15 @@ class PortsController implements DeviceTab
     {
         $ports = PortPoe::visiblePorts($device, $request->user())->with('poe')->orderBy('ifIndex')->get()
             ->each(fn (Port $port) => $port->setRelation('device', $device));
+        $state = $request->query('state');
+        $poePorts = $state === null ? $ports : $ports->filter(fn (Port $port): bool => $port->poe?->enabledState() === match ($state) {
+            'enabled' => true,
+            'disabled' => false,
+            default => null,
+        });
 
         return [
-            'poePorts' => $ports->sortBy(fn (Port $port): int => match ($port->poe?->enabledState()) {
+            'poePorts' => $poePorts->sortBy(fn (Port $port): int => match ($port->poe?->enabledState()) {
                 true => 0,
                 false => 1,
                 null => 2,

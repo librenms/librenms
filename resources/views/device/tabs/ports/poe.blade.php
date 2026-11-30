@@ -1,9 +1,9 @@
-@if($data['poePorts']->isEmpty())
+@if($data['portCount'] === 0)
     <x-panel><p class="tw:mb-0!">{{ __('port.poe.no_readings') }}</p></x-panel>
 @else
     <x-panel>
         <x-slot:slot class="tw:p-0!">
-            <x-poe-summary :summary="$data" />
+            <x-poe-summary :summary="$data" :device="$device" />
         </x-slot:slot>
     </x-panel>
 

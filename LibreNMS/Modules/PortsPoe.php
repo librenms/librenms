@@ -53,10 +53,14 @@ class PortsPoe implements Module
             return;
         }
 
-        $sampledAt = now();
+        $readings = $os->pollPoe();
+        if ($readings === []) {
+            return; // nothing answered, possibly an snmp failure, keep the last readings
+        }
+
         $samples = [];
         $graphSamples = [];
-        foreach ($os->pollPoe() as $portId => $power) {
+        foreach ($readings as $portId => $power) {
             $port = PortCache::get($portId);
             if ($port === null || $port->device_id !== $os->getDeviceId() || $port->deleted || $port->disabled) {
                 continue;
@@ -76,7 +80,6 @@ class PortsPoe implements Module
                 'peak_mw' => $power->peak,
                 'enabled' => $power->enabled,
                 'status' => $power->status,
-                'sampled_at' => $sampledAt,
             ];
 
             if ($hasPower) {
@@ -87,6 +90,8 @@ class PortsPoe implements Module
         foreach (array_chunk($samples, 1000) as $chunk) {
             PortPoe::upsert($chunk, ['port_id']);
         }
+
+        $this->samples($os->getDevice())->whereNotIn('ports_poe.port_id', array_column($samples, 'port_id'))->delete();
 
         $rrdDefinition = RrdDefinition::make()
             ->addDataset('PortPwrAllocated', 'GAUGE', 0)

@@ -30,7 +30,6 @@ class PortPoe extends PortRelatedModel
         'peak_mw',
         'enabled',
         'status',
-        'sampled_at',
     ];
 
     protected function casts(): array
@@ -41,7 +40,6 @@ class PortPoe extends PortRelatedModel
             'allocated_mw' => 'float',
             'peak_mw' => 'float',
             'enabled' => 'boolean',
-            'sampled_at' => 'datetime',
         ];
     }
 

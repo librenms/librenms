@@ -108,14 +108,14 @@ final class PortsPoeTest extends DBTestCase
 
     public function testPollingStoresModeOnlyAndKeepsTheLatestSampleAcrossMissedPolls(): void
     {
-        $this->freezeTime();
         $os = $this->os('netonix', 'netonix_wispswitch');
         $port = Port::factory()->for($os->getDevice())->create(['ifIndex' => 2]);
+        $stopped = Port::factory()->for($os->getDevice())->create(['ifIndex' => 3]);
         $otherDeviceSample = PortPoe::factory()->create();
         $oid = 'NETONIX-SWITCH-MIB::poeStatus';
         $query = Mockery::mock(SnmpQueryBuilder::class);
         $query->shouldReceive('walk')->with($oid)->times(3)->andReturn(
-            new SnmpResponse(["$oid.2" => '5']),
+            new SnmpResponse(["$oid.2" => '5', "$oid.3" => '3']),
             new SnmpResponse(["$oid.2" => '1']),
             new SnmpResponse([]),
         );
@@ -126,17 +126,16 @@ final class PortsPoeTest extends DBTestCase
 
         $module->poll($os, $datastore);
         $this->assertSame('48vh', $port->poe()->value('status'));
+        $this->assertSame('48v', $stopped->poe()->value('status'));
 
-        $this->travel(5)->minutes();
         $module->poll($os, $datastore);
-        $sampledAt = now()->toDateTimeString();
-        $this->travel(5)->minutes();
+        $this->assertFalse($stopped->poe()->exists());
+
         $module->poll($os, $datastore);
 
         $this->assertTrue($module->dataExists($os->getDevice()));
         $this->assertSame('off', $port->poe->status);
         $this->assertFalse($port->poe->enabled);
-        $this->assertSame($sampledAt, $port->poe->sampled_at->toDateTimeString());
         $this->assertNull($port->poe->consumption_mw);
         $this->assertSame(1, $module->cleanup($os->getDevice()));
         $this->assertFalse($module->dataExists($os->getDevice()));
@@ -180,8 +179,8 @@ final class PortsPoeTest extends DBTestCase
         $this->get(route('device.port', ['device' => $device, 'port' => $modeOnly, 'view' => 'poe']))
             ->assertSeeText('Latest PoE readings')
             ->assertSeeText('48VH')
-            ->assertDontSeeText('Last sampled')
-            ->assertDontSeeText('Power draw');
+            ->assertDontSeeText('Power draw')
+            ->assertDontSeeText('PoE power history');
     }
 
     public function testPortsShowAnIndicatorForEnabledPoeAtZeroDrawAndGroupPoeBySetting(): void
@@ -202,8 +201,16 @@ final class PortsPoeTest extends DBTestCase
             ->assertDontSee(route('device.port', ['device' => $device, 'port' => $unknown, 'view' => 'poe']));
 
         $this->get(route('device.ports', ['device' => $device, 'view' => 'poe']))
-            ->assertSeeTextInOrder(['Idle enabled outlet', 'PoE enabled', 'Disabled outlet', 'PoE disabled', 'Unreported setting', 'PoE setting unknown'])
-            ->assertDontSeeText('Last sampled');
+            ->assertSeeTextInOrder(['Idle enabled outlet', 'PoE enabled', 'Disabled outlet', 'PoE disabled', 'Unreported setting', 'PoE setting unknown']);
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'state' => 'disabled']))
+            ->assertSeeText('Disabled outlet')
+            ->assertDontSeeText('Idle enabled outlet')
+            ->assertDontSeeText('Unreported setting')
+            ->assertSee(route('device.ports', ['device' => $device, 'view' => 'poe', 'state' => 'unknown']));
+
+        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'state' => 'bogus']))
+            ->assertSessionHasErrors('state');
     }
 
     public function testDeviceOverviewSummarizesItsActivePoePortsAndLinksToThePoeTab(): void
@@ -220,6 +227,8 @@ final class PortsPoeTest extends DBTestCase
         $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
             ->get(route('device.overview', ['device' => $device]))
             ->assertSee('href="' . route('device.ports', ['device' => $device, 'view' => 'poe']) . '"', false)
+            ->assertSee(route('device.ports', ['device' => $device, 'view' => 'poe', 'state' => 'enabled']))
+            ->assertSee(route('device.ports', ['device' => $device, 'view' => 'poe', 'state' => 'disabled']))
             ->assertSeeTextInOrder(['2.75 W', 'PoE enabled', '1', 'PoE disabled', '1'])
             ->assertDontSeeText('PoE setting unknown');
     }

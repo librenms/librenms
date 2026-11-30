@@ -2,15 +2,13 @@
 
 namespace LibreNMS\Tests\Feature\Http;
 
-use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\JuniAtmVp;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\File;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -47,25 +45,22 @@ final class PortTabTest extends TestCase
             ->assertSee('<span class="pagemenu-selected">', false);
     }
 
-    public function testPoeHistoryRemainsAvailableBeforeTheFirstSnapshot(): void
+    public function testPoeViewFollowsTheStoredReadings(): void
     {
         $port = $this->port();
-        $rrdDir = sys_get_temp_dir() . '/librenms-poe-test-' . uniqid();
-        LibrenmsConfig::set('rrd_dir', $rrdDir);
-        LibrenmsConfig::set('rrdcached', '');
+        $admin = $this->admin();
 
-        try {
-            $path = Rrd::name($port->device->hostname, Rrd::portName($port->port_id, 'poe'))->fullPath();
-            File::ensureDirectoryExists(dirname($path));
-            touch($path);
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]))
+            ->assertDontSee("port/$port->port_id?view=poe", false);
 
-            $this->actingAs($this->admin())
-                ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
-                ->assertSeeText('PoE power history')
-                ->assertDontSeeText('Latest PoE readings');
-        } finally {
-            File::deleteDirectory($rrdDir);
-        }
+        PortPoe::factory()->for($port)->create(['consumption_mw' => 4500]);
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
+            ->assertSeeText('Latest PoE readings')
+            ->assertSeeText('PoE power history')
+            ->assertSee('type=port_poe', false);
     }
 
     public function testNotesViewAndSave(): void

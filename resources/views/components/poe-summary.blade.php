@@ -1,4 +1,4 @@
-@props(['summary'])
+@props(['summary', 'device'])
 
 <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3 tw:p-3">
     @if($summary['totalDraw'] !== null)
@@ -8,12 +8,13 @@
     @endif
 
     @foreach([
-        [$summary['enabledCount'], true],
-        [$summary['disabledCount'], false],
-        [$summary['unknownCount'], null],
-    ] as [$count, $enabled])
+        ['enabled', $summary['enabledCount'], true],
+        ['disabled', $summary['disabledCount'], false],
+        ['unknown', $summary['unknownCount'], null],
+    ] as [$state, $count, $enabled])
         @if($enabled !== null || $count > 0)
-            <x-poe-state :enabled="$enabled" :count="$count" />
+            <x-poe-state :enabled="$enabled" :count="$count"
+                :href="route('device.ports', ['device' => $device->device_id, 'view' => 'poe', 'state' => $state])" />
         @endif
     @endforeach
 </div>

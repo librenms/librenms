@@ -118,9 +118,8 @@ class PortController extends Controller implements DeviceTab
         $port->setRelation('device', $device);
 
         $poe = ($port->deleted || $port->disabled) ? null : $port->poe;
-        $hasPoeGraph = Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, 'poe')));
         $views = $this->views($device, $port);
-        if ($poe !== null || $hasPoeGraph) {
+        if ($poe !== null) {
             $views['poe'] = __('port.poe.title');
         }
         $view = $request->string('view', 'graphs')->value();
@@ -136,7 +135,7 @@ class PortController extends Controller implements DeviceTab
             'portsWithEvents' => (new PortsController)->portsWithEvents($device->device_id, [$port->port_id]),
             'viewData' => match ($view) {
                 'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
-                'poe' => ['power' => $poe, 'powerColumns' => PortPoe::POWER_COLUMNS, 'hasGraph' => $hasPoeGraph],
+                'poe' => ['power' => $poe, 'powerColumns' => PortPoe::POWER_COLUMNS, 'hasGraph' => array_any(array_keys(PortPoe::POWER_COLUMNS), fn (string $column): bool => $poe?->$column !== null)],
                 'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
                 'realtime' => $this->realtime($device, $request),
                 'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],
