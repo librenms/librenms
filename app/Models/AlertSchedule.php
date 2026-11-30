@@ -29,6 +29,8 @@ namespace App\Models;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Date;
+use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -42,6 +44,7 @@ use LibreNMS\Enum\MaintenanceBehavior;
  */
 class AlertSchedule extends Model
 {
+    use Filterable;
     use HasFactory;
 
     public $timestamps = false;
@@ -49,6 +52,20 @@ class AlertSchedule extends Model
     protected $primaryKey = 'schedule_id';
     protected $appends = ['start_recurring_dt', 'end_recurring_dt', 'start_recurring_hr', 'end_recurring_hr', 'status'];
     protected $fillable = ['title', 'notes', 'recurring', 'behavior'];
+
+    /**
+     * Columns the v1 API may filter on, see App\Http\Controllers\Api\V1\MaintenanceScheduleController.
+     *
+     * @var list<string>
+     */
+    protected array $filterable = [
+        'schedule_id',
+        'title',
+        'behavior',
+        'recurring',
+        'status',
+        'search',
+    ];
 
     private $timezone;
     private $days = [
@@ -181,6 +198,30 @@ class AlertSchedule extends Model
         $active = $spans_days ? ($after_start && ($now_time < $end_time || $now_time >= $start_time)) : ($now_time >= $start_time && $now_time < $end_time);
 
         return $active && Str::contains($this->attributes['recurring_day'], $now->format('N')) ? AlertScheduleStatus::ACTIVE : AlertScheduleStatus::SET;
+    }
+
+    // ---- Filters ----
+
+    /**
+     * The v1 API search filter: title or notes.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['title', 'notes'], $query, $value, $config);
+    }
+
+    /**
+     * The v1 API status filter: scheduled, active or lapsed.
+     */
+    public function filterStatus(Builder $query, mixed $value, array $config): void
+    {
+        $now = CarbonImmutable::now('UTC');
+
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $status) => match ($status) {
+            'active' => $q->isActive(),
+            'lapsed' => $q->where('end', '<', $now),
+            default => $q->where('end', '>=', $now)->whereNot(fn (Builder $active) => $active->isActive()),
+        });
     }
 
     // ---- Query scopes ----
