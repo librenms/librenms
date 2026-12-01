@@ -25,13 +25,21 @@ class StpObserver
             Eventlog::log('STP root port changed: ' . $stp->getOriginal('rootPort') . ' > ' . $stp->rootPort, $stp->device_id, 'stp', Severity::Warning);
         }
 
-        // dot1dStpTopChanges is the authoritative counter of topology changes, so key the event off it.
-        // Detecting a change from dot1dStpTimeSinceTopologyChange decreasing is wrong for agents that
-        // implement that timer as a countdown (e.g. FS/Ruijie FSOS), which then logs a topology change
-        // on every poll even though the topology is stable.
-        if ($stp->isDirty('topChanges') && (int) $stp->topChanges > (int) $stp->getOriginal('topChanges')) {
+        if ($this->topologyChanged($stp)) {
             $time = Time::formatInterval((int) $stp->getOriginal('timeSinceTopologyChange'));
             Eventlog::log('STP topology changed after: ' . $time, $stp->device_id, 'stp', Severity::Warning);
         }
+    }
+
+    private function topologyChanged(Stp $stp): bool
+    {
+        $topChanges = (int) $stp->topChanges;
+        $previousTopChanges = (int) $stp->getOriginal('topChanges');
+
+        if ($topChanges > 0 || $previousTopChanges > 0) {
+            return $topChanges > $previousTopChanges;
+        }
+
+        return $stp->isDirty('timeSinceTopologyChange') && $stp->timeSinceTopologyChange < $stp->getOriginal('timeSinceTopologyChange');
     }
 }
