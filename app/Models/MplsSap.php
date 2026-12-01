@@ -91,7 +91,6 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
 
     public function getBillingCounters(): ?array
     {
-        // counters are refreshed by the mpls poller module, the device poll time is the closest we have
         $time = $this->device?->last_polled?->getTimestamp();
         if ($this->sapIngressOctets === null || $this->sapEgressOctets === null || ! $time) {
             return null;

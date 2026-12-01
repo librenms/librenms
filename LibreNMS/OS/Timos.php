@@ -46,6 +46,7 @@ use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\MplsDiscovery;
@@ -627,9 +628,8 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
                 ->addDataset('sapIngressDroppedBits', 'COUNTER', 0)
                 ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
 
-            // cumulative octet counters, kept on the model so billing can use them without polling again
-            $sapIngressOctets = ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0);
-            $sapEgressOctets = ($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0);
+            $sapIngressOctets = self::sapOctets($value, 'sapBaseStatsIngressPchipOfferedLoPrioOctets', 'sapBaseStatsIngressPchipOfferedHiPrioOctets');
+            $sapEgressOctets = self::sapOctets($value, 'sapBaseStatsEgressQchipForwardedOutProfOctets', 'sapBaseStatsEgressQchipForwardedInProfOctets');
 
             $fields = [
                 'sapIngressBits' => $sapIngressOctets * 8,
@@ -661,11 +661,21 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
                 'sapOperStatus' => $value['sapOperStatus'],
                 'sapLastMgmtChange' => round($value['sapLastMgmtChange'] / 100),
                 'sapLastStatusChange' => round($value['sapLastStatusChange'] / 100),
-                // some SAPs report the Counter64 maximum for a stat they don't keep, the sum then overflows to float
-                'sapIngressOctets' => is_int($sapIngressOctets) ? $sapIngressOctets : null,
-                'sapEgressOctets' => is_int($sapEgressOctets) ? $sapEgressOctets : null,
+                'sapIngressOctets' => $sapIngressOctets,
+                'sapEgressOctets' => $sapEgressOctets,
             ]);
         })->filter();
+    }
+
+    public static function sapOctets(array $stats, string ...$names): int
+    {
+        $octets = 0;
+        foreach ($names as $name) {
+            $value = (string) ($stats[$name] ?? 0);
+            $octets += $value === IntegerType::Uint64->maxValue() ? 0 : (int) $value;
+        }
+
+        return $octets;
     }
 
     /**

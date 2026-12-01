@@ -4,8 +4,6 @@
  * BillableSource.php
  *
  * A model whose traffic counters can be accounted on a traffic bill.
- * Counters come from the regular poller run for that model, billing never
- * queries the device itself.
  *
  * To make a new kind of source billable:
  *  - implement this interface and use the App\Models\Traits\Billable trait on the model
@@ -77,8 +75,8 @@ interface BillableSource
     public function device(): BelongsTo;
 
     /**
-     * Cumulative inbound and outbound octet counters as stored by the last poll and the
-     * unix timestamp they were read at. Null if the source has not been polled yet.
+     * Returns the cumulative inbound and outbound octet counters from the last poll and
+     * the Unix timestamp of that poll. Returns null if the source was not polled yet.
      *
      * @return array{0: int, 1: int, 2: int}|null
      */

@@ -25,12 +25,13 @@ To enable and use the billing module, do these steps:
 
 ## How usage is collected
 
-Billing does not query devices itself. Each run accounts the traffic counters
-the pollers stored at their last poll: `ifInOctets`/`ifOutOctets` of billed
-ports (ports poller module) and the SAP counters of billed SAPs (MPLS poller
-module). The poller module of a billed source must be enabled on its device;
-a source that was not polled since the previous billing run adds nothing to
-that run and its traffic is accounted once it is polled again.
+Billing does not query devices. Each billing run accounts the traffic
+counters that the pollers stored at their last poll. For ports, these are
+`ifInOctets` and `ifOutOctets` from the ports poller module. For SAPs, these
+are the SAP counters from the MPLS poller module. The device of each billed
+source must have that poller module enabled. When a source was not polled
+since the previous billing run, it adds nothing to that run. Billing accounts
+its traffic after the next poll.
 
 ## Adding a bill
 
@@ -49,8 +50,8 @@ same bill; their usage is summed.
 On Nokia SR OS (TiMOS) devices the customer handoff of a service is a SAP
 (Service Access Point: port + encapsulation). A SAP is not an interface in
 the ifTable, so it cannot be billed as a port. Instead a bill can be based
-on individual SAPs: the traffic counters the MPLS poller module already
-collects for the SAP graphs are accounted on the bill.
+on individual SAPs. Billing accounts the traffic counters that the MPLS poller
+module already collects for the SAP graphs.
 
 Select `Nokia SAP` as the source in the `Add Traffic Bill` dialog or the
 `Add Source` form. The MPLS discovery/poller module must be enabled on the

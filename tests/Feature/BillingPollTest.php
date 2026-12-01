@@ -3,8 +3,6 @@
 /**
  * BillingPollTest.php
  *
- * Bill polling accounts the counters stored by the port and mpls pollers.
- *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -70,7 +68,6 @@ class BillingPollTest extends TestCase
         $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'mpls_sap', 'source_id' => $sap->sap_id, 'in_counter' => 500, 'in_delta' => 0]);
         $this->assertEquals(0, $bill->data()->latest('timestamp')->first()->delta);
 
-        // the pollers stored new samples
         $port->update(['ifInOctets' => 1100, 'ifOutOctets' => 2300, 'poll_time' => now()->getTimestamp()]);
         $sap->update(['sapIngressOctets' => 510, 'sapEgressOctets' => 720]);
         $device->forceFill(['last_polled' => now()])->save();
@@ -102,7 +99,7 @@ class BillingPollTest extends TestCase
         Billing::pollBill($bill);
         $port->update(['ifInOctets' => 1500, 'ifOutOctets' => 1500, 'poll_time' => now()->getTimestamp()]);
         Billing::pollBill($bill);
-        Billing::pollBill($bill); // the port poller did not run in between
+        Billing::pollBill($bill);
 
         $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 1500, 'in_delta' => 500]);
         $this->assertEquals(500, $bill->data()->sum('in_delta'));
@@ -145,7 +142,7 @@ class BillingPollTest extends TestCase
         Billing::pollBill($bill);
         $port->update(['ifInOctets' => 1250, 'ifOutOctets' => 1250, 'poll_time' => now()->subMinutes(5)->getTimestamp()]);
         Billing::pollBill($bill);
-        $port->update(['ifInOctets' => 10, 'ifOutOctets' => 10, 'poll_time' => now()->getTimestamp()]); // wrapped
+        $port->update(['ifInOctets' => 10, 'ifOutOctets' => 10, 'poll_time' => now()->getTimestamp()]);
         Billing::pollBill($bill);
 
         $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);

@@ -122,8 +122,7 @@ class Billing
     }
 
     /**
-     * Account the traffic of every source on the bill since the previous run.
-     * Counters are read from the last poll of each source, the device is not queried.
+     * Account the traffic of every source on the bill since the previous run
      */
     public static function pollBill(Bill $bill): void
     {
@@ -185,7 +184,7 @@ class Billing
         }
 
         [$in, $out, $counter_time] = $counters;
-        $time = Carbon::createFromTimestamp($counter_time, date_default_timezone_get()); // stored as local time, like the other bill timestamps
+        $time = Carbon::createFromTimestamp($counter_time, date_default_timezone_get());
         /** @var BillCounter $last */
         $last = $source->getRelation('pivot');
         $in_delta = 0;
