@@ -2,14 +2,17 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class NokiaIsam extends Generic
 {
     protected function discoverPortRows(): array
     {
         $ports = parent::discoverPortRows();
-        $ihub = $this->portTable(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed'], true, 'ihub');
+        $ihub = SnmpQuery::context('ihub')->enumStrings()
+            ->walk(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed'])->throwIfFailed()->valuesByIndex();
 
-        return $this->withCustomerAliases(array_replace_recursive($ports, $ihub));
+        return $this->withCustomerAliases($this->portRowsFromIndexes(array_replace_recursive(array_column($ports, null, 'ifIndex'), $ihub)));
     }
 
     /**
@@ -18,9 +21,11 @@ class NokiaIsam extends Generic
      */
     private function withCustomerAliases(array $ports): array
     {
-        foreach ($this->portTable('ITF-MIB-EXT::asamIfExtCustomerId') as $index => $row) {
-            if (isset($ports[$index])) {
-                $ports[$index]['ifAlias'] = $row['asamIfExtCustomerId'];
+        $rows = SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->valuesByIndex();
+        foreach ($ports as &$port) {
+            $alias = $rows[$port['ifIndex']]['ITF-MIB-EXT::asamIfExtCustomerId'] ?? null;
+            if ($alias !== null) {
+                $port['ifAlias'] = $alias;
             }
         }
 
@@ -34,7 +39,7 @@ class NokiaIsam extends Generic
     private function ihubPortRows(array $oids): ?array
     {
         // Some ISAMs expose no ihub context.
-        $context = \SnmpQuery::context('ihub')->hideMib()->enumStrings()->walk($oids);
+        $context = SnmpQuery::context('ihub')->enumStrings()->walk($oids);
         if ($context->hasConnectionError() || $context->exitCode !== 0) {
             return null;
         }
@@ -45,11 +50,9 @@ class NokiaIsam extends Generic
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $ihub = $this->ihubPortRows($this->ifMibOids([...$this->portIdentityColumns(), ...$this->portMetricColumns()]));
-        $ports = array_replace_recursive($ports, $ihub ?? []);
-        if ($this->portAssociationMode() === 'ifAlias') {
-            $ports = $this->withCustomerAliases($ports);
-        }
+        $ihub = $this->ihubPortRows($this->ifMibOids([...self::PORT_IDENTITY_COLUMNS, ...$this->portMetricColumns()]));
+        $ports = $this->portRowsFromIndexes(array_replace_recursive(array_column($ports, null, 'ifIndex'), $ihub ?? []));
+        $ports = $this->withCustomerAliases($ports);
         foreach ($ports as &$port) {
             foreach ($port as $field => &$value) {
                 if (str_starts_with($field, 'ifHC') && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)) {

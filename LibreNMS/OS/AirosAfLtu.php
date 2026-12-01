@@ -132,7 +132,8 @@ class AirosAfLtu extends OS implements
     protected function discoverPortRows(): array
     {
         $ports = parent::discoverPortRows();
-        $ethernet = $this->portTable('UBNT-AFLTU-MIB::afLTUethConnected', true)[0] ?? [];
+        $ethernet = SnmpQuery::enumStrings()
+            ->walk('UBNT-AFLTU-MIB::afLTUethConnected')->throwIfFailed()->valuesByIndex()[0] ?? [];
 
         return $this->withEthernetStats($ports, $ethernet);
     }
@@ -145,7 +146,7 @@ class AirosAfLtu extends OS implements
             $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
             $oids[] = 'UBNT-AFLTU-MIB::afLTUethTxBytes.0';
         }
-        $ethernet = SnmpQuery::device($this->getDevice())->hideMib()->enumStrings()->get($oids)
+        $ethernet = SnmpQuery::enumStrings()->get($oids)
             ->throwIfConnectionError()->valuesByIndex()[0] ?? [];
 
         return $this->withEthernetStats($ports, $ethernet);
@@ -157,18 +158,18 @@ class AirosAfLtu extends OS implements
             if (($port['ifDescr'] ?? '') !== 'eth0') {
                 continue;
             }
-            if (! isset($ethernet['afLTUethConnected'])) {
+            if (! isset($ethernet['UBNT-AFLTU-MIB::afLTUethConnected'])) {
                 unset($ports[$index]);
                 continue;
             }
             $port = $this->mapPortFields($ethernet, [
-                'ifHCInOctets' => 'afLTUethRxBytes', 'ifHCOutOctets' => 'afLTUethTxBytes',
+                'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
             ]) + $port;
-            $port['ifOperStatus'] = $ethernet['afLTUethConnected'] === 'connected' ? 'up' : 'down';
+            $port['ifOperStatus'] = $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down';
             $port['ifHighSpeed'] = 1000;
             break;
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

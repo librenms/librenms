@@ -103,8 +103,10 @@ class Ports extends LegacyModule
         }
 
         $time = now()->timestamp;
-        $rows = $this->source($os)?->pollPorts($ports->all(), $device->selectedPortPolling()->isEnabled());
-        if (empty($rows)) {
+        $association = $device->polling()->snmp()->portAssociationMode;
+        $rows = $this->source($os)?->pollPorts($ports->values()->all(), $device->selectedPortPolling()->isEnabled()) ?? [];
+        $rows = $this->associateSamples($device, $ports, $rows, $association);
+        if ($rows === []) {
             return;
         }
 
@@ -137,13 +139,14 @@ class Ports extends LegacyModule
         return $ports->isEmpty() ? [] : ['ports' => $ports->all()];
     }
 
-    /** @param array<array-key, array<string, mixed>> $rows Discovery rows keyed by interface index. */
+    /** @param list<array{ifIndex: int, ...<string, mixed>}> $rows */
     private function syncPorts(Device $device, array $rows): void
     {
         if (! array_any($rows, fn (array $row) => isset($row['ifName']) || isset($row['ifDescr']) || isset($row['ifAlias']))) {
             return;
         }
         $association = $device->polling()->snmp()->portAssociationMode;
+        $rows = array_column($rows, null, 'ifIndex');
 
         DB::transaction(function () use ($device, $rows, $association): void {
             Device::whereKey($device->device_id)->lockForUpdate()->firstOrFail(['device_id']);
@@ -158,10 +161,8 @@ class Ports extends LegacyModule
             $groupId = LibrenmsConfig::get('default_port_group');
             $group = $groupId ? PortGroup::find($groupId) : null;
             $identities = $overrides = [];
-            foreach ($rows as $index => $row) {
-                if (! ctype_digit((string) $index)) {
-                    continue;
-                }
+            foreach ($rows as $row) {
+                $index = $row['ifIndex'];
                 $identity = PortIdentity::normalize($row);
                 if ($identity['ifName'] === '' && $identity['ifDescr'] === '' && $identity['ifAlias'] === '') {
                     $missing->forget($byIndex->get($index)?->port_id);
@@ -191,7 +192,7 @@ class Ports extends LegacyModule
                     continue;
                 }
                 $port ??= new Port(['device_id' => $device->device_id]);
-                $port->fill($identity + ['ifIndex' => $index] + $this->metadata($device, $identity['ifName'], $row));
+                $port->fill($identity + ['ifIndex' => $row['ifIndex']] + $this->metadata($device, $identity['ifName'], $row));
                 if ($port->isDirty('ifSpeed') && $port->ifSpeed_prev === null) {
                     $port->ifSpeed_prev = $port->getRawOriginal('ifSpeed') ?? 0;
                 }
@@ -253,8 +254,8 @@ class Ports extends LegacyModule
         if (is_numeric($speed)) {
             $data['ifSpeed'] = $speed;
         }
-        if (isset($row['dot3StatsDuplexStatus'])) {
-            $data['ifDuplex'] = $row['dot3StatsDuplexStatus'];
+        if (isset($row['EtherLike-MIB::dot3StatsDuplexStatus'])) {
+            $data['ifDuplex'] = $row['EtherLike-MIB::dot3StatsDuplexStatus'];
         }
         if (! is_numeric($data['ifMtu'] ?? null)) {
             unset($data['ifMtu']);
@@ -267,6 +268,34 @@ class Ports extends LegacyModule
         }
 
         return $data;
+    }
+
+    /**
+     * @param  Collection<int, Port>  $ports
+     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $rows
+     * @return array<int, array{ifIndex: int, ...<string, mixed>}>
+     */
+    private function associateSamples(Device $device, Collection $ports, array $rows, string $association): array
+    {
+        $rows = array_intersect_key(array_column($rows, null, 'ifIndex'), $ports->all());
+        if ($association === 'ifIndex' || $rows === []) {
+            return $rows;
+        }
+
+        $portsByName = $association === 'ifAlias' ? $ports->keyBy('ifName') : null;
+
+        // An ifIndex can be reused between discoveries. Wait for discovery to associate the new interface.
+        return array_filter($rows, function (array $row) use ($device, $ports, $portsByName, $association): bool {
+            $port = $ports[$row['ifIndex']];
+            $identity = PortIdentity::withFallbacks(PortIdentity::normalize($row));
+            if ($portsByName !== null) {
+                $keepStoredAlias = ! empty($row['keepStoredAlias']) && $port->ifName === $identity['ifName'];
+                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName->get($identity['ifName']), $keepStoredAlias ? $port : null);
+                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
+            }
+
+            return $identity[$association] === (string) $port->getRawOriginal($association);
+        });
     }
 
     /**

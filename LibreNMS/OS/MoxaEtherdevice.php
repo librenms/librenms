@@ -68,13 +68,12 @@ class MoxaEtherdevice extends OS implements ProcessorDiscovery
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
     }
 
     private function withPortAliases(array $ports): array
     {
+        $ports = array_column($ports, null, 'ifIndex');
         $aliases = \SnmpQuery::numeric()->walk($this->getDevice()->sysObjectID . '.1.9.1.1.7')->throwIfConnectionError()->values();
         foreach ($aliases as $oid => $alias) {
             $index = substr(strrchr($oid, '.'), 1);
@@ -83,6 +82,6 @@ class MoxaEtherdevice extends OS implements ProcessorDiscovery
             }
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

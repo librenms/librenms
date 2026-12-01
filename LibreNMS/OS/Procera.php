@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Procera extends Shared\Unix
 {
     /**
@@ -11,55 +13,54 @@ class Procera extends Shared\Unix
     protected function discoverPortRows(): array
     {
         $ports = parent::discoverPortRows();
-        $rows = $this->portTable(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia']);
+        $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia']);
 
-        return $this->withPacketLogicPorts($ports, $rows);
+        return array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex'));
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $rows = $this->portTable(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
+        $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
 
-        return $this->withPacketLogicPorts($ports, $rows);
+        return array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex'));
     }
 
     /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @param  array<array-key, array<string, mixed>>  $rows
+     * @param  list<string>  $oids
      * @return array<array-key, array<string, mixed>>
      */
-    private function withPacketLogicPorts(array $ports, array $rows): array
+    private function packetLogicPorts(array $oids): array
     {
-        foreach ($rows as $key => $row) {
-            if (! isset($row['channelName'])) {
-                continue;
-            }
-            $index = explode('.', $key)[0];
-            $mode = (int) ($row['channelInternalNegotiatedMedia'] ?? 0);
-            $name = $row['channelName'] . ' Internal';
-            $ports[$index] = [
-                'ifName' => $name,
-                'ifDescr' => $name,
-                'ifType' => 'ethernetCsmacd',
-                'ifConnectorPresent' => $mode ? 'true' : 'false',
-                'ifOperStatus' => ($row['channelActive'] ?? 0) == 1 ? 'up' : 'down',
-                'ifDuplex' => match ($mode) {
-                    0 => null,
-                    1, 3 => 'halfDuplex',
-                    default => 'fullDuplex',
-                },
-                'ifSpeed' => [0, 10000000, 10000000, 100000000, 100000000, 1000000000, 10000000000][$mode] ?? null,
-            ] + $this->mapPortFields($row, [
-                'ifInOctets' => 'channelInternalRxBytes',
-                'ifOutOctets' => 'channelInternalTxBytes',
-                'ifInUcastPkts' => 'channelInternalRxPackets',
-                'ifOutUcastPkts' => 'channelInternalTxPackets',
-                'ifInErrors' => 'channelInternalRxErrors',
-                'ifOutErrors' => 'channelInternalTxErrors',
-            ]);
-        }
+        return SnmpQuery::walk($oids)->throwIfFailed()
+            ->mapTable(function (array $row, string $index) {
+                if (! isset($row['PACKETLOGIC-CHANNEL-MIB::channelName'])) {
+                    return null;
+                }
+                $mode = (int) ($row['PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia'] ?? 0);
+                $name = $row['PACKETLOGIC-CHANNEL-MIB::channelName'] . ' Internal';
 
-        return $ports;
+                return [
+                    'ifIndex' => (int) $index,
+                    'ifName' => $name,
+                    'ifDescr' => $name,
+                    'ifType' => 'ethernetCsmacd',
+                    'ifConnectorPresent' => $mode ? 'true' : 'false',
+                    'ifOperStatus' => ($row['PACKETLOGIC-CHANNEL-MIB::channelActive'] ?? 0) == 1 ? 'up' : 'down',
+                    'ifDuplex' => match ($mode) {
+                        0 => null,
+                        1, 3 => 'halfDuplex',
+                        default => 'fullDuplex',
+                    },
+                    'ifSpeed' => [0, 10000000, 10000000, 100000000, 100000000, 1000000000, 10000000000][$mode] ?? null,
+                ] + $this->mapPortFields($row, [
+                    'ifInOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxBytes',
+                    'ifOutOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalTxBytes',
+                    'ifInUcastPkts' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxPackets',
+                    'ifOutUcastPkts' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalTxPackets',
+                    'ifInErrors' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxErrors',
+                    'ifOutErrors' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalTxErrors',
+                ]);
+            })->filter()->values()->all();
     }
 }

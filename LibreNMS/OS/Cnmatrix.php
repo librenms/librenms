@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Cnmatrix extends Generic
 {
     protected function discoverPortRows(): array
@@ -11,9 +13,7 @@ class Cnmatrix extends Generic
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
     }
 
     /**
@@ -22,9 +22,11 @@ class Cnmatrix extends Generic
      */
     private function withPortAliases(array $ports): array
     {
-        foreach ($this->portTable('ARICENT-CFA-MIB::ifMainDesc') as $index => $values) {
-            if (isset($ports[$index], $values['ifMainDesc'])) {
-                $ports[$index]['ifAlias'] = $values['ifMainDesc'];
+        $rows = SnmpQuery::walk('ARICENT-CFA-MIB::ifMainDesc')->throwIfFailed()->valuesByIndex();
+        foreach ($ports as &$port) {
+            $alias = $rows[$port['ifIndex']]['ARICENT-CFA-MIB::ifMainDesc'] ?? null;
+            if ($alias !== null) {
+                $port['ifAlias'] = $alias;
             }
         }
 

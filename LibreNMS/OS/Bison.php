@@ -2,42 +2,38 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Bison extends Generic
 {
     protected function discoverPortRows(): array
     {
-        return $this->virtualPortRows(['vifCvid', 'vifName', 'vifPort']);
+        return $this->virtualPortRows(['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $columns = ['vifRxOctets', 'vifTxOctets', 'vifRxPkts', 'vifTxPkts'];
-        if ($this->portAssociationMode() !== 'ifIndex') {
-            array_push($columns, 'vifName', 'vifPort');
-        }
-
-        return $this->virtualPortRows($columns);
+        return $this->virtualPortRows(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']);
     }
 
     /**
      * @param  list<string>  $columns
-     * @return array<int, array<string, mixed>>
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
      */
     private function virtualPortRows(array $columns): array
     {
-        $ports = [];
-        foreach ($this->portTable(array_map(fn ($column) => "BISON-ROUTER-MIB::$column", $columns)) as $index => $row) {
-            $ports[1000 + $index] = $this->mapPortFields($row, [
-                'ifDescr' => 'vifName',
-                'ifName' => 'vifPort',
-                'ifInOctets' => 'vifRxOctets',
-                'ifOutOctets' => 'vifTxOctets',
-                'ifInUcastPkts' => 'vifRxPkts',
-                'ifOutUcastPkts' => 'vifTxPkts',
-                'ifVlan' => 'vifCvid',
-            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => 'up'];
-        }
-
-        return $ports;
+        return SnmpQuery::walk($columns)->throwIfFailed()
+            ->mapTable(fn (array $row, int $index) => [
+                'ifIndex' => 1000 + $index,
+            ] + $this->mapPortFields($row, [
+                'ifDescr' => 'BISON-ROUTER-MIB::vifName',
+                'ifName' => 'BISON-ROUTER-MIB::vifPort',
+                'ifInOctets' => 'BISON-ROUTER-MIB::vifRxOctets',
+                'ifOutOctets' => 'BISON-ROUTER-MIB::vifTxOctets',
+                'ifInUcastPkts' => 'BISON-ROUTER-MIB::vifRxPkts',
+                'ifOutUcastPkts' => 'BISON-ROUTER-MIB::vifTxPkts',
+                'ifVlan' => 'BISON-ROUTER-MIB::vifCvid',
+            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => 'up'])
+            ->all();
     }
 }

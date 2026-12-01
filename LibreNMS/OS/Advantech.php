@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Advantech extends Generic
 {
     protected function discoverPortRows(): array
@@ -11,9 +13,7 @@ class Advantech extends Generic
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
     }
 
     /**
@@ -22,9 +22,11 @@ class Advantech extends Generic
      */
     private function withPortAliases(array $ports): array
     {
-        foreach ($this->portTable('ADVANTECH-EKI-PRONEER-MIB::description') as $index => $values) {
-            if (isset($ports[$index], $values['description'])) {
-                $ports[$index]['ifAlias'] = $values['description'];
+        $rows = SnmpQuery::walk('ADVANTECH-EKI-PRONEER-MIB::description')->throwIfFailed()->valuesByIndex();
+        foreach ($ports as &$port) {
+            $alias = $rows[$port['ifIndex']]['ADVANTECH-EKI-PRONEER-MIB::description'] ?? null;
+            if ($alias !== null) {
+                $port['ifAlias'] = $alias;
             }
         }
 

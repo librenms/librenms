@@ -11,9 +11,7 @@ class Ecosdn extends Generic
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
     }
 
     /**
@@ -23,7 +21,8 @@ class Ecosdn extends Generic
     private function withPortAliases(array $ports): array
     {
         $aliases = \SnmpQuery::numeric()->walk('.1.3.6.1.4.1.45555.3.2.1.10')->throwIfConnectionError()->values();
-        foreach ($ports as $index => &$port) {
+        foreach ($ports as &$port) {
+            $index = $port['ifIndex'];
             $oid = ".1.3.6.1.4.1.45555.3.2.1.10.$index";
             if (isset($aliases[$oid])) {
                 $port['ifAlias'] = $aliases[$oid];

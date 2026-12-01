@@ -16,9 +16,9 @@ trait CiscoIosPorts
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
         foreach ($ports as &$port) {
-            if (isset($port['cieIfInRuntsErrs'])) {
+            if (isset($port['CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs'])) {
                 foreach (self::CIE_FIELDS as $field) {
-                    $port['cie'][$field] = $port['cieIf' . $field] ?? null;
+                    $port['cie'][$field] = $port['CISCO-IF-EXTENSION-MIB::cieIf' . $field] ?? null;
                 }
             }
         }

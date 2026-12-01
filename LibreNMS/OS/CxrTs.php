@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class CxrTs extends Generic
 {
     /**
@@ -11,7 +13,7 @@ class CxrTs extends Generic
     protected function discoverPortRows(): array
     {
         $ports = parent::discoverPortRows();
-        $rows = $this->portTable(['CXR-TS-MIB::portTable'], true);
+        $rows = SnmpQuery::enumStrings()->walk('CXR-TS-MIB::portTable')->throwIfFailed()->valuesByIndex();
 
         return $this->withSerialPorts($ports, $rows);
     }
@@ -19,10 +21,11 @@ class CxrTs extends Generic
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $oids = $this->portAssociationMode() === 'ifAlias' ? ['CXR-TS-MIB::portTable'] : [];
-        $oids[] = 'CXR-TS-MIB::portStatsTable';
+        $oids = ['CXR-TS-MIB::portTable', 'CXR-TS-MIB::portStatsTable'];
 
-        return $this->withSerialPorts($ports, $this->portTable($oids, true));
+        $rows = SnmpQuery::enumStrings()->walk($oids)->throwIfFailed()->valuesByIndex();
+
+        return $this->withSerialPorts($ports, $rows);
     }
 
     /**
@@ -32,24 +35,27 @@ class CxrTs extends Generic
      */
     private function withSerialPorts(array $ports, array $rows): array
     {
+        $ports = array_column($ports, null, 'ifIndex');
         foreach ($rows as $index => $row) {
-            $alias = "Port $index, " . implode(', ', [$row['terminalType'] ?? '', $row['mode'] ?? '', trim(($row['baudRate'] ?? '') . ' ' . ($row['nbParStop'] ?? ''))]);
-            foreach (['Alias' => ['aliasIpAddress', 'tcpPort'], 'Remote' => ['remoteIpAddress', 'remoteTcpPort']] as $label => [$ip, $tcp]) {
+            $alias = "Port $index, " . implode(', ', [$row['CXR-TS-MIB::terminalType'] ?? '', $row['CXR-TS-MIB::mode'] ?? '', trim(($row['CXR-TS-MIB::baudRate'] ?? '') . ' ' . ($row['CXR-TS-MIB::nbParStop'] ?? ''))]);
+            foreach (['Alias' => ['CXR-TS-MIB::aliasIpAddress', 'CXR-TS-MIB::tcpPort'], 'Remote' => ['CXR-TS-MIB::remoteIpAddress', 'CXR-TS-MIB::remoteTcpPort']] as $label => [$ip, $tcp]) {
                 if (isset($row[$ip], $row[$tcp]) && $row[$ip] !== '0.0.0.0') {
                     $alias .= ", $label IP: " . $row[$ip] . ':' . $row[$tcp];
                 }
             }
-            $ports[1000 + $index] = [
+            $ifIndex = 1000 + $index;
+            $ports[$ifIndex] = [
+                'ifIndex' => $ifIndex,
                 'ifName' => "Serial$index",
                 'ifDescr' => "SerialPort$index",
                 'ifType' => 'rs232',
                 'ifAlias' => $alias,
                 'ifOperStatus' => 'up',
                 'ifAdminStatus' => 'up',
-                'ifSpeed' => preg_replace('/[^0-9.]/', '', $row['baudRate'] ?? '')]
-                + $this->mapPortFields($row, ['ifInOctets' => 'bytesReceiveFromV24', 'ifOutOctets' => 'bytesSendToV24']);
+                'ifSpeed' => preg_replace('/[^0-9.]/', '', $row['CXR-TS-MIB::baudRate'] ?? '')]
+                + $this->mapPortFields($row, ['ifInOctets' => 'CXR-TS-MIB::bytesReceiveFromV24', 'ifOutOctets' => 'CXR-TS-MIB::bytesSendToV24']);
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

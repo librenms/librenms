@@ -30,6 +30,7 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use SnmpQuery;
 
 class F5 extends OS implements OSPolling
 {
@@ -113,22 +114,23 @@ class F5 extends OS implements OSPolling
         if (version_compare($version, '11.2.0', '<') || version_compare($version, '11.7', '>=')) {
             return $ports;
         }
-        $interfaces = $this->portTable('F5-BIGIP-SYSTEM-MIB::sysIfxStat', true);
+        $interfaces = SnmpQuery::enumStrings()
+            ->walk('F5-BIGIP-SYSTEM-MIB::sysIfxStat')->throwIfFailed()->valuesByIndex();
         foreach ($ports as &$port) {
             $name = $port['ifDescr'] ?? '';
             $port = $this->mapPortFields($interfaces[$name] ?? $interfaces['"' . $name . '"'] ?? [], [
-                'ifName' => 'sysIfxStatName',
-                'ifHighSpeed' => 'sysIfxStatHighSpeed',
-                'ifHCInOctets' => 'sysIfxStatHcInOctets',
-                'ifHCOutOctets' => 'sysIfxStatHcOutOctets',
-                'ifHCInUcastPkts' => 'sysIfxStatHcInUcastPkts',
-                'ifHCOutUcastPkts' => 'sysIfxStatHcOutUcastPkts',
-                'ifHCInMulticastPkts' => 'sysIfxStatHcInMulticastPkts',
-                'ifHCOutMulticastPkts' => 'sysIfxStatHcOutMulticastPkts',
-                'ifHCInBroadcastPkts' => 'sysIfxStatHcInBroadcastPkts',
-                'ifHCOutBroadcastPkts' => 'sysIfxStatHcOutBroadcastPkts',
-                'ifConnectorPresent' => 'sysIfxStatConnectorPresent',
-                'ifAlias' => 'sysIfxStatAlias',
+                'ifName' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatName',
+                'ifHighSpeed' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHighSpeed',
+                'ifHCInOctets' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInOctets',
+                'ifHCOutOctets' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutOctets',
+                'ifHCInUcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInUcastPkts',
+                'ifHCOutUcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutUcastPkts',
+                'ifHCInMulticastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInMulticastPkts',
+                'ifHCOutMulticastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutMulticastPkts',
+                'ifHCInBroadcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInBroadcastPkts',
+                'ifHCOutBroadcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutBroadcastPkts',
+                'ifConnectorPresent' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatConnectorPresent',
+                'ifAlias' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatAlias',
             ]) + $port;
         }
 
