@@ -32,6 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use LibreNMS\Util\Mac;
 use SnmpQuery;
 
@@ -269,7 +270,7 @@ class Tachyon extends OS implements
                 $index = 1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT);
                 $status = ($row['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
 
-                return ['ifIndex' => $index] + $this->mapPortFields($row, [
+                return ['ifIndex' => $index] + PortRows::mapFields($row, [
                     'ifName' => 'TACHYON-MIB::wirelessPeerName',
                     'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
                     'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',

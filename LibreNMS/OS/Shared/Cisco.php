@@ -74,6 +74,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
+use LibreNMS\Ports\PortRows;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1709,18 +1710,34 @@ class Cisco extends OS implements
         };
     }
 
-    protected function portDiscoveryOids(): array
-    {
-        return [
-            ...parent::portDiscoveryOids(), 'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
-            'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
-            'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
-        ];
-    }
-
     public function discoverPorts(): array
     {
         $ports = parent::discoverPorts();
+        $cisco = $this->discoverCiscoPortData();
+
+        foreach ($ports as &$port) {
+            $port += $cisco[$port['ifIndex']] ?? [];
+        }
+
+        return $this->withCiscoPortData($ports);
+    }
+
+    /** @return array<array-key, array<string, mixed>> */
+    private function discoverCiscoPortData(): array
+    {
+        return SnmpQuery::enumStrings()->walk([
+            'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
+            'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
+            'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
+        ])->throwIfFailed()->valuesByIndex();
+    }
+
+    /**
+     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $ports
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     */
+    private function withCiscoPortData(array $ports): array
+    {
         foreach ($ports as &$port) {
             if (isset($port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
                 $encapsulation = $port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
@@ -1732,7 +1749,7 @@ class Cisco extends OS implements
             if (isset($port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
                 $port['ifVlan'] = $port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
             }
-            $port += $this->mapPortFields($port, [
+            $port += PortRows::mapFields($port, [
                 'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
                 'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
                 'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',

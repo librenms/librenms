@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class ExalinkFusion extends Generic
@@ -17,7 +18,7 @@ class ExalinkFusion extends Generic
             return [];
         }
 
-        return $this->samplesForKnownPorts($this->fusionPortRows(), $knownPorts);
+        return PortRows::forKnownPorts($this->fusionPortRows(), $knownPorts);
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -38,7 +39,7 @@ class ExalinkFusion extends Generic
                     'ifType' => 'ethernetCsmacd',
                     'ifOperStatus' => ($row['EXALINK-FUSION-MIB::fusionPortHasSignal'] ?? '') === 'true' ? 'up' : 'down',
                     'ifAdminStatus' => ($row['EXALINK-FUSION-MIB::fusionPortEnabled'] ?? '') === 'true' ? 'up' : 'down',
-                ] + $this->mapPortFields($row, [
+                ] + PortRows::mapFields($row, [
                     'ifAlias' => 'EXALINK-FUSION-MIB::fusionPortAlias',
                     'ifHighSpeed' => 'EXALINK-FUSION-MIB::fusionPortSpeed',
                     'ifHCInOctets' => 'EXALINK-FUSION-MIB::fusionPortRXBytes',

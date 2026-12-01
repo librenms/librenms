@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class MlosNsp extends Generic
@@ -28,7 +29,7 @@ class MlosNsp extends Generic
             array_column($knownPorts, 'ifIndex', 'ifName'),
         );
 
-        return $this->samplesForKnownPorts($samples, $knownPorts);
+        return PortRows::forKnownPorts($samples, $knownPorts);
     }
 
     /**
@@ -67,7 +68,7 @@ class MlosNsp extends Generic
                 }
                 $index = $nextIndex++;
             }
-            $ports[$index] = ($ports[$index] ?? ['ifIndex' => $index]) + $this->mapPortFields($row, [
+            $ports[$index] = ($ports[$index] ?? ['ifIndex' => $index]) + PortRows::mapFields($row, [
                 'ifInOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesRecv64',
                 'ifOutOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesSent64',
                 'ifInUcastPkts' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalUnicastPktsRecv64',

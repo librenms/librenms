@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class AdvaFsp150cp extends Generic
@@ -17,7 +18,7 @@ class AdvaFsp150cp extends Generic
         $rows = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex();
         foreach ($rows as $index => $values) {
             if (isset($ports[$index])) {
-                $ports[$index] = $this->mapPortFields($values, ['ifAlias' => 'FSP150-MIB::fsp150IfConfigUserString', 'ifName' => 'ENTITY-MIB::entPhysicalName']) + $ports[$index];
+                $ports[$index] = PortRows::mapFields($values, ['ifAlias' => 'FSP150-MIB::fsp150IfConfigUserString', 'ifName' => 'ENTITY-MIB::entPhysicalName']) + $ports[$index];
             }
         }
 

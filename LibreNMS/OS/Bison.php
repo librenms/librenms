@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class Bison extends Generic
@@ -17,7 +18,7 @@ class Bison extends Generic
             return [];
         }
 
-        return $this->samplesForKnownPorts($this->virtualPortRows(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']), $knownPorts);
+        return PortRows::forKnownPorts($this->virtualPortRows(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']), $knownPorts);
     }
 
     /**
@@ -29,7 +30,7 @@ class Bison extends Generic
         return SnmpQuery::walk($columns)->throwIfFailed()
             ->mapTable(fn (array $row, int $index) => [
                 'ifIndex' => 1000 + $index,
-            ] + $this->mapPortFields($row, [
+            ] + PortRows::mapFields($row, [
                 'ifDescr' => 'BISON-ROUTER-MIB::vifName',
                 'ifName' => 'BISON-ROUTER-MIB::vifPort',
                 'ifInOctets' => 'BISON-ROUTER-MIB::vifRxOctets',

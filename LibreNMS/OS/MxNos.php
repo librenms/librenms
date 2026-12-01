@@ -3,6 +3,7 @@
 namespace LibreNMS\OS;
 
 use LibreNMS\Ports\PortMeasurement;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class MxNos extends Generic
@@ -26,7 +27,7 @@ class MxNos extends Generic
 
         $rows = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex();
 
-        return $this->samplesForKnownPorts($this->withMoxaPortData($ports, $rows), $knownPorts);
+        return PortRows::forKnownPorts($this->withMoxaPortData($ports, $rows), $knownPorts);
     }
 
     /**
@@ -38,7 +39,7 @@ class MxNos extends Generic
     {
         $ports = array_column($ports, null, 'ifIndex');
         foreach ($rows as $index => $row) {
-            $vendor = $this->mapPortFields($row, [
+            $vendor = PortRows::mapFields($row, [
                 'ifInOctets' => 'MOXA-TCST-MIB::tcstStatRxTotalOctets',
                 'ifInUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxUnicastPackets',
                 'ifInNUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxNonUnicastPackets',

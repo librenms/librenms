@@ -11,6 +11,7 @@ use App\Models\Secret;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
@@ -19,15 +20,19 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
+use LibreNMS\OS\Asa;
 use LibreNMS\OS\Bison;
 use LibreNMS\OS\CxrTs;
 use LibreNMS\OS\ExalinkFusion;
 use LibreNMS\OS\MxNos;
+use LibreNMS\OS\NokiaIsam;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\PortRrd;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\Module;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PortsTest extends InMemoryDbTestCase
 {
@@ -165,6 +170,95 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(2, $port->fresh()->ifInOctets_rate);
     }
 
+    public function testAsaDiscoversPortsUsingOnlyIfMib(): void
+    {
+        $device = Device::factory()->create(['os' => 'asa']);
+        DeviceCache::setPrimary($device->device_id);
+        $os = Mockery::mock(Asa::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->expects('walk')->withArgs(fn ($target, $oid) => $oid === 'IF-MIB::ifTable')
+            ->andReturn(new SnmpResponse(['IF-MIB::ifDescr.7' => 'GigabitEthernet0/1']));
+        $backend->expects('walk')->withArgs(fn ($target, $oid) => $oid === 'IF-MIB::ifXTable')
+            ->andReturn(new SnmpResponse(['IF-MIB::ifName.7' => 'Gi0/1']));
+
+        $rows = $os->discoverPorts();
+
+        $this->assertSame([['ifIndex' => 7, 'ifDescr' => 'GigabitEthernet0/1', 'ifName' => 'Gi0/1']], $rows);
+    }
+
+    public function testNokiaIsamMergesIhubPortsDuringDiscoveryAndPolling(): void
+    {
+        LibrenmsConfig::set('os.nokia-isam.bad_ifXEntry', ['IF-MIB::ifHCOutOctets']);
+        $device = Device::factory()->create(['os' => 'nokia-isam']);
+        DeviceCache::setPrimary($device->device_id);
+        $knownPort = $device->ports()->create(['ifIndex' => 7]);
+        $os = Mockery::mock(NokiaIsam::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(
+            fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) => new SnmpResponse(match ([$options->context, $oid]) {
+                ['', 'IF-MIB::ifTable'] => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifMtu.7' => '1500'],
+                ['', 'IF-MIB::ifAdminStatus'] => ['IF-MIB::ifAdminStatus.7' => 'up'],
+                ['', 'ITF-MIB-EXT::asamIfExtCustomerId'] => ['ITF-MIB-EXT::asamIfExtCustomerId.7' => 'Customer 7'],
+                ['ihub', 'IF-MIB::ifDescr'] => ['IF-MIB::ifDescr.7' => 'Ihub port', 'IF-MIB::ifDescr.11' => 'Ihub-only port'],
+                ['ihub', 'IF-MIB::ifHCInOctets'] => ['IF-MIB::ifHCInOctets.7' => '01 02'],
+                ['ihub', 'IF-MIB::ifHCOutOctets'] => throw new \UnexpectedValueException("Unexpected SNMP walk: $oid"),
+                default => [],
+            }),
+        );
+
+        $inventory = $os->discoverPorts();
+        $samples = $os->pollPorts([$knownPort], false);
+
+        $this->assertSame([7, 11], array_column($inventory, 'ifIndex'));
+        $this->assertSame(['Ihub port', 'Ihub-only port'], array_column($inventory, 'ifDescr'));
+        $this->assertSame('1500', $inventory[0]['ifMtu']);
+        $this->assertSame('Customer 7', $inventory[0]['ifAlias']);
+        $this->assertSame([0], array_keys($samples));
+        $this->assertSame(7, $samples[0]['ifIndex']);
+        $this->assertSame('up', $samples[0]['ifAdminStatus']);
+        $this->assertSame('258', $samples[0]['ifHCInOctets']);
+    }
+
+    /** @param bool|list<string> $setting */
+    #[DataProvider('ifXEntrySettings')]
+    public function testIfXEntrySettingsSkipOnlyTheConfiguredFields(bool|array $setting, bool $retainsHighSpeed): void
+    {
+        LibrenmsConfig::set('os.generic.bad_ifXEntry', $setting);
+        $device = Device::factory()->create(['os' => 'generic', 'hardware' => 'Example 100']);
+        DeviceCache::setPrimary($device->device_id);
+        $os = Mockery::mock(OS::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $walked = [];
+        $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(function (string $target, string $oid) use (&$walked): SnmpResponse {
+            $walked[] = $oid;
+
+            return new SnmpResponse(match ($oid) {
+                'IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Ethernet 7', 'IF-MIB::ifInOctets.7' => '42'],
+                'IF-MIB::ifHighSpeed' => ['IF-MIB::ifHighSpeed.7' => '1000'],
+                default => [],
+            });
+        });
+
+        $rows = $os->discoverPorts();
+
+        $this->assertSame($retainsHighSpeed ? '1000' : null, $rows[0]['ifHighSpeed'] ?? null);
+        $this->assertContains('IF-MIB::ifName', $walked);
+        $this->assertNotContains('IF-MIB::ifHCInOctets', $walked);
+        $this->assertNotContains('IF-MIB::ifXTable', $walked);
+        $this->assertSame('ifInOctets', $device->getAttrib('ports_if_mib_columns'));
+    }
+
+    /** @return array<string, array{bool|list<string>, bool}> */
+    public static function ifXEntrySettings(): array
+    {
+        return [
+            'selective field exclusion' => [['IF-MIB::ifHCInOctets'], true],
+            'broken table flag' => [true, false],
+            'legacy hardware list' => [['example 100'], false],
+        ];
+    }
+
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
     {
         LibrenmsConfig::set('modules.ports.version', 2);
@@ -276,9 +370,11 @@ final class PortsTest extends InMemoryDbTestCase
         $module = new Ports;
         $store = Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing();
         $requested = [];
-        \Event::listen(\App\Events\SnmpQueryExecuted::class, function ($event) use (&$requested): void {
+        $requestedInstances = [];
+        \Event::listen(\App\Events\SnmpQueryExecuted::class, function ($event) use (&$requested, &$requestedInstances): void {
             foreach ($event->oids as $oid) {
                 $requested[] = preg_replace('/\.\d+$/', '', $oid);
+                $requestedInstances[] = $oid;
             }
         });
         $module->discover($os);
@@ -291,6 +387,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertContains('ifHCInOctets', explode(',', $device->getAttrib('ports_if_mib_columns')));
         $requested = [];
         $module->poll($os, $store);
+        $this->assertContains('CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable', $requested);
         $this->assertContains('IF-MIB::ifHCInOctets', $requested);
         foreach (['ifName', 'ifDescr', 'ifAlias'] as $field) {
             $this->assertContains("IF-MIB::$field", $requested);
@@ -314,7 +411,10 @@ final class PortsTest extends InMemoryDbTestCase
             'disabled' => false, 'ifAdminStatus' => 'down', 'ifOperStatus' => 'down',
             'ifLastChange' => 1, 'poll_time' => $lastSample,
         ]);
+        $requestedInstances = [];
         $module->poll($os, $store);
+        $this->assertContains('CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs.10115', $requestedInstances);
+        $this->assertNotContains('CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs.65', $requestedInstances);
         $this->assertEquals($port->ifInOctets, $port->fresh()->ifInOctets);
         $this->assertEquals(55615, $port->fresh()->ifInErrors);
         $this->assertEquals(300, $port->fresh()->poll_period);

@@ -2,16 +2,11 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class Cmm extends Generic
 {
-    // The controller reports zero for HC counters while its 32-bit counters advance.
-    protected function portMetricColumns(): array
-    {
-        return array_filter(parent::portMetricColumns(), fn ($field) => ! str_starts_with($field, 'ifHC'));
-    }
-
     public function discoverPorts(): array
     {
         $ports = parent::discoverPorts();
@@ -29,7 +24,7 @@ class Cmm extends Generic
         $ports = parent::pollPorts($knownPorts, $selected);
         $rows = SnmpQuery::walk(['CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
 
-        return $this->samplesForKnownPorts($this->withSwitchPorts($ports, $rows), $knownPorts);
+        return PortRows::forKnownPorts($this->withSwitchPorts($ports, $rows), $knownPorts);
     }
 
     /**
@@ -45,7 +40,7 @@ class Cmm extends Generic
                 continue;
             }
             $name = 'CMM Port ' . $row['CMM3-MIB::portNumber'];
-            $ports[$index] = ($ports[$index] ?? []) + $this->mapPortFields($row, [
+            $ports[$index] = ($ports[$index] ?? []) + PortRows::mapFields($row, [
                 'ifInOctets' => 'CMM3-MIB::rxOctets',
                 'ifOutOctets' => 'CMM3-MIB::txOctets',
                 'ifInUcastPkts' => 'CMM3-MIB::rxUnicastPkts',

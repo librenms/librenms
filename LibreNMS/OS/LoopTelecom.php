@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class LoopTelecom extends Generic
@@ -19,7 +20,7 @@ class LoopTelecom extends Generic
 
         $rows = SnmpQuery::walk('L-AM3440-A-Private::ethernetCountTable')->throwIfFailed()->valuesByIndex();
 
-        return $this->samplesForKnownPorts($this->ethernetPortRows(array_column($rows, null, 'L-AM3440-A-Private::ethernetCountName')), $knownPorts);
+        return PortRows::forKnownPorts($this->ethernetPortRows(array_column($rows, null, 'L-AM3440-A-Private::ethernetCountName')), $knownPorts);
     }
 
     /**
@@ -55,7 +56,7 @@ class LoopTelecom extends Generic
                     3, 5, 7 => 'halfDuplex',
                     default => null,
                 },
-            ] + array_map(abs(...), $this->mapPortFields($traffic[$row['L-AM3440-A-Private::ethernetStatusName']] ?? [], [
+            ] + array_map(abs(...), PortRows::mapFields($traffic[$row['L-AM3440-A-Private::ethernetStatusName']] ?? [], [
                 'ifInOctets' => 'L-AM3440-A-Private::ethernetRxGoodPkt',
                 'ifOutOctets' => 'L-AM3440-A-Private::ethernetTxGoodPkt',
                 'ifInErrors' => 'L-AM3440-A-Private::ethernetRxBadCount',

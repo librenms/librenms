@@ -11,6 +11,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class AirosAfLtu extends OS implements
@@ -166,7 +167,7 @@ class AirosAfLtu extends OS implements
                 unset($ports[$index]);
                 continue;
             }
-            $port = $this->mapPortFields($ethernet, [
+            $port = PortRows::mapFields($ethernet, [
                 'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
             ]) + $port;
             $port['ifOperStatus'] = $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down';

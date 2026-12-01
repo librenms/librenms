@@ -2,11 +2,26 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Luminato extends Generic
 {
-    protected function portMetricColumns(): array
+    public function pollPorts(array $ports, bool $selected): array
     {
-        return [...parent::portMetricColumns(), 'ifConnectorPresent'];
+        $rows = parent::pollPorts($ports, $selected);
+        if ($rows === []) {
+            return [];
+        }
+
+        $connectors = SnmpQuery::enumStrings()->walk('IF-MIB::ifConnectorPresent')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as &$row) {
+            $connector = $connectors[$row['ifIndex']]['IF-MIB::ifConnectorPresent'] ?? null;
+            if ($connector !== null) {
+                $row['ifConnectorPresent'] = $connector;
+            }
+        }
+
+        return $this->transformPortRows($rows);
     }
 
     /**
