@@ -57,6 +57,13 @@ class SensorObserver
             self::calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
         } elseif ($sensor->sensor_custom === 'No') {
+            if ($sensor->isDirty('sensor_oid')) {
+                // The new source may report values on a different scale.
+                self::calculateLimits($sensor);
+
+                return;
+            }
+
             // keep existing limits when discovery does not provide them
             $sensor->sensor_limit ??= $sensor->getOriginal('sensor_limit');
             $sensor->sensor_limit_warn ??= $sensor->getOriginal('sensor_limit_warn');
