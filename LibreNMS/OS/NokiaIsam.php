@@ -8,11 +8,11 @@ class NokiaIsam extends Generic
 {
     public function discoverPorts(): PortInventory
     {
-        $ports = $this->discoverPortRows();
+        $inventory = parent::discoverPorts();
         $ihub = $this->ihubPortRows(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
-        $ports = array_replace_recursive($ports, $ihub ?? []);
+        $ports = array_replace_recursive($inventory->rows, $ihub ?? []);
 
-        return new PortInventory($this->withCustomerAliases($ports), $ihub !== null, $this->portAssociationMode());
+        return new PortInventory($this->withCustomerAliases($ports), $inventory->complete && ! empty($ihub), $this->portAssociationMode());
     }
 
     /**

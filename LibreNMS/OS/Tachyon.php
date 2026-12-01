@@ -32,6 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortInventory;
 use LibreNMS\Util\Mac;
 use SnmpQuery;
 
@@ -262,19 +263,26 @@ class Tachyon extends OS implements
         return $sensors;
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withWirelessPeerPorts(parent::discoverPortRows());
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable('TACHYON-MIB::wirelessPeersTable');
+        $ports = $this->withWirelessPeerPorts($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withWirelessPeerPorts(parent::pollPortRows($knownPorts, $selected));
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $rows = $this->portTable('TACHYON-MIB::wirelessPeersTable');
+
+        return $this->withWirelessPeerPorts($ports, $rows);
     }
 
-    private function withWirelessPeerPorts(array $ports): array
+    private function withWirelessPeerPorts(array $ports, array $rows): array
     {
-        foreach ($this->portTable('TACHYON-MIB::wirelessPeersTable') as $index => $row) {
+        foreach ($rows as $index => $row) {
             $status = ($row['wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
             $ports[1000 + (int) filter_var($index, FILTER_SANITIZE_NUMBER_INT)] = $this->mapPortFields($row, [
                 'ifName' => 'wirelessPeerName',

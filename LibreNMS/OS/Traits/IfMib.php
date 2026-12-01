@@ -13,7 +13,11 @@ trait IfMib
 {
     public function discoverPorts(): PortInventory
     {
-        return new PortInventory($this->discoverPortRows(), association: $this->portAssociationMode());
+        $rows = $this->discoverPortRows();
+
+        $complete = array_any($rows, fn ($row) => isset($row['ifDescr']) || isset($row['ifName']) || isset($row['ifAlias']));
+
+        return new PortInventory($rows, $complete, $this->portAssociationMode());
     }
 
     /** @return list<string> */

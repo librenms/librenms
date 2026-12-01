@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortInventory;
+
 class Cmm extends Generic
 {
     // The controller reports zero for HC counters while its 32-bit counters advance.
@@ -10,23 +12,29 @@ class Cmm extends Generic
         return array_filter(parent::portMetricColumns(), fn ($field) => ! str_starts_with($field, 'ifHC'));
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withSwitchPorts(parent::discoverPortRows(), 'CMM3-MIB::portNumber');
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable(['CMM3-MIB::portNumber', 'CMM3-MIB::cmmPortTable']);
+        $ports = $this->withSwitchPorts($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withSwitchPorts(parent::pollPortRows($knownPorts, $selected), 'CMM3-MIB::cmmSwitchTable');
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $rows = $this->portTable(['CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable']);
+
+        return $this->withSwitchPorts($ports, $rows);
     }
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
      * @return array<array-key, array<string, mixed>>
      */
-    private function withSwitchPorts(array $ports, string $switchOid): array
+    private function withSwitchPorts(array $ports, array $rows): array
     {
-        $rows = $this->portTable([$switchOid, 'CMM3-MIB::cmmPortTable']);
         foreach (array_values($rows) as $index => $row) {
             if (! isset($row['portNumber'])) {
                 continue;

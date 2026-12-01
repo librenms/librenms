@@ -65,6 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1426,23 +1427,26 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         'ifHCOutUcastPkts' => 'vRtrIfTxPkts',
     ];
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
+        $inventory = parent::discoverPorts();
+        $rows = $this->vrfPortTable(self::VRF_PORT_METADATA);
+        $ports = $this->withVrfPorts($inventory->rows, $rows, self::VRF_PORT_METADATA);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $identity = array_intersect_key(self::VRF_PORT_METADATA, array_flip($this->portIdentityColumns()));
+        $map = array_intersect_key(self::VRF_PORT_METADATA, array_flip($this->portIdentityColumns())) + self::VRF_PORT_COUNTERS;
 
-        return $this->withVrfPorts($ports, $identity + self::VRF_PORT_COUNTERS);
+        return $this->withVrfPorts($ports, $this->vrfPortTable($map), $map);
     }
 
-    private function withVrfPorts(array $ports, array $map): array
+    private function withVrfPorts(array $ports, array $rows, array $map): array
     {
-        $columns = array_map(fn ($field) => "TIMETRA-VRTR-MIB::$field", $map);
-        foreach ($this->portTable($columns, true) as $key => $row) {
+        foreach ($rows as $key => $row) {
             if (! str_starts_with((string) $key, '1.')) {
                 continue;
             }
@@ -1455,5 +1459,10 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         }
 
         return $ports;
+    }
+
+    private function vrfPortTable(array $map): array
+    {
+        return $this->portTable(array_map(fn ($field) => "TIMETRA-VRTR-MIB::$field", $map), true);
     }
 }

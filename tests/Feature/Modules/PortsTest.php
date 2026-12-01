@@ -43,12 +43,14 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(7, $dump[1]['ifInDiscards']);
         $this->assertArrayNotHasKey('port_id', $dump[1]);
 
-        Rrd::partialMock()->expects('purge')->twice();
+        Rrd::partialMock()->shouldNotReceive('purge');
         $this->assertTrue($module->dataExists($device));
         $this->assertSame(2, $module->cleanup($device));
         $this->assertFalse($module->dataExists($device));
-        $this->assertSame([], $module->dump($device, 'discovery'));
-        $this->assertDatabaseCount('ports_statistics', 0);
+        $this->assertSame(0, $module->cleanup($device));
+        $this->assertDatabaseCount('ports_statistics', 1);
+        new PortInventory([2 => ['ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']])->sync($device);
+        $this->assertEquals(0, $second->fresh()->deleted);
         $this->assertTrue($module->dataExists($other));
     }
 
@@ -135,6 +137,51 @@ final class PortsTest extends InMemoryDbTestCase
         new PortInventory([1 => $row])->sync($device);
         $this->assertEquals(100000000, $port->fresh()->ifSpeed);
         $this->assertSame('halfDuplex', $port->fresh()->ifDuplex);
+    }
+
+    public function testStatusOnlyPollKeepsTheCounterBaseline(): void
+    {
+        $this->freezeTime();
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create();
+        $port = $device->ports()->create(['ifIndex' => 1]);
+        $os = $this->os($device);
+        $os->expects('pollPorts')->times(3)->andReturn(
+            [1 => ['ifHCInOctets' => '0']],
+            [1 => ['ifOperStatus' => 'down', 'ifInOctets' => 'unknown']],
+            [1 => ['ifHCInOctets' => '1200']],
+        );
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->expects('put')->twice();
+        $module = new Ports;
+        $module->poll($os, $store);
+        $baseline = $port->fresh()->poll_time;
+        $this->travel(300)->seconds();
+        $module->poll($os, $store);
+        $this->assertEquals($baseline, $port->fresh()->poll_time);
+        $this->assertSame('down', $port->fresh()->ifOperStatus->value);
+        $this->travel(300)->seconds();
+        $module->poll($os, $store);
+        $this->assertEquals(2, $port->fresh()->ifInOctets_rate);
+    }
+
+    public function testCxrMissingSerialTableDoesNotRetirePorts(): void
+    {
+        $device = Device::factory()->create(['os' => 'cxr-ts']);
+        $os = Mockery::mock(\LibreNMS\OS\CxrTs::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $os->allows('getDevice')->andReturn($device);
+        $os->allows('getName')->andReturn('cxr-ts');
+        $os->allows('portAssociationMode')->andReturn('ifIndex');
+        $os->expects('portTable')->with(Mockery::on(fn ($oids) => in_array('IF-MIB::ifTable', $oids)), true)
+            ->times(3)->andReturn([1 => ['ifDescr' => 'eth1']]);
+        $os->expects('portTable')->with(['CXR-TS-MIB::portTable'], true)
+            ->times(3)->andReturn([1 => ['baudRate' => '9600']], [], [2 => ['baudRate' => '9600']]);
+        $os->discoverPorts()->sync($device);
+        $serial = $device->ports()->where('ifIndex', 1001)->sole();
+        $os->discoverPorts()->sync($device);
+        $this->assertEquals(0, $serial->fresh()->deleted);
+        $os->discoverPorts()->sync($device);
+        $this->assertEquals(1, $serial->fresh()->deleted);
     }
 
     public function testDiscoveredSpeedIncreaseTunesOnceAtTheNextCounterSample(): void
