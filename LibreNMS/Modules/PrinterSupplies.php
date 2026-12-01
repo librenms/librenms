@@ -49,7 +49,7 @@ class PrinterSupplies implements Module
     /**
      * iconv names of the IANA charsets (IANA-CHARSET-MIB) printers declare in prtLocalizationCharacterSet
      */
-    private const CHARSETS = [
+    private const array CHARSETS = [
         3 => 'ASCII',
         4 => 'ISO-8859-1',
         5 => 'ISO-8859-2',
@@ -255,7 +255,8 @@ class PrinterSupplies implements Module
 
             // Decode non-ASCII descriptions net-snmp returns as hex (e.g. UTF-8 CJK characters from Fujitsu/Ricoh/Kyocera printers)
             $descr = (string) $data['prtMarkerSuppliesDescription'];
-            $descr = StringHelpers::decodeSnmpHexText($descr, StringHelpers::isHex($descr, ' ') ? $this->localizationCharset($context, (string) $index) : null);
+            $hex = StringHelpers::isHex((string) preg_replace('/\s+/', ' ', $descr), ' '); // net-snmp wraps long hex values
+            $descr = StringHelpers::decodeSnmpHexText($descr, $hex ? $this->localizationCharset($context, (string) $index) : null);
             $raw_capacity = $data['prtMarkerSuppliesMaxCapacity'];
             $raw_toner = $data['prtMarkerSuppliesLevel'];
             $supply_oid = ".1.3.6.1.2.1.43.11.1.1.9.$index";
