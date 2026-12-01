@@ -956,6 +956,184 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('new-community', $secret->fresh()->data['community']);
     }
 
+    public function testUpdateDeviceMergesPartialSnmpV3Credentials(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-partial.domain.local']);
+        $credentials = [
+            'authlevel' => 'authPriv',
+            'authname' => 'v3-user',
+            'authpass' => 'old-password',
+            'authalgo' => 'SHA',
+            'cryptoalgo' => 'AES',
+            'cryptopass' => 'privacy-password',
+        ];
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpV3, 'data' => $credentials]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authpass',
+            'data' => 'new-password',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertEquals(array_replace($credentials, ['authpass' => 'new-password']), $secret->fresh()->data);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['authname', 'cryptoalgo'],
+            'data' => ['other-user', 'AES-256'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk();
+
+        $this->assertEquals(array_replace($credentials, ['authpass' => 'new-password', 'authname' => 'other-user', 'cryptoalgo' => 'AES-256']), $secret->fresh()->data);
+    }
+
+    public function testUpdateDevicePartialSnmpV3CredentialsDoNotModifySharedSecret(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-shared.domain.local']);
+        $otherDevice = Device::factory()->create(['hostname' => 'snmp-v3-other.domain.local']);
+        $credentials = ['authlevel' => 'authNoPriv', 'authname' => 'v3-user', 'authpass' => 'old-password', 'authalgo' => 'SHA'];
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpV3, 'data' => $credentials]);
+        foreach ([$device, $otherDevice] as $attachedDevice) {
+            DevicePollingMethod::factory()->create([
+                'device_id' => $attachedDevice->device_id,
+                'method_type' => PollingMethodType::Snmp,
+                'secret_id' => $secret->id,
+            ]);
+        }
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authpass',
+            'data' => 'new-password',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk();
+
+        $newSecret = $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret;
+        $this->assertNotSame($secret->id, $newSecret->id);
+        $this->assertEquals(array_replace($credentials, ['authpass' => 'new-password', 'cryptoalgo' => 'AES']), $newSecret->data);
+        $this->assertEquals($credentials, $secret->fresh()->data);
+        $this->assertSame($secret->id, $otherDevice->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+    }
+
+    public function testUpdateDeviceReusesMatchingMergedSnmpV3Credentials(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-reuse.domain.local']);
+        $credentials = ['authlevel' => 'authNoPriv', 'authname' => 'v3-user', 'authpass' => 'old-password', 'authalgo' => 'SHA'];
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpV3, 'data' => $credentials]);
+        $matching = Secret::factory()->create(['secret_type' => SecretType::SnmpV3, 'data' => array_replace($credentials, ['authpass' => 'new-password'])]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+        $count = Secret::count();
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authpass',
+            'data' => 'new-password',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk();
+
+        $this->assertSame($matching->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertEquals($credentials, $secret->fresh()->data);
+        $this->assertSame($count, Secret::count());
+    }
+
+    public function testUpdateDeviceValidatesMergedSnmpV3Credentials(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-invalid.domain.local']);
+        $credentials = ['authlevel' => 'authNoPriv', 'authname' => 'v3-user', 'authpass' => 'old-password', 'authalgo' => 'SHA'];
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpV3, 'data' => $credentials]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authpass',
+            'data' => null,
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('authpass');
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authlevel',
+            'data' => 'authPriv',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cryptoalgo', 'cryptopass']);
+
+        $this->assertEquals($credentials, $secret->fresh()->data);
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+    }
+
+    public function testUpdateDeviceCannotMergeCommunityCredentialsWhenSwitchingToSnmpV3(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-switch.domain.local']);
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'public']]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['snmpver', 'authpass'],
+            'data' => ['v3', 'new-password'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['authlevel', 'authname']);
+
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+    }
+
+    public function testUpdateDeviceCanReplaceUndecryptableSnmpV3Credentials(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-v3-broken.domain.local']);
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpV3]);
+        \DB::table('secrets')->where('id', $secret->id)->update(['data' => 'encrypted-with-another-key']);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'authpass',
+            'data' => 'new-password',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['authlevel', 'authname']);
+        $this->assertDatabaseHas('secrets', ['id' => $secret->id, 'data' => 'encrypted-with-another-key']);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['authlevel', 'authname', 'authpass', 'authalgo'],
+            'data' => ['authNoPriv', 'v3-user', 'new-password', 'SHA'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk();
+
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertSame('new-password', $secret->fresh()->data['authpass']);
+    }
+
     public function testUpdateDeviceDoesNotUpdateSharedSnmpSecret(): void
     {
         /** @var User $admin */

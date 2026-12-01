@@ -2710,7 +2710,7 @@ function update_device_fields(\App\Models\Device $device, array $update): bool
 }
 
 /**
- * Update SNMP settings independently, but only replace credentials with a complete set.
+ * Update SNMP settings independently, validating complete credentials after merging v3 updates.
  *
  * @param  array<string, mixed>  $input
  */
@@ -2742,6 +2742,14 @@ function update_device_snmp(Device $device, array $input): void
 
     $secret = $oldSecret;
     if ($credentials || ($version !== null && $oldSecret?->secret_type !== $type)) {
+        if ($type === SecretType::SnmpV3 && $oldSecret?->secret_type === SecretType::SnmpV3) {
+            try {
+                $credentials = array_replace(Arr::only($oldSecret->data, $v3Fields), $credentials);
+            } catch (SecretDecryptionException) {
+                Log::warning('Unable to decrypt existing SNMP secret while updating credentials', ['secret_id' => $oldSecret->id]);
+            }
+        }
+
         $validated = Validator::make($credentials, $type->definition()->rules())->validate();
         $data = $type->data($validated);
         $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
