@@ -122,6 +122,11 @@ final class StringHelperTest extends TestCase
         // non-ASCII text
         $this->assertSame('黑色碳粉', StringHelpers::decodeSnmpHexText('E9 BB 91 E8 89 B2 E7 A2 B3 E7 B2 89'));
         $this->assertSame('黑色', StringHelpers::decodeSnmpHexText('E9 BB 91 E8 89 B2 00'));
+        // the charset declared by the device: Lexmark (IBM850) and Brother (HP-ROMAN8) printers
+        $this->assertSame('Tóner negro', StringHelpers::decodeSnmpHexText('54 A2 6E 65 72 20 6E 65 67 72 6F', 'IBM850'));
+        $this->assertSame('Cambiar tóner', StringHelpers::decodeSnmpHexText('43 61 6D 62 69 61 72 20 74 C6 6E 65 72', 'HP-ROMAN8'));
+        // UTF-8 text is kept, whatever the declared charset
+        $this->assertSame('黑色', StringHelpers::decodeSnmpHexText('E9 BB 91 E8 89 B2 00', 'IBM850'));
 
         // unchanged: not hex, or printable ASCII that net-snmp would not have printed as hex
         $this->assertSame('plain text', StringHelpers::decodeSnmpHexText('plain text'));
