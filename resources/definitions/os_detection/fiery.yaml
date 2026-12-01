@@ -1,9 +1,8 @@
 os: fiery
 group: printer
-text: 'EFI Fiery'
+text: 'Fiery'
 ifname: true
 type: printer
-icon: generic
 over:
     - { graph: device_toner, text: Toner }
 discovery:

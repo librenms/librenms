@@ -14,7 +14,7 @@
                     "os": "fiery",
                     "type": "printer",
                     "serial": "3100000000",
-                    "icon": "generic.svg"
+                    "icon": "fiery.svg"
                 }
             ]
         },
