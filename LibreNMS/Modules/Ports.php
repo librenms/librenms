@@ -30,6 +30,7 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Port;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -37,18 +38,26 @@ use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\OS;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\Ports\PortMeasurement;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class Ports extends LegacyModule
 {
+    use RequiresPollingMethod;
+
     public function __construct()
     {
         parent::__construct('ports');
     }
 
+    public function dependencies(): array
+    {
+        return [];
+    }
+
     public function pollingMethods(Device $device): array
     {
         if (! $this->useNewModule()) {
-            return parent::pollingMethods($device);
+            return [PollingMethodType::Snmp];
         }
 
         return [PollingMethodType::Snmp, ...app(PollingMethodRegistry::class)->providing(PortDataSource::class)];
@@ -90,6 +99,28 @@ class Ports extends LegacyModule
         foreach ($samples as $index => $counters) {
             $measurement->store($datastore, $device, $ports[$index], $counters, $rows[$index]);
         }
+    }
+
+    public function dataExists(Device $device): bool
+    {
+        return $device->ports()->exists();
+    }
+
+    public function cleanup(Device $device): int
+    {
+        return $device->ports()->lazyById()->filter(fn (Port $port) => $port->delete())->count();
+    }
+
+    /** @return array<string, mixed> */
+    public function dump(Device $device, string $type): array
+    {
+        $ports = $device->ports()->toBase()
+            ->leftJoin('ports_statistics', 'ports_statistics.port_id', '=', 'ports.port_id')
+            ->orderBy('ports.ifIndex')->orderBy('ports.ifDescr')->orderBy('ports.ifName')
+            ->get()
+            ->map(fn ($row) => Arr::except((array) $row, ['device_id', 'port_id', 'poll_time', 'poll_period', 'ifVrf']));
+
+        return $ports->isEmpty() ? [] : ['ports' => $ports->all()];
     }
 
     /**

@@ -26,6 +26,31 @@ use Mockery;
 
 final class PortsTest extends InMemoryDbTestCase
 {
+    public function testDumpAndCleanupAreScopedToTheDevice(): void
+    {
+        $module = new Ports;
+        $device = Device::factory()->create();
+        $other = Device::factory()->create();
+        $other->ports()->create(['ifIndex' => 1]);
+        $second = $device->ports()->create(['ifIndex' => 2]);
+        DB::table('ports_statistics')->insert(['port_id' => $second->port_id, 'ifInDiscards' => 7]);
+        $device->ports()->create(['ifIndex' => 1]);
+
+        $dump = $module->dump($device, 'poller')['ports'];
+        $this->assertEquals([1, 2], array_column($dump, 'ifIndex'));
+        $this->assertNull($dump[0]['ifInDiscards']);
+        $this->assertEquals(7, $dump[1]['ifInDiscards']);
+        $this->assertArrayNotHasKey('port_id', $dump[1]);
+
+        Rrd::partialMock()->expects('purge')->twice();
+        $this->assertTrue($module->dataExists($device));
+        $this->assertSame(2, $module->cleanup($device));
+        $this->assertFalse($module->dataExists($device));
+        $this->assertSame([], $module->dump($device, 'discovery'));
+        $this->assertDatabaseCount('ports_statistics', 0);
+        $this->assertTrue($module->dataExists($other));
+    }
+
     public function testDiscoveryReusesPortIdsAndOnlyRetiresAfterANonemptyInventory(): void
     {
         $this->artisan('config:set', ['setting' => 'modules.ports.version', 'value' => '2'])->assertExitCode(0);
