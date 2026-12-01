@@ -28,6 +28,7 @@ class MlosNsp extends Generic
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  array<array-key, array<string, mixed>>  $rows
      * @param  array<array-key, int>  $indexes
      * @return array<array-key, array<string, mixed>>
      */

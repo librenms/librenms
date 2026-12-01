@@ -49,6 +49,9 @@ class Ports extends LegacyModule
         parent::__construct('ports');
     }
 
+    /**
+     * @return string[]
+     */
     public function dependencies(): array
     {
         return [];

@@ -29,6 +29,7 @@ class Procera extends Shared\Unix
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  array<array-key, array<string, mixed>>  $rows
      * @return array<array-key, array<string, mixed>>
      */
     private function withPacketLogicPorts(array $ports, array $rows): array
