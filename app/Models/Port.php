@@ -476,8 +476,6 @@ class Port extends DeviceRelatedModel implements BillableSource
         return $this->hasOne(PortPoe::class, 'port_id');
     }
 
-    // ---- Billing ----
-
     public static function billingTypeName(): string
     {
         return 'Port';
@@ -505,7 +503,6 @@ class Port extends DeviceRelatedModel implements BillableSource
 
     public function fetchBillingCounters(): ?array
     {
-        // prefer the 64 bit counters, fall back to the 32 bit ones on devices without them
         foreach ([['IF-MIB::ifHCInOctets', 'IF-MIB::ifHCOutOctets'], ['IF-MIB::ifInOctets', 'IF-MIB::ifOutOctets']] as [$in_oid, $out_oid]) {
             $response = \SnmpQuery::device($this->device)->get(["$in_oid.$this->ifIndex", "$out_oid.$this->ifIndex"]);
             $in = $response->value("$in_oid.$this->ifIndex");

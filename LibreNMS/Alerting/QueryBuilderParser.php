@@ -306,7 +306,6 @@ class QueryBuilderParser implements \JsonSerializable
      */
     public function getGlue(string $parent, string $child): string
     {
-        // polymorphic pivots join on the id and the morph type
         $morph_pivots = $this->schema->getMorphPivots();
         foreach ([[$parent, $child], [$child, $parent]] as [$table, $pivot]) {
             if (isset($morph_pivots[$pivot][$table])) {

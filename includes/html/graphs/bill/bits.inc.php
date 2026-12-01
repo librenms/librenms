@@ -12,8 +12,6 @@ $rates = Billing::getRates($bill_id, $datefrom, $dateto, $vars['dir'] ?? null);
 
 $bill = Bill::find($bill_id);
 
-// Generate a list of source rrds and then call the multi_bits grapher to generate from the list.
-// Sources may store octets or bits, so each carries its own dataset names and multiplier.
 $rrd_list = [];
 foreach ($bill?->billableSources() ?? [] as $source) {
     $rrd = $source->getBillingRrd();

@@ -3,8 +3,6 @@
 /**
  * MplsSapController.php
  *
- * Select2 ajax controller for Nokia MPLS SAPs (service access points)
- *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -34,8 +32,6 @@ use Illuminate\Http\Request;
 class MplsSapController extends SelectController
 {
     /**
-     * Defines validation rules (will override base validation rules for select2 responses too)
-     *
      * @return array<string, string>
      */
     protected function rules(): array
@@ -46,9 +42,7 @@ class MplsSapController extends SelectController
     }
 
     /**
-     * Defines search fields will be searched in order
-     *
-     * @return array<int|string, string|list<string>> relation name => fields for related models
+     * @return array<int|string, string|list<string>>
      */
     protected function searchFields(Request $request): array
     {
@@ -61,9 +55,6 @@ class MplsSapController extends SelectController
         ];
     }
 
-    /**
-     * Defines the base query for this resource
-     */
     protected function baseQuery(Request $request): Builder
     {
         $query = MplsSap::hasAccess($request->user())
@@ -74,8 +65,7 @@ class MplsSapController extends SelectController
                 $query->select(['svc_id', 'svcDescription']);
             }]);
 
-        // the add bill dialog sends -1 for "No Device"
-        if (($device_id = (int) $request->input('device')) > 0) {
+        if ($device_id = $request->input('device')) {
             $query->where('mpls_saps.device_id', $device_id);
         }
 
@@ -84,8 +74,6 @@ class MplsSapController extends SelectController
 
     /**
      * @param  MplsSap  $model
-     *
-     * @returns array{id: int|string, text: string}
      */
     public function formatItem(Model $model): array
     {

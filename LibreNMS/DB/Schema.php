@@ -284,8 +284,6 @@ class Schema
     }
 
     /**
-     * Polymorphic pivot tables and how each parent table joins them
-     *
      * @return array<string, array<string, array{parent_key: string, pivot_key: string, type_column: string, type: string}>> pivot table => parent table => join keys
      */
     public function getMorphPivots(): array
@@ -293,8 +291,6 @@ class Schema
         if (! isset($this->morph_pivots)) {
             $this->morph_pivots = [];
 
-            // Polymorphic pivots can not be guessed from column names, so they are read from the Eloquent
-            // relations. The first source type of a pivot is the join path used to reach it from devices.
             foreach (\App\Models\Bill::sourceTypes() as $class) {
                 $relation = (new $class)->bills();
                 $this->morph_pivots[$relation->getTable()][$relation->getParent()->getTable()] = [

@@ -3,8 +3,6 @@
 /**
  * BillingPollTest.php
  *
- * Bill polling reads the counters of every source from the device and accounts the deltas.
- *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -40,7 +38,7 @@ class BillingPollTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @var array<string, string> what the fake devices answer, by oid */
+    /** @var array<string, string> */
     private array $snmp = [];
 
     protected function setUp(): void
@@ -63,7 +61,6 @@ class BillingPollTest extends TestCase
         $bill->ports()->attach($port->port_id);
         $bill->sources(MplsSap::class)->attach($sap->sap_id);
 
-        // first run only seeds the counters
         $this->portCounters($port, 1000, 2000);
         $this->sapCounters($sap, [300, 200], [400, 300]);
         Billing::pollBill($bill);
@@ -111,7 +108,7 @@ class BillingPollTest extends TestCase
         $this->portCounters($port, 1250, 1250);
         Billing::pollBill($bill);
         $this->travel(5)->minutes();
-        $this->portCounters($port, 10, 10); // wrapped
+        $this->portCounters($port, 10, 10);
         Billing::pollBill($bill);
 
         $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);
@@ -129,14 +126,14 @@ class BillingPollTest extends TestCase
 
         $this->portCounters($down, 5, 5);
         $this->sapCounters($partial, [300, 200], [400, 300]);
-        unset($this->snmp[$this->sapOid($partial, 'sapBaseStatsEgressQchipForwardedOutProfOctets')]); // one of the four failed
+        unset($this->snmp[$this->sapOid($partial, 'sapBaseStatsEgressQchipForwardedOutProfOctets')]);
 
         Billing::pollBill($bill);
 
         $this->assertDatabaseHas('bill_counters', ['source_id' => $down->port_id, 'in_counter' => null]);
         $this->assertDatabaseHas('bill_counters', ['source_id' => $unreadable->port_id, 'in_counter' => null]);
         $this->assertDatabaseHas('bill_counters', ['source_id' => $partial->sap_id, 'in_counter' => null]);
-        $this->assertEquals(1, $bill->data()->count()); // the bill has sources, so a (zero) entry is written
+        $this->assertEquals(1, $bill->data()->count());
     }
 
     public function testSapStatNotKeptIsIgnored(): void
@@ -179,8 +176,8 @@ class BillingPollTest extends TestCase
     }
 
     /**
-     * @param  array{0: int|string, 1: int|string}  $in  offered hi and lo priority octets
-     * @param  array{0: int|string, 1: int|string}  $out  forwarded in and out of profile octets
+     * @param  array{0: int|string, 1: int|string}  $in
+     * @param  array{0: int|string, 1: int|string}  $out
      */
     private function sapCounters(MplsSap $sap, array $in, array $out): void
     {

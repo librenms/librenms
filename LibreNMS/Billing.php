@@ -7,6 +7,7 @@ use App\Models\Bill;
 use App\Models\BillCounter;
 use App\Models\BillData;
 use App\Models\BillHistory;
+use App\Models\Device;
 use Carbon\Carbon;
 use DateTime;
 use DateTimeInterface;
@@ -204,9 +205,6 @@ class Billing
         ];
     }
 
-    /**
-     * Account the traffic of every source on the bill since the previous run
-     */
     public static function pollBill(Bill $bill): void
     {
         $now = Carbon::now();
@@ -215,21 +213,21 @@ class Billing
 
         $sources = self::pollerSources($bill);
 
+        if ($sources->isEmpty()) {
+            return;
+        }
+
         foreach ($sources as $source) {
-            /** @var \App\Models\Device $device loaded by pollerSources() */
+            /** @var Device $device */
             $device = $source->getRelation('device');
             if ($device->disabled || ! $device->status || ! $source->isBillingActive()) {
-                continue; // down sources carry no traffic, keep their last sample
+                continue;
             }
 
             Log::info('  ' . $source::billingTypeName() . ' ' . $source->getBillingLabel() . ' on ' . $device->display);
             [$in, $out] = self::updateCounter($bill, $source, $now);
             $in_delta += $in;
             $out_delta += $out;
-        }
-
-        if ($sources->isEmpty()) {
-            return; // don't insert zero value entries for bills without sources
         }
 
         $previous = $bill->data()->latest('timestamp')->first();
@@ -251,10 +249,7 @@ class Billing
     }
 
     /**
-     * Store the current counter sample of a source and return the traffic since the previous sample
-     *
-     * @param  Model&BillableSource  $source  loaded through a Bill relation, so the pivot is present
-     * @return array{0: int, 1: int} inbound and outbound octets
+     * @return array{0: int, 1: int}
      */
     private static function updateCounter(Bill $bill, Model&BillableSource $source, Carbon $now): array
     {
@@ -291,10 +286,6 @@ class Billing
         return [$in_delta, $out_delta];
     }
 
-    /**
-     * Octets since the previous sample. A counter wrap or a jump the link speed can't carry
-     * repeats the previous delta, as the port based billing always did.
-     */
     private static function counterDelta(int $current, int $last, int $last_delta, int $period, ?int $speed): int
     {
         if ($current < $last) {
@@ -309,21 +300,16 @@ class Billing
     }
 
     /**
-     * Sources of the bill handled by this poller, each with its bill_counters pivot and device loaded.
-     * Rows whose source no longer exists are skipped.
-     *
      * @return SupportCollection<int, Model&BillableSource>
      */
     private static function pollerSources(Bill $bill): SupportCollection
     {
-        $groups = self::pollerGroups();
-
         return $bill->counters()->with('source.device')->get()
-            ->filter(function (BillCounter $counter) use ($groups) {
-                /** @var \App\Models\Device|null $device */
+            ->filter(function (BillCounter $counter) {
+                /** @var Device|null $device */
                 $device = $counter->source?->getRelation('device');
 
-                return $device !== null && ($groups === null || in_array($device->poller_group, $groups));
+                return $device !== null && self::isLocalDevice($device);
             })
             ->map(function (BillCounter $counter) {
                 /** @var Model&BillableSource $source */
@@ -334,18 +320,15 @@ class Billing
             ->values();
     }
 
-    /**
-     * With distributed billing every poller only accounts the devices of its own poller groups
-     *
-     * @return list<int>|null null when every device is accounted
-     */
-    private static function pollerGroups(): ?array
+    private static function isLocalDevice(Device $device): bool
     {
-        if (LibrenmsConfig::get('distributed_poller') && LibrenmsConfig::get('distributed_billing')) {
-            return array_map(intval(...), explode(',', (string) LibrenmsConfig::get('distributed_poller_group')));
+        if (! LibrenmsConfig::get('distributed_poller') || ! LibrenmsConfig::get('distributed_billing')) {
+            return true;
         }
 
-        return null;
+        $groups = array_map(intval(...), explode(',', (string) LibrenmsConfig::get('distributed_poller_group')));
+
+        return in_array($device->poller_group, $groups);
     }
 
     public static function getRates($bill_id, $datefrom, $dateto, $dir_95th): array

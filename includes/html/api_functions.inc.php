@@ -2485,7 +2485,6 @@ function create_edit_bill(Illuminate\Http\Request $request)
     if (! $data) {
         return api_error(500, 'Invalid JSON data');
     }
-    // check sources, keyed by the api key of their type (ports, mpls_saps, ...)
     $sources_add = [];
     foreach (\App\Models\Bill::sourceTypes() as $class) {
         if (array_key_exists($class::billingApiKey(), $data)) {
@@ -2496,7 +2495,6 @@ function create_edit_bill(Illuminate\Http\Request $request)
                 if ($source === null) {
                     return api_error(500, $class::billingTypeName() . ' ' . $source_id . ' does not exists');
                 }
-                // sources without a policy of their own are checked through their device
                 $subject = \Illuminate\Support\Facades\Gate::getPolicyFor($source) ? $source : $source->device()->first();
                 if ($subject === null || $request->user()->cannot('view', $subject)) {
                     return api_error(403, 'Insufficient permissions to access ' . $class::billingTypeName() . ' ' . $source_id);
@@ -2606,7 +2604,6 @@ function create_edit_bill(Illuminate\Http\Request $request)
         }
     }
 
-    // set previously checked sources
     foreach ($sources_add as $class => $source_ids) {
         \App\Models\Bill::find($bill_id)?->sources($class)->sync($source_ids);
     }

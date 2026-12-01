@@ -6,10 +6,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/**
- * Links a billable source (port, SAP, ...) to a bill and holds the last
- * counter sample billing took from it.
- */
 class BillCounter extends MorphPivot
 {
     protected $table = 'bill_counters';

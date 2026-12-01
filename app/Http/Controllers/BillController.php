@@ -292,13 +292,9 @@ class BillController extends Controller
     }
 
     /**
-     * Find a billable source by its type alias (bill_counters.source_type) and id
-     *
-     * @return Model&BillableSource
-     *
      * @throws ValidationException
      */
-    private function findSource(string $type, int $id): Model
+    private function findSource(string $type, int $id): Model&BillableSource
     {
         $class = Bill::sourceTypes()[$type];
         /** @var (Model&BillableSource)|null $source */
@@ -311,12 +307,7 @@ class BillController extends Controller
         return $source;
     }
 
-    /**
-     * Users may only bill sources they can view, checked on the source itself or on its device
-     *
-     * @param  Model&BillableSource  $source
-     */
-    private function authorizeSource(Model $source): void
+    private function authorizeSource(Model&BillableSource $source): void
     {
         $this->authorize('view', Gate::getPolicyFor($source) ? $source : $source->device()->firstOrFail());
     }

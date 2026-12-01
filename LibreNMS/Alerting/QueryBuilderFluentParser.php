@@ -151,7 +151,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
 
         foreach ($this->builder['joins'] as $join) {
             [$rightTable, $left, $right] = $join;
-            $morph_type = $join[3] ?? null; // [column, value] for polymorphic pivots
+            $morph_type = $join[3] ?? null;
             $query->leftJoin($rightTable, function (JoinClause $clause) use ($left, $right, $morph_type): void {
                 $clause->on($left, '=', $right);
                 if ($morph_type) {

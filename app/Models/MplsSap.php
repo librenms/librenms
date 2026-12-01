@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Interfaces\Models\BillableSource;
 use LibreNMS\Interfaces\Models\Keyable;
 use LibreNMS\OS\Timos;
@@ -47,20 +48,12 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
         return $this->svc_oid . '-' . $this->sapPortId . '-' . $this->sapEncapValue;
     }
 
-    // ---- Accessors/Mutators ----
-
-    /**
-     * Human readable outer.inner encapsulation, the stored value is the raw TmnxEncapVal
-     * (or '*' for a dot1q wildcard SAP)
-     */
     protected function encapDisplay(): Attribute
     {
         return Attribute::make(
             get: fn () => is_numeric($this->sapEncapValue) ? Timos::formatEncapValue($this->sapEncapValue) : (string) $this->sapEncapValue,
         );
     }
-
-    // ---- Billing ----
 
     public static function billingTypeName(): string
     {
@@ -89,7 +82,6 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
 
     public function fetchBillingCounters(): ?array
     {
-        // the same counters the sap graphs use: ingress offered, egress forwarded
         $objects = [
             'in' => ['sapBaseStatsIngressPchipOfferedHiPrioOctets', 'sapBaseStatsIngressPchipOfferedLoPrioOctets'],
             'out' => ['sapBaseStatsEgressQchipForwardedInProfOctets', 'sapBaseStatsEgressQchipForwardedOutProfOctets'],
@@ -104,10 +96,9 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
             foreach ($names as $name) {
                 $value = $response->value("TIMETRA-SAP-MIB::$name.$index");
                 if (! is_numeric($value)) {
-                    return null; // a partial sum would be accounted as a traffic spike
+                    return null;
                 }
-                // some SAPs report the Counter64 maximum for a stat they don't keep
-                $counters[$direction] += $value === '18446744073709551615' ? 0 : (int) $value;
+                $counters[$direction] += $value === IntegerType::Uint64->maxValue() ? 0 : (int) $value;
             }
         }
 
@@ -116,7 +107,7 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
 
     public function getBillingSpeed(): ?int
     {
-        return null; // a SAP has no ifSpeed, rely on counter wrap detection only
+        return null;
     }
 
     public function getBillingLabel(): string
@@ -144,9 +135,6 @@ class MplsSap extends DeviceRelatedModel implements BillableSource, Keyable
         ];
     }
 
-    /**
-     * svc.port.encap index of the sap (snmp tables and rrd name), a wildcard encapsulation is 4095
-     */
     public function getSapIndex(): string
     {
         return $this->svc_oid . '.' . $this->sapPortId . '.' . ($this->sapEncapValue == '*' ? '4095' : $this->sapEncapValue);

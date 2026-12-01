@@ -153,8 +153,6 @@ class Bill extends BaseModel
     }
 
     /**
-     * Every source linked to this bill with its last counter sample
-     *
      * @return HasMany<BillCounter, $this>
      */
     public function counters(): HasMany
@@ -179,8 +177,6 @@ class Bill extends BaseModel
     }
 
     /**
-     * Sources of one billable type, each with the bill_counters pivot loaded
-     *
      * @template TSource of \Illuminate\Database\Eloquent\Model&BillableSource
      *
      * @param  class-string<TSource>  $class
@@ -194,9 +190,6 @@ class Bill extends BaseModel
     }
 
     /**
-     * All sources of this bill with their bill_counters pivot, ordered by device.
-     * Sources that no longer exist are left out.
-     *
      * @return Collection<int, \Illuminate\Database\Eloquent\Model&BillableSource>
      */
     public function billableSources(): Collection
@@ -214,9 +207,6 @@ class Bill extends BaseModel
     }
 
     /**
-     * Models that can be accounted on a bill, keyed by their morph alias (bill_counters.source_type).
-     * A model is billable by implementing BillableSource and having a morph alias.
-     *
      * @return array<string, class-string<\Illuminate\Database\Eloquent\Model&BillableSource>>
      */
     public static function sourceTypes(): array

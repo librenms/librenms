@@ -439,7 +439,6 @@ class RoutingTabTest extends TestCase
             'sapAdminStatus' => 'up',
             'sapOperStatus' => 'up',
         ]);
-        // a plain dot1q SAP shows just the outer tag, no bogus inner tag
         $this->assertSame('100', $sap->encap_display);
 
         // Test LSP view

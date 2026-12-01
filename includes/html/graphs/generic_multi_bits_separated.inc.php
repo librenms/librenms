@@ -129,8 +129,6 @@ foreach ($rrd_list as $rrd) {
         $aggr_out .= 'ADDNAN,';
     }
 
-    // aggregate the unit-normalized (bits) series so entries with different
-    // datasets/multipliers can be mixed
     $aggr_in .= 'inB' . $i;
     $aggr_out .= 'outB' . $i;
 
