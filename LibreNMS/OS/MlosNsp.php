@@ -8,12 +8,16 @@ class MlosNsp extends Generic
     {
         $indexes = $this->getDevice()->ports()->orderByDesc('deleted')->orderBy('port_id')->pluck('ifIndex', 'ifName')->all();
 
-        return $this->withTrellixPorts(parent::discoverPortRows(), 'TRELLIX-SENSOR-CONF-MIB::intfPortTable', $indexes, true);
+        return $this->withTrellixPorts(parent::discoverPortRows(), 'TRELLIX-SENSOR-CONF-MIB::intfPortTable', $indexes, discover: true);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withTrellixPorts(parent::pollPortRows($knownPorts, $selected), ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'], array_column($knownPorts, 'ifIndex', 'ifName'));
+        return $this->withTrellixPorts(
+            parent::pollPortRows($knownPorts, $selected),
+            ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'],
+            array_column($knownPorts, 'ifIndex', 'ifName'),
+        );
     }
 
     /**
@@ -24,7 +28,6 @@ class MlosNsp extends Generic
      */
     private function withTrellixPorts(array $ports, string|array $oids, array $indexes, bool $discover = false): array
     {
-        $rows = $this->portTable($oids);
         $speeds = [1 => 10000000, 100000000, 1000000000, 10000000000, 40000000000];
         // IF-MIB and the vendor table use different indexes. Join on the interface name.
         $interfaces = [];
@@ -36,13 +39,17 @@ class MlosNsp extends Generic
             }
         }
         $nextIndex = max([-1, ...array_keys($ports), ...array_values($indexes)]) + 1;
-        foreach ($rows as $row) {
+        foreach ($this->portTable($oids) as $row) {
             if (! isset($row['intfPortIfDescr'])) {
                 continue;
             }
             $name = $row['intfPortIfDescr'];
-            $index = $interfaces[$name] ?? $indexes[$name] ?? null;
-            if ($index === null || (isset($ports[$index]) && ! isset($interfaces[$name]))) {
+            $index = $interfaces[$name] ?? null;
+            // Reuse a stored index only if no other interface occupies it.
+            if ($index === null && isset($indexes[$name]) && ! isset($ports[$indexes[$name]])) {
+                $index = $indexes[$name];
+            }
+            if ($index === null) {
                 if (! $discover) {
                     continue;
                 }
@@ -56,8 +63,8 @@ class MlosNsp extends Generic
                 'ifInErrors' => 'intfPortTotalCRCErrorsRecv64',
                 'ifOutErrors' => 'intfPortTotalCRCErrorsSent64',
             ]) + [
-                'ifDescr' => $row['intfPortIfDescr'],
-                'ifName' => $row['intfPortIfDescr'],
+                'ifDescr' => $name,
+                'ifName' => $name,
                 'ifType' => 'ethernetCsmacd',
                 'ifSpeed' => $speeds[$row['intfPortSpeed'] ?? 0] ?? null,
                 'ifDuplex' => ($row['intfPortEnableFullDuplex'] ?? 0) == 1 ? 'fullDuplex' : 'halfDuplex',

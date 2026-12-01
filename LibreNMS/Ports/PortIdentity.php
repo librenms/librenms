@@ -4,7 +4,6 @@ namespace LibreNMS\Ports;
 
 use App\Models\Device;
 use App\Models\Port;
-use Illuminate\Support\Collection;
 use LibreNMS\Util\StringHelpers;
 
 final class PortIdentity
@@ -43,14 +42,13 @@ final class PortIdentity
     }
 
     /**
-     * @param  Collection<array-key, Port>  $portsByName
      * @return array{?string, ?string} The effective local alias and the configured override.
      */
-    public static function localAlias(Device $device, string $name, Collection $portsByName, ?Port $preserveAliasFrom): array
+    public static function localAlias(Device $device, string $name, ?Port $namedPort, ?Port $preserveAliasFrom): array
     {
         $override = $device->getAttrib("ifName:$name");
         $override = $override === null ? null : (string) $override;
-        $alias = $override === '1' ? $portsByName->get($name)?->ifAlias : $override;
+        $alias = $override === '1' ? $namedPort?->ifAlias : $override;
 
         return [$alias ?? $preserveAliasFrom?->ifAlias, $override];
     }
