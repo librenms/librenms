@@ -53,7 +53,6 @@ class PortController extends Controller implements DeviceTab
         'port_upkts' => ['Packets (Unicast)', ''],
         'port_nupkts' => ['Packets (Non Unicast)', ''],
         'port_errors' => ['Errors', ''],
-        'port_poe' => ['PoE', 'poe'],
         'port_etherlike' => ['Ethernet Errors', 'dot3'],
         'port_cie' => ['Detailed Interface Errors', 'cie'],
     ];
@@ -117,7 +116,11 @@ class PortController extends Controller implements DeviceTab
 
         $port->setRelation('device', $device);
 
+        $poe = ($port->deleted || $port->disabled) ? null : $port->poe;
         $views = $this->views($device, $port);
+        if ($poe !== null) {
+            $views['poe'] = __('port.poe.title');
+        }
         $view = $request->string('view', 'graphs')->value();
         $view = isset($views[$view]) || in_array($view, ['macaccounting', 'junose-atm-vp']) ? $view : 'graphs';
 
@@ -131,6 +134,7 @@ class PortController extends Controller implements DeviceTab
             'portsWithEvents' => (new PortsController)->portsWithEvents($device->device_id, [$port->port_id]),
             'viewData' => match ($view) {
                 'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
+                'poe' => ['power' => $poe, 'hasGraph' => (bool) $poe?->hasPowerReadings(), 'voltage' => $this->sensors($device, $port)->where('group', 'poe')->where('sensor_class', 'voltage')->first()],
                 'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
                 'realtime' => $this->realtime($device, $request),
                 'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],

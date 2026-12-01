@@ -1892,6 +1892,10 @@ return [
             'xdsl' => [
                 'description' => 'xDSL',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
+            ],
             'ports-ethernet-stats' => [
                 'description' => 'Ethernet Statistics',
                 'help' => 'Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions',

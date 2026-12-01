@@ -199,6 +199,7 @@ return [
         'discards_in' => 'Discards In',
         'errors_out' => 'Errors Out',
         'discards_out' => 'Discards Out',
+        'watts' => 'Watts',
     ],
     'sensor' => [
         'subtitle' => ' :: Sensor :: :descr',
