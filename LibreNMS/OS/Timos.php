@@ -1429,39 +1429,39 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * @copyright  2018 Vitali Kari
      */
     private const array VRF_PORT_METADATA = [
-        'ifName' => 'vRtrIfName',
-        'ifAlias' => 'vRtrIfAlias',
-        'ifDescr' => 'vRtrIfDescription',
-        'ifSpeed' => 'vRtrIfSpeed',
-        'ifType' => 'vRtrIfType',
-        'ifMtu' => 'vRtrIfMtu',
+        'ifName' => 'TIMETRA-VRTR-MIB::vRtrIfName',
+        'ifAlias' => 'TIMETRA-VRTR-MIB::vRtrIfAlias',
+        'ifDescr' => 'TIMETRA-VRTR-MIB::vRtrIfDescription',
+        'ifSpeed' => 'TIMETRA-VRTR-MIB::vRtrIfSpeed',
+        'ifType' => 'TIMETRA-VRTR-MIB::vRtrIfType',
+        'ifMtu' => 'TIMETRA-VRTR-MIB::vRtrIfMtu',
     ];
 
     private const array VRF_PORT_COUNTERS = [
-        'ifHCInOctets' => 'vRtrIfRxBytes',
-        'ifHCOutOctets' => 'vRtrIfTxBytes',
-        'ifHCInUcastPkts' => 'vRtrIfRxPkts',
-        'ifHCOutUcastPkts' => 'vRtrIfTxPkts',
+        'ifHCInOctets' => 'TIMETRA-VRTR-MIB::vRtrIfRxBytes',
+        'ifHCOutOctets' => 'TIMETRA-VRTR-MIB::vRtrIfTxBytes',
+        'ifHCInUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfRxPkts',
+        'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
     ];
 
     protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPortRows();
-        $rows = $this->vrfPortTable(self::VRF_PORT_METADATA);
-
-        return $this->withVrfPorts($ports, $rows, self::VRF_PORT_METADATA);
+        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $map = array_intersect_key(self::VRF_PORT_METADATA, array_flip($this->portIdentityColumns())) + self::VRF_PORT_COUNTERS;
+        $map = array_intersect_key(self::VRF_PORT_METADATA, array_flip(self::PORT_IDENTITY_COLUMNS)) + self::VRF_PORT_COUNTERS;
 
-        return $this->withVrfPorts($ports, $this->vrfPortTable($map), $map);
+        return $this->withVrfPorts($ports, $map);
     }
 
-    private function withVrfPorts(array $ports, array $rows, array $map): array
+    private function withVrfPorts(array $ports, array $map): array
     {
+        $ports = array_column($ports, null, 'ifIndex');
+        $rows = SnmpQuery::enumStrings()
+            ->walk(array_values($map))->throwIfFailed()->valuesByIndex();
         foreach ($rows as $key => $row) {
             if (! str_starts_with((string) $key, '1.')) {
                 continue;
@@ -1471,14 +1471,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             if (empty($vrf['ifDescr'])) {
                 $vrf['ifDescr'] = $vrf['ifName'] ?? '';
             }
-            $ports[$index] = ($ports[$index] ?? []) + $vrf;
+            $ports[$index] = ($ports[$index] ?? ['ifIndex' => (int) $index]) + $vrf;
         }
 
-        return $ports;
-    }
-
-    private function vrfPortTable(array $map): array
-    {
-        return $this->portTable(array_map(fn ($field) => "TIMETRA-VRTR-MIB::$field", $map), true);
+        return array_values($ports);
     }
 }

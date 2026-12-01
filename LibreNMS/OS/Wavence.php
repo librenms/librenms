@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class Wavence extends Generic
 {
     protected function discoverPortRows(): array
@@ -12,12 +14,12 @@ class Wavence extends Generic
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = $this->withoutNullPortNames(parent::pollPortRows($knownPorts, $selected));
-        $map = ['ifHCInOctets' => 'ethAggrMaintRxTRCO', 'ifHCOutOctets' => 'ethAggrMaintTxTTO',
-            'ifInErrors' => 'ethAggrMaintRxTRSEF', 'ifInDiscards' => 'ethAggrMaintRxTDF', 'ifOutDiscards' => 'ethAggrMaintTxTDF'];
-        $counters = $this->portTable(array_map(fn ($oid) => "OPTICSIM-ETHPM-MIB::$oid", $map));
-        foreach ($ports as $index => &$port) {
+        $map = ['ifHCInOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRCO', 'ifHCOutOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTTO',
+            'ifInErrors' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRSEF', 'ifInDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTDF', 'ifOutDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTDF'];
+        $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
+        foreach ($ports as &$port) {
             if (($port['ifType'] ?? '') === 'ethernetCsmacd') {
-                $port = $this->mapPortFields($counters[$index] ?? [], $map) + $port;
+                $port = $this->mapPortFields($counters[$port['ifIndex']] ?? [], $map) + $port;
             }
         }
 

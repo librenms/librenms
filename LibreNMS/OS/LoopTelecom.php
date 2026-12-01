@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class LoopTelecom extends Generic
 {
     protected function discoverPortRows(): array
@@ -11,9 +13,9 @@ class LoopTelecom extends Generic
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $traffic = array_column($this->portTable('L-AM3440-A-Private::ethernetCountTable'), null, 'ethernetCountName');
+        $rows = SnmpQuery::walk('L-AM3440-A-Private::ethernetCountTable')->throwIfFailed()->valuesByIndex();
 
-        return $this->ethernetPortRows($traffic);
+        return $this->ethernetPortRows(array_column($rows, null, 'L-AM3440-A-Private::ethernetCountName'));
     }
 
     /**
@@ -23,14 +25,16 @@ class LoopTelecom extends Generic
     private function ethernetPortRows(array $traffic): array
     {
         $ports = [];
-        foreach ($this->portTable('L-AM3440-A-Private::ethernetStatusTable') as $row) {
-            if (! isset($row['ethernetStatusName'])) {
+        $rows = SnmpQuery::walk('L-AM3440-A-Private::ethernetStatusTable')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $row) {
+            if (! isset($row['L-AM3440-A-Private::ethernetStatusName'])) {
                 continue;
             }
-            $name = \LibreNMS\Util\StringHelpers::decodeSnmpHexText($row['ethernetStatusName']);
-            $mode = (int) ($row['ethernetStatusSpeed'] ?? 0);
-            $link = ($row['ethernetStatusLink'] ?? 0) == 1 ? 'up' : 'down';
-            $ports[count($ports) + 1] = [
+            $name = \LibreNMS\Util\StringHelpers::decodeSnmpHexText($row['L-AM3440-A-Private::ethernetStatusName']);
+            $mode = (int) ($row['L-AM3440-A-Private::ethernetStatusSpeed'] ?? 0);
+            $link = ($row['L-AM3440-A-Private::ethernetStatusLink'] ?? 0) == 1 ? 'up' : 'down';
+            $ports[] = [
+                'ifIndex' => count($ports) + 1,
                 'ifName' => $name,
                 'ifDescr' => $name,
                 'ifType' => 'ethernetCsmacd',
@@ -47,10 +51,10 @@ class LoopTelecom extends Generic
                     3, 5, 7 => 'halfDuplex',
                     default => null,
                 },
-            ] + array_map(abs(...), $this->mapPortFields($traffic[$row['ethernetStatusName']] ?? [], [
-                'ifInOctets' => 'ethernetRxGoodPkt',
-                'ifOutOctets' => 'ethernetTxGoodPkt',
-                'ifInErrors' => 'ethernetRxBadCount',
+            ] + array_map(abs(...), $this->mapPortFields($traffic[$row['L-AM3440-A-Private::ethernetStatusName']] ?? [], [
+                'ifInOctets' => 'L-AM3440-A-Private::ethernetRxGoodPkt',
+                'ifOutOctets' => 'L-AM3440-A-Private::ethernetTxGoodPkt',
+                'ifInErrors' => 'L-AM3440-A-Private::ethernetRxBadCount',
             ]));
         }
 

@@ -34,6 +34,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class AirosAf extends OS implements
     OSDiscovery,
@@ -136,21 +137,21 @@ class AirosAf extends OS implements
 
     private function withRadioStats(array $ports, string|array $oids): array
     {
-        $radio = $this->portTable($oids)[1] ?? [];
-        if (isset($radio['rxOctetsOK'])) {
+        $radio = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex()[1] ?? [];
+        if (isset($radio['UBNT-AirFIBER-MIB::rxOctetsOK'])) {
             foreach ($ports as &$port) {
                 if (($port['ifDescr'] ?? '') === 'eth0') {
                     $port = ['ifOperStatus' => 'up'] + $this->mapPortFields($radio, [
-                        'ifHCInOctets' => 'rxOctetsOK',
-                        'ifHCOutOctets' => 'txOctetsOK',
-                        'ifInErrors' => 'rxErroredFrames',
-                        'ifOutErrors' => 'txErroredFrames',
-                        'ifInBroadcastPkts' => 'rxValidBroadcastFrames',
-                        'ifOutBroadcastPkts' => 'txValidBroadcastFrames',
-                        'ifInMulticastPkts' => 'rxValidMulticastFrames',
-                        'ifOutMulticastPkts' => 'txValidMulticastFrames',
-                        'ifInUcastPkts' => 'rxValidUnicastFrames',
-                        'ifOutUcastPkts' => 'txValidUnicastFrames',
+                        'ifHCInOctets' => 'UBNT-AirFIBER-MIB::rxOctetsOK',
+                        'ifHCOutOctets' => 'UBNT-AirFIBER-MIB::txOctetsOK',
+                        'ifInErrors' => 'UBNT-AirFIBER-MIB::rxErroredFrames',
+                        'ifOutErrors' => 'UBNT-AirFIBER-MIB::txErroredFrames',
+                        'ifInBroadcastPkts' => 'UBNT-AirFIBER-MIB::rxValidBroadcastFrames',
+                        'ifOutBroadcastPkts' => 'UBNT-AirFIBER-MIB::txValidBroadcastFrames',
+                        'ifInMulticastPkts' => 'UBNT-AirFIBER-MIB::rxValidMulticastFrames',
+                        'ifOutMulticastPkts' => 'UBNT-AirFIBER-MIB::txValidMulticastFrames',
+                        'ifInUcastPkts' => 'UBNT-AirFIBER-MIB::rxValidUnicastFrames',
+                        'ifOutUcastPkts' => 'UBNT-AirFIBER-MIB::txValidUnicastFrames',
                     ]) + $port;
                 }
             }

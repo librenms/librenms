@@ -65,9 +65,7 @@ class Zynos extends Zyxel implements OSDiscovery
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() !== 'ifIndex' ? $this->withPortNames($ports) : $ports;
+        return $this->withPortNames(parent::pollPortRows($knownPorts, $selected));
     }
 
     private function withPortNames(array $ports): array

@@ -268,37 +268,37 @@ class Tachyon extends OS implements
 
     protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPortRows();
-        $rows = $this->portTable('TACHYON-MIB::wirelessPeersTable');
-
-        return $this->withWirelessPeerPorts($ports, $rows);
+        return $this->withWirelessPeerPorts(parent::discoverPortRows());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-        $rows = $this->portTable('TACHYON-MIB::wirelessPeersTable');
-
-        return $this->withWirelessPeerPorts($ports, $rows);
+        return $this->withWirelessPeerPorts(parent::pollPortRows($knownPorts, $selected));
     }
 
-    private function withWirelessPeerPorts(array $ports, array $rows): array
+    private function withWirelessPeerPorts(array $ports): array
     {
-        foreach ($rows as $index => $row) {
-            $status = ($row['wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
-            $ports[1000 + (int) filter_var($index, FILTER_SANITIZE_NUMBER_INT)] = $this->mapPortFields($row, [
-                'ifName' => 'wirelessPeerName',
-                'ifDescr' => 'wirelessPeerName',
-                'ifInOctets' => 'wirelessPeerRxBytes',
-                'ifOutOctets' => 'wirelessPeerTxBytes',
-                'ifInUcastPkts' => 'wirelessPeerRxPackets',
-                'ifOutUcastPkts' => 'wirelessPeerTxPackets',
-            ]) + ['ifType' => 'ieee80211', 'ifSpeed' => ($row['wirelessPeerTxRate'] ?? 0) * 1000000,
-                'ifPhysAddress' => Mac::parseSnmp($row['wirelessPeerMac'] ?? '')->hex(),
-                'ifOperStatus' => $status,
-                'ifAdminStatus' => $status];
-        }
+        $peerPorts = SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
+            ->mapTable(function (array $row, string ...$indexes) {
+                $index = 1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT);
+                $status = ($row['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
 
-        return $ports;
+                return ['ifIndex' => $index] + $this->mapPortFields($row, [
+                    'ifName' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
+                    'ifOutOctets' => 'TACHYON-MIB::wirelessPeerTxBytes',
+                    'ifInUcastPkts' => 'TACHYON-MIB::wirelessPeerRxPackets',
+                    'ifOutUcastPkts' => 'TACHYON-MIB::wirelessPeerTxPackets',
+                ]) + [
+                    'ifType' => 'ieee80211',
+                    'ifSpeed' => ($row['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
+                    'ifPhysAddress' => Mac::parseSnmp($row['TACHYON-MIB::wirelessPeerMac'] ?? '')->hex(),
+                    'ifOperStatus' => $status,
+                    'ifAdminStatus' => $status,
+                ];
+            })->all();
+
+        return array_values(array_column([...$ports, ...$peerPorts], null, 'ifIndex'));
     }
 }

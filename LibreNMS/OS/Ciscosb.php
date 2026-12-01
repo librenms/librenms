@@ -38,6 +38,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\MarvellPowerEthernet;
+use SnmpQuery;
 
 class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscovery, PoePolling
 {
@@ -180,13 +181,14 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
 
     protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPortRows();
-        foreach ($this->portTable('CISCOSB-vlan-MIB::vlanPortModeState') as $index => $row) {
-            if (isset($row['vlanPortModeState'], $ports[$index])) {
-                $ports[$index]['ifTrunk'] = $row['vlanPortModeState'] == 12 ? 'dot1Q' : null;
+        $ports = array_column(parent::discoverPortRows(), null, 'ifIndex');
+        $rows = SnmpQuery::walk('CISCOSB-vlan-MIB::vlanPortModeState')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => $row) {
+            if (isset($row['CISCOSB-vlan-MIB::vlanPortModeState'], $ports[$index])) {
+                $ports[$index]['ifTrunk'] = $row['CISCOSB-vlan-MIB::vlanPortModeState'] == 12 ? 'dot1Q' : null;
             }
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

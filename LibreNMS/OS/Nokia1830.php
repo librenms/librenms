@@ -626,9 +626,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() !== 'ifIndex' ? $this->withPortDescriptions($ports) : $ports;
+        return $this->withPortDescriptions(parent::pollPortRows($knownPorts, $selected));
     }
 
     private function withPortDescriptions(array $ports): array

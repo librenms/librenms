@@ -610,7 +610,8 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     protected function discoverPortRows(): array
     {
         $ports = parent::discoverPortRows();
-        $rows = $this->portTable(['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus'], true);
+        $rows = SnmpQuery::enumStrings()
+            ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus')->throwIfFailed()->valuesByIndex();
 
         return $this->withVirtualChassisPorts($ports, $rows);
     }
@@ -618,32 +619,34 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
-        $rows = $this->portTable('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable', true);
+        $rows = SnmpQuery::enumStrings()
+            ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable')->throwIfFailed()->valuesByIndex();
 
         return $this->withVirtualChassisPorts($ports, $rows);
     }
 
     private function withVirtualChassisPorts(array $ports, array $rows): array
     {
+        $ports = array_column($ports, null, 'ifIndex');
         foreach ($rows as $key => $row) {
             $key = str_replace('"', '', $key);
             if (preg_match('#^(\d{1,2})\.vcp-255/(\d)/(\d{1,2})$#', $key, $match)) {
                 $index = sprintf('100%02d%d%02d', $match[1], $match[2], $match[3]);
-                $ports[$index] = ['ifName' => "fpc$key", 'ifDescr' => "fpc$key", 'ifType' => 'vcp']
+                $ports[$index] = ['ifIndex' => (int) $index, 'ifName' => "fpc$key", 'ifDescr' => "fpc$key", 'ifType' => 'vcp']
                     + $this->mapPortFields($row, [
-                        'ifHCInOctets' => 'jnxVirtualChassisPortInOctets',
-                        'ifHCOutOctets' => 'jnxVirtualChassisPortOutOctets',
-                        'ifHCInUcastPkts' => 'jnxVirtualChassisPortInPkts',
-                        'ifHCOutUcastPkts' => 'jnxVirtualChassisPortOutPkts',
-                        'ifInMulticastPkts' => 'jnxVirtualChassisPortInMcasts',
-                        'ifOutMulticastPkts' => 'jnxVirtualChassisPortOutMcasts',
-                        'ifInErrors' => 'jnxVirtualChassisPortInCRCAlignErrors',
-                        'ifAdminStatus' => 'jnxVirtualChassisPortAdminStatus',
-                        'ifOperStatus' => 'jnxVirtualChassisPortOperStatus',
+                        'ifHCInOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInOctets',
+                        'ifHCOutOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutOctets',
+                        'ifHCInUcastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInPkts',
+                        'ifHCOutUcastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutPkts',
+                        'ifInMulticastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInMcasts',
+                        'ifOutMulticastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutMcasts',
+                        'ifInErrors' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInCRCAlignErrors',
+                        'ifAdminStatus' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortAdminStatus',
+                        'ifOperStatus' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus',
                     ]);
             }
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

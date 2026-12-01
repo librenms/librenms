@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class MlosNsp extends Generic
 {
     protected function discoverPortRows(): array
@@ -9,7 +11,7 @@ class MlosNsp extends Generic
         $indexes = $this->getDevice()->ports()->orderByDesc('deleted')->orderBy('port_id')->pluck('ifIndex', 'ifName')->all();
 
         $ports = parent::discoverPortRows();
-        $rows = $this->portTable('TRELLIX-SENSOR-CONF-MIB::intfPortTable');
+        $rows = SnmpQuery::walk('TRELLIX-SENSOR-CONF-MIB::intfPortTable')->throwIfFailed()->valuesByIndex();
 
         return $this->withTrellixPorts($ports, $rows, $indexes, discover: true);
     }
@@ -18,7 +20,7 @@ class MlosNsp extends Generic
     {
         return $this->withTrellixPorts(
             parent::pollPortRows($knownPorts, $selected),
-            $this->portTable(['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table']),
+            SnmpQuery::walk(['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'])->throwIfFailed()->valuesByIndex(),
             array_column($knownPorts, 'ifIndex', 'ifName'),
         );
     }
@@ -31,6 +33,7 @@ class MlosNsp extends Generic
      */
     private function withTrellixPorts(array $ports, array $rows, array $indexes, bool $discover = false): array
     {
+        $ports = array_column($ports, null, 'ifIndex');
         $speeds = [1 => 10000000, 100000000, 1000000000, 10000000000, 40000000000];
         // IF-MIB and the vendor table use different indexes. Join on the interface name.
         $interfaces = [];
@@ -43,10 +46,10 @@ class MlosNsp extends Generic
         }
         $nextIndex = max([-1, ...array_keys($ports), ...array_values($indexes)]) + 1;
         foreach ($rows as $row) {
-            if (! isset($row['intfPortIfDescr'])) {
+            if (! isset($row['TRELLIX-SENSOR-CONF-MIB::intfPortIfDescr'])) {
                 continue;
             }
-            $name = $row['intfPortIfDescr'];
+            $name = $row['TRELLIX-SENSOR-CONF-MIB::intfPortIfDescr'];
             $index = $interfaces[$name] ?? null;
             // Reuse a stored index only if no other interface occupies it.
             if ($index === null && isset($indexes[$name]) && ! isset($ports[$indexes[$name]])) {
@@ -58,24 +61,24 @@ class MlosNsp extends Generic
                 }
                 $index = $nextIndex++;
             }
-            $ports[$index] = ($ports[$index] ?? []) + $this->mapPortFields($row, [
-                'ifInOctets' => 'intfPortTotalBytesRecv64',
-                'ifOutOctets' => 'intfPortTotalBytesSent64',
-                'ifInUcastPkts' => 'intfPortTotalUnicastPktsRecv64',
-                'ifOutUcastPkts' => 'intfPortTotalUnicastPktsSent64',
-                'ifInErrors' => 'intfPortTotalCRCErrorsRecv64',
-                'ifOutErrors' => 'intfPortTotalCRCErrorsSent64',
+            $ports[$index] = ($ports[$index] ?? ['ifIndex' => $index]) + $this->mapPortFields($row, [
+                'ifInOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesRecv64',
+                'ifOutOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesSent64',
+                'ifInUcastPkts' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalUnicastPktsRecv64',
+                'ifOutUcastPkts' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalUnicastPktsSent64',
+                'ifInErrors' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalCRCErrorsRecv64',
+                'ifOutErrors' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalCRCErrorsSent64',
             ]) + [
                 'ifDescr' => $name,
                 'ifName' => $name,
                 'ifType' => 'ethernetCsmacd',
-                'ifSpeed' => $speeds[$row['intfPortSpeed'] ?? 0] ?? null,
-                'ifDuplex' => ($row['intfPortEnableFullDuplex'] ?? 0) == 1 ? 'fullDuplex' : 'halfDuplex',
-                'ifOperStatus' => ($row['intfPortIfOperStatus'] ?? 0) == 1 ? 'up' : 'down',
-                'ifAdminStatus' => ($row['intfPortIfAdminStatus'] ?? 0) == 1 ? 'up' : 'down',
+                'ifSpeed' => $speeds[$row['TRELLIX-SENSOR-CONF-MIB::intfPortSpeed'] ?? 0] ?? null,
+                'ifDuplex' => ($row['TRELLIX-SENSOR-CONF-MIB::intfPortEnableFullDuplex'] ?? 0) == 1 ? 'fullDuplex' : 'halfDuplex',
+                'ifOperStatus' => ($row['TRELLIX-SENSOR-CONF-MIB::intfPortIfOperStatus'] ?? 0) == 1 ? 'up' : 'down',
+                'ifAdminStatus' => ($row['TRELLIX-SENSOR-CONF-MIB::intfPortIfAdminStatus'] ?? 0) == 1 ? 'up' : 'down',
             ];
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

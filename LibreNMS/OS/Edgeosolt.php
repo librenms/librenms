@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use SnmpQuery;
 
 class Edgeosolt extends \LibreNMS\OS
 {
@@ -45,31 +46,25 @@ class Edgeosolt extends \LibreNMS\OS
 
     protected function discoverPortRows(): array
     {
-        return $this->sfpPortRows(['ubntSfpUp', 'ubntSfpName']);
+        return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpName']);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $columns = ['ubntSfpUp', 'ubntSfpRxBytes', 'ubntSfpTxBytes'];
-        if ($this->portAssociationMode() !== 'ifIndex') {
-            $columns[] = 'ubntSfpName';
-        }
-
-        return $this->sfpPortRows($columns);
+        return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']);
     }
 
     private function sfpPortRows(array $columns): array
     {
-        $ports = [];
-        foreach ($this->portTable(array_map(fn ($column) => "UBNT-UFIBER-MIB::$column", $columns)) as $index => $row) {
-            $ports[1000 + $index] = $this->mapPortFields($row, [
-                'ifName' => 'ubntSfpName',
-                'ifDescr' => 'ubntSfpName',
-                'ifInOctets' => 'ubntSfpRxBytes',
-                'ifOutOctets' => 'ubntSfpTxBytes',
-            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($row['ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'];
-        }
-
-        return $ports;
+        return SnmpQuery::walk($columns)->throwIfFailed()
+            ->mapTable(fn (array $row, int $index) => [
+                'ifIndex' => 1000 + $index,
+            ] + $this->mapPortFields($row, [
+                'ifName' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifDescr' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifInOctets' => 'UBNT-UFIBER-MIB::ubntSfpRxBytes',
+                'ifOutOctets' => 'UBNT-UFIBER-MIB::ubntSfpTxBytes',
+            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($row['UBNT-UFIBER-MIB::ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'])
+            ->all();
     }
 }

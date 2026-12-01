@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use SnmpQuery;
 
 class InfineraGroove extends \LibreNMS\OS
 {
@@ -61,7 +62,7 @@ class InfineraGroove extends \LibreNMS\OS
     {
         $ports = parent::discoverPortRows();
         foreach ($this->groovePortTables(['Entry']) as $rows) {
-            $ports = array_replace($ports, $rows);
+            $ports = array_values(array_column([...$ports, ...$rows], null, 'ifIndex'));
         }
 
         return $ports;
@@ -71,7 +72,7 @@ class InfineraGroove extends \LibreNMS\OS
     {
         $ports = parent::pollPortRows($knownPorts, $selected);
         foreach ($this->groovePortTables(['Entry', 'Statistics']) as $rows) {
-            $ports = array_replace($ports, $rows);
+            $ports = array_values(array_column([...$ports, ...$rows], null, 'ifIndex'));
         }
 
         return $ports;
@@ -86,21 +87,21 @@ class InfineraGroove extends \LibreNMS\OS
                     $columns['ifHC' . $direction . $field] = 'StatisticsEntry' . $direction . $suffix;
                 }
             }
-            $map = array_map(fn ($column) => $type . $column, $columns);
+            $map = array_map(fn ($column) => "CORIANT-GROOVE-MIB::$type$column", $columns);
             $oids = array_map(fn ($table) => "CORIANT-GROOVE-MIB::$type$table", $tables);
-            $ports = [];
-            foreach ($this->portTable($oids, true) as $key => $row) {
-                $parts = explode('.', $key);
-                if (count($parts) !== 5 || ! isset($row[$type . 'AdminStatus'])) {
-                    continue;
-                }
-                $index = (int) vsprintf('%03d%03d%03d%03d%03d', $parts);
-                $name = (str_starts_with($type, 'eth') ? $speed . 'gbe' : $type) . "-$parts[0]/$parts[1]/$parts[3]";
-                $name .= $speed < 40 ? '.' . $parts[4] : '';
-                $ports[$index] = ['ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
-                    + $this->mapPortFields($row, $map);
-            }
-            yield $ports;
+            yield SnmpQuery::enumStrings()
+                ->walk($oids)->throwIfFailed()
+                ->mapTable(function (array $row, string ...$indexes) use ($type, $speed, $map) {
+                    if (count($indexes) !== 5 || ! isset($row[$map['ifAdminStatus']])) {
+                        return null;
+                    }
+                    $index = (int) vsprintf('%03d%03d%03d%03d%03d', $indexes);
+                    $name = (str_starts_with($type, 'eth') ? $speed . 'gbe' : $type) . "-$indexes[0]/$indexes[1]/$indexes[3]";
+                    $name .= $speed < 40 ? '.' . $indexes[4] : '';
+
+                    return ['ifIndex' => $index, 'ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
+                        + $this->mapPortFields($row, $map);
+                })->filter()->values()->all();
         }
     }
 }

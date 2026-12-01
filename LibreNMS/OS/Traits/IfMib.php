@@ -4,14 +4,14 @@ namespace LibreNMS\OS\Traits;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Port;
-use LibreNMS\Exceptions\SnmpException;
-use LibreNMS\Ports\PortIdentity;
 use LibreNMS\Ports\PortMeasurement;
 use SnmpQuery;
 
 trait IfMib
 {
-    /** @return array<array-key, array<string, mixed>> */
+    protected const array PORT_IDENTITY_COLUMNS = ['ifName', 'ifDescr', 'ifAlias'];
+
+    /** @return list<array{ifIndex: int, ...<string, mixed>}> */
     public function discoverPorts(): array
     {
         return $this->discoverPortRows();
@@ -23,33 +23,34 @@ trait IfMib
         return ['Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'];
     }
 
-    /** @return array<array-key, array<string, mixed>> */
+    /** @return list<array{ifIndex: int, ...<string, mixed>}> */
     protected function discoverPortRows(): array
     {
         $ifX = $this->hasBrokenIfXEntry()
             ? ['ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts']
             : ['ifXTable'];
-        $rows = $this->portTable([...$this->ifMibOids(['ifTable', ...$ifX]), ...$this->portDiscoveryOids()], true);
+        $rows = SnmpQuery::enumStrings()
+            ->walk([...$this->ifMibOids(['ifTable', ...$ifX]), ...$this->portDiscoveryOids()])->throwIfFailed()->valuesByIndex();
         $available = [];
         $bridgeIndexes = null;
         foreach ($rows as $bridgePort => $row) {
             $available += $row;
-            if (isset($row['dot1qPvid'])) {
+            if (isset($row['Q-BRIDGE-MIB::dot1qPvid'])) {
                 $bridgeIndexes ??= $this->bridgePortIfIndexes();
                 $index = $bridgeIndexes[$bridgePort] ?? $bridgePort;
                 if (isset($rows[$index])) {
-                    $rows[$index]['ifVlan'] = $row['dot1qPvid'];
+                    $rows[$index]['ifVlan'] = $row['Q-BRIDGE-MIB::dot1qPvid'];
                 }
             }
         }
         // A counter may only exist on a subset of interfaces.
-        $supported = implode(',', array_intersect($this->portMetricColumns(), array_keys($available)));
+        $supported = implode(',', array_filter($this->portMetricColumns(), fn (string $field) => isset($available["IF-MIB::$field"])));
         $device = $this->getDevice();
         if ($supported !== '' && $supported !== $device->getAttrib('ports_if_mib_columns')) {
             $device->setAttrib('ports_if_mib_columns', $supported);
         }
 
-        return $rows;
+        return $this->portRowsFromIndexes($rows);
     }
 
     public function pollPorts(array $ports, bool $selected): array
@@ -57,69 +58,60 @@ trait IfMib
         if ($ports === []) {
             return [];
         }
-        $rows = array_intersect_key($this->pollPortRows($ports, $selected), $ports);
-        $association = $this->portAssociationMode();
-        if ($association === 'ifIndex') {
-            return $rows;
-        }
 
-        $device = $this->getDevice();
-        $portsByName = $association === 'ifAlias' ? collect($ports)->keyBy('ifName') : null;
-        // An ifIndex can be reused between discoveries. Wait for discovery to associate the new interface.
-        foreach ($rows as $index => $row) {
-            $port = $ports[$index];
-            $identity = PortIdentity::withFallbacks(PortIdentity::normalize($row));
-            if ($portsByName !== null) {
-                $keepStoredAlias = ! empty($row['keepStoredAlias']) && $port->ifName === $identity['ifName'];
-                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName->get($identity['ifName']), $keepStoredAlias ? $port : null);
-                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
-            }
-            if ($identity[$association] !== (string) $port->getRawOriginal($association)) {
-                unset($rows[$index]);
-            }
-        }
+        $knownIndexes = array_fill_keys(array_column($ports, 'ifIndex'), true);
 
-        return $rows;
+        return array_values(array_filter(
+            $this->pollPortRows($ports, $selected),
+            fn ($row) => isset($knownIndexes[$row['ifIndex']]),
+        ));
     }
 
     /**
-     * @param  array<int, Port>  $knownPorts
-     * @return array<array-key, array<string, mixed>>
+     * @param  list<Port>  $knownPorts
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
      */
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
+        $knownPorts = array_column($knownPorts, null, 'ifIndex');
         $extraOids = $this->portPollingOids($selected);
-        $identity = $this->portIdentityColumns();
         $stored = $this->getDevice()->getAttrib('ports_if_mib_columns');
         $columns = $this->portMetricColumns();
         if ($stored) {
             $columns = array_intersect($columns, explode(',', $stored));
         }
         $rows = $selected
-            ? $this->selectedPortData($knownPorts, $identity, $columns, $extraOids)
-            : $this->regularPortData(array_keys($knownPorts), [...$identity, ...$columns], $extraOids, (bool) $stored);
+            ? $this->selectedPortData($knownPorts, $columns, $extraOids)
+            : $this->regularPortData(array_keys($knownPorts), [...self::PORT_IDENTITY_COLUMNS, ...$columns], $extraOids, (bool) $stored);
         $rows = array_intersect_key($rows, $knownPorts);
-        $metadata = ! $identity ? ['ifName', 'ifDescr', 'ifType'] : ['ifType'];
         foreach ($rows as $index => &$row) {
-            $row += $knownPorts[$index]->only($metadata);
+            $row += $knownPorts[$index]->only('ifType');
         }
 
-        return $rows;
+        return $this->portRowsFromIndexes($rows);
     }
 
-    /** @return list<string> */
-    protected function portIdentityColumns(): array
+    /**
+     * @param  array<array-key, array<string, mixed>>  $rows
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     */
+    protected function portRowsFromIndexes(array $rows): array
     {
-        return match ($this->portAssociationMode()) {
-            'ifIndex' => [],
-            'ifAlias' => ['ifName', 'ifDescr', 'ifAlias'],
-            default => ['ifName', 'ifDescr'],
-        };
-    }
+        $ports = [];
+        foreach ($rows as $index => $row) {
+            if (ctype_digit((string) $index)) {
+                $fields = ['ifIndex' => (int) $index];
+                foreach ($row as $oid => $value) {
+                    $field = str_starts_with($oid, 'IF-MIB::') ? substr($oid, 8) : $oid;
+                    if ($field !== 'ifIndex') {
+                        $fields[$field] = $value;
+                    }
+                }
+                $ports[] = $fields;
+            }
+        }
 
-    protected function portAssociationMode(): string
-    {
-        return $this->getDevice()->polling()->snmp()->portAssociationMode;
+        return $ports;
     }
 
     private function hasBrokenIfXEntry(): bool
@@ -160,47 +152,54 @@ trait IfMib
     private function regularPortData(array $indexes, array $columns, array $extraOids, bool $columnsDiscovered): array
     {
         $snmp = $this->getDevice()->polling()->snmp();
+        $query = SnmpQuery::enumStrings();
         if ($columnsDiscovered && (count($indexes) === 1 || ($snmp->version === 'v1' && count($indexes) <= $snmp->maxOid))) {
             $rows = $this->getPortColumns($indexes, $this->ifMibOids($columns));
+            if ($extraOids) {
+                $query->walk($extraOids)->throwIfFailed()->valuesByIndex($rows);
+            }
 
-            return $extraOids ? array_replace_recursive($rows, $this->portTable($extraOids, true)) : $rows;
+            return $rows;
         }
 
         // Prefer the 64-bit column when the device supports both widths.
         $fallbacks = array_intersect(PortMeasurement::HIGH_CAPACITY_COUNTERS, $columns);
         $fallbacks = array_intersect_key($fallbacks, array_flip($columns));
         $primary = array_diff($columns, array_keys($fallbacks));
-        $rows = $this->portTable([...$this->ifMibOids($primary), ...$extraOids], true);
+        $rows = $query->walk([...$this->ifMibOids($primary), ...$extraOids])->throwIfFailed()->valuesByIndex();
         // A device may implement 64-bit counters on only some of its interfaces.
         $fallback = [];
         foreach ($fallbacks as $field => $hc) {
-            if (array_any($indexes, fn ($index) => ! ctype_digit((string) ($rows[$index][$hc] ?? '')))) {
+            if (array_any($indexes, fn ($index) => ! ctype_digit((string) ($rows[$index]["IF-MIB::$hc"] ?? '')))) {
                 $fallback[] = $field;
             }
         }
 
-        return $fallback ? array_replace_recursive($rows, $this->portTable($this->ifMibOids($fallback), true)) : $rows;
+        if ($fallback) {
+            $query->walk($this->ifMibOids($fallback))->throwIfFailed()->valuesByIndex($rows);
+        }
+
+        return $rows;
     }
 
     /**
      * @param  array<int, Port>  $selected
-     * @param  list<string>  $identity
      * @param  array<int, string>  $columns
      * @param  list<string>  $extraOids
      * @return array<array-key, array<string, mixed>>
      */
-    private function selectedPortData(array $selected, array $identity, array $columns, array $extraOids): array
+    private function selectedPortData(array $selected, array $columns, array $extraOids): array
     {
         $linkFields = ['ifOperStatus', 'ifAdminStatus'];
         if (in_array('ifLastChange', $columns, true)) {
             $linkFields[] = 'ifLastChange';
         }
-        $rows = $this->getPortColumns(array_keys($selected), $this->ifMibOids([...$linkFields, ...$identity]));
+        $rows = $this->getPortColumns(array_keys($selected), $this->ifMibOids([...$linkFields, ...self::PORT_IDENTITY_COLUMNS]));
         $active = [];
         foreach ($selected as $index => $port) {
             $row = $rows[$index] ?? [];
-            $admin = $row['ifAdminStatus'] ?? null;
-            $oper = $row['ifOperStatus'] ?? null;
+            $admin = $row['IF-MIB::ifAdminStatus'] ?? null;
+            $oper = $row['IF-MIB::ifOperStatus'] ?? null;
             $adminStillDown = $admin === 'down' && $admin === $port->getRawOriginal('ifAdminStatus');
             $operStillDown = in_array($oper, ['down', 'lowerLayerDown'], true) && $oper === $port->getRawOriginal('ifOperStatus');
             if ($port->poll_time && ($adminStillDown || $operStillDown)) {
@@ -229,7 +228,7 @@ trait IfMib
         if (! $columns) {
             return $rows;
         }
-        $query = SnmpQuery::device($this->getDevice())->hideMib()->enumStrings();
+        $query = SnmpQuery::enumStrings();
         // Bound response aggregation as well as the number of OIDs in each SNMP packet.
         foreach (array_chunk($indexes, 16) as $chunk) {
             $oids = [];
@@ -248,25 +247,6 @@ trait IfMib
     protected function portPollingOids(bool $selected): array
     {
         return [];
-    }
-
-    /**
-     * @param  string|array<array-key, string>  $oids
-     * @return array<array-key, array<string, mixed>>
-     */
-    protected function portTable(string|array $oids, bool $enumStrings = false, string $context = ''): array
-    {
-        $query = SnmpQuery::device($this->getDevice())->context($context)->hideMib();
-        if ($enumStrings) {
-            $query->enumStrings();
-        }
-
-        $response = $query->walk($oids)->throwIfConnectionError();
-        if ($response->exitCode !== 0) {
-            throw new SnmpException(trim($response->stderr) ?: "SNMP walk exited with code {$response->exitCode}");
-        }
-
-        return $response->valuesByIndex();
     }
 
     /**

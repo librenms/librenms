@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use SnmpQuery;
+
 class ExalinkFusion extends Generic
 {
     protected function discoverPortRows(): array
@@ -17,28 +19,29 @@ class ExalinkFusion extends Generic
     /** @return array<int, array<string, mixed>> */
     private function fusionPortRows(): array
     {
-        $ports = [];
-        foreach ($this->portTable('EXALINK-FUSION-MIB::fusionPortTable', true) as $key => $row) {
-            $parts = explode('.', trim($key, '"'));
-            if (count($parts) !== 2 || ! isset($row['fusionPortName'])) {
-                continue;
-            }
-            $ports[((int) $parts[0] - 1) * 16 + (int) $parts[1]] = [
-                'ifName' => $row['fusionPortName'],
-                'ifDescr' => $row['fusionPortName'],
-                'ifType' => 'ethernetCsmacd',
-                'ifOperStatus' => ($row['fusionPortHasSignal'] ?? '') === 'true' ? 'up' : 'down',
-                'ifAdminStatus' => ($row['fusionPortEnabled'] ?? '') === 'true' ? 'up' : 'down',
-            ] + $this->mapPortFields($row, [
-                'ifAlias' => 'fusionPortAlias',
-                'ifHighSpeed' => 'fusionPortSpeed',
-                'ifHCInOctets' => 'fusionPortRXBytes',
-                'ifHCOutOctets' => 'fusionPortTXBytes',
-                'ifInErrors' => 'fusionPortRXErrors',
-                'ifConnectorPresent' => 'fusionPortPresent',
-            ]);
-        }
+        return SnmpQuery::enumStrings()
+            ->walk('EXALINK-FUSION-MIB::fusionPortTable')->throwIfFailed()
+            ->mapTable(function (array $row, string $lineCard, ?string $portNumber = null, string ...$extraIndexes) {
+                if ($portNumber === null || $extraIndexes || ! isset($row['EXALINK-FUSION-MIB::fusionPortName'])) {
+                    return null;
+                }
+                $index = ((int) ltrim($lineCard, '"') - 1) * 16 + (int) rtrim($portNumber, '"');
 
-        return $ports;
+                return [
+                    'ifIndex' => $index,
+                    'ifName' => $row['EXALINK-FUSION-MIB::fusionPortName'],
+                    'ifDescr' => $row['EXALINK-FUSION-MIB::fusionPortName'],
+                    'ifType' => 'ethernetCsmacd',
+                    'ifOperStatus' => ($row['EXALINK-FUSION-MIB::fusionPortHasSignal'] ?? '') === 'true' ? 'up' : 'down',
+                    'ifAdminStatus' => ($row['EXALINK-FUSION-MIB::fusionPortEnabled'] ?? '') === 'true' ? 'up' : 'down',
+                ] + $this->mapPortFields($row, [
+                    'ifAlias' => 'EXALINK-FUSION-MIB::fusionPortAlias',
+                    'ifHighSpeed' => 'EXALINK-FUSION-MIB::fusionPortSpeed',
+                    'ifHCInOctets' => 'EXALINK-FUSION-MIB::fusionPortRXBytes',
+                    'ifHCOutOctets' => 'EXALINK-FUSION-MIB::fusionPortTXBytes',
+                    'ifInErrors' => 'EXALINK-FUSION-MIB::fusionPortRXErrors',
+                    'ifConnectorPresent' => 'EXALINK-FUSION-MIB::fusionPortPresent',
+                ]);
+            })->filter()->values()->all();
     }
 }

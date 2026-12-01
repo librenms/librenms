@@ -21,6 +21,7 @@ use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
 use LibreNMS\OS\Bison;
 use LibreNMS\OS\CxrTs;
+use LibreNMS\OS\ExalinkFusion;
 use LibreNMS\OS\MxNos;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\PortRrd;
@@ -52,7 +53,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertFalse($module->dataExists($device));
         $this->assertSame(0, $module->cleanup($device));
         $this->assertDatabaseCount('ports_statistics', 1);
-        $this->discoverRows($device, [2 => ['ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']]);
+        $this->discoverRows($device, [['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']]);
         $this->assertEquals(0, $second->fresh()->deleted);
         $this->assertTrue($module->dataExists($other));
     }
@@ -66,7 +67,7 @@ final class PortsTest extends InMemoryDbTestCase
         $one = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one'];
         $two = ['ifName' => 'eth2', 'ifDescr' => 'Ethernet two'];
         $os->expects('discoverPorts')->times(4)->andReturn(
-            [1 => $one, 2 => $two], [], [2 => $one], [2 => $one, 1 => $two],
+            [['ifIndex' => 1] + $one, ['ifIndex' => 2] + $two], [], [['ifIndex' => 2] + $one], [['ifIndex' => 2] + $one, ['ifIndex' => 1] + $two],
         );
         $module = Module::fromName('ports');
         $this->assertInstanceOf(Ports::class, $module);
@@ -93,18 +94,18 @@ final class PortsTest extends InMemoryDbTestCase
         $device->setAttrib('ifName:eth1', 'Transit: Example [10G]');
         $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1']);
         $other = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2', 'disabled' => 1]);
-        $row = ['ifName' => 'eth1', 'ifDescr' => 'uplink', 'ifSpeed' => 4294967295, 'ifHighSpeed' => 10000, 'dot3StatsDuplexStatus' => 'fullDuplex',
+        $row = ['ifName' => 'eth1', 'ifDescr' => 'uplink', 'ifSpeed' => 4294967295, 'ifHighSpeed' => 10000, 'EtherLike-MIB::dot3StatsDuplexStatus' => 'fullDuplex',
             'ifPhysAddress' => '00 01 02 03 04 05', 'ifOperStatus' => 'up', 'ifHCInOctets' => '0', 'ifInOctets' => '9999', 'ifInDiscards' => '0'];
         $os = $this->os($device);
-        $this->discoverRows($device, [1 => $row, 2 => ['ifName' => 'eth2', 'ifDescr' => 'eth2']]);
+        $this->discoverRows($device, [['ifIndex' => 1] + $row, ['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'eth2']]);
         $this->assertEquals(10000000000, $port->fresh()->ifSpeed);
         $this->assertSame('fullDuplex', $port->fresh()->ifDuplex);
         // A vendor or an alternate transport can return extra columns alongside its counters.
         $row['ifHighSpeed'] = 100;
-        $row['dot3StatsDuplexStatus'] = 'halfDuplex';
-        $os->expects('pollPorts')->with(Mockery::on(fn ($ports) => array_keys($ports) === [1]), true)->times(4)->andReturn(
-            [1 => $row], [1 => ['ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row],
-            [1 => ['ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row], [1 => $row],
+        $row['EtherLike-MIB::dot3StatsDuplexStatus'] = 'halfDuplex';
+        $os->expects('pollPorts')->with(Mockery::on(fn ($ports) => array_column($ports, 'ifIndex') === [1]), true)->times(4)->andReturn(
+            [['ifIndex' => 1] + $row], [['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row],
+            [['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row], [['ifIndex' => 1] + $row],
         );
         $values = [];
         $store = Mockery::mock(DataStorageInterface::class);
@@ -133,7 +134,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame(['0', '900', '900', '0'], $values);
         $this->assertNull($other->fresh()->poll_time);
         $this->assertSame('fullDuplex', $port->fresh()->ifDuplex);
-        $this->discoverRows($device, [1 => $row]);
+        $this->discoverRows($device, [['ifIndex' => 1] + $row]);
         $this->assertEquals(100000000, $port->fresh()->ifSpeed);
         $this->assertSame('halfDuplex', $port->fresh()->ifDuplex);
     }
@@ -146,9 +147,9 @@ final class PortsTest extends InMemoryDbTestCase
         $port = $device->ports()->create(['ifIndex' => 1]);
         $os = $this->os($device);
         $os->expects('pollPorts')->times(3)->andReturn(
-            [1 => ['ifHCInOctets' => '0']],
-            [1 => ['ifOperStatus' => 'down', 'ifInOctets' => 'unknown']],
-            [1 => ['ifHCInOctets' => '1200']],
+            [['ifIndex' => 1, 'ifHCInOctets' => '0']],
+            [['ifIndex' => 1, 'ifOperStatus' => 'down', 'ifInOctets' => 'unknown']],
+            [['ifIndex' => 1, 'ifHCInOctets' => '1200']],
         );
         $store = Mockery::mock(DataStorageInterface::class);
         $store->expects('put')->twice();
@@ -168,6 +169,7 @@ final class PortsTest extends InMemoryDbTestCase
     {
         LibrenmsConfig::set('modules.ports.version', 2);
         $device = Device::factory()->create(['os' => 'cxr-ts']);
+        DeviceCache::setPrimary($device->device_id);
         $os = Mockery::mock(CxrTs::class)->makePartial();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('getName')->andReturn('cxr-ts');
@@ -180,11 +182,11 @@ final class PortsTest extends InMemoryDbTestCase
             'IF-MIB::ifXTable', 'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus',
         ], true)), Mockery::any(), Mockery::any())->andReturn(new SnmpResponse);
         $backend->expects('walk')->with(Mockery::any(), 'IF-MIB::ifTable', Mockery::any(), Mockery::any())
-            ->twice()->andReturn(new SnmpResponse(['ifDescr.1' => 'Ethernet 1']));
+            ->twice()->andReturn(new SnmpResponse(['IF-MIB::ifDescr.1' => 'Ethernet 1']));
         $backend->expects('walk')->with(Mockery::any(), 'CXR-TS-MIB::portTable', Mockery::any(), Mockery::any())
             ->twice()->andReturn(
-                new SnmpResponse(['baudRate.2' => '19200'], 'Error: OID not increasing: baudRate.2', 1),
-                new SnmpResponse(['portTable' => 'No Such Object available on this agent at this OID']),
+                new SnmpResponse(['CXR-TS-MIB::baudRate.2' => '19200'], 'Error: OID not increasing: baudRate.2', 1),
+                new SnmpResponse(['CXR-TS-MIB::portTable' => 'No Such Object available on this agent at this OID']),
             );
         $module = new Ports;
 
@@ -211,11 +213,11 @@ final class PortsTest extends InMemoryDbTestCase
         $device->setAttrib('ifName_tune:eth1', 'true');
         $device->setAttrib('ifSpeed:eth1', 1000000000);
         $row = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifHighSpeed' => 0, 'ifSpeed' => 100000000];
-        $this->discoverRows($device, [1 => $row]);
+        $this->discoverRows($device, [['ifIndex' => 1] + $row]);
         $port = $device->ports()->sole();
         $this->assertEquals(1000000000, $port->ifSpeed);
         $os = $this->os($device);
-        $os->expects('pollPorts')->times(3)->andReturn([1 => ['skipCounters' => true]], [1 => ['ifInOctets' => 12]], [1 => ['ifInOctets' => 42]]);
+        $os->expects('pollPorts')->times(3)->andReturn([['ifIndex' => 1, 'skipCounters' => true]], [['ifIndex' => 1, 'ifInOctets' => 12]], [['ifIndex' => 1, 'ifInOctets' => 42]]);
         $store = Mockery::mock(DataStorageInterface::class);
         $store->expects('put')->twice();
         $module = new Ports;
@@ -223,7 +225,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertNull($port->fresh()->poll_time);
 
         $device->forgetAttrib('ifSpeed:eth1');
-        $this->discoverRows($device, [1 => $row]);
+        $this->discoverRows($device, [['ifIndex' => 1] + $row]);
         $port->refresh();
         $this->assertEquals(100000000, $port->ifSpeed);
         Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(100000000))->andReturn(true);
@@ -240,10 +242,10 @@ final class PortsTest extends InMemoryDbTestCase
         $os = $this->os($device);
         $rows = [];
         foreach (range(1, 20) as $index) {
-            $rows[$index] = ['ifName' => "eth$index", 'ifDescr' => "Ethernet $index", 'ifOperStatus' => 'up', 'ifInOctets' => $index];
+            $rows[] = ['ifIndex' => $index, 'ifName' => "eth$index", 'ifDescr' => "Ethernet $index", 'ifOperStatus' => 'up', 'ifInOctets' => $index];
         }
         $this->discoverRows($device, $rows);
-        $os->expects('pollPorts')->twice()->andReturn($rows + [99 => ['ifDescr' => 'undiscovered']]);
+        $os->expects('pollPorts')->twice()->andReturn([...$rows, ['ifIndex' => 99, 'ifDescr' => 'undiscovered']]);
         $module = new Ports;
         $store = Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing();
         $module->poll($os, $store);
@@ -290,7 +292,10 @@ final class PortsTest extends InMemoryDbTestCase
         $requested = [];
         $module->poll($os, $store);
         $this->assertContains('IF-MIB::ifHCInOctets', $requested);
-        foreach (['ifTable', 'ifXTable', 'ifName', 'ifDescr', 'ifAlias', 'ifConnectorPresent'] as $field) {
+        foreach (['ifName', 'ifDescr', 'ifAlias'] as $field) {
+            $this->assertContains("IF-MIB::$field", $requested);
+        }
+        foreach (['ifTable', 'ifXTable', 'ifConnectorPresent'] as $field) {
             $this->assertNotContains("IF-MIB::$field", $requested);
         }
         $this->travel(300)->seconds();
@@ -328,7 +333,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->discoverRows($device, $os->discoverPorts());
         $ports = $device->ports()->where('ifIndex', 2)->get()->keyBy('ifIndex')->all();
 
-        $rows = $os->pollPorts($ports, false);
+        $rows = array_column($os->pollPorts(array_values($ports), false), null, 'ifIndex');
 
         $this->assertSame('up', $rows[2]['ifOperStatus']);
         $this->assertSame('22098571397723', $rows[2]['ifHCInOctets']);
@@ -344,8 +349,8 @@ final class PortsTest extends InMemoryDbTestCase
         $port = $device->ports()->create(['ifIndex' => 1, 'ifType' => 'ethernetCsmacd', 'ifName' => 'eth1']);
         $os = $this->os($device);
         $drops = ['InRuntsErrs' => '0', 'InputQueueDrops' => '5'];
-        $os->expects('pollPorts')->andReturn([1 => [
-            'ifInOctets' => '42', 'cie' => $drops, 'dot3StatsFCSErrors' => '1', 'poe' => ['PortConsumption' => 20],
+        $os->expects('pollPorts')->andReturn([[
+            'ifIndex' => 1, 'ifInOctets' => '42', 'cie' => $drops, 'dot3StatsFCSErrors' => '1', 'poe' => ['PortConsumption' => 20],
         ]]);
         $store = Mockery::mock(DataStorageInterface::class);
         $store->expects('put')->with($device, 'ports', Mockery::any(), Mockery::on(fn ($fields) => $fields['INOCTETS'] === '42'));
@@ -357,6 +362,7 @@ final class PortsTest extends InMemoryDbTestCase
     public function testSparseHighCapacityColumnUsesThe32BitCounterForMissingInterfaces(): void
     {
         $device = Device::factory()->create(['os' => 'generic']);
+        DeviceCache::setPrimary($device->device_id);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['port_association_mode' => 'ifIndex'],
         ])]));
@@ -366,15 +372,20 @@ final class PortsTest extends InMemoryDbTestCase
         $os = Mockery::mock(OS::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('getName')->andReturn('generic');
-        $os->expects('portTable')->with(['IF-MIB::ifTable', 'IF-MIB::ifXTable', 'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'], true)
-            ->andReturn([2 => ['ifOperStatus' => 'up', 'ifInOctets' => '42'], 1 => ['ifHCInOctets' => '0']]);
+        $this->mock(SnmpBackendInterface::class)->expects('walk')->times(10)->andReturnUsing(
+            fn (string $target, string $oid) => new SnmpResponse(match ($oid) {
+                'IF-MIB::ifTable' => ['IF-MIB::ifOperStatus.2' => 'up', 'IF-MIB::ifInOctets.2' => '42'],
+                'IF-MIB::ifXTable', 'IF-MIB::ifHCInOctets' => ['IF-MIB::ifHCInOctets.1' => '0'],
+                'IF-MIB::ifOperStatus' => ['IF-MIB::ifOperStatus.1' => 'up', 'IF-MIB::ifOperStatus.2' => 'up'],
+                'IF-MIB::ifInOctets' => ['IF-MIB::ifInOctets.1' => '10', 'IF-MIB::ifInOctets.2' => '42'],
+                'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus', 'IF-MIB::ifName', 'IF-MIB::ifDescr', 'IF-MIB::ifAlias' => [],
+                default => throw new \UnexpectedValueException("Unexpected SNMP walk: $oid"),
+            }),
+        );
         $os->discoverPorts();
         $this->assertSame('ifOperStatus,ifInOctets,ifHCInOctets', $device->getAttrib('ports_if_mib_columns'));
-        $os->expects('portTable')->with(['IF-MIB::ifOperStatus', 'IF-MIB::ifHCInOctets'], true)
-            ->andReturn([1 => ['ifOperStatus' => 'up', 'ifHCInOctets' => '0'], 2 => ['ifOperStatus' => 'up']]);
-        $os->expects('portTable')->with(['IF-MIB::ifInOctets'], true)->andReturn([1 => ['ifInOctets' => '10'], 2 => ['ifInOctets' => '42']]);
         $ports = $device->ports->keyBy('ifIndex')->all();
-        $rows = $os->pollPorts($ports, false);
+        $rows = array_column($os->pollPorts(array_values($ports), false), null, 'ifIndex');
         $this->assertSame('0', $rows[1]['ifHCInOctets']);
         $this->assertSame('42', $rows[2]['ifInOctets']);
         $this->assertArrayNotHasKey('ifHCInOctets', $rows[2]);
@@ -387,7 +398,7 @@ final class PortsTest extends InMemoryDbTestCase
         LibrenmsConfig::set('install_dir', $root);
         LibrenmsConfig::set('port_descr_parser', 'includes/custom.php');
         $device = Device::factory()->create();
-        $rows = [1 => ['ifDescr' => 'eth1', 'ifAlias' => 'uplink']];
+        $rows = [['ifIndex' => 1, 'ifDescr' => 'eth1', 'ifAlias' => 'uplink']];
         try {
             file_put_contents("$root/includes/custom.php", '<?php $port_ifAlias = ["descr" => $this_port["ifAlias"], "circuit" => $port_id];');
             $this->discoverRows($device, $rows);
@@ -405,30 +416,65 @@ final class PortsTest extends InMemoryDbTestCase
     public function testVendorOnlyPortsUseTheSameIdentityInDiscoveryAndPolling(): void
     {
         $device = Device::factory()->create(['os' => 'bison']);
+        DeviceCache::setPrimary($device->device_id);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['port_association_mode' => 'ifName'],
         ])]));
-        $os = Mockery::mock(Bison::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $os = Mockery::mock(Bison::class)->makePartial();
         $os->allows('getDevice')->andReturn($device);
-        $rows = [
-            1 => ['vifPort' => 'wan', 'vifName' => 'WAN uplink', 'vifRxOctets' => 42],
-            2 => ['vifPort' => 'lan', 'vifName' => 'LAN interface', 'vifRxOctets' => 15],
-        ];
-        $os->expects('portTable')->with(['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort'])->andReturn($rows);
-        $os->expects('portTable')->with(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts',
-            'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort'])->twice()->andReturn($rows, [1 => ['vifPort' => 'replacement']] + $rows);
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->expects('walk')->withArgs(fn ($target, $oid) => $oid === 'BISON-ROUTER-MIB::vifPort')->times(3)->andReturn(
+            new SnmpResponse(['BISON-ROUTER-MIB::vifPort.1' => 'wan', 'BISON-ROUTER-MIB::vifPort.2' => 'lan']),
+            new SnmpResponse(['BISON-ROUTER-MIB::vifPort.1' => 'wan', 'BISON-ROUTER-MIB::vifPort.2' => 'lan']),
+            new SnmpResponse(['BISON-ROUTER-MIB::vifPort.1' => 'replacement', 'BISON-ROUTER-MIB::vifPort.2' => 'lan']),
+        );
+        $backend->expects('walk')->times(12)->andReturnUsing(
+            fn (string $target, string $oid) => new SnmpResponse(match ($oid) {
+                'BISON-ROUTER-MIB::vifName' => ['BISON-ROUTER-MIB::vifName.1' => 'WAN uplink', 'BISON-ROUTER-MIB::vifName.2' => 'LAN interface'],
+                'BISON-ROUTER-MIB::vifRxOctets' => ['BISON-ROUTER-MIB::vifRxOctets.1' => '42', 'BISON-ROUTER-MIB::vifRxOctets.2' => '15'],
+                'BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts' => [],
+                default => throw new \UnexpectedValueException("Unexpected SNMP walk: $oid"),
+            }),
+        );
         $this->discoverRows($device, $os->discoverPorts());
         $this->assertCount(2, $device->ports);
         $known = $device->ports->where('ifName', 'wan')->keyBy('ifIndex')->all();
-        $sample = $os->pollPorts($known, false);
-        $this->assertSame([1001], array_keys($sample));
-        $this->assertSame(42, $sample[1001]['ifInOctets']);
-        $this->assertSame([], $os->pollPorts($known, true));
+        $sample = $os->pollPorts(array_values($known), false);
+        $this->assertSame([1001], array_column($sample, 'ifIndex'));
+        $this->assertSame('42', $sample[0]['ifInOctets']);
+
+        $os->allows('dataSource')->with(PollingMethodType::Snmp, PortDataSource::class)->andReturn($os);
+        $device->ports()->where('ifName', 'lan')->update(['disabled' => true]);
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->shouldNotReceive('put');
+        new Ports()->poll($os, $store);
+        $this->assertNull($known[1001]->fresh()->poll_time);
+    }
+
+    public function testExalinkPortRowsKeepTheirDerivedInterfaceIndexes(): void
+    {
+        $device = Device::factory()->create(['os' => 'exalink-fusion']);
+        DeviceCache::setPrimary($device->device_id);
+        $os = Mockery::mock(ExalinkFusion::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $this->mock(SnmpBackendInterface::class)->expects('walk')
+            ->withArgs(fn ($target, $oid) => $oid === 'EXALINK-FUSION-MIB::fusionPortTable')
+            ->andReturn(new SnmpResponse([
+                'EXALINK-FUSION-MIB::fusionPortName.2.3' => 'Line card 2 port 3',
+                'EXALINK-FUSION-MIB::fusionPortName[1][5]' => 'Line card 1 port 5',
+                'EXALINK-FUSION-MIB::fusionPortName.4' => 'Missing port index',
+                'EXALINK-FUSION-MIB::fusionPortHasSignal.1.6' => 'true',
+            ]));
+
+        $rows = $os->discoverPorts();
+
+        $this->assertSame([19 => 'Line card 2 port 3', 5 => 'Line card 1 port 5'], array_column($rows, 'ifName', 'ifIndex'));
     }
 
     public function testMoxaVendorCountersOverrideOnlyTheMeasurementsTheyReport(): void
     {
         $device = Device::factory()->create(['os' => 'mx-nos']);
+        DeviceCache::setPrimary($device->device_id);
         $device->setAttrib('ports_if_mib_columns', 'ifHCInOctets,ifInDiscards');
         $ports = [];
         foreach ([1, 2] as $index) {
@@ -437,16 +483,20 @@ final class PortsTest extends InMemoryDbTestCase
         $os = Mockery::mock(MxNos::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('getName')->andReturn('mx-nos');
-        $os->allows('portAssociationMode')->andReturn('ifIndex');
-        $os->expects('portTable')->with(['IF-MIB::ifInDiscards', 'IF-MIB::ifHCInOctets'], true)->andReturn([
-            1 => ['ifHCInOctets' => '0', 'ifInDiscards' => '23'], 2 => ['ifHCInOctets' => '99'],
-        ]);
-        $os->expects('portTable')->with(['MOXA-TCST-MIB::tcstStatGroupTable'])->andReturn([1 => [
-            'tcstStatRxTotalOctets' => '42', 'tcstStatRxMulticastPackets' => '10',
-            'tcstStatRxNonUnicastPackets' => '15', 'tcstStatRxUnknownProtosPackets' => '0',
-        ]]);
+        $this->mock(SnmpBackendInterface::class)->expects('walk')->times(7)->andReturnUsing(
+            fn (string $target, string $oid) => new SnmpResponse(match ($oid) {
+                'IF-MIB::ifName', 'IF-MIB::ifDescr', 'IF-MIB::ifAlias', 'MOXA-PORT-MIB::portConfigDescription' => [],
+                'IF-MIB::ifInDiscards' => ['IF-MIB::ifInDiscards.1' => '23'],
+                'IF-MIB::ifHCInOctets' => ['IF-MIB::ifHCInOctets.1' => '0', 'IF-MIB::ifHCInOctets.2' => '99'],
+                'MOXA-TCST-MIB::tcstStatGroupTable' => [
+                    'MOXA-TCST-MIB::tcstStatRxTotalOctets.1' => '42', 'MOXA-TCST-MIB::tcstStatRxMulticastPackets.1' => '10',
+                    'MOXA-TCST-MIB::tcstStatRxNonUnicastPackets.1' => '15', 'MOXA-TCST-MIB::tcstStatRxUnknownProtosPackets.1' => '0',
+                ],
+                default => throw new \UnexpectedValueException("Unexpected SNMP walk: $oid"),
+            }),
+        );
 
-        $rows = $os->pollPorts($ports, false);
+        $rows = array_column($os->pollPorts(array_values($ports), false), null, 'ifIndex');
         $this->assertArrayNotHasKey('ifHCInOctets', $rows[1]);
         $this->assertSame('42', $rows[1]['ifInOctets']);
         $this->assertSame('99', $rows[2]['ifHCInOctets']);
@@ -465,7 +515,7 @@ final class PortsTest extends InMemoryDbTestCase
         $port = $device->ports()->where('ifIndex', 2)->sole();
         $port->update(['ifConnectorPresent' => 'true', 'ifOperStatus' => 'up']);
         foreach ([false, true] as $selected) {
-            $rows = $os->pollPorts([2 => $port], $selected);
+            $rows = array_column($os->pollPorts([$port], $selected), null, 'ifIndex');
             $this->assertSame('down', $rows[2]['ifOperStatus']);
         }
     }
@@ -480,7 +530,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(90, $port->fresh()->ifIndex);
         $this->assertSame('G0/1', $port->fresh()->ifName);
         foreach ([false, true] as $selected) {
-            $rows = $os->pollPorts([90 => $port], $selected);
+            $rows = array_column($os->pollPorts([$port], $selected), null, 'ifIndex');
             $this->assertSame([90], array_keys($rows));
             $this->assertSame('G0/1', $rows[90]['ifName']);
             $this->assertArrayHasKey('ifInOctets', $rows[90]);
@@ -494,8 +544,8 @@ final class PortsTest extends InMemoryDbTestCase
         $device->setAttrib('ifName:eth2', 'custom');
         $port = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2', 'ifAlias' => 'custom']);
         $this->discoverRows($device, [
-            1 => ['ifName' => 'eth1', 'ifAlias' => 'custom'],
-            2 => ['ifName' => 'eth2', 'ifAlias' => 'reported'],
+            ['ifIndex' => 1, 'ifName' => 'eth1', 'ifAlias' => 'custom'],
+            ['ifIndex' => 2, 'ifName' => 'eth2', 'ifAlias' => 'reported'],
         ]);
         $this->assertEquals(2, $port->fresh()->ifIndex);
         $this->assertSame('eth2', $port->fresh()->ifName);
@@ -510,8 +560,8 @@ final class PortsTest extends InMemoryDbTestCase
         $device = Device::factory()->create();
         $source = Mockery::mock(PortDataSource::class);
         $os = $this->os($device, PollingMethodType::UnixAgent, $source);
-        $source->expects('discoverPorts')->andReturn([5 => ['ifDescr' => 'eth5']]);
-        $source->expects('pollPorts')->andReturn([5 => ['ifInOctets' => 45]]);
+        $source->expects('discoverPorts')->andReturn([['ifIndex' => 5, 'ifDescr' => 'eth5']]);
+        $source->expects('pollPorts')->andReturn([['ifIndex' => 5, 'ifInOctets' => 45]]);
         $module = new Ports;
         $module->discover($os);
         $module->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
@@ -526,14 +576,14 @@ final class PortsTest extends InMemoryDbTestCase
         ])]));
         $device->setAttrib('ifName:eth2', 'Local alias');
         $rows = [
-            1 => ['ifName' => 'eth1', 'ifDescr' => 'Uplink', 'ifAlias' => '   '],
-            2 => ['ifDescr' => 'eth2', 'ifAlias' => 'Reported alias'],
-            3 => ['ifName' => 'eth3', 'ifDescr' => 'Downlink', 'ifAlias' => 'Original alias'],
-            4 => ['ifName' => 'eth4', 'ifDescr' => 'Customer port', 'ifAlias' => 'Vendor alias'],
+            1 => ['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Uplink', 'ifAlias' => '   '],
+            2 => ['ifIndex' => 2, 'ifDescr' => 'eth2', 'ifAlias' => 'Reported alias'],
+            3 => ['ifIndex' => 3, 'ifName' => 'eth3', 'ifDescr' => 'Downlink', 'ifAlias' => 'Original alias'],
+            4 => ['ifIndex' => 4, 'ifName' => 'eth4', 'ifDescr' => 'Customer port', 'ifAlias' => 'Vendor alias'],
         ];
         $os = Mockery::mock(OS::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $os->allows('getDevice')->andReturn($device);
-        $os->expects('discoverPortRows')->andReturn($rows);
+        $os->expects('discoverPortRows')->andReturn(array_values($rows));
 
         $this->discoverRows($device, $os->discoverPorts());
         $ports = $device->ports()->get()->keyBy('ifIndex');
@@ -547,9 +597,13 @@ final class PortsTest extends InMemoryDbTestCase
             3 => ['ifName' => 'eth5', 'ifAlias' => 'Replacement alias', 'ifInOctets' => '30', 'keepStoredAlias' => true] + $rows[3],
             4 => ['ifAlias' => '', 'ifInOctets' => '40', 'keepStoredAlias' => true] + $rows[4],
         ];
-        $os->expects('pollPortRows')->with($ports->all(), false)->andReturn($samples);
+        $os->allows('dataSource')->with(PollingMethodType::Snmp, PortDataSource::class)->andReturn($os);
+        $os->expects('pollPortRows')->with(Mockery::on(fn ($known) => array_column($known, 'ifIndex') === [1, 2, 3, 4]), false)
+            ->andReturn(array_values($samples));
 
-        $this->assertSame([1 => $samples[1], 2 => $samples[2], 4 => $samples[4]], $os->pollPorts($ports->all(), false));
+        new Ports()->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([1 => 10, 2 => 20, 3 => null, 4 => 40], $device->ports()->orderBy('ifIndex')->pluck('ifInOctets', 'ifIndex')->all());
     }
 
     private function recordedDevice(string $osName, string $community): OS
@@ -568,7 +622,7 @@ final class PortsTest extends InMemoryDbTestCase
         return OS::make($attributes);
     }
 
-    /** @param array<array-key, array<string, mixed>> $rows */
+    /** @param list<array{ifIndex: int, ...<string, mixed>}> $rows */
     private function discoverRows(Device $device, array $rows): void
     {
         LibrenmsConfig::set('modules.ports.version', 2);

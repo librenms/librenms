@@ -200,20 +200,20 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
-
-        return $this->portAssociationMode() === 'ifAlias' ? $this->withPortAliases($ports) : $ports;
+        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
     }
 
     private function withPortAliases(array $ports): array
     {
-        foreach ($this->portTable('SW-MIB::swFCPortName') as $index => $values) {
+        $ports = array_column($ports, null, 'ifIndex');
+        $rows = SnmpQuery::walk('SW-MIB::swFCPortName')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => $values) {
             $index = (int) $index + 1073741823;
-            if (isset($ports[$index], $values['swFCPortName'])) {
-                $ports[$index]['ifAlias'] = $values['swFCPortName'];
+            if (isset($ports[$index], $values['SW-MIB::swFCPortName'])) {
+                $ports[$index]['ifAlias'] = $values['SW-MIB::swFCPortName'];
             }
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }

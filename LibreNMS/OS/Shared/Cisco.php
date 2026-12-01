@@ -1727,15 +1727,27 @@ class Cisco extends OS implements
     {
         $ports = parent::discoverPortRows();
         foreach ($ports as &$port) {
-            if (isset($port['vlanTrunkPortEncapsulationOperType'])) {
-                $port['ifTrunk'] = $port['vlanTrunkPortEncapsulationOperType'] === 'notApplicable' ? null : $port['vlanTrunkPortEncapsulationOperType'];
-                if ($port['ifTrunk'] !== null && isset($port['vlanTrunkPortNativeVlan'])) {
-                    $port['ifVlan'] = $port['vlanTrunkPortNativeVlan'];
+            if (isset($port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
+                $encapsulation = $port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
+                $port['ifTrunk'] = $encapsulation === 'notApplicable' ? null : $encapsulation;
+                if ($port['ifTrunk'] !== null && isset($port['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'])) {
+                    $port['ifVlan'] = $port['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'];
                 }
             }
-            if (isset($port['vmVlan'])) {
-                $port['ifVlan'] = $port['vmVlan'];
+            if (isset($port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
+                $port['ifVlan'] = $port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
             }
+            $port += $this->mapPortFields($port, [
+                'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
+                'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
+                'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',
+                'pagpPartnerLearnMethod' => 'CISCO-PAGP-MIB::pagpPartnerLearnMethod',
+                'pagpPartnerIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerIfIndex',
+                'pagpPartnerGroupIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerGroupIfIndex',
+                'pagpEthcOperationMode' => 'CISCO-PAGP-MIB::pagpEthcOperationMode',
+                'pagpDeviceId' => 'CISCO-PAGP-MIB::pagpDeviceId',
+                'pagpGroupIfIndex' => 'CISCO-PAGP-MIB::pagpGroupIfIndex',
+            ]);
         }
 
         return $ports;

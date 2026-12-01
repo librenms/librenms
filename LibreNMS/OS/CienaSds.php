@@ -214,24 +214,26 @@ class CienaSds extends OS
         if (! in_array($this->getDevice()->hardware, ['170-5170-905', '154-8700-930'], true)) {
             return $ports;
         }
-        foreach ($this->portTable('CIENA-CES-PM::cienaCesPmExtendedTxRxStatisticsBinEntry') as $index => $row) {
+        $ports = array_column($ports, null, 'ifIndex');
+        $rows = SnmpQuery::walk('CIENA-CES-PM::cienaCesPmExtendedTxRxStatisticsBinEntry')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => $row) {
             if (ctype_digit((string) $index) && isset($ports[$index - 900000])) {
                 $ports[$index - 900000] = $this->mapPortFields($row, [
-                    'ifHCInOctets' => 'cienaCesPmExtendedTxRxStatsBinRxBytes',
-                    'ifHCInUcastPkts' => 'cienaCesPmExtendedTxRxStatsBinRxPkts',
-                    'ifHCInMulticastPkts' => 'cienaCesPmExtendedTxRxStatsBinRxMcastPkts',
-                    'ifHCInBroadcastPkts' => 'cienaCesPmExtendedTxRxStatsBinRxBcastPkts',
-                    'ifHCOutOctets' => 'cienaCesPmExtendedTxRxStatsBinTxBytes',
-                    'ifHCOutUcastPkts' => 'cienaCesPmExtendedTxRxStatsBinTxPkts',
-                    'ifHCOutMulticastPkts' => 'cienaCesPmExtendedTxRxStatsBinTxMcastPkts',
-                    'ifHCOutBroadcastPkts' => 'cienaCesPmExtendedTxRxStatsBinTxBcastPkts',
-                    'ifInErrors' => 'cienaCesPmExtendedTxRxStatsBinRxCrcErrorPkts',
-                    'ifOutErrors' => 'cienaCesPmExtendedTxRxStatsBinTxCrcErrorPkts',
-                    'ifInDiscards' => 'cienaCesPmExtendedTxRxStatsBinInDiscards',
+                    'ifHCInOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBytes',
+                    'ifHCInUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxPkts',
+                    'ifHCInMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxMcastPkts',
+                    'ifHCInBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBcastPkts',
+                    'ifHCOutOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBytes',
+                    'ifHCOutUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxPkts',
+                    'ifHCOutMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxMcastPkts',
+                    'ifHCOutBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBcastPkts',
+                    'ifInErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxCrcErrorPkts',
+                    'ifOutErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxCrcErrorPkts',
+                    'ifInDiscards' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinInDiscards',
                 ]) + $ports[$index - 900000];
             }
         }
 
-        return $ports;
+        return array_values($ports);
     }
 }
