@@ -67,6 +67,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use LibreNMS\Alert\AlertData;
@@ -84,6 +85,7 @@ use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidTableColumnException;
+use LibreNMS\Exceptions\SecretDecryptionException;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Syslog\Entry;
 use LibreNMS\Syslog\Processor;
@@ -2743,7 +2745,15 @@ function update_device_snmp(Device $device, array $input): void
         $validated = Validator::make($credentials, $type->definition()->rules())->validate();
         $data = $type->data($validated);
         $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
-            ->first(fn (Secret $candidate) => $type->data($candidate->data) == $data);
+            ->first(function (Secret $candidate) use ($type, $data) {
+                try {
+                    return $type->data($candidate->data) == $data;
+                } catch (SecretDecryptionException) {
+                    Log::warning('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $candidate->id]);
+
+                    return false;
+                }
+            });
 
         if ($secret === null
             && $oldSecret !== null

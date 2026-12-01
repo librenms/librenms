@@ -39,9 +39,11 @@ use App\Models\WirelessSensor;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Tests\DBTestCase;
+use Spatie\Permission\Models\Permission;
 
 final class BasicApiTest extends DBTestCase
 {
@@ -850,6 +852,80 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame(1161, $snmpMethod->settings['port']);
         $this->assertSame(SecretType::SnmpCommunity, $snmpMethod->secret->secret_type);
         $this->assertSame('public', $snmpMethod->secret->data['community']);
+    }
+
+    public function testUpdateDeviceReusesValidSnmpSecretAfterUndecryptableCandidate(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-match-broken.domain.local']);
+        $broken = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
+        \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
+        $valid = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'match-community']]);
+        $count = Secret::count();
+        Log::spy();
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['snmpver', 'community'],
+            'data' => ['v2c', 'match-community'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $this->assertSame($valid->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertSame($count, Secret::count());
+        $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
+        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
+    }
+
+    public function testUpdateDeviceCreatesSnmpSecretAfterUndecryptableCandidate(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-create-broken.domain.local']);
+        $broken = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
+        \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
+        $count = Secret::count();
+        Log::spy();
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['snmpver', 'community'],
+            'data' => ['v2c', 'new-unique-community'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $secret = $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret;
+        $this->assertNotSame($broken->id, $secret->id);
+        $this->assertSame('new-unique-community', $secret->data['community']);
+        $this->assertSame($count + 1, Secret::count());
+        $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
+        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
+    }
+
+    public function testUpdateDeviceCannotCreateSnmpSecretWithoutPermissionAfterUndecryptableCandidate(): void
+    {
+        $user = User::factory()->create();
+        foreach (['api.access', 'device.viewAll', 'device.update', 'secret.viewAll'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $token = $user->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-denied-broken.domain.local']);
+        $broken = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
+        \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
+        $count = Secret::count();
+        Log::spy();
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['snmpver', 'community'],
+            'data' => ['v2c', 'new-unique-community'],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertForbidden();
+
+        $this->assertNull($device->fresh()->pollingMethod(PollingMethodType::Snmp));
+        $this->assertSame($count, Secret::count());
+        $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
+        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
     }
 
     public function testUpdateDeviceUpdatesUnsharedSnmpSecret(): void
