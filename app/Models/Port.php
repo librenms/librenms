@@ -57,6 +57,7 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -381,6 +382,13 @@ class Port extends DeviceRelatedModel
             $query->where($this->qualifyColumn('ifInErrors_delta'), $operator, 0, $boolean)
                 ->where($this->qualifyColumn('ifOutErrors_delta'), $operator, 0, $boolean);
         });
+    }
+
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
     }
 
     /**
