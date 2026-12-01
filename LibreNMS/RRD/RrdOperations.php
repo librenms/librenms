@@ -161,6 +161,14 @@ class RrdOperations
         return "port-id$port_id" . (empty($suffix) ? '' : '-' . $suffix);
     }
 
+    /**
+     * rename an rrdfile, can only be done on the LibreNMS server hosting the rrd files
+     *
+     * @param  Device  $device  Device model
+     * @param  string|array<string|int>  $oldname  RRD name array as used with rrd_name()
+     * @param  string|array<string|int>  $newname  RRD name array as used with rrd_name()
+     * @return bool indicating rename success or failure
+     */
     public function renameFile(Device $device, string|array $oldname, string|array $newname): bool
     {
         $oldpath = $this->name($device->hostname, $oldname);
@@ -186,6 +194,11 @@ class RrdOperations
         return true;
     }
 
+    /**
+     * Public function to return the RRD filename for a given host and file
+     *
+     * @param  string|array<string|int>  $filename  the rrd filename, will be joined with - if an array
+     */
     public function name(string $hostname, array|string $filename): RrdPath
     {
         return RrdPath::make($hostname, (is_array($filename) ? implode('-', $filename) : $filename) . '.rrd');
@@ -244,6 +257,15 @@ class RrdOperations
         return $files;
     }
 
+    /**
+     * Get array of rrd files for specific application.
+     *
+     * @param  array<string, mixed>  $device  device for which we get the rrd's
+     * @param  int  $app_id  application id on the device
+     * @param  string  $app_name  name of app to be searched
+     * @param  string|null  $category  which category of graphs are searched
+     * @return list<string> array of rrd files for this host
+     */
     public function getRrdApplicationArrays($device, $app_id, $app_name, $category = null): array
     {
         $entries = [];
@@ -363,11 +385,22 @@ class RrdOperations
         }
     }
 
+    /**
+     * Remove invalid characters from the rrd description
+     *
+     * @param  string  $descr
+     */
     public static function safeDescr($descr): string
     {
         return (string) preg_replace('/[^a-zA-Z0-9,._\-\/\ ]/', ' ', $descr);
     }
 
+    /**
+     * Escapes strings and sets them to a fixed length for use with RRDtool
+     *
+     * @param  string  $descr  the string to escape
+     * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
+     */
     public static function fixedSafeDescr($descr, $length): string
     {
         $result = Rewrite::shortenIfName($descr);
