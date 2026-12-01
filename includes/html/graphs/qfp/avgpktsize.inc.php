@@ -12,7 +12,6 @@
  * @copyright  2019 LibreNMS
  * @author     Pavle Obradovic <pobradovic08@gmail.com>
  */
-
 $colour_area_in = 'AA66AA';
 $colour_line_in = '330033';
 
