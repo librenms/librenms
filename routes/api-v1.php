@@ -23,4 +23,10 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
 
     Route::apiResource('ports', V1\PortController::class)->only(['index', 'show']);
     Route::get('ports/{port}/device', [V1\DeviceController::class, 'showForPort'])->name('ports.device');
+
+    Route::apiResource('custom-maps', V1\CustomMapController::class)
+        ->parameters(['custom-maps' => 'customMap'])
+        ->only(['index', 'show', 'store']);
+    Route::get('custom-maps/{customMap}/layout', [V1\CustomMapLayoutController::class, 'show'])->name('custom-maps.layout');
+    Route::put('custom-maps/{customMap}/layout', [V1\CustomMapLayoutController::class, 'update'])->name('custom-maps.layout.update');
 });
