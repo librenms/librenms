@@ -24,7 +24,9 @@
 
 namespace LibreNMS\Tests\Feature\Modules;
 
+use App\Discovery\Sensor as SensorDiscovery;
 use App\Facades\DeviceCache;
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -45,6 +47,7 @@ use LibreNMS\Polling\Method\Methods\UnixAgentPollingMethod;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Tests\Traits\FakesPollingMethods;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class SensorsTest extends InMemoryDbTestCase
 {
@@ -149,6 +152,65 @@ EOT;
 
         $this->assertSame([], $updated);
         $this->assertSame($sensor_ids, $this->device->sensors()->orderBy('sensor_index')->pluck('sensor_id')->all());
+    }
+
+    #[DataProvider('batteryLimitCases')]
+    public function testBatteryLimitsOnRediscovery(bool $sourceChanged, string $custom, bool $guessLimits, array $expected): void
+    {
+        LibrenmsConfig::set('sensors.guess_limits', $guessLimits);
+        $xppcOid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
+        $upsMibOid = '.1.3.6.1.2.1.33.1.2.5.0';
+        $attributes = [
+            'device_id' => $this->device->device_id,
+            'poller_type' => 'snmp',
+            'sensor_class' => 'voltage',
+            'sensor_type' => 'netagent2',
+            'sensor_index' => '3',
+            'sensor_descr' => 'Battery',
+        ];
+        $existing = Sensor::factory()->create($attributes + [
+            'sensor_oid' => $xppcOid,
+            'sensor_current' => 27,
+            'sensor_custom' => $custom,
+            'sensor_limit' => 30,
+            'sensor_limit_warn' => 28,
+            'sensor_limit_low_warn' => 18,
+            'sensor_limit_low' => 10,
+        ]);
+
+        $oid = $sourceChanged ? $upsMibOid : $xppcOid;
+        $discovery = new SensorDiscovery($this->device);
+        $discovery->discover(new Sensor($attributes + [
+            'sensor_oid' => $oid,
+            'sensor_current' => $sourceChanged ? 81.4 : 27.5,
+            'sensor_limit' => null,
+            'sensor_limit_warn' => null,
+            'sensor_limit_low_warn' => null,
+            'sensor_limit_low' => null,
+        ]));
+        $discovery->sync(sensor_class: 'voltage', poller_type: 'snmp');
+
+        $battery = $this->device->sensors()->sole();
+        $this->assertSame($existing->sensor_id, $battery->sensor_id);
+        $this->assertSame($oid, $battery->sensor_oid);
+        $this->assertSame($custom, $battery->sensor_custom);
+        foreach (array_combine(Sensor::LIMITS, $expected) as $limit => $value) {
+            if ($value === null) {
+                $this->assertNull($battery->$limit);
+            } else {
+                $this->assertEqualsWithDelta($value, $battery->$limit, 0.001);
+            }
+        }
+    }
+
+    public static function batteryLimitCases(): array
+    {
+        return [
+            'recalculate automatic limits' => [true, 'No', true, [93.61, null, null, 69.19]],
+            'clear old limits when guessing is disabled' => [true, 'No', false, [null, null, null, null]],
+            'keep custom limits' => [true, 'Yes', true, [30, 28, 18, 10]],
+            'keep limits when the OID is unchanged' => [false, 'No', true, [30, 28, 18, 10]],
+        ];
     }
 
     public function testIpmitoolRunsOnceForAllClasses(): void
