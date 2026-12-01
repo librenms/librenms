@@ -20,4 +20,3 @@ oids:
         - IF-MIB::ifType
         - IF-MIB::ifOperStatus
         - EtherLike-MIB::dot3StatsDuplexStatus
-        - EtherLike-MIB::dot3StatsTable

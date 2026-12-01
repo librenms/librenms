@@ -225,6 +225,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(4525, $down->ifLastChange);
         $this->assertEquals($lastSample, $down->poll_time);
         $this->assertEmpty(array_intersect($linkProperties, $requested));
+        $this->assertDoesNotMatchRegularExpression('/EtherLike-MIB::|CISCO-POWER-ETHERNET-EXT-MIB::|CISCO-STACK-MIB::portIfIndex/', implode("\n", $requested));
     }
 
     public function testAirfiberLtuUsesCumulativePacketCounters(): void
@@ -244,25 +245,25 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame('6', $rows[2]['ifHCOutUcastPkts']);
     }
 
-    public function testEtherLikeCountersAreStoredWhenTheIndexColumnIsMissing(): void
+    public function testPortsWritesInterfaceCountersAndCiscoDrops(): void
     {
         LibrenmsConfig::set('modules.ports.version', 2);
         $device = Device::factory()->create();
-        foreach ([1, 2] as $index) {
-            $device->ports()->create(['ifIndex' => $index, 'ifType' => 'ethernetCsmacd']);
-        }
+        $port = $device->ports()->create(['ifIndex' => 1, 'ifType' => 'ethernetCsmacd', 'ifName' => 'eth1']);
         $os = $this->os($device);
-        $os->expects('pollPorts')->andReturn([1 => ['dot3StatsFCSErrors' => '0'], 2 => ['dot3StatsIndex' => '2']]);
+        $drops = ['InRuntsErrs' => '0', 'InputQueueDrops' => '5'];
+        $os->expects('pollPorts')->andReturn([1 => [
+            'ifInOctets' => '42', 'cie' => $drops, 'dot3StatsFCSErrors' => '1', 'poe' => ['PortConsumption' => 20],
+        ]]);
         $store = Mockery::mock(DataStorageInterface::class);
-        $store->expects('put')->with($device, 'ports', Mockery::any(), Mockery::any())->twice();
-        $store->expects('put')->with($device, 'dot3', Mockery::any(), Mockery::on(fn ($fields) => $fields['dot3StatsFCSErrors'] === '0'));
+        $store->expects('put')->with($device, 'ports', Mockery::any(), Mockery::on(fn ($fields) => $fields['INOCTETS'] === '42'));
+        $store->expects('put')->with($device, 'drops', Mockery::on(fn ($tags) => $tags['rrd_name'] === Rrd::portName($port->port_id, 'cie')), $drops);
 
         new Ports()->poll($os, $store);
     }
 
     public function testSparseHighCapacityColumnUsesThe32BitCounterForMissingInterfaces(): void
     {
-        LibrenmsConfig::set('enable_ports_etherlike', false);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['port_association_mode' => 'ifIndex'],
