@@ -20,8 +20,13 @@ class RrdNameTest extends TestCase
 {
     public function testLegacyPortPollingUsesGlobalFacadeAlias(): void
     {
+        $stored_rrd_name = null;
         $datastore = Mockery::mock();
-        $datastore->shouldReceive('put')->once();
+        $datastore->shouldReceive('put')->once()->withArgs(function ($device, $measurement, $tags) use (&$stored_rrd_name): bool {
+            $stored_rrd_name = $tags['rrd_name'] ?? null;
+
+            return true;
+        });
         $this->app->instance('Datastore', $datastore);
 
         $device = ['os' => 'ios', 'hostname' => 'test'];
@@ -32,7 +37,7 @@ class RrdNameTest extends TestCase
 
         require base_path('includes/polling/ports/cisco-if-extension.inc.php');
 
-        $this->assertSame('port-id17-cie', $rrd_name);
+        $this->assertSame('port-id17-cie', $stored_rrd_name);
     }
 
     public function testFilesystemPathsAndPrefixPurge(): void
