@@ -1,7 +1,8 @@
-os: moxa-iologik
+os: iologik
 text: 'Moxa ioLogik'
 type: iot
 icon: moxa
+mib_dir: moxa
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:
