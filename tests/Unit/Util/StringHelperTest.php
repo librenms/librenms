@@ -53,6 +53,12 @@ final class StringHelperTest extends TestCase
         $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
         $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
         $this->assertEquals('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+        $this->assertEquals('1号机 2号机', StringHelpers::inferEncoding("1\xBA\xC5\xBB\xFA 2\xBA\xC5\xBB\xFA"));
+        $this->assertEquals('A区 B区', StringHelpers::inferEncoding("A\xC7\xF8 B\xC7\xF8"));
+        // Western letters and punctuation inside words are valid GB pairs, but not GB text
+        $this->assertEquals('Informação e Comunicação', StringHelpers::inferEncoding("Informa\xE7\xE3o e Comunica\xE7\xE3o"));
+        $this->assertEquals('Größe und Größe', StringHelpers::inferEncoding("Gr\xF6\xDFe und Gr\xF6\xDFe"));
+        $this->assertEquals('It’s col·legi Madrid–Barcelona', StringHelpers::inferEncoding("It\x92s col\xB7legi Madrid\x96Barcelona"));
 
         // Huawei SmartAX MA5608T returns GBK-encoded "风机盒" (fan box) in
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361

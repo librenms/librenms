@@ -85,7 +85,10 @@ class StringHelpers
         // Detect GB multi-byte pattern: strict GB2312 range (0xA1-0xF7, 0xA1-0xFE)
         // or GBK extended range (0x81-0xA0, 0x40-0x7E/0x80-0xFE). Count occurrences to avoid
         // false positives from Western encodings like CP850 which may have single high-byte pairs.
-        $gbPatternCount = preg_match_all('/[\xA1-\xF7][\xA1-\xFE]|[\x81-\xA0][\x40-\x7E\x80-\xFE]/s', $string);
+        // Western accented letters and punctuation inside a word look like GB characters too (ção, öß, ’s, –B):
+        // a pair whose second byte is an ASCII letter, or that sits between two ASCII letters, does not count.
+        $gbChar = '(?:[\xA1-\xF7][\xA1-\xFE]|[\x81-\xA0][\x40\x5B-\x60\x7B-\x7E\x80-\xFE])';
+        $gbPatternCount = preg_match_all("/(?<![A-Za-z])$gbChar|$gbChar(?![A-Za-z])/s", $string);
         $hasGbPattern = $gbPatternCount >= 2;
 
         if ($hasGbPattern) {
