@@ -10,22 +10,26 @@ class CxrTs extends Generic
      * @author     PipoCanaja <PipoCanaja@gmail.com>
      * @copyright  PipoCanaja 2018
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $rows = SnmpQuery::enumStrings()->walk('CXR-TS-MIB::portTable')->throwIfFailed()->valuesByIndex();
 
         return $this->withSerialPorts($ports, $rows);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $oids = ['CXR-TS-MIB::portTable', 'CXR-TS-MIB::portStatsTable'];
 
         $rows = SnmpQuery::enumStrings()->walk($oids)->throwIfFailed()->valuesByIndex();
 
-        return $this->withSerialPorts($ports, $rows);
+        return $this->samplesForKnownPorts($this->withSerialPorts($ports, $rows), $knownPorts);
     }
 
     /**

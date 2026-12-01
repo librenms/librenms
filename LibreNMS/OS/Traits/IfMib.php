@@ -14,7 +14,7 @@ trait IfMib
     /** @return list<array{ifIndex: int, ...<string, mixed>}> */
     public function discoverPorts(): array
     {
-        return $this->discoverPortRows();
+        return array_values($this->transformPortRows($this->readIfMibInventory()));
     }
 
     /** @return list<string> */
@@ -24,7 +24,7 @@ trait IfMib
     }
 
     /** @return list<array{ifIndex: int, ...<string, mixed>}> */
-    protected function discoverPortRows(): array
+    private function readIfMibInventory(): array
     {
         $ifX = $this->hasBrokenIfXEntry()
             ? ['ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts']
@@ -59,10 +59,29 @@ trait IfMib
             return [];
         }
 
+        return $this->samplesForKnownPorts($this->transformPortRows($this->readIfMibSamples($ports, $selected)), $ports);
+    }
+
+    /**
+     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $rows
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     */
+    protected function transformPortRows(array $rows): array
+    {
+        return $rows;
+    }
+
+    /**
+     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $rows
+     * @param  list<Port>  $ports
+     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     */
+    final protected function samplesForKnownPorts(array $rows, array $ports): array
+    {
         $knownIndexes = array_fill_keys(array_column($ports, 'ifIndex'), true);
 
         return array_values(array_filter(
-            $this->pollPortRows($ports, $selected),
+            $rows,
             fn ($row) => isset($knownIndexes[$row['ifIndex']]),
         ));
     }
@@ -71,7 +90,7 @@ trait IfMib
      * @param  list<Port>  $knownPorts
      * @return list<array{ifIndex: int, ...<string, mixed>}>
      */
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    private function readIfMibSamples(array $knownPorts, bool $selected): array
     {
         $knownPorts = array_column($knownPorts, null, 'ifIndex');
         $extraOids = $this->portPollingOids($selected);

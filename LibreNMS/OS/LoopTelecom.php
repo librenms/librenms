@@ -6,16 +6,20 @@ use SnmpQuery;
 
 class LoopTelecom extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
         return $this->ethernetPortRows([]);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
+        if ($knownPorts === []) {
+            return [];
+        }
+
         $rows = SnmpQuery::walk('L-AM3440-A-Private::ethernetCountTable')->throwIfFailed()->valuesByIndex();
 
-        return $this->ethernetPortRows(array_column($rows, null, 'L-AM3440-A-Private::ethernetCountName'));
+        return $this->samplesForKnownPorts($this->ethernetPortRows(array_column($rows, null, 'L-AM3440-A-Private::ethernetCountName')), $knownPorts);
     }
 
     /**

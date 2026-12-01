@@ -7,22 +7,26 @@ use SnmpQuery;
 
 class MxNos extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $rows = SnmpQuery::walk('MOXA-PORT-MIB::portConfigDescription')->throwIfFailed()->valuesByIndex();
 
         return $this->withMoxaPortData($ports, $rows);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $oids = ['MOXA-TCST-MIB::tcstStatGroupTable', 'MOXA-PORT-MIB::portConfigDescription'];
 
         $rows = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex();
 
-        return $this->withMoxaPortData($ports, $rows);
+        return $this->samplesForKnownPorts($this->withMoxaPortData($ports, $rows), $knownPorts);
     }
 
     /**

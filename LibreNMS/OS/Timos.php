@@ -1444,17 +1444,21 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
     ];
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
+        return $this->withVrfPorts(parent::discoverPorts(), self::VRF_PORT_METADATA);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $map = array_intersect_key(self::VRF_PORT_METADATA, array_flip(self::PORT_IDENTITY_COLUMNS)) + self::VRF_PORT_COUNTERS;
 
-        return $this->withVrfPorts($ports, $map);
+        return $this->samplesForKnownPorts($this->withVrfPorts($ports, $map), $knownPorts);
     }
 
     private function withVrfPorts(array $ports, array $map): array

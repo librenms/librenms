@@ -6,9 +6,9 @@ use SnmpQuery;
 
 class Slms extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = array_column(parent::discoverPortRows(), null, 'ifIndex');
+        $ports = array_column(parent::discoverPorts(), null, 'ifIndex');
         $physical = [];
         $rows = SnmpQuery::enumStrings()
             ->walk('ZHONE-INTERFACE-TRANSLATION-MIB::zhonePhysicalIfIndex')->throwIfFailed()->valuesByIndex();

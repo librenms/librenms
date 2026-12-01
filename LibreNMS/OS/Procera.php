@@ -10,20 +10,24 @@ class Procera extends Shared\Unix
      * @author     Paul Heinrichs <pdheinrichs@gmail.com>
      * @copyright  2017 Paul Heinrichs
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia']);
 
         return array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex'));
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
 
-        return array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex'));
+        return $this->samplesForKnownPorts(array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex')), $knownPorts);
     }
 
     /**

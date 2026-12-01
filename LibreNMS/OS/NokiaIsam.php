@@ -6,9 +6,9 @@ use SnmpQuery;
 
 class NokiaIsam extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $ihub = SnmpQuery::context('ihub')->enumStrings()
             ->walk(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed'])->throwIfFailed()->valuesByIndex();
 
@@ -47,9 +47,13 @@ class NokiaIsam extends Generic
         return $context->valuesByIndex();
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $ihub = $this->ihubPortRows($this->ifMibOids([...self::PORT_IDENTITY_COLUMNS, ...$this->portMetricColumns()]));
         $ports = $this->portRowsFromIndexes(array_replace_recursive(array_column($ports, null, 'ifIndex'), $ihub ?? []));
         $ports = $this->withCustomerAliases($ports);
@@ -61,6 +65,6 @@ class NokiaIsam extends Generic
             }
         }
 
-        return $ports;
+        return $this->samplesForKnownPorts($ports, $knownPorts);
     }
 }

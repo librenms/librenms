@@ -125,14 +125,18 @@ class AirosAf extends OS implements
         ];
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        return $this->withRadioStats(parent::discoverPortRows(), ['UBNT-AirFIBER-MIB::rxOctetsOK']);
+        return $this->withRadioStats(parent::discoverPorts(), ['UBNT-AirFIBER-MIB::rxOctetsOK']);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->withRadioStats(parent::pollPortRows($knownPorts, $selected), 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry');
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        return $this->withRadioStats(parent::pollPorts($knownPorts, $selected), 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry');
     }
 
     private function withRadioStats(array $ports, string|array $oids): array

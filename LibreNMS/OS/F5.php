@@ -98,17 +98,7 @@ class F5 extends OS implements OSPolling
         }
     }
 
-    protected function discoverPortRows(): array
-    {
-        return $this->withBigIpInterfaceStats(parent::discoverPortRows());
-    }
-
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        return $this->withBigIpInterfaceStats(parent::pollPortRows($knownPorts, $selected));
-    }
-
-    private function withBigIpInterfaceStats(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         $version = $this->getDevice()->version ?? '';
         if (version_compare($version, '11.2.0', '<') || version_compare($version, '11.7', '>=')) {

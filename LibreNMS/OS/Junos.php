@@ -607,22 +607,26 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      * @author     Ruslan Magomedov <rmagomedov.iam@yahoo.com>
      * @copyright  2019 Ruslan Magomedov
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $rows = SnmpQuery::enumStrings()
             ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus')->throwIfFailed()->valuesByIndex();
 
         return $this->withVirtualChassisPorts($ports, $rows);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $rows = SnmpQuery::enumStrings()
             ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable')->throwIfFailed()->valuesByIndex();
 
-        return $this->withVirtualChassisPorts($ports, $rows);
+        return $this->samplesForKnownPorts($this->withVirtualChassisPorts($ports, $rows), $knownPorts);
     }
 
     private function withVirtualChassisPorts(array $ports, array $rows): array

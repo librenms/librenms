@@ -6,14 +6,18 @@ use SnmpQuery;
 
 class ExalinkFusion extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
         return $this->fusionPortRows();
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->fusionPortRows();
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        return $this->samplesForKnownPorts($this->fusionPortRows(), $knownPorts);
     }
 
     /** @return array<int, array<string, mixed>> */

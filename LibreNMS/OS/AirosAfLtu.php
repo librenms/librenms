@@ -127,18 +127,22 @@ class AirosAfLtu extends OS implements
         return $sensors;
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $ethernet = SnmpQuery::enumStrings()
             ->walk('UBNT-AFLTU-MIB::afLTUethConnected')->throwIfFailed()->valuesByIndex()[0] ?? [];
 
         return $this->withEthernetStats($ports, $ethernet);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
         if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
             $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
