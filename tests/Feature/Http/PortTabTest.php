@@ -3,7 +3,9 @@
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
+use App\Models\JuniAtmVp;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -43,6 +45,24 @@ final class PortTabTest extends TestCase
             ->assertSee('<span class="pagemenu-selected">', false);
     }
 
+    public function testPoeViewFollowsTheStoredReadings(): void
+    {
+        $port = $this->port();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]))
+            ->assertDontSee("port/$port->port_id?view=poe", false);
+
+        PortPoe::factory()->for($port)->create(['consumption' => 4.5]);
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
+            ->assertSeeText('Latest PoE readings')
+            ->assertSeeText('PoE power history')
+            ->assertSee('type=port_poe', false);
+    }
+
     public function testNotesViewAndSave(): void
     {
         $port = $this->port();
@@ -75,6 +95,20 @@ final class PortTabTest extends TestCase
             ->assertSee('Users &lt;10&gt;', false)
             ->assertSee('eth2')
             ->assertSee('(U)');
+    }
+
+    public function testAtmVpsGraphTheirPortAndVp(): void
+    {
+        $port = $this->port();
+        JuniAtmVp::factory()->create(['port_id' => $port->port_id, 'vp_id' => 7]);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => 'cells']))
+            ->assertOk()
+            ->assertSee('VP7')
+            ->assertSee('type=port_atmvp_cells', false)
+            ->assertSee("id=$port->port_id", false)
+            ->assertSee('vp=7', false);
     }
 
     public function testMenuLinksUseQueryString(): void
