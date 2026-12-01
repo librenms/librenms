@@ -158,6 +158,7 @@ return [
     'port_type' => 'Port Type',
     'errors' => 'Errors',
     'security_status' => 'Port security status (:status)',
+    'discards' => 'Discards',
     'groups' => [
         'updated' => ':port: groups updated',
         'none' => ':port no update requested',
