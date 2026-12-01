@@ -1,5 +1,3 @@
-# The gateway serves the pCO variables of the unit behind it as scalars, analog ones as
-# Opaque floats, and -32768 for a probe the unit does not have.
 modules:
     sensors:
         temperature:
