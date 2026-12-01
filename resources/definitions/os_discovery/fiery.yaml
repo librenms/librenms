@@ -1,6 +1,5 @@
 modules:
     os:
-        # the first device is the printer the controller drives: "Xerox Versant 280 Press with EFI Fiery Controller;"
         hardware: HOST-RESOURCES-MIB::hrDeviceDescr.1
         hardware_regex: '/^(?<hardware>.+?)(?: with EFI Fiery Controller)?;?$/'
         serial: Printer-MIB::prtGeneralSerialNumber.1
