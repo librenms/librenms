@@ -35,7 +35,6 @@ class FsSwitch extends OS
     {
         parent::discoverOS($device); // yaml
 
-        // the IES3110 puts its base MAC address in entPhysicalSerialNum: "System MAC: 64-9d-99-..."
         if (str_starts_with((string) $device->serial, 'System MAC:')) {
             $device->serial = null;
         }
