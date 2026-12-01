@@ -1057,7 +1057,7 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('new-community', $secret->fresh()->data['community']);
     }
 
-    public function testUpdateDeviceTreatsMultipleMethodsOnOneDeviceAsUnshared(): void
+    public function testUpdateDeviceDoesNotUpdateSecretUsedByAnotherMethodOnSameDevice(): void
     {
         $admin = User::factory()->admin()->create();
         $token = $admin->createToken('test');
@@ -1080,10 +1080,63 @@ final class BasicApiTest extends DBTestCase
             'data' => 'new-community',
         ], ['X-Auth-Token' => $token->plainTextToken])->assertOk();
 
-        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $newSecret = $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret;
+        $this->assertNotSame($secret->id, $newSecret->id);
+        $this->assertSame('new-community', $newSecret->data['community']);
         $this->assertSame($secret->id, $otherMethod->fresh()->secret_id);
-        $this->assertSame('new-community', $secret->fresh()->data['community']);
+        $this->assertSame('old-community', $secret->fresh()->data['community']);
+        $this->assertSame($count + 1, Secret::count());
+    }
+
+    public function testUpdateDeviceReusesMatchingSecretWhenOldSecretIsUsedByAnotherMethod(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create();
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'old-community']]);
+        $matching = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'new-community']]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+        $otherMethod = DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Icmp,
+            'secret_id' => $secret->id,
+        ]);
+        $count = Secret::count();
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'community',
+            'data' => 'new-community',
+        ], ['X-Auth-Token' => $token->plainTextToken])->assertOk();
+
+        $this->assertSame($matching->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertSame($secret->id, $otherMethod->fresh()->secret_id);
+        $this->assertSame('old-community', $secret->fresh()->data['community']);
         $this->assertSame($count, Secret::count());
+    }
+
+    public function testUpdateDeviceRollsBackInPlaceSecretUpdateWhenSettingsAreInvalid(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create();
+        $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'old-community']]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['community', 'port'],
+            'data' => ['new-community', 70000],
+        ], ['X-Auth-Token' => $token->plainTextToken])->assertUnprocessable();
+
+        $this->assertSame('old-community', $secret->fresh()->data['community']);
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
     }
 
     public function testUpdateDeviceMergesPartialSnmpV3Credentials(): void
@@ -1410,6 +1463,11 @@ final class BasicApiTest extends DBTestCase
         DevicePollingMethod::factory()->create([
             'device_id' => $device->device_id,
             'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Icmp,
             'secret_id' => $secret->id,
         ]);
         DevicePollingMethod::factory()->create([

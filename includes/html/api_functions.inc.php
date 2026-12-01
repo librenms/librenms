@@ -2720,8 +2720,11 @@ function update_device_fields(\App\Models\Device $device, array $update): bool
  */
 function update_device_snmp(Device $device, array $input): void
 {
-    $method = $device->pollingMethod(PollingMethodType::Snmp);
-    $oldSecret = $method?->secret;
+    // Lock before reading credentials or checking usage so concurrent changes cannot invalidate the update.
+    $method = $device->pollingMethods()->where('method_type', PollingMethodType::Snmp->value)->lockForUpdate()->first();
+    $oldSecret = $method?->secret_id === null ? null : Secret::whereKey($method->secret_id)->lockForUpdate()->firstOrFail();
+    $oldSecretIsDefault = $oldSecret !== null
+        && in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true);
     $v3Fields = ['authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo'];
     $credentials = Arr::only($input, ['community', ...$v3Fields]);
 
@@ -2757,8 +2760,12 @@ function update_device_snmp(Device $device, array $input): void
         $validated = Validator::make($credentials, $type->definition()->rules())->validate();
         $data = $type->data($validated);
         $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
-            ->first(function (Secret $candidate) use ($type, $data) {
+            ->first(function (Secret $candidate) use ($type, $data, $oldSecret) {
                 try {
+                    if ($oldSecret !== null && $candidate->id === $oldSecret->id) {
+                        $candidate = $oldSecret;
+                    }
+
                     return $type->data($candidate->data) == $data;
                 } catch (SecretDecryptionException) {
                     Log::warning('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $candidate->id]);
@@ -2767,32 +2774,28 @@ function update_device_snmp(Device $device, array $input): void
                 }
             });
 
-        if ($secret === null
-            && $oldSecret !== null
-            && $oldSecret->secret_type === $type
-            && ! in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
-            && $oldSecret->devices()->count() === 1
-            && $oldSecret->devices()->whereKey($device->getKey())->exists()
-            && request()->user()->can('update', $oldSecret)
-        ) {
-            $oldSecret->data = $data->toArray();
-            if (! $oldSecret->save()) {
-                throw new \RuntimeException('Failed to update SNMP credentials');
-            }
-            $secret = $oldSecret;
-        }
-
         if ($secret === null) {
-            if (request()->user()->cannot('create', Secret::class)) {
-                throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');
+            if ($oldSecret !== null
+                && $oldSecret->secret_type === $type
+                && ! $oldSecretIsDefault
+                && ! DevicePollingMethod::where('secret_id', $oldSecret->id)
+                    ->where('id', '!=', $method->getKey())
+                    ->lockForUpdate()->exists()
+                && request()->user()->can('update', $oldSecret)
+            ) {
+                $secret = $oldSecret;
+            } else {
+                if (request()->user()->cannot('create', Secret::class)) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');
+                }
+                $secret = new Secret([
+                    'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
+                    'secret_type' => $type,
+                ]);
             }
-            $secret = new Secret([
-                'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
-                'secret_type' => $type,
-                'data' => $data->toArray(),
-            ]);
+            $secret->data = $data->toArray();
             if (! $secret->save()) {
-                throw new \RuntimeException('Failed to save SNMP credentials');
+                throw new \RuntimeException($secret->exists ? 'Failed to update SNMP credentials' : 'Failed to save SNMP credentials');
             }
         }
     }
@@ -2824,9 +2827,6 @@ function update_device_snmp(Device $device, array $input): void
     if (array_key_exists('snmp_disable', $input)) {
         $method->enabled = ! (bool) $input['snmp_disable'];
     }
-    if ($oldSecret !== null && $secret !== null && $oldSecret->id !== $secret->id) {
-        Secret::whereKey($oldSecret->id)->lockForUpdate()->firstOrFail();
-    }
     if ($secret !== null) {
         $method->secret()->associate($secret);
     }
@@ -2836,7 +2836,7 @@ function update_device_snmp(Device $device, array $input): void
     if ($oldSecret !== null
         && $secret !== null
         && $oldSecret->id !== $secret->id
-        && ! in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
+        && ! $oldSecretIsDefault
         && ! DevicePollingMethod::where('secret_id', $oldSecret->id)->lockForUpdate()->exists()
     ) {
         if (request()->user()->can('delete', $oldSecret)) {

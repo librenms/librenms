@@ -1598,8 +1598,10 @@ Input (JSON):
 When an SNMP credential is replaced, the previous secret is deleted if no
 polling method uses it, it is not a default credential, and the API user has
 permission to delete secrets. Otherwise the secret is retained.
-An existing non-default secret used by only one device can instead be updated
-in place; this changes it for every polling method using it on that device.
+If no matching secret is available, a non-default secret used only by this
+SNMP polling method can instead be updated in place when the API user has
+permission to update it. Secrets used by another polling method are not
+modified.
 
 Examples:
 
