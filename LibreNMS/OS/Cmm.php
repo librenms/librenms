@@ -2,8 +2,6 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 class Cmm extends Generic
 {
     // The controller reports zero for HC counters while its 32-bit counters advance.
@@ -12,13 +10,12 @@ class Cmm extends Generic
         return array_filter(parent::portMetricColumns(), fn ($field) => ! str_starts_with($field, 'ifHC'));
     }
 
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['CMM3-MIB::portNumber', 'CMM3-MIB::cmmPortTable']);
-        $ports = $this->withSwitchPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withSwitchPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

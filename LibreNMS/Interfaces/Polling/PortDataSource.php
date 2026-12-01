@@ -3,12 +3,16 @@
 namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\Port;
-use LibreNMS\Ports\PortInventory;
 
 interface PortDataSource
 {
-    /** Return interface identities and properties, including speed and duplex. */
-    public function discoverPorts(): PortInventory;
+    /**
+     * Return interface identities and properties, including speed and duplex.
+     * Throw when a failed or incomplete read makes it unsafe to retire missing ports.
+     *
+     * @return array<array-key, array<string, mixed>>
+     */
+    public function discoverPorts(): array;
 
     /**
      * Return measurements for discovered interfaces, keyed by their inventory index.

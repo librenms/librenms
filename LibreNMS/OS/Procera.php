@@ -2,21 +2,18 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 class Procera extends Shared\Unix
 {
     /**
      * @author     Paul Heinrichs <pdheinrichs@gmail.com>
      * @copyright  2017 Paul Heinrichs
      */
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia']);
-        $ports = $this->withPacketLogicPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withPacketLogicPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

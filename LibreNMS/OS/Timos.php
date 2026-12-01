@@ -65,7 +65,6 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1427,13 +1426,12 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         'ifHCOutUcastPkts' => 'vRtrIfTxPkts',
     ];
 
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->vrfPortTable(self::VRF_PORT_METADATA);
-        $ports = $this->withVrfPorts($inventory->rows, $rows, self::VRF_PORT_METADATA);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withVrfPorts($ports, $rows, self::VRF_PORT_METADATA);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

@@ -2,19 +2,16 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 class MlosNsp extends Generic
 {
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
         $indexes = $this->getDevice()->ports()->orderByDesc('deleted')->orderBy('port_id')->pluck('ifIndex', 'ifName')->all();
 
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable('TRELLIX-SENSOR-CONF-MIB::intfPortTable');
-        $ports = $this->withTrellixPorts($inventory->rows, $rows, $indexes, discover: true);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withTrellixPorts($ports, $rows, $indexes, discover: true);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
