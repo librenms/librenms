@@ -34,7 +34,7 @@
             return JSON.stringify([axis, thresholds, percentiles, series.map(({ avg, min, max, ...definition }) => definition)]);
         }
 
-        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight }) => {
+        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight, annotationsUrl, annotationLabels }) => {
             // Keep the plot and its sample arrays outside Alpine reactivity.
             let createChart;
             let chart = null;
@@ -44,6 +44,7 @@
             let earlier = null; // the data of the time compared with, moved to line up with the graph
             let loaded = null; // {from, to, fresh, detail, offset} of the data, detail in seconds per pixel, fresh is the newest time it can hold, offset back to the earlier data
             let request = null;
+            let annotationRequest = null;
             let timer = null;
             let legendFrame = null;
             let resizes = null;
@@ -68,15 +69,21 @@
                 // column and direction, null for the order of the graph
                 sort: null,
                 columnsMenuStyle: {},
+                annotationSources: [],
+                annotations: [],
+                annotationLoading: false,
+                annotationError: false,
+                annotationLimited: false,
 
                 init() {
                     this.$root.timeSeriesGraph = {
                         setRange: (next) => this.setRange(next),
-                        refresh: () => this.load(true),
+                        refresh: () => this.refresh(),
                         zoom: (steps) => this.zoom(steps),
                         pan: (steps) => this.pan(steps),
                         reset: () => this.reset(),
                         setOptions: (next) => this.setOptions(next),
+                        setAnnotationSources: (next) => this.setAnnotationSources(next),
                         image: () => chart?.image() ?? Promise.resolve(null),
                         csv: () => (graph === null ? null : toCsv(graph, shown(), new Set(this.hidden))),
                     };
@@ -95,7 +102,71 @@
                     cancelAnimationFrame(legendFrame);
                     resizes?.disconnect();
                     request?.abort();
+                    annotationRequest?.abort();
                     chart?.destroy();
+                },
+
+                refresh() {
+                    if (this.annotationSources.length) {
+                        chart?.setView(shown());
+                        this.loadAnnotations();
+                    }
+
+                    return this.load(true);
+                },
+
+                setAnnotationSources(sources) {
+                    this.annotationSources = [...sources];
+                    this.updateAnnotations(this.annotations.filter(({ source }) => sources.includes(source)));
+                    this.loadAnnotations();
+                },
+
+                updateAnnotations(items) {
+                    this.annotations = items;
+                    if (this.tooltip?.annotations) {
+                        this.tooltip = null;
+                    }
+                    chart?.setAnnotations(items);
+                },
+
+                async loadAnnotations() {
+                    annotationRequest?.abort();
+                    this.annotationError = false;
+                    this.annotationLimited = false;
+                    this.annotationLoading = Boolean(annotationsUrl && this.annotationSources.length);
+                    if (! this.annotationLoading) {
+                        return;
+                    }
+
+                    const current = annotationRequest = new AbortController();
+                    const params = { ...(chart?.getView() ?? shown()), sources: this.annotationSources };
+
+                    try {
+                        const { data } = await window.axios.get(annotationsUrl, { params, signal: current.signal });
+                        if (! current.signal.aborted) {
+                            this.updateAnnotations(data.annotations);
+                            this.annotationLimited = data.limited;
+                        }
+                    } catch {
+                        if (! current.signal.aborted) {
+                            this.updateAnnotations([]);
+                            this.annotationError = true;
+                        }
+                    } finally {
+                        if (! current.signal.aborted) {
+                            this.annotationLoading = false;
+                        }
+                    }
+                },
+
+                annotationTitle({ source, device }) {
+                    const label = annotationLabels[source];
+
+                    return device ? `${label} · ${device}` : label;
+                },
+
+                annotationTime(time) {
+                    return LibreNMS.Date.display(time, { dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' });
                 },
 
                 setRange(next) {
@@ -183,6 +254,7 @@
                     this.zoomed = view !== null;
                     this.tooltip = null;
                     chart?.setView(shown());
+                    annotationRequest?.abort();
                     legendFrame ??= requestAnimationFrame(() => {
                         legendFrame = null;
                         this.updateLegend();
@@ -191,6 +263,7 @@
                     clearTimeout(timer);
                     timer = setTimeout(() => {
                         this.$dispatch('graph-range-changed', view ?? range);
+                        this.loadAnnotations();
                         if (this.needsData()) {
                             this.load();
                         } else {
@@ -356,10 +429,21 @@
                         compact: window.matchMedia('(max-width: 639px)').matches,
                         draw: this.options,
                         previous: earlier,
+                        annotations: this.annotations,
                         thresholds: graph.thresholds.filter((threshold, index) => this.thresholdShown(index)),
                         onView: (next, moving) => this.show(next, moving),
                         onReset: () => this.reset(),
                         onHover: (position) => this.hover(position),
+                        onAnnotationHover: (items, left) => {
+                            const first = items[0];
+                            this.tooltip = {
+                                time: this.annotationTime(first.time),
+                                annotationTime: first.time,
+                                annotations: items.slice(0, 3),
+                                more: Math.max(0, items.length - 3),
+                                style: this.tooltipStyle(left),
+                            };
+                        },
                     });
                 },
 

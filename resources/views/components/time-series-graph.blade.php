@@ -1,4 +1,5 @@
 @props(['src', 'range', 'options' => new App\Data\Graphing\GraphViewOptions, 'view' => ['compare' => null, 'trend' => false, 'percentile_lines' => true]])
+@props(['annotationsUrl' => null, 'annotationLabels' => []])
 
 @pushOnce('before-app', 'graph-components')
     @vite('resources/js/graphs.js')
@@ -9,7 +10,7 @@
     options: App\Data\Graphing\GraphViewOptions.
     view: compare with an earlier time (period, day or week, null for none), trend lines and percentile lines.
     Use it with $el.timeSeriesGraph: setRange(range), refresh(), zoom(steps), pan(steps), reset(), setOptions(options),
-    image() for a PNG Blob and csv() for the data shown.
+    setAnnotationSources(sources), image() for a PNG Blob and csv() for the data shown.
     Dispatches graph-range-changed with what is shown, graph-state-changed with {loading, refreshing, zoomed, features},
     graph-resized with {width, height} once dragged, nulls for the automatic size, and graph-columns-changed with {columns, hidden_percentiles}.
     features is what the graph draws by itself, null until loaded: {mirror: has inverted series,
@@ -26,6 +27,8 @@
         'options' => [...get_object_vars($options), ...$view],
         'columns' => $columns,
         'columnLabels' => $columnLabels,
+        'annotationsUrl' => $annotationsUrl,
+        'annotationLabels' => $annotationLabels,
         // the header of a percentile column of the graph, such as 25th
         'percentileLabel' => __('graph.legend.percentile', ['percentile' => '%p']),
         'minWidth' => App\Data\Graphing\GraphViewOptions::MIN_WIDTH,
@@ -58,6 +61,16 @@
              class="tw:absolute tw:z-10 tw:pointer-events-none tw:px-3 tw:py-2 tw:rounded tw:shadow-lg tw:text-sm tw:whitespace-nowrap tw:bg-white tw:dark:bg-dark-gray-400 tw:border tw:border-gray-300 tw:dark:border-dark-gray-100"
              :style="tooltip?.style">
             <div class="tw:font-semibold tw:mb-1" x-text="tooltip?.time"></div>
+            @if ($annotationsUrl)
+                <template x-for="item in tooltip?.annotations ?? []" :key="item.id">
+                    <div class="tw:mb-1 tw:whitespace-normal tw:wrap-anywhere">
+                        <span class="tw:font-semibold tw:text-purple-700 tw:dark:text-purple-300" x-text="annotationTitle(item)"></span>
+                        <span x-show="item.time !== tooltip?.annotationTime" class="tw:ml-1 tw:text-gray-500 tw:dark:text-gray-400"
+                              x-text="annotationTime(item.time)"></span>
+                        <div class="tw:line-clamp-3" x-text="item.message"></div>
+                    </div>
+                </template>
+            @endif
             <template x-for="row in tooltip?.rows ?? []" :key="row.key">
                 <div class="tw:flex tw:items-center tw:gap-2">
                     <span class="tw:inline-block tw:w-3 tw:h-3 tw:rounded-sm tw:shrink-0" :style="{ backgroundColor: row.color }"></span>
@@ -77,6 +90,31 @@
         <div class="{{ $handle }} tw:left-0 tw:cursor-nesw-resize tw:after:left-0.5 tw:after:border-l-2"
              title="{{ __('graph.resize') }}" x-on:pointerdown="startResize($event, -1)" x-on:dblclick="autoSize()"></div>
     </div>
+
+    @if ($annotationsUrl)
+        <div x-show="annotationSources.length" x-cloak class="tw:mx-auto tw:mt-2 tw:max-w-3xl tw:text-sm">
+            <div role="status">
+                <span x-show="annotationLoading">{{ __('graph.annotations.loading') }}</span>
+                <span x-show="! annotationLoading && annotationError">{{ __('graph.annotations.error') }}</span>
+                <span x-show="! annotationLoading && ! annotationError && ! annotations.length">{{ __('graph.annotations.empty') }}</span>
+                <span x-show="! annotationLoading && annotationLimited">{{ __('graph.annotations.limited') }}</span>
+            </div>
+            <details x-show="annotations.length">
+                <summary class="tw:cursor-pointer tw:font-medium">
+                    {{ __('graph.annotations.title') }} (<span x-text="annotations.length"></span>)
+                </summary>
+                <ul class="tw:m-0 tw:max-h-64 tw:list-none tw:overflow-y-auto tw:p-0">
+                    <template x-for="item in annotations" :key="item.id">
+                        <li class="tw:border-b tw:border-gray-200 tw:px-2 tw:py-1.5 tw:dark:border-dark-gray-100">
+                            <span class="tw:font-medium" x-text="annotationTime(item.time)"></span>
+                            <span class="tw:ml-1 tw:text-purple-700 tw:dark:text-purple-300" x-text="annotationTitle(item)"></span>
+                            <div class="tw:whitespace-pre-wrap tw:wrap-anywhere" x-text="item.message"></div>
+                        </li>
+                    </template>
+                </ul>
+            </details>
+        </div>
+    @endif
 
     <div class="tw:overflow-x-auto tw:mt-2" x-show="legend.length" x-cloak>
         <table class="tw:mx-auto tw:text-xs tw:sm:text-sm">

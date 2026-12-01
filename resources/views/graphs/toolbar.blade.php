@@ -74,6 +74,27 @@
     </div>
 
     <div x-ref="graphActions" class="tw:flex tw:items-center tw:gap-1">
+        @if ($annotationSources !== [])
+            <div class="tw:relative" x-data="{ open: false, sources: [] }" x-on:click.outside="open = false"
+                 x-on:keydown.escape.stop="open = false; $refs.annotationButton.focus()">
+                <button type="button" x-ref="annotationButton" class="{{ $button }}" x-on:click="open = ! open"
+                        :aria-expanded="open" aria-controls="graph-annotation-sources" :disabled="state.loading">
+                    <i class="fa-solid fa-map-pin tw:text-purple-600 tw:dark:text-purple-400" aria-hidden="true"></i>
+                    {{ __('graph.annotations.title') }}
+                    <span x-show="sources.length" x-cloak x-text="sources.length" class="tw:text-sm"></span>
+                </button>
+                <fieldset id="graph-annotation-sources" x-show="open" x-cloak class="{{ $menu }} tw:min-w-max tw:px-3 tw:py-2"
+                          aria-label="{{ __('graph.annotations.title') }}">
+                    @foreach ($annotationSources as $source => $label)
+                        <label class="tw:flex tw:cursor-pointer tw:items-center tw:gap-2 tw:py-1 tw:font-normal">
+                            <input type="checkbox" value="{{ $source }}" x-model="sources"
+                                   x-on:change="$nextTick(() => graph()?.setAnnotationSources(sources))">
+                            {{ $label }}
+                        </label>
+                    @endforeach
+                </fieldset>
+            </div>
+        @endif
         <div class="tw:relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
             <button type="button" class="{{ $button }}" x-on:click="open = ! open" :aria-expanded="open" title="{{ __('graph.share') }}" aria-label="{{ __('graph.share') }}">
                 <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
