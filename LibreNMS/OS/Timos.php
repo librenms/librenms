@@ -1443,7 +1443,10 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
     {
         $columns = array_map(fn ($field) => "TIMETRA-VRTR-MIB::$field", $map);
         foreach ($this->portTable($columns, true) as $key => $row) {
-            $index = substr(strrchr($key, '.'), 1);
+            if (! str_starts_with((string) $key, '1.')) {
+                continue;
+            }
+            $index = substr($key, 2);
             $vrf = $this->mapPortFields($row, $map);
             if (empty($vrf['ifDescr'])) {
                 $vrf['ifDescr'] = $vrf['ifName'] ?? '';

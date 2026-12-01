@@ -4,6 +4,11 @@ namespace LibreNMS\OS;
 
 class Luminato extends Generic
 {
+    protected function portMetricColumns(): array
+    {
+        return [...parent::portMetricColumns(), 'ifConnectorPresent'];
+    }
+
     protected function discoverPortRows(): array
     {
         return $this->withPortStatus(parent::discoverPortRows());

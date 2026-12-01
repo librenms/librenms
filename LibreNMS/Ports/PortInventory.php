@@ -37,7 +37,7 @@ final readonly class PortInventory
             $parser = new PortDescription;
             $groupId = LibrenmsConfig::get('default_port_group');
             $group = $groupId ? PortGroup::find($groupId) : null;
-            $seen = [];
+            $identities = $overrides = [];
             foreach ($this->rows as $index => $row) {
                 if (! ctype_digit((string) $index)) {
                     continue;
@@ -52,12 +52,19 @@ final readonly class PortInventory
                 }
                 $identity = PortIdentity::withFallbacks($identity);
                 $name = $identity['ifName'];
-                [$alias, $override] = PortIdentity::localAlias($device, $name, $byName, empty($row['keepStoredAlias']) ? null : $byIndex->get($index));
+                [$alias, $override] = PortIdentity::localAlias($device, $name, $byName, empty($row['keepStoredAlias']) ? null : $byName->get($name));
                 $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
+                $identities[$index] = $identity;
+                $overrides[$index] = $override;
+            }
+            $seen = [];
+            foreach ($identities as $index => $identity) {
+                $row = $this->rows[$index];
+                $name = $identity['ifName'];
                 $data = $identity + ['ifIndex' => $index] + $this->metadata($row);
                 $key = $data[$this->association];
                 $port = ($byIdentity === null || $key === '') ? $byIndex->get($index)
-                    : $this->matchIdentity($byIdentity->get($key), $index, $key);
+                    : $this->matchIdentity($byIdentity->get($key), $index, $key, $identities);
                 if ($port && isset($seen[$port->port_id])) {
                     $port = null;
                 }
@@ -90,7 +97,7 @@ final readonly class PortInventory
                     $port->save(); // Custom parsers can request the assigned port ID.
                     $group?->ports()->attach($port->port_id);
                 }
-                $parser->apply($port, $device, $row, $override);
+                $parser->apply($port, $device, $row, $overrides[$index]);
                 if ($port->isDirty()) {
                     $port->save();
                 }
@@ -103,8 +110,11 @@ final readonly class PortInventory
         });
     }
 
-    /** @param Collection<int, Port>|null $candidates */
-    private function matchIdentity(?Collection $candidates, int $index, string $key): ?Port
+    /**
+     * @param  Collection<int, Port>|null  $candidates
+     * @param  array<int, array<string, string>>  $identities
+     */
+    private function matchIdentity(?Collection $candidates, int $index, string $key, array $identities): ?Port
     {
         if ($candidates === null || $candidates->has($index) || $candidates->count() !== 1) {
             return $candidates?->get($index);
@@ -112,9 +122,8 @@ final readonly class PortInventory
 
         // The index moved. Reserve the original port if another row still reports its identity there.
         $port = $candidates->first();
-        $reported = PortIdentity::withFallbacks(PortIdentity::normalize($this->rows[$port->ifIndex] ?? []));
 
-        return $reported[$this->association] === $key ? null : $port;
+        return ($identities[$port->ifIndex][$this->association] ?? null) === $key ? null : $port;
     }
 
     /**

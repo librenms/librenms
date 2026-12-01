@@ -181,8 +181,8 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoePollin
     {
         $ports = parent::discoverPortRows();
         foreach ($this->portTable('CISCOSB-vlan-MIB::vlanPortModeState') as $index => $row) {
-            if (($row['vlanPortModeState'] ?? null) == 12 && isset($ports[$index])) {
-                $ports[$index]['ifTrunk'] = 'dot1Q';
+            if (isset($row['vlanPortModeState'], $ports[$index])) {
+                $ports[$index]['ifTrunk'] = $row['vlanPortModeState'] == 12 ? 'dot1Q' : null;
             }
         }
 
