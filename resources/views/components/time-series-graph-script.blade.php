@@ -71,6 +71,7 @@
                 columnsMenuStyle: {},
                 annotationSources: [],
                 annotations: [],
+                annotationPopup: null,
                 annotationLoading: false,
                 annotationError: false,
                 annotationLimited: false,
@@ -116,6 +117,7 @@
                 },
 
                 setAnnotationSources(sources) {
+                    this.closeAnnotationEntries();
                     this.annotationSources = [...sources];
                     this.updateAnnotations(this.annotations.filter(({ source }) => sources.includes(source)));
                     this.loadAnnotations();
@@ -123,6 +125,9 @@
 
                 updateAnnotations(items) {
                     this.annotations = items;
+                    if (this.annotationPopup && this.listedAnnotations().length === 0) {
+                        this.closeAnnotationEntries();
+                    }
                     if (this.tooltip?.annotations) {
                         this.tooltip = null;
                     }
@@ -131,6 +136,7 @@
 
                 async loadAnnotations() {
                     annotationRequest?.abort();
+                    annotationRequest = null;
                     this.annotationError = false;
                     this.annotationLimited = false;
                     this.annotationLoading = Boolean(annotationsUrl && this.annotationSources.length);
@@ -140,6 +146,10 @@
 
                     const current = annotationRequest = new AbortController();
                     const params = { ...(chart?.getView() ?? shown()), sources: this.annotationSources };
+                    const visible = this.annotations.filter(({ time }) => time >= params.from && time <= params.to);
+                    if (visible.length !== this.annotations.length) {
+                        this.updateAnnotations(visible);
+                    }
 
                     try {
                         const { data } = await window.axios.get(annotationsUrl, { params, signal: current.signal });
@@ -154,6 +164,7 @@
                         }
                     } finally {
                         if (! current.signal.aborted) {
+                            annotationRequest = null;
                             this.annotationLoading = false;
                         }
                     }
@@ -165,8 +176,57 @@
                     return device ? `${label} · ${device}` : label;
                 },
 
+                annotationColor(source) {
+                    return `var(--graph-log-${source})`;
+                },
+
                 annotationTime(time) {
                     return LibreNMS.Date.display(time, { dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' });
+                },
+
+                listedAnnotations() {
+                    if (this.annotationPopup === null) {
+                        return [];
+                    }
+
+                    const { ids } = this.annotationPopup;
+
+                    return ids === null
+                        ? this.annotations
+                        : this.annotations.filter(({ id }) => ids.has(id));
+                },
+
+                showAnnotationEntries(items, x, y) {
+                    this.closeColumnsMenu();
+                    this.$dispatch('graph-close-menus');
+                    this.annotationPopup = { ids: items === null ? null : new Set(items.map(({ id }) => id)) };
+                    this.tooltip = null;
+                    const popup = this.annotationPopup;
+                    this.$nextTick(() => {
+                        if (this.annotationPopup !== popup) {
+                            return;
+                        }
+
+                        const panel = this.$refs.logEntries;
+                        panel.showPopover();
+                        this.$refs.logEntryList.scrollTop = 0;
+                        const { width, height } = panel.getBoundingClientRect();
+                        const viewport = document.documentElement;
+                        const gap = 12;
+                        const left = x + width + gap <= viewport.clientWidth - gap ? x + gap : x - width - gap;
+                        panel.style.left = `${clamp(left, gap, viewport.clientWidth - width - gap)}px`;
+                        panel.style.top = `${clamp(y, gap, viewport.clientHeight - height - gap)}px`;
+                    });
+                },
+
+                browseAnnotationEntries(event) {
+                    const { left, top } = event.currentTarget.getBoundingClientRect();
+                    this.showAnnotationEntries(null, left, top);
+                },
+
+                closeAnnotationEntries() {
+                    this.annotationPopup = null;
+                    this.$refs.logEntries?.hidePopover();
                 },
 
                 setRange(next) {
@@ -250,6 +310,7 @@
 
                 // Shows what is loaded right away, and loads the rest once moving stops. null is back to the range.
                 show(next, moving = false) {
+                    this.closeAnnotationEntries();
                     view = next === null ? null : limitRange(next, MAX_SPAN);
                     this.zoomed = view !== null;
                     this.tooltip = null;
@@ -434,16 +495,8 @@
                         onView: (next, moving) => this.show(next, moving),
                         onReset: () => this.reset(),
                         onHover: (position) => this.hover(position),
-                        onAnnotationHover: (items, left) => {
-                            const first = items[0];
-                            this.tooltip = {
-                                time: this.annotationTime(first.time),
-                                annotationTime: first.time,
-                                annotations: items.slice(0, 3),
-                                more: Math.max(0, items.length - 3),
-                                style: this.tooltipStyle(left),
-                            };
-                        },
+                        onAnnotationSelect: (items, x, y) => this.showAnnotationEntries(items, x, y),
+                        onAnnotationHover: (items, left) => this.hoverAnnotationMarker(items, left),
                     });
                 },
 
@@ -595,8 +648,23 @@
                     this.draw();
                 },
 
+                hoverAnnotationMarker(items, left) {
+                    if (this.annotationPopup) {
+                        return;
+                    }
+
+                    const { time } = items[0];
+                    this.tooltip = {
+                        time: this.annotationTime(time),
+                        annotationTime: time,
+                        annotations: items.slice(0, 3),
+                        more: Math.max(0, items.length - 3),
+                        style: { ...this.tooltipStyle(left), width: '24rem' },
+                    };
+                },
+
                 hover(position) {
-                    if (position === null) {
+                    if (position === null || this.annotationPopup) {
                         this.tooltip = null;
 
                         return;

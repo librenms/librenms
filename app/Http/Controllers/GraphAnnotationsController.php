@@ -9,11 +9,12 @@ use App\Models\AlertLog;
 use App\Models\DeviceRelatedModel;
 use App\Models\Eventlog;
 use App\Models\Syslog;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use LibreNMS\Enum\AlertLogState;
 
 class GraphAnnotationsController extends Controller
 {
@@ -30,45 +31,24 @@ class GraphAnnotationsController extends Controller
 
         $graph = $request->graph();
         abort_unless($graph instanceof AbstractSeriesGraph, 404);
+
+        $sources = array_map(GraphAnnotationSource::from(...), $input['sources']);
+        foreach ($sources as $source) {
+            Gate::authorize('viewAny', $source->model());
+        }
+
         $devices = $graph->getAnnotationDeviceIds();
-        $showDevice = count($devices) > 1;
         $from = max(0, (int) $input['from']);
         $to = min(time(), (int) $input['to']);
+        if ($devices === [] || $from > $to) {
+            return response()->json(['annotations' => [], 'limited' => false]);
+        }
+
+        $showDevice = count($devices) > 1;
         $annotations = [];
         $limited = false;
-
-        foreach ($input['sources'] as $value) {
-            $source = GraphAnnotationSource::from($value);
-            $model = $source->model();
-            Gate::authorize('viewAny', $model);
-            if ($devices === [] || $from > $to) {
-                continue;
-            }
-
-            $query = $model::hasAccess($request->user())->whereIntegerInRaw('device_id', $devices);
-            [$time, $columns] = match ($source) {
-                GraphAnnotationSource::Eventlog => ['datetime', ['datetime', 'type', 'message']],
-                GraphAnnotationSource::Syslog => ['timestamp', ['program', 'msg']],
-                GraphAnnotationSource::AlertLog => ['time_logged', ['rule_id', 'state']],
-            };
-            $key = $query->getModel()->getKeyName();
-            $query->select([$key, 'device_id', ...$columns]);
-            // Eventlog stores application-local datetimes. The other sources use database timestamps.
-            if ($source === GraphAnnotationSource::Eventlog) {
-                $query->whereBetween($time, [date('Y-m-d H:i:s', $from), date('Y-m-d H:i:s', $to)]);
-            } else {
-                $query->selectRaw("UNIX_TIMESTAMP(`$time`) as annotation_time")
-                    ->whereRaw("`$time` BETWEEN FROM_UNIXTIME(?) AND FROM_UNIXTIME(?)", [$from, $to]);
-            }
-
-            $rows = $query
-                ->orderByDesc($time)
-                ->orderByDesc($key)
-                ->when($showDevice, fn ($query) => $query->with('device'))
-                ->when($source === GraphAnnotationSource::AlertLog, fn ($query) => $query->with('rule:id,name'))
-                ->limit(self::PER_SOURCE_LIMIT + 1)
-                ->get();
-
+        foreach ($sources as $source) {
+            $rows = $this->rowsForSource($source, $request->user(), $devices, $from, $to, $showDevice);
             $limited = $limited || $rows->count() > self::PER_SOURCE_LIMIT;
             foreach ($rows->take(self::PER_SOURCE_LIMIT) as $row) {
                 $annotations[] = [
@@ -86,6 +66,39 @@ class GraphAnnotationsController extends Controller
         return response()->json(['annotations' => $annotations, 'limited' => $limited]);
     }
 
+    /**
+     * @param  list<int>  $devices
+     * @return Collection<int, covariant DeviceRelatedModel>
+     */
+    private function rowsForSource(GraphAnnotationSource $source, User $user, array $devices, int $from, int $to, bool $showDevice): Collection
+    {
+        $model = $source->model();
+        $query = $model === AlertLog::class ? AlertLog::with('rule:id,name') : $model::query();
+        $query->hasAccess($user)->whereIntegerInRaw('device_id', $devices);
+        [$time, $columns] = match ($source) {
+            GraphAnnotationSource::Eventlog => ['datetime', ['type', 'message']],
+            GraphAnnotationSource::Syslog => ['timestamp', ['program', 'msg']],
+            GraphAnnotationSource::AlertLog => ['time_logged', ['rule_id', 'state']],
+        };
+        $key = $query->getModel()->getKeyName();
+        $query->select([$key, 'device_id', ...$columns]);
+
+        // Eventlog stores application-local datetimes. The other sources use database timestamps.
+        if ($source === GraphAnnotationSource::Eventlog) {
+            $query->addSelect($time)->whereBetween($time, [date('Y-m-d H:i:s', $from), date('Y-m-d H:i:s', $to)]);
+        } else {
+            $query->selectRaw("UNIX_TIMESTAMP(`$time`) as annotation_time")
+                ->whereRaw("`$time` BETWEEN FROM_UNIXTIME(?) AND FROM_UNIXTIME(?)", [$from, $to]);
+        }
+
+        return $query
+            ->orderByDesc($time)
+            ->orderByDesc($key)
+            ->when($showDevice, fn ($query) => $query->with('device'))
+            ->limit(self::PER_SOURCE_LIMIT + 1)
+            ->get();
+    }
+
     private function message(DeviceRelatedModel $row): string
     {
         return match (true) {
@@ -98,15 +111,7 @@ class GraphAnnotationsController extends Controller
 
     private function alertMessage(AlertLog $row): string
     {
-        $state = match ($row->state) {
-            AlertLogState::Clear => __('Ok (recovered)'),
-            AlertLogState::Active => __('Alert'),
-            AlertLogState::Acknowledged => __('Acknowledged'),
-            AlertLogState::Worse => __('Worse'),
-            AlertLogState::Better => __('Better'),
-            AlertLogState::Changed => __('Changed'),
-            AlertLogState::Recovered => __('Recovered'),
-        };
+        $state = $row->state->label();
         $rule = $row->rule?->name;
 
         return $rule ? "$rule ($state)" : $state;

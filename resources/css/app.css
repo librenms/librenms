@@ -4,6 +4,18 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 @layer base {
+    :root {
+        --graph-log-eventlog: #0e7490;
+        --graph-log-syslog: #a16207;
+        --graph-log-alert_log: #be123c;
+    }
+
+    .dark {
+        --graph-log-eventlog: #22d3ee;
+        --graph-log-syslog: #fbbf24;
+        --graph-log-alert_log: #fb7185;
+    }
+
     button:not(:disabled),
     [role="button"]:not(:disabled) {
         cursor: pointer;

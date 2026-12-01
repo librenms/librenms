@@ -20,6 +20,7 @@
  * @property {(position: ?{index: number, time: number, left: number, previous: Object<string, ?number>, trends: Object<string, ?number>}) => void} onHover
  *     the point whose interval the cursor is in, and the earlier values and trends there. Past the data, only earlier values and trends are drawn.
  * @property {(items: Annotation[], left: number) => void} onAnnotationHover
+ * @property {(items: Annotation[], x: number, y: number) => void} onAnnotationSelect
  */
 
 /**
@@ -41,8 +42,11 @@ import {createPlotData, thresholdLines} from './graphs/plotData.js';
 import {formatValue} from './graphs/seriesData.js';
 
 const GRID = 'rgba(128, 128, 128, 0.2)';
-const ANNOTATION_COLOR = '#a855f7';
-const ANNOTATION_HIT_PIXELS = 6;
+const ANNOTATION_SPACING = 36;
+const ANNOTATION_BADGE_WIDTH = 28;
+const ANNOTATION_BADGE_HEIGHT = 16;
+const ANNOTATION_BADGE_INSET = 3;
+const ANNOTATION_HIT_HEIGHT = 22;
 const SELECTION = 'rgba(128, 128, 128, 0.3)';
 const MIN_ZOOM_PIXELS = 5;
 const WHEEL_ZOOM = 0.8;
@@ -182,35 +186,79 @@ function commonUnit(series) {
     return units.size === 1 ? series[0].unit : '';
 }
 
-function drawAnnotations(plot, annotations, view) {
-    if (! annotations.length) {
+// Group by screen distance so crowded periods separate as the viewer zooms in.
+function annotationMarkers(plot, annotations, view) {
+    const width = plot.bbox.width / uPlot.pxRatio;
+    const padding = Math.min(ANNOTATION_BADGE_WIDTH / 2, width / 2);
+    const visible = annotations.filter(({ time }) => time >= view.from && time <= view.to)
+        .sort((a, b) => a.time - b.time);
+    const markers = [];
+    for (const item of visible) {
+        const position = plot.valToPos(item.time, 'x');
+        const x = Math.max(padding, Math.min(width - padding, position));
+        const last = markers.at(-1);
+        if (last && x - last.x < ANNOTATION_SPACING) {
+            last.items.push(item);
+        } else {
+            markers.push({ x, position, items: [item] });
+        }
+    }
+    for (const { items } of markers) {
+        items.reverse();
+    }
+
+    return markers;
+}
+
+function drawAnnotations(plot, markers) {
+    if (! markers.length) {
         return;
     }
 
     const { ctx, bbox: { top, left, width, height } } = plot;
-    const ratio = devicePixelRatio;
-    const positions = new Set(annotations
-        .filter(({ time }) => time >= view.from && time <= view.to)
-        .map(({ time }) => Math.round(plot.valToPos(time, 'x', true))));
+    const ratio = uPlot.pxRatio;
+    const theme = getComputedStyle(plot.root);
+    const colors = {};
+    const color = (source) => colors[source] ??= theme.getPropertyValue(`--graph-log-${source}`).trim() || theme.color;
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, top, width, height);
     ctx.clip();
-    ctx.strokeStyle = ANNOTATION_COLOR;
-    ctx.fillStyle = ANNOTATION_COLOR;
     ctx.lineWidth = ratio;
-    ctx.setLineDash([4 * ratio, 3 * ratio]);
-    ctx.beginPath();
-    for (const x of positions) {
-        ctx.moveTo(x, top);
-        ctx.lineTo(x, top + height);
-    }
-    ctx.stroke();
-    for (const x of positions) {
+    ctx.font = `600 ${11 * ratio}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const markerCenter = top + (ANNOTATION_BADGE_INSET + ANNOTATION_BADGE_HEIGHT / 2) * ratio;
+    for (const { x, position, items } of markers) {
+        const pixel = left + x * ratio;
+        const source = items[0].source;
+        ctx.fillStyle = items.every((item) => item.source === source) ? color(source) : theme.color;
+        ctx.strokeStyle = ctx.fillStyle;
         ctx.beginPath();
-        ctx.arc(x, top + 5 * ratio, 3 * ratio, 0, 2 * Math.PI);
-        ctx.fill();
+        if (items.length === 1) {
+            ctx.globalAlpha = 0.22;
+            ctx.setLineDash([3 * ratio, 3 * ratio]);
+            const line = left + position * ratio;
+            ctx.moveTo(line, markerCenter + 5 * ratio);
+            ctx.lineTo(line, top + height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(pixel, markerCenter, 3.5 * ratio, 0, 2 * Math.PI);
+            ctx.globalAlpha = 1;
+            ctx.fill();
+        } else {
+            // A group covers a time interval, so it has no vertical line suggesting one exact time.
+            ctx.roundRect(pixel - ANNOTATION_BADGE_WIDTH / 2 * ratio, top + ANNOTATION_BADGE_INSET * ratio,
+                ANNOTATION_BADGE_WIDTH * ratio, ANNOTATION_BADGE_HEIGHT * ratio, ANNOTATION_BADGE_HEIGHT / 2 * ratio);
+            ctx.globalAlpha = 0.14;
+            ctx.fill();
+            ctx.globalAlpha = 0.42;
+            ctx.setLineDash([]);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillText(String(items.length), pixel, markerCenter);
+        }
     }
     ctx.restore();
 }
@@ -224,7 +272,7 @@ function drawAnnotations(plot, annotations, view) {
  * @param {ChartOptions} options
  * @returns {Chart}
  */
-export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, annotations, onView, onReset, onHover, onAnnotationHover }) {
+export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, annotations, onView, onReset, onHover, onAnnotationHover, onAnnotationSelect }) {
     const label = compact ? '' : graph.axis.label;
     const comparing = previous !== null;
     const { layers, dataFor } = createPlotData(graph, { hidden, draw, thresholds, comparing });
@@ -239,6 +287,7 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     const text = () => getComputedStyle(element).color;
     const size = () => ({ width: element.clientWidth, height: element.clientHeight });
     let shown = view;
+    let markers = [];
     let current = { graph, previous };
     // the values of the previous time at each point, for hovering
     let data = dataFor(graph, previous, shown);
@@ -248,6 +297,25 @@ export default function createChart(element, graph, { view, hidden, compact, dra
         lineStyle === 'stepped' && plot.data[0][closest] < time && closest < plot.data[0].length - 1 ? closest + 1 : closest
     );
 
+    // Only the marker area responds, leaving the rest of the plot available for inspecting values.
+    const annotationAt = (plot, left, top) => {
+        if (top < 0 || top > ANNOTATION_HIT_HEIGHT || left < 0 || left > plot.over.clientWidth) {
+            return undefined;
+        }
+
+        return markers.find((marker) => Math.abs(marker.x - left) <= ANNOTATION_BADGE_WIDTH / 2);
+    };
+    const annotationAtEvent = (plot, event) => {
+        if (! markers.length) {
+            return undefined;
+        }
+
+        const { left, top } = plot.over.getBoundingClientRect();
+
+        return annotationAt(plot, event.clientX - left, event.clientY - top);
+    };
+
+    let pressedAnnotation = null;
     let stopPan = null;
     const startPan = (event) => {
         stopPan?.();
@@ -332,10 +400,14 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     const onTouchEnd = (event) => {
         if (event.touches.length === 0 && gesture !== null && ! gesture.moved) {
             const tapped = Date.now();
-            if (tapped - lastTap < DOUBLE_TAP_MS) {
+            if (annotationAtEvent(plot, event.changedTouches[0])) {
+                lastTap = 0;
+            } else if (tapped - lastTap < DOUBLE_TAP_MS) {
                 onReset();
+                lastTap = 0;
+            } else {
+                lastTap = tapped;
             }
-            lastTap = tapped;
         }
 
         // a finger that stays is no longer a tap
@@ -396,21 +468,34 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             drag: { x: true, y: false, setScale: false, dist: MIN_ZOOM_PIXELS },
             bind: {
                 mousedown: (self, target, handler) => (event) => {
+                    pressedAnnotation = null;
                     if (event.shiftKey) {
                         return handler(event);
                     }
 
-                    return event.button === 0 ? startPan(event) : null;
+                    if (event.button === 0) {
+                        pressedAnnotation = annotationAtEvent(self, event)?.items[0].id ?? null;
+                        if (pressedAnnotation === null) {
+                            return startPan(event);
+                        }
+                    }
+
+                    return null;
                 },
-                dblclick: () => () => {
-                    onReset();
+                dblclick: (self) => (event) => {
+                    if (! annotationAtEvent(self, event)) {
+                        onReset();
+                    }
 
                     return null;
                 },
             },
         },
         hooks: {
-            draw: [(self) => drawAnnotations(self, annotations, shown)],
+            draw: [(self) => {
+                markers = annotationMarkers(self, annotations, shown);
+                drawAnnotations(self, markers);
+            }],
             setSelect: [(self) => {
                 const { left, width } = self.select;
                 if (width >= MIN_ZOOM_PIXELS) {
@@ -419,17 +504,19 @@ export default function createChart(element, graph, { view, hidden, compact, dra
                 self.setSelect({ left: 0, top: 0, width: 0, height: 0 }, false);
             }],
             setCursor: [(self) => {
-                const { idx, left } = self.cursor;
+                const { idx, left, top } = self.cursor;
+                const marker = annotationAt(self, left, top);
+                if (! stopPan) {
+                    self.over.style.cursor = marker ? 'pointer' : 'grab';
+                }
                 if (left < 0) {
                     onHover(null);
 
                     return;
                 }
 
-                const hits = annotations.filter(({ time }) => time >= shown.from && time <= shown.to
-                    && Math.abs(self.valToPos(time, 'x') - left) <= ANNOTATION_HIT_PIXELS);
-                if (hits.length) {
-                    onAnnotationHover(hits, self.over.offsetLeft + left);
+                if (marker) {
+                    onAnnotationHover(marker.items, self.over.offsetLeft + left);
 
                     return;
                 }
@@ -454,6 +541,14 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     plot.over.style.cursor = 'grab';
     plot.over.style.touchAction = 'pan-y';
     plot.root.querySelector('.u-select').style.background = SELECTION;
+    // uPlot can consume clicks on its plot wrapper when it thinks the cursor has moved.
+    plot.root.addEventListener('click', (event) => {
+        const marker = pressedAnnotation === null ? undefined : annotationAtEvent(plot, event);
+        if (marker?.items[0].id === pressedAnnotation) {
+            onAnnotationSelect(marker.items, event.clientX, event.clientY);
+        }
+        pressedAnnotation = null;
+    }, { capture: true });
     plot.over.addEventListener('wheel', onWheel, { passive: false });
     plot.over.addEventListener('touchstart', (event) => startGesture(event, false), { passive: true });
     plot.over.addEventListener('touchmove', onTouchMove, { passive: true });
