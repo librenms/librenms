@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class InfineraGroove extends \LibreNMS\OS
@@ -79,7 +80,7 @@ class InfineraGroove extends \LibreNMS\OS
             $ports = array_values(array_column([...$ports, ...$rows], null, 'ifIndex'));
         }
 
-        return $this->samplesForKnownPorts($ports, $knownPorts);
+        return PortRows::forKnownPorts($ports, $knownPorts);
     }
 
     private function groovePortTables(array $tables): iterable
@@ -104,7 +105,7 @@ class InfineraGroove extends \LibreNMS\OS
                     $name .= $speed < 40 ? '.' . $indexes[4] : '';
 
                     return ['ifIndex' => $index, 'ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
-                        + $this->mapPortFields($row, $map);
+                        + PortRows::mapFields($row, $map);
                 })->filter()->values()->all();
         }
     }

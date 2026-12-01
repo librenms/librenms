@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
+use SnmpQuery;
 
 class Asa extends Shared\Cisco
 {
@@ -59,8 +60,20 @@ class Asa extends Shared\Cisco
         return [];
     }
 
-    protected function portDiscoveryOids(): array
+    public function discoverPorts(): array
     {
-        return [];
+        return SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()
+            ->mapTable(function (array $row, string $index, string ...$extraIndexes): ?array {
+                if ($extraIndexes !== [] || ! ctype_digit($index)) {
+                    return null;
+                }
+
+                $port = [];
+                foreach ($row as $oid => $value) {
+                    $port[substr($oid, strlen('IF-MIB::'))] = $value;
+                }
+
+                return ['ifIndex' => (int) $index] + $port;
+            })->filter()->values()->all();
     }
 }

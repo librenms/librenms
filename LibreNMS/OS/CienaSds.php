@@ -5,6 +5,7 @@ namespace LibreNMS\OS;
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class CienaSds extends OS
@@ -222,7 +223,7 @@ class CienaSds extends OS
         $rows = SnmpQuery::walk('CIENA-CES-PM::cienaCesPmExtendedTxRxStatisticsBinEntry')->throwIfFailed()->valuesByIndex();
         foreach ($rows as $index => $row) {
             if (ctype_digit((string) $index) && isset($ports[$index - 900000])) {
-                $ports[$index - 900000] = $this->mapPortFields($row, [
+                $ports[$index - 900000] = PortRows::mapFields($row, [
                     'ifHCInOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBytes',
                     'ifHCInUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxPkts',
                     'ifHCInMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxMcastPkts',

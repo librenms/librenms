@@ -65,6 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1456,9 +1457,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         }
 
         $ports = parent::pollPorts($knownPorts, $selected);
-        $map = array_intersect_key(self::VRF_PORT_METADATA, array_flip(self::PORT_IDENTITY_COLUMNS)) + self::VRF_PORT_COUNTERS;
+        $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true]) + self::VRF_PORT_COUNTERS;
 
-        return $this->samplesForKnownPorts($this->withVrfPorts($ports, $map), $knownPorts);
+        return PortRows::forKnownPorts($this->withVrfPorts($ports, $map), $knownPorts);
     }
 
     private function withVrfPorts(array $ports, array $map): array
@@ -1471,7 +1472,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 continue;
             }
             $index = substr($key, 2);
-            $vrf = $this->mapPortFields($row, $map);
+            $vrf = PortRows::mapFields($row, $map);
             if (empty($vrf['ifDescr'])) {
                 $vrf['ifDescr'] = $vrf['ifName'] ?? '';
             }

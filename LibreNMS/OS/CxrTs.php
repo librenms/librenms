@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class CxrTs extends Generic
@@ -29,7 +30,7 @@ class CxrTs extends Generic
 
         $rows = SnmpQuery::enumStrings()->walk($oids)->throwIfFailed()->valuesByIndex();
 
-        return $this->samplesForKnownPorts($this->withSerialPorts($ports, $rows), $knownPorts);
+        return PortRows::forKnownPorts($this->withSerialPorts($ports, $rows), $knownPorts);
     }
 
     /**
@@ -57,7 +58,7 @@ class CxrTs extends Generic
                 'ifOperStatus' => 'up',
                 'ifAdminStatus' => 'up',
                 'ifSpeed' => preg_replace('/[^0-9.]/', '', $row['CXR-TS-MIB::baudRate'] ?? '')]
-                + $this->mapPortFields($row, ['ifInOctets' => 'CXR-TS-MIB::bytesReceiveFromV24', 'ifOutOctets' => 'CXR-TS-MIB::bytesSendToV24']);
+                + PortRows::mapFields($row, ['ifInOctets' => 'CXR-TS-MIB::bytesReceiveFromV24', 'ifOutOctets' => 'CXR-TS-MIB::bytesSendToV24']);
         }
 
         return array_values($ports);

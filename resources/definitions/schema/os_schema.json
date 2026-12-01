@@ -522,7 +522,8 @@
             }
         },
         "bad_ifXEntry": {
-            "type": "array",
+            "description": "Use true for a broken ifXEntry, or list unsupported IF-MIB ifXEntry fields or affected legacy hardware names.",
+            "type": ["boolean", "array"],
             "items": {
                 "type": "string"
             }

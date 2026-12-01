@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class Procera extends Shared\Unix
@@ -27,7 +28,7 @@ class Procera extends Shared\Unix
         $ports = parent::pollPorts($knownPorts, $selected);
         $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
 
-        return $this->samplesForKnownPorts(array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex')), $knownPorts);
+        return PortRows::forKnownPorts(array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex')), $knownPorts);
     }
 
     /**
@@ -57,7 +58,7 @@ class Procera extends Shared\Unix
                         default => 'fullDuplex',
                     },
                     'ifSpeed' => [0, 10000000, 10000000, 100000000, 100000000, 1000000000, 10000000000][$mode] ?? null,
-                ] + $this->mapPortFields($row, [
+                ] + PortRows::mapFields($row, [
                     'ifInOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxBytes',
                     'ifOutOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalTxBytes',
                     'ifInUcastPkts' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxPackets',

@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class Wavence extends Generic
@@ -18,7 +19,7 @@ class Wavence extends Generic
         $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
         foreach ($ports as &$port) {
             if (($port['ifType'] ?? '') === 'ethernetCsmacd') {
-                $port = $this->mapPortFields($counters[$port['ifIndex']] ?? [], $map) + $port;
+                $port = PortRows::mapFields($counters[$port['ifIndex']] ?? [], $map) + $port;
             }
         }
 

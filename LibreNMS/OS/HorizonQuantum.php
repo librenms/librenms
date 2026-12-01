@@ -10,6 +10,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class HorizonQuantum extends OS implements
@@ -186,7 +187,7 @@ class HorizonQuantum extends OS implements
         $ports = parent::pollPorts($knownPorts, $selected);
         $rows = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable'])->throwIfFailed()->valuesByIndex();
 
-        return $this->samplesForKnownPorts($this->withEthernetPorts($ports, $rows), $knownPorts);
+        return PortRows::forKnownPorts($this->withEthernetPorts($ports, $rows), $knownPorts);
     }
 
     private function withEthernetPorts(array $ports, array $rows): array
@@ -197,7 +198,7 @@ class HorizonQuantum extends OS implements
                 continue;
             }
             $index = $row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'];
-            $ports[$index] = ['ifIndex' => (int) $index] + $this->mapPortFields($row, [
+            $ports[$index] = ['ifIndex' => (int) $index] + PortRows::mapFields($row, [
                 'ifName' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
                 'ifDescr' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
                 'ifMtu' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortMaxFrameSize',
