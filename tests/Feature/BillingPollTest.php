@@ -62,7 +62,6 @@ class BillingPollTest extends TestCase
         $bill->ports()->attach($port->port_id);
         $bill->sources(MplsSap::class)->attach($sap->sap_id);
 
-        // first run only seeds the counters
         Billing::pollBill($bill);
         $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 1000, 'in_delta' => 0]);
         $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'mpls_sap', 'source_id' => $sap->sap_id, 'in_counter' => 500, 'in_delta' => 0]);
@@ -160,7 +159,7 @@ class BillingPollTest extends TestCase
 
         $this->assertDatabaseHas('bill_counters', ['source_id' => $down->port_id, 'in_counter' => null]);
         $this->assertDatabaseHas('bill_counters', ['source_id' => $fresh->port_id, 'in_counter' => null]);
-        $this->assertEquals(1, $bill->data()->count()); // the bill has sources, so a (zero) entry is written
+        $this->assertEquals(1, $bill->data()->count());
     }
 
     public function testCounterRowsOfDeletedSourcesAreIgnored(): void

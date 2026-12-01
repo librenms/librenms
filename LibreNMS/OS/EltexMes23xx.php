@@ -28,20 +28,24 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\EntPhysical;
 use App\Models\Ipv6Address;
+use App\Models\PortPoe;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS\Shared\Radlan;
 use LibreNMS\OS\Traits\EntityMib;
+use LibreNMS\OS\Traits\MarvellPowerEthernet;
 use LibreNMS\Util\IPv6;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDiscovery
+class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDiscovery, PoePolling
 {
+    use MarvellPowerEthernet;
     use EntityMib {
         EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical;
     }
@@ -119,5 +123,13 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
         }));
 
         return $ips->filter();
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        return $this->pollMarvellPoe('MARVELL-POE-MIB');
     }
 }

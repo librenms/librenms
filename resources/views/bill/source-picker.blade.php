@@ -1,11 +1,3 @@
-{{--
-    Pick one billable source: a source type select, a device filter and a select per type.
-    Only the select of the chosen type is enabled, so the form posts a single source_type + source_id.
-
-    $labelCols     bootstrap columns of the labels
-    $selectedType  source type alias to preselect
-    $selected      initial select2 values: ['device' => [...], '<source type>' => [...]]
---}}
 @php
     $sourceTypes = \App\Models\Bill::sourceTypes();
     $labelCols ??= 4;
@@ -55,7 +47,7 @@
             $('.bill-source').each(function () {
                 const active = $(this).data('source-type') === type;
                 $(this).toggle(active);
-                $(this).find('select').prop('disabled', !active); // only the visible source is submitted
+                $(this).find('select').prop('disabled', !active);
             });
         };
         $('#source_type').select2({theme: 'bootstrap', width: '100%', minimumResultsForSearch: Infinity}).on('change', sourceChanged);

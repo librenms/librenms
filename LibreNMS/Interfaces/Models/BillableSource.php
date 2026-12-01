@@ -3,14 +3,6 @@
 /**
  * BillableSource.php
  *
- * A model whose traffic counters can be accounted on a traffic bill.
- *
- * To make a new kind of source billable:
- *  - implement this interface and use the App\Models\Traits\Billable trait on the model
- *  - give the model a morph alias in AppServiceProvider::configureMorphAliases(), that is what
- *    makes it show up in Bill::sourceTypes() and the bill forms
- *  - provide an ajax select controller to pick it in the bill forms (see billingSelectType())
- *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -36,29 +28,30 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 interface BillableSource
 {
     /**
-     * Name of this kind of source shown in the bill pages, e.g. "Port"
+     * Returns the name of this source type that the bill pages show, such as "Port".
      */
     public static function billingTypeName(): string;
 
     /**
-     * Type of the ajax select used to pick a source in the bill forms (ajax/select/{type})
+     * Returns the type of the ajax select that the bill forms use to pick a source.
+     * The select is served at ajax/select/{type}.
      */
     public static function billingSelectType(): string;
 
     /**
-     * Key listing these sources in the bills API
+     * Returns the key that lists these sources in the bills API.
      */
     public static function billingApiKey(): string;
 
     /**
-     * Columns of these sources returned by the bills API
+     * Returns the columns of these sources that the bills API returns.
      *
      * @return list<string>
      */
     public static function billingApiFields(): array;
 
     /**
-     * Whether the source carries traffic right now, e.g. is operationally up
+     * Returns whether the source carries traffic now, for example because it is operationally up.
      */
     public function isBillingActive(): bool;
 
@@ -68,8 +61,6 @@ interface BillableSource
     public function bills(): MorphToMany;
 
     /**
-     * Billing only accounts sources on up devices handled by the local poller
-     *
      * @return BelongsTo<Device, covariant \Illuminate\Database\Eloquent\Model>
      */
     public function device(): BelongsTo;
@@ -83,23 +74,24 @@ interface BillableSource
     public function getBillingCounters(): ?array;
 
     /**
-     * Link speed in bits per second used to reject impossible counter jumps, null for no limit
+     * Returns the link speed in bits per second, which billing uses to reject impossible counter jumps.
+     * Returns null for no limit.
      */
     public function getBillingSpeed(): ?int;
 
     /**
-     * Human readable name of the source, without the device
+     * Returns a human-readable name of the source, without the device.
      */
     public function getBillingLabel(): string;
 
     /**
-     * Html link to the source (with graph popup) for the bill pages
+     * Returns an HTML link to the source, with a graph popup, for the bill pages.
      */
     public function getBillingLink(): string;
 
     /**
-     * Rrd holding the traffic of this source for the bill graphs, null if it has none.
-     * multiplier converts the stored values to bits.
+     * Returns the RRD that holds the traffic of this source for the bill graphs, or null if it has none.
+     * The multiplier converts the stored values to bits.
      *
      * @return array{filename: string, ds_in: string, ds_out: string, multiplier: int}|null
      */

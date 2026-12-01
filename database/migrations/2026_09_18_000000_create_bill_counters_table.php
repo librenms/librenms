@@ -7,10 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Replace bill_ports + bill_port_counters with one polymorphic table so a
-     * bill can account any billable source (ports, SAPs, ...).
-     */
     public function up(): void
     {
         Schema::create('bill_counters', function (Blueprint $table) {
@@ -44,7 +40,6 @@ return new class extends Migration
                 DB::raw('COALESCE(bill_port_counters.out_delta, 0) as out_delta'),
             ]);
 
-        // legacy bill_ports had no unique key, so duplicate port rows can exist; keep the first
         DB::table('bill_counters')->insertOrIgnoreUsing(
             ['bill_id', 'source_type', 'source_id', 'autoadded', 'timestamp', 'in_counter', 'in_delta', 'out_counter', 'out_delta'],
             $ports

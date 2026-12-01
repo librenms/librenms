@@ -289,9 +289,10 @@ class QueryBuilderParser implements \JsonSerializable
         foreach ($tables as $table) {
             $path = $this->schema->findRelationshipPath($table, $target);
             if ($path) {
-                foreach (array_pairs($path) as $pair) {
-                    [$left, $right] = $pair;
-                    $glue[] = $this->getGlue($left, $right);
+                foreach ($path as $i => $left) {
+                    if (isset($path[$i + 1])) {
+                        $glue[] = $this->getGlue($left, $path[$i + 1]);
+                    }
                 }
             }
         }
@@ -305,7 +306,6 @@ class QueryBuilderParser implements \JsonSerializable
      */
     public function getGlue(string $parent, string $child): string
     {
-        // polymorphic pivots join on the id and the morph type
         $morph_pivots = $this->schema->getMorphPivots();
         foreach ([[$parent, $child], [$child, $parent]] as [$table, $pivot]) {
             if (isset($morph_pivots[$pivot][$table])) {

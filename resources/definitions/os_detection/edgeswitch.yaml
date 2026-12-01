@@ -23,6 +23,7 @@ discovery:
             - '/^UBNT US/'
             - '/^US[ -]/'
             - '/^Ubiquiti UniFi UCG-/'
+            - '/^\w+ USW /' # e.g. 'AC5P USW Pro XG Aggregation Managed Switch, 7.6.11.17272'
     -
         sysObjectID:
             - .1.3.6.1.4.1.8072.3.2.10
