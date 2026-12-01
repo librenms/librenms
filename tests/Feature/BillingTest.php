@@ -107,6 +107,7 @@ class BillingTest extends DBTestCase
     public function testBitsGraphDataUsesTheSameFiveMinuteBucketsAsBilling(): void
     {
         $bill = Bill::factory()->create();
+        $this->addSample($bill, $this->start, 300, 12000, 24000);
         $this->addSample($bill, $this->start + 10, 150, 300, 600);
         $this->addSample($bill, $this->start + 160, 150, 600, 1200);
         $this->addSample($bill, $this->start + 310, 300, 600, 1200);
@@ -199,15 +200,15 @@ class BillingTest extends DBTestCase
         $this->assertEquals([$this->start + 900, $this->start + 1200], array_values($graph['ticks']));
     }
 
-    public function testBitsGraphDataIncludesBothEnds(): void
+    public function testBitsGraphDataExcludesFromAndIncludesTo(): void
     {
         $bill = Bill::factory()->create();
         $this->addRamp($bill, 4);
 
         $graph = Billing::getBitsGraphData($bill->bill_id, $this->start + 600, $this->start + 900, 1);
 
-        $this->assertEquals([16, 24], array_values($graph['in_data']));
-        $this->assertEquals($this->start + 600, $graph['first']);
+        $this->assertEquals([24], array_values($graph['in_data']));
+        $this->assertEquals($this->start + 900, $graph['first']);
         $this->assertEquals($this->start + 900, $graph['last']);
     }
 

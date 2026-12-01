@@ -161,7 +161,7 @@ Graph Image
 
 Retrieve the data used to draw a graph so it can be rendered in an external system
 
-For `bits` graph data, `from` and `to` are inclusive. Readings are grouped into fixed 300-second buckets. A `reducefactor` of 1 returns every bucket; larger values average consecutive buckets for graphing.
+For `bits` graph data, `from` is exclusive and `to` is inclusive, matching the billing-period boundaries. Readings are grouped into fixed 300-second buckets. A `reducefactor` of 1 returns every bucket; larger values average consecutive buckets for graphing.
 
 Route: `/api/v0/bills/:id/graphdata/:graph_type`
 
