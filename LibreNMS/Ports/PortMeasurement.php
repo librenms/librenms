@@ -42,13 +42,20 @@ final readonly class PortMeasurement
     }
 
     /** @param array<string, mixed> $row */
-    public static function updateLink(Device $device, Port $port, array $row): void
+    public static function hasCounters(array $row): bool
+    {
+        return array_any(self::COUNTERS, fn ($field) => ctype_digit((string) ($row[$field] ?? '')))
+            || array_any(self::HIGH_CAPACITY_COUNTERS, fn ($field) => ctype_digit((string) ($row[$field] ?? '')));
+    }
+
+    /** @param array<string, mixed> $row */
+    public static function updateLink(Device $device, Port $port, array $row, bool $hasCounters): void
     {
         $data = Arr::only($row, ['ifAdminStatus', 'ifOperStatus']);
         if (is_numeric($row['ifLastChange'] ?? null)) {
             $data['ifLastChange'] = $row['ifLastChange'];
         }
-        if (empty($row['skipCounters']) && $port->ifSpeed != $port->ifSpeed_prev) {
+        if ($hasCounters && $port->ifSpeed != $port->ifSpeed_prev) {
             $port->ifSpeed_prev = $port->ifSpeed;
         }
         $port->fill($data);

@@ -49,6 +49,7 @@ use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS\Traits\EntityMib;
+use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -607,19 +608,26 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      * @author     Ruslan Magomedov <rmagomedov.iam@yahoo.com>
      * @copyright  2019 Ruslan Magomedov
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withVirtualChassisPorts(parent::discoverPortRows(), ['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus']);
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable(['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus'], true);
+        $ports = $this->withVirtualChassisPorts($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withVirtualChassisPorts(parent::pollPortRows($knownPorts, $selected), 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable');
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $rows = $this->portTable('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable', true);
+
+        return $this->withVirtualChassisPorts($ports, $rows);
     }
 
-    private function withVirtualChassisPorts(array $ports, string|array $oids): array
+    private function withVirtualChassisPorts(array $ports, array $rows): array
     {
-        foreach ($this->portTable($oids, true) as $key => $row) {
+        foreach ($rows as $key => $row) {
             $key = str_replace('"', '', $key);
             if (preg_match('#^(\d{1,2})\.vcp-255/(\d)/(\d{1,2})$#', $key, $match)) {
                 $index = sprintf('100%02d%d%02d', $match[1], $match[2], $match[3]);

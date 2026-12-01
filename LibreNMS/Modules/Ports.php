@@ -103,12 +103,12 @@ class Ports extends LegacyModule
 
     public function dataExists(Device $device): bool
     {
-        return $device->ports()->exists();
+        return $device->ports()->isNotDeleted()->exists();
     }
 
     public function cleanup(Device $device): int
     {
-        return $device->ports()->lazyById()->filter(fn (Port $port) => $port->delete())->count();
+        return $device->ports()->isNotDeleted()->update(['deleted' => true]);
     }
 
     /** @return array<string, mixed> */
@@ -136,8 +136,9 @@ class Ports extends LegacyModule
             if (! $row || $port->poll_time >= $time) {
                 continue;
             }
-            PortMeasurement::updateLink($device, $port, $row);
-            if (! empty($row['skipCounters'])) {
+            $hasCounters = empty($row['skipCounters']) && PortMeasurement::hasCounters($row);
+            PortMeasurement::updateLink($device, $port, $row, $hasCounters);
+            if (! $hasCounters) {
                 continue;
             }
             [$counters, $statistics] = PortMeasurement::sample($port, $row, $time);

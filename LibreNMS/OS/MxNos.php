@@ -2,13 +2,19 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortInventory;
+
 use LibreNMS\Ports\PortMeasurement;
 
 class MxNos extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withMoxaPortData(parent::discoverPortRows(), ['MOXA-PORT-MIB::portConfigDescription']);
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable(['MOXA-PORT-MIB::portConfigDescription']);
+        $ports = $this->withMoxaPortData($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
@@ -19,17 +25,16 @@ class MxNos extends Generic
             $oids[] = 'MOXA-PORT-MIB::portConfigDescription';
         }
 
-        return $this->withMoxaPortData($ports, $oids);
+        return $this->withMoxaPortData($ports, $this->portTable($oids));
     }
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
-     * @param  list<string>  $oids
      * @return array<array-key, array<string, mixed>>
      */
-    private function withMoxaPortData(array $ports, array $oids): array
+    private function withMoxaPortData(array $ports, array $rows): array
     {
-        foreach ($this->portTable($oids) as $index => $row) {
+        foreach ($rows as $index => $row) {
             $vendor = $this->mapPortFields($row, [
                 'ifInOctets' => 'tcstStatRxTotalOctets',
                 'ifInUcastPkts' => 'tcstStatRxUnicastPackets',

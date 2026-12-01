@@ -2,31 +2,36 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortInventory;
+
 class MlosNsp extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
         $indexes = $this->getDevice()->ports()->orderByDesc('deleted')->orderBy('port_id')->pluck('ifIndex', 'ifName')->all();
 
-        return $this->withTrellixPorts(parent::discoverPortRows(), 'TRELLIX-SENSOR-CONF-MIB::intfPortTable', $indexes, discover: true);
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable('TRELLIX-SENSOR-CONF-MIB::intfPortTable');
+        $ports = $this->withTrellixPorts($inventory->rows, $rows, $indexes, discover: true);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
         return $this->withTrellixPorts(
             parent::pollPortRows($knownPorts, $selected),
-            ['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'],
+            $this->portTable(['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table']),
             array_column($knownPorts, 'ifIndex', 'ifName'),
         );
     }
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
-     * @param  string|list<string>  $oids
      * @param  array<array-key, int>  $indexes
      * @return array<array-key, array<string, mixed>>
      */
-    private function withTrellixPorts(array $ports, string|array $oids, array $indexes, bool $discover = false): array
+    private function withTrellixPorts(array $ports, array $rows, array $indexes, bool $discover = false): array
     {
         $speeds = [1 => 10000000, 100000000, 1000000000, 10000000000, 40000000000];
         // IF-MIB and the vendor table use different indexes. Join on the interface name.
@@ -39,7 +44,7 @@ class MlosNsp extends Generic
             }
         }
         $nextIndex = max([-1, ...array_keys($ports), ...array_values($indexes)]) + 1;
-        foreach ($this->portTable($oids) as $row) {
+        foreach ($rows as $row) {
             if (! isset($row['intfPortIfDescr'])) {
                 continue;
             }

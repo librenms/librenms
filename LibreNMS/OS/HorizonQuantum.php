@@ -10,6 +10,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortInventory;
 
 class HorizonQuantum extends OS implements
     WirelessSnrDiscovery,
@@ -168,20 +169,25 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withEthernetPorts(parent::discoverPortRows(), []);
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable']);
+        $ports = $this->withEthernetPorts($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withEthernetPorts(parent::pollPortRows($knownPorts, $selected), ['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable']);
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $rows = $this->portTable(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable']);
+
+        return $this->withEthernetPorts($ports, $rows);
     }
 
-    private function withEthernetPorts(array $ports, array $statsOids): array
+    private function withEthernetPorts(array $ports, array $rows): array
     {
-        $oids = ['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', ...$statsOids];
-        $rows = $this->portTable($oids);
         foreach ($rows as $row) {
             if (! isset($row['hzQtmEnetPortIndex'])) {
                 continue;

@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use LibreNMS\Ports\PortInventory;
 
 class InfineraGroove extends \LibreNMS\OS
 {
@@ -57,17 +58,30 @@ class InfineraGroove extends \LibreNMS\OS
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withGroovePorts(parent::discoverPortRows(), ['Entry']);
+        $inventory = parent::discoverPorts();
+        $ports = $inventory->rows;
+        $complete = $inventory->complete;
+        foreach ($this->groovePortTables(['Entry']) as $rows) {
+            $complete = $complete && $rows !== [];
+            $ports = array_replace($ports, $rows);
+        }
+
+        return new PortInventory($ports, $complete, $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withGroovePorts(parent::pollPortRows($knownPorts, $selected), ['Entry', 'Statistics']);
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        foreach ($this->groovePortTables(['Entry', 'Statistics']) as $rows) {
+            $ports = array_replace($ports, $rows);
+        }
+
+        return $ports;
     }
 
-    private function withGroovePorts(array $ports, array $tables): array
+    private function groovePortTables(array $tables): iterable
     {
         foreach (['eth100g' => 100, 'eth40g' => 40, 'eth10g' => 10, 'fc16g' => 16, 'fc8g' => 8] as $type => $speed) {
             $columns = ['ifAlias' => 'AliasName', 'ifAdminStatus' => 'AdminStatus', 'ifOperStatus' => 'OperStatus'];
@@ -78,6 +92,7 @@ class InfineraGroove extends \LibreNMS\OS
             }
             $map = array_map(fn ($column) => $type . $column, $columns);
             $oids = array_map(fn ($table) => "CORIANT-GROOVE-MIB::$type$table", $tables);
+            $ports = [];
             foreach ($this->portTable($oids, true) as $key => $row) {
                 $parts = explode('.', $key);
                 if (count($parts) !== 5 || ! isset($row[$type . 'AdminStatus'])) {
@@ -89,8 +104,7 @@ class InfineraGroove extends \LibreNMS\OS
                 $ports[$index] = ['ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
                     + $this->mapPortFields($row, $map);
             }
+            yield $ports;
         }
-
-        return $ports;
     }
 }

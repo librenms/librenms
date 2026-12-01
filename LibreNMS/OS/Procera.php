@@ -2,30 +2,38 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortInventory;
+
 class Procera extends Shared\Unix
 {
     /**
      * @author     Paul Heinrichs <pdheinrichs@gmail.com>
      * @copyright  2017 Paul Heinrichs
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): PortInventory
     {
-        return $this->withPacketLogicPorts(parent::discoverPortRows(), 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia');
+        $inventory = parent::discoverPorts();
+        $rows = $this->portTable(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia']);
+        $ports = $this->withPacketLogicPorts($inventory->rows, $rows);
+
+        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
     {
-        return $this->withPacketLogicPorts(parent::pollPortRows($knownPorts, $selected), 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable');
+        $ports = parent::pollPortRows($knownPorts, $selected);
+        $rows = $this->portTable(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
+
+        return $this->withPacketLogicPorts($ports, $rows);
     }
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
      * @return array<array-key, array<string, mixed>>
      */
-    private function withPacketLogicPorts(array $ports, string $extraOid): array
+    private function withPacketLogicPorts(array $ports, array $rows): array
     {
-        $oids = ['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', $extraOid];
-        foreach ($this->portTable($oids) as $key => $row) {
+        foreach ($rows as $key => $row) {
             if (! isset($row['channelName'])) {
                 continue;
             }
