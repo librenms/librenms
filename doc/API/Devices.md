@@ -1595,6 +1595,12 @@ Input (JSON):
 - field: The column name within the database (can be an array of fields)
 - data: The data to update the column with (can be an array of data))
 
+When an SNMP credential is replaced, the previous secret is deleted if no
+polling method uses it, it is not a default credential, and the API user has
+permission to delete secrets. Otherwise the secret is retained.
+An existing non-default secret used by only one device can instead be updated
+in place; this changes it for every polling method using it on that device.
+
 Examples:
 
 ```curl

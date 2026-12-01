@@ -2705,7 +2705,11 @@ function update_device_fields(\App\Models\Device $device, array $update): bool
             app(\App\Actions\Device\SetDeviceAvailability::class)->execute($device, false);
         }
 
-        return $device->fill($update)->save();
+        if (! $device->fill($update)->save()) {
+            throw new \RuntimeException('Failed to update device');
+        }
+
+        return true;
     });
 }
 
@@ -2820,11 +2824,28 @@ function update_device_snmp(Device $device, array $input): void
     if (array_key_exists('snmp_disable', $input)) {
         $method->enabled = ! (bool) $input['snmp_disable'];
     }
+    if ($oldSecret !== null && $secret !== null && $oldSecret->id !== $secret->id) {
+        Secret::whereKey($oldSecret->id)->lockForUpdate()->firstOrFail();
+    }
     if ($secret !== null) {
         $method->secret()->associate($secret);
     }
     if (! $device->pollingMethods()->save($method)) {
         throw new \RuntimeException('Failed to save SNMP polling method');
+    }
+    if ($oldSecret !== null
+        && $secret !== null
+        && $oldSecret->id !== $secret->id
+        && ! in_array((int) $oldSecret->id, array_map('intval', (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
+        && ! DevicePollingMethod::where('secret_id', $oldSecret->id)->lockForUpdate()->exists()
+    ) {
+        if (request()->user()->can('delete', $oldSecret)) {
+            if (! $oldSecret->delete()) {
+                throw new \RuntimeException('Failed to delete unused SNMP credentials');
+            }
+        } else {
+            Log::warning('Unable to delete unused SNMP secret: insufficient permissions', ['secret_id' => $oldSecret->id]);
+        }
     }
     $device->unsetRelation('pollingMethods');
 }
