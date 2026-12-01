@@ -2,7 +2,6 @@ modules:
     os:
         hardware:
             - .1.3.6.1.4.1.2385.2.1.3.2.1.4.13501.1302.1
-            # empty on the BP series and on some MX models
             - .1.3.6.1.2.1.25.3.2.1.3.1
         version: .1.3.6.1.4.1.2385.2.1.1.2.1.2.1
         serial: .1.3.6.1.2.1.43.5.1.1.17.1
