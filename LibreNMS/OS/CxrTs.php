@@ -2,21 +2,18 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 class CxrTs extends Generic
 {
     /**
      * @author     PipoCanaja <PipoCanaja@gmail.com>
      * @copyright  PipoCanaja 2018
      */
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['CXR-TS-MIB::portTable'], true);
-        $ports = $this->withSerialPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withSerialPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

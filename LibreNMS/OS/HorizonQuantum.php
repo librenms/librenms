@@ -10,7 +10,6 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortInventory;
 
 class HorizonQuantum extends OS implements
     WirelessSnrDiscovery,
@@ -169,13 +168,12 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable']);
-        $ports = $this->withEthernetPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withEthernetPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

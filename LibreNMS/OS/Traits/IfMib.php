@@ -4,20 +4,17 @@ namespace LibreNMS\OS\Traits;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Port;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Ports\PortIdentity;
-use LibreNMS\Ports\PortInventory;
 use LibreNMS\Ports\PortMeasurement;
 use SnmpQuery;
 
 trait IfMib
 {
-    public function discoverPorts(): PortInventory
+    /** @return array<array-key, array<string, mixed>> */
+    public function discoverPorts(): array
     {
-        $rows = $this->discoverPortRows();
-
-        $complete = array_any($rows, fn ($row) => isset($row['ifDescr']) || isset($row['ifName']) || isset($row['ifAlias']));
-
-        return new PortInventory($rows, $complete, $this->portAssociationMode());
+        return $this->discoverPortRows();
     }
 
     /** @return list<string> */
@@ -257,16 +254,16 @@ trait IfMib
      * @param  string|array<array-key, string>  $oids
      * @return array<array-key, array<string, mixed>>
      */
-    protected function portTable(string|array $oids, bool $enumStrings = false): array
+    protected function portTable(string|array $oids, bool $enumStrings = false, string $context = ''): array
     {
-        $query = SnmpQuery::device($this->getDevice())->hideMib();
+        $query = SnmpQuery::device($this->getDevice())->context($context)->hideMib();
         if ($enumStrings) {
             $query->enumStrings();
         }
 
         $response = $query->walk($oids)->throwIfConnectionError();
         if ($response->exitCode !== 0) {
-            throw new \LibreNMS\Exceptions\SnmpException($response->getErrorMessage());
+            throw new SnmpException(trim($response->stderr) ?: "SNMP walk exited with code {$response->exitCode}");
         }
 
         return $response->valuesByIndex();

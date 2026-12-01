@@ -2,17 +2,14 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 class NokiaIsam extends Generic
 {
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
-        $ihub = $this->ihubPortRows(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
-        $ports = array_replace_recursive($inventory->rows, $ihub ?? []);
+        $ports = parent::discoverPortRows();
+        $ihub = $this->portTable(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed'], true, 'ihub');
 
-        return new PortInventory($this->withCustomerAliases($ports), $inventory->complete && ! empty($ihub), $this->portAssociationMode());
+        return $this->withCustomerAliases(array_replace_recursive($ports, $ihub));
     }
 
     /**
@@ -36,7 +33,7 @@ class NokiaIsam extends Generic
      */
     private function ihubPortRows(array $oids): ?array
     {
-        // Some ISAMs expose no ihub context. Its absence must not retire previously seen ports.
+        // Some ISAMs expose no ihub context.
         $context = \SnmpQuery::context('ihub')->hideMib()->enumStrings()->walk($oids);
         if ($context->hasConnectionError() || $context->exitCode !== 0) {
             return null;

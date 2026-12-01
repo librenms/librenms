@@ -49,7 +49,6 @@ use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS\Traits\EntityMib;
-use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -608,13 +607,12 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      * @author     Ruslan Magomedov <rmagomedov.iam@yahoo.com>
      * @copyright  2019 Ruslan Magomedov
      */
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus'], true);
-        $ports = $this->withVirtualChassisPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withVirtualChassisPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

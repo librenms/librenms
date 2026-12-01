@@ -32,7 +32,6 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortInventory;
 use LibreNMS\Util\Mac;
 use SnmpQuery;
 
@@ -267,13 +266,12 @@ class Tachyon extends OS implements
         return $sensors;
     }
 
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable('TACHYON-MIB::wirelessPeersTable');
-        $ports = $this->withWirelessPeerPorts($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withWirelessPeerPorts($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

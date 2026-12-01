@@ -10,16 +10,19 @@ use App\Models\DevicePollingMethod;
 use App\Models\Secret;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
 use LibreNMS\OS\Bison;
+use LibreNMS\OS\CxrTs;
 use LibreNMS\OS\MxNos;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
-use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\PortRrd;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\Module;
@@ -49,7 +52,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertFalse($module->dataExists($device));
         $this->assertSame(0, $module->cleanup($device));
         $this->assertDatabaseCount('ports_statistics', 1);
-        new PortInventory([2 => ['ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']])->sync($device);
+        $this->discoverRows($device, [2 => ['ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']]);
         $this->assertEquals(0, $second->fresh()->deleted);
         $this->assertTrue($module->dataExists($other));
     }
@@ -62,10 +65,8 @@ final class PortsTest extends InMemoryDbTestCase
         $os = $this->os($device);
         $one = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one'];
         $two = ['ifName' => 'eth2', 'ifDescr' => 'Ethernet two'];
-        $os->expects('discoverPorts')->times(5)->andReturn(
-            new PortInventory([1 => $one, 2 => $two], association: 'ifName'), new PortInventory([]),
-            new PortInventory([1 => $one], complete: false, association: 'ifName'),
-            new PortInventory([2 => $one], association: 'ifName'), new PortInventory([2 => $one, 1 => $two], association: 'ifName'),
+        $os->expects('discoverPorts')->times(4)->andReturn(
+            [1 => $one, 2 => $two], [], [2 => $one], [2 => $one, 1 => $two],
         );
         $module = Module::fromName('ports');
         $this->assertInstanceOf(Ports::class, $module);
@@ -73,8 +74,6 @@ final class PortsTest extends InMemoryDbTestCase
         $ids = $device->ports()->pluck('port_id', 'ifName');
         $device->setAttrib('ifName:eth1', '1');
         $device->ports()->whereKey($ids['eth1'])->update(['ifAlias' => 'Local alias']);
-        $module->discover($os);
-        $this->assertEquals(0, $device->ports()->sum('deleted'));
         $module->discover($os);
         $this->assertEquals(0, $device->ports()->sum('deleted'));
         $module->discover($os);
@@ -97,7 +96,7 @@ final class PortsTest extends InMemoryDbTestCase
         $row = ['ifName' => 'eth1', 'ifDescr' => 'uplink', 'ifSpeed' => 4294967295, 'ifHighSpeed' => 10000, 'dot3StatsDuplexStatus' => 'fullDuplex',
             'ifPhysAddress' => '00 01 02 03 04 05', 'ifOperStatus' => 'up', 'ifHCInOctets' => '0', 'ifInOctets' => '9999', 'ifInDiscards' => '0'];
         $os = $this->os($device);
-        new PortInventory([1 => $row, 2 => ['ifName' => 'eth2', 'ifDescr' => 'eth2']])->sync($device);
+        $this->discoverRows($device, [1 => $row, 2 => ['ifName' => 'eth2', 'ifDescr' => 'eth2']]);
         $this->assertEquals(10000000000, $port->fresh()->ifSpeed);
         $this->assertSame('fullDuplex', $port->fresh()->ifDuplex);
         // A vendor or an alternate transport can return extra columns alongside its counters.
@@ -134,7 +133,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame(['0', '900', '900', '0'], $values);
         $this->assertNull($other->fresh()->poll_time);
         $this->assertSame('fullDuplex', $port->fresh()->ifDuplex);
-        new PortInventory([1 => $row])->sync($device);
+        $this->discoverRows($device, [1 => $row]);
         $this->assertEquals(100000000, $port->fresh()->ifSpeed);
         $this->assertSame('halfDuplex', $port->fresh()->ifDuplex);
     }
@@ -165,23 +164,44 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(2, $port->fresh()->ifInOctets_rate);
     }
 
-    public function testCxrMissingSerialTableDoesNotRetirePorts(): void
+    public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
     {
+        LibrenmsConfig::set('modules.ports.version', 2);
         $device = Device::factory()->create(['os' => 'cxr-ts']);
-        $os = Mockery::mock(\LibreNMS\OS\CxrTs::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $os = Mockery::mock(CxrTs::class)->makePartial();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('getName')->andReturn('cxr-ts');
-        $os->allows('portAssociationMode')->andReturn('ifIndex');
-        $os->expects('portTable')->with(Mockery::on(fn ($oids) => in_array('IF-MIB::ifTable', $oids)), true)
-            ->times(3)->andReturn([1 => ['ifDescr' => 'eth1']]);
-        $os->expects('portTable')->with(['CXR-TS-MIB::portTable'], true)
-            ->times(3)->andReturn([1 => ['baudRate' => '9600']], [], [2 => ['baudRate' => '9600']]);
-        $os->discoverPorts()->sync($device);
-        $serial = $device->ports()->where('ifIndex', 1001)->sole();
-        $os->discoverPorts()->sync($device);
-        $this->assertEquals(0, $serial->fresh()->deleted);
-        $os->discoverPorts()->sync($device);
-        $this->assertEquals(1, $serial->fresh()->deleted);
+        $os->allows('dataSource')->with(PollingMethodType::Snmp, PortDataSource::class)->andReturn($os);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true])]));
+        $serial = $device->ports()->create(['ifIndex' => 1001, 'ifName' => 'Serial1']);
+        $ethernet = $device->ports()->create(['ifIndex' => 1, 'ifDescr' => 'eth1']);
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->allows('walk')->with(Mockery::any(), Mockery::on(fn ($oid) => in_array($oid, [
+            'IF-MIB::ifXTable', 'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus',
+        ], true)), Mockery::any(), Mockery::any())->andReturn(new SnmpResponse);
+        $backend->expects('walk')->with(Mockery::any(), 'IF-MIB::ifTable', Mockery::any(), Mockery::any())
+            ->twice()->andReturn(new SnmpResponse(['ifDescr.1' => 'Ethernet 1']));
+        $backend->expects('walk')->with(Mockery::any(), 'CXR-TS-MIB::portTable', Mockery::any(), Mockery::any())
+            ->twice()->andReturn(
+                new SnmpResponse(['baudRate.2' => '19200'], 'Error: OID not increasing: baudRate.2', 1),
+                new SnmpResponse(['portTable' => 'No Such Object available on this agent at this OID']),
+            );
+        $module = new Ports;
+
+        try {
+            $module->discover($os);
+            $this->fail('An interrupted serial walk must abort ports discovery.');
+        } catch (SnmpException $exception) {
+            $this->assertStringContainsString('OID not increasing', $exception->getMessage());
+        }
+        $this->assertDatabaseHas('ports', ['port_id' => $serial->port_id, 'deleted' => false]);
+        $this->assertDatabaseHas('ports', ['port_id' => $ethernet->port_id, 'ifDescr' => 'eth1']);
+        $this->assertDatabaseCount('ports', 2);
+
+        $module->discover($os);
+
+        $this->assertDatabaseHas('ports', ['port_id' => $serial->port_id, 'deleted' => true]);
+        $this->assertDatabaseHas('ports', ['port_id' => $ethernet->port_id, 'ifDescr' => 'Ethernet 1']);
     }
 
     public function testDiscoveredSpeedIncreaseTunesOnceAtTheNextCounterSample(): void
@@ -191,8 +211,7 @@ final class PortsTest extends InMemoryDbTestCase
         $device->setAttrib('ifName_tune:eth1', 'true');
         $device->setAttrib('ifSpeed:eth1', 1000000000);
         $row = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifHighSpeed' => 0, 'ifSpeed' => 100000000];
-        $inventory = new PortInventory([1 => $row]);
-        $inventory->sync($device);
+        $this->discoverRows($device, [1 => $row]);
         $port = $device->ports()->sole();
         $this->assertEquals(1000000000, $port->ifSpeed);
         $os = $this->os($device);
@@ -204,7 +223,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertNull($port->fresh()->poll_time);
 
         $device->forgetAttrib('ifSpeed:eth1');
-        $inventory->sync($device);
+        $this->discoverRows($device, [1 => $row]);
         $port->refresh();
         $this->assertEquals(100000000, $port->ifSpeed);
         Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(100000000))->andReturn(true);
@@ -223,7 +242,7 @@ final class PortsTest extends InMemoryDbTestCase
         foreach (range(1, 20) as $index) {
             $rows[$index] = ['ifName' => "eth$index", 'ifDescr' => "Ethernet $index", 'ifOperStatus' => 'up', 'ifInOctets' => $index];
         }
-        new PortInventory($rows)->sync($device);
+        $this->discoverRows($device, $rows);
         $os->expects('pollPorts')->twice()->andReturn($rows + [99 => ['ifDescr' => 'undiscovered']]);
         $module = new Ports;
         $store = Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing();
@@ -306,7 +325,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->requireSnmpsim();
         $os = $this->recordedDevice('airos-af-ltu', 'airos-af-ltu_1.4.0');
         $device = $os->getDevice();
-        $os->discoverPorts()->sync($device);
+        $this->discoverRows($device, $os->discoverPorts());
         $ports = $device->ports()->where('ifIndex', 2)->get()->keyBy('ifIndex')->all();
 
         $rows = $os->pollPorts($ports, false);
@@ -368,15 +387,15 @@ final class PortsTest extends InMemoryDbTestCase
         LibrenmsConfig::set('install_dir', $root);
         LibrenmsConfig::set('port_descr_parser', 'includes/custom.php');
         $device = Device::factory()->create();
-        $inventory = new PortInventory([1 => ['ifDescr' => 'eth1', 'ifAlias' => 'uplink']]);
+        $rows = [1 => ['ifDescr' => 'eth1', 'ifAlias' => 'uplink']];
         try {
             file_put_contents("$root/includes/custom.php", '<?php $port_ifAlias = ["descr" => $this_port["ifAlias"], "circuit" => $port_id];');
-            $inventory->sync($device);
+            $this->discoverRows($device, $rows);
             $port = $device->ports()->sole();
             $this->assertSame('uplink', $port->port_descr_descr);
             $this->assertEquals($port->port_id, $port->port_descr_circuit);
             file_put_contents("$root/includes/custom.php", '<?php return fn (string $ifName, int $port_id) => ["descr" => $ifName . "/" . $port_id];');
-            $inventory->sync($device);
+            $this->discoverRows($device, $rows);
             $this->assertSame('eth1/' . $port->port_id, $port->fresh()->port_descr_descr);
         } finally {
             File::deleteDirectory($root);
@@ -398,7 +417,7 @@ final class PortsTest extends InMemoryDbTestCase
         $os->expects('portTable')->with(['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort'])->andReturn($rows);
         $os->expects('portTable')->with(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts',
             'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort'])->twice()->andReturn($rows, [1 => ['vifPort' => 'replacement']] + $rows);
-        $os->discoverPorts()->sync($device);
+        $this->discoverRows($device, $os->discoverPorts());
         $this->assertCount(2, $device->ports);
         $known = $device->ports->where('ifName', 'wan')->keyBy('ifIndex')->all();
         $sample = $os->pollPorts($known, false);
@@ -442,7 +461,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->requireSnmpsim();
         $os = $this->recordedDevice('luminato', 'luminato_4x4');
         $device = $os->getDevice();
-        $os->discoverPorts()->sync($device);
+        $this->discoverRows($device, $os->discoverPorts());
         $port = $device->ports()->where('ifIndex', 2)->sole();
         $port->update(['ifConnectorPresent' => 'true', 'ifOperStatus' => 'up']);
         foreach ([false, true] as $selected) {
@@ -457,7 +476,7 @@ final class PortsTest extends InMemoryDbTestCase
         $os = $this->recordedDevice('mlos-nsp', 'mlos-nsp_ns9500');
         $device = $os->getDevice();
         $port = $device->ports()->create(['ifIndex' => 90, 'ifName' => 'G0/1', 'ifDescr' => 'G0/1']);
-        $os->discoverPorts()->sync($device);
+        $this->discoverRows($device, $os->discoverPorts());
         $this->assertEquals(90, $port->fresh()->ifIndex);
         $this->assertSame('G0/1', $port->fresh()->ifName);
         foreach ([false, true] as $selected) {
@@ -470,13 +489,14 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testDiscoveryReservesIndexesUsingTheEffectiveAlias(): void
     {
+        LibrenmsConfig::set('default_port_association_mode', 'ifAlias');
         $device = Device::factory()->create();
         $device->setAttrib('ifName:eth2', 'custom');
         $port = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2', 'ifAlias' => 'custom']);
-        new PortInventory([
+        $this->discoverRows($device, [
             1 => ['ifName' => 'eth1', 'ifAlias' => 'custom'],
             2 => ['ifName' => 'eth2', 'ifAlias' => 'reported'],
-        ], association: 'ifAlias')->sync($device);
+        ]);
         $this->assertEquals(2, $port->fresh()->ifIndex);
         $this->assertSame('eth2', $port->fresh()->ifName);
     }
@@ -490,7 +510,7 @@ final class PortsTest extends InMemoryDbTestCase
         $device = Device::factory()->create();
         $source = Mockery::mock(PortDataSource::class);
         $os = $this->os($device, PollingMethodType::UnixAgent, $source);
-        $source->expects('discoverPorts')->andReturn(new PortInventory([5 => ['ifDescr' => 'eth5']]));
+        $source->expects('discoverPorts')->andReturn([5 => ['ifDescr' => 'eth5']]);
         $source->expects('pollPorts')->andReturn([5 => ['ifInOctets' => 45]]);
         $module = new Ports;
         $module->discover($os);
@@ -515,7 +535,7 @@ final class PortsTest extends InMemoryDbTestCase
         $os->allows('getDevice')->andReturn($device);
         $os->expects('discoverPortRows')->andReturn($rows);
 
-        $os->discoverPorts()->sync($device);
+        $this->discoverRows($device, $os->discoverPorts());
         $ports = $device->ports()->get()->keyBy('ifIndex');
         $this->assertSame('Uplink', $ports[1]->ifAlias);
         $this->assertSame('Local alias', $ports[2]->ifAlias);
@@ -548,9 +568,21 @@ final class PortsTest extends InMemoryDbTestCase
         return OS::make($attributes);
     }
 
+    /** @param array<array-key, array<string, mixed>> $rows */
+    private function discoverRows(Device $device, array $rows): void
+    {
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $os = $this->os($device);
+        $os->expects('discoverPorts')->andReturn($rows);
+
+        new Ports()->discover($os);
+    }
+
     private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface
     {
-        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => $method, 'enabled' => true])]));
+        if (! $device->polling()->isEnabled($method)) {
+            $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => $method, 'enabled' => true])]));
+        }
         $os = Mockery::mock(OS::class);
         $os->allows('getDevice')->andReturn($device);
         $os->allows('dataSource')->with($method, PortDataSource::class)->andReturn($source ?? $os);

@@ -2,19 +2,16 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortInventory;
-
 use LibreNMS\Ports\PortMeasurement;
 
 class MxNos extends Generic
 {
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
+        $ports = parent::discoverPortRows();
         $rows = $this->portTable(['MOXA-PORT-MIB::portConfigDescription']);
-        $ports = $this->withMoxaPortData($inventory->rows, $rows);
 
-        return new PortInventory($ports, $inventory->complete && $rows !== [], $this->portAssociationMode());
+        return $this->withMoxaPortData($ports, $rows);
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array

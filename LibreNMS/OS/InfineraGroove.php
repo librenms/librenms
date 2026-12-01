@@ -27,7 +27,6 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
-use LibreNMS\Ports\PortInventory;
 
 class InfineraGroove extends \LibreNMS\OS
 {
@@ -58,17 +57,14 @@ class InfineraGroove extends \LibreNMS\OS
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    public function discoverPorts(): PortInventory
+    protected function discoverPortRows(): array
     {
-        $inventory = parent::discoverPorts();
-        $ports = $inventory->rows;
-        $complete = $inventory->complete;
+        $ports = parent::discoverPortRows();
         foreach ($this->groovePortTables(['Entry']) as $rows) {
-            $complete = $complete && $rows !== [];
             $ports = array_replace($ports, $rows);
         }
 
-        return new PortInventory($ports, $complete, $this->portAssociationMode());
+        return $ports;
     }
 
     protected function pollPortRows(array $knownPorts, bool $selected): array
