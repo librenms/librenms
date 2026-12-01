@@ -84,7 +84,6 @@ use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidTableColumnException;
-use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Syslog\Entry;
 use LibreNMS\Syslog\Processor;
@@ -2731,7 +2730,7 @@ function update_device_snmp(Device $device, array $input): void
 
     $version = $input['snmpver'] ?? null;
     $type = $version !== null
-        ? SnmpConfig::SECRET_TYPE_BY_VERSION[$version]
+        ? ($version === 'v3' ? SecretType::SnmpV3 : SecretType::SnmpCommunity)
         : ($oldSecret?->secret_type ?? (array_key_exists('community', $credentials) ? SecretType::SnmpCommunity : SecretType::SnmpV3));
 
     if (! in_array($type, [SecretType::SnmpCommunity, SecretType::SnmpV3], true)) {
