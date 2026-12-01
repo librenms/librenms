@@ -55,6 +55,9 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     // the device reports minus infinity when the power is 3 dB under the low alarm threshold
     private const float OPTICAL_POWER_INFINITY_MARGIN = 3.0;
 
+    // ifoTemperatureTable (IFOTEC-SMI) entry oid
+    private const string TEMPERATURE_ENTRY_OID = '.1.3.6.1.4.1.21362.101.2.1.1';
+
     // ifoSFPTable (IFOTEC-SMI) entry oid
     private const string SFP_ENTRY_OID = '.1.3.6.1.4.1.21362.101.5.1.1';
 
@@ -144,13 +147,14 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Optical power and state sensors of the SFP cages.
+     * Temperature sensors, and optical power and state sensors of the SFP cages.
      *
      * @return Collection<int, Sensor>
      */
     protected function discoverOsSensors(): Collection
     {
         return parent::discoverOsSensors()
+            ->merge($this->discoverTemperatureSensors())
             ->merge($this->discoverSfpPowerSensors())
             ->merge($this->discoverSfpStateSensors());
     }
@@ -211,6 +215,44 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         $statusColumn = self::POWER_STATUS_COLUMNS[(int) $column] ?? null;
 
         return $statusColumn === null ? null : self::SFP_ENTRY_OID . ".$statusColumn.$sysIndex.$sfpIndex";
+    }
+
+    /**
+     * Temperature sensors of ifoTemperatureTable for the device system.
+     *
+     * @return Collection<int, Sensor>
+     */
+    private function discoverTemperatureSensors(): Collection
+    {
+        $sensors = new Collection;
+        $sysIndex = $this->sysProductIndex();
+        if ($sysIndex === null) {
+            return $sensors;
+        }
+
+        $table = SnmpQuery::hideMib()->walk('IFOTEC-SMI::ifoTemperatureTable')->table(2);
+
+        // values read through the MIB are in degrees (DISPLAY-HINT d-1), the numeric OID polled is in tenths of degrees
+        foreach ($table[$sysIndex] ?? [] as $tempIndex => $temp) {
+            $sensors->push(new Sensor([
+                'poller_type' => 'snmp',
+                'sensor_class' => 'temperature',
+                'sensor_oid' => self::TEMPERATURE_ENTRY_OID . ".5.$sysIndex.$tempIndex",
+                'sensor_index' => $temp['ifoTempName'] ?? $tempIndex, // each sensor id must be unique
+                'sensor_type' => 'ifotecSensor',
+                'sensor_descr' => $temp['ifoTempDescr'] ?? "Temperature $tempIndex",
+                'sensor_divisor' => 10,
+                'sensor_multiplier' => 1,
+                'sensor_limit_low' => (float) ($temp['ifoTempLowThldAlarm'] ?? 0),
+                'sensor_limit_low_warn' => (float) ($temp['ifoTempLowThldWarning'] ?? 0),
+                'sensor_limit_warn' => (float) ($temp['ifoTempHighThldWarning'] ?? 0),
+                'sensor_limit' => (float) ($temp['ifoTempHighThldAlarm'] ?? 0),
+                'sensor_current' => (float) ($temp['ifoTempValue'] ?? 0),
+                'entPhysicalIndex' => (int) ($temp['ifoTempEntPhysicalIndex'] ?? 0) ?: null, // 0 when not described
+            ]));
+        }
+
+        return $sensors;
     }
 
     /**
