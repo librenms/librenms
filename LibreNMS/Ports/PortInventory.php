@@ -52,7 +52,8 @@ final readonly class PortInventory
                 }
                 $identity = PortIdentity::withFallbacks($identity);
                 $name = $identity['ifName'];
-                [$alias, $override] = PortIdentity::localAlias($device, $name, $byName, empty($row['keepStoredAlias']) ? null : $byName->get($name));
+                $namedPort = $byName->get($name);
+                [$alias, $override] = PortIdentity::localAlias($device, $name, $namedPort, empty($row['keepStoredAlias']) ? null : $namedPort);
                 $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
                 $identities[$index] = $identity;
                 $overrides[$index] = $override;
@@ -60,9 +61,7 @@ final readonly class PortInventory
             $seen = [];
             foreach ($identities as $index => $identity) {
                 $row = $this->rows[$index];
-                $name = $identity['ifName'];
-                $data = $identity + ['ifIndex' => $index] + $this->metadata($row);
-                $key = $data[$this->association];
+                $key = $identity[$this->association] ?? $index;
                 $port = ($byIdentity === null || $key === '') ? $byIndex->get($index)
                     : $this->matchIdentity($byIdentity->get($key), $index, $key, $identities);
                 if ($port && isset($seen[$port->port_id])) {
@@ -72,16 +71,7 @@ final readonly class PortInventory
                     continue;
                 }
                 $port ??= new Port(['device_id' => $device->device_id]);
-                $speed = $row['ifSpeed'] ?? null;
-                if (is_numeric($row['ifHighSpeed'] ?? null) && ($row['ifHighSpeed'] > 0 || ! $speed)) {
-                    $speed = (int) $row['ifHighSpeed'] * 1000000;
-                }
-                $speed = $device->getAttrib("ifSpeed:$name", $speed);
-                if (is_numeric($speed)) {
-                    $data['ifSpeed'] = $speed;
-                }
-
-                $port->fill($data);
+                $port->fill($identity + ['ifIndex' => $index] + $this->metadata($device, $identity['ifName'], $row));
                 if ($port->isDirty('ifSpeed') && $port->ifSpeed_prev === null) {
                     $port->ifSpeed_prev = $port->getRawOriginal('ifSpeed') ?? 0;
                 }
@@ -130,11 +120,19 @@ final readonly class PortInventory
      * @param  array<string, mixed>  $row
      * @return array<model-property<Port>, mixed>
      */
-    private function metadata(array $row): array
+    private function metadata(Device $device, string $ifName, array $row): array
     {
-        $data = array_intersect_key($row, array_flip(['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
+        $data = Arr::only($row, ['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
             'ifDuplex', 'ifTrunk', 'ifVlan', 'pagpOperationMode', 'pagpPortState', 'pagpPartnerDeviceId', 'pagpPartnerLearnMethod',
-            'pagpPartnerIfIndex', 'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex']));
+            'pagpPartnerIfIndex', 'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex']);
+        $speed = $row['ifSpeed'] ?? null;
+        if (is_numeric($row['ifHighSpeed'] ?? null) && ($row['ifHighSpeed'] > 0 || ! $speed)) {
+            $speed = (int) $row['ifHighSpeed'] * 1000000;
+        }
+        $speed = $device->getAttrib("ifSpeed:$ifName", $speed);
+        if (is_numeric($speed)) {
+            $data['ifSpeed'] = $speed;
+        }
         if (isset($row['dot3StatsDuplexStatus'])) {
             $data['ifDuplex'] = $row['dot3StatsDuplexStatus'];
         }

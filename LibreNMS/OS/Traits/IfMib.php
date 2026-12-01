@@ -70,7 +70,7 @@ trait IfMib
             $identity = PortIdentity::withFallbacks(PortIdentity::normalize($row));
             if ($portsByName !== null) {
                 $keepStoredAlias = ! empty($row['keepStoredAlias']) && $port->ifName === $identity['ifName'];
-                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName, $keepStoredAlias ? $port : null);
+                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName->get($identity['ifName']), $keepStoredAlias ? $port : null);
                 $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
             }
             if ($identity[$association] !== (string) $port->getRawOriginal($association)) {
