@@ -6,21 +6,11 @@ use SnmpQuery;
 
 class AdvaFsp150cp extends Generic
 {
-    protected function discoverPortRows(): array
-    {
-        return $this->withPhysicalPortNames(parent::discoverPortRows());
-    }
-
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        return $this->withPhysicalPortNames(parent::pollPortRows($knownPorts, $selected));
-    }
-
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
      * @return array<array-key, array<string, mixed>>
      */
-    private function withPhysicalPortNames(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         $ports = array_column($ports, null, 'ifIndex');
         $oids = ['FSP150-MIB::fsp150IfConfigUserString', 'ENTITY-MIB::entPhysicalName'];

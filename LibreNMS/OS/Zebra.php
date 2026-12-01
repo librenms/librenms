@@ -4,9 +4,9 @@ namespace LibreNMS\OS;
 
 class Zebra extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         foreach ($ports as &$port) {
             $port['ifSpeed'] = 100000000;
             unset($port['ifHighSpeed']);

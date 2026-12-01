@@ -6,14 +6,18 @@ use SnmpQuery;
 
 class Bison extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
         return $this->virtualPortRows(['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->virtualPortRows(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        return $this->samplesForKnownPorts($this->virtualPortRows(['BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort']), $knownPorts);
     }
 
     /**

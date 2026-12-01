@@ -1718,9 +1718,9 @@ class Cisco extends OS implements
         ];
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         foreach ($ports as &$port) {
             if (isset($port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
                 $encapsulation = $port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];

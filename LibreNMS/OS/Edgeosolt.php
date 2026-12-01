@@ -44,14 +44,18 @@ class Edgeosolt extends \LibreNMS\OS
         }
     }
 
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
         return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpName']);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        return $this->samplesForKnownPorts($this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']), $knownPorts);
     }
 
     private function sfpPortRows(array $columns): array

@@ -6,23 +6,29 @@ use SnmpQuery;
 
 class MlosNsp extends Generic
 {
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
         $indexes = $this->getDevice()->ports()->orderByDesc('deleted')->orderBy('port_id')->pluck('ifIndex', 'ifName')->all();
 
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         $rows = SnmpQuery::walk('TRELLIX-SENSOR-CONF-MIB::intfPortTable')->throwIfFailed()->valuesByIndex();
 
         return $this->withTrellixPorts($ports, $rows, $indexes, discover: true);
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->withTrellixPorts(
-            parent::pollPortRows($knownPorts, $selected),
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $samples = $this->withTrellixPorts(
+            parent::pollPorts($knownPorts, $selected),
             SnmpQuery::walk(['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'])->throwIfFailed()->valuesByIndex(),
             array_column($knownPorts, 'ifIndex', 'ifName'),
         );
+
+        return $this->samplesForKnownPorts($samples, $knownPorts);
     }
 
     /**

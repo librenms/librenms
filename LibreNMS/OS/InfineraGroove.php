@@ -58,9 +58,9 @@ class InfineraGroove extends \LibreNMS\OS
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    protected function discoverPortRows(): array
+    public function discoverPorts(): array
     {
-        $ports = parent::discoverPortRows();
+        $ports = parent::discoverPorts();
         foreach ($this->groovePortTables(['Entry']) as $rows) {
             $ports = array_values(array_column([...$ports, ...$rows], null, 'ifIndex'));
         }
@@ -68,14 +68,18 @@ class InfineraGroove extends \LibreNMS\OS
         return $ports;
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
         foreach ($this->groovePortTables(['Entry', 'Statistics']) as $rows) {
             $ports = array_values(array_column([...$ports, ...$rows], null, 'ifIndex'));
         }
 
-        return $ports;
+        return $this->samplesForKnownPorts($ports, $knownPorts);
     }
 
     private function groovePortTables(array $tables): iterable

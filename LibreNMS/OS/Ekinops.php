@@ -70,17 +70,7 @@ class Ekinops extends OS implements OSDiscovery
      * @author     Heath Barnhart <hbarnhart@kanren.net>
      * @copyright  2020 KanREN, Inc
      */
-    protected function discoverPortRows(): array
-    {
-        return $this->withPortDescriptions(parent::discoverPortRows());
-    }
-
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        return $this->withPortDescriptions(parent::pollPortRows($knownPorts, $selected));
-    }
-
-    private function withPortDescriptions(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         foreach ($ports as &$port) {
             $parts = preg_split('/[\/,()]/', $port['ifName'] ?? '');

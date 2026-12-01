@@ -262,17 +262,7 @@ class Tachyon extends OS implements
         return $sensors;
     }
 
-    protected function discoverPortRows(): array
-    {
-        return $this->withWirelessPeerPorts(parent::discoverPortRows());
-    }
-
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        return $this->withWirelessPeerPorts(parent::pollPortRows($knownPorts, $selected));
-    }
-
-    private function withWirelessPeerPorts(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         $peerPorts = SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
             ->mapTable(function (array $row, string ...$indexes) {

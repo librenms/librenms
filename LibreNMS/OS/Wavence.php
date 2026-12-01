@@ -6,14 +6,13 @@ use SnmpQuery;
 
 class Wavence extends Generic
 {
-    protected function discoverPortRows(): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        return $this->withoutNullPortNames(parent::discoverPortRows());
-    }
+        if ($knownPorts === []) {
+            return [];
+        }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        $ports = $this->withoutNullPortNames(parent::pollPortRows($knownPorts, $selected));
+        $ports = parent::pollPorts($knownPorts, $selected);
         $map = ['ifHCInOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRCO', 'ifHCOutOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTTO',
             'ifInErrors' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRSEF', 'ifInDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTDF', 'ifOutDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTDF'];
         $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
@@ -30,7 +29,7 @@ class Wavence extends Generic
      * @param  array<array-key, array<string, mixed>>  $ports
      * @return array<array-key, array<string, mixed>>
      */
-    private function withoutNullPortNames(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         foreach ($ports as &$port) {
             foreach (['ifName', 'ifAlias'] as $field) {

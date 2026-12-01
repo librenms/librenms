@@ -61,17 +61,7 @@ class MoxaEtherdevice extends OS implements ProcessorDiscovery
     /**
      * @author     rhinoau
      */
-    protected function discoverPortRows(): array
-    {
-        return $this->withPortAliases(parent::discoverPortRows());
-    }
-
-    protected function pollPortRows(array $knownPorts, bool $selected): array
-    {
-        return $this->withPortAliases(parent::pollPortRows($knownPorts, $selected));
-    }
-
-    private function withPortAliases(array $ports): array
+    protected function transformPortRows(array $ports): array
     {
         $ports = array_column($ports, null, 'ifIndex');
         $aliases = \SnmpQuery::numeric()->walk($this->getDevice()->sysObjectID . '.1.9.1.1.7')->throwIfConnectionError()->values();

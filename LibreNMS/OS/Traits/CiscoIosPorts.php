@@ -12,9 +12,9 @@ trait CiscoIosPorts
             : ['CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable'];
     }
 
-    protected function pollPortRows(array $knownPorts, bool $selected): array
+    public function pollPorts(array $knownPorts, bool $selected): array
     {
-        $ports = parent::pollPortRows($knownPorts, $selected);
+        $ports = parent::pollPorts($knownPorts, $selected);
         foreach ($ports as &$port) {
             if (isset($port['CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs'])) {
                 foreach (self::CIE_FIELDS as $field) {

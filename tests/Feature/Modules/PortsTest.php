@@ -468,6 +468,7 @@ final class PortsTest extends InMemoryDbTestCase
 
         $rows = $os->discoverPorts();
 
+        $this->assertTrue(array_is_list($rows));
         $this->assertSame([19 => 'Line card 2 port 3', 5 => 'Line card 1 port 5'], array_column($rows, 'ifName', 'ifIndex'));
     }
 
@@ -513,10 +514,12 @@ final class PortsTest extends InMemoryDbTestCase
         $device = $os->getDevice();
         $this->discoverRows($device, $os->discoverPorts());
         $port = $device->ports()->where('ifIndex', 2)->sole();
+        $this->assertSame('down', $port->ifOperStatus?->value);
         $port->update(['ifConnectorPresent' => 'true', 'ifOperStatus' => 'up']);
         foreach ([false, true] as $selected) {
-            $rows = array_column($os->pollPorts([$port], $selected), null, 'ifIndex');
-            $this->assertSame('down', $rows[2]['ifOperStatus']);
+            $rows = $os->pollPorts([$port], $selected);
+            $this->assertSame([2], array_column($rows, 'ifIndex'));
+            $this->assertSame('down', $rows[0]['ifOperStatus']);
         }
     }
 
@@ -581,11 +584,12 @@ final class PortsTest extends InMemoryDbTestCase
             3 => ['ifIndex' => 3, 'ifName' => 'eth3', 'ifDescr' => 'Downlink', 'ifAlias' => 'Original alias'],
             4 => ['ifIndex' => 4, 'ifName' => 'eth4', 'ifDescr' => 'Customer port', 'ifAlias' => 'Vendor alias'],
         ];
-        $os = Mockery::mock(OS::class)->makePartial()->shouldAllowMockingProtectedMethods();
-        $os->allows('getDevice')->andReturn($device);
-        $os->expects('discoverPortRows')->andReturn(array_values($rows));
+        $os = $this->os($device);
+        $os->expects('discoverPorts')->andReturn(array_values($rows));
 
-        $this->discoverRows($device, $os->discoverPorts());
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $module = new Ports;
+        $module->discover($os);
         $ports = $device->ports()->get()->keyBy('ifIndex');
         $this->assertSame('Uplink', $ports[1]->ifAlias);
         $this->assertSame('Local alias', $ports[2]->ifAlias);
@@ -597,11 +601,10 @@ final class PortsTest extends InMemoryDbTestCase
             3 => ['ifName' => 'eth5', 'ifAlias' => 'Replacement alias', 'ifInOctets' => '30', 'keepStoredAlias' => true] + $rows[3],
             4 => ['ifAlias' => '', 'ifInOctets' => '40', 'keepStoredAlias' => true] + $rows[4],
         ];
-        $os->allows('dataSource')->with(PollingMethodType::Snmp, PortDataSource::class)->andReturn($os);
-        $os->expects('pollPortRows')->with(Mockery::on(fn ($known) => array_column($known, 'ifIndex') === [1, 2, 3, 4]), false)
+        $os->expects('pollPorts')->with(Mockery::on(fn ($known) => array_column($known, 'ifIndex') === [1, 2, 3, 4]), false)
             ->andReturn(array_values($samples));
 
-        new Ports()->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+        $module->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
 
         $this->assertSame([1 => 10, 2 => 20, 3 => null, 4 => 40], $device->ports()->orderBy('ifIndex')->pluck('ifInOctets', 'ifIndex')->all());
     }
