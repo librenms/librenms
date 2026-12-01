@@ -181,9 +181,6 @@ class Vrf implements Module
     private function updateContextStatus(VrfModel $vrf, ?VrfModel $existing, bool $checkContexts): void
     {
         if ($vrf->context_name === null) {
-            if (! $vrf->context_manual) {
-                $vrf->context_name = null;
-            }
             $vrf->context_verified = false;
             $vrf->context_failures = 0;
 
