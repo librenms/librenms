@@ -92,7 +92,24 @@ class BillingPollTest extends TestCase
         $this->snmp = ["IF-MIB::ifInOctets.$port->ifIndex" => '42', "IF-MIB::ifOutOctets.$port->ifIndex" => '43'];
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 42, 'out_counter' => 43]);
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 42, 'out_counter' => 43]);
+    }
+
+    public function testMissing64BitCounterOnlyFallsBackForItsDirection(): void
+    {
+        $device = Device::factory()->create(['status' => 1]);
+        $port = Port::factory()->create(['device_id' => $device->device_id, 'ifOperStatus' => 'up']);
+        $bill = Bill::factory()->create();
+        $bill->ports()->attach($port->port_id);
+
+        $this->snmp = [
+            "IF-MIB::ifHCInOctets.$port->ifIndex" => '5000000000',
+            "IF-MIB::ifInOctets.$port->ifIndex" => '705032704',
+            "IF-MIB::ifOutOctets.$port->ifIndex" => '43',
+        ];
+        Billing::pollBill($bill);
+
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 5000000000, 'out_counter' => 43]);
     }
 
     public function testCounterWrapRepeatsPreviousDelta(): void
@@ -111,7 +128,7 @@ class BillingPollTest extends TestCase
         $this->portCounters($port, 10, 10);
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);
     }
 
     public function testDownAndUnreadableSourcesAreSkipped(): void
@@ -130,10 +147,10 @@ class BillingPollTest extends TestCase
 
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $down->port_id, 'in_counter' => null]);
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $unreadable->port_id, 'in_counter' => null]);
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $partial->sap_id, 'in_counter' => null]);
-        $this->assertEquals(1, $bill->data()->count());
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'interface', 'source_id' => $down->port_id, 'in_counter' => null]);
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'interface', 'source_id' => $unreadable->port_id, 'in_counter' => null]);
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'mpls_sap', 'source_id' => $partial->sap_id, 'in_counter' => null]);
+        $this->assertEquals(0, $bill->data()->count());
     }
 
     public function testSapStatNotKeptIsIgnored(): void
@@ -146,7 +163,7 @@ class BillingPollTest extends TestCase
         $this->sapCounters($sap, ['18446744073709551615', 200], [400, 300]);
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $sap->sap_id, 'in_counter' => 200, 'out_counter' => 700]);
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'mpls_sap', 'source_id' => $sap->sap_id, 'in_counter' => 200, 'out_counter' => 700]);
     }
 
     public function testCounterRowsOfDeletedSourcesAreIgnored(): void

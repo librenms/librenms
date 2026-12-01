@@ -503,17 +503,23 @@ class Port extends DeviceRelatedModel implements BillableSource
 
     public function fetchBillingCounters(): ?array
     {
-        foreach ([['IF-MIB::ifHCInOctets', 'IF-MIB::ifHCOutOctets'], ['IF-MIB::ifInOctets', 'IF-MIB::ifOutOctets']] as [$in_oid, $out_oid]) {
-            $response = \SnmpQuery::device($this->device)->get(["$in_oid.$this->ifIndex", "$out_oid.$this->ifIndex"]);
-            $in = $response->value("$in_oid.$this->ifIndex");
-            $out = $response->value("$out_oid.$this->ifIndex");
+        $response = \SnmpQuery::device($this->device)->get(["IF-MIB::ifHCInOctets.$this->ifIndex", "IF-MIB::ifHCOutOctets.$this->ifIndex"]);
 
-            if (is_numeric($in) && is_numeric($out)) {
-                return [(int) $in, (int) $out];
+        $counters = [];
+        foreach (['In', 'Out'] as $direction) {
+            $value = $response->value("IF-MIB::ifHC{$direction}Octets.$this->ifIndex");
+            if (! is_numeric($value)) {
+                $value = \SnmpQuery::device($this->device)->get("IF-MIB::if{$direction}Octets.$this->ifIndex")->value();
             }
+
+            if (! is_numeric($value)) {
+                return null;
+            }
+
+            $counters[] = (int) $value;
         }
 
-        return null;
+        return $counters;
     }
 
     public function getBillingSpeed(): ?int

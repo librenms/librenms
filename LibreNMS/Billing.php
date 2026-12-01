@@ -210,14 +210,9 @@ class Billing
         $now = Carbon::now();
         $in_delta = 0;
         $out_delta = 0;
+        $read_count = 0;
 
-        $sources = self::pollerSources($bill);
-
-        if ($sources->isEmpty()) {
-            return;
-        }
-
-        foreach ($sources as $source) {
+        foreach (self::pollerSources($bill) as $source) {
             /** @var Device $device */
             $device = $source->getRelation('device');
             if ($device->disabled || ! $device->status || ! $source->isBillingActive()) {
@@ -225,9 +220,18 @@ class Billing
             }
 
             Log::info('  ' . $source::billingTypeName() . ' ' . $source->getBillingLabel() . ' on ' . $device->display);
-            [$in, $out] = self::updateCounter($bill, $source, $now);
-            $in_delta += $in;
-            $out_delta += $out;
+            $deltas = self::updateCounter($bill, $source, $now);
+            if ($deltas === null) {
+                continue;
+            }
+
+            $read_count++;
+            $in_delta += $deltas[0];
+            $out_delta += $deltas[1];
+        }
+
+        if ($read_count === 0) {
+            return;
         }
 
         $previous = $bill->data()->latest('timestamp')->first();
@@ -249,16 +253,16 @@ class Billing
     }
 
     /**
-     * @return array{0: int, 1: int}
+     * @return array{0: int, 1: int}|null
      */
-    private static function updateCounter(Bill $bill, Model&BillableSource $source, Carbon $now): array
+    private static function updateCounter(Bill $bill, Model&BillableSource $source, Carbon $now): ?array
     {
         $counters = $source->fetchBillingCounters();
 
         if ($counters === null) {
             Log::error('    Could not read the counters, skipping');
 
-            return [0, 0];
+            return null;
         }
 
         [$in, $out] = $counters;
