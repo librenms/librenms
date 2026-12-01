@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('mpls_saps', function (Blueprint $table) {
+        Schema::table('mpls_saps', function (Blueprint $table): void {
             $table->unsignedBigInteger('sapIngressOctets')->nullable()->after('sapLastStatusChange');
             $table->unsignedBigInteger('sapEgressOctets')->nullable()->after('sapIngressOctets');
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('mpls_saps', function (Blueprint $table) {
+        Schema::table('mpls_saps', function (Blueprint $table): void {
             $table->dropColumn(['sapIngressOctets', 'sapEgressOctets']);
         });
     }

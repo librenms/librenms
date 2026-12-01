@@ -100,8 +100,9 @@ class BillingPollTest extends TestCase
         Billing::pollBill($bill);
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 1500, 'in_delta' => 500]);
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 1500, 'in_delta' => 500]);
         $this->assertEquals(500, $bill->data()->sum('in_delta'));
+        $this->assertEquals(2, $bill->data()->count());
     }
 
     public function testCounterTimeIsStoredAsLocalTime(): void
@@ -144,7 +145,7 @@ class BillingPollTest extends TestCase
         $port->update(['ifInOctets' => 10, 'ifOutOctets' => 10, 'poll_time' => now()->getTimestamp()]);
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 10, 'in_delta' => 250, 'out_delta' => 250]);
     }
 
     public function testDownSourcesAndUnpolledCountersAreSkipped(): void
@@ -157,9 +158,9 @@ class BillingPollTest extends TestCase
 
         Billing::pollBill($bill);
 
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $down->port_id, 'in_counter' => null]);
-        $this->assertDatabaseHas('bill_counters', ['source_id' => $fresh->port_id, 'in_counter' => null]);
-        $this->assertEquals(1, $bill->data()->count());
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'interface', 'source_id' => $down->port_id, 'in_counter' => null]);
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill->bill_id, 'source_type' => 'interface', 'source_id' => $fresh->port_id, 'in_counter' => null]);
+        $this->assertEquals(0, $bill->data()->count());
     }
 
     public function testCounterRowsOfDeletedSourcesAreIgnored(): void

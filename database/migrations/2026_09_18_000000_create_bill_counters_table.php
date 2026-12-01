@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('bill_counters', function (Blueprint $table) {
+        Schema::create('bill_counters', function (Blueprint $table): void {
             $table->unsignedInteger('bill_id');
             $table->string('source_type', 32);
             $table->unsignedInteger('source_id');
@@ -24,7 +24,7 @@ return new class extends Migration
         });
 
         $ports = DB::table('bill_ports')
-            ->leftJoin('bill_port_counters', function ($join) {
+            ->leftJoin('bill_port_counters', function ($join): void {
                 $join->on('bill_port_counters.bill_id', '=', 'bill_ports.bill_id')
                     ->on('bill_port_counters.port_id', '=', 'bill_ports.port_id');
             })
@@ -47,18 +47,20 @@ return new class extends Migration
 
         Schema::drop('bill_port_counters');
         Schema::drop('bill_ports');
+
+        $this->forgetStoredJoins('bill_ports');
     }
 
     public function down(): void
     {
-        Schema::create('bill_ports', function (Blueprint $table) {
+        Schema::create('bill_ports', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('bill_id');
             $table->unsignedInteger('port_id');
             $table->tinyInteger('bill_port_autoadded')->default(0);
         });
 
-        Schema::create('bill_port_counters', function (Blueprint $table) {
+        Schema::create('bill_port_counters', function (Blueprint $table): void {
             $table->unsignedInteger('port_id');
             $table->timestamp('timestamp')->useCurrent();
             $table->bigInteger('in_counter')->nullable();
@@ -81,5 +83,21 @@ return new class extends Migration
         );
 
         Schema::drop('bill_counters');
+
+        $this->forgetStoredJoins('bill_counters');
+    }
+
+    private function forgetStoredJoins(string $table): void
+    {
+        DB::table('alert_rules')->where('query', 'like', "%$table%")->update(['query' => '']);
+
+        foreach (['device_groups', 'service_templates'] as $rule_table) {
+            DB::table($rule_table)->where('rules', 'like', "%$table%")->get(['id', 'rules'])
+                ->each(function ($row) use ($rule_table): void {
+                    $rules = json_decode($row->rules, true);
+                    unset($rules['joins']);
+                    DB::table($rule_table)->where('id', $row->id)->update(['rules' => json_encode($rules)]);
+                });
+        }
     }
 };

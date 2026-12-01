@@ -2488,8 +2488,11 @@ function create_edit_bill(Illuminate\Http\Request $request)
     $sources_add = [];
     foreach (\App\Models\Bill::sourceTypes() as $class) {
         if (array_key_exists($class::billingApiKey(), $data)) {
+            if (! is_array($data[$class::billingApiKey()])) {
+                return api_error(400, $class::billingApiKey() . ' must be a list of ids');
+            }
             $sources_add[$class] = [];
-            foreach ((array) $data[$class::billingApiKey()] as $source_id) {
+            foreach ($data[$class::billingApiKey()] as $source_id) {
                 /** @var (\Illuminate\Database\Eloquent\Model&\LibreNMS\Interfaces\Models\BillableSource)|null $source */
                 $source = $class::find($source_id);
                 if ($source === null) {
