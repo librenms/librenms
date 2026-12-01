@@ -1,0 +1,276 @@
+-- *****************************************************************
+-- Moxa Active Ethernet I/O Server MIB
+--
+-- 01-03-2013
+--
+-- Copyright (c) 2013 by Moxa Automation Co., Ltd.
+-- All rights reserved.
+-- *****************************************************************
+
+MOXA-IO-E1211-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        enterprises, Unsigned32, Integer32, MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE FROM SNMPv2-SMI;
+
+-- 1.3.6.1.4.1.8691.10.1211
+    e1211   MODULE-IDENTITY
+    LAST-UPDATED "201608251800Z"
+    ORGANIZATION "Moxa Automation,Inc."
+    CONTACT-INFO
+            "Postal: Moxa Automation,Inc.
+             Fl.4, No.135,Lane 235,Pao-Chiao Rd.
+             Shing Tien City,Taipei,Taiwan,R.O.C
+             Tel: +866-2-89191230 "
+    DESCRIPTION
+            "The MIB module for Moxa ioLogik Remote Ethernet I/O specific information." 
+
+	REVISION "201608251800Z"      
+	DESCRIPTION
+            "fix typo (doPulsONWidth -> doPulseONWidth, doPulsOFFWidth -> doPulseOFFWidth)"			
+			
+	REVISION "201608181400Z"      
+	DESCRIPTION
+            "modify the access of doIndex item"		
+			
+	REVISION "201603301400Z"      
+	DESCRIPTION
+            "rename description of each item"
+			
+	REVISION "201601140900Z"      
+	DESCRIPTION
+            "remove do type entry"
+			
+	REVISION "201601041300Z"      
+	DESCRIPTION
+            "Validate level 3 of simple web"
+	REVISION "201512041600Z" 
+    DESCRIPTION
+            "First version of this MIB."
+    REVISION "201302211400Z"   
+    DESCRIPTION
+            "The Trap Support SNMPv2" 
+                        
+           ::= { ioLogik 1211 }    -- 1.3.6.1.4.1.8691.10.1211 
+
+-- 1.3.6.1.4.1.8691
+    moxa OBJECT IDENTIFIER ::= { enterprises 8691 }
+
+-- 1.3.6.1.4.1.8691.10
+    ioLogik OBJECT IDENTIFIER ::= { moxa 10 }
+
+-- 1.3.6.1.4.1.8691.10.1211.1
+    totalChannelNumber OBJECT-TYPE
+        SYNTAX Integer32 (1..16)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Total I/O channels."
+        ::= { e1211 1 }
+
+-- 1.3.6.1.4.1.8691.10.1211.2
+    serverModel OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The I/O server model."
+        ::= { e1211 2 }
+
+-- 1.3.6.1.4.1.8691.10.1211.3
+    systemTime OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "I/O server up time (in seconds)."
+        ::= { e1211 3 }
+
+-- 1.3.6.1.4.1.8691.10.1211.4
+    firmwareVersion OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The firmware version."
+        ::= { e1211 4 }
+
+
+----------------------------------------------------------------
+-- I/O
+-- 1.3.6.1.4.1.8691.10.1211.10          
+    e1211monitor OBJECT IDENTIFIER ::= { e1211 10 }
+----------------------------------------------------------------
+-- DO channel
+-- 1.3.6.1.4.1.8691.10.1211.10.1 
+doTable OBJECT-TYPE
+        SYNTAX          SEQUENCE OF DOEntry
+        MAX-ACCESS      not-accessible
+        STATUS          current
+        DESCRIPTION     
+            "The DO channel monitor table"
+        ::= { e1211monitor 2 }
+
+doEntry OBJECT-TYPE
+        SYNTAX          DOEntry
+        MAX-ACCESS      not-accessible
+        STATUS          current
+        DESCRIPTION     
+            "The DO channel monitor item"
+        INDEX { doIndex }
+        ::= { doTable 1 }
+
+DOEntry ::= SEQUENCE {
+                    doIndex         Integer32,
+                    doMode          Integer32,
+                    doStatus        Integer32,
+                    doPulseONWidth   Integer32,
+                    doPulseOFFWidth  Integer32,
+                    doPulseStart    Integer32
+                 }
+
+doIndex OBJECT-TYPE
+        SYNTAX          Integer32 (0..15)
+		MAX-ACCESS 		read-only
+        STATUS          current
+        DESCRIPTION     "DO - index"
+        ::= { doEntry 1 }
+        
+doMode OBJECT-TYPE
+        SYNTAX          Integer32 (0..1)
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION     "DO - mode (0: DO, 1: Pulse)"
+        ::= { doEntry 3 }
+        
+doStatus OBJECT-TYPE
+        SYNTAX          Integer32
+        MAX-ACCESS      read-write
+        STATUS          current
+	DESCRIPTION	"DO - DO mode status (0: OFF, 1: ON) or Pulse mode count"
+        ::= { doEntry 4 }
+        
+doPulseONWidth OBJECT-TYPE
+        SYNTAX          Integer32 (1..65535)
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION     "DO - Pulse mode - ON width (unit: 1 ms)"
+        ::= { doEntry 5 }
+        
+doPulseOFFWidth OBJECT-TYPE
+        SYNTAX          Integer32 (1..65535)
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION     "DO - Pulse mode - OFF width (unit: 1 ms)"
+        ::= { doEntry 6 }
+
+doPulseStart OBJECT-TYPE
+        SYNTAX          Integer32 (0..1)
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION     "DO - Pulse mode - status (0: STOP, 1: START)"
+        ::= { doEntry 7 }
+
+
+
+      
+
+----------------------------------------------------------------        
+
+---------------------------------------------------------------
+-- DO TRAP
+-- 1.3.6.1.4.1.8691.10.1211.21
+    doTrap OBJECT IDENTIFIER ::= { e1211 21 }
+
+----------------------------------------------------------------
+doTrap0 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-00 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 1 }
+
+doTrap1 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-01 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 2 }
+
+doTrap2 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-02 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 3 }
+
+doTrap3 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-03 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 4 }
+
+doTrap4 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-04 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 5 }
+
+doTrap5 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-05 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 6 }
+
+doTrap6 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-06 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 7 }
+
+doTrap7 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-07 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 8 }
+
+doTrap8 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-08 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 9 }
+
+doTrap9 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-09 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 10 }
+
+doTrap10 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-10 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 11 }
+
+doTrap11 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-11 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 12 }
+
+doTrap12 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-12 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 13 }
+
+doTrap13 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-13 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 14 }
+                            
+doTrap14 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-14 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 15 }
+
+doTrap15 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"DO-15 - DO mode - status (0: OFF, 1: ON)"
+        ::= { doTrap 16 }
+                            
+
+----------------------------------------------------------------
+-- Message TRAP
+-- 1.3.6.1.4.1.8691.10.1211.30
+	messageTrap OBJECT IDENTIFIER ::= { e1211 30 }
+
+---------------------------------------------------------------- 
+activeMessageTrap NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"The SNMP trap with active message"
+        ::= { messageTrap 1 }
+END
+
