@@ -2745,6 +2745,21 @@ function update_device_snmp(Device $device, array $input): void
         $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
             ->first(fn (Secret $candidate) => $type->data($candidate->data) == $data);
 
+        if ($secret === null
+            && $oldSecret !== null
+            && $oldSecret->secret_type === $type
+            && ! in_array((int) $oldSecret->id, array_map('intval', (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
+            && $oldSecret->devices()->count() === 1
+            && $oldSecret->devices()->whereKey($device->getKey())->exists()
+            && request()->user()->can('update', $oldSecret)
+        ) {
+            $oldSecret->data = $data->toArray();
+            if (! $oldSecret->save()) {
+                throw new \RuntimeException('Failed to update SNMP credentials');
+            }
+            $secret = $oldSecret;
+        }
+
         if ($secret === null) {
             if (request()->user()->cannot('create', Secret::class)) {
                 throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');

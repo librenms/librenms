@@ -852,6 +852,98 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('public', $snmpMethod->secret->data['community']);
     }
 
+    public function testUpdateDeviceUpdatesUnsharedSnmpSecret(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-secret-update.domain.local']);
+        $secret = Secret::create([
+            'description' => 'Device SNMP secret',
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => 'old-community'],
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'community',
+            'data' => 'new-community',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertSame('new-community', $secret->fresh()->data['community']);
+    }
+
+    public function testUpdateDeviceDoesNotUpdateSharedSnmpSecret(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-shared-update.domain.local']);
+        $otherDevice = Device::factory()->create(['hostname' => 'snmp-shared-other.domain.local']);
+        $secret = Secret::create([
+            'description' => 'Shared SNMP secret',
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => 'old-community'],
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $otherDevice->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'community',
+            'data' => 'new-community',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $this->assertSame('old-community', $secret->fresh()->data['community']);
+        $this->assertNotSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertSame($secret->id, $otherDevice->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+    }
+
+    public function testUpdateDeviceDoesNotUpdateDefaultSnmpSecret(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-default-update.domain.local']);
+        $secret = Secret::create([
+            'description' => 'Default SNMP secret',
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => 'old-community'],
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+        LibrenmsConfig::set('snmp.default_credentials', [$secret->id]);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'community',
+            'data' => 'new-community',
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok');
+
+        $this->assertSame('old-community', $secret->fresh()->data['community']);
+        $this->assertNotSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+    }
+
     public function testGetDevicesByGroup(): void
     {
         /** @var User $admin */
