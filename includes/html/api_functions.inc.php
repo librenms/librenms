@@ -28,6 +28,7 @@ use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\DeviceGroup;
+use App\Models\DevicePollingMethod;
 use App\Models\DeviceRelatedModel;
 use App\Models\Eventlog;
 use App\Models\Ipv4Address;
@@ -53,6 +54,7 @@ use App\Models\PortsFdb;
 use App\Models\PortsNac;
 use App\Models\Route;
 use App\Models\Sensor;
+use App\Models\Secret;
 use App\Models\Service;
 use App\Models\Syslog;
 use App\Models\UserPref;
@@ -74,11 +76,16 @@ use LibreNMS\Alerting\QueryBuilderParser;
 use LibreNMS\Billing;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Enum\MaintenanceBehavior;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\PortAssociationMode;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidTableColumnException;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
+use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Syslog\Entry;
 use LibreNMS\Syslog\Processor;
 use LibreNMS\Util\IP;
@@ -2641,7 +2648,7 @@ function update_device(Illuminate\Http\Request $request)
         return api_error(500, 'Device field is not allowed to be updated');
     }
 
-    if (is_array($data['field']) && is_array($data['data'])) {
+    if (is_array($data['field']) && is_array($data['data'] ?? null)) {
         foreach ($data['field'] as $tmp_field) {
             if (in_array($tmp_field, $bad_fields, true)) {
                 return api_error(500, 'Device field is not allowed to be updated');
@@ -2651,16 +2658,9 @@ function update_device(Illuminate\Http\Request $request)
             $update = [];
             for ($x = 0; $x < count($data['field']); $x++) {
                 $field = $data['field'][$x];
-                $field_data = $data['data'][$x];
-
-                if ($field === 'location') {
-                    $field = 'location_id';
-                    $field_data = Location::firstOrCreate(['location' => $field_data])->id;
-                }
-
-                $update[$field] = $field_data;
+                $update[$field] = $data['data'][$x];
             }
-            if ($device->fill($update)->save()) {
+            if (update_device_fields($device, $update)) {
                 return api_success_noresult(200, 'Device fields have been updated');
             }
 
@@ -2670,18 +2670,130 @@ function update_device(Illuminate\Http\Request $request)
         return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count($data['data']) . ')');
     }
 
-    $field = $data['field'];
-    $field_data = $data['data'] ?? null;
-    if ($field === 'location') {
-        $field = 'location_id';
-        $field_data = Location::firstOrCreate(['location' => $field_data])->id;
+    if (! is_string($data['field'])) {
+        return api_error(400, 'Device field must be a string or an array of fields with matching data');
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
+    if (update_device_fields($device, [$data['field'] => $data['data'] ?? null])) {
         return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
     }
 
     return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
+}
+
+function update_device_fields(\App\Models\Device $device, array $update): bool
+{
+    return \Illuminate\Support\Facades\DB::transaction(function () use ($device, $update): bool {
+        $snmpFields = [
+            'snmpver', 'community', 'authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo',
+            'port', 'transport', 'timeout', 'retries', 'port_association_mode', 'snmp_disable',
+        ];
+        $snmp = Arr::only($update, $snmpFields);
+        $update = Arr::except($update, $snmpFields);
+
+        if ($snmp) {
+            update_device_snmp($device, $snmp);
+        }
+
+        if (array_key_exists('location', $update)) {
+            $update['location_id'] = Location::firstOrCreate(['location' => $update['location']])->id;
+            unset($update['location']);
+        }
+
+        if (array_key_exists('snmp_disable', $snmp)) {
+            app(\App\Actions\Device\SetDeviceAvailability::class)->execute($device, false);
+        }
+
+        return $device->fill($update)->save();
+    });
+}
+
+/**
+ * Update SNMP settings independently, but only replace credentials with a complete set.
+ *
+ * @param  array<string, mixed>  $input
+ */
+function update_device_snmp(Device $device, array $input): void
+{
+    $method = $device->pollingMethod(PollingMethodType::Snmp);
+    $oldSecret = $method?->secret;
+    $v3Fields = ['authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo'];
+    $credentials = Arr::only($input, ['community', ...$v3Fields]);
+
+    Validator::make($input, [
+        'snmpver' => ['sometimes', 'required', 'in:v1,v2c,v3'],
+        'snmp_disable' => ['sometimes', 'required', 'boolean'],
+    ])->validate();
+
+    if ($method === null && count($input) === 1 && ! empty($input['snmp_disable'])) {
+        return;
+    }
+
+    $version = $input['snmpver'] ?? null;
+    $type = $version !== null
+        ? SnmpConfig::SECRET_TYPE_BY_VERSION[$version]
+        : ($oldSecret?->secret_type ?? (array_key_exists('community', $credentials) ? SecretType::SnmpCommunity : SecretType::SnmpV3));
+
+    if (! in_array($type, [SecretType::SnmpCommunity, SecretType::SnmpV3], true)) {
+        throw \Illuminate\Validation\ValidationException::withMessages(['snmpver' => 'Select an SNMP version and provide its credentials.']);
+    }
+    $credentials = Arr::only($credentials, $type === SecretType::SnmpV3 ? $v3Fields : ['community']);
+
+    $secret = $oldSecret;
+    if ($credentials || ($version !== null && $oldSecret?->secret_type !== $type)) {
+        $validated = Validator::make($credentials, $type->definition()->rules())->validate();
+        $data = $type->data($validated);
+        $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
+            ->first(fn (Secret $candidate) => $type->data($candidate->data) == $data);
+
+        if ($secret === null) {
+            if (request()->user()->cannot('create', Secret::class)) {
+                throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');
+            }
+            $secret = new Secret([
+                'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
+                'secret_type' => $type,
+                'data' => $data->toArray(),
+            ]);
+            if (! $secret->save()) {
+                throw new \RuntimeException('Failed to save SNMP credentials');
+            }
+        }
+    }
+
+    if ($method === null && $secret === null) {
+        throw \Illuminate\Validation\ValidationException::withMessages(['snmpver' => 'Provide SNMP credentials to configure this device.']);
+    }
+    if (array_key_exists('snmp_disable', $input) && ! (bool) $input['snmp_disable'] && $secret === null) {
+        throw \Illuminate\Validation\ValidationException::withMessages(['snmp_disable' => 'Provide SNMP credentials to enable SNMP.']);
+    }
+
+    $snmp = new SnmpPollingMethod;
+    $settings = Arr::only($input, ['port', 'transport', 'timeout', 'retries', 'port_association_mode']);
+    if (isset($settings['port_association_mode']) && is_numeric($settings['port_association_mode'])) {
+        $settings['port_association_mode'] = PortAssociationMode::getName((int) $settings['port_association_mode']) ?? $settings['port_association_mode'];
+    }
+    Validator::make($settings, Arr::only($snmp->definition()->rules(), array_keys($settings)))->validate();
+    $overrides = $snmp->definition()->filterOverrides($settings);
+
+    $method ??= new DevicePollingMethod([
+        'method_type' => PollingMethodType::Snmp,
+        'affects_availability' => $snmp->defaultAffectsAvailability(),
+    ]);
+    $method->settings = array_replace(Arr::except($method->settings ?? [], array_keys($settings)), $overrides);
+    if ($version !== null) {
+        $method->settings = array_replace($method->settings, ['version' => $version === 'v3' ? 'v2c' : $version]);
+    }
+    if (array_key_exists('snmp_disable', $input)) {
+        $method->enabled = ! (bool) $input['snmp_disable'];
+    }
+    if ($secret !== null) {
+        $method->secret()->associate($secret);
+    }
+    if (! $device->pollingMethods()->save($method)) {
+        throw new \RuntimeException('Failed to save SNMP polling method');
+    }
+    $device->unsetRelation('pollingMethods');
 }
 
 function rename_device(Illuminate\Http\Request $request)

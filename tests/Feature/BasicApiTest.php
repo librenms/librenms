@@ -829,6 +829,29 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('Production Core', $device->fresh()->purpose);
     }
 
+    public function testUpdateDeviceCreatesMissingSnmpPollingMethod(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'snmp-update.domain.local']);
+
+        $this->assertNull($device->pollingMethod(PollingMethodType::Snmp));
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['snmpver', 'community', 'port'],
+            'data' => ['v2c', 'public', 1161],
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertStatus(200)
+            ->assertJsonPath('status', 'ok');
+
+        $snmpMethod = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
+        $this->assertNotNull($snmpMethod);
+        $this->assertSame(1161, $snmpMethod->settings['port']);
+        $this->assertSame(SecretType::SnmpCommunity, $snmpMethod->secret->secret_type);
+        $this->assertSame('public', $snmpMethod->secret->data['community']);
+    }
+
     public function testGetDevicesByGroup(): void
     {
         /** @var User $admin */
