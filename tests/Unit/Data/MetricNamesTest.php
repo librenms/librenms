@@ -4,6 +4,7 @@ namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,6 +51,11 @@ final class MetricNamesTest extends TestCase
         $this->assertSame(['ifIndex' => 42, 'vp_id' => 7], $legacy->tagsOf($vp));
         $this->assertSame(['vp', '42', '7'], $legacy->rrdNameOf($vp));
 
+        $poe = new MetricIdentity('port_poe', ['hostname' => 'localhost', 'id' => 12]);
+        $legacy = new MetricNames()->storedAs($poe);
+        $this->assertSame('poe', $legacy?->measurement);
+        $this->assertSame(['port', 'id12', 'poe'], $legacy->rrdNameOf($poe));
+
         $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
         $legacy = new MetricNames()->storedAs($ping);
         $this->assertSame('icmp-perf', $legacy?->measurement);
@@ -63,6 +69,18 @@ final class MetricNamesTest extends TestCase
 
         $this->assertNull($names->storedAs($this->processor()));
         $this->assertNotNull($names->legacyOf($this->processor()));
+    }
+
+    public function testDiskIoKeepsItsStoredNames(): void
+    {
+        $metric = new MetricIdentity('ucd_diskio', ['hostname' => 'localhost', 'descr' => 'sda']);
+        $legacy = new MetricNames()->legacyOf($metric);
+
+        $this->assertNotNull($legacy);
+        $this->assertSame('ucd_diskio', $legacy->measurement);
+        $this->assertSame(['descr' => 'sda'], $legacy->tagsOf($metric));
+        $this->assertSame(['ucd_diskio', 'sda'], $legacy->rrdNameOf($metric));
+        $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
     }
 
     public function testAMetricThatWasAlwaysCleanHasNoOtherNames(): void
