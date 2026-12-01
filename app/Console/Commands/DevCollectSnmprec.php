@@ -35,6 +35,8 @@ class DevCollectSnmprec extends LnmsCommand
     protected $name = 'dev:collect-snmprec';
     protected bool $developer = true;
     private bool $isRequerying = false;
+    // the last parsed value is a string whose closing quote is on a later line
+    private bool $openString = false;
 
     public function __construct()
     {
@@ -354,6 +356,7 @@ class DevCollectSnmprec extends LnmsCommand
         [$oid, $rawData] = explode(' =', $line, 2);
         $oid = ltrim($oid, '.');
         $rawData = trim($rawData);
+        $this->openString = false;
 
         if ($rawData === '' || $rawData === '""') {
             return "$oid|4|";
@@ -372,8 +375,12 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $data = ltrim($data, ' ');
-        if (str_starts_with($data, '"') && str_ends_with($data, '"')) {
+        if (strlen($data) > 1 && str_starts_with($data, '"') && str_ends_with($data, '"')) {
             $data = stripslashes(substr($data, 1, -1));
+        } elseif ($type === '4' && str_starts_with($data, '"')) {
+            // a string with line breaks: keep the end of this line untrimmed, it may have spaces or \r
+            $this->openString = true;
+            $data = substr($line, strpos($line, '"') + 1);
         }
 
         $data = match ($type) {
@@ -399,6 +406,11 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         [$oid, $type, $data] = array_pad(explode('|', $result[$lastKey], 3), 3, '');
+
+        if ($this->openString && str_ends_with($line, '"')) {
+            $line = substr($line, 0, -1); // the closing quote of the string
+            $this->openString = false;
+        }
 
         $result[$lastKey] = $type === '4x'
             ? $result[$lastKey] . bin2hex(PHP_EOL . $line)
