@@ -63,9 +63,4 @@ class Asa extends Shared\Cisco
     {
         return [];
     }
-
-    protected function portPollingOids(bool $selected): array
-    {
-        return [];
-    }
 }

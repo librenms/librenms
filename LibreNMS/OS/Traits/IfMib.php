@@ -246,14 +246,7 @@ trait IfMib
     /** @return list<string> */
     protected function portPollingOids(bool $selected): array
     {
-        if (! LibrenmsConfig::get('enable_ports_etherlike')) {
-            return [];
-        }
-        if (! $selected) {
-            return ['EtherLike-MIB::dot3StatsTable'];
-        }
-
-        return array_map(fn ($field) => 'EtherLike-MIB::dot3Stats' . $field, PortMeasurement::ETHERLIKE);
+        return [];
     }
 
     /**

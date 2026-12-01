@@ -30,9 +30,6 @@ final readonly class PortMeasurement
         'ifOutMulticastPkts' => 'ifHCOutMulticastPkts',
         'ifOutBroadcastPkts' => 'ifHCOutBroadcastPkts',
     ];
-    public const array ETHERLIKE = ['AlignmentErrors', 'FCSErrors', 'SingleCollisionFrames', 'MultipleCollisionFrames',
-        'SQETestErrors', 'DeferredTransmissions', 'LateCollisions', 'ExcessiveCollisions', 'InternalMacTransmitErrors',
-        'CarrierSenseErrors', 'FrameTooLongs', 'InternalMacReceiveErrors', 'SymbolErrors'];
 
     private RrdDefinition $definition;
 
@@ -42,13 +39,6 @@ final readonly class PortMeasurement
         foreach (self::COUNTERS as $field) {
             $this->definition->addDataset(strtoupper(substr($field, 2)), 'DERIVE', 0, 12500000000);
         }
-    }
-
-    /** @return array{PortPwrAllocated: mixed, PortPwrAvailable: mixed, PortConsumption: mixed, PortMaxPwrDrawn: mixed} */
-    public static function powerFields(mixed $allocated, mixed $available, mixed $consumption, mixed $peak): array
-    {
-        return ['PortPwrAllocated' => $allocated, 'PortPwrAvailable' => $available,
-            'PortConsumption' => $consumption, 'PortMaxPwrDrawn' => $peak];
     }
 
     /** @param array<string, mixed> $row */
@@ -154,40 +144,14 @@ final readonly class PortMeasurement
             Rrd::tune($path, $limits);
         }
 
-        if (isset($row['poe'])) {
-            self::storeExtra($store, $device, $port, 'poe', 'poe', 'GAUGE', $row['poe']);
-        }
         if (isset($row['cie'])) {
-            self::storeExtra($store, $device, $port, 'drops', 'cie', 'DERIVE', $row['cie']);
-        }
-        if ($port->ifType === 'ethernetCsmacd' && array_any(self::ETHERLIKE, fn ($field) => isset($row['dot3Stats' . $field]))) {
-            $counters = [];
-            foreach (self::ETHERLIKE as $field) {
-                $counters['dot3Stats' . $field] = $row['dot3Stats' . $field] ?? null;
+            $definition = RrdDefinition::make();
+            foreach (array_keys($row['cie']) as $field) {
+                $definition->addDataset($field, 'DERIVE', 0);
             }
-            self::storeExtra($store, $device, $port, 'dot3', 'dot3', 'COUNTER', $counters);
+            $store->put($device, 'drops', [
+                'ifName' => $port->ifName, 'rrd_name' => Rrd::portName($port->port_id, 'cie'), 'rrd_def' => $definition,
+            ], $row['cie']);
         }
-    }
-
-    /** @param array<string, mixed> $fields */
-    private static function storeExtra(DataStorageInterface $store, Device $device, Port $port, string $measurement, string $suffix, string $type, array $fields): void
-    {
-        $definition = RrdDefinition::make();
-        $tags = [];
-        if ($measurement === 'dot3') {
-            // Other stores use the full MIB names. Existing EtherLike RRDs use the suffixes in this order.
-            $definition->disableNameChecking();
-            $tags['rrd_oldname'] = 'etherlike-' . $port->ifIndex;
-            foreach (self::ETHERLIKE as $field) {
-                $definition->addDataset($field, $type, null, 100000000000);
-            }
-        } else {
-            foreach (array_keys($fields) as $name) {
-                $definition->addDataset($name, $type, 0);
-            }
-        }
-        $store->put($device, $measurement, $tags + [
-            'ifName' => $port->ifName, 'rrd_name' => Rrd::portName($port->port_id, $suffix), 'rrd_def' => $definition,
-        ], $fields);
     }
 }
