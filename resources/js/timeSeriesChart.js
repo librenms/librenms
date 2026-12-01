@@ -4,6 +4,7 @@
 /** @typedef {import('./graphs/plotData.js').DrawOptions} DrawOptions */
 /** @typedef {import('./graphs/seriesData.js').Threshold} Threshold */
 /** @typedef {import('./graphs/seriesData.js').View} View */
+/** @typedef {{id: string, time: number, source: string, device: ?string, message: string}} Annotation */
 
 /**
  * @typedef {object} ChartOptions
@@ -13,16 +14,20 @@
  * @property {DrawOptions} draw
  * @property {?GraphData} previous an earlier time moved to line up with the graph, drawn as dashed lines
  * @property {Threshold[]} thresholds the ones to draw, always inside the value axis
+ * @property {Annotation[]} annotations
  * @property {(view: View, moving: boolean) => void} onView zoomed or panned, moving while more is likely to follow
  * @property {() => void} onReset
  * @property {(position: ?{index: number, time: number, left: number, previous: Object<string, ?number>, trends: Object<string, ?number>}) => void} onHover
  *     the point whose interval the cursor is in, and the earlier values and trends there. Past the data, only earlier values and trends are drawn.
+ * @property {(items: Annotation[], left: number) => void} onAnnotationHover
  */
 
 /**
  * @typedef {object} Chart
  * @property {(graph: GraphData, previous: ?GraphData) => void} update new data for the same series, previous when it has it
  * @property {(view: View) => void} setView
+ * @property {() => View} getView
+ * @property {(items: Annotation[]) => void} setAnnotations
  * @property {() => void} resize to the element
  * @property {() => Promise<Blob>} image a PNG of the plot
  * @property {boolean} comparing drawn with previous data
@@ -36,6 +41,8 @@ import {createPlotData, thresholdLines} from './graphs/plotData.js';
 import {formatValue} from './graphs/seriesData.js';
 
 const GRID = 'rgba(128, 128, 128, 0.2)';
+const ANNOTATION_COLOR = '#a855f7';
+const ANNOTATION_HIT_PIXELS = 6;
 const SELECTION = 'rgba(128, 128, 128, 0.3)';
 const MIN_ZOOM_PIXELS = 5;
 const WHEEL_ZOOM = 0.8;
@@ -175,6 +182,39 @@ function commonUnit(series) {
     return units.size === 1 ? series[0].unit : '';
 }
 
+function drawAnnotations(plot, annotations, view) {
+    if (! annotations.length) {
+        return;
+    }
+
+    const { ctx, bbox: { top, left, width, height } } = plot;
+    const ratio = devicePixelRatio;
+    const positions = new Set(annotations
+        .filter(({ time }) => time >= view.from && time <= view.to)
+        .map(({ time }) => Math.round(plot.valToPos(time, 'x', true))));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, width, height);
+    ctx.clip();
+    ctx.strokeStyle = ANNOTATION_COLOR;
+    ctx.fillStyle = ANNOTATION_COLOR;
+    ctx.lineWidth = ratio;
+    ctx.setLineDash([4 * ratio, 3 * ratio]);
+    ctx.beginPath();
+    for (const x of positions) {
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, top + height);
+    }
+    ctx.stroke();
+    for (const x of positions) {
+        ctx.beginPath();
+        ctx.arc(x, top + 5 * ratio, 3 * ratio, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
 /**
  * The view may be a part of the data or reach past it: the page moves it first and loads data after.
  * Answer onView with setView.
@@ -184,7 +224,7 @@ function commonUnit(series) {
  * @param {ChartOptions} options
  * @returns {Chart}
  */
-export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, onView, onReset, onHover }) {
+export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, annotations, onView, onReset, onHover, onAnnotationHover }) {
     const label = compact ? '' : graph.axis.label;
     const comparing = previous !== null;
     const { layers, dataFor } = createPlotData(graph, { hidden, draw, thresholds, comparing });
@@ -370,6 +410,7 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             },
         },
         hooks: {
+            draw: [(self) => drawAnnotations(self, annotations, shown)],
             setSelect: [(self) => {
                 const { left, width } = self.select;
                 if (width >= MIN_ZOOM_PIXELS) {
@@ -379,7 +420,21 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             }],
             setCursor: [(self) => {
                 const { idx, left } = self.cursor;
-                const index = idx === null || idx === undefined || left < 0 ? null : sampleIndex(self, idx, self.posToVal(left, 'x'));
+                if (left < 0) {
+                    onHover(null);
+
+                    return;
+                }
+
+                const hits = annotations.filter(({ time }) => time >= shown.from && time <= shown.to
+                    && Math.abs(self.valToPos(time, 'x') - left) <= ANNOTATION_HIT_PIXELS);
+                if (hits.length) {
+                    onAnnotationHover(hits, self.over.offsetLeft + left);
+
+                    return;
+                }
+
+                const index = idx == null ? null : sampleIndex(self, idx, self.posToVal(left, 'x'));
                 // past the data there are only trends and earlier values
                 const past = index !== null && index >= current.graph.timestamps.length;
                 const at = (columns) => Object.fromEntries(Object.entries(columns).map(([key, values]) => [key, values[index]]));
@@ -426,6 +481,11 @@ export default function createChart(element, graph, { view, hidden, compact, dra
                 plot.setData(data.columns);
             }
             plot.setScale('x', { min: shown.from, max: shown.to });
+        },
+        getView: () => shown,
+        setAnnotations: (items) => {
+            annotations = items;
+            plot.redraw(false);
         },
         resize: () => plot.setSize(size()),
         image: () => {

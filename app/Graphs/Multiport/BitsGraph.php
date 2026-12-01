@@ -54,6 +54,12 @@ class BitsGraph extends AbstractSeriesGraph
         return __('graph.multiport.title');
     }
 
+    /** @return list<int> */
+    public function getAnnotationDeviceIds(): array
+    {
+        return $this->ports()->pluck('device_id')->unique()->values()->all();
+    }
+
     public function getSeries(): array
     {
         return $this->portTrafficSeries($this->ports(), fn (Port $port) => $port->device?->shortDisplayName() . ' ' . $port->getShortLabel());

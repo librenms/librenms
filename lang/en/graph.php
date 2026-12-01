@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'annotations' => [
+        'title' => 'Annotations',
+        'eventlog' => 'Event log',
+        'syslog' => 'Syslog',
+        'alert_log' => 'Alert log',
+        'loading' => 'Loading annotations…',
+        'empty' => 'No annotations in this time range.',
+        'error' => 'Could not load annotations.',
+        'limited' => 'Only the most recent entries are shown for busy sources. Zoom in to see earlier entries.',
+    ],
     'interactive' => 'Interactive graphs',
     'image_only' => 'This graph can only be drawn as an image',
     'loading' => 'Loading',
