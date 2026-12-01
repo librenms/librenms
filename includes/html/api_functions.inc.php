@@ -2810,6 +2810,7 @@ function update_device_snmp(Device $device, array $input): void
 
     $method ??= new DevicePollingMethod([
         'method_type' => PollingMethodType::Snmp,
+        'enabled' => false,
         'affects_availability' => $snmp->defaultAffectsAvailability(),
     ]);
     $method->settings = array_replace(Arr::except($method->settings ?? [], array_keys($settings)), $overrides);

@@ -849,9 +849,110 @@ final class BasicApiTest extends DBTestCase
 
         $snmpMethod = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
         $this->assertNotNull($snmpMethod);
+        $this->assertFalse($snmpMethod->enabled);
         $this->assertSame(1161, $snmpMethod->settings['port']);
         $this->assertSame(SecretType::SnmpCommunity, $snmpMethod->secret->secret_type);
         $this->assertSame('public', $snmpMethod->secret->data['community']);
+    }
+
+    public function testUpdateDeviceCommunityPreservesDisabledStateWithoutSnmpMethod(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = ['X-Auth-Token' => $admin->createToken('test')->plainTextToken];
+        $device = Device::factory()->create(['hostname' => 'snmp-community-disabled.domain.local']);
+
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('devices.0.snmp_disable', 1);
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'community',
+            'data' => 'public',
+        ], $headers)->assertOk();
+
+        $method = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
+        $this->assertNotNull($method);
+        $this->assertFalse($method->enabled);
+        $this->assertSame('public', $method->secret->data['community']);
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('devices.0.snmp_disable', 1);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => 'snmp_disable',
+            'data' => 0,
+        ], $headers)->assertOk();
+        $this->assertTrue($device->fresh()->pollingMethod(PollingMethodType::Snmp)->enabled);
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('devices.0.snmp_disable', 0);
+    }
+
+    public function testUpdateDeviceCreatesEnabledSnmpMethodWhenExplicitlyRequested(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = ['X-Auth-Token' => $admin->createToken('test')->plainTextToken];
+        $device = Device::factory()->create(['hostname' => 'snmp-explicit-enable.domain.local']);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['community', 'snmp_disable'],
+            'data' => ['public', 0],
+        ], $headers)->assertOk();
+
+        $method = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
+        $this->assertNotNull($method);
+        $this->assertTrue($method->enabled);
+        $this->assertSame('public', $method->secret->data['community']);
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('devices.0.snmp_disable', 0);
+    }
+
+    public function testUpdateDeviceCreatesDisabledSnmpMethodWhenExplicitlyRequested(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = ['X-Auth-Token' => $admin->createToken('test')->plainTextToken];
+        $device = Device::factory()->create(['hostname' => 'snmp-explicit-disable.domain.local']);
+
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+            'field' => ['community', 'snmp_disable'],
+            'data' => ['public', 1],
+        ], $headers)->assertOk();
+
+        $method = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
+        $this->assertNotNull($method);
+        $this->assertFalse($method->enabled);
+        $this->assertSame('public', $method->secret->data['community']);
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('devices.0.snmp_disable', 1);
+    }
+
+    public function testUpdateDevicePreservesExistingSnmpMethodEnabledState(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = ['X-Auth-Token' => $admin->createToken('test')->plainTextToken];
+        foreach ([true, false] as $enabled) {
+            $device = Device::factory()->create();
+            $secret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'old-community']]);
+            DevicePollingMethod::factory()->create([
+                'device_id' => $device->device_id,
+                'method_type' => PollingMethodType::Snmp,
+                'secret_id' => $secret->id,
+                'enabled' => $enabled,
+            ]);
+
+            $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
+                'field' => 'community',
+                'data' => 'new-community',
+            ], $headers)->assertOk();
+
+            $method = $device->fresh()->pollingMethod(PollingMethodType::Snmp);
+            $this->assertSame($enabled, $method->enabled);
+            $this->assertSame('new-community', $method->secret->data['community']);
+            $this->json('GET', "/api/v0/devices/{$device->device_id}", [], $headers)
+                ->assertOk()
+                ->assertJsonPath('devices.0.snmp_disable', (int) ! $enabled);
+        }
     }
 
     public function testUpdateDeviceReusesValidSnmpSecretAfterUndecryptableCandidate(): void
