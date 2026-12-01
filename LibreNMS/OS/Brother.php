@@ -37,13 +37,13 @@ use SnmpQuery;
 
 class Brother extends Shared\Printer implements OSDiscovery
 {
-    private const MAINTENANCE_OID = '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0';
+    private const string MAINTENANCE_OID = '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0';
 
     /**
      * Codes of the brInfoMaintenance records with the remaining life of a consumable, in hundredths of a percent.
      * Laser printers use 6f-72 or a1-a4 for the toner, inkjets for the ink.
      */
-    private const MAINTENANCE_LIFE = [
+    private const array MAINTENANCE_LIFE = [
         '6f' => 'Black %s',
         '70' => 'Cyan %s',
         '71' => 'Magenta %s',
@@ -97,7 +97,7 @@ class Brother extends Shared\Printer implements OSDiscovery
     protected function discoverMaintenanceSensors(): Collection
     {
         $sensors = new Collection;
-        $values = self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->value());
+        $values = self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value());
         if (empty($values)) {
             return $sensors;
         }
@@ -138,7 +138,7 @@ class Brother extends Shared\Printer implements OSDiscovery
         $values = parent::pollSensors($sensors->where('sensor_oid', '!=', self::MAINTENANCE_OID));
 
         if ($maintenance->isNotEmpty()) {
-            $records = self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->value());
+            $records = self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value());
             foreach ($maintenance as $sensor) {
                 if (isset($records[$sensor->sensor_index])) {
                     $values[$sensor->sensor_id] = $records[$sensor->sensor_index];
