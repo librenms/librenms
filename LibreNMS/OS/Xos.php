@@ -41,11 +41,6 @@ use SnmpQuery;
 
 class Xos extends Shared\Extreme implements NeighborPortResolution, VlanDiscovery, VlanPortDiscovery
 {
-    private const string VLAN_DESCR = 'EXTREME-VLAN-MIB::extremeVlanIfDescr';
-    private const string VLAN_ID = 'EXTREME-VLAN-MIB::extremeVlanIfVlanId';
-    private const string TAGGED = 'EXTREME-VLAN-MIB::extremeVlanOpaqueTaggedPorts';
-    private const string UNTAGGED = 'EXTREME-VLAN-MIB::extremeVlanOpaqueUntaggedPorts';
-
     /**
      * XOS advertises ports as slot:port (or just port when standalone), the ifIndex is slot * 1000 + port
      */
@@ -84,10 +79,10 @@ class Xos extends Shared\Extreme implements NeighborPortResolution, VlanDiscover
             return $QBridgeMibVlans;
         }
 
-        return SnmpQuery::walk([self::VLAN_DESCR, self::VLAN_ID])
+        return SnmpQuery::walk(['EXTREME-VLAN-MIB::extremeVlanIfDescr', 'EXTREME-VLAN-MIB::extremeVlanIfVlanId'])
             ->mapTable(fn ($row, $vlanIfIndex) => new Vlan([
-                'vlan_vlan' => $row[self::VLAN_ID] ?? null,
-                'vlan_name' => $row[self::VLAN_DESCR] ?? null,
+                'vlan_vlan' => $row['EXTREME-VLAN-MIB::extremeVlanIfVlanId'] ?? null,
+                'vlan_name' => $row['EXTREME-VLAN-MIB::extremeVlanIfDescr'] ?? null,
                 'vlan_domain' => 1,
                 'vlan_type' => null,
             ]))
@@ -102,20 +97,20 @@ class Xos extends Shared\Extreme implements NeighborPortResolution, VlanDiscover
         }
 
         // VLAN ifIndex => 802.1Q VLAN ID
-        $vlanIds = SnmpQuery::walk(self::VLAN_ID)->table(1);
+        $vlanIds = SnmpQuery::walk('EXTREME-VLAN-MIB::extremeVlanIfVlanId')->table(1);
         // VLAN ifIndex => stack slot => port bitmaps
-        $opaque = SnmpQuery::walk([self::TAGGED, self::UNTAGGED])->table(2);
+        $opaque = SnmpQuery::walk(['EXTREME-VLAN-MIB::extremeVlanOpaqueTaggedPorts', 'EXTREME-VLAN-MIB::extremeVlanOpaqueUntaggedPorts'])->table(2);
 
         $ports = collect();
 
         foreach ($opaque as $vlanIfIndex => $slots) {
-            $vlan = $vlanIds[$vlanIfIndex][self::VLAN_ID] ?? null;
+            $vlan = $vlanIds[$vlanIfIndex]['EXTREME-VLAN-MIB::extremeVlanIfVlanId'] ?? null;
             if ($vlan === null) {
                 continue;
             }
 
             foreach ($slots as $slot => $bitmaps) {
-                foreach ([self::TAGGED => 0, self::UNTAGGED => 1] as $oid => $untagged) {
+                foreach (['EXTREME-VLAN-MIB::extremeVlanOpaqueTaggedPorts' => 0, 'EXTREME-VLAN-MIB::extremeVlanOpaqueUntaggedPorts' => 1] as $oid => $untagged) {
                     foreach (StringHelpers::bitsToIndices($bitmaps[$oid] ?? '') as $port) {
                         // XOS ifIndex is slot * 1000 + port
                         $ifIndex = ((int) $slot * 1000) + $port;
