@@ -964,7 +964,7 @@ final class BasicApiTest extends DBTestCase
         \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
         $valid = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'match-community']]);
         $count = Secret::count();
-        Log::spy();
+        $log = Log::spy();
 
         $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
             'field' => ['snmpver', 'community'],
@@ -976,7 +976,7 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame($valid->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
         $this->assertSame($count, Secret::count());
         $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
-        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
+        $log->shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
     }
 
     public function testUpdateDeviceCreatesSnmpSecretAfterUndecryptableCandidate(): void
@@ -987,7 +987,7 @@ final class BasicApiTest extends DBTestCase
         $broken = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
         \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
         $count = Secret::count();
-        Log::spy();
+        $log = Log::spy();
 
         $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
             'field' => ['snmpver', 'community'],
@@ -1001,7 +1001,7 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('new-unique-community', $secret->data['community']);
         $this->assertSame($count + 1, Secret::count());
         $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
-        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
+        $log->shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
     }
 
     public function testUpdateDeviceCannotCreateSnmpSecretWithoutPermissionAfterUndecryptableCandidate(): void
@@ -1015,7 +1015,7 @@ final class BasicApiTest extends DBTestCase
         $broken = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
         \DB::table('secrets')->where('id', $broken->id)->update(['data' => 'encrypted-with-another-key']);
         $count = Secret::count();
-        Log::spy();
+        $log = Log::spy();
 
         $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
             'field' => ['snmpver', 'community'],
@@ -1026,7 +1026,7 @@ final class BasicApiTest extends DBTestCase
         $this->assertNull($device->fresh()->pollingMethod(PollingMethodType::Snmp));
         $this->assertSame($count, Secret::count());
         $this->assertDatabaseHas('secrets', ['id' => $broken->id, 'data' => 'encrypted-with-another-key']);
-        Log::shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
+        $log->shouldHaveReceived('warning')->once()->with('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $broken->id]);
     }
 
     public function testUpdateDeviceUpdatesUnsharedSnmpSecret(): void
@@ -1219,7 +1219,7 @@ final class BasicApiTest extends DBTestCase
             'method_type' => PollingMethodType::Snmp,
             'secret_id' => $old->id,
         ]);
-        Log::spy();
+        $log = Log::spy();
 
         $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
             'field' => ['snmpver', 'authlevel', 'authname'],
@@ -1228,7 +1228,7 @@ final class BasicApiTest extends DBTestCase
 
         $this->assertNotSame($old->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
         $this->assertDatabaseHas('secrets', ['id' => $old->id]);
-        Log::shouldHaveReceived('warning')->once()->with('Unable to delete unused SNMP secret: insufficient permissions', ['secret_id' => $old->id]);
+        $log->shouldHaveReceived('warning')->once()->with('Unable to delete unused SNMP secret: insufficient permissions', ['secret_id' => $old->id]);
     }
 
     public function testUpdateDeviceRetainsReplacedSecretUsedByAnotherPollingMethod(): void

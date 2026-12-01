@@ -2770,7 +2770,7 @@ function update_device_snmp(Device $device, array $input): void
         if ($secret === null
             && $oldSecret !== null
             && $oldSecret->secret_type === $type
-            && ! in_array((int) $oldSecret->id, array_map('intval', (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
+            && ! in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
             && $oldSecret->devices()->count() === 1
             && $oldSecret->devices()->whereKey($device->getKey())->exists()
             && request()->user()->can('update', $oldSecret)
@@ -2836,7 +2836,7 @@ function update_device_snmp(Device $device, array $input): void
     if ($oldSecret !== null
         && $secret !== null
         && $oldSecret->id !== $secret->id
-        && ! in_array((int) $oldSecret->id, array_map('intval', (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
+        && ! in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true)
         && ! DevicePollingMethod::where('secret_id', $oldSecret->id)->lockForUpdate()->exists()
     ) {
         if (request()->user()->can('delete', $oldSecret)) {
