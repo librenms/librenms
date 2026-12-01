@@ -6,14 +6,19 @@ use App\Actions\Device\LegacyDeviceCreator;
 use App\Console\LnmsCommand;
 use App\Facades\LibrenmsConfig;
 use App\Models\PollerGroup;
+use App\Models\Secret;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use LibreNMS\Enum\PortAssociationMode;
 use LibreNMS\Exceptions\HostExistsException;
 use LibreNMS\Exceptions\HostnameExistsException;
 use LibreNMS\Exceptions\HostUnreachableException;
 use LibreNMS\Exceptions\MissingSecretException;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Secrets\Definitions\SnmpV3SecretDefinition;
+use Symfony\Component\Console\Exception\MissingInputException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -51,6 +56,7 @@ class DeviceAdd extends LnmsCommand
         $this->addOption('v1', '1', InputOption::VALUE_NONE);
         $this->addOption('v2c', '2', InputOption::VALUE_NONE);
         $this->addOption('v3', '3', InputOption::VALUE_NONE);
+        $this->addOption('secret', null, InputOption::VALUE_OPTIONAL);
         $this->addOption('community', 'c', InputOption::VALUE_REQUIRED);
         $this->addOption('port', 'r', InputOption::VALUE_REQUIRED);
         $this->addOption('transport', 't', InputOption::VALUE_REQUIRED);
@@ -86,31 +92,33 @@ class DeviceAdd extends LnmsCommand
             'poller-group' => ['numeric', Rule::in(PollerGroup::pluck('id')->prepend(0))],
         ]);
 
-        $creator = new LegacyDeviceCreator(
-            hostname: (string) $this->argument('device spec'),
-            display_template: $this->option('display-name'),
-            poller_group: (int) $this->option('poller-group'),
-            sysName: $this->option('sysName'),
-            hardware: $this->option('hardware'),
-            os: $this->option('os'),
-            ping_only: (bool) $this->option('ping-only'),
-            snmpver: $this->option('v3') ? 'v3' : ($this->option('v2c') ? 'v2c' : ($this->option('v1') ? 'v1' : null)),
-            community: $this->option('community'),
-            port: $this->option('port') ? (int) $this->option('port') : null,
-            transport: $this->option('transport'),
-            port_association_mode: $this->option('port-association-mode'),
-            authname: $this->option('security-name'),
-            authpass: $this->option('auth-password'),
-            authalgo: $this->option('auth-protocol'),
-            cryptopass: $this->option('privacy-password'),
-            cryptoalgo: $this->option('privacy-protocol'),
-            force: (bool) $this->option('force'),
-            ping_fallback: (bool) $this->option('ping-fallback'),
-        );
-
-        $device = $creator->getDevice();
+        $version = $this->option('v3') ? 'v3' : ($this->option('v2c') ? 'v2c' : ($this->option('v1') ? 'v1' : null));
 
         try {
+            $creator = new LegacyDeviceCreator(
+                hostname: (string) $this->argument('device spec'),
+                display_template: $this->option('display-name'),
+                poller_group: (int) $this->option('poller-group'),
+                sysName: $this->option('sysName'),
+                hardware: $this->option('hardware'),
+                os: $this->option('os'),
+                ping_only: (bool) $this->option('ping-only'),
+                snmpver: $version,
+                community: $this->option('community'),
+                port: $this->option('port') ? (int) $this->option('port') : null,
+                transport: $this->option('transport'),
+                port_association_mode: $this->option('port-association-mode'),
+                authname: $this->option('security-name'),
+                authpass: $this->option('auth-password'),
+                authalgo: $this->option('auth-protocol'),
+                cryptopass: $this->option('privacy-password'),
+                cryptoalgo: $this->option('privacy-protocol'),
+                force: (bool) $this->option('force'),
+                ping_fallback: (bool) $this->option('ping-fallback'),
+                snmp_secret_id: $this->selectedSecretId($version),
+            );
+
+            $device = $creator->getDevice();
             $result = $creator->execute();
 
             if (! $result) {
@@ -137,7 +145,7 @@ class DeviceAdd extends LnmsCommand
             }
 
             return 3;
-        } catch (MissingSecretException $e) {
+        } catch (MissingSecretException|MissingInputException|ModelNotFoundException|ValidationException $e) {
             $this->error($e->getMessage());
 
             return 1;
@@ -147,5 +155,50 @@ class DeviceAdd extends LnmsCommand
 
             return 1;
         }
+    }
+
+    private function selectedSecretId(?string $version): ?int
+    {
+        if (! $this->input->hasParameterOption('--secret', true)) {
+            return null;
+        }
+
+        if ($this->option('ping-only')) {
+            throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_ping_only')]);
+        }
+
+        $credentials = ['community', 'security-name', 'auth-password', 'auth-protocol', 'privacy-password', 'privacy-protocol'];
+        if (collect($this->options())->only($credentials)->contains(fn ($value) => $value !== null)) {
+            throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_credentials')]);
+        }
+
+        $id = $this->option('secret');
+        if ($id !== null) {
+            $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($id === false) {
+                throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_id')]);
+            }
+
+            return $id;
+        }
+
+        if (! $this->input->isInteractive()) {
+            throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_non_interactive')]);
+        }
+
+        $types = $version === null ? array_values(SnmpConfig::SECRET_TYPE_BY_VERSION) : [SnmpConfig::SECRET_TYPE_BY_VERSION[$version]];
+        $choices = Secret::whereIn('secret_type', $types)
+            ->orderBy('description')
+            ->get(['id', 'description', 'secret_type'])
+            ->mapWithKeys(fn (Secret $secret) => [$secret->id => $secret->description . ' (' . $secret->secret_type->label() . ')'])
+            ->all();
+
+        if ($choices === []) {
+            throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_no_choices')]);
+        }
+
+        $selection = $this->choice(__('commands.device:add.messages.select_secret'), $choices);
+
+        return (int) array_search($selection, $choices, true);
     }
 }

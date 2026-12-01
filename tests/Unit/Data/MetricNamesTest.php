@@ -51,6 +51,11 @@ final class MetricNamesTest extends TestCase
         $this->assertSame(['ifIndex' => 42, 'vp_id' => 7], $legacy->tagsOf($vp));
         $this->assertSame(['vp', '42', '7'], $legacy->rrdNameOf($vp));
 
+        $poe = new MetricIdentity('port_poe', ['hostname' => 'localhost', 'id' => 12]);
+        $legacy = new MetricNames()->storedAs($poe);
+        $this->assertSame('poe', $legacy?->measurement);
+        $this->assertSame(['port', 'id12', 'poe'], $legacy->rrdNameOf($poe));
+
         $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
         $legacy = new MetricNames()->storedAs($ping);
         $this->assertSame('icmp-perf', $legacy?->measurement);

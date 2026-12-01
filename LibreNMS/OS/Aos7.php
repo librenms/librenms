@@ -33,6 +33,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
+use App\Models\PortPoe;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
 use App\Models\Transceiver;
@@ -47,6 +48,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\AlcatelMacAddressMib;
 use LibreNMS\Util\Bgp;
@@ -55,7 +57,7 @@ use LibreNMS\Util\Mac;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling
+class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling, PoePolling
 {
     use AlcatelMacAddressMib;
 
@@ -447,5 +449,44 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        $power = new Collection;
+        foreach ($supplies as $index => $supply) {
+            // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
+            [$group, $portNumber] = explode('.', (string) $index);
+            $ifName = (intdiv((int) $group, 1000) + 1) . '/' . ((int) $group % 1000) . '/' . $portNumber;
+            $port_id = PortCache::getIdFromIfName($ifName, $this->getDevice());
+
+            $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
+            $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
+            $enabled = match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                '1' => true,
+                '2' => false,
+                default => null,
+            };
+            $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
+            if ($port_id && ($hasPower || $enabled !== null)) {
+                $power->push(new PortPoe([
+                    'port_id' => $port_id,
+                    'available' => $hasPower ? $maximum / 1000 : null,
+                    'consumption' => $hasPower ? $actual / 1000 : null,
+                    'enabled' => $enabled,
+                ]));
+            }
+        }
+
+        return $power;
     }
 }
