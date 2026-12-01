@@ -17,6 +17,7 @@ use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
 use LibreNMS\OS\Bison;
+use LibreNMS\OS\MxNos;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\Ports\PortInventory;
 use LibreNMS\RRD\PortRrd;
@@ -357,6 +358,80 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame([1001], array_keys($sample));
         $this->assertSame(42, $sample[1001]['ifInOctets']);
         $this->assertSame([], $os->pollPorts($known, true));
+    }
+
+    public function testMoxaVendorCountersOverrideOnlyTheMeasurementsTheyReport(): void
+    {
+        $device = Device::factory()->create(['os' => 'mx-nos']);
+        $device->setAttrib('ports_if_mib_columns', 'ifHCInOctets,ifInDiscards');
+        $ports = [];
+        foreach ([1, 2] as $index) {
+            $ports[$index] = $device->ports()->create(['ifIndex' => $index, 'ifName' => "eth$index"]);
+        }
+        $os = Mockery::mock(MxNos::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $os->allows('getDevice')->andReturn($device);
+        $os->allows('getName')->andReturn('mx-nos');
+        $os->allows('portAssociationMode')->andReturn('ifIndex');
+        $os->expects('portTable')->with(['IF-MIB::ifInDiscards', 'IF-MIB::ifHCInOctets'], true)->andReturn([
+            1 => ['ifHCInOctets' => '0', 'ifInDiscards' => '23'], 2 => ['ifHCInOctets' => '99'],
+        ]);
+        $os->expects('portTable')->with(['MOXA-TCST-MIB::tcstStatGroupTable'])->andReturn([1 => [
+            'tcstStatRxTotalOctets' => '42', 'tcstStatRxMulticastPackets' => '10',
+            'tcstStatRxNonUnicastPackets' => '15', 'tcstStatRxUnknownProtosPackets' => '0',
+        ]]);
+
+        $rows = $os->pollPorts($ports, false);
+        $this->assertArrayNotHasKey('ifHCInOctets', $rows[1]);
+        $this->assertSame('42', $rows[1]['ifInOctets']);
+        $this->assertSame('99', $rows[2]['ifHCInOctets']);
+        $this->assertSame('10', $rows[1]['ifInMulticastPkts']);
+        $this->assertSame('15', $rows[1]['ifInNUcastPkts']);
+        $this->assertSame('0', $rows[1]['ifInUnknownProtos']);
+        $this->assertSame('23', $rows[1]['ifInDiscards']);
+    }
+
+    public function testLuminatoDerivesLinkStatusFromTheCurrentConnectorReading(): void
+    {
+        $this->requireSnmpsim();
+        $os = $this->recordedDevice('luminato', 'luminato_4x4');
+        $device = $os->getDevice();
+        $os->discoverPorts()->sync($device);
+        $port = $device->ports()->where('ifIndex', 2)->sole();
+        $port->update(['ifConnectorPresent' => 'true', 'ifOperStatus' => 'up']);
+        foreach ([false, true] as $selected) {
+            $rows = $os->pollPorts([2 => $port], $selected);
+            $this->assertSame('down', $rows[2]['ifOperStatus']);
+        }
+    }
+
+    public function testTrellixPollingKeepsPreviouslyAssignedIndexes(): void
+    {
+        $this->requireSnmpsim();
+        $os = $this->recordedDevice('mlos-nsp', 'mlos-nsp_ns9500');
+        $device = $os->getDevice();
+        $port = $device->ports()->create(['ifIndex' => 90, 'ifName' => 'G0/1', 'ifDescr' => 'G0/1']);
+        $os->discoverPorts()->sync($device);
+        $this->assertEquals(90, $port->fresh()->ifIndex);
+        $this->assertSame('G0/1', $port->fresh()->ifName);
+        foreach ([false, true] as $selected) {
+            $rows = $os->pollPorts([90 => $port], $selected);
+            $this->assertSame([90], array_keys($rows));
+            $this->assertSame('G0/1', $rows[90]['ifName']);
+            $this->assertArrayHasKey('ifInOctets', $rows[90]);
+        }
+    }
+
+    public function testDiscoveryReservesIndexesUsingTheEffectiveAlias(): void
+    {
+        $device = Device::factory()->create();
+        $device->setAttrib('ifName:eth2', 'custom');
+        $port = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2', 'ifAlias' => 'custom']);
+        new PortInventory([
+            1 => ['ifName' => 'eth1', 'ifAlias' => 'custom'],
+            2 => ['ifName' => 'eth2', 'ifAlias' => 'reported'],
+        ], association: 'ifAlias')->sync($device);
+        $this->assertEquals(2, $port->fresh()->ifIndex);
+        $this->assertSame('eth2', $port->fresh()->ifName);
     }
 
     public function testAlternativeMethodCanSupplyTheInventoryAndCounters(): void

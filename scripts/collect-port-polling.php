@@ -4,12 +4,12 @@
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
-use Illuminate\Support\Str;
-use LibreNMS\Util\Debug;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
+use LibreNMS\Util\Debug;
 
 $install_dir = realpath(__DIR__ . '/..');
 chdir($install_dir);
@@ -72,7 +72,7 @@ foreach ($devices as $index => $entry) {
     $device = DeviceCache::getPrimary();
     $attributes = $device->attributesToArray();
     $os = OS::make($attributes);
-    if (! $device->ports()->isValid()->exists() || ! $module->shouldPoll($os)) {
+    if (! $entry['ports_count'] || ! $device->ports()->isValid()->exists() || ! $module->shouldPoll($os)) {
         unset($devices[$index]);
         continue;
     }
@@ -90,6 +90,10 @@ foreach ($devices as $index => $entry) {
             $start = hrtime(true);
             $module->poll($os, $datastore);
             $devices[$index][$column] = (hrtime(true) - $start) / 1e9;
+        } catch (Exception $e) {
+            fwrite(STDERR, "Skipping $device->hostname after polling failed: {$e->getMessage()}" . PHP_EOL);
+            unset($devices[$index]);
+            break;
         } finally {
             DB::rollBack();
             $device->unsetRelation('attribs');

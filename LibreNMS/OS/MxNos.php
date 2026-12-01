@@ -2,6 +2,8 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Ports\PortMeasurement;
+
 class MxNos extends Generic
 {
     protected function discoverPortRows(): array
@@ -28,21 +30,28 @@ class MxNos extends Generic
     private function withMoxaPortData(array $ports, array $oids): array
     {
         foreach ($this->portTable($oids) as $index => $row) {
-            $ports[$index] = $this->mapPortFields($row, [
+            $vendor = $this->mapPortFields($row, [
                 'ifInOctets' => 'tcstStatRxTotalOctets',
                 'ifInUcastPkts' => 'tcstStatRxUnicastPackets',
-                'ifInNUcastPkts' => 'tcstStatRxMulticastPackets',
-                'ifHCInBroadcastPkts' => 'tcstStatRxBroadcastPackets',
+                'ifInNUcastPkts' => 'tcstStatRxNonUnicastPackets',
+                'ifInMulticastPkts' => 'tcstStatRxMulticastPackets',
+                'ifInBroadcastPkts' => 'tcstStatRxBroadcastPackets',
                 'ifInErrors' => 'tcstStatRxErrorsPackets',
-                'ifInDiscards' => 'tcstStatRxUnknownProtosPackets',
+                'ifInUnknownProtos' => 'tcstStatRxUnknownProtosPackets',
                 'ifOutOctets' => 'tcstStatTxTotalOctets',
                 'ifOutUcastPkts' => 'tcstStatTxUnicastPackets',
-                'ifOutNUcastPkts' => 'tcstStatTxMulticastPackets',
-                'ifHCOutBroadcastPkts' => 'tcstStatTxBroadcastPackets',
+                'ifOutNUcastPkts' => 'tcstStatTxNonUnicastPackets',
+                'ifOutMulticastPkts' => 'tcstStatTxMulticastPackets',
+                'ifOutBroadcastPkts' => 'tcstStatTxBroadcastPackets',
                 'ifOutErrors' => 'tcstStatTxErrorsPackets',
                 'ifOutDiscards' => 'tcstStatTxDiscardsPackets',
                 'ifAlias' => 'portConfigDescription',
-            ]) + ($ports[$index] ?? []);
+            ]);
+            // Prefer TCST when reported. Some MX-NOS interfaces expose frozen IF-MIB counters.
+            foreach (array_intersect_key(PortMeasurement::HIGH_CAPACITY_COUNTERS, $vendor) as $hc) {
+                unset($ports[$index][$hc]);
+            }
+            $ports[$index] = $vendor + ($ports[$index] ?? []);
         }
 
         return $ports;

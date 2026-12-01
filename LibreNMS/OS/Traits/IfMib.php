@@ -98,7 +98,7 @@ trait IfMib
             ? $this->selectedPortData($knownPorts, $identity, $columns, $extraOids)
             : $this->regularPortData(array_keys($knownPorts), [...$identity, ...$columns], $extraOids, (bool) $stored);
         $rows = array_intersect_key($rows, $knownPorts);
-        $metadata = ! $identity ? ['ifName', 'ifDescr', 'ifType', 'ifConnectorPresent'] : ['ifType', 'ifConnectorPresent'];
+        $metadata = ! $identity ? ['ifName', 'ifDescr', 'ifType'] : ['ifType'];
         foreach ($rows as $index => &$row) {
             $row += $knownPorts[$index]->only($metadata);
         }

@@ -1727,9 +1727,11 @@ class Cisco extends OS implements
     {
         $ports = parent::discoverPortRows();
         foreach ($ports as &$port) {
-            if (isset($port['vlanTrunkPortEncapsulationOperType']) && $port['vlanTrunkPortEncapsulationOperType'] !== 'notApplicable') {
-                $port['ifTrunk'] = $port['vlanTrunkPortEncapsulationOperType'];
-                $port['ifVlan'] = $port['vlanTrunkPortNativeVlan'] ?? '';
+            if (isset($port['vlanTrunkPortEncapsulationOperType'])) {
+                $port['ifTrunk'] = $port['vlanTrunkPortEncapsulationOperType'] === 'notApplicable' ? null : $port['vlanTrunkPortEncapsulationOperType'];
+                if ($port['ifTrunk'] !== null && isset($port['vlanTrunkPortNativeVlan'])) {
+                    $port['ifVlan'] = $port['vlanTrunkPortNativeVlan'];
+                }
             }
             if (isset($port['vmVlan'])) {
                 $port['ifVlan'] = $port['vmVlan'];
