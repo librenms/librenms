@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Models\Traits\Billable;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,6 +38,7 @@ class Port extends DeviceRelatedModel implements BillableSource
     protected $guarded = [];
     protected array $filterable = [
         'device_id',
+        'port_id',
         'ifName',
         'ifDescr',
         'portName',
@@ -59,6 +61,14 @@ class Port extends DeviceRelatedModel implements BillableSource
         'state',
         'search',
         'errors',
+        'poe',
+        'poe.status',
+        'poe.class',
+        'poe.consumption',
+        'poe.available',
+        'poe.allocated',
+        'poe.peak',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -117,6 +127,11 @@ class Port extends DeviceRelatedModel implements BillableSource
     }
 
     // ---- Helper Functions ----
+
+    public function metricIdentity(string $measurement): MetricIdentity
+    {
+        return new MetricIdentity($measurement, ['hostname' => (string) $this->device?->hostname, 'id' => $this->port_id]);
+    }
 
     /**
      * Returns a human readable label for this port
@@ -379,6 +394,13 @@ class Port extends DeviceRelatedModel implements BillableSource
         });
     }
 
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
+    }
+
     /**
      * Handle the "State" filter.
      * up: Admin Up + Oper Up
@@ -393,6 +415,15 @@ class Port extends DeviceRelatedModel implements BillableSource
             default => $q->where('ifOperStatus', '!=', 'up')
                 ->where(fn (Builder $sub) => $sub->where('ifAdminStatus', '!=', 'down')->orWhereNull('ifAdminStatus')),
         });
+    }
+
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
     }
 
     /**
@@ -435,6 +466,14 @@ class Port extends DeviceRelatedModel implements BillableSource
     public function adsl(): HasOne
     {
         return $this->hasOne(PortAdsl::class, 'port_id');
+    }
+
+    /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
     }
 
     // ---- Billing ----

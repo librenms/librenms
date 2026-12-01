@@ -1,0 +1,703 @@
+{
+    "os": {
+        "discovery": {
+            "devices": [
+                {
+                    "sysName": "<private>",
+                    "sysObjectID": ".1.3.6.1.4.1.2136.2.100",
+                    "sysDescr": "EFI Fiery Controller (Windows-based)",
+                    "sysContact": "<private>",
+                    "version": null,
+                    "hardware": "Xerox Versant 280 Press",
+                    "features": null,
+                    "location": "<private>",
+                    "os": "fiery",
+                    "type": "printer",
+                    "serial": "3100000000",
+                    "icon": "fiery.svg"
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "processors": {
+        "discovery": {
+            "processors": [
+                {
+                    "hrDeviceIndex": 2,
+                    "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.2",
+                    "processor_index": "2",
+                    "processor_type": "hr",
+                    "processor_usage": 0,
+                    "processor_descr": "Intel x86",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                },
+                {
+                    "hrDeviceIndex": 10,
+                    "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.10",
+                    "processor_index": "10",
+                    "processor_type": "hr",
+                    "processor_usage": 0,
+                    "processor_descr": "Printer Controller v 1. 5. 4 - Processor",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "mempools": {
+        "discovery": {
+            "mempools": [
+                {
+                    "mempool_index": "1",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "hrstorage",
+                    "mempool_class": "system",
+                    "mempool_precision": 1024,
+                    "mempool_descr": "RAM Memory",
+                    "mempool_perc": 62,
+                    "mempool_perc_oid": null,
+                    "mempool_used": 5314195456,
+                    "mempool_used_oid": ".1.3.6.1.2.1.25.2.3.1.6.1",
+                    "mempool_free": 3275739136,
+                    "mempool_free_oid": null,
+                    "mempool_total": 8589934592,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
+                },
+                {
+                    "mempool_index": "3",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "hrstorage",
+                    "mempool_class": "swap",
+                    "mempool_precision": 1024,
+                    "mempool_descr": "RAM Memory swap space",
+                    "mempool_perc": 79,
+                    "mempool_perc_oid": null,
+                    "mempool_used": 12915867648,
+                    "mempool_used_oid": ".1.3.6.1.2.1.25.2.3.1.6.3",
+                    "mempool_free": 3467644928,
+                    "mempool_free_oid": null,
+                    "mempool_total": 16383512576,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "sensors": {
+        "discovery": {
+            "sensors": [
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "count",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.43.10.2.1.4.1.1",
+                    "sensor_index": "prtMarkerLifeCount",
+                    "sensor_type": "fiery",
+                    "sensor_descr": "Life time impressions",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2302711,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "count",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.43.10.2.1.5.1.1",
+                    "sensor_index": "prtMarkerPowerOnCount",
+                    "sensor_type": "fiery",
+                    "sensor_descr": "Impressions since powered on",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "state",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.25.3.2.1.5.1",
+                    "sensor_index": "0",
+                    "sensor_type": "hrDeviceStatus",
+                    "sensor_descr": "Printer Device Status",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": "0",
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": "hrDeviceStatus"
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "state",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.25.3.5.1.2.1",
+                    "sensor_index": "0",
+                    "sensor_type": "hrPrinterDetectedErrorState",
+                    "sensor_descr": "Printer Error Status",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 1,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": "0",
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": "hrPrinterDetectedErrorState"
+                }
+            ],
+            "state_indexes": [
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Unknown",
+                    "state_value": 1,
+                    "state_generic_value": 3
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Running",
+                    "state_value": 2,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Warning",
+                    "state_value": 3,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Testing",
+                    "state_value": 4,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Down",
+                    "state_value": 5,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Normal",
+                    "state_value": 0,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Paper Low",
+                    "state_value": 1,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "No Paper",
+                    "state_value": 2,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Toner Low",
+                    "state_value": 3,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "No Toner",
+                    "state_value": 4,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Door Open",
+                    "state_value": 5,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Jammed",
+                    "state_value": 6,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Offline",
+                    "state_value": 7,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Service Needed",
+                    "state_value": 8,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Warning, multiple issues",
+                    "state_value": 9,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Critical, multiple issues",
+                    "state_value": 10,
+                    "state_generic_value": 2
+                }
+            ]
+        },
+        "poller": {
+            "sensors": [
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "count",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.43.10.2.1.4.1.1",
+                    "sensor_index": "prtMarkerLifeCount",
+                    "sensor_type": "fiery",
+                    "sensor_descr": "Life time impressions",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2302711,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "count",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.43.10.2.1.5.1.1",
+                    "sensor_index": "prtMarkerPowerOnCount",
+                    "sensor_type": "fiery",
+                    "sensor_descr": "Impressions since powered on",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "state",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.25.3.2.1.5.1",
+                    "sensor_index": "0",
+                    "sensor_type": "hrDeviceStatus",
+                    "sensor_descr": "Printer Device Status",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 2,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": "0",
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": "hrDeviceStatus"
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "state",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.2.1.25.3.5.1.2.1",
+                    "sensor_index": "0",
+                    "sensor_type": "hrPrinterDetectedErrorState",
+                    "sensor_descr": "Printer Error Status",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 0,
+                    "sensor_limit": null,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": null,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": "0",
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": 1,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": "hrPrinterDetectedErrorState"
+                }
+            ],
+            "state_indexes": [
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Unknown",
+                    "state_value": 1,
+                    "state_generic_value": 3
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Running",
+                    "state_value": 2,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Warning",
+                    "state_value": 3,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Testing",
+                    "state_value": 4,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrDeviceStatus",
+                    "state_descr": "Down",
+                    "state_value": 5,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Normal",
+                    "state_value": 0,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Paper Low",
+                    "state_value": 1,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "No Paper",
+                    "state_value": 2,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Toner Low",
+                    "state_value": 3,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "No Toner",
+                    "state_value": 4,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Door Open",
+                    "state_value": 5,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Jammed",
+                    "state_value": 6,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Offline",
+                    "state_value": 7,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Service Needed",
+                    "state_value": 8,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Warning, multiple issues",
+                    "state_value": 9,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hrPrinterDetectedErrorState",
+                    "state_descr": "Critical, multiple issues",
+                    "state_value": 10,
+                    "state_generic_value": 2
+                }
+            ]
+        }
+    },
+    "storage": {
+        "discovery": {
+            "storage": [
+                {
+                    "type": "hrstorage",
+                    "storage_index": "2",
+                    "storage_type": "hrStorageFixedDisk",
+                    "storage_descr": "Internal Hard Disk",
+                    "storage_size": 68810698752,
+                    "storage_size_oid": null,
+                    "storage_units": 1024,
+                    "storage_used": 15630778368,
+                    "storage_used_oid": ".1.3.6.1.2.1.25.2.3.1.6.2",
+                    "storage_free": 53179920384,
+                    "storage_free_oid": null,
+                    "storage_perc": 23,
+                    "storage_perc_oid": null,
+                    "storage_perc_warn": 60
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "printer-supplies": {
+        "discovery": {
+            "printer_supplies": [
+                {
+                    "supply_index": 2,
+                    "supply_type": "toner",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.2",
+                    "supply_descr": "Yellow Toner [Y];SN8326B280E000048E",
+                    "supply_capacity": 6500,
+                    "supply_current": 100,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.2"
+                },
+                {
+                    "supply_index": 3,
+                    "supply_type": "toner",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.3",
+                    "supply_descr": "Magenta Toner [M];SN8214FB80E000048E",
+                    "supply_capacity": 6500,
+                    "supply_current": 20,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.3"
+                },
+                {
+                    "supply_index": 30,
+                    "supply_type": "toner",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.30",
+                    "supply_descr": "Black Toner [K1];SN9608CA80E000048D",
+                    "supply_capacity": 6500,
+                    "supply_current": 90,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.30"
+                },
+                {
+                    "supply_index": 35,
+                    "supply_type": "transferUnit",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.35",
+                    "supply_descr": "HCF Feeder Separator Nudger Roll  - Tray1 (Upper)",
+                    "supply_capacity": 100,
+                    "supply_current": 50,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.35"
+                },
+                {
+                    "supply_index": 36,
+                    "supply_type": "transferUnit",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.36",
+                    "supply_descr": "HCF Feeder Separator Nudger Roll  - Tray2 (Bottom)",
+                    "supply_capacity": 100,
+                    "supply_current": 50,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.36"
+                },
+                {
+                    "supply_index": 4,
+                    "supply_type": "toner",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.4",
+                    "supply_descr": "Cyan Toner [C];SN852B5C80E000048E",
+                    "supply_capacity": 6500,
+                    "supply_current": 90,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.4"
+                },
+                {
+                    "supply_index": 5,
+                    "supply_type": "wasteToner",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.5",
+                    "supply_descr": "Waste Toner Container",
+                    "supply_capacity": 45000,
+                    "supply_current": 50,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.5"
+                },
+                {
+                    "supply_index": 6,
+                    "supply_type": "opc",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.6",
+                    "supply_descr": "Black Drum Cartridge",
+                    "supply_capacity": 348400,
+                    "supply_current": 91,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.6"
+                },
+                {
+                    "supply_index": 7,
+                    "supply_type": "opc",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.7",
+                    "supply_descr": "Yellow Drum Cartridge",
+                    "supply_capacity": 348400,
+                    "supply_current": 54,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.7"
+                },
+                {
+                    "supply_index": 8,
+                    "supply_type": "opc",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.8",
+                    "supply_descr": "Magenta Drum Cartridge",
+                    "supply_capacity": 348400,
+                    "supply_current": 92,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.8"
+                },
+                {
+                    "supply_index": 9,
+                    "supply_type": "opc",
+                    "supply_oid": ".1.3.6.1.2.1.43.11.1.1.9.1.9",
+                    "supply_descr": "Cyan Drum Cartridge",
+                    "supply_capacity": 348400,
+                    "supply_current": 58,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.9"
+                },
+                {
+                    "supply_index": 1,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.1",
+                    "supply_descr": "Tray 1",
+                    "supply_capacity": 600,
+                    "supply_current": 25,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.1"
+                },
+                {
+                    "supply_index": 2,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.2",
+                    "supply_descr": "Tray 2",
+                    "supply_capacity": 600,
+                    "supply_current": 25,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.2"
+                },
+                {
+                    "supply_index": 3,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.3",
+                    "supply_descr": "Tray 3",
+                    "supply_capacity": 600,
+                    "supply_current": 25,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.3"
+                },
+                {
+                    "supply_index": 4,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.4",
+                    "supply_descr": "Tray 5 (Bypass)",
+                    "supply_capacity": 250,
+                    "supply_current": 0,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.4"
+                },
+                {
+                    "supply_index": 5,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.5",
+                    "supply_descr": "Tray 6",
+                    "supply_capacity": 2300,
+                    "supply_current": 25,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.5"
+                },
+                {
+                    "supply_index": 6,
+                    "supply_type": "input",
+                    "supply_oid": ".1.3.6.1.2.1.43.8.2.1.10.1.6",
+                    "supply_descr": "Tray 7",
+                    "supply_capacity": 2300,
+                    "supply_current": 25,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.8.2.1.9.1.6"
+                },
+                {
+                    "supply_index": 31,
+                    "supply_type": "toner",
+                    "supply_oid": ".1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.31",
+                    "supply_descr": "Black Toner [K2];SN822CD480E000048D",
+                    "supply_capacity": 6500,
+                    "supply_current": 0,
+                    "supply_capacity_oid": ".1.3.6.1.2.1.43.11.1.1.8.1.31"
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    }
+}

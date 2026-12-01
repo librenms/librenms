@@ -7,9 +7,12 @@ use App\Console\Commands\MaintenanceDiscoverSslCertificates;
 use App\Console\Commands\MaintenanceFetchOuis;
 use App\Console\Commands\MaintenanceFetchRSS;
 use App\Console\Commands\MaintenanceRefreshSslCertificates;
+use App\Console\Commands\MaintenanceSubmitStats;
 use App\Facades\LibrenmsConfig;
+use App\Horizon\Supervisors;
 use App\Jobs\DispatchPollingWork;
 use App\Models\Eventlog;
+use App\Queue\WorkerNode;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -29,7 +32,7 @@ use Symfony\Component\Process\Process;
 */
 
 Artisan::command('update', function (): void {
-    (new Process([base_path('daily.sh')]))->setTimeout(null)->setIdleTimeout(null)->setTty(true)->run();
+    new Process([base_path('daily.sh')])->setTimeout(null)->setIdleTimeout(null)->setTty(true)->run();
 })->purpose(__('Update LibreNMS and run maintenance routines'));
 
 // mark schedule working
@@ -37,10 +40,19 @@ Schedule::call(function (): void {
     Cache::put('scheduler_working', now()->timestamp, now()->addMinutes(6));
 })->name('schedule operational check')->everyFiveMinutes();
 
-Schedule::when(fn (): bool => LibrenmsConfig::get('schedule_type.poller') == 'scheduler' || LibrenmsConfig::get('schedule_type.discovery') == 'scheduler')
-    ->everyTenSeconds() // DispatchPollingWork::INTERVAL
+// only register when in use: any sub-minute event keeps schedule:run looping for the whole minute
+if (WorkerNode::inUse()) {
+    Schedule::when(WorkerNode::inUse(...))
+        ->everyTenSeconds() // DispatchPollingWork::INTERVAL
+        ->onOneServer()
+        ->job(new DispatchPollingWork);
+}
+
+// metrics for the horizon dashboard
+Schedule::command('horizon:snapshot')
+    ->everyFiveMinutes()
     ->onOneServer()
-    ->job(new DispatchPollingWork);
+    ->when(Supervisors::supported(...));
 
 // schedule maintenance, should be after all others
 $maintenance_log_file = LibrenmsConfig::get('log_dir') . '/maintenance.log';
@@ -91,7 +103,14 @@ Schedule::command(MaintenanceCachePeeringdb::class)
     ->when(fn () => LibrenmsConfig::get('peeringdb.enabled'))
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cache-peeringdb failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
-Schedule::command('queue:prune-failed', ['--hours' => 168])
+// spread over the whole day so instances do not all hit the stats server at once
+Schedule::command(MaintenanceSubmitStats::class)
+    ->dailyAt(Time::pseudoRandomBetween('00:00', '23:59'))
+    ->onOneServer()
+    ->appendOutputTo($maintenance_log_file)
+    ->when(fn () => LibrenmsConfig::get('reporting.usage'));
+
+Schedule::command('queue:prune-failed', ['--hours' => 72])
     ->dailyAt(Time::pseudoRandomBetween('07:00', '07:59'))
     ->onOneServer()
     ->appendOutputTo($maintenance_log_file);

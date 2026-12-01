@@ -8,20 +8,22 @@ use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
 class Wireless implements Module, SupportsSubmodules
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /** @var string[]|null */
     private ?array $submodules = null;
@@ -39,20 +41,9 @@ class Wireless implements Module, SupportsSubmodules
         return ['os', 'ports'];
     }
 
-    /**
-     * @inheritDoc
-     */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
@@ -198,7 +189,8 @@ class Wireless implements Module, SupportsSubmodules
             $sensor->sensor_type,
             $sensor->sensor_index,
         ];
-        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type);
+        $source = $os instanceof WirelessSensorRrdSource ? $os->wirelessSensorRrdSource($sensor) : null;
+        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type, source_ds: $source ? 'sensor' : null, source_file: $source);
 
         $fields = [
             'sensor' => $sensor->sensor_current,

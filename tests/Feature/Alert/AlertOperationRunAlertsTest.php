@@ -32,18 +32,21 @@ use App\Models\AlertFault;
 use App\Models\AlertLog;
 use App\Models\AlertOperation;
 use App\Models\AlertRule;
+use App\Models\AlertSchedule;
 use App\Models\AlertTransport;
 use App\Models\Device;
 use App\Models\Eventlog;
-use App\Models\Processor;
 use App\Models\Port;
+use App\Models\Processor;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
 use LibreNMS\Alert\RunAlerts;
 use LibreNMS\Enum\AlertState;
+use LibreNMS\Enum\MaintenanceBehavior;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -161,7 +164,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             ->where('device_id', $context['device']->device_id)
             ->where('open', 1)
             ->update(['state' => AlertState::ACKNOWLEDGED]);
-        (new AlertRules($context['device']->device_id))->syncAlertState($context['rule']);
+        new AlertRules($context['device']->device_id)->syncAlertState($context['rule']);
 
         $objs = [];
         $runAlerts->runAlerts();
@@ -232,7 +235,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             'processor_usage' => 96,
         ]);
 
-        (new AlertRules($context['device']))->run();
+        new AlertRules($context['device'])->run();
 
         AlertFault::query()
             ->where('rule_id', $context['rule']->id)
@@ -763,12 +766,12 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertSame(0, (int) $recovered->fresh()->open);
     }
 
-    public function testFullRecoveryDoesNotResendAfterIntervalContinue(): void
+    public function testFullRecoveryIgnoresLegacyRuleTimingAndNotifiesOnce(): void
     {
         $context = $this->makeActiveAlert([
             ['type' => 'api', 'start' => 0, 'dur' => 3600],
         ]);
-        $context['rule']->update(['extra' => ['interval' => 3600]]);
+        $context['rule']->update(['extra' => ['count' => 1, 'delay' => 3600, 'interval' => 3600]]);
 
         $fault = AlertFault::query()
             ->where('rule_id', $context['rule']->id)
@@ -780,7 +783,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             'alerted' => AlertState::ACTIVE,
         ]);
 
-        $recoveredLog = AlertLog::create([
+        AlertLog::create([
             'rule_id' => $context['rule']->id,
             'device_id' => $context['device']->device_id,
             'fault_id' => $fault->id,
@@ -808,27 +811,8 @@ final class AlertOperationRunAlertsTest extends TestCase
         });
         $runAlerts->runAlerts();
 
-        $this->assertEmpty(
-            array_filter($objs, fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED),
-            'Interval gate must hold the recovery in the main loop, not a second dispatcher'
-        );
-        $this->assertSame(1, (int) $fault->fresh()->open);
-        $this->assertDatabaseHas('alerts', [
-            'rule_id' => $context['rule']->id,
-            'device_id' => $context['device']->device_id,
-            'state' => AlertState::RECOVERED,
-            'open' => 1,
-            'alerted' => AlertState::ACTIVE,
-        ]);
-
-        $details = $recoveredLog->fresh()->details;
-        $details['interval'] = time() - 10000;
-        $recoveredLog->details = $details;
-        $recoveredLog->save();
-
-        $runAlerts->runAlerts();
-
-        $this->assertCount(1, array_filter($objs, fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED));
+        $this->assertCount(1, $objs);
+        $this->assertSame(AlertState::RECOVERED, (int) $objs[0]['state']);
         $this->assertSame(0, (int) $fault->fresh()->open);
         $this->assertDatabaseHas('alerts', [
             'rule_id' => $context['rule']->id,
@@ -837,6 +821,9 @@ final class AlertOperationRunAlertsTest extends TestCase
             'open' => 0,
             'alerted' => AlertState::RECOVERED,
         ]);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $objs);
     }
 
     public function testRecoveredAlertWithZeroedAlertedStillSendsWhenFaultWasNotified(): void
@@ -1095,6 +1082,222 @@ final class AlertOperationRunAlertsTest extends TestCase
         );
     }
 
+    public function testOneStepOperationFiresOnceAfterMuteWindowWhenNeverNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(3);
+        $this->assertCount(0, $captured, 'No alert should fire while the device is in a mute alerts maintenance window');
+
+        $segmentId = $context['segments'][0]['segment']->id;
+        $details = $this->latestAlertLogDetails($context['rule']->id);
+        $this->assertSame(1, (int) ($details['op_seg'][(string) $segmentId]['fires'] ?? 0), 'The step timeline keeps running through the window');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
+        $this->assertSame(['api'], array_map(static fn ($t) => $t['transport_type'], $captured[0]));
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'The catch-up must only fire once');
+    }
+
+    public function testOneStepOperationFiresOnceAfterSkipWindowWhenNeverNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::SkipAlerts);
+
+        $captured = $this->runAlertsCapturing(3);
+        $this->assertCount(0, $captured, 'No alert should fire while the device is in a skip alerts maintenance window');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
+    }
+
+    public function testNoCatchUpAfterWindowWhenAlreadyNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'from' => 1, 'to' => 2, 'start' => 0, 'dur' => 300],
+        ]);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'First step fires before the window');
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+        $this->expireProblemSegmentTimers($context['rule']->id);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'Second step lands in the window and is not sent');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'Nothing is caught up when the alert was already notified before the window');
+    }
+
+    public function testMissedStepIsSentWithStepDueRightAfterWindow(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+            ['type' => 'mail', 'to' => 1, 'start' => 600, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $this->endMaintenance($schedule);
+
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->first();
+        $details = $log->details;
+        $details['op_anchor'] = time() - 700;
+        $log->details = $details;
+        $log->save();
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured);
+        $types = array_map(static fn ($t) => $t['transport_type'], $captured[0]);
+        sort($types);
+        $this->assertSame(['api', 'mail'], $types, 'The missed step goes out together with the step that is due after the window');
+    }
+
+    public function testCatchUpWaitsWhileRuleIsMuted(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+        $this->runAlertsCapturing(2);
+        $this->endMaintenance($schedule);
+
+        $context['rule']->update(['extra' => ['mute' => true]]);
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'Nothing is sent while the rule is muted');
+
+        $context['rule']->update(['extra' => ['mute' => false]]);
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'The catch-up is not used up by a muted rule');
+    }
+
+    public function testNoCatchUpFromPreviousOperationAfterRuleIsReassigned(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $replacement = $this->makeActiveAlert([
+            ['type' => 'mail', 'to' => 1, 'start' => 3600, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update(['alert_operation_id' => $replacement['operation']->id]);
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'Steps missed under the previous operation must not be caught up after the rule is reassigned');
+    }
+
+    public function testNoCatchUpWhenNoStepWasDueDuringWindow(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 300, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'The start delay still applies when no step was missed during the window');
+    }
+
+    public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 300, 'dur' => 3600],
+        ]);
+
+        $objs = $this->runRecoveryRace($context['rule'], $context['device']);
+
+        $this->assertCount(
+            1,
+            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            'A grouped rule must send exactly one recovery when the fault recovers after the alerts snapshot was loaded'
+        );
+        $this->assertDatabaseHas('alerts', [
+            'rule_id' => $context['rule']->id,
+            'device_id' => $context['device']->device_id,
+            'state' => AlertState::RECOVERED,
+            'open' => 0,
+        ]);
+    }
+
+    public function testPerEntityRuleRecoveryUnchangedWhenFaultRecoversBeforeDispatcher(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 300, 'dur' => 3600],
+        ]);
+        $context['rule']->update([
+            'notify_per_entity' => true,
+            'max_entities' => 10,
+        ]);
+
+        $objs = $this->runRecoveryRace($context['rule'], $context['device']);
+
+        $this->assertCount(
+            1,
+            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            'A per-entity rule must still send exactly one recovery'
+        );
+    }
+
+    public function testGroupedRaceRecoveryNotSentForIgnoredDevice(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 300, 'dur' => 3600],
+        ]);
+        $context['device']->update(['ignore' => 1]);
+
+        $objs = $this->runRecoveryRace($context['rule'], $context['device']);
+
+        $this->assertNotContains(AlertState::RECOVERED, $this->issuedStates($objs), 'An ignored device must not get a recovery from the race path');
+    }
+
+    public function testGroupedRaceRecoveryNotSentWhenParentDown(): void
+    {
+        $parent = Device::factory()->create(['status' => 0, 'ignore' => 0, 'disabled' => 0]);
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 300, 'dur' => 3600],
+        ]);
+        DB::table('device_relationships')->insert([
+            'parent_device_id' => $parent->device_id,
+            'child_device_id' => $context['device']->device_id,
+        ]);
+
+        $objs = $this->runRecoveryRace($context['rule'], $context['device']);
+
+        $this->assertNotContains(AlertState::RECOVERED, $this->issuedStates($objs), 'A recovery must not be sent from the race path while the parent is down');
+    }
+
     /**
      * Build a device + alert rule (optionally with an operation/segments/transports) and an
      * open, active alert ready for RunAlerts to process.
@@ -1206,6 +1409,75 @@ final class AlertOperationRunAlertsTest extends TestCase
         }
 
         return $captured;
+    }
+
+    private function startMaintenance(Device $device, MaintenanceBehavior $behavior): AlertSchedule
+    {
+        $schedule = AlertSchedule::factory()->create([
+            'start' => Carbon::now()->subHour(),
+            'end' => Carbon::now()->addHour(),
+            'behavior' => $behavior,
+        ]);
+        $schedule->devices()->attach($device);
+        $this->app->forgetScopedInstances();
+
+        return $schedule;
+    }
+
+    private function endMaintenance(AlertSchedule $schedule): void
+    {
+        $schedule->end = Carbon::now()->subMinute();
+        $schedule->save();
+        $this->app->forgetScopedInstances();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function runRecoveryRace(AlertRule $rule, Device $device): array
+    {
+        $fault = AlertFault::query()
+            ->where('rule_id', $rule->id)
+            ->where('device_id', $device->device_id)
+            ->firstOrFail();
+        $fault->update([
+            'state' => AlertState::RECOVERED,
+            'open' => 1,
+            'alerted' => AlertState::ACTIVE,
+        ]);
+        AlertLog::create([
+            'rule_id' => $rule->id,
+            'device_id' => $device->device_id,
+            'fault_id' => $fault->id,
+            'state' => AlertState::RECOVERED,
+            'details' => ['rule' => $fault->details['rule'] ?? [], 'contacts' => []],
+        ]);
+        Alert::query()
+            ->where('rule_id', $rule->id)
+            ->where('device_id', $device->device_id)
+            ->update([
+                'state' => AlertState::ACTIVE,
+                'alerted' => AlertState::ACTIVE,
+                'open' => 1,
+            ]);
+
+        $objs = [];
+
+        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
+            $objs[] = $obj;
+        });
+        $runAlerts->runAlerts();
+
+        Alert::query()
+            ->where('rule_id', $rule->id)
+            ->where('device_id', $device->device_id)
+            ->update(['state' => AlertState::RECOVERED]);
+
+        $runAlerts->runAlerts();
+
+        return $objs;
     }
 
     /**
