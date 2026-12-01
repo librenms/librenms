@@ -1208,8 +1208,13 @@ class Cisco extends OS implements
 
         foreach ($mapping as $index => $vrfName) {
             $vrfName = trim((string) $vrfName);
+            $context = Oid::stringFromOid((string) $index);
             if ($vrfName === '' || Vrf::isDefaultName($vrfName)) {
                 continue; // bridge domain contexts, the default VRF is walked without a context
+            }
+
+            if (str_starts_with($context, 'vpls_')) {
+                continue; // VPLS bridge contexts
             }
 
             $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
@@ -1220,7 +1225,7 @@ class Cisco extends OS implements
                 $vrfs->push($vrf);
             }
 
-            $vrf->context_name ??= Oid::stringFromOid((string) $index);
+            $vrf->context_name ??= $context;
         }
 
         return $vrfs;
