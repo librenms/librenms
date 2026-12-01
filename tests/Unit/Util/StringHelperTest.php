@@ -68,6 +68,9 @@ final class StringHelperTest extends TestCase
         $this->assertEquals('It’s here', StringHelpers::inferEncoding("It\x92s here"));
         $this->assertEquals('col·legi', StringHelpers::inferEncoding("col\xB7legi"));
         $this->assertEquals('Madrid–Barcelona', StringHelpers::inferEncoding("Madrid\x96Barcelona"));
+        $this->assertEquals('Prix€HT', StringHelpers::inferEncoding("Prix\x80HT"));
+        $this->assertEquals('Brand™Name', StringHelpers::inferEncoding("Brand\x99Name"));
+        $this->assertEquals('wait…what', StringHelpers::inferEncoding("wait\x85what"));
         $this->assertEquals("Hello\u{A0}World 25°C", StringHelpers::inferEncoding("Hello\xA0World 25\xB0C"));
 
         config(['app.charset' => 'Shift_JIS']);
