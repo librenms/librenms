@@ -31,6 +31,7 @@ class Cmm extends Generic
 
     /**
      * @param  array<array-key, array<string, mixed>>  $ports
+     * @param  array<array-key, array<string, mixed>>  $rows
      * @return array<array-key, array<string, mixed>>
      */
     private function withSwitchPorts(array $ports, array $rows): array
