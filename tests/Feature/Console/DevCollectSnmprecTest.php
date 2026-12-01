@@ -13,21 +13,6 @@ final class DevCollectSnmprecTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testWrappedHexStringsAreJoined(): void
-    {
-        $command = $this->app->make(DevCollectSnmprec::class);
-        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
-
-        // net-snmp wraps a Hex-STRING every 16 bytes
-        $this->assertSame([
-            '1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0|4x|630104000000011101040000021F410104000025803101040000000132FF',
-            '1.3.6.1.2.1.1.5.0|4|printer',
-        ], $convert->invoke($command, new SnmpResponse([
-            '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0' => "Hex-STRING: 63 01 04 00 00 00 01 11 01 04 00 00 02 1F 41 01 \n04 00 00 25 80 31 01 04 00 00 00 01 32 FF ",
-            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
-        ])));
-    }
-
     public function testHelpOutput(): void
     {
         $this->artisan('dev:collect-snmprec', ['--help' => true])
@@ -115,6 +100,21 @@ final class DevCollectSnmprecTest extends TestCase
             '--modules' => 'ports',
         ])->expectsOutput('--full and --modules cannot be used together because a full walk does not run modules.')
             ->assertExitCode(1);
+    }
+
+    public function testWrappedHexStringsAreJoined(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
+
+        // net-snmp wraps a Hex-STRING every 16 bytes
+        $this->assertSame([
+            '1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0|4x|630104000000011101040000021F410104000025803101040000000132FF',
+            '1.3.6.1.2.1.1.5.0|4|printer',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0' => "Hex-STRING: 63 01 04 00 00 00 01 11 01 04 00 00 02 1F 41 01 \n04 00 00 25 80 31 01 04 00 00 00 01 32 FF ",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
     }
 
     public function testCompletion(): void
