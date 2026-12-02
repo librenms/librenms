@@ -5,13 +5,13 @@ namespace App\Observers;
 use App\Actions\Device\UpdateDeviceOutage;
 use App\ApiClients\Oxidized;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\HostRenameException;
+use LibreNMS\RRD\RrdFileManager;
 
 class DeviceObserver
 {
@@ -85,7 +85,7 @@ class DeviceObserver
                 throw new HostRenameException("Renaming of $old_name failed because there is already a device with the hostname $new_name");
             }
 
-            if (Rrd::renameDevice($device, $old_name, $new_name)) {
+            if (RrdFileManager::renameDevice($device, $old_name, $new_name)) {
                 $device->ip = null;
                 $source = auth()->user()?->username ?: 'console';
                 Eventlog::log("Hostname changed -> $new_name ($source)", $device, 'system', Severity::Notice);
@@ -104,7 +104,7 @@ class DeviceObserver
     {
         if (! empty($device->hostname)) {
             try {
-                Rrd::deleteDevice($device->hostname);
+                RrdFileManager::deleteDevice($device->hostname);
             } catch (\Exception $e) {
                 Log::error("Could not delete RRD files for: $device->hostname", [$e]);
             }

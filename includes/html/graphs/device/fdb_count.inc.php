@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = '0';
 
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'fdb_count');
+$rrd_filename = RrdNaming::name($device['hostname'], 'fdb_count');
 
 $rrd_options[] = "DEF:value=$rrd_filename:value:AVERAGE";
 $rrd_options[] = "DEF:value_min=$rrd_filename:value:MIN";

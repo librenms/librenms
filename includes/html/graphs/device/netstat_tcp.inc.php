@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'netstats-tcp');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'netstats-tcp');
 
 $stats = [
     'tcpInSegs',

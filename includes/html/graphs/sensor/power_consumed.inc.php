@@ -2,9 +2,10 @@
 
 // This is a workaround to avoid duplicate SI metrics like kkWh.
 
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Number;
 
-$sensor['sensor_descr_fixed'] = Rrd::fixedSafeDescr($sensor->sensor_descr, 25);
+$sensor['sensor_descr_fixed'] = RrdNaming::fixedSafeDescr($sensor->sensor_descr, 25);
 
 // Next line is a workaround while rrdtool --left-axis-format doesn't support %S
 // https://github.com/oetiker/rrdtool-1.x/issues/1271
@@ -35,7 +36,7 @@ if ($sensor->sensor_limit) {
     $rrd_options[] = 'LINE1.5:' . $sensor->sensor_limit . '#ff0000:high = ' . Number::formatSi($sensor->sensor_limit, 2, 3, $sensor->unit()) . ':dashes';
 }
 $rrd_options[] = 'COMMENT:\n';
-$rrd_options[] = 'COMMENT:' . Rrd::fixedSafeDescr('', 25) . '       Now        Avg       Min       Max\n';
+$rrd_options[] = 'COMMENT:' . RrdNaming::fixedSafeDescr('', 25) . '       Now        Avg       Min       Max\n';
 $rrd_options[] = 'LINE2:sensor#000000:' . $sensor->sensor_descr_fixed;
 $rrd_options[] = 'GPRINT:sensor:LAST:%7.4lf%SWh';
 $rrd_options[] = 'GPRINT:sensor:AVERAGE:%7.4lf%SWh';

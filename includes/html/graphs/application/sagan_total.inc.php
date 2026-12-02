@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'sagan';
 $unit_text = 'Total';
 $colours = 'psychedelic';
@@ -9,9 +11,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['sinstance']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['sinstance']]);
 } else {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 }
 
 $rrd_list = [

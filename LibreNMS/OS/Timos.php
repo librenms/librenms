@@ -66,6 +66,7 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
@@ -629,7 +630,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             $traffic_id = $svcId . '.' . $sapPortId . '.' . $specialQinQIdentifier;
 
             //create SAP graphs
-            $rrd_name = \App\Facades\Rrd::safeName('sap-' . $traffic_id);
+            $rrd_name = RrdNaming::safeName('sap-' . $traffic_id);
             $rrd_def = RrdDefinition::make()
                 ->addDataset('sapIngressBits', 'COUNTER', 0)
                 ->addDataset('sapEgressBits', 'COUNTER', 0)

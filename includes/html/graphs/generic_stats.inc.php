@@ -14,6 +14,8 @@
  * @author     LibreNMS Contributors
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $stacked = generate_stacked_graphs();
@@ -51,7 +53,7 @@ if ($nototal) {
 }
 
 if ($height > 99) {
-    $rrd_options[] = 'COMMENT:' . Rrd::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
+    $rrd_options[] = 'COMMENT:' . RrdNaming::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
 }
 
 $i = 0;
@@ -116,23 +118,23 @@ if (! isset($colour1w)) {
 
 $graph_stat_percentile_disable = \App\Facades\LibrenmsConfig::get('graph_stat_percentile_disable');
 
-$descr = Rrd::fixedSafeDescr($descr ?? '', $descr_len);
+$descr = RrdNaming::fixedSafeDescr($descr ?? '', $descr_len);
 
 if ($height > 25) {
     if (! $no_hourly) {
-        $descr_1h = Rrd::fixedSafeDescr('1 hour avg', $descr_len);
-        $descr_1h_min = Rrd::fixedSafeDescr('1 hour min', $descr_len);
-        $descr_1h_max = Rrd::fixedSafeDescr('1 hour max', $descr_len);
+        $descr_1h = RrdNaming::fixedSafeDescr('1 hour avg', $descr_len);
+        $descr_1h_min = RrdNaming::fixedSafeDescr('1 hour min', $descr_len);
+        $descr_1h_max = RrdNaming::fixedSafeDescr('1 hour max', $descr_len);
     }
     if (! $no_daily) {
-        $descr_1d = Rrd::fixedSafeDescr('1 day avg', $descr_len);
-        $descr_1d_min = Rrd::fixedSafeDescr('1 day min', $descr_len);
-        $descr_1d_max = Rrd::fixedSafeDescr('1 day max', $descr_len);
+        $descr_1d = RrdNaming::fixedSafeDescr('1 day avg', $descr_len);
+        $descr_1d_min = RrdNaming::fixedSafeDescr('1 day min', $descr_len);
+        $descr_1d_max = RrdNaming::fixedSafeDescr('1 day max', $descr_len);
     }
     if (! $no_weekly) {
-        $descr_1w = Rrd::fixedSafeDescr('1 week avg', $descr_len);
-        $descr_1w_min = Rrd::fixedSafeDescr('1 week min', $descr_len);
-        $descr_1w_max = Rrd::fixedSafeDescr('1 week max', $descr_len);
+        $descr_1w = RrdNaming::fixedSafeDescr('1 week avg', $descr_len);
+        $descr_1w_min = RrdNaming::fixedSafeDescr('1 week min', $descr_len);
+        $descr_1w_max = RrdNaming::fixedSafeDescr('1 week max', $descr_len);
     }
 }
 

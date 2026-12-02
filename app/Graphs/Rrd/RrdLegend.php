@@ -6,8 +6,8 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesSum;
-use App\Facades\Rrd;
 use Closure;
+use LibreNMS\RRD\RrdNaming;
 
 /**
  * rrdtool wraps or cuts off legend lines that are too long, so columns and labels are fitted to the image width
@@ -108,14 +108,14 @@ class RrdLegend
             : __('graph.legend.percentile', ['percentile' => $this->options->percentiles[$column]]), $this->columns);
 
         return [
-            'COMMENT:' . Rrd::fixedSafeDescr($this->options->legendTitle, self::COLOR_BOX_WIDTH + $this->labelWidth),
+            'COMMENT:' . RrdNaming::fixedSafeDescr($this->options->legendTitle, self::COLOR_BOX_WIDTH + $this->labelWidth),
             'COMMENT:' . implode('', array_map(fn (string $heading) => mb_str_pad($heading, $this->columnWidth(), ' ', STR_PAD_LEFT), $headings)) . '\\l',
         ];
     }
 
     public function label(string $text): string
     {
-        return Rrd::fixedSafeDescr($text, $this->labelWidth);
+        return RrdNaming::fixedSafeDescr($text, $this->labelWidth);
     }
 
     /**
@@ -151,7 +151,7 @@ class RrdLegend
                 $used = 0;
             }
 
-            $drawing[] = "GPRINT:$id:" . Rrd::safeDescr($label) . " %6.2lf%s$unit";
+            $drawing[] = "GPRINT:$id:" . RrdNaming::safeDescr($label) . " %6.2lf%s$unit";
             $used += $width + self::ITEM_GAP;
         }
 

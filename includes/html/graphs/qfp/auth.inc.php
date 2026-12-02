@@ -16,6 +16,9 @@
 /*
  * Get a single module component with specified ID
  */
+
+use LibreNMS\RRD\RrdNaming;
+
 if (isset($vars['id'])) {
     $component = new LibreNMS\Component();
     $filter = [
@@ -40,9 +43,9 @@ if (isset($vars['id'])) {
          * Data is split into just two RRD files, memory resources and utilization
          */
         if ($subtype == 'memory') {
-            $rrd_filename = Rrd::name($device['hostname'], ['cisco-qfp', 'memory', $components['entPhysicalIndex']]);
+            $rrd_filename = RrdNaming::name($device['hostname'], ['cisco-qfp', 'memory', $components['entPhysicalIndex']]);
         } else {
-            $rrd_filename = Rrd::name($device['hostname'], ['cisco-qfp', 'util', $components['entPhysicalIndex']]);
+            $rrd_filename = RrdNaming::name($device['hostname'], ['cisco-qfp', 'util', $components['entPhysicalIndex']]);
         }
 
         /*

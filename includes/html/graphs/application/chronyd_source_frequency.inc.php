@@ -1,11 +1,13 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $nototal = (($width < 224) ? 1 : 0);
 $unit_text = 'Seconds PPM';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'chronyd', $app->app_id, $vars['source']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'chronyd', $app->app_id, $vars['source']]);
 $array = [
     'frequency' => ['descr' => 'Estimated'],
     'frequency_skew' => ['descr' => 'Est. error'],

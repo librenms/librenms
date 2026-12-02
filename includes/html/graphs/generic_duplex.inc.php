@@ -14,6 +14,8 @@
  * @author     LibreNMS Contributors
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $stacked = generate_stacked_graphs();
@@ -30,9 +32,9 @@ $out_text ??= 'Out';
 
 $in_text ??= 'In';
 
-$unit_text = Rrd::fixedSafeDescr($unit_text, $length);
-$in_text = Rrd::fixedSafeDescr($in_text, $length);
-$out_text = Rrd::fixedSafeDescr($out_text, $length);
+$unit_text = RrdNaming::fixedSafeDescr($unit_text, $length);
+$in_text = RrdNaming::fixedSafeDescr($in_text, $length);
+$out_text = RrdNaming::fixedSafeDescr($out_text, $length);
 
 $rrd_options[] = 'DEF:' . $out . '=' . $rrd_filename . ':' . $ds_out . ':AVERAGE';
 $rrd_options[] = 'DEF:' . $in . '=' . $rrd_filename . ':' . $ds_in . ':AVERAGE';

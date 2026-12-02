@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'smart';
 $colours = 'mega';
 $dostack = 0;
@@ -24,9 +26,9 @@ while (isset($disks[$int])) {
     $disk = $disks[$int];
 
     if (in_array($rrdVar, $smart_enhancements)) {
-        $rrd_filename = Rrd::name($device['hostname'], ['app', $name . '_' . $rrdVar, $app->app_id, $disk]);
+        $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name . '_' . $rrdVar, $app->app_id, $disk]);
     } else {
-        $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $disk]);
+        $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $disk]);
     }
 
     if (Rrd::checkRrdExists($rrd_filename)) {

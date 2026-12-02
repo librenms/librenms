@@ -1,7 +1,9 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $qos = \App\Models\Qos::find($vars['qos_id']);
-$rrd_filename = Rrd::name($device['hostname'], ['routeros-simplequeue', $qos->rrd_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['routeros-simplequeue', $qos->rrd_id]);
 
 $ds_in = 'bytesin';
 $ds_out = 'bytesout';

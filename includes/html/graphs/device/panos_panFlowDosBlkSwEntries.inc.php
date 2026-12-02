@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'panos-panFlowDosBlkSwEntries');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'panos-panFlowDosBlkSwEntries');
 
 $ds = 'panFlowDosBlkSwEntries';
 

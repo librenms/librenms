@@ -5,7 +5,6 @@ namespace LibreNMS\Tests\Feature\Graphs\Port;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesRole;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Graphs\GraphFactory;
 use App\Graphs\Port\AtmvpBitsGraph;
 use App\Graphs\Port\AtmvpCellsGraph;
@@ -20,6 +19,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use LibreNMS\Exceptions\InvalidGraphInput;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -83,7 +83,7 @@ class AtmvpGraphsTest extends TestCase
     {
         $metric = $this->vp->load('port.device')->metricIdentity('atm_vp');
 
-        $this->assertContains('erx.example.com/vp-42-7.rrd', array_map(fn ($path) => $path->relativePath(), Rrd::metricNames($metric)));
+        $this->assertContains('erx.example.com/vp-42-7.rrd', array_map(fn ($path) => $path->relativePath(), RrdNaming::metricNames($metric)));
     }
 
     public function test_the_command_draws_traffic_from_the_vp_file(): void

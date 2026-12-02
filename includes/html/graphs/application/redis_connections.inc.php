@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
@@ -10,7 +12,7 @@ $bigdescrlen = 20;
 $smalldescrlen = 15;
 $colours = 'mixed';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'redis', $app->app_id, 'connections']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'redis', $app->app_id, 'connections']);
 
 $array = [
     'received' => 'Received',

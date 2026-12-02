@@ -29,6 +29,7 @@ namespace LibreNMS\Tests\Unit;
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\PortAssociationMode;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Clean;
 use LibreNMS\Util\StringHelpers;
@@ -78,10 +79,10 @@ final class CommonFunctionsTest extends TestCase
     public function testRrdDescriptions(): void
     {
         $data = 'Toner, S/N:CR_UM-16021314488.';
-        $this->assertEquals('Toner, S/N CR_UM-16021314488.', \App\Facades\Rrd::safeDescr($data));
+        $this->assertEquals('Toner, S/N CR_UM-16021314488.', RrdNaming::safeDescr($data));
 
-        $this->assertEquals('eth0\\: up  ', \App\Facades\Rrd::fixedSafeDescr('eth0: up', 10));
-        $this->assertEquals('xinfo /tmp/a.rrd     ', \App\Facades\Rrd::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
+        $this->assertEquals('eth0\\: up  ', RrdNaming::fixedSafeDescr('eth0: up', 10));
+        $this->assertEquals('xinfo /tmp/a.rrd     ', RrdNaming::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
     }
 
     public function testPortRrdPathUsesGlobalFacadeAlias(): void

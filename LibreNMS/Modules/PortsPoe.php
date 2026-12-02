@@ -3,7 +3,6 @@
 namespace LibreNMS\Modules;
 
 use App\Facades\PortCache;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\PortPoe;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +14,7 @@ use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
 
@@ -114,7 +114,7 @@ class PortsPoe implements Module
 
         foreach ($graphSamples as $portId => $sample) {
             $datastore->write('poe', $sample['fields'], ['ifName' => $sample['ifName']], [
-                'rrd_name' => Rrd::portName($portId, 'poe'),
+                'rrd_name' => RrdNaming::portName($portId, 'poe'),
                 'rrd_def' => $rrdDefinition,
             ]);
         }

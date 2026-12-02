@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'panos-panFlowDosSyncookieNotTcpSynAck');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'panos-panFlowDosSyncookieNotTcpSynAck');
 
 $ds = 'panFlowDosSyncookieNotTcpSynAck';
 

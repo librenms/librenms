@@ -11,6 +11,8 @@ use LibreNMS\Data\Store\Rrd as RrdStore;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
+use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\RRD\RrdProcess;
 use LibreNMS\Tests\TestCase;
@@ -18,7 +20,7 @@ use Mockery;
 
 class RrdNameTest extends TestCase
 {
-    public function testLegacyPortPollingUsesGlobalFacadeAlias(): void
+    public function testLegacyPortPollingUsesRrdNaming(): void
     {
         $stored_rrd_name = null;
         $datastore = Mockery::mock();
@@ -49,8 +51,8 @@ class RrdNameTest extends TestCase
 
         try {
             $device = new Device(['hostname' => 'example']);
-            Rrd::initStorage($device);
-            $path = Rrd::name('example', ['port', 1]);
+            RrdFileManager::initStorage($device);
+            $path = RrdNaming::name('example', ['port', 1]);
             $this->assertSame('example/port-1.rrd', $path->relativePath());
             touch($path->fullPath());
             touch("$rrd_dir/example/port-1-errors.rrd");
@@ -58,7 +60,7 @@ class RrdNameTest extends TestCase
 
             $this->assertTrue(Rrd::checkRrdExists($path));
             $this->assertSame(['example/port-1-errors.rrd', 'example/port-1.rrd'], Rrd::getRrdFiles('example', 'port-1'));
-            Rrd::purge('example', 'port-1');
+            RrdFileManager::purge('example', 'port-1');
             $this->assertFileDoesNotExist($path->fullPath());
             $this->assertFileDoesNotExist("$rrd_dir/example/port-1-errors.rrd");
             $this->assertFileExists("$rrd_dir/example/port-2.rrd");
@@ -72,7 +74,7 @@ class RrdNameTest extends TestCase
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
 
-        $this->assertTrue(Rrd::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
+        $this->assertTrue(RrdFileManager::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
         $this->assertDirectoryDoesNotExist($rrd_dir);
     }
 
@@ -85,11 +87,11 @@ class RrdNameTest extends TestCase
             mkdir("$rrd_dir/oldhost", 0775, true);
             touch("$rrd_dir/oldhost/port-1.rrd");
 
-            $this->assertTrue(Rrd::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
+            $this->assertTrue(RrdFileManager::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
             $this->assertFileExists("$rrd_dir/newhost/port-1.rrd");
             $this->assertDirectoryDoesNotExist("$rrd_dir/oldhost");
 
-            Rrd::deleteDevice('newhost');
+            RrdFileManager::deleteDevice('newhost');
             $this->assertDirectoryDoesNotExist("$rrd_dir/newhost");
         } finally {
             File::deleteDirectory($rrd_dir);
@@ -110,7 +112,7 @@ class RrdNameTest extends TestCase
             mkdir("$rrd_dir/newhost");
 
             try {
-                Rrd::renameDevice($device, 'oldhost', 'newhost');
+                RrdFileManager::renameDevice($device, 'oldhost', 'newhost');
                 $this->fail('An existing destination must prevent the rename');
             } catch (HostRenameException) {
                 $this->assertSame('oldhost', $device->hostname);
@@ -139,7 +141,7 @@ class RrdNameTest extends TestCase
 
     public function testPath(): void
     {
-        $testpath = Rrd::name('pswcs07.wcs.network', ['storage', 'hrstorage', 'C:\ Label: Serial Number 7e9e7a18']);
+        $testpath = RrdNaming::name('pswcs07.wcs.network', ['storage', 'hrstorage', 'C:\ Label: Serial Number 7e9e7a18']);
         $this->assertSame('pswcs07.wcs.network/storage-hrstorage-C___Label__Serial_Number_7e9e7a18.rrd', (string) $testpath);
         $this->assertSame((string) $testpath, $testpath->relativePath());
         $this->assertSame(rtrim(LibrenmsConfig::get('rrd_dir'), '/') . '/pswcs07.wcs.network/storage-hrstorage-C___Label__Serial_Number_7e9e7a18.rrd', $testpath->fullPath());
@@ -158,7 +160,7 @@ class RrdNameTest extends TestCase
             mkdir("$rrd_dir/renamehost", 0777, true);
             touch("$rrd_dir/renamehost/bgp-2001_0db8_0000_0000_0000_0000_0000_0001.rrd");
 
-            $this->assertTrue(Rrd::renameFile($device, 'bgp-2001_0db8_0000_0000_0000_0000_0000_0001', ['bgp', '2001:db8::1']));
+            $this->assertTrue(RrdFileManager::renameFile($device, 'bgp-2001_0db8_0000_0000_0000_0000_0000_0001', ['bgp', '2001:db8::1']));
             $this->assertFileDoesNotExist("$rrd_dir/renamehost/bgp-2001_0db8_0000_0000_0000_0000_0000_0001.rrd");
             $this->assertFileExists("$rrd_dir/renamehost/bgp-2001_db8__1.rrd");
         } finally {
@@ -171,9 +173,9 @@ class RrdNameTest extends TestCase
         $remote_files = ['remotehost/toner-Black.rrd'];
         $events = $this->fakeRemoteRrdcached($remote_files);
         $device = new Device(['hostname' => 'remotehost']);
-        $this->assertTrue(Rrd::renameFile($device, ['toner', 'Black'], ['toner', 'black', '1']));
+        $this->assertTrue(RrdFileManager::renameFile($device, ['toner', 'Black'], ['toner', 'black', '1']));
         $remote_files[] = 'remotehost/toner-black-1.rrd'; // created by the first write
-        $this->assertTrue(Rrd::renameFile($device, ['toner', 'Black'], ['toner', 'black', '1']));
+        $this->assertTrue(RrdFileManager::renameFile($device, ['toner', 'Black'], ['toner', 'black', '1']));
 
         $this->assertSame(['Unable to rename remotehost/toner-Black.rrd to remotehost/toner-black-1.rrd on remote rrdcached server, rename manually to keep history'], $events->getArrayCopy());
     }
@@ -183,7 +185,7 @@ class RrdNameTest extends TestCase
         $remote_files = [];
         $events = $this->fakeRemoteRrdcached($remote_files);
 
-        $this->assertTrue(Rrd::renameFile(new Device(['hostname' => 'remotehost']), ['toner', 'Black'], ['toner', 'black', '1']));
+        $this->assertTrue(RrdFileManager::renameFile(new Device(['hostname' => 'remotehost']), ['toner', 'Black'], ['toner', 'black', '1']));
 
         $this->assertCount(0, $events);
     }
@@ -194,7 +196,7 @@ class RrdNameTest extends TestCase
         $events = $this->fakeRemoteRrdcached($remote_files);
         LibrenmsConfig::set('rrdcached', '');
 
-        $this->assertTrue(Rrd::renameFile(new Device(['hostname' => 'localhost']), ['toner', 'Black'], ['toner', 'black', '1']));
+        $this->assertTrue(RrdFileManager::renameFile(new Device(['hostname' => 'localhost']), ['toner', 'Black'], ['toner', 'black', '1']));
 
         $this->assertCount(0, $events);
     }
@@ -253,11 +255,11 @@ class RrdNameTest extends TestCase
 
         try {
             LibrenmsConfig::set('rrdcached', '');
-            $this->assertFalse(Rrd::checkDirExists(RrdPath::make('newhost')));
+            $this->assertFalse(RrdFileManager::checkDirExists(RrdPath::make('newhost')));
 
             // failure is expected with a remote rrdcached
             LibrenmsConfig::set('rrdcached', 'rrdcached.example.com:42217');
-            $this->assertTrue(Rrd::checkDirExists(RrdPath::make('newhost')));
+            $this->assertTrue(RrdFileManager::checkDirExists(RrdPath::make('newhost')));
         } finally {
             unlink($rrd_dir);
         }
@@ -270,7 +272,7 @@ class RrdNameTest extends TestCase
         LibrenmsConfig::set('rrdcached', $rrdcached);
 
         try {
-            $this->assertTrue(Rrd::checkDirExists(RrdPath::make('newhost')));
+            $this->assertTrue(RrdFileManager::checkDirExists(RrdPath::make('newhost')));
             $this->assertDirectoryExists("$rrd_dir/newhost");
         } finally {
             File::deleteDirectory($rrd_dir);

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'errors/sec';
 $colours = 'psychedelic';
@@ -9,9 +11,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $file_store__fs_errors_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__fs_errors']);
+    $file_store__fs_errors_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__fs_errors']);
 } else {
-    $file_store__fs_errors_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__fs_errors']);
+    $file_store__fs_errors_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__fs_errors']);
 }
 
 $rrd_list = [];

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'hv-monitor';
 $unit_text = 'Reqs/Sec';
 $colours = 'psychedelic';
@@ -9,11 +11,11 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['vmdisk']) && isset($vars['vm'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'vmdisk', $vars['vm'], '__-__', $vars['vmdisk']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'vmdisk', $vars['vm'], '__-__', $vars['vmdisk']]);
 } elseif (isset($vars['vm'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'vm', $vars['vm']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'vm', $vars['vm']]);
 } else {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 }
 
 $rrd_list = [

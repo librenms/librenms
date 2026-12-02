@@ -5,6 +5,7 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use LibreNMS\Enum\Severity;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Debug;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\Number;
@@ -756,8 +757,8 @@ foreach ($ports as $port) {
             $port_info_string .= 'pkts(' . Number::formatSi($current_port_stats['ifInUcastPkts_rate'] ?? 0, 2, 3, 'pps') . '/' . Number::formatSi($current_port_stats['ifOutUcastPkts_rate'] ?? 0, 2, 0, 'pps') . ') ';
 
             // Update data stores
-            $rrd_name = Rrd::portName($port_id, '');
-            $rrdfile = Rrd::name($device['hostname'], $rrd_name);
+            $rrd_name = RrdNaming::portName($port_id, '');
+            $rrdfile = RrdNaming::name($device['hostname'], $rrd_name);
             $rrd_def = RrdDefinition::make()
                 ->addDataset('INOCTETS', 'DERIVE', 0, 12500000000)
                 ->addDataset('OUTOCTETS', 'DERIVE', 0, 12500000000)

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
@@ -17,7 +19,7 @@ $array = [
     'sub_5xx' => '5xx',
 ];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'suricata_extract', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'suricata_extract', $app->app_id]);
 
 $rrd_list = [];
 $i = 0;

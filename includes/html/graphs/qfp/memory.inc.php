@@ -12,6 +12,9 @@
  * @copyright  2019 LibreNMS
  * @author     Pavle Obradovic <pobradovic08@gmail.com>
  */
+
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $graph_params->scale_min = 0;
@@ -34,7 +37,7 @@ if ($width > '500') {
     $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . "Total       Used       Free\l";
 }
 
-$descr = Rrd::fixedSafeDescr(\LibreNMS\Util\Rewrite::processorDescr($components['name']), $descr_len);
+$descr = RrdNaming::fixedSafeDescr(\LibreNMS\Util\Rewrite::processorDescr($components['name']), $descr_len);
 
 $perc = \LibreNMS\Util\Number::calculatePercent((int) $components['memory_used'], (int) $tmp_component['memory_total']);
 

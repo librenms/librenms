@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $units = 'b';
 $total_units = 'B';
 $colours_in = 'greens';
@@ -19,6 +21,6 @@ $colour_area_in = 'CDEB8B';
 $colour_area_out = 'C3D9FF';
 
 $hostname = $vars['hostname'] ?? 'unknown';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'shoutcast', $app->app_id, $hostname]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'shoutcast', $app->app_id, $hostname]);
 
 require 'includes/html/graphs/generic_data.inc.php';
