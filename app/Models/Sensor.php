@@ -268,14 +268,22 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
      */
     public function metricIdentity(string $measurement): MetricIdentity
     {
-        $byDescr = $this->poller_type == 'ipmi' || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
-
-        return new MetricIdentity($measurement, [
+        $tags = [
             'hostname' => (string) $this->device?->hostname,
             'class' => $this->sensor_class,
             'type' => $this->sensor_type,
-            $byDescr ? 'descr' : 'index' => $byDescr ? $this->sensor_descr : $this->sensor_index,
-        ]);
+        ];
+
+        if ($this->poller_type == 'ipmi') {
+            // the index of an ipmi sensor is only its position in the sdr
+            return new MetricIdentity($measurement, $tags + ['descr' => $this->sensor_descr]);
+        }
+
+        if (LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr')) {
+            return new MetricIdentity($measurement, $tags + ['descr' => $this->sensor_descr], ['index' => $this->sensor_index]);
+        }
+
+        return new MetricIdentity($measurement, $tags + ['index' => $this->sensor_index], ['descr' => $this->sensor_descr]);
     }
 
     public function labels(): array
