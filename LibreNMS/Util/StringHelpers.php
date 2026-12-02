@@ -86,21 +86,32 @@ class StringHelpers
         // or GBK extended range (0x81-0xA0, 0x40-0x7E/0x80-0xFE). Count occurrences to avoid
         // false positives from Western encodings like CP850 which may have single high-byte pairs.
         // Western accented letters and punctuation inside a word are valid GB pairs too (ção, ÇÃO, öß, ’s, –B, l’é):
-        // after an ASCII letter, a pair does not count if its second byte is a letter, or if a letter follows and
-        // it reads in Windows-1252 as punctuation or as two letters of the same case. A区B区 still counts.
+        // after a letter, as the string reads in Windows-1252, a pair does not count if a letter follows and it reads
+        // as punctuation or as two letters of the same case, or if its second byte is a letter, unless a pair that
+        // counts comes right after it (A機房). A pair after such a pair is after a letter too (rock’n’roll, A–B–C).
+        // A区B区 still counts.
         preg_match_all('/[\xA1-\xF7][\xA1-\xFE]|[\x81-\xA0][\x40-\x7E\x80-\xFE]|./s', $string, $matches);
         $chars = $matches[0];
-        $isLetter = fn (?string $char): bool => $char !== null && preg_match('/^[A-Za-z]$/', $char) === 1;
+        $isLetter = fn (string $char): bool => preg_match('/^[A-Za-z]$/', $char) === 1;
         $gbPatternCount = 0;
+        $afterLetter = false;
+        $letterTrailSkipped = false;
         foreach ($chars as $i => $char) {
             if (strlen($char) < 2) {
+                $afterLetter = $isLetter($char);
+                $letterTrailSkipped = false;
                 continue;
             }
 
+            $letterTrail = $isLetter($char[1]);
             $westernPair = preg_match('/^(?:[\x81-\xA0].|[\xC0-\xD6\xD8-\xDE]{2}|[\xDF-\xF6\xF8-\xFE]{2})$/s', $char) === 1;
-            if (! $isLetter($chars[$i - 1] ?? null) || ! ($isLetter($char[1]) || ($westernPair && $isLetter($chars[$i + 1] ?? null)))) {
-                $gbPatternCount++;
+            $western = $afterLetter && ($letterTrail || ($westernPair && $isLetter($chars[$i + 1] ?? '')));
+            if (! $western) {
+                $gbPatternCount += $letterTrailSkipped ? 2 : 1;
             }
+
+            $letterTrailSkipped = $western && $letterTrail;
+            $afterLetter = $letterTrailSkipped;
         }
         $hasGbPattern = $gbPatternCount >= 2;
 
