@@ -82,5 +82,6 @@ class DatastoreServiceProvider extends ServiceProvider
             $app->forgetInstance($abstract);
             Facade::clearResolvedInstance($abstract);
         }
+        \App\Facades\Rrd::clearResolvedInstance();
     }
 }

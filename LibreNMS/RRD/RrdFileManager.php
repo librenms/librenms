@@ -1,0 +1,139 @@
+<?php
+
+/**
+ * RrdFileManager.php
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+namespace LibreNMS\RRD;
+
+use App\Facades\LibrenmsConfig;
+use App\Models\Device;
+use App\Models\Eventlog;
+use File;
+use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\HostRenameException;
+use Log;
+
+final class RrdFileManager
+{
+    public static function exists(RrdPath $rrdpath): bool
+    {
+        return is_file($rrdpath->fullPath());
+    }
+
+    /**
+     * @return list<RrdPath>
+     */
+    public static function getRrdFiles(string $hostname, string|array $prefix = ''): array
+    {
+        $prefix = RrdNaming::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
+        $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
+
+        return array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+    }
+
+    /**
+     * Rename an RRD file. This can only be done on the LibreNMS server hosting the RRD files.
+     *
+     * @param  string|array<string|int>  $oldname  RRD name array as used with rrd_name()
+     * @param  string|array<string|int>  $newname  RRD name array as used with rrd_name()
+     */
+    public static function renameFile(Device $device, string|array $oldname, string|array $newname): bool
+    {
+        $oldpath = RrdNaming::name($device->hostname, $oldname);
+        $newpath = RrdNaming::name($device->hostname, $newname);
+        $oldrrd = $oldpath->fullPath();
+        $newrrd = $newpath->fullPath();
+
+        if (is_file($oldrrd) && ! is_file($newrrd)) {
+            if (rename($oldrrd, $newrrd)) {
+                Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
+
+                return true;
+            }
+
+            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
+
+            return false;
+        }
+
+        $operations = app(RrdOperations::class);
+        if (LibrenmsConfig::get('rrdcached') && ! is_file($oldrrd) && ! $operations->checkRrdExists($newpath) && $operations->checkRrdExists($oldpath)) {
+            Eventlog::log("Unable to rename {$oldpath->relativePath()} to {$newpath->relativePath()} on remote rrdcached server, rename manually to keep history", $device, 'poller', Severity::Warning);
+        }
+
+        return true;
+    }
+
+    public static function checkDirExists(RrdPath $rrdpath): bool
+    {
+        $rrd_dir = $rrdpath->fullPath();
+        if (is_dir($rrd_dir)) {
+            return true;
+        }
+
+        if (@mkdir($rrd_dir, 0775, true) || is_dir($rrd_dir)) {
+            Log::info("Created directory : $rrd_dir");
+
+            return true;
+        }
+
+        if (LibrenmsConfig::get('rrdcached')) {
+            Log::debug("Could not create local rrd directory: $rrd_dir");
+
+            return true;
+        }
+
+        Log::error("Failed to create rrd directory: $rrd_dir");
+
+        return false;
+    }
+
+    public static function purge(?string $hostname, string $prefix): void
+    {
+        if (empty($hostname)) {
+            Log::error("Could not purge rrd $prefix, empty hostname");
+
+            return;
+        }
+
+        foreach (glob(RrdPath::make($hostname, $prefix)->fullPath() . '*.rrd') as $rrd) {
+            unlink($rrd);
+        }
+    }
+
+    public static function initStorage(Device $device): void
+    {
+        if (LibrenmsConfig::get('rrd.enable', true)) {
+            self::checkDirExists(RrdPath::make($device->hostname));
+        }
+    }
+
+    public static function renameDevice(Device $device, string $oldName, string $newName): bool
+    {
+        $new_rrd_dir = RrdPath::make($newName)->fullPath();
+        $old_rrd_dir = RrdPath::make($oldName)->fullPath();
+
+        if (is_dir($new_rrd_dir)) {
+            $device->hostname = $oldName;
+            Eventlog::log("Renaming of $oldName failed due to existing RRD folder for $newName", $device, 'system', Severity::Error);
+
+            throw new HostRenameException("Renaming of $oldName failed due to existing RRD folder for $newName");
+        }
+
+        return ! is_dir($old_rrd_dir) || rename($old_rrd_dir, $new_rrd_dir);
+    }
+
+    public static function deleteDevice(string $hostname): void
+    {
+        $host_dir = RrdPath::make($hostname)->fullPath();
+        if (! File::deleteDirectory($host_dir) && File::exists($host_dir)) {
+            Log::debug("Could not delete RRD files for: $hostname");
+        }
+    }
+}
