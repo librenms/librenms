@@ -111,24 +111,10 @@ final class DatastoreTest extends TestCase
         $this->assertEquals([\LibreNMS\Data\Store\Graphite::class], array_map(get_class(...), $stores), 'Datastore should be rebuilt from the current config');
     }
 
-    public function testRrdFacadePartialMockPreservesOperationsState(): void
+    public function testRrdFacadeShouldReceiveCreatesMock(): void
     {
-        $stats = RrdFacade::getStats();
-
-        RrdFacade::partialMock()->shouldReceive('checkRrdExists')->once()->andReturn(true);
-
-        $this->assertSame($stats, RrdFacade::getStats());
-        $this->assertSame(RrdFacade::getFacadeRoot(), $this->app->make(RrdOperations::class));
-        $this->assertTrue(RrdFacade::checkRrdExists(RrdPath::make('host', 'test.rrd')));
-    }
-
-    public function testRrdFacadeShouldReceiveCreatesPartialMock(): void
-    {
-        $stats = RrdFacade::getStats();
-
         RrdFacade::shouldReceive('checkRrdExists')->once()->andReturn(true);
 
-        $this->assertSame($stats, RrdFacade::getStats());
         $this->assertTrue(RrdFacade::checkRrdExists(RrdPath::make('host', 'test.rrd')));
     }
 

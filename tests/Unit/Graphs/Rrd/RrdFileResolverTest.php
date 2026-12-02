@@ -21,7 +21,6 @@ class RrdFileResolverTest extends TestCase
     {
         parent::setUp();
         $this->rrdFiles = new RrdFileResolver;
-        Rrd::partialMock();
     }
 
     private function pathMatcher(string $relative): Mockery\Matcher\Closure

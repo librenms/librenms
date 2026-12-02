@@ -26,8 +26,6 @@ namespace App\Facades;
 
 use Illuminate\Support\Facades\Facade;
 use LibreNMS\RRD\RrdOperations;
-use Mockery;
-use Mockery\MockInterface;
 
 /**
  * @mixin RrdOperations
@@ -37,27 +35,5 @@ class Rrd extends Facade
     protected static function getFacadeAccessor(): string
     {
         return RrdOperations::class;
-    }
-
-    public static function partialMock(): MockInterface
-    {
-        $root = static::getFacadeRoot();
-        if ($root instanceof MockInterface) {
-            return $root->makePartial();
-        }
-
-        $mock = Mockery::mock($root)->makePartial();
-        static::swap($mock);
-
-        return $mock;
-    }
-
-    public static function shouldReceive(...$methods)
-    {
-        if (! static::getFacadeRoot() instanceof MockInterface) {
-            static::partialMock();
-        }
-
-        return parent::shouldReceive(...$methods);
     }
 }

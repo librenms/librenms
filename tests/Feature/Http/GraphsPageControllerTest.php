@@ -87,7 +87,7 @@ class GraphsPageControllerTest extends TestCase
 
     public function testShowCommandUsesGraphVars(): void
     {
-        Rrd::partialMock()->shouldReceive('checkRrdExists')->andReturn(true);
+        Rrd::shouldReceive('checkRrdExists')->andReturn(true);
         $device = Device::factory()->create(['hostname' => 'port-device.example.com']);
         $port = Port::factory()->for($device)->create([
             'ifName' => 'GigabitEthernet0/1',
