@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'ipSystemStats-ipv6');
+$rrd_filename = RrdNaming::name($device['hostname'], 'ipSystemStats-ipv6');
 
 $rrd_options[] = "DEF:ipInDelivers=$rrd_filename:InDelivers:AVERAGE";
 $rrd_options[] = "DEF:ipReasmReqds=$rrd_filename:ReasmReqds:AVERAGE";

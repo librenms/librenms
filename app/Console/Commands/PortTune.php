@@ -8,6 +8,7 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use Illuminate\Database\Eloquent\Builder;
 use LibreNMS\RRD\PortRrd;
+use LibreNMS\RRD\RrdNaming;
 use Symfony\Component\Console\Input\InputArgument;
 
 class PortTune extends LnmsCommand
@@ -46,7 +47,7 @@ class PortTune extends LnmsCommand
 
             foreach ($ports as $port) {
                 $this->line(' ' . __('commands.port:tune.port', ['port' => $port->ifName]));
-                $rrdfile = Rrd::name($device->hostname, Rrd::portName($port->port_id));
+                $rrdfile = RrdNaming::name($device->hostname, RrdNaming::portName($port->port_id));
                 Rrd::tune($rrdfile, PortRrd::tuneLimits((int) $port->ifSpeed));
             }
         }

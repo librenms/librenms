@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'postfix';
 $scale_min = 0;
 $colours = 'mixed';
@@ -12,7 +14,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 
 $rrd_list = [
     [

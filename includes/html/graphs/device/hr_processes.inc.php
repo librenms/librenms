@@ -1,6 +1,8 @@
 <?php
 
-$filename = Rrd::name($device['hostname'], 'hr_processes');
+use LibreNMS\RRD\RrdNaming;
+
+$filename = RrdNaming::name($device['hostname'], 'hr_processes');
 
 $ds = 'procs';
 

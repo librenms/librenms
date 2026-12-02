@@ -4,6 +4,8 @@
 // $rrdVar (the dataset to plot) and $unit_text before requiring this file.
 // One line per trust anchor, read from the per-TAL rrd files.
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'routinator';
 $colours = 'mega';
 $dostack = 0;
@@ -22,7 +24,7 @@ $rrd_list = [];
 $int = 0;
 while (isset($tals[$int])) {
     $tal_name = $tals[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tal-' . $tal_name]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tal-' . $tal_name]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [

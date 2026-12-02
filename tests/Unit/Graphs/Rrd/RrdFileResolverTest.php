@@ -10,6 +10,7 @@ use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Graphs\Rrd\RrdFileResolver;
 use LibreNMS\Data\Store\MetricNames;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
@@ -143,7 +144,7 @@ final class RrdFileResolverTest extends TestCase
     {
         $metric = new MetricIdentity('processor', ['hostname' => 'localhost', 'type' => 'hr', 'index' => 1]);
 
-        $paths = array_map(fn (RrdPath $path): string => $path->relativePath(), Rrd::metricNames($metric));
+        $paths = array_map(fn (RrdPath $path): string => $path->relativePath(), RrdNaming::metricNames($metric));
 
         $this->assertSame(['localhost/processor-hr-1.rrd'], $paths);
     }

@@ -40,6 +40,7 @@ use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Plugins\Hooks\DeviceOverviewHook;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use LibreNMS\Plugins;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Rewrite;
 
 /**
@@ -142,7 +143,7 @@ class OverviewController implements DeviceTab
                 'rowCount' => LibrenmsConfig::get('graylog.device-page.rowCount', 10),
                 'loglevel' => LibrenmsConfig::get('graylog.device-page.loglevel', 7),
             ] : null,
-            'pingGraph' => $device->os === 'ping' && Rrd::checkRrdExists(Rrd::name($device->hostname, 'icmp-perf')),
+            'pingGraph' => $device->os === 'ping' && Rrd::checkRrdExists(RrdNaming::name($device->hostname, 'icmp-perf')),
             'pluginHtml' => Plugins::countHooks('device_overview_container')
                 ? Plugins::call('device_overview_container', [$device->toArray()])
                 : '',

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $ds_in = 'rbytes';
 $in_text = 'Read';
 $ds_out = 'wrbytes';
@@ -7,7 +9,7 @@ $out_text = 'Write';
 
 $format = 'bytes';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'ceph', $app->app_id, 'pool', $vars['pool']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'ceph', $app->app_id, 'pool', $vars['pool']]);
 
 $colour_area_in = 'FF3300';
 $colour_line_in = 'FF0000';

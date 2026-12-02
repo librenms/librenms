@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $name = 'supervisord';
 $scale_min = 0;
@@ -22,7 +24,7 @@ $processes = Rrd::getRrdApplicationArrays($device, $app->app_id, 'supervisord');
 $int = 0;
 while (isset($processes[$int])) {
     $process_name = $processes[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $process_name]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $process_name]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [

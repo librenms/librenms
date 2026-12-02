@@ -1,12 +1,14 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
 $colours = 'blue';
 $nototal = (($width < 224) ? 1 : 0);
 $unit_text = 'Outbound Calls/sec';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'freeswitch', 'stats', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'freeswitch', 'stats', $app->app_id]);
 $array = [
     'out_okay' => [
         'descr' => 'Okay',

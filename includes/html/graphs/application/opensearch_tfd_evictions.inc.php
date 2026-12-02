@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'opensearch';
 $unit_text = 'Ops/Sec';
 $colours = 'greens';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tfd']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tfd']);
 
 $rrd_list = [
     [

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'wireguard-common.inc.php';
 
 $unit_text = 'Minutes';
@@ -40,7 +42,7 @@ if (! $rrdArray) {
 
 $i = 0;
 foreach ($rrdArray as $wg_intf_client => $wg_metric) {
-    $rrd_filename = Rrd::name($device['hostname'], [
+    $rrd_filename = RrdNaming::name($device['hostname'], [
         $polling_type,
         $name,
         $app->app_id,

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'http_access_log_combined';
 $colours ??= 'psychedelic';
 $dostack = 0;
@@ -11,9 +13,9 @@ $scale_min = 0;
 $rrd_list = [];
 foreach ($stats_list as $stat_to_add) {
     if (isset($vars['log'])) {
-        $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'logs___' . $vars['log'] . '___' . $stat_to_add['stat']]);
+        $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'logs___' . $vars['log'] . '___' . $stat_to_add['stat']]);
     } else {
-        $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals_' . $stat_to_add['stat']]);
+        $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals_' . $stat_to_add['stat']]);
     }
 
     if (Rrd::checkRrdExists($rrd_filename)) {

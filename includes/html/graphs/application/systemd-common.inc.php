@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'systemd';
 $colours = 'psychedelic';
 $scale_min = 0;
@@ -17,7 +19,7 @@ if (! $rrdArray) {
 
 $i = 0;
 foreach (array_keys($rrdArray) as $state_type) {
-    $shared_rrd_filename = Rrd::name($device['hostname'], [
+    $shared_rrd_filename = RrdNaming::name($device['hostname'], [
         $polling_type,
         $name,
         $app->app_id,
@@ -27,7 +29,7 @@ foreach (array_keys($rrdArray) as $state_type) {
     if (Rrd::checkRrdExists($shared_rrd_filename)) {
         foreach ($rrdArray[$state_type] as $state_status => $state_status_aa) {
             if ($state_status_aa['rrd_location'] === 'individual') {
-                $individual_rrd_filename = Rrd::name($device['hostname'], [
+                $individual_rrd_filename = RrdNaming::name($device['hostname'], [
                     $polling_type,
                     $name,
                     $app->app_id,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\DeviceCache;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Color;
 
 require 'includes/html/graphs/common.inc.php';
@@ -48,8 +49,8 @@ foreach ($device->printerSupplies as $toner) {
         } //end switch
     } //end if
 
-    $descr = Rrd::safeDescr(substr(str_pad($toner->supply_descr, 16), 0, 16));
-    $rrd_filename = Rrd::name($device->hostname, ['toner', $toner->supply_type, $toner->supply_index]);
+    $descr = RrdNaming::safeDescr(substr(str_pad($toner->supply_descr, 16), 0, 16));
+    $rrd_filename = RrdNaming::name($device->hostname, ['toner', $toner->supply_type, $toner->supply_index]);
 
     $rrd_options[] = 'DEF:toner' . $toner->supply_id . '=' . $rrd_filename . ':toner:AVERAGE';
     $rrd_options[] = 'LINE2:toner' . $toner->supply_id . '#' . $colour['left'] . ':' . $descr;

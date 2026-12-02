@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'php-fpm';
 $unit_text = 'Totals';
 $colours = 'psychedelic';
@@ -9,7 +11,7 @@ $descr_len = 20;
 $addarea = 1;
 $transparency = 15;
 
-$filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___max_active_processes']);
+$filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___max_active_processes']);
 
 if (Rrd::checkRrdExists($filename)) {
     $rrd_list = [];
@@ -24,7 +26,7 @@ if (Rrd::checkRrdExists($filename)) {
     ];
 
     foreach ($proc_stats as $stat => $descr) {
-        $filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___' . $stat]);
+        $filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___' . $stat]);
         if (Rrd::checkRrdExists($filename)) {
             $rrd_list[] = [
                 'filename' => $filename,
@@ -34,7 +36,7 @@ if (Rrd::checkRrdExists($filename)) {
         }
     }
 } else {
-    $filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+    $filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
     if (Rrd::checkRrdExists($filename)) {
         $rrd_list = [
             [

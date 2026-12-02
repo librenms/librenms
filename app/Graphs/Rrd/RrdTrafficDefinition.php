@@ -6,8 +6,8 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesSum;
 use App\Data\Graphing\TrafficOptions;
-use App\Facades\Rrd;
 use Closure;
+use LibreNMS\RRD\RrdNaming;
 
 /**
  * Adds transferred bytes, comparison and prediction lines to a series definition.
@@ -51,7 +51,7 @@ class RrdTrafficDefinition
                 "VDEF:{$id}intercept={$id}max,LSLINT",
                 "CDEF:{$id}trend={$id}max,POP,{$id}slope,COUNT,*,{$id}intercept,+,$factor,*",
             );
-            $this->drawing[] = "LINE2:{$id}trend#" . ($color ?? $this->theme->trend()) . ':' . Rrd::safeDescr(__('graph.legend.prediction', ['series' => $series->description])) . '\\n:dashes=8';
+            $this->drawing[] = "LINE2:{$id}trend#" . ($color ?? $this->theme->trend()) . ':' . RrdNaming::safeDescr(__('graph.legend.prediction', ['series' => $series->description])) . '\\n:dashes=8';
         }
 
         if ($this->params->visible('previous')) {

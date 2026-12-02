@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Mempool;
+use LibreNMS\RRD\RrdNaming;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -50,8 +51,8 @@ $rrd_options[] = 'COMMENT:                            Min   Max    Cur      \\n'
 foreach ($mempools as $index => $mempool) {
     $color = $colors[$index % 8];
 
-    $descr = Rrd::fixedSafeDescr($mempool->mempool_descr, 22);
-    $rrd_filename = Rrd::name($device['hostname'], ['mempool', $mempool->mempool_type, $mempool->mempool_class, $mempool->mempool_index]);
+    $descr = RrdNaming::fixedSafeDescr($mempool->mempool_descr, 22);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['mempool', $mempool->mempool_type, $mempool->mempool_class, $mempool->mempool_index]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = "DEF:mempoolfree$index=$rrd_filename:free:AVERAGE";
@@ -105,7 +106,7 @@ if (! empty($free_indexes)) {
         if ($available === null) {
             $rrd_options[] = "CDEF:mempoolavailablebytes=mempoolfree{$free_indexes[0]}";
         } else {
-            $available_filename = Rrd::name($device['hostname'], ['mempool', $available->mempool_type, $available->mempool_class, $available->mempool_index]);
+            $available_filename = RrdNaming::name($device['hostname'], ['mempool', $available->mempool_type, $available->mempool_class, $available->mempool_index]);
             $rrd_options[] = "DEF:mempoolavailablebytes=$available_filename:free:AVERAGE";
         }
 

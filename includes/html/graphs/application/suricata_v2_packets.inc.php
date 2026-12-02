@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'packets/sec';
 $colours = 'psychedelic';
@@ -12,16 +14,16 @@ $rrd_prefix = isset($vars['sinstance']) ? 'instance_' . $vars['sinstance'] . '__
 
 // capture__packets_any covers every capture method, but only exists for totals
 // from extend 1.1.0 onwards
-$packets_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__packets_any']);
+$packets_rrd_filename = \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__packets_any']);
 if (! Rrd::checkRrdExists($packets_rrd_filename)) {
-    $packets_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_packets']);
+    $packets_rrd_filename = \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_packets']);
 }
 
 $graph_stats = [
     ['filename' => $packets_rrd_filename, 'descr' => 'Packets'],
-    ['filename' => Rrd::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'decoder__ethernet']), 'descr' => 'Eth Pkts'],
-    ['filename' => Rrd::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_drops']), 'descr' => 'Drops'],
-    ['filename' => Rrd::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_ifdrops']), 'descr' => 'If Dropped'],
+    ['filename' => \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'decoder__ethernet']), 'descr' => 'Eth Pkts'],
+    ['filename' => \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_drops']), 'descr' => 'Drops'],
+    ['filename' => \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . 'capture__kernel_ifdrops']), 'descr' => 'If Dropped'],
 ];
 
 $rrd_list = [];

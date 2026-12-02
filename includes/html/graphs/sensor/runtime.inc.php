@@ -1,9 +1,11 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = '0';
 require 'includes/html/graphs/common.inc.php';
 $rrd_options[] = 'COMMENT:                                       Last     Max\\n';
-$sensor['sensor_descr_fixed'] = Rrd::fixedSafeDescr($sensor['sensor_descr'], 32);
+$sensor['sensor_descr_fixed'] = RrdNaming::fixedSafeDescr($sensor['sensor_descr'], 32);
 $rrd_options[] = "DEF:sensor=$rrd_filename:sensor:AVERAGE";
 $rrd_options[] = 'LINE1.5:sensor#cc0000:' . $sensor['sensor_descr_fixed'];
 $rrd_options[] = 'GPRINT:sensor:LAST:%3.0lfMin';

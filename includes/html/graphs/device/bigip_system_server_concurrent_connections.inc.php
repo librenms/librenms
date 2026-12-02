@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'bigip_system_server_concurrent_connections');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'bigip_system_server_concurrent_connections');
 
 require 'includes/html/graphs/common.inc.php';
 

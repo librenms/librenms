@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $components = $component->getComponents($device['device_id']);
 
@@ -53,7 +55,7 @@ if ($components[$vars['id']]['type'] == 'f5-ltm-pool') {
 
         $label = $comp['label'];
         $hash = $comp['hash'];
-        $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash, 'currconns']);
+        $rrd_filename = RrdNaming::name($device['hostname'], [$comp['type'], $label, $hash, 'currconns']);
         if (Rrd::checkRrdExists($rrd_filename)) {
             d_echo("\n  Adding PM: " . $label . "\t+ added to the graph");
 

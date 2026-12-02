@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
+use LibreNMS\RRD\RrdNaming;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -22,7 +23,7 @@ if ($nototal) {
     $unitlen += 2;
 }
 
-$rrd_options[] = 'COMMENT:' . Rrd::fixedSafeDescr($unit_text, $descr_len) . "        Now      Min     Max     Avg\l";
+$rrd_options[] = 'COMMENT:' . RrdNaming::fixedSafeDescr($unit_text, $descr_len) . "        Now      Min     Max     Avg\l";
 
 $unitlen = 10;
 if ($nototal) {
@@ -30,7 +31,7 @@ if ($nototal) {
     $unitlen += 2;
 }
 
-$unit_text = Rrd::fixedSafeDescr($unit_text, $unitlen);
+$unit_text = RrdNaming::fixedSafeDescr($unit_text, $unitlen);
 
 $colour_iter = 0;
 foreach ($rrd_list ?? [] as $i => $rrd) {
@@ -45,7 +46,7 @@ foreach ($rrd_list ?? [] as $i => $rrd) {
         $colour_iter++;
     }
 
-    $descr = Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = RrdNaming::fixedSafeDescr($rrd['descr'], $descr_len);
 
     $rrd_options[] = 'DEF:' . $rrd['ds'] . $i . '=' . $rrd['filename'] . ':' . $rrd['ds'] . ':AVERAGE';
 
@@ -107,7 +108,7 @@ foreach ($rrd_list ?? [] as $i => $rrd) {
     $rrd_options[] = 'GPRINT:' . $t_defname . $i . ':AVERAGE:%5.' . $float_precision . 'lf%s\\n';
 
     if (! $nototal) {
-        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . Rrd::safeDescr($total_units);
+        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%6.' . $float_precision . 'lf%s' . RrdNaming::safeDescr($total_units);
     }
 
     $rrd_options[] = 'COMMENT:\\n';

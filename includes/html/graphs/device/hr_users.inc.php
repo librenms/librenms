@@ -1,6 +1,8 @@
 <?php
 
-$filename = Rrd::name($device['hostname'], 'hr_users');
+use LibreNMS\RRD\RrdNaming;
+
+$filename = RrdNaming::name($device['hostname'], 'hr_users');
 
 $ds = 'users';
 

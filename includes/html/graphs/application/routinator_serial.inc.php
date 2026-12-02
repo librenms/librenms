@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $unit_text = 'Serial';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'routinator', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'routinator', $app->app_id]);
 
 $array = [
     'serial' => ['descr' => 'Serial number'],

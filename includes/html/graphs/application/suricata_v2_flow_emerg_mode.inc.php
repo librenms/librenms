@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'events';
 $colours = 'psychedelic';
@@ -9,11 +11,11 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $flow__emerg_mode_entered_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow__emerg_mode_entered']);
-    $flow__emerg_mode_over_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow__emerg_mode_over']);
+    $flow__emerg_mode_entered_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow__emerg_mode_entered']);
+    $flow__emerg_mode_over_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow__emerg_mode_over']);
 } else {
-    $flow__emerg_mode_entered_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__emerg_mode_entered']);
-    $flow__emerg_mode_over_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__emerg_mode_over']);
+    $flow__emerg_mode_entered_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__emerg_mode_entered']);
+    $flow__emerg_mode_over_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__emerg_mode_over']);
 }
 
 $rrd_list = [];

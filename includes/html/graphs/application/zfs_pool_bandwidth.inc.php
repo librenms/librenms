@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'zfs';
 $unit_text = 'bandwidth';
 $colours = 'psychedelic';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____bandwidth_r']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____bandwidth_r']);
 
 $rrd_list = [
     [
@@ -17,7 +19,7 @@ $rrd_list = [
         'ds' => 'data',
     ],
     [
-        'filename' => Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____bandwidth_w']),
+        'filename' => RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____bandwidth_w']),
         'descr' => 'Write',
         'ds' => 'data',
     ],

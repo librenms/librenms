@@ -4,6 +4,7 @@ namespace LibreNMS\Applications;
 
 use App\Facades\Rrd;
 use App\Models\Application;
+use LibreNMS\RRD\RrdNaming;
 
 class Suricata extends ApplicationDefinition
 {
@@ -446,7 +447,7 @@ class Suricata extends ApplicationDefinition
                 default => "app_layer__error__{$protocol}__{$metric}",
             };
             if (in_array($protocol, self::OPTIONAL_PROTOCOLS, true)) {
-                $rrd = Rrd::name($application->device->hostname, ['app', self::TYPE, $application->app_id, "totals___$stat"]);
+                $rrd = RrdNaming::name($application->device->hostname, ['app', self::TYPE, $application->app_id, "totals___$stat"]);
                 if (! Rrd::checkRrdExists($rrd)) {
                     continue;
                 }

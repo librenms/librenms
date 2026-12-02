@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 if ($width > '500') {
@@ -13,7 +15,7 @@ if ($printtotal === 1) {
     $unitlen += '2';
 }
 
-$unit_text = Rrd::fixedSafeDescr($unit_text, $unitlen);
+$unit_text = RrdNaming::fixedSafeDescr($unit_text, $unitlen);
 
 $stack = '';
 
@@ -42,7 +44,7 @@ foreach ($rrd_list as $rrd) {
     $ds = $rrd['ds'];
     $filename = $rrd['filename'];
 
-    $descr = Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = RrdNaming::fixedSafeDescr($rrd['descr'], $descr_len);
     $id = 'ds' . $i;
 
     $rrd_options[] = 'DEF:' . $rrd['ds'] . $i . '=' . $rrd['filename'] . ':' . $rrd['ds'] . ':AVERAGE';
@@ -101,7 +103,7 @@ foreach ($rrd_list as $rrd) {
     $rrd_options[] = 'GPRINT:' . $t_defname . $i . ':AVERAGE:%8.0lf%s\\n';
 
     if ($printtotal === 1) {
-        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%8.0lf%s' . Rrd::safeDescr($total_units);
+        $rrd_options[] = 'GPRINT:tot' . $rrd['ds'] . $i . ':%8.0lf%s' . RrdNaming::safeDescr($total_units);
     }
 
     $rrd_options[] = 'COMMENT:\\n';

@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $graph_params->scale_min = 0;
 
-$rrdfilename = Rrd::name($device['hostname'], 'ubnt-airfiber-mib');
+$rrdfilename = RrdNaming::name($device['hostname'], 'ubnt-airfiber-mib');
 
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:Metres                     Now    Min     Max\\n';

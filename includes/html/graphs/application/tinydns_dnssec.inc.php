@@ -25,13 +25,15 @@
  * @subpackage Graphs
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $i = 0;
 $scale_min = 0;
 $nototal = 1;
 $unit_text = 'Query/sec';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'tinydns', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'tinydns', $app->app_id]);
 // $array        = explode(":","hinfo:rp:sig:key:axfr:total");
 $array = [
     'key',

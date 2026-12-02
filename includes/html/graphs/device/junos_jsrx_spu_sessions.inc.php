@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'junos_jsrx_spu_sessions');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'junos_jsrx_spu_sessions');
 
 require 'includes/html/graphs/common.inc.php';
 

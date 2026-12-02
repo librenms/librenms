@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'cipsec_flow');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'cipsec_flow');
 
 $ds_in = 'InOctets';
 $ds_out = 'OutOctets';
