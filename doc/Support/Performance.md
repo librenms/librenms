@@ -194,23 +194,6 @@ use of your poller. You can also set the option for one OS:
     lnms config:set os.ios.polling.selected_ports true
     ```
 
-Run `./scripts/collect-port-polling.php` as the `librenms` user. The
-script polls your devices with full polling and with selective polling.
-It then shows a table with the difference. It can also enable or
-disable selected ports polling for the devices with a benefit. The
-script does not repeat this analysis. It updates the setting only at
-each run. These options are available:
-
-```bash
--h <device id> | <device hostname wildcard>  Poll single device or wildcard hostname
--e <percentage>                              Enable/disable selected ports polling for devices which would benefit <percentage> from a change
-```
-
-To set selected port polling on the devices with a change of **10% or
-more**, run `./scripts/collect-port-polling.php -e 10`. The script uses
-a second condition. The change in the polling time must also be more
-than one second.
-
 ## Web interface
 
 ### HTTP/2
