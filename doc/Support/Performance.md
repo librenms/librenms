@@ -144,31 +144,22 @@ recursive DNS instance on the LibreNMS server. You can use
 pdns-recursor. Then configure `/etc/resolv.conf` to send queries to
 127.0.0.1.
 
-## Evaluating the ports module
+## Ports module version 2
 
-Version 1 is the default. To try version 2, set the global version and run
-discovery before the first poll.
+Version 2 reduces polling overhead by moving infrequently changing
+port attributes to discovery.
+
+Version 1 is the default. To try version 2, enable it and
+run discovery before the first poll:
 
 ```bash
 lnms config:set modules.ports.version 2
-lnms device:discover -m ports <device>
-lnms device:poll -m ports <device>
+lnms device:discover -m ports all
 ```
 
-Discovery adds and associates interfaces, updates descriptions, VLANs, link
-speed and duplex, and runs the configured port description parser. Speed and
-duplex changes appear at the next discovery, normally within six hours.
-Polling updates link state and counters for discovered, enabled ports. New
-interfaces start collecting samples after discovery. Both versions use the
-existing port IDs and RRD files.
-Set `modules.ports.version` back to `1` to resume legacy discovery and polling.
+Existing ports and historical data are preserved.
 
-For version 2, use regular polling when monitoring most of a device. Its SNMP
-walks retrieve each counter column across interfaces. Selected polling requests
-status for enabled interfaces and fetches counters for active links and links
-that have just changed state. It can save considerable time when only a few
-interfaces on a large device are monitored. The crossover depends on the agent,
-the SNMP request size, and network latency.
+To revert to version 1, set `modules.ports.version` back to `1`.
 
 ## Per port polling
 
