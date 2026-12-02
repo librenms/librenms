@@ -44,6 +44,7 @@ final readonly class RrdFileManager
     }
 
     /**
+     * @param  string|string[]  $prefix
      * @return list<RrdPath>
      */
     public static function getRrdFiles(string $hostname, string|array $prefix = ''): array

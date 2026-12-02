@@ -32,7 +32,6 @@ use App\Facades\Rrd as RrdFacade;
 use App\Providers\DatastoreServiceProvider;
 use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Interfaces\Data\Datastore as DatastoreContract;
-use LibreNMS\RRD\RrdOperations;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
