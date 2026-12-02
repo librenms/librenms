@@ -2720,119 +2720,53 @@ function update_device_fields(\App\Models\Device $device, array $update): bool
  */
 function update_device_snmp(Device $device, array $input): void
 {
-    // Lock before reading credentials or checking usage so concurrent changes cannot invalidate the update.
-    $method = $device->pollingMethods()->where('method_type', PollingMethodType::Snmp->value)->lockForUpdate()->first();
-    $oldSecret = $method?->secret_id === null ? null : Secret::whereKey($method->secret_id)->lockForUpdate()->firstOrFail();
+    // Find existing polling method with the same time, locking in case we update it
+    $pollingMethod = $device->pollingMethods()->where('method_type', PollingMethodType::Snmp->value)->lockForUpdate()->first();
+    // Find existing secret, locking in case we update it
+    $oldSecret = $pollingMethod?->secret_id === null ? null : Secret::whereKey($pollingMethod->secret_id)->lockForUpdate()->firstOrFail();
+    // Determine whether existing secret is a default option that cannot be deleted
     $oldSecretIsDefault = $oldSecret !== null
         && in_array((int) $oldSecret->id, array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', [])), true);
-    $v3Fields = ['authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo'];
-    $credentials = Arr::only($input, ['community', ...$v3Fields]);
 
+    // Validate the request fields that affect SNMP method state before processing credentials.
     Validator::make($input, [
         'snmpver' => ['sometimes', 'required', 'in:v1,v2c,v3'],
         'snmp_disable' => ['sometimes', 'required', 'boolean'],
     ])->validate();
 
-    if ($method === null && count($input) === 1 && ! empty($input['snmp_disable'])) {
+    // Disabling SNMP on a device with no SNMP method requires no method to be created.
+    if ($pollingMethod === null && count($input) === 1 && ! empty($input['snmp_disable'])) {
         return;
     }
 
-    $version = $input['snmpver'] ?? null;
-    $type = $version !== null
-        ? ($version === 'v3' ? SecretType::SnmpV3 : SecretType::SnmpCommunity)
-        : ($oldSecret?->secret_type ?? (array_key_exists('community', $credentials) ? SecretType::SnmpCommunity : SecretType::SnmpV3));
-
-    if (! in_array($type, [SecretType::SnmpCommunity, SecretType::SnmpV3], true)) {
+    $v3Fields = ['authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo'];
+    $inputVersion = $input['snmpver'] ?? null;
+    // Determine the secret type from the input or existing secret.
+    $secretType = get_device_snmp_secret_type($inputVersion, $oldSecret, Arr::only($input, ['community', ...$v3Fields]));
+    if (! in_array($secretType, [SecretType::SnmpCommunity, SecretType::SnmpV3], true)) {
         throw \Illuminate\Validation\ValidationException::withMessages(['snmpver' => 'Select an SNMP version and provide its credentials.']);
     }
-    $credentials = Arr::only($credentials, $type === SecretType::SnmpV3 ? $v3Fields : ['community']);
+    $newCredentials = Arr::only($input, $secretType === SecretType::SnmpV3 ? $v3Fields : ['community']);
 
-    $secret = $oldSecret;
-    if ($credentials || ($version !== null && $oldSecret?->secret_type !== $type)) {
-        if ($type === SecretType::SnmpV3 && $oldSecret?->secret_type === SecretType::SnmpV3) {
-            try {
-                $credentials = array_replace(Arr::only($oldSecret->data, $v3Fields), $credentials);
-            } catch (SecretDecryptionException) {
-                Log::warning('Unable to decrypt existing SNMP secret while updating credentials', ['secret_id' => $oldSecret->id]);
-            }
-        }
+    // Resolve credentials to an existing secret or create/update one as permitted.
+    $secret = update_device_snmp_secret($device, $secretType, $newCredentials, $inputVersion, $oldSecret, $oldSecretIsDefault, $pollingMethod);
 
-        $validated = Validator::make($credentials, $type->definition()->rules())->validate();
-        $data = $type->data($validated);
-        $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
-            ->first(function (Secret $candidate) use ($type, $data, $oldSecret) {
-                try {
-                    if ($oldSecret !== null && $candidate->id === $oldSecret->id) {
-                        $candidate = $oldSecret;
-                    }
-
-                    return $type->data($candidate->data) == $data;
-                } catch (SecretDecryptionException) {
-                    Log::warning('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $candidate->id]);
-
-                    return false;
-                }
-            });
-
-        if ($secret === null) {
-            if ($oldSecret !== null
-                && $oldSecret->secret_type === $type
-                && ! $oldSecretIsDefault
-                && ! DevicePollingMethod::where('secret_id', $oldSecret->id)
-                    ->where('id', '!=', $method->getKey())
-                    ->lockForUpdate()->exists()
-                && request()->user()->can('update', $oldSecret)
-            ) {
-                $secret = $oldSecret;
-            } else {
-                if (request()->user()->cannot('create', Secret::class)) {
-                    throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');
-                }
-                $secret = new Secret([
-                    'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
-                    'secret_type' => $type,
-                ]);
-            }
-            $secret->data = $data->toArray();
-            if (! $secret->save()) {
-                throw new \RuntimeException($secret->exists ? 'Failed to update SNMP credentials' : 'Failed to save SNMP credentials');
-            }
-        }
-    }
-
-    if ($method === null && $secret === null) {
+    // Fail if no SNMP method exists and no credentials are provided (we already return above if SNMP is disabled).
+    if ($pollingMethod === null && $secret === null) {
         throw \Illuminate\Validation\ValidationException::withMessages(['snmpver' => 'Provide SNMP credentials to configure this device.']);
     }
+    // Fail if SNMP is enabled, and we have not managed to find existing attached credentials or create new ones.
     if (array_key_exists('snmp_disable', $input) && ! (bool) $input['snmp_disable'] && $secret === null) {
         throw \Illuminate\Validation\ValidationException::withMessages(['snmp_disable' => 'Provide SNMP credentials to enable SNMP.']);
     }
 
-    $snmp = new SnmpPollingMethod;
+    // Update the polling method with only its settings and secret.
     $settings = Arr::only($input, ['port', 'transport', 'timeout', 'retries', 'port_association_mode']);
-    if (isset($settings['port_association_mode']) && is_numeric($settings['port_association_mode'])) {
-        $settings['port_association_mode'] = PortAssociationMode::getName((int) $settings['port_association_mode']) ?? $settings['port_association_mode'];
-    }
-    Validator::make($settings, Arr::only($snmp->definition()->rules(), array_keys($settings)))->validate();
-    $overrides = $snmp->definition()->filterOverrides($settings);
+    $enabled = array_key_exists('snmp_disable', $input) ? ! (bool) $input['snmp_disable'] : null;
+    update_device_snmp_polling_method($device, $settings, $enabled, $inputVersion, $secret, $pollingMethod);
 
-    $method ??= new DevicePollingMethod([
-        'method_type' => PollingMethodType::Snmp,
-        'enabled' => false,
-        'affects_availability' => $snmp->defaultAffectsAvailability(),
-    ]);
-    $method->settings = array_replace(Arr::except($method->settings ?? [], array_keys($settings)), $overrides);
-    if ($version !== null) {
-        $method->settings = array_replace($method->settings, ['version' => $version === 'v3' ? 'v2c' : $version]);
-    }
-    if (array_key_exists('snmp_disable', $input)) {
-        $method->enabled = ! (bool) $input['snmp_disable'];
-    }
-    if ($secret !== null) {
-        $method->secret()->associate($secret);
-    }
-    if (! $device->pollingMethods()->save($method)) {
-        throw new \RuntimeException('Failed to save SNMP polling method');
-    }
+    // Delete the old secret if it is unused and not a default.
+    // We must do this after the polling method is saved, otherwise the polling method will be locked for update.
     if ($oldSecret !== null
         && $secret !== null
         && $oldSecret->id !== $secret->id
@@ -2847,7 +2781,152 @@ function update_device_snmp(Device $device, array $input): void
             Log::warning('Unable to delete unused SNMP secret: insufficient permissions', ['secret_id' => $oldSecret->id]);
         }
     }
+
+    // Clear the relation to force a fresh query on the next access
     $device->unsetRelation('pollingMethods');
+}
+
+/**
+ * Determine the secret type from the requested SNMP version, existing secret, or credentials.
+ *
+ * @param  array<string, mixed>  $credentials
+ */
+function get_device_snmp_secret_type(?string $version, ?Secret $oldSecret, array $credentials): SecretType
+{
+    // An explicitly requested version takes precedence over existing credentials.
+    if ($version !== null) {
+        return $version === 'v3' ? SecretType::SnmpV3 : SecretType::SnmpCommunity;
+    }
+
+    // Otherwise keep the current secret type to support partial credential updates.
+    if ($oldSecret !== null) {
+        return $oldSecret->secret_type;
+    }
+
+    // For a new method, prefer community if provided, else snmpv3
+    return array_key_exists('community', $credentials) ? SecretType::SnmpCommunity : SecretType::SnmpV3;
+}
+
+/**
+ * Find a matching secret or save the validated SNMP credentials.
+ *
+ * @param  array<string, mixed>  $credentials
+ */
+function update_device_snmp_secret(
+    Device $device,
+    SecretType $type,
+    array $credentials,
+    ?string $version,
+    ?Secret $oldSecret,
+    bool $oldSecretIsDefault,
+    ?DevicePollingMethod $method,
+): ?Secret {
+    $secret = $oldSecret;
+    // Keep the existing secret when this update does not change its type or credentials.
+    if (! $credentials && ($version === null || $oldSecret?->secret_type === $type)) {
+        return $secret;
+    }
+
+    // Partial v3 updates must include the existing fields before validating the complete credentials.
+    if ($type === SecretType::SnmpV3 && $oldSecret?->secret_type === SecretType::SnmpV3) {
+        try {
+            $credentials = array_replace($oldSecret->data, Arr::except($credentials, ['community']));
+        } catch (SecretDecryptionException) {
+            Log::warning('Unable to decrypt existing SNMP secret while updating credentials', ['secret_id' => $oldSecret->id]);
+        }
+    }
+
+    $validated = Validator::make($credentials, $type->definition()->rules())->validate();
+    $data = $type->data($validated);
+    // Reuse an accessible secret with identical credentials rather than creating a duplicate.
+    $secret = Secret::hasAccess(request()->user())->where('secret_type', $type)->get()
+        ->first(function (Secret $candidate) use ($type, $data, $oldSecret) {
+            try {
+                if ($oldSecret !== null && $candidate->id === $oldSecret->id) {
+                    $candidate = $oldSecret;
+                }
+
+                return $type->data($candidate->data) == $data;
+            } catch (SecretDecryptionException) {
+                Log::warning('Unable to decrypt SNMP secret while matching credentials', ['secret_id' => $candidate->id]);
+
+                return false;
+            }
+        });
+
+    if ($secret !== null) {
+        return $secret;
+    }
+
+    // Update the old secret only when it is private, non-default, and editable; otherwise create one.
+    if ($oldSecret !== null
+        && $oldSecret->secret_type === $type
+        && ! $oldSecretIsDefault
+        && ! DevicePollingMethod::where('secret_id', $oldSecret->id)
+            ->where('id', '!=', $method->getKey())
+            ->lockForUpdate()->exists()
+        && request()->user()->can('update', $oldSecret)
+    ) {
+        $secret = $oldSecret;
+    } else {
+        if (request()->user()->cannot('create', Secret::class)) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Insufficient permissions to create credentials');
+        }
+        $secret = new Secret([
+            'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
+            'secret_type' => $type,
+        ]);
+    }
+
+    $secret->data = $data->toArray();
+    if (! $secret->save()) {
+        throw new \RuntimeException($secret->exists ? 'Failed to update SNMP credentials' : 'Failed to save SNMP credentials');
+    }
+
+    return $secret;
+}
+
+/**
+ * Apply the polling settings and save the SNMP polling method.
+ *
+ * @param  array<string, mixed>  $settings
+ */
+function update_device_snmp_polling_method(
+    Device $device,
+    array $settings,
+    ?bool $enabled,
+    ?string $version,
+    ?Secret $secret,
+    ?DevicePollingMethod $method,
+): void {
+    $snmp = new SnmpPollingMethod;
+    // Accept the legacy numeric port association mode and normalize it to its name.
+    if (isset($settings['port_association_mode']) && is_numeric($settings['port_association_mode'])) {
+        $settings['port_association_mode'] = PortAssociationMode::getName((int) $settings['port_association_mode']) ?? $settings['port_association_mode'];
+    }
+    Validator::make($settings, Arr::only($snmp->definition()->rules(), array_keys($settings)))->validate();
+    $overrides = $snmp->definition()->filterOverrides($settings);
+
+    // Create new methods disabled; only change the state when the request explicitly includes it.
+    $method ??= new DevicePollingMethod([
+        'method_type' => PollingMethodType::Snmp,
+        'enabled' => false,
+        'affects_availability' => $snmp->defaultAffectsAvailability(),
+    ]);
+    // Replace only submitted settings, preserving all other existing overrides.
+    $method->settings = array_replace(Arr::except($method->settings ?? [], array_keys($settings)), $overrides);
+    if ($version !== null) {
+        $method->settings = array_replace($method->settings, ['version' => $version === 'v3' ? 'v2c' : $version]);
+    }
+    if ($enabled !== null) {
+        $method->enabled = $enabled;
+    }
+    if ($secret !== null) {
+        $method->secret()->associate($secret);
+    }
+    if (! $device->pollingMethods()->save($method)) {
+        throw new \RuntimeException('Failed to save SNMP polling method');
+    }
 }
 
 function rename_device(Illuminate\Http\Request $request)
