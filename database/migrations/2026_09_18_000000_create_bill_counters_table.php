@@ -89,12 +89,18 @@ return new class extends Migration
 
     private function forgetStoredJoins(string $table): void
     {
-        DB::table('alert_rules')->where('query', 'like', "%$table%")->update(['query' => '']);
+        DB::table('alert_rules')->where('query', 'like', "%$table%")->get(['id', 'query', 'builder'])
+            ->filter(fn ($rule) => preg_match("/\\b$table\\b/", $rule->query) && ! empty(json_decode($rule->builder, true)['rules']))
+            ->each(fn ($rule) => DB::table('alert_rules')->where('id', $rule->id)->update(['query' => '']));
 
         foreach (['device_groups', 'service_templates'] as $rule_table) {
             DB::table($rule_table)->where('rules', 'like', "%$table%")->get(['id', 'rules'])
-                ->each(function ($row) use ($rule_table): void {
+                ->each(function ($row) use ($rule_table, $table): void {
                     $rules = json_decode($row->rules, true);
+                    if (! in_array($table, array_column($rules['joins'] ?? [], 0), true)) {
+                        return;
+                    }
+
                     unset($rules['joins']);
                     DB::table($rule_table)->where('id', $row->id)->update(['rules' => json_encode($rules)]);
                 });

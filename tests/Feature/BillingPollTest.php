@@ -24,12 +24,14 @@ namespace LibreNMS\Tests\Feature;
 use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
 use App\Models\BillCounter;
+use App\Models\BillData;
 use App\Models\Device;
 use App\Models\MplsSap;
 use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Billing;
 use LibreNMS\Tests\TestCase;
+use RuntimeException;
 
 class BillingPollTest extends TestCase
 {
@@ -80,6 +82,37 @@ class BillingPollTest extends TestCase
         $this->assertEquals(320, $data->out_delta);
         $this->assertEquals(430, $data->delta);
         $this->assertEquals(2, $bill->data()->count());
+    }
+
+    public function testFailedDataWriteKeepsThePreviousCounters(): void
+    {
+        $device = Device::factory()->create(['status' => 1]);
+        $port = Port::factory()->create([
+            'device_id' => $device->device_id,
+            'ifOperStatus' => 'up',
+            'ifInOctets' => 1000,
+            'ifOutOctets' => 1000,
+            'poll_time' => now()->getTimestamp(),
+        ]);
+        $bill = Bill::factory()->create();
+        $bill->ports()->attach($port->port_id);
+
+        Billing::pollBill($bill);
+
+        $this->travel(5)->minutes();
+        $port->update(['ifInOctets' => 1500, 'ifOutOctets' => 1500, 'poll_time' => now()->getTimestamp()]);
+        BillData::creating(fn () => throw new RuntimeException('bill_data write failed'));
+
+        try {
+            Billing::pollBill($bill);
+            $this->fail('the bill_data write should have failed');
+        } catch (RuntimeException) {
+        } finally {
+            BillData::flushEventListeners();
+        }
+
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 1000]);
+        $this->assertEquals(1, $bill->data()->count());
     }
 
     public function testCountersNotPolledSinceLastRunAreSkipped(): void
