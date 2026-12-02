@@ -150,5 +150,20 @@ final class DevCollectSnmprecTest extends TestCase
             '.1.3.6.1.2.1.1.6.0' => "STRING: \"abc\\\"\ndef\"",
             '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
         ])));
+
+        // a line of the string that looks like an OID record is still text
+        $this->assertSame([
+            '1.3.6.1.2.1.1.1.0|4x|' . bin2hex("first\n.1.3.6.1.2.1.1.9.0 = INTEGER: 7\nlast"),
+            '1.3.6.1.2.1.1.5.0|4|printer',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.1.0' => "STRING: \"first\n.1.3.6.1.2.1.1.9.0 = INTEGER: 7\nlast\"",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
+
+        // a response cut short inside a string does not swallow the next one
+        $convert->invoke($command, new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'STRING: "cut']));
+        $this->assertSame(['1.3.6.1.2.1.1.5.0|4|printer'], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
     }
 }

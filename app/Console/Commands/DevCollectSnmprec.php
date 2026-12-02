@@ -329,13 +329,16 @@ class DevCollectSnmprec extends LnmsCommand
     private function convertSnmpToSnmprec(SnmpResponse $snmpData): array
     {
         $result = [];
+        // a string cannot carry on into another response, even if this one was cut short
+        $this->openString = false;
 
         foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
             if ($line === '' && ! $this->openString) {
                 continue;
             }
 
-            if (preg_match('/^\.[.\d]+ =/', $line)) {
+            // inside a string, a line that looks like "OID = TYPE: value" is still part of its text
+            if (! $this->openString && preg_match('/^\.[.\d]+ =/', $line)) {
                 $parsed = $this->parseOidLine($line);
                 if ($parsed !== null) {
                     $result[] = $parsed;
