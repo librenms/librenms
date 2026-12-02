@@ -153,4 +153,28 @@ final class StringHelperTest extends TestCase
         $this->assertFalse(StringHelpers::hasNumber('  abc'));
         $this->assertFalse(StringHelpers::hasNumber('  .'));
     }
+
+    public function testRedactCredentials(): void
+    {
+        // Telegram bot token embedded in the request path
+        $this->assertSame(
+            'Failed to send: https://api.telegram.org/bot<redacted>/sendMessage',
+            StringHelpers::redactCredentials('Failed to send: https://api.telegram.org/bot8123456789:AAH4xLpQz9k_example-token/sendMessage')
+        );
+
+        // basic auth credentials in the userinfo part of a URL
+        $this->assertSame(
+            'Connection to https://<redacted>@example.com/api failed',
+            StringHelpers::redactCredentials('Connection to https://admin:hunter2@example.com/api failed')
+        );
+
+        // token passed as a query parameter
+        $this->assertSame(
+            'GET https://example.com/hook?token=<redacted>&x=1 failed',
+            StringHelpers::redactCredentials('GET https://example.com/hook?token=abc123secret&x=1 failed')
+        );
+
+        // messages without credentials are left alone
+        $this->assertSame('Timeout after 10 seconds', StringHelpers::redactCredentials('Timeout after 10 seconds'));
+    }
 }

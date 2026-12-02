@@ -47,6 +47,7 @@ use LibreNMS\Enum\MaintenanceStatus;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Util\StringHelpers;
 use LibreNMS\Util\Time;
 
 class RunAlerts
@@ -849,8 +850,9 @@ class RunAlerts
                     $tmp = $instance->deliverAlert($obj);
                     $this->alertLog($tmp, $obj, $obj['transport']);
                 } catch (AlertTransportDeliveryException $e) {
-                    Log::warning("Alert transport '{$obj['transport']}' delivery failed for device {$obj['device_id']}: {$e->getMessage()}", ['exception' => $e]);
-                    $this->alertLog($e->getMessage(), $obj, $obj['transport']);
+                    $message = StringHelpers::redactCredentials($e->getMessage());
+                    Log::warning("Alert transport '{$obj['transport']}' delivery failed for device {$obj['device_id']}: $message");
+                    $this->alertLog($message, $obj, $obj['transport']);
                 } catch (\Exception $e) {
                     $this->alertLog($e, $obj, $obj['transport']);
                 }
@@ -863,6 +865,10 @@ class RunAlerts
     // Log alert event
     public function alertLog($result, $obj, $transport)
     {
+        if (is_string($result) || $result instanceof \Throwable) {
+            $result = StringHelpers::redactCredentials((string) $result);
+        }
+
         $prefix = [
             AlertState::RECOVERED => 'recovery',
             AlertState::ACTIVE => $obj['severity'] . ' alert',
