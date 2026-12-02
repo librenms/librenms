@@ -15,6 +15,7 @@ use DateTimeZone;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -210,7 +211,7 @@ class Billing
         $now = Carbon::now();
         $in_delta = 0;
         $out_delta = 0;
-        $read_count = 0;
+        $samples = [];
 
         foreach (self::pollerSources($bill) as $source) {
             /** @var Device $device */
@@ -220,42 +221,48 @@ class Billing
             }
 
             Log::info('  ' . $source::billingTypeName() . ' ' . $source->getBillingLabel() . ' on ' . $device->display);
-            $deltas = self::updateCounter($bill, $source, $now);
-            if ($deltas === null) {
+            $sample = self::counterSample($source, $now);
+            if ($sample === null) {
                 continue;
             }
 
-            $read_count++;
-            $in_delta += $deltas[0];
-            $out_delta += $deltas[1];
+            $samples[] = [$source, $sample];
+            $in_delta += $sample['in_delta'];
+            $out_delta += $sample['out_delta'];
         }
 
-        if ($read_count === 0) {
+        if ($samples === []) {
             return;
         }
 
         $previous = $bill->data()->latest('timestamp')->first();
         $period = $previous ? $now->getTimestamp() - Carbon::parse($previous->timestamp)->getTimestamp() : 0;
 
-        if ($period < 0) {
-            Log::debug("BILLING: negative period! id:{$bill->bill_id} period:$period in_delta:$in_delta out_delta:$out_delta");
+        DB::transaction(function () use ($bill, $samples, $now, $period, $in_delta, $out_delta): void {
+            foreach ($samples as [$source, $sample]) {
+                $source->bills()->updateExistingPivot($bill->bill_id, $sample);
+            }
 
-            return;
-        }
+            if ($period < 0) {
+                Log::debug("BILLING: negative period! id:{$bill->bill_id} period:$period in_delta:$in_delta out_delta:$out_delta");
 
-        $bill->data()->create([
-            'timestamp' => $now,
-            'period' => $period,
-            'delta' => $in_delta + $out_delta,
-            'in_delta' => $in_delta,
-            'out_delta' => $out_delta,
-        ]);
+                return;
+            }
+
+            $bill->data()->create([
+                'timestamp' => $now,
+                'period' => $period,
+                'delta' => $in_delta + $out_delta,
+                'in_delta' => $in_delta,
+                'out_delta' => $out_delta,
+            ]);
+        });
     }
 
     /**
-     * @return array{0: int, 1: int}|null
+     * @return array{timestamp: Carbon, in_counter: int, out_counter: int, in_delta: int, out_delta: int}|null
      */
-    private static function updateCounter(Bill $bill, Model&BillableSource $source, Carbon $now): ?array
+    private static function counterSample(Model&BillableSource $source, Carbon $now): ?array
     {
         $counters = $source->fetchBillingCounters();
 
@@ -279,15 +286,13 @@ class Billing
 
         Log::debug("    in: $in (+$in_delta)  out: $out (+$out_delta)");
 
-        $source->bills()->updateExistingPivot($bill->bill_id, [
+        return [
             'timestamp' => $now,
             'in_counter' => $in,
             'out_counter' => $out,
             'in_delta' => $in_delta,
             'out_delta' => $out_delta,
-        ]);
-
-        return [$in_delta, $out_delta];
+        ];
     }
 
     private static function counterDelta(int $current, int $last, int $last_delta, int $period, ?int $speed): int
