@@ -197,7 +197,7 @@ class FieldDefinition
 
         $generated = ['nullable'];
         if ($this->type === 'number') {
-            $generated[] = in_array($this->cast, ['float', 'double'], true) ? 'numeric' : 'integer';
+            $generated[] = $this->allowsDecimals() ? 'numeric' : 'integer';
             if ($this->min !== null) {
                 $generated[] = 'min:' . $this->min;
             }
@@ -213,6 +213,11 @@ class FieldDefinition
         }
 
         return $generated;
+    }
+
+    private function allowsDecimals(): bool
+    {
+        return in_array($this->cast, ['float', 'double'], true);
     }
 
     /**
@@ -278,6 +283,10 @@ class FieldDefinition
 
         if ($this->max !== null) {
             $array['max'] = $this->max;
+        }
+
+        if ($this->type === 'number' && $this->allowsDecimals()) {
+            $array['step'] = 'any';
         }
 
         if ($this->getPlaceholder() !== null) {
