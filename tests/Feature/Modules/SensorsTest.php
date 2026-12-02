@@ -385,15 +385,20 @@ EOT;
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
     }
 
-    #[TestWith([false, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
-    #[TestWith([false, true, 'Receive Power', '1085', 'Receive_Power'], 'legacy description key')]
-    #[TestWith([false, false, null, '1085', '1085'], 'missing description')]
-    #[TestWith([false, true, 'Receive Power', null, 'Receive_Power'], 'missing index')]
-    #[TestWith([true, false, 'Receive Power', '1085', '1085'], 'canonical index key')]
-    #[TestWith([true, true, 'Receive Power', '1085', 'Receive_Power'], 'canonical description key')]
-    public function testSnmpSensorInfluxTagsAndRrdPath(bool $canonical, bool $byDescription, ?string $description, ?string $index, string $rrdKey): void
+    #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
+    #[TestWith([false, true, true, 'Receive Power', '1085', 'Receive_Power'], 'legacy description key')]
+    #[TestWith([false, true, false, null, '1085', '1085'], 'missing description')]
+    #[TestWith([false, true, true, 'Receive Power', null, 'Receive_Power'], 'missing index')]
+    #[TestWith([false, false, false, 'Receive Power', '1085', '1085'], 'legacy ignores labels setting')]
+    #[TestWith([true, true, false, 'Receive Power', '1085', '1085'], 'canonical index key')]
+    #[TestWith([true, true, true, 'Receive Power', '1085', 'Receive_Power'], 'canonical description key')]
+    #[TestWith([true, true, false, null, '1085', '1085'], 'canonical missing description')]
+    #[TestWith([true, false, false, 'Receive Power', '1085', '1085'], 'canonical index key without labels')]
+    #[TestWith([true, false, true, 'Receive Power', '1085', 'Receive_Power'], 'canonical description key without labels')]
+    public function testSnmpSensorInfluxTagsAndRrdPath(bool $canonical, bool $labels, bool $byDescription, ?string $description, ?string $index, string $rrdKey): void
     {
         LibrenmsConfig::set('datastore.canonical_metrics', $canonical);
+        LibrenmsConfig::set('datastore.descriptive_labels', $labels);
         LibrenmsConfig::set('os.linux.sensor_descr', $byDescription);
         $os = $this->makeOs([PollingMethodType::Snmp]);
         $hostname = $os->getDevice()->hostname;
@@ -421,11 +426,14 @@ EOT;
         $this->assertCount(1, $points);
         $this->assertSame('sensor', $points[0]->getMeasurement());
         $this->assertSame(['sensor' => -2.0], $points[0]->getFields());
+        $key = $byDescription ? ['descr' => $description] : ['index' => $index];
+        $label = $byDescription ? ['index' => $index] : ['descr' => $description];
         $this->assertSame($canonical ? [
             'hostname' => $hostname,
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
-            $byDescription ? 'descr' : 'index' => $byDescription ? $description : $index,
+            ...$key,
+            ...($labels ? array_filter($label, fn ($value) => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
