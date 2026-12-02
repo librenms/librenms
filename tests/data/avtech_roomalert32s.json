@@ -8,7 +8,7 @@
                     "sysDescr": "AVTECH RoomAlert 32S",
                     "sysContact": "<private>",
                     "version": null,
-                    "hardware": null,
+                    "hardware": "RoomAlert 32S",
                     "features": null,
                     "location": "<private>",
                     "os": "avtech",
