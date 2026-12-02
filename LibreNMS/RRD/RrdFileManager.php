@@ -25,12 +25,12 @@
 namespace LibreNMS\RRD;
 
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use File;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\HostRenameException;
+use LibreNMS\RRD\Backend\RrdBackendInterface;
 use Log;
 
 final readonly class RrdFileManager
@@ -91,7 +91,7 @@ final readonly class RrdFileManager
 
     public static function checkDirExists(RrdPath $rrdpath): bool
     {
-        if (Rrd::isRemoteBackend()) {
+        if (app(RrdBackendInterface::class)->remote()) {
             return true;
         }
 
