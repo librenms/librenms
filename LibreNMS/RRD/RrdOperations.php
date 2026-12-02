@@ -66,6 +66,11 @@ class RrdOperations
         return $this->backend ??= resolve(RrdBackendInterface::class);
     }
 
+    public function isRemoteBackend(): bool
+    {
+        return $this->backend()->remote();
+    }
+
     public function isSuspended(): bool
     {
         if (Carbon::now()->getTimestamp() >= $this->suspendedUntil) {
@@ -159,7 +164,7 @@ class RrdOperations
     {
         $prefix = RrdNaming::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
 
-        if ($this->backend()->remote()) {
+        if ($this->isRemoteBackend()) {
             $stat = Measurement::start('other');
             try {
                 $paths = $this->backend()->list($hostname, $prefix);
@@ -214,7 +219,7 @@ class RrdOperations
      */
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
-        if (! $this->backend()->remote()) {
+        if (! $this->isRemoteBackend()) {
             return RrdFileManager::exists($rrdpath);
         }
 

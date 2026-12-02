@@ -25,6 +25,7 @@
 namespace LibreNMS\RRD;
 
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use File;
@@ -90,6 +91,10 @@ final readonly class RrdFileManager
 
     public static function checkDirExists(RrdPath $rrdpath): bool
     {
+        if (Rrd::isRemoteBackend()) {
+            return true;
+        }
+
         $rrd_dir = $rrdpath->fullPath();
         if (is_dir($rrd_dir)) {
             return true;
