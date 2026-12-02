@@ -238,7 +238,7 @@ paths:
       description: |
         Returns the IS-IS adjacencies visible to the token's user. Supported filter fields
         are `id`, `search`, `device`, `port`, `ifIndex`, `state`, `neighborSystemId`, and
-        `neighborIpAddress`. Numeric attributes are returned as JSON strings.
+        `neighborIpAddress`.
       parameters:
         - $ref: '#/components/parameters/IsisAdjacencyFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -696,25 +696,22 @@ components:
         links: { $ref: '#/components/schemas/SelfLinks' }
         attributes:
           type: object
-          description: |
-            Attributes can be omitted through sparse fieldsets. Numeric values are
-            returned as JSON strings.
+          description: Attributes can be omitted through sparse fieldsets.
           properties:
-            index: { type: [string, 'null'], description: IS-IS circuit index. }
-            ifIndex: { type: [string, 'null'], description: SNMP interface index of the local port. }
+            ifIndex: { type: [integer, 'null'], description: SNMP interface index of the local port. }
             circuitAdministrativeStatus: { type: [string, 'null'], description: 'Administrative state of the circuit, such as on or off.' }
-            level1Metric: { type: [string, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
-            level1WideMetric: { type: [string, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
-            level2Metric: { type: [string, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
-            level2WideMetric: { type: [string, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
+            level1Metric: { type: [integer, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
+            level1WideMetric: { type: [integer, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
+            level2Metric: { type: [integer, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
+            level2WideMetric: { type: [integer, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
             state: { type: [string, 'null'], description: 'Adjacency state, such as up, down or initializing.' }
             neighborSystemType:
               type: [string, 'null']
               enum: [L1, L2, L1L2, unknown, null]
               description: Neighbour system type.
             neighborSystemId: { type: [string, 'null'], description: Neighbour system ID. }
-            neighborPriority: { type: [string, 'null'], description: Neighbour priority for the adjacency. }
-            lastUpTime: { type: [string, 'null'], description: 'Device uptime, in seconds, when the adjacency last came up. Not a wall-clock time.' }
+            neighborPriority: { type: [integer, 'null'], description: Neighbour priority for the adjacency. }
+            lastUpTime: { type: [integer, 'null'], description: 'Device uptime, in seconds, when the adjacency last came up. Not a wall-clock time.' }
             neighborAreaAddress: { type: [string, 'null'], description: Neighbour area address. }
             neighborIpAddressType: { type: [string, 'null'], description: 'Neighbour IP address type, such as ipv4 or ipv6.' }
             neighborIpAddress: { type: [string, 'null'], description: Neighbour IP address. }

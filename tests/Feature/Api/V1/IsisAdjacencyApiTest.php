@@ -103,6 +103,36 @@ final class IsisAdjacencyApiTest extends DBTestCase
         $this->assertNull($response->json('data.attributes.level2WideMetric'));
     }
 
+    public function testNumericAttributesAreIntegers(): void
+    {
+        $adjacency = $this->adjacencyOnDevice(Device::factory()->create(), [
+            'isisCircLevelMetricL2' => 10,
+            'isisCircLevelWideMetricL2' => 20,
+            'isisISAdjNeighPriority' => '64',
+            'isisISAdjLastUpTime' => 1183720,
+        ], ['ifIndex' => 2]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $attributes = $this->getJson(self::URI . '/' . $adjacency->id)->assertOk()->json('data.attributes');
+
+        $this->assertSame(2, $attributes['ifIndex']);
+        $this->assertSame(10, $attributes['level2Metric']);
+        $this->assertSame(20, $attributes['level2WideMetric']);
+        $this->assertSame(64, $attributes['neighborPriority']);
+        $this->assertSame(1183720, $attributes['lastUpTime']);
+    }
+
+    public function testMissingNeighborPriorityIsNull(): void
+    {
+        // discovery stores an empty string when the device does not report a priority
+        $adjacency = $this->adjacencyOnDevice(Device::factory()->create(), ['isisISAdjNeighPriority' => '']);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->getJson(self::URI . '/' . $adjacency->id)
+            ->assertOk()
+            ->assertJsonPath('data.attributes.neighborPriority', null);
+    }
+
     public function testIncludeDeviceAndPort(): void
     {
         $device = Device::factory()->create();
@@ -335,7 +365,6 @@ final class IsisAdjacencyApiTest extends DBTestCase
 
         $this->assertSame(['id', 'type', 'attributes', 'relationships', 'links'], array_keys($data));
         $this->assertSame([
-            'index',
             'ifIndex',
             'circuitAdministrativeStatus',
             'level1Metric',

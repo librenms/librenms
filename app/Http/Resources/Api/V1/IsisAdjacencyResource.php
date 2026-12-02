@@ -20,7 +20,6 @@ class IsisAdjacencyResource extends JsonApiResource
     public function toAttributes(Request $request): array
     {
         return [
-            'index' => $this->index,
             'ifIndex' => $this->ifIndex,
             'circuitAdministrativeStatus' => $this->isisCircAdminState,
             'level1Metric' => $this->isisCircLevelMetricL1,
@@ -30,7 +29,7 @@ class IsisAdjacencyResource extends JsonApiResource
             'state' => $this->isisISAdjState,
             'neighborSystemType' => $this->isisISAdjNeighSysType,
             'neighborSystemId' => $this->isisISAdjNeighSysID,
-            'neighborPriority' => $this->isisISAdjNeighPriority,
+            'neighborPriority' => is_numeric($this->isisISAdjNeighPriority) ? (int) $this->isisISAdjNeighPriority : null,
             'lastUpTime' => $this->isisISAdjLastUpTime,
             'neighborAreaAddress' => $this->isisISAdjAreaAddress,
             'neighborIpAddressType' => $this->isisISAdjIPAddrType,

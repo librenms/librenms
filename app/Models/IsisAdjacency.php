@@ -50,7 +50,6 @@ class IsisAdjacency extends PortRelatedModel implements Keyable
         'device_id',
         'port_id',
         'ifIndex',
-        'index',
         'isisISAdjState',
         'isisISAdjNeighSysID',
         'isisISAdjIPAddrAddress',
