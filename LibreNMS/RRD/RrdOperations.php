@@ -24,23 +24,18 @@
 
 namespace LibreNMS\RRD;
 
-use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Polling\Measure\Measurement;
 use App\Polling\Measure\MeasurementCollection;
 use Carbon\Carbon;
-use File;
-use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Enum\Severity;
-use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
 use LibreNMS\Exceptions\RrdUnknownException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
-use LibreNMS\Util\Rewrite;
 use Log;
 use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 
@@ -156,88 +151,13 @@ class RrdOperations
         }
     }
 
-    public function portName(int $port_id, ?string $suffix = null): string
-    {
-        return "port-id$port_id" . (empty($suffix) ? '' : '-' . $suffix);
-    }
-
-    /**
-     * rename an rrdfile, can only be done on the LibreNMS server hosting the rrd files
-     *
-     * @param  Device  $device  Device model
-     * @param  string|array<string|int>  $oldname  RRD name array as used with rrd_name()
-     * @param  string|array<string|int>  $newname  RRD name array as used with rrd_name()
-     * @return bool indicating rename success or failure
-     */
-    public function renameFile(Device $device, string|array $oldname, string|array $newname): bool
-    {
-        $oldpath = $this->name($device->hostname, $oldname);
-        $newpath = $this->name($device->hostname, $newname);
-        $oldrrd = $oldpath->fullPath();
-        $newrrd = $newpath->fullPath();
-        if (is_file($oldrrd) && ! is_file($newrrd)) {
-            if (rename($oldrrd, $newrrd)) {
-                Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
-
-                return true;
-            }
-
-            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-            return false;
-        }
-
-        if (LibrenmsConfig::get('rrdcached') && ! is_file($oldrrd) && ! $this->checkRrdExists($newpath) && $this->checkRrdExists($oldpath)) {
-            Eventlog::log("Unable to rename {$oldpath->relativePath()} to {$newpath->relativePath()} on remote rrdcached server, rename manually to keep history", $device, 'poller', Severity::Warning);
-        }
-
-        return true;
-    }
-
-    /**
-     * Public function to return the RRD filename for a given host and file
-     *
-     * @param  string|array<string|int>  $filename  the rrd filename, will be joined with - if an array
-     */
-    public function name(string $hostname, array|string $filename): RrdPath
-    {
-        return RrdPath::make($hostname, (is_array($filename) ? implode('-', $filename) : $filename) . '.rrd');
-    }
-
-    public function metricName(MetricIdentity $metric): RrdPath
-    {
-        return $this->name($metric->group(), [$metric->measurement, ...array_values($metric->tagsInGroup())]);
-    }
-
-    /**
-     * @return list<RrdPath>
-     */
-    public function metricNames(MetricIdentity $metric): array
-    {
-        if ($metric->group() === '') {
-            return [];
-        }
-
-        $names = app(MetricNames::class);
-        $paths = [$this->metricName($metric)];
-
-        if ($legacy = $names->legacyOf($metric)) {
-            $legacyPath = $this->name($metric->group(), $legacy->rrdNameOf($metric) ?? $legacy->measurement);
-            if ($legacyPath->relativePath() !== $paths[0]->relativePath()) {
-                $paths[] = $legacyPath;
-            }
-        }
-
-        return $names->isCanonical() ? $paths : array_reverse($paths);
-    }
-
     /**
      * @param  string|string[]  $prefix
      * @return string[]
      */
     public function getRrdFiles(string $hostname, string|array $prefix = ''): array
     {
-        $prefix = self::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
+        $prefix = RrdNaming::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
 
         if ($this->backend()->remote()) {
             $stat = Measurement::start('other');
@@ -247,8 +167,7 @@ class RrdOperations
                 $this->stats->record($stat->end());
             }
         } else {
-            $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
-            $paths = array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+            $paths = RrdFileManager::getRrdFiles($hostname, $prefix);
         }
 
         $files = array_map(fn (RrdPath $path) => $path->relativePath(), $paths);
@@ -296,7 +215,7 @@ class RrdOperations
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
         if (! $this->backend()->remote()) {
-            return is_file($rrdpath->fullPath());
+            return RrdFileManager::exists($rrdpath);
         }
 
         $stat = Measurement::start('other');
@@ -313,108 +232,4 @@ class RrdOperations
         }
     }
 
-    public static function checkDirExists(RrdPath $rrdpath): bool
-    {
-        $rrd_dir = $rrdpath->fullPath();
-        if (is_dir($rrd_dir)) {
-            return true;
-        }
-
-        if (@mkdir($rrd_dir, 0775, true) || is_dir($rrd_dir)) {
-            Log::info("Created directory : $rrd_dir");
-
-            return true;
-        }
-
-        if (LibrenmsConfig::get('rrdcached')) {
-            Log::debug("Could not create local rrd directory: $rrd_dir");
-
-            return true;
-        }
-
-        Log::error("Failed to create rrd directory: $rrd_dir");
-
-        return false;
-    }
-
-    public function purge(?string $hostname, string $prefix): void
-    {
-        if (empty($hostname)) {
-            Log::error("Could not purge rrd $prefix, empty hostname");
-
-            return;
-        }
-
-        foreach (glob(RrdPath::make($hostname, $prefix)->fullPath() . '*.rrd') as $rrd) {
-            unlink($rrd);
-        }
-    }
-
-    public static function safeName(string $name): string
-    {
-        return preg_replace('/[^a-zA-Z0-9,._\-]/', '_', $name);
-    }
-
-    public static function initStorage(Device $device): void
-    {
-        if (LibrenmsConfig::get('rrd.enable', true)) {
-            self::checkDirExists(RrdPath::make($device->hostname));
-        }
-    }
-
-    public static function renameDevice(Device $device, string $oldName, string $newName): bool
-    {
-        $new_rrd_dir = RrdPath::make($newName)->fullPath();
-        $old_rrd_dir = RrdPath::make($oldName)->fullPath();
-
-        if (is_dir($new_rrd_dir)) {
-            $device->hostname = $oldName;
-            Eventlog::log("Renaming of $oldName failed due to existing RRD folder for $newName", $device, 'system', Severity::Error);
-
-            throw new HostRenameException("Renaming of $oldName failed due to existing RRD folder for $newName");
-        }
-
-        return ! is_dir($old_rrd_dir) || rename($old_rrd_dir, $new_rrd_dir);
-    }
-
-    public static function deleteDevice(string $hostname): void
-    {
-        $host_dir = RrdPath::make($hostname)->fullPath();
-        if (! File::deleteDirectory($host_dir) && File::exists($host_dir)) {
-            Log::debug("Could not delete RRD files for: $hostname");
-        }
-    }
-
-    /**
-     * Remove invalid characters from the rrd description
-     *
-     * @param  string  $descr
-     */
-    public static function safeDescr($descr): string
-    {
-        return (string) preg_replace('/[^a-zA-Z0-9,._\-\/\ ]/', ' ', $descr);
-    }
-
-    /**
-     * Escapes strings and sets them to a fixed length for use with RRDtool
-     *
-     * @param  string  $descr  the string to escape
-     * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
-     */
-    public static function fixedSafeDescr($descr, $length): string
-    {
-        $result = Rewrite::shortenIfName($descr);
-        $result = str_replace(["'", '"', "\n", "\r"], '', $result);
-
-        if (is_numeric($length)) {
-            $substr_count_length = $length <= 0 ? null : min(strlen($descr), $length);
-            $extra = substr_count($descr, ':', 0, $substr_count_length);
-            $result = substr(str_pad($result, $length), 0, $length + $extra);
-            if ($extra > 0) {
-                $result = substr($result, 0, -1 * $extra);
-            }
-        }
-
-        return str_replace(':', '\:', $result) . ' ';
-    }
 }
