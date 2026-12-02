@@ -35,6 +35,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Interfaces\UI\DeviceTab;
+use LibreNMS\RRD\RrdNaming;
 
 class SlasController extends Controller implements DeviceTab
 {
@@ -195,7 +196,7 @@ class SlasController extends Controller implements DeviceTab
     private function rrdExists(Sla $sla, ?string $metric): bool
     {
         try {
-            return Rrd::checkRrdExists(Rrd::metricName($sla->metricIdentity($metric ?? $sla->rtt_type)));
+            return Rrd::checkRrdExists(RrdNaming::metricName($sla->metricIdentity($metric ?? $sla->rtt_type)));
         } catch (RrdException) {
             return false;
         }

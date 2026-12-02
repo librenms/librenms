@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\File;
 use LibreNMS\Exceptions\RrdCachedConnectionException;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -254,7 +255,7 @@ final class SlasTabTest extends TestCase
 
         $sla->setRelation('device', $sla->device()->first());
         foreach ($types as $type) {
-            $path = Rrd::metricName($sla->metricIdentity($type))->fullPath();
+            $path = RrdNaming::metricName($sla->metricIdentity($type))->fullPath();
             File::ensureDirectoryExists(dirname($path));
             touch($path);
         }

@@ -26,7 +26,7 @@ $drop_stats = [
 
 $rrd_list = [];
 foreach ($drop_stats as $drop_stat => $drop_descr) {
-    $rrd_filename = \LibreNMS\RRD\RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . $drop_stat]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $rrd_prefix . $drop_stat]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [
             'filename' => $rrd_filename,

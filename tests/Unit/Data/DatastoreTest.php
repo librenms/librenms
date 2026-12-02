@@ -97,8 +97,8 @@ final class DatastoreTest extends TestCase
     public function testReset(): void
     {
         $rrd = WeakReference::create($this->app->make('Datastore')->getStores()[0]);
-        $operations = WeakReference::create(\App\Facades\Rrd::getFacadeRoot());
-        $this->assertSame($rrd->get()->getStats(), \App\Facades\Rrd::getStats(), 'The store and facade should share statistics');
+        $operations = WeakReference::create(RrdFacade::getFacadeRoot());
+        $this->assertSame($rrd->get()->getStats(), RrdFacade::getStats(), 'The store and facade should share statistics');
 
         DatastoreServiceProvider::reset($this->app);
 

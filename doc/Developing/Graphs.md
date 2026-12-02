@@ -127,9 +127,11 @@ before, unless `datastore.canonical_metrics` is enabled.
 datastores. Identify the metric by its clean measurement and tags: the graph
 finds the file under either name.
 
-Individual stores implement `LibreNMS\Interfaces\Data\Datastore`. RRD-specific
-operations, including file naming and directory operations, are provided
-through the `Rrd` facade.
+Individual stores implement `LibreNMS\Interfaces\Data\Datastore`. For
+RRD-specific code, `LibreNMS\RRD\RrdNaming` builds paths and
+`LibreNMS\RRD\RrdFileManager` manages local files and directories. Use the
+`App\Facades\Rrd` facade to run RRD operations such as creating, updating, or
+tuning files, and for backend-aware file existence checks.
 
 ## 3. Add the graph to the device's Graphs tab
 
