@@ -48,7 +48,7 @@ return new class extends Migration
         Schema::drop('bill_port_counters');
         Schema::drop('bill_ports');
 
-        $this->forgetStoredJoins('bill_ports');
+        $this->rewriteStoredRules(self::FIELDS_UP, ['bill_ports', 'bill_port_counters']);
     }
 
     public function down(): void
@@ -84,24 +84,63 @@ return new class extends Migration
 
         Schema::drop('bill_counters');
 
-        $this->forgetStoredJoins('bill_counters');
+        $this->rewriteStoredRules(self::FIELDS_DOWN, ['bill_counters']);
     }
 
-    private function forgetStoredJoins(string $table): void
+    private const array FIELDS_UP = [
+        'bill_ports.bill_id' => 'bill_counters.bill_id',
+        'bill_ports.port_id' => 'bill_counters.source_id',
+        'bill_ports.bill_port_autoadded' => 'bill_counters.autoadded',
+        'bill_port_counters.bill_id' => 'bill_counters.bill_id',
+        'bill_port_counters.port_id' => 'bill_counters.source_id',
+        'bill_port_counters.timestamp' => 'bill_counters.timestamp',
+        'bill_port_counters.in_counter' => 'bill_counters.in_counter',
+        'bill_port_counters.in_delta' => 'bill_counters.in_delta',
+        'bill_port_counters.out_counter' => 'bill_counters.out_counter',
+        'bill_port_counters.out_delta' => 'bill_counters.out_delta',
+    ];
+
+    private const array FIELDS_DOWN = [
+        'bill_counters.bill_id' => 'bill_ports.bill_id',
+        'bill_counters.source_id' => 'bill_ports.port_id',
+        'bill_counters.autoadded' => 'bill_ports.bill_port_autoadded',
+        'bill_counters.timestamp' => 'bill_port_counters.timestamp',
+        'bill_counters.in_counter' => 'bill_port_counters.in_counter',
+        'bill_counters.in_delta' => 'bill_port_counters.in_delta',
+        'bill_counters.out_counter' => 'bill_port_counters.out_counter',
+        'bill_counters.out_delta' => 'bill_port_counters.out_delta',
+    ];
+
+    /**
+     * @param  array<string, string>  $fields
+     * @param  list<string>  $tables
+     */
+    private function rewriteStoredRules(array $fields, array $tables): void
     {
-        DB::table('alert_rules')->where('query', 'like', "%$table%")->get(['id', 'query', 'builder'])
-            ->filter(fn ($rule) => preg_match("/\\b$table\\b/", $rule->query) && ! empty(json_decode($rule->builder, true)['rules']))
-            ->each(fn ($rule) => DB::table('alert_rules')->where('id', $rule->id)->update(['query' => '']));
+        $quoted = fn (array $names): array => array_map(fn (string $name): string => "\"$name\"", $names);
+        $rename = fn (?string $json): ?string => $json === null ? null : strtr($json, array_combine($quoted(array_keys($fields)), $quoted($fields)));
+        $uses_table = fn (?string $text): bool => (bool) preg_match('/\\b(' . implode('|', $tables) . ')\\b/', (string) $text);
+
+        DB::table('alert_rules')->get(['id', 'query', 'builder'])
+            ->filter(fn ($rule) => $uses_table($rule->query) || $uses_table($rule->builder))
+            ->each(function ($rule) use ($rename, $uses_table): void {
+                $builder = $rename($rule->builder);
+                $update = ['builder' => $builder];
+                if ($uses_table($rule->query) && ! empty(json_decode((string) $builder, true)['rules'])) {
+                    $update['query'] = '';
+                }
+                DB::table('alert_rules')->where('id', $rule->id)->update($update);
+            });
 
         foreach (['device_groups', 'service_templates'] as $rule_table) {
-            DB::table($rule_table)->where('rules', 'like', "%$table%")->get(['id', 'rules'])
-                ->each(function ($row) use ($rule_table, $table): void {
-                    $rules = json_decode($row->rules, true);
-                    if (! in_array($table, array_column($rules['joins'] ?? [], 0), true)) {
-                        return;
+            DB::table($rule_table)->whereNotNull('rules')->get(['id', 'rules'])
+                ->filter(fn ($row) => $uses_table($row->rules))
+                ->each(function ($row) use ($rule_table, $rename, $tables): void {
+                    $rules = json_decode((string) $rename($row->rules), true);
+                    $join_tables = array_column($rules['joins'] ?? [], 0);
+                    if (array_intersect($tables, $join_tables) || $rename($row->rules) !== $row->rules) {
+                        unset($rules['joins']);
                     }
-
-                    unset($rules['joins']);
                     DB::table($rule_table)->where('id', $row->id)->update(['rules' => json_encode($rules)]);
                 });
         }
