@@ -435,9 +435,7 @@ class Device extends BaseModel
 
     public function getAttrib($name, $default = null): mixed
     {
-        $attribute = $this->attribs->last(fn (DeviceAttrib $attrib) => $attrib->attrib_type === $name);
-
-        return $attribute === null ? $default : $attribute->attrib_value;
+        return $this->attribs->pluck('attrib_value', 'attrib_type')->get($name, $default);
     }
 
     public function setAttrib($name, $value): bool
