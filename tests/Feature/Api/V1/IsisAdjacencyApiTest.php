@@ -300,13 +300,37 @@ final class IsisAdjacencyApiTest extends DBTestCase
             ->assertJsonPath('data.attributes.name', 'Gi0/1');
     }
 
-    public function testPortRelationshipOfAnAdjacencyWithoutAPortIsNotFound(): void
+    public function testPortRelationshipOfAnAdjacencyWithoutAPortIsEmpty(): void
     {
         $device = Device::factory()->create();
         $adjacency = IsisAdjacency::factory()->create(['device_id' => $device->device_id, 'port_id' => null]);
         Sanctum::actingAs(User::factory()->admin()->create());
 
-        $this->getJson(self::URI . '/' . $adjacency->id . '/port')->assertNotFound();
+        // JSON:API: an empty to-one related link is 200 with null data, not 404
+        $uri = self::URI . '/' . $adjacency->id . '/port';
+        $this->getJson($uri)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.api+json')
+            ->assertExactJson([
+                'links' => ['self' => url($uri)],
+                'data' => null,
+                'jsonapi' => ['version' => '1.1'],
+            ]);
+        $this->getJson($uri . '?include=bogus')->assertStatus(400);
+        $this->getJson(self::URI . '/999999/port')->assertNotFound();
+    }
+
+    public function testIncludedPortOfAnAdjacencyWithoutAPortIsNull(): void
+    {
+        $device = Device::factory()->create();
+        $adjacency = IsisAdjacency::factory()->create(['device_id' => $device->device_id, 'port_id' => null]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->getJson(self::URI . '/' . $adjacency->id . '?include=device,port')
+            ->assertOk()
+            ->assertJsonPath('data.relationships.port.data', null)
+            ->assertJsonPath('data.relationships.device.data', ['id' => (string) $device->device_id, 'type' => 'devices'])
+            ->assertJsonCount(1, 'included');
     }
 
     public function testRelationshipEndpointsRequireAccessToTheAdjacency(): void

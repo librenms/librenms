@@ -303,17 +303,22 @@ paths:
       tags: [Routing]
       operationId: getIsisAdjacencyPort
       summary: Show an IS-IS adjacency's local port
-      description: Requires permission to view both the adjacency and its port.
+      description: |
+        Requires permission to view both the adjacency and its port. An adjacency without a
+        known local port returns null data.
       parameters:
         - $ref: '#/components/parameters/PortFields'
         - $ref: '#/components/parameters/DeviceFields'
         - $ref: '#/components/parameters/IncludeDevice'
       responses:
         '200':
-          description: A single port.
+          description: A single port, or null data when the adjacency has no port.
           content:
             application/vnd.api+json:
-              schema: { $ref: '#/components/schemas/PortDocument' }
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -510,6 +515,13 @@ components:
       properties:
         jsonapi: { $ref: '#/components/schemas/JsonApiVersion' }
         links: { $ref: '#/components/schemas/SelfLinks' }
+    EmptyDocument:
+      description: An empty to-one relationship.
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { type: 'null' }
     DeviceDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'
