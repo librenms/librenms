@@ -136,10 +136,18 @@ final class DevCollectSnmprecTest extends TestCase
         $this->assertSame([
             '1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1|4x|' . bin2hex("IN TRAY [2 TABLES]\r\n"),
             '1.3.6.1.2.1.1.1.0|4x|' . bin2hex("first  \nsecond\nthird"),
+            '1.3.6.1.2.1.1.2.0|4x|' . bin2hex("first\n\nsecond"),
+            '1.3.6.1.2.1.1.3.0|4x|' . bin2hex("back\\\nslash"),
+            '1.3.6.1.2.1.1.4.0|4x|' . bin2hex("first\nmiddle\"\nlast"),
+            '1.3.6.1.2.1.1.6.0|4x|' . bin2hex("abc\"\ndef"),
             '1.3.6.1.2.1.1.5.0|4|printer',
         ], $convert->invoke($command, new SnmpResponse([
             '.1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1' => "STRING: \"IN TRAY [2 TABLES]\r\n\"",
             '.1.3.6.1.2.1.1.1.0' => "STRING: \"first  \nsecond\nthird\"",
+            '.1.3.6.1.2.1.1.2.0' => "STRING: \"first\n\nsecond\"",
+            '.1.3.6.1.2.1.1.3.0' => "STRING: \"back\\\\\nslash\"",
+            '.1.3.6.1.2.1.1.4.0' => "STRING: \"first\nmiddle\\\"\nlast\"",
+            '.1.3.6.1.2.1.1.6.0' => "STRING: \"abc\\\"\ndef\"",
             '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
         ])));
     }
