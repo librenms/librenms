@@ -121,12 +121,13 @@ return new class extends Migration
         $rename = fn (?string $json): ?string => $json === null ? null : strtr($json, array_combine($quoted(array_keys($fields)), $quoted($fields)));
         $uses_table = fn (?string $text): bool => (bool) preg_match('/\\b(' . implode('|', $tables) . ')\\b/', (string) $text);
 
-        DB::table('alert_rules')->get(['id', 'query', 'builder'])
+        DB::table('alert_rules')->get(['id', 'query', 'builder', 'extra'])
             ->filter(fn ($rule) => $uses_table($rule->query) || $uses_table($rule->builder))
             ->each(function ($rule) use ($rename, $uses_table): void {
                 $builder = $rename($rule->builder);
                 $update = ['builder' => $builder];
-                if ($uses_table($rule->query) && ! empty(json_decode((string) $builder, true)['rules'])) {
+                $override = in_array(json_decode((string) $rule->extra, true)['options']['override_query'] ?? null, ['on', true], true);
+                if (! $override && $uses_table($rule->query) && ! empty(json_decode((string) $builder, true)['rules'])) {
                     $update['query'] = '';
                 }
                 DB::table('alert_rules')->where('id', $rule->id)->update($update);
