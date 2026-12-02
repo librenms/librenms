@@ -1,7 +1,9 @@
 <?php
 
-$rrd_filename_in = Rrd::name($device['hostname'], 'ucd_ssIORawReceived');
-$rrd_filename_out = Rrd::name($device['hostname'], 'ucd_ssIORawSent');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename_in = RrdNaming::name($device['hostname'], 'ucd_ssIORawReceived');
+$rrd_filename_out = RrdNaming::name($device['hostname'], 'ucd_ssIORawSent');
 $ds_in = 'value';
 $ds_out = 'value';
 

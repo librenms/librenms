@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = -180;
@@ -7,7 +9,7 @@ $scale_max = 180;
 $colours = 'rainbow';
 $nototal = 1;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'gpsd', $app->app_id, 'location']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'gpsd', $app->app_id, 'location']);
 $array = [
     'latitude' => ['descr' => 'Latitude'],
     'longitude' => ['descr' => 'Longitude'],

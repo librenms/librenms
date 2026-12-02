@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'bytes/sec';
 $colours = 'psychedelic';
@@ -9,11 +11,11 @@ $addarea = 0;
 $descr_len = 20;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
-$decoder__bytes_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__bytes']);
-$flow_bypassed__bytes_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__bytes']);
-$flow_bypassed__local_bytes_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_bytes']);
-$flow_bypassed__local_capture_bytes_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_capture_bytes']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
+$decoder__bytes_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__bytes']);
+$flow_bypassed__bytes_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__bytes']);
+$flow_bypassed__local_bytes_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_bytes']);
+$flow_bypassed__local_capture_bytes_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_capture_bytes']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($decoder__bytes_rrd_filename)) {

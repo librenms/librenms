@@ -1,9 +1,11 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
-$drop_percent_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___drop_percent']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
+$drop_percent_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___drop_percent']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($drop_percent_rrd_filename)) {

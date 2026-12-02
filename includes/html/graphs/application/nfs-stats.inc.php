@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $scale_min = 0;
 $colours = 'mixed';
@@ -9,7 +11,7 @@ $bigdescrlen = 15;
 $smalldescrlen = 15;
 $dostack = 0;
 $printtotal = 0;
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'nfsstats', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'nfsstats', $app->app_id]);
 $array = [
     'total' => [
         'descr' => 'Total',

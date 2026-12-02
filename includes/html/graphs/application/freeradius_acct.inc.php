@@ -1,11 +1,13 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $i = 0;
 $scale_min = 0;
 $nototal = 1;
 $unit_text = 'Per Sec.';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'freeradius-acct', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'freeradius-acct', $app->app_id]);
 $fr_acct_array = [
     'requests' => 'Requests',
     'responses' => 'Responses',

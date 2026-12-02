@@ -18,6 +18,7 @@ namespace LibreNMS\Applications;
 
 use App\Facades\Rrd;
 use App\Models\Application;
+use LibreNMS\RRD\RrdNaming;
 
 class NfsServer extends ApplicationDefinition
 {
@@ -79,7 +80,7 @@ class NfsServer extends ApplicationDefinition
 
     private function hasRrd(Application $application, string $section): bool
     {
-        $name = Rrd::name($application->device->hostname, ['app', self::TYPE, $section, $application->app_id]);
+        $name = RrdNaming::name($application->device->hostname, ['app', self::TYPE, $section, $application->app_id]);
 
         return Rrd::checkRrdExists($name);
     }

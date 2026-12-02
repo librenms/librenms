@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = 1000;
 
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'icecast', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'icecast', $app->app_id]);
 
 $ds = 'openfiles';
 

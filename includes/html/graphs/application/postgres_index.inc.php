@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'postgres';
 $scale_min = 0;
 $colours = 'mixed';
@@ -18,7 +20,7 @@ if (isset($vars['database'])) {
     $rrd_name_array = ['app', $name, $app->app_id];
 }
 
-$rrd_filename = Rrd::name($device['hostname'], $rrd_name_array);
+$rrd_filename = RrdNaming::name($device['hostname'], $rrd_name_array);
 
 $rrd_list = [
     [

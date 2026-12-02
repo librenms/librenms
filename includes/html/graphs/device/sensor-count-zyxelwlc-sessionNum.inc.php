@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'sensor-count-zyxelwlc-sessionNum.0');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'sensor-count-zyxelwlc-sessionNum.0');
 
 $ds = 'sensor';
 

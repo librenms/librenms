@@ -26,8 +26,8 @@
 
 namespace App\Observers;
 
-use App\Facades\Rrd;
 use App\Models\Mempool;
+use LibreNMS\RRD\RrdFileManager;
 use Log;
 
 class MempoolObserver
@@ -36,7 +36,7 @@ class MempoolObserver
     {
         if ($mempool->isDirty('mempool_class')) {
             Log::debug("Mempool class changed $mempool->mempool_descr ($mempool->mempool_id)");
-            Rrd::renameFile(
+            RrdFileManager::renameFile(
                 $mempool->device,
                 ['mempool', $mempool->mempool_type, $mempool->getOriginal('mempool_class'), $mempool->mempool_index],
                 ['mempool', $mempool->mempool_type, $mempool->mempool_class, $mempool->mempool_index]

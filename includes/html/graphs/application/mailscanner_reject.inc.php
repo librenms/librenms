@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
+use LibreNMS\RRD\RrdNaming;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -8,7 +9,7 @@ $scale_min = 0;
 $colours = 'mixed';
 $nototal = (($width < 550) ? 1 : 0);
 $unit_text = 'Messages/sec';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'mailscannerV2', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'mailscannerV2', $app->app_id]);
 $array = [
     'msg_rejected' => ['descr' => 'Rejected'],
     'msg_relay' => ['descr' => 'Relayed'],

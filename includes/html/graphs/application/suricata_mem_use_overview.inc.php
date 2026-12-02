@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'bytes';
 $colours = 'psychedelic';
@@ -9,12 +11,12 @@ $addarea = 0;
 $transparency = 15;
 $descr_len = 16;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
-$flow__memuse_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__memuse']);
-$ftp__memuse_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___ftp__memuse']);
-$http__memuse_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___http__memuse']);
-$tcp__memuse_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__memuse']);
-$tcp__reassembly_memuse_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__reassembly_memuse']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
+$flow__memuse_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow__memuse']);
+$ftp__memuse_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___ftp__memuse']);
+$http__memuse_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___http__memuse']);
+$tcp__memuse_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__memuse']);
+$tcp__reassembly_memuse_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__reassembly_memuse']);
 
 if (Rrd::checkRrdExists($flow__memuse_rrd_filename)) {
     $rrd_list[] = [

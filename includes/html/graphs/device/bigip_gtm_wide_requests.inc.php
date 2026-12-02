@@ -13,6 +13,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options = [];
 $options['filter']['type'] = ['=', 'f5-gtm-wide'];
@@ -26,7 +28,7 @@ if (isset($components[$vars['id']])) {
     $label = $components[$vars['id']]['label'];
     $hash = $components[$vars['id']]['hash'];
 
-    $rrd_filename = Rrd::name($device['hostname'], ['f5-gtm-wide', $label, $hash]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['f5-gtm-wide', $label, $hash]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         require 'includes/html/graphs/common.inc.php';
         $ds = 'requests';

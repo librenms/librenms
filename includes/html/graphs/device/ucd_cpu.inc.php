@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'ucd_cpu');
+$rrd_filename = RrdNaming::name($device['hostname'], 'ucd_cpu');
 $rrd_options[] = "DEF:user=$rrd_filename:user:AVERAGE";
 $rrd_options[] = "DEF:nice=$rrd_filename:nice:AVERAGE";
 $rrd_options[] = "DEF:system=$rrd_filename:system:AVERAGE";

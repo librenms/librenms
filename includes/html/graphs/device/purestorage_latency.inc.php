@@ -4,7 +4,10 @@
  * Pure Storage Latency Graph
  * Display read/write latency in milliseconds
  */
-$rrd_filename = Rrd::name($device['hostname'], 'purestorage_latency');
+
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'purestorage_latency');
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $graph_params->title = 'Array Latency';

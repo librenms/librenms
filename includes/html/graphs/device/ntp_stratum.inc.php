@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options = [];
 $options['filter']['type'] = ['=', 'ntp'];
@@ -28,7 +30,7 @@ $rrd_options[] = 'COMMENT:Stratum               Now      Min      Max\\n';
 
 $count = 0;
 foreach ($components as $array) {
-    $rrd_filename = Rrd::name($device['hostname'], ['ntp', $array['peer']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['ntp', $array['peer']]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         // Grab a color from the array.

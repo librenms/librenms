@@ -12,11 +12,13 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $sla = dbFetchRow('SELECT `sla_nr` FROM `slas` WHERE `sla_id` = ?', [$vars['id']]);
 
 require 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
-$rrd_filename = Rrd::name($device['hostname'], ['sla', $sla['sla_nr'], 'icmpjitter']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['sla', $sla['sla_nr'], 'icmpjitter']);
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $rrd_options[] = 'COMMENT:                          Cur  Min  Max  Avg\\n';

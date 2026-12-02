@@ -17,7 +17,9 @@ version 3. See https://www.gnu.org/licenses/gpl-3.0.txt
 
 */
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'i2pd', $app->app_id]);
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'i2pd', $app->app_id]);
 if (! isset($rrd_filename)) {
     graph_error('No Data to Display', 'No Data');
 }

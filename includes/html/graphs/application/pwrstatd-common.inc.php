@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'pwrstatd';
 $colours = 'mega';
 $dostack = 0;
@@ -24,7 +26,7 @@ $i = 0;
 $j = 0;
 while (isset($sn_list[$i])) {
     $sn = $sn_list[$i];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $sn]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $sn]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         foreach ($rrdArray as $ds => $var) {

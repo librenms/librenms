@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'btyes';
 $colours = 'psychedelic';
@@ -9,9 +11,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $decoder__avg_pkt_size_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___decoder__avg_pkt_size']);
+    $decoder__avg_pkt_size_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___decoder__avg_pkt_size']);
 } else {
-    $decoder__avg_pkt_size_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__avg_pkt_size']);
+    $decoder__avg_pkt_size_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__avg_pkt_size']);
 }
 
 $rrd_list = [];

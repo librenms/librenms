@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'nextcloud';
 $unit_text = 'bytes';
 $colours = 'psychedelic';
@@ -8,10 +10,10 @@ $printtotal = 0;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'free']);
-$used_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'used']);
-$total_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'total']);
-$quota_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'quota']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'free']);
+$used_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'used']);
+$total_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'total']);
+$quota_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'quota']);
 
 $rrd_list = [
     [

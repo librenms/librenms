@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options = [];
 $options['filter']['type'] = ['=', 'f5-ltm-bwc'];
@@ -30,7 +32,7 @@ if (isset($components[$vars['id']])) {
 
     $rrd_options[] = 'COMMENT:Bits           Now      Ave      Max\\n';
 
-    $rrd_filename = Rrd::name($device['hostname'], ['f5-ltm-bwc', $label, $hash]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['f5-ltm-bwc', $label, $hash]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = 'DEF:DS=' . $rrd_filename . ':pktsin:AVERAGE';
         $rrd_options[] = 'LINE1.25:DS#205F9A:Packets In ';

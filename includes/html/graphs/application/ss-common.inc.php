@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'ss';
 $colours = 'psychedelic';
 $scale_min = 0;
@@ -17,7 +19,7 @@ if (! $rrdArray) {
 
 $i = 0;
 foreach (array_keys($rrdArray) as $socket_type) {
-    $rrd_filename = Rrd::name($device['hostname'], [
+    $rrd_filename = RrdNaming::name($device['hostname'], [
         $polling_type,
         $name,
         $app->app_id,

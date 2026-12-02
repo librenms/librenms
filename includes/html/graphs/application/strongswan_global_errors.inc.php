@@ -2,6 +2,8 @@
 
 // Global strongSwan error rates: invalid messages / invalid SPI (single app-level rrd).
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'strongswan';
 $unit_text = 'Errors/s';
 $unitlen = 15;
@@ -12,7 +14,7 @@ $scale_min = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'global']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'global']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($rrd_filename)) {

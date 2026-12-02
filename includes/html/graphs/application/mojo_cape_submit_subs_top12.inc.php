@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'mojo_cape_submit';
 $app_id = $app['app_id'];
 $unit_text = 'Bytes';
@@ -16,7 +18,7 @@ $slugs = array_slice(array_keys($slugs_all), 0, 12);
 
 $rrd_list = [];
 foreach ($slugs as $index => $slug) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'slugs___-___' . $slug]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'slugs___-___' . $slug]);
     $rrd_list[] = [
         'filename' => $rrd_filename,
         'descr' => $slug,

@@ -14,6 +14,8 @@
  * @author     SvennD <svennd@svennd.be>
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $scale_min = 0;
 $colours = 'mixed';
@@ -26,7 +28,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 33;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'nfs-server-proc3', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'nfs-server-proc3', $app->app_id]);
 
 $array = [
     'proc3_setattr' => ['descr' => 'Set attributes'],

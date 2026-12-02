@@ -31,6 +31,8 @@ use App\Polling\Measure\MeasurementCollection;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
+use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\RRD\RrdPath;
 use Log;
 
@@ -65,8 +67,8 @@ class Rrd extends BaseDatastore
         $rrd_name = $meta['rrd_name'] ?? $measurement;
         $metric = $meta['metric'] ?? null;
         if ($metric instanceof MetricIdentity) {
-            RrdFacade::checkDirExists(RrdPath::make($metric->group()));
-            $rrd = RrdFacade::metricName($metric);
+            RrdFileManager::checkDirExists(RrdPath::make($metric->group()));
+            $rrd = RrdNaming::metricName($metric);
         } else {
             $rrd = RrdPath::make($device_model->hostname, (is_array($rrd_name) ? implode('-', $rrd_name) : $rrd_name) . '.rrd');
         }
@@ -91,7 +93,7 @@ class Rrd extends BaseDatastore
 
         try {
             if (! empty($meta['rrd_oldname'])) {
-                RrdFacade::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
+                RrdFileManager::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
             }
 
             try {

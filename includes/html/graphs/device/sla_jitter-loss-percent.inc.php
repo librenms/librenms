@@ -12,6 +12,7 @@
  * the source code distribution for details.
  */
 use App\Models\Sla;
+use LibreNMS\RRD\RrdNaming;
 
 $sla_nr = Sla::where('sla_id', $vars['id'])->value('sla_nr');
 
@@ -20,8 +21,8 @@ if ($sla_nr) {
     $graph_params->scale_min = -100;
     $graph_params->scale_max = 100;
     $graph_params->scale_rigid = true;
-    $rrd_filename_1 = Rrd::name($device['hostname'], ['sla', $sla_nr, 'jitter']);
-    $rrd_filename_2 = Rrd::name($device['hostname'], ['sla', $sla_nr, 'NumPackets']);
+    $rrd_filename_1 = RrdNaming::name($device['hostname'], ['sla', $sla_nr, 'jitter']);
+    $rrd_filename_2 = RrdNaming::name($device['hostname'], ['sla', $sla_nr, 'NumPackets']);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = 'COMMENT:                      Cur    Min    Max    Avg\\n';

@@ -192,7 +192,7 @@ final class RrdGraphRenderingTest extends TestCase
     {
         $device = Device::factory()->create();
         $this->createRrd($device, 'ib_dns_performance.rrd', ['PerfAA', 'PerfnonAA']);
-        Rrd::partialMock()->shouldReceive('checkRrdExists')->never();
+        Rrd::shouldReceive('checkRrdExists')->never();
 
         $image = $this->graph('device_ib_dns_performance', $device)->render();
 

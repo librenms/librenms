@@ -5,6 +5,7 @@
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Smokeping;
 
 $scale_min = 0;
@@ -43,7 +44,7 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $iter++;
 
     // FIXME: $descr unused? -- PDG 2015-11-14
-    $descr = Rrd::fixedSafeDescr($source, $descr_len);
+    $descr = RrdNaming::fixedSafeDescr($source, $descr_len);
 
     $filename = $smokeping->rrdFileName($filename);
     $rrd_options[] = "DEF:median$i=" . $filename . ':median:AVERAGE';
@@ -82,7 +83,7 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $i++;
 } //end foreach
 
-$descr = Rrd::fixedSafeDescr('Average', $descr_len);
+$descr = RrdNaming::fixedSafeDescr('Average', $descr_len);
 
 $rrd_options[] = 'CDEF:ploss_all=0' . $ploss_list . ",$i,/";
 $rrd_options[] = 'CDEF:dm_all=0' . $dm_list . ",$i,/";

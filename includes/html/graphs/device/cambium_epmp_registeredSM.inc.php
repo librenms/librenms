@@ -10,8 +10,10 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'cambium-epmp-registeredSM');
+$rrdfilename = RrdNaming::name($device['hostname'], 'cambium-epmp-registeredSM');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $graph_params->scale_min = 0;
 

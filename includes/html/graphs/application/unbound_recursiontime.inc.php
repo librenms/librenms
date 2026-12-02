@@ -1,12 +1,14 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $i = 0;
 $scale_min = 0;
 $nototal = 1;
 $unit_text = 'Time in ms';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'unbound-recursiontime', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'unbound-recursiontime', $app->app_id]);
 $array = [
     'avg',
     'median',

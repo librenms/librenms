@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = 0;
 
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'ceph', $app->app_id, 'df', $vars['pool']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'ceph', $app->app_id, 'df', $vars['pool']]);
 
 $ds = 'objects';
 

@@ -19,6 +19,9 @@
 * @copyright  2017 crcro
 * @author     Cercel Valentin <crc@nuamchefazi.ro>
 */
+
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $name = 'exim-stats';
 $scale_min = 0;
@@ -32,7 +35,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 33;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 
 $array = [
     'queue' => ['descr' => 'Queue emails', 'colour' => 'c13a38'],

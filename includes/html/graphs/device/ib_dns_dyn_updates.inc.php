@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'ib_dns_dyn_updates');
+$rrd_filename = RrdNaming::name($device['hostname'], 'ib_dns_dyn_updates');
 $graph_params->vertical_label = 'Updates per minute';
 $graph_params->scale_min = 0;
 

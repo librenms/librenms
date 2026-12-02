@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'opensearch';
 $app_id = $app->app_id;
 $unit_text = 'Bytes';
@@ -9,10 +11,10 @@ $printtotal = 1;
 $addarea = 0;
 $transparency = 15;
 
-$tqc_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tqc']);
-$trc_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'trc']);
-$tfd_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tfd']);
-$tseg_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tseg']);
+$tqc_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tqc']);
+$trc_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'trc']);
+$tfd_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tfd']);
+$tseg_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tseg']);
 
 $rrd_list = [];
 $rrd_list[] = [

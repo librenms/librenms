@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'zfs';
 $unit_text = 'ms';
 $divider = 1000000;
@@ -9,7 +11,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____disk_wait_r']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____disk_wait_r']);
 
 $rrd_list = [
     [
@@ -18,7 +20,7 @@ $rrd_list = [
         'ds' => 'data',
     ],
     [
-        'filename' => Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____disk_wait_w']),
+        'filename' => RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['pool'] . '____disk_wait_w']),
         'descr' => 'Write',
         'ds' => 'data',
     ],

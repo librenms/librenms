@@ -27,6 +27,7 @@
 namespace LibreNMS\RRD;
 
 use App\Facades\LibrenmsConfig;
+
 final readonly class RrdPath implements \Stringable
 {
     private function __construct(private string $relativePath)

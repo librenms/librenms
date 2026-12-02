@@ -3,6 +3,8 @@
 // Multi-instance (per-tunnel) overview helper for the strongSwan application.
 // Each per-metric graph sets $rrdVar (and optionally $multiplier) then requires this.
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'strongswan';
 $colours = 'mega';
 $dostack = 0;
@@ -29,7 +31,7 @@ while (isset($tunnels[$int])) {
         continue; // global counters live in their own rrd / graphs
     }
 
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $tunnel]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $tunnel]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [
             'filename' => $rrd_filename,

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'Open Files';
 $colours = 'psychedelic';
@@ -9,9 +11,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $file_store__open_files_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__open_files']);
+    $file_store__open_files_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__open_files']);
 } else {
-    $file_store__open_files_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__open_files']);
+    $file_store__open_files_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__open_files']);
 }
 
 $rrd_list = [];

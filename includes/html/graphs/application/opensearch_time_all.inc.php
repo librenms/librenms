@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'opensearch';
 $unit_text = 'Millisecs/Sec';
 $colours = 'psychedelic';
@@ -8,13 +10,13 @@ $printtotal = 1;
 $addarea = 0;
 $transparency = 15;
 
-$ti_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'ti']);
-$ts_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'ts']);
-$tr_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tr']);
-$tf_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tf']);
-$tg_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tg']);
-$tm_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tm']);
-$tw_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'tw']);
+$ti_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'ti']);
+$ts_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'ts']);
+$tr_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tr']);
+$tf_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tf']);
+$tg_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tg']);
+$tm_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tm']);
+$tw_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'tw']);
 
 $rrd_list[] = [
     'filename' => $ti_rrd_filename,

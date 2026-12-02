@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $vars['nfs_os'] ??= '';
 
 require base_path('includes/nfs-shared.inc.php');
@@ -40,7 +42,7 @@ if (isset($start_stat) && isset($end_stat)) {
 
 $rrd_list = [];
 foreach ($stat_set as $stat => $descr) {
-    $filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $stat]);
+    $filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $stat]);
     if (Rrd::checkRrdExists($filename)) {
         $rrd_list[] = [
             'filename' => $filename,
@@ -50,6 +52,6 @@ foreach ($stat_set as $stat => $descr) {
     }
 }
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 
 require 'includes/html/graphs/generic_multi_line.inc.php';

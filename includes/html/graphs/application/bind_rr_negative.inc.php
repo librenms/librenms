@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $unitlen = 10;
 $bigdescrlen = 9;
 $smalldescrlen = 9;
@@ -9,7 +11,7 @@ $unit_text = 'RR sets';
 $colours = 'psychedelic';
 $rrd_list = [];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'bind', $app->app_id, 'rrnegative']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'bind', $app->app_id, 'rrnegative']);
 $array = [
     'any',
     'a',

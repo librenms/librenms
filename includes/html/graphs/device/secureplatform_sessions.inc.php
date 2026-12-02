@@ -4,9 +4,11 @@
  * NTTCOM MS module for printing CheckPoint SecurePlatform sessions
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'secureplatform_sessions');
+$rrd_filename = RrdNaming::name($device['hostname'], 'secureplatform_sessions');
 
 $rrd_options[] = "DEF:connections=$rrd_filename:NumConn:AVERAGE";
 $rrd_options[] = "DEF:connections_max=$rrd_filename:NumConn:MAX";

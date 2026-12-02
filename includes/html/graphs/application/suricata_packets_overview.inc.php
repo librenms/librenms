@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'packets/sec';
 $colours = 'psychedelic';
@@ -8,11 +10,11 @@ $printtotal = 1;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
-$decoder__ethernet_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__ethernet']);
-$capture__kernel_packets_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_packets']);
-$capture__kernel_drops_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_drops']);
-$capture__kernel_ifdrops_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_ifdrops']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
+$decoder__ethernet_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___decoder__ethernet']);
+$capture__kernel_packets_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_packets']);
+$capture__kernel_drops_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_drops']);
+$capture__kernel_ifdrops_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_ifdrops']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($capture__kernel_packets_rrd_filename)) {

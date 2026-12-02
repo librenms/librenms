@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'bind';
 $unit_text = 'Heap Memory';
 $colours = 'psychedelic';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'bind', $app->app_id, 'cache']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'bind', $app->app_id, 'cache']);
 
 $rrd_list = [
     [

@@ -10,9 +10,11 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'cambium-epmp-traffic');
+$rrd_filename = RrdNaming::name($device['hostname'], 'cambium-epmp-traffic');
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $graph_params->vertical_label = 'bits/sec';

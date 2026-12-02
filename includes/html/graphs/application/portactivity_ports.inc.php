@@ -1,6 +1,9 @@
 <?php
 
 // Total connections of every monitored port, for the Apps overview page (no port selected).
+
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'portactivity';
 $unit_text = 'Connections';
 $colours = 'psychedelic';
@@ -14,7 +17,7 @@ sort($ports);
 
 $rrd_list = [];
 foreach ($ports as $port) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $port]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $port]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [
             'filename' => $rrd_filename,

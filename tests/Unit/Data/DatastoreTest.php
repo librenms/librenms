@@ -30,9 +30,11 @@ namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd as RrdFacade;
 use App\Providers\DatastoreServiceProvider;
 use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Interfaces\Data\Datastore as DatastoreContract;
+use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
@@ -108,6 +110,13 @@ final class DatastoreTest extends TestCase
 
         $stores = $this->app->make('Datastore')->getStores();
         $this->assertEquals([\LibreNMS\Data\Store\Graphite::class], array_map(get_class(...), $stores), 'Datastore should be rebuilt from the current config');
+    }
+
+    public function testRrdFacadeShouldReceiveCreatesMock(): void
+    {
+        RrdFacade::shouldReceive('checkRrdExists')->once()->andReturn(true);
+
+        $this->assertTrue(RrdFacade::checkRrdExists(RrdPath::make('host', 'test.rrd')));
     }
 
     public function testCleanedUpMetricsAreWrittenUnderTheNamesTheyHad(): void

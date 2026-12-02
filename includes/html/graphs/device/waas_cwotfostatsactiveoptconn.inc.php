@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'waas_cwotfostatsactiveoptconn');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'waas_cwotfostatsactiveoptconn');
 
 require 'includes/html/graphs/common.inc.php';
 

@@ -10,10 +10,12 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = 0;
 
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'canopy-generic-regCount');
+$rrdfilename = RrdNaming::name($device['hostname'], 'canopy-generic-regCount');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:dBm                Now       Ave      Max     \\n';
     $rrd_options[] = 'DEF:regCount=' . $rrdfilename . ':regCount:AVERAGE';

@@ -2,6 +2,7 @@
 
 use App\Facades\DeviceCache;
 use LibreNMS\Exceptions\RrdGraphException;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Debug;
 use LibreNMS\Util\Mac;
 
@@ -24,7 +25,7 @@ if (! $auth && ! port_permitted($acc['port_id'])) {
     throw new RrdGraphException('unauthenticated');
 }
 
-$filename = Rrd::name($acc['hostname'], ['cip', $acc['ifIndex'], $acc['mac']]);
+$filename = RrdNaming::name($acc['hostname'], ['cip', $acc['ifIndex'], $acc['mac']]);
 d_echo($filename);
 
 if (! is_file($filename)) {

@@ -10,8 +10,10 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'cambium-epmp-modulation');
+$rrdfilename = RrdNaming::name($device['hostname'], 'cambium-epmp-modulation');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:Value                Now       Ave      Max     \\n';
     $rrd_options[] = 'DEF:uplinkMCSMode=' . $rrdfilename . ':uplinkMCSMode:AVERAGE';

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $unitlen = 10;
 $bigdescrlen = 20;
 $smalldescrlen = 20;
@@ -9,7 +11,7 @@ $unit_text = 'Resources';
 $colours = 'psychedelic';
 $rrd_list = [];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'puppet-agent', $app->app_id, 'resources']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'puppet-agent', $app->app_id, 'resources']);
 $array = [
     'changed',
     'corrective_change',

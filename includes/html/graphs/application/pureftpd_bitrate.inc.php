@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $scale_min = 0;
 $nototal = 1;
@@ -14,7 +16,7 @@ $array = [
     'upload' => 'Upload',
 ];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'pureftpd', $app->app_id, 'bitrate']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'pureftpd', $app->app_id, 'bitrate']);
 
 $rrd_list = [];
 $i = 0;

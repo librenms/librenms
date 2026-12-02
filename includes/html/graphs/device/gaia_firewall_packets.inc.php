@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'gaia_firewall_packets');
+$rrd_filename = RrdNaming::name($device['hostname'], 'gaia_firewall_packets');
 $graph_params->vertical_label = 'Packets per second';
 $graph_params->scale_min = 0;
 

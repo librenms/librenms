@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'routinator';
 $colours = 'mega';
 $dostack = 0;
@@ -22,7 +24,7 @@ $rrd_list = [];
 $int = 0;
 while (isset($clients[$int])) {
     $client_name = $clients[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'client-' . $client_name]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'client-' . $client_name]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [

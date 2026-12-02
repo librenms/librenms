@@ -12,7 +12,9 @@
  * the source code distribution for details.
  */
 
-$filename = Rrd::name($device['hostname'], 'icmp-perf');
+use LibreNMS\RRD\RrdNaming;
+
+$filename = RrdNaming::name($device['hostname'], 'icmp-perf');
 
 $descr = 'Milliseconds';
 $ds = 'avg';

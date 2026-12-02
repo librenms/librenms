@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'cape';
 $app_id = $app['app_id'];
 $unit_text = 'Anti Issues Per Run';
@@ -16,7 +18,7 @@ $rrd_list = [];
 $packages_int = 0;
 foreach ($packages as $index => $package) {
     $label = preg_filter('/^pkg\-domains\_\_\_\-\_\_\_\-/', '', $package);
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], $package]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], $package]);
     $rrd_list[] = [
         'filename' => $rrd_filename,
         'descr' => $label,

@@ -9,8 +9,11 @@
  * option) any later version.  Please see LICENSE.txt at the top level of
  * the source code distribution for details.
  */
+
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'cambium-epmp-access');
+$rrdfilename = RrdNaming::name($device['hostname'], 'cambium-epmp-access');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:Value                Now     \\n';
     $rrd_options[] = 'DEF:entryAttempt=' . $rrdfilename . ':entryAttempt:AVERAGE';
