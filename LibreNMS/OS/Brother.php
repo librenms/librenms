@@ -103,7 +103,7 @@ class Brother extends Shared\Printer implements OSDiscovery
         }
 
         // prtMarkerMarkTech inkjetAqueous(12), inkjetSolid(13), inkjetOther(14)
-        $supply = in_array(SnmpQuery::get('Printer-MIB::prtMarkerMarkTech.1.1')->value(), ['12', '13', '14']) ? 'Ink' : 'Toner';
+        $supply = in_array(SnmpQuery::get('Printer-MIB::prtMarkerMarkTech.1.1')->throwIfConnectionError()->value(), ['12', '13', '14']) ? 'Ink' : 'Toner';
 
         foreach (self::MAINTENANCE_LIFE as $code => $descr) {
             $descr = sprintf($descr, $supply);
@@ -135,14 +135,12 @@ class Brother extends Shared\Printer implements OSDiscovery
     public function pollSensors(EloquentCollection $sensors): array
     {
         $maintenance = $sensors->where('sensor_oid', self::MAINTENANCE_OID);
+        $records = $maintenance->isEmpty() ? [] : self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value());
         $values = parent::pollSensors($sensors->where('sensor_oid', '!=', self::MAINTENANCE_OID));
 
-        if ($maintenance->isNotEmpty()) {
-            $records = self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value());
-            foreach ($maintenance as $sensor) {
-                if (isset($records[$sensor->sensor_index])) {
-                    $values[$sensor->sensor_id] = $records[$sensor->sensor_index];
-                }
+        foreach ($maintenance as $sensor) {
+            if (isset($records[$sensor->sensor_index])) {
+                $values[$sensor->sensor_id] = $records[$sensor->sensor_index];
             }
         }
 
