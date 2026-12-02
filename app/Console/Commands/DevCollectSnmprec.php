@@ -331,7 +331,7 @@ class DevCollectSnmprec extends LnmsCommand
         $result = [];
 
         foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
-            if ($line === '') {
+            if ($line === '' && ! $this->openString) {
                 continue;
             }
 
@@ -375,12 +375,12 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $data = ltrim($data, ' ');
-        if (strlen($data) > 1 && str_starts_with($data, '"') && str_ends_with($data, '"')) {
+        if (str_starts_with($data, '"') && $this->endsString(substr($data, 1))) {
             $data = stripslashes(substr($data, 1, -1));
         } elseif ($type === '4' && str_starts_with($data, '"')) {
             // a string with line breaks: keep the end of this line untrimmed, it may have spaces or \r
             $this->openString = true;
-            $data = substr($line, strpos($line, '"') + 1);
+            $data = stripslashes(substr($line, strpos($line, '"') + 1));
         }
 
         $data = match ($type) {
@@ -407,14 +407,25 @@ class DevCollectSnmprec extends LnmsCommand
 
         [$oid, $type, $data] = array_pad(explode('|', $result[$lastKey], 3), 3, '');
 
-        if ($this->openString && str_ends_with($line, '"')) {
-            $line = substr($line, 0, -1); // the closing quote of the string
-            $this->openString = false;
+        if ($this->openString) {
+            if ($this->endsString($line)) {
+                $line = substr($line, 0, -1); // the closing quote of the string
+                $this->openString = false;
+            }
+            $line = stripslashes($line);
         }
 
         $result[$lastKey] = $type === '4x'
             ? $result[$lastKey] . bin2hex(PHP_EOL . $line)
             : "$oid|4x|" . bin2hex($data . PHP_EOL . $line);
+    }
+
+    /**
+     * net-snmp escapes the quotes and backslashes of a string, a quote after an even number of backslashes closes it.
+     */
+    private function endsString(string $text): bool
+    {
+        return preg_match('/(?<!\\\\)(?:\\\\\\\\)*"$/', $text) === 1;
     }
 
     private function getSnmprecType(string $text): ?string
