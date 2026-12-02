@@ -32,6 +32,7 @@ use App\Models\DevicePollingMethod;
 use App\Models\Secret;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Tests\DBTestCase;
@@ -785,10 +786,51 @@ final class ApiUpdateDeviceSnmpTest extends DBTestCase
             'snmpver' => 'v3',
             'authname' => 'monitor',
             'authlevel' => 'authPriv',
+            'authalgo' => 'SHA',
             'authpass' => 'auth-password',
+            'cryptoalgo' => 'AES',
             'cryptopass' => 'other-crypt-password',
         ])->assertOk();
 
         $this->assertNotSame($this->snmpMethod($first)->secret_id, $this->snmpMethod($second)->secret_id);
+    }
+
+    private function breakSecretOf(Device $device): int
+    {
+        $id = $this->snmpMethod($device)->secret_id;
+        DB::table('secrets')->where('id', $id)->update(['data' => 'not-decryptable']);
+
+        return $id;
+    }
+
+    public function testCompleteV3ReplacementWorksWhenStoredSecretCanNotBeDecrypted(): void
+    {
+        $device = $this->deviceWithV3();
+        $old = $this->breakSecretOf($device);
+
+        $this->patchDevice($device, [
+            'snmpver' => 'v3',
+            'authname' => 'monitor',
+            'authlevel' => 'authPriv',
+            'authalgo' => 'SHA',
+            'authpass' => 'new-auth-password',
+            'cryptoalgo' => 'AES',
+            'cryptopass' => 'new-crypt-password',
+        ])->assertOk();
+
+        $this->assertNotSame($old, $this->snmpMethod($device)->secret_id);
+        $this->assertSame('new-auth-password', $this->snmpMethod($device)->secret->data['authpass']);
+    }
+
+    public function testPartialV3UpdateIsRejectedWhenStoredSecretCanNotBeDecrypted(): void
+    {
+        $device = $this->deviceWithV3();
+        $old = $this->breakSecretOf($device);
+
+        $this->patchDevice($device, ['snmpver' => 'v3', 'cryptopass' => 'new-crypt-password'])
+            ->assertStatus(422)
+            ->assertJsonStructure(['message' => ['snmpver']]);
+
+        $this->assertSame($old, $this->snmpMethod($device)->secret_id);
     }
 }

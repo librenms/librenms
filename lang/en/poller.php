@@ -68,6 +68,7 @@ return [
     'legacy_snmp_version_required' => 'To change between a community (v1, v2c) and SNMP v3 send snmpver with the complete new credentials.',
     'legacy_snmp_field_unused' => ':field is not used by the :level level. Send authlevel to change the level, or leave the field out.',
     'legacy_snmp_field_scalar' => ':field must be one value, not a list.',
+    'legacy_snmp_secret_unreadable' => 'The stored SNMP v3 credentials can not be decrypted. Send the complete credentials: authlevel and every field it uses.',
     'legacy_snmp_level_invalid' => 'The SNMP v3 level must be noAuthNoPriv, authNoPriv or authPriv.',
     'legacy_snmp_disable_invalid' => 'snmp_disable must be 0 or 1.',
     'legacy_snmp_version_invalid' => 'The SNMP version must be v1, v2c or v3.',

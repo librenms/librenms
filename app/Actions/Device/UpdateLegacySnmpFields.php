@@ -302,7 +302,8 @@ class UpdateLegacySnmpFields
             }
         }
         $given = array_map(fn ($value) => $value === null ? null : (string) $value, $given);
-        $current = $currentSecret?->secret_type === SecretType::SnmpV3 ? $currentSecret->data : null;
+        // a complete replacement does not need the old credentials, so it also works when they can not be decrypted
+        $current = $this->isCompleteV3($given) ? null : $this->currentV3Data($currentSecret);
 
         // an omitted level stays as it is, so clearing a password does not lower the security unasked
         $level = $given['authlevel'] ?? $current['authlevel'] ?? $this->levelOfPasswords($given);
@@ -335,6 +336,34 @@ class UpdateLegacySnmpFields
         ])->validate();
 
         return $data;
+    }
+
+    /**
+     * The level is named and so is every field it uses.
+     *
+     * @param  array<string, string|null>  $given
+     */
+    private function isCompleteV3(array $given): bool
+    {
+        $fields = self::V3_FIELDS_BY_LEVEL[$given['authlevel'] ?? ''] ?? null;
+
+        return $fields !== null && collect($fields)->every(fn (string $field) => ($given[$field] ?? null) !== null);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function currentV3Data(?Secret $currentSecret): ?array
+    {
+        if ($currentSecret?->secret_type !== SecretType::SnmpV3) {
+            return null;
+        }
+
+        try {
+            return $currentSecret->data;
+        } catch (SecretDecryptionException) { // @phpstan-ignore catch.neverThrown (the data attribute decrypts on read)
+            throw ValidationException::withMessages(['snmpver' => __('poller.legacy_snmp_secret_unreadable')]);
+        }
     }
 
     /**
