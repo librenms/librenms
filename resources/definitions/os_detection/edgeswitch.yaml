@@ -16,6 +16,8 @@ discovery:
             - .1.3.6.1.4.1.10002
             - .1.3.6.1.4.1.8072
             - .1.3.6.1.4.1
+        # UCG-Ultra is handled by the unifi OS definition.
+        sysDescr_regex_except: '/^Ubiquiti UniFi UCG-Ultra(?:\s|$)/'
         sysDescr_regex:
             - '/^EdgeSwitch/'
             - '/^EdgePoint/'
