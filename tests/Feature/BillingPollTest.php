@@ -132,6 +132,7 @@ class BillingPollTest extends TestCase
         Billing::pollBill($bill);
 
         $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 4000, 'in_delta' => 4000]);
+        $this->assertDatabaseHas('bill_data', ['bill_id' => $bill->bill_id, 'period' => 330, 'in_delta' => 4000]);
     }
 
     public function testPortFallsBackTo32BitCounters(): void

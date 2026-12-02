@@ -208,7 +208,6 @@ class Billing
 
     public static function pollBill(Bill $bill): void
     {
-        $now = Carbon::now();
         $in_delta = 0;
         $out_delta = 0;
         $samples = [];
@@ -235,6 +234,7 @@ class Billing
             return;
         }
 
+        $now = Carbon::now();
         $previous = $bill->data()->latest('timestamp')->first();
         $period = $previous ? $now->getTimestamp() - Carbon::parse($previous->timestamp)->getTimestamp() : 0;
 
