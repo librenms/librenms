@@ -221,7 +221,7 @@ class Billing
             }
 
             Log::info('  ' . $source::billingTypeName() . ' ' . $source->getBillingLabel() . ' on ' . $device->display);
-            $sample = self::counterSample($source, $now);
+            $sample = self::counterSample($source);
             if ($sample === null) {
                 continue;
             }
@@ -262,9 +262,10 @@ class Billing
     /**
      * @return array{timestamp: Carbon, in_counter: int, out_counter: int, in_delta: int, out_delta: int}|null
      */
-    private static function counterSample(Model&BillableSource $source, Carbon $now): ?array
+    private static function counterSample(Model&BillableSource $source): ?array
     {
         $counters = $source->fetchBillingCounters();
+        $read_at = Carbon::now();
 
         if ($counters === null) {
             Log::error('    Could not read the counters, skipping');
@@ -279,7 +280,7 @@ class Billing
         $out_delta = 0;
 
         if ($last->in_counter !== null) {
-            $period = max(1, $now->getTimestamp() - $last->timestamp->getTimestamp());
+            $period = max(1, $read_at->getTimestamp() - $last->timestamp->getTimestamp());
             $in_delta = self::counterDelta($in, $last->in_counter, $last->in_delta, $period, $source->getBillingSpeed());
             $out_delta = self::counterDelta($out, $last->out_counter, $last->out_delta, $period, $source->getBillingSpeed());
         }
@@ -287,7 +288,7 @@ class Billing
         Log::debug("    in: $in (+$in_delta)  out: $out (+$out_delta)");
 
         return [
-            'timestamp' => $now,
+            'timestamp' => $read_at,
             'in_counter' => $in,
             'out_counter' => $out,
             'in_delta' => $in_delta,

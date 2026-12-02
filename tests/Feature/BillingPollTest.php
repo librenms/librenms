@@ -43,13 +43,19 @@ class BillingPollTest extends TestCase
     /** @var array<string, string> */
     private array $snmp = [];
 
+    private int $snmpSeconds = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
         LibrenmsConfig::set('distributed_poller', false);
 
         SnmpQuery::partialMock()->shouldReceive('get')->andReturnUsing(
-            fn ($oids) => new SnmpResponse(Arr::only($this->snmp, Arr::wrap($oids)))
+            function ($oids) {
+                $this->travel($this->snmpSeconds)->seconds();
+
+                return new SnmpResponse(Arr::only($this->snmp, Arr::wrap($oids)));
+            }
         );
     }
 
@@ -108,6 +114,24 @@ class BillingPollTest extends TestCase
 
         $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 1000]);
         $this->assertEquals(1, $bill->data()->count());
+    }
+
+    public function testSlowReadsUseTheirOwnReadTime(): void
+    {
+        $device = Device::factory()->create(['status' => 1]);
+        $port = Port::factory()->create(['device_id' => $device->device_id, 'ifOperStatus' => 'up', 'ifSpeed' => 100]);
+        $bill = Bill::factory()->create();
+        $bill->ports()->attach($port->port_id);
+
+        $this->portCounters($port, 0, 0);
+        Billing::pollBill($bill);
+
+        $this->travel(300)->seconds();
+        $this->snmpSeconds = 30;
+        $this->portCounters($port, 4000, 0);
+        Billing::pollBill($bill);
+
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $port->port_id, 'in_counter' => 4000, 'in_delta' => 4000]);
     }
 
     public function testPortFallsBackTo32BitCounters(): void
