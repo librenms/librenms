@@ -231,5 +231,4 @@ class RrdOperations
             $this->stats->record($stat->end());
         }
     }
-
 }
