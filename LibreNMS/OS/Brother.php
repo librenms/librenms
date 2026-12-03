@@ -28,7 +28,6 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\Sensor;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
@@ -122,6 +121,7 @@ class Brother extends Shared\Printer implements OSDiscovery
                 'sensor_current' => $values[$code] / 100,
                 'sensor_limit_low' => 5,
                 'sensor_limit_low_warn' => 10,
+                'user_func' => self::class . '::pollMaintenance',
             ]));
         }
 
@@ -129,22 +129,18 @@ class Brother extends Shared\Printer implements OSDiscovery
     }
 
     /**
-     * The values of the brInfoMaintenance sensors are records of the same binary string,
-     * which the generic polling reads as ascii.
+     * Sensor user_func: the generic polling reads brInfoMaintenance as ascii, take the record of the sensor from it in hex.
+     * Keep the previous value when the printer does not answer, so a lost packet does not raise a low supply alarm.
+     *
+     * @param  array<string, mixed>  $sensor
      */
-    public function pollSensors(EloquentCollection $sensors): array
+    public static function pollMaintenance(int|float $value, string|int|float|null $raw, array $sensor): int|float|null
     {
-        $maintenance = $sensors->where('sensor_oid', self::MAINTENANCE_OID);
-        $records = $maintenance->isEmpty() ? [] : self::maintenanceValues(SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value());
-        $values = parent::pollSensors($sensors->where('sensor_oid', '!=', self::MAINTENANCE_OID));
+        $records = self::maintenanceValues(SnmpQuery::cache()->get('BROTHER-MIB::brInfoMaintenance.0')->value());
 
-        foreach ($maintenance as $sensor) {
-            if (isset($records[$sensor->sensor_index])) {
-                $values[$sensor->sensor_id] = $records[$sensor->sensor_index];
-            }
-        }
-
-        return $values;
+        return isset($records[$sensor['sensor_index']])
+            ? $records[$sensor['sensor_index']] / $sensor['sensor_divisor']
+            : $sensor['sensor_current'];
     }
 
     /**
