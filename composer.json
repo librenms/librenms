@@ -52,6 +52,7 @@
         "phpmailer/phpmailer": "^7.0",
         "predis/predis": "^3.0",
         "socialiteproviders/manager": "^4.9",
+        "socialiteproviders/okta": "^4.5",
         "spatie/laravel-permission": "^8.5",
         "symfony/yaml": "^8.1",
         "tightenco/ziggy": "^2.0"

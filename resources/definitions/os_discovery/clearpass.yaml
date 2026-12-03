@@ -3,3 +3,46 @@ modules:
     hardware: .1.3.6.1.4.1.14823.1.6.1.1.1.1.1.1.0
     serial: .1.3.6.1.4.1.14823.1.6.1.1.1.1.1.2.0
     version: .1.3.6.1.4.1.14823.1.6.1.1.1.1.1.3.0
+  storage:
+    data:
+      -
+        oid: CPPM-MIB::cppmSystemTable
+        descr: 'System Disk'
+        size: CPPM-MIB::cppmSystemDiskSpaceTotal
+        free: CPPM-MIB::cppmSystemDiskSpaceFree
+        units: 1
+        type: cppm
+        warn_percent: 85
+  mempools:
+    data:
+      -
+        oid: CPPM-MIB::cppmSystemTable
+        descr: 'System Memory'
+        total: CPPM-MIB::cppmSystemMemoryTotal
+        free: CPPM-MIB::cppmSystemMemoryFree
+        type: cppm
+        class: system
+      -
+        total: UCD-SNMP-MIB::memTotalSwap.0
+        free: UCD-SNMP-MIB::memAvailSwap.0
+        precision: 1024
+        type: ucd
+        class: swap
+        descr: 'Swap Space'
+        index: 2
+      -
+        total: UCD-SNMP-MIB::memTotalReal.0
+        used: UCD-SNMP-MIB::memBuffer.0
+        precision: 1024
+        type: ucd
+        class: buffers
+        descr: 'Memory Buffers'
+        index: 3
+      -
+        total: UCD-SNMP-MIB::memTotalReal.0
+        used: UCD-SNMP-MIB::memCached.0
+        precision: 1024
+        type: ucd
+        class: cached
+        descr: 'Cached Memory'
+        index: 4
