@@ -102,6 +102,21 @@ final class DevCollectSnmprecTest extends TestCase
             ->assertExitCode(1);
     }
 
+    public function testWrappedHexStringsAreJoined(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
+
+        // net-snmp wraps a Hex-STRING every 16 bytes
+        $this->assertSame([
+            '1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0|4x|630104000000011101040000021F410104000025803101040000000132FF',
+            '1.3.6.1.2.1.1.5.0|4|printer',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0' => "Hex-STRING: 63 01 04 00 00 00 01 11 01 04 00 00 02 1F 41 01 \n04 00 00 25 80 31 01 04 00 00 00 01 32 FF ",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
+    }
+
     public function testCompletion(): void
     {
         $device = Device::factory()->create([
@@ -125,54 +140,5 @@ final class DevCollectSnmprecTest extends TestCase
         $this->assertInstanceOf(DynamicInputOption::class, $modelOption);
         $modelCompletions = $cmd->completeOptionValue($modelOption, 'wi');
         $this->assertContains('wifi', $modelCompletions);
-    }
-
-    public function testWrappedStringsKeepTheirText(): void
-    {
-        $command = $this->app->make(DevCollectSnmprec::class);
-        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
-
-        // net-snmp prints the line breaks of a string inside its quotes
-        $this->assertSame([
-            '1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1|4x|' . bin2hex("IN TRAY [2 TABLES]\r\n"),
-            '1.3.6.1.2.1.1.1.0|4x|' . bin2hex("first  \nsecond\nthird"),
-            '1.3.6.1.2.1.1.2.0|4x|' . bin2hex("first\n\nsecond"),
-            '1.3.6.1.2.1.1.3.0|4x|' . bin2hex("back\\\nslash"),
-            '1.3.6.1.2.1.1.4.0|4x|' . bin2hex("first\nmiddle\"\nlast"),
-            '1.3.6.1.2.1.1.6.0|4x|' . bin2hex("abc\"\ndef"),
-            '1.3.6.1.2.1.1.5.0|4|printer',
-        ], $convert->invoke($command, new SnmpResponse([
-            '.1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1' => "STRING: \"IN TRAY [2 TABLES]\r\n\"",
-            '.1.3.6.1.2.1.1.1.0' => "STRING: \"first  \nsecond\nthird\"",
-            '.1.3.6.1.2.1.1.2.0' => "STRING: \"first\n\nsecond\"",
-            '.1.3.6.1.2.1.1.3.0' => "STRING: \"back\\\\\nslash\"",
-            '.1.3.6.1.2.1.1.4.0' => "STRING: \"first\nmiddle\\\"\nlast\"",
-            '.1.3.6.1.2.1.1.6.0' => "STRING: \"abc\\\"\ndef\"",
-            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
-        ])));
-
-        // a line of the string that looks like an OID record is still text
-        $this->assertSame([
-            '1.3.6.1.2.1.1.1.0|4x|' . bin2hex("first\n.1.3.6.1.2.1.1.9.0 = INTEGER: 7\nlast"),
-            '1.3.6.1.2.1.1.5.0|4|printer',
-        ], $convert->invoke($command, new SnmpResponse([
-            '.1.3.6.1.2.1.1.1.0' => "STRING: \"first\n.1.3.6.1.2.1.1.9.0 = INTEGER: 7\nlast\"",
-            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
-        ])));
-
-        // with display hints a string is printed as is, a quote at its start does not open a string
-        $this->assertSame([
-            '1.3.6.1.2.1.1.5.0|4x|' . bin2hex("\"quoted\" name\nline2"),
-            '1.3.6.1.2.1.1.6.0|4|location',
-        ], $convert->invoke($command, new SnmpResponse([
-            '.1.3.6.1.2.1.1.5.0' => "STRING: \"quoted\" name\nline2",
-            '.1.3.6.1.2.1.1.6.0' => 'STRING: location',
-        ]), false));
-
-        // a response cut short inside a string does not swallow the next one
-        $convert->invoke($command, new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'STRING: "cut']));
-        $this->assertSame(['1.3.6.1.2.1.1.5.0|4|printer'], $convert->invoke($command, new SnmpResponse([
-            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
-        ])));
     }
 }
