@@ -6,6 +6,7 @@ use App\Facades\LibrenmsConfig;
 use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Middleware\FormatJsonApiError;
 use App\Models\Device;
+use App\Models\IsisAdjacency;
 use App\Models\Port;
 use App\Models\User;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -76,6 +77,11 @@ final class ApiV1Test extends DBTestCase
             'uptime' => 3600,
             'last_polled_timetaken' => 0.25,
         ]))->create(['ifSpeed' => 1000000000, 'ifVlan' => '12', 'poll_time' => now()->timestamp]);
+        $adjacency = IsisAdjacency::factory()->create([
+            'device_id' => $port->device_id,
+            'port_id' => $port->port_id,
+            'ifIndex' => $port->ifIndex,
+        ]);
         $token = User::factory()->admin()->create()->createToken('openapi')->plainTextToken;
         $headers = ['Authorization' => 'Bearer ' . $token];
 
@@ -85,15 +91,28 @@ final class ApiV1Test extends DBTestCase
             ['/system', $this->getJson('/api/v1/system', $headers)->assertOk()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=0', $headers)->assertBadRequest()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=2', $headers)->assertOk()],
-            ['/devices/{device}', $this->getJson("/api/v1/devices/$port->device_id", $headers)->assertOk()],
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
-            ['/ports/{port}', $this->getJson("/api/v1/ports/$port->port_id", $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {
             $this->assertMatchesOpenApiResponse($specification, $path, $response);
+        }
+
+        $resources = [
+            ['Device', '/devices/{device}', "/devices/$port->device_id"],
+            ['Port', '/ports/{port}', "/ports/$port->port_id"],
+            ['IsisAdjacency', '/routing/isis-adjacencies/{isisAdjacency}', "/routing/isis-adjacencies/$adjacency->id"],
+        ];
+        foreach ($resources as [$schema, $path, $uri]) {
+            $response = $this->getJson('/api/v1' . $uri, $headers)->assertOk();
+            $this->assertMatchesOpenApiResponse($specification, $path, $response);
+            $this->assertEqualsCanonicalizing(
+                array_keys(get_object_vars($specification->components->schemas->{$schema}->properties->attributes->properties)),
+                array_keys($response->json('data.attributes')),
+                "Documented attributes for $schema"
+            );
         }
     }
 

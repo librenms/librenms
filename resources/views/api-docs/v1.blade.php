@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container-fluid">
-        @include('user.api-navigation')
+        @include('user.api-navigation', ['isReferencePage' => true])
 
         {{-- Scalar's standalone bundle automatically mounts any element with id="api-reference". --}}
         <div id="librenms-api-reference" data-openapi-url="{{ route('api-docs.v1.specification') }}"
@@ -33,6 +33,29 @@
         padding-block: clamp(24px, 4vw, 48px);
     }
 
+    /* Keep the spacing around Show More inside the group background. */
+    #librenms-api-reference .tag-section-container:has(> .show-more) {
+        padding-block-end: 24px;
+    }
+
+    #librenms-api-reference .tag-section-container > .section:has(+ .show-more) {
+        padding-block-end: 16px;
+    }
+
+    #librenms-api-reference .tag-section-container > .show-more {
+        top: auto;
+    }
+
+    /* Scalar draws its shortcut badge around the kbd, which Bootstrap also styles. */
+    #librenms-api-reference button.bg-sidebar-b-search kbd {
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--scalar-color-1);
+        font: inherit;
+        font-weight: 600;
+    }
+
     @container references-container (width > 900px) {
         #librenms-api-reference .section-container {
             padding-inline: 32px;
@@ -49,10 +72,16 @@
         color: var(--scalar-color-1);
     }
 
-    /* Bootstrap's important .hidden utility otherwise overrides Scalar's desktop sidebar. */
+    /* Bootstrap's important .hidden utility overrides Scalar's responsive display utilities. */
     @layer base {
         @media (min-width: 64rem) {
             #librenms-api-reference .t-doc__sidebar {
+                display: flex !important;
+            }
+        }
+
+        @container (width >= 768px) {
+            #librenms-api-reference .scalar-client [data-addressbar-action="send"].hidden {
                 display: flex !important;
             }
         }
@@ -80,6 +109,7 @@
         const config = {
             url: specUrl.href,
             agent: { disabled: true },
+            defaultOpenFirstTag: false,
             documentDownloadType: 'none',
             darkMode,
             forceDarkModeState: darkMode ? 'dark' : 'light',

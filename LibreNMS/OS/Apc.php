@@ -197,7 +197,8 @@ class Apc extends OS implements OSDiscovery
 
         if (! empty($probes)) {
             foreach ($probes as $index => $probe) {
-                $descr = $probe['PowerNet-MIB::uioSensorConfigSensorName'] ?? '';
+                // some cards do not publish uioSensorConfigTable, the status table has the same name
+                $descr = $probe['PowerNet-MIB::uioSensorConfigSensorName'] ?? $probe['PowerNet-MIB::uioSensorStatusSensorName'] ?? '';
                 $temperature = $probe['PowerNet-MIB::uioSensorStatusTemperatureDegC'] ?? 0;
                 // 0 or less is a probe without the sensor
                 if ($temperature > 0) {

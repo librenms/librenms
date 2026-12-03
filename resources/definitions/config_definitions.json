@@ -1577,6 +1577,10 @@
             "default": false,
             "type": "boolean"
         },
+        "datastore.descriptive_labels": {
+            "default": true,
+            "type": "boolean"
+        },
         "dateformat.byminute": {
             "default": "Y-m-d H:i",
             "type": "text"
