@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "clearpass",
                     "type": "security",
-                    "serial": "1234-5678-9012-3456-7890-1234-56",
+                    "serial": "3878-8991-0556-1963-1995-7175-56",
                     "icon": "aruba.svg"
                 }
             ]
@@ -881,11 +881,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 51114302,
+                    "ifInOctets": 2879128069,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 51114302,
+                    "ifOutOctets": 2879128069,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -981,11 +981,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 167564221,
+                    "ifInOctets": 399607834,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 730006541,
+                    "ifOutOctets": 1020386820,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -1281,11 +1281,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 1819078279,
+                    "ifInOctets": 1841962894,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 1666731075,
+                    "ifOutOctets": 1820612073,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -1381,11 +1381,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 17066057,
+                    "ifInOctets": 17119343,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 17037665,
+                    "ifOutOctets": 17095080,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -1481,11 +1481,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 34853410,
+                    "ifInOctets": 35031973,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 48304484,
+                    "ifOutOctets": 48550221,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -1581,11 +1581,11 @@
                     "ifOutErrors_prev": 0,
                     "ifOutErrors_delta": null,
                     "ifOutErrors_rate": null,
-                    "ifInOctets": 293221888,
+                    "ifInOctets": 316991966,
                     "ifInOctets_prev": 0,
                     "ifInOctets_delta": null,
                     "ifInOctets_rate": null,
-                    "ifOutOctets": 1489933147,
+                    "ifOutOctets": 1643510993,
                     "ifOutOctets_prev": 0,
                     "ifOutOctets_delta": null,
                     "ifOutOctets_rate": null,
@@ -1638,7 +1638,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196608",
                     "processor_index": "196608",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1648,7 +1648,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196609",
                     "processor_index": "196609",
                     "processor_type": "hr",
-                    "processor_usage": 2,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1658,7 +1658,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196610",
                     "processor_index": "196610",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 4,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1668,7 +1668,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196611",
                     "processor_index": "196611",
                     "processor_type": "hr",
-                    "processor_usage": 2,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1678,7 +1678,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196612",
                     "processor_index": "196612",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 4,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1688,7 +1688,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196613",
                     "processor_index": "196613",
                     "processor_type": "hr",
-                    "processor_usage": 2,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1708,7 +1708,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196615",
                     "processor_index": "196615",
                     "processor_type": "hr",
-                    "processor_usage": 2,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1728,7 +1728,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196617",
                     "processor_index": "196617",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 2,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1768,7 +1768,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196621",
                     "processor_index": "196621",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1788,7 +1788,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196623",
                     "processor_index": "196623",
                     "processor_type": "hr",
-                    "processor_usage": 2,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1818,7 +1818,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196626",
                     "processor_index": "196626",
                     "processor_type": "hr",
-                    "processor_usage": 6,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1848,7 +1848,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196629",
                     "processor_index": "196629",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 6,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1858,7 +1858,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196630",
                     "processor_index": "196630",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1868,7 +1868,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196631",
                     "processor_index": "196631",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1898,7 +1898,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196634",
                     "processor_index": "196634",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1908,7 +1908,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196635",
                     "processor_index": "196635",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1928,7 +1928,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196637",
                     "processor_index": "196637",
                     "processor_type": "hr",
-                    "processor_usage": 4,
+                    "processor_usage": 3,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1938,7 +1938,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196638",
                     "processor_index": "196638",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 4,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1948,7 +1948,7 @@
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196639",
                     "processor_index": "196639",
                     "processor_type": "hr",
-                    "processor_usage": 3,
+                    "processor_usage": 4,
                     "processor_descr": "Processor",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
@@ -1969,9 +1969,9 @@
                     "mempool_descr": "System Memory",
                     "mempool_perc": 21,
                     "mempool_perc_oid": null,
-                    "mempool_used": 21558861824,
+                    "mempool_used": 21448359936,
                     "mempool_used_oid": null,
-                    "mempool_free": 79372869632,
+                    "mempool_free": 79483371520,
                     "mempool_free_oid": ".1.3.6.1.4.1.14823.1.6.1.1.1.1.1.13.0",
                     "mempool_total": 100931731456,
                     "mempool_total_oid": null,
@@ -1989,10 +1989,10 @@
                     "mempool_descr": "Swap Space",
                     "mempool_perc": 16,
                     "mempool_perc_oid": null,
-                    "mempool_used": 1566478336,
+                    "mempool_used": 1568583680,
                     "mempool_used_oid": null,
-                    "mempool_free": 7946194944,
-                    "mempool_free_oid": ".1.3.6.1.4.1.2021.4.4.0.0",
+                    "mempool_free": 7944089600,
+                    "mempool_free_oid": ".1.3.6.1.4.1.2021.4.4.0",
                     "mempool_total": 9512673280,
                     "mempool_total_oid": null,
                     "mempool_largestfree": null,
@@ -2009,9 +2009,9 @@
                     "mempool_descr": "Memory Buffers",
                     "mempool_perc": 2,
                     "mempool_perc_oid": null,
-                    "mempool_used": 2053554176,
-                    "mempool_used_oid": ".1.3.6.1.4.1.2021.4.14.0.0",
-                    "mempool_free": 97198882816,
+                    "mempool_used": 2053062656,
+                    "mempool_used_oid": ".1.3.6.1.4.1.2021.4.14.0",
+                    "mempool_free": 97199374336,
                     "mempool_free_oid": null,
                     "mempool_total": 99252436992,
                     "mempool_total_oid": null,
@@ -2029,9 +2029,9 @@
                     "mempool_descr": "Cached Memory",
                     "mempool_perc": 76,
                     "mempool_perc_oid": null,
-                    "mempool_used": 75925237760,
-                    "mempool_used_oid": ".1.3.6.1.4.1.2021.4.15.0.0",
-                    "mempool_free": 23327199232,
+                    "mempool_used": 75249418240,
+                    "mempool_used_oid": ".1.3.6.1.4.1.2021.4.15.0",
+                    "mempool_free": 24003018752,
                     "mempool_free_oid": null,
                     "mempool_total": 99252436992,
                     "mempool_total_oid": null,
@@ -2048,14 +2048,14 @@
         "discovery": {
             "ipv4_addresses": [
                 {
-                    "ipv4_address": "10.16.1.2",
+                    "ipv4_address": "10.56.16.20",
                     "ipv4_prefixlen": 24,
                     "context_name": "",
-                    "ipv4_network": "10.16.1.0/24",
+                    "ipv4_network": "10.56.16.0/24",
                     "ifIndex": 2
                 },
                 {
-                    "ipv4_address": "10.16.1.4",
+                    "ipv4_address": "10.56.16.26",
                     "ipv4_prefixlen": 32,
                     "context_name": "",
                     "ipv4_network": null,
@@ -2093,14 +2093,14 @@
                     "storage_index": "0",
                     "storage_type": "cppm",
                     "storage_descr": "System Disk",
-                    "storage_size": 3731258752000,
+                    "storage_size": 3731258760192,
                     "storage_size_oid": null,
                     "storage_units": 1,
-                    "storage_used": 466327992320,
+                    "storage_used": 468553279488,
                     "storage_used_oid": null,
-                    "storage_free": 3264930759680,
+                    "storage_free": 3262705480704,
                     "storage_free_oid": ".1.3.6.1.4.1.14823.1.6.1.1.1.1.1.15.0",
-                    "storage_perc": 12,
+                    "storage_perc": 13,
                     "storage_perc_oid": null,
                     "storage_perc_warn": 85
                 }
@@ -2117,7 +2117,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196609,
@@ -2125,7 +2125,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 2
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196610,
@@ -2133,7 +2133,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 4
                 },
                 {
                     "hrDeviceIndex": 196611,
@@ -2141,7 +2141,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 2
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196612,
@@ -2149,7 +2149,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 4
                 },
                 {
                     "hrDeviceIndex": 196613,
@@ -2157,7 +2157,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 2
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196614,
@@ -2173,7 +2173,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 2
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196616,
@@ -2189,7 +2189,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 2
                 },
                 {
                     "hrDeviceIndex": 196618,
@@ -2221,7 +2221,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196622,
@@ -2237,7 +2237,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 2
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196624,
@@ -2261,7 +2261,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 6
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196627,
@@ -2285,7 +2285,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 6
                 },
                 {
                     "hrDeviceIndex": 196630,
@@ -2293,7 +2293,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196631,
@@ -2301,7 +2301,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196632,
@@ -2325,7 +2325,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196635,
@@ -2333,7 +2333,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196636,
@@ -2349,7 +2349,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 4
+                    "hrProcessorLoad": 3
                 },
                 {
                     "hrDeviceIndex": 196638,
@@ -2357,7 +2357,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 4
                 },
                 {
                     "hrDeviceIndex": 196639,
@@ -2365,7 +2365,7 @@
                     "hrDeviceType": "",
                     "hrDeviceErrors": 0,
                     "hrDeviceStatus": "unknown",
-                    "hrProcessorLoad": 3
+                    "hrProcessorLoad": 4
                 },
                 {
                     "hrDeviceIndex": 262145,
