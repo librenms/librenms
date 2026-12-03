@@ -83,6 +83,17 @@ final class MetricNamesTest extends TestCase
         $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
     }
 
+    public function testApplicationsKeepTheNamesTheyWereStoredWith(): void
+    {
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'ntp-client', 'app_id' => 5]);
+        $legacy = new MetricNames()->storedAs($metric);
+
+        $this->assertSame('app', $legacy?->measurement);
+        $this->assertSame(['name' => 'ntp-client', 'app_id' => 5], $legacy->tagsOf($metric));
+        $this->assertSame(['app', 'ntp-client', '5'], $legacy->rrdNameOf($metric));
+        $this->assertSame('localhost/app-ntp-client-5.rrd', Rrd::metricName($metric)->relativePath());
+    }
+
     public function testLabelsFillLegacyTags(): void
     {
         $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'rfc', 'index' => '7'], ['descr' => null]);

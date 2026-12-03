@@ -58,6 +58,8 @@ class MetricNames
             'ping' => new LegacyMetric('icmp-perf'),
             'atm_vp' => new LegacyMetric('atm-vp', ['ifIndex' => 'ifIndex', 'vp' => 'vp_id'], ['vp', '{ifIndex}', '{vp}']),
             'ucd_diskio' => new LegacyMetric('ucd_diskio', ['descr' => 'descr'], ['ucd_diskio', '{descr}']),
+            // keeps the graphite path and prometheus labels applications were written with before identities
+            'app' => new LegacyMetric('app', ['name' => 'name', 'app_id' => 'app_id'], ['app', '{name}', '{app_id}']),
             default => null,
         };
     }

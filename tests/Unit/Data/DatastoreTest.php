@@ -116,6 +116,17 @@ final class DatastoreTest extends TestCase
         new Datastore([$store])->write($metric->measurement, ['usage' => 5], $metric->tags, ['metric' => $metric, 'rrd_def' => 'def']);
     }
 
+    public function testApplicationsAreWrittenAsTheyWereBeforeIdentities(): void
+    {
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'ntp-client', 'app_id' => 5]);
+        $store = Mockery::mock(DatastoreContract::class);
+        // the tags and meta the ntp-client poller passed to put() before it wrote by identity
+        $store->shouldReceive('write')->once()
+            ->with('app', ['offset' => 1.5], ['name' => 'ntp-client', 'app_id' => 5], ['rrd_def' => 'def', 'rrd_name' => ['app', 'ntp-client', '5']]);
+
+        new Datastore([$store])->write($metric->measurement, ['offset' => 1.5], $metric->tags, ['metric' => $metric, 'rrd_def' => 'def']);
+    }
+
     public function testCanonicalMetricsAreWrittenAsIdentified(): void
     {
         LibrenmsConfig::set('datastore.canonical_metrics', true);
