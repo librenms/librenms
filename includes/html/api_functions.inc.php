@@ -2660,8 +2660,14 @@ function update_device(Illuminate\Http\Request $request)
 
                 $update[$field] = $field_data;
             }
-            if ($device->fill($update)->save()) {
-                return api_success_noresult(200, 'Device fields have been updated');
+            try {
+                if (save_device_update($device, $update)) {
+                    return api_success_noresult(200, 'Device fields have been updated');
+                }
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                return api_error(422, $e->errors());
+            } catch (\Illuminate\Auth\Access\AuthorizationException) {
+                return api_error(403, 'Insufficient permissions to update the SNMP credentials of this device');
             }
 
             return api_error(500, 'Device fields failed to be updated');
@@ -2677,11 +2683,41 @@ function update_device(Illuminate\Http\Request $request)
         $field_data = Location::firstOrCreate(['location' => $field_data])->id;
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
-        return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
+    try {
+        if (save_device_update($device, [$field => $field_data])) {
+            return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
+        }
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return api_error(422, $e->errors());
+    } catch (\Illuminate\Auth\Access\AuthorizationException) {
+        return api_error(403, 'Insufficient permissions to update the SNMP credentials of this device');
     }
 
     return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
+}
+
+/**
+ * Save device fields. The SNMP fields (snmp_disable, snmpver, community, ...) are not columns of the device,
+ * they are applied to its SNMP polling method.
+ *
+ * @param  array<string, mixed>  $update
+ *
+ * @throws \Illuminate\Validation\ValidationException
+ * @throws \Illuminate\Auth\Access\AuthorizationException
+ */
+function save_device_update(Device $device, array $update): bool
+{
+    $snmpFields = Arr::only($update, \App\Actions\Device\UpdateLegacySnmpFields::FIELDS);
+
+    return \Illuminate\Support\Facades\DB::transaction(function () use ($device, $update, $snmpFields): bool {
+        $saved = $device->fill(Arr::except($update, array_keys($snmpFields)))->save();
+
+        if ($saved && $snmpFields !== []) {
+            resolve(\App\Actions\Device\UpdateLegacySnmpFields::class)->execute($device, $snmpFields);
+        }
+
+        return $saved;
+    });
 }
 
 function rename_device(Illuminate\Http\Request $request)
