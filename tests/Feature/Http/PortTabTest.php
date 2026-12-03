@@ -5,6 +5,7 @@ namespace LibreNMS\Tests\Feature\Http;
 use App\Models\Device;
 use App\Models\JuniAtmVp;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -42,6 +43,24 @@ final class PortTabTest extends TestCase
             ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => '../../etc']))
             ->assertOk()
             ->assertSee('<span class="pagemenu-selected">', false);
+    }
+
+    public function testPoeViewFollowsTheStoredReadings(): void
+    {
+        $port = $this->port();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]))
+            ->assertDontSee("port/$port->port_id?view=poe", false);
+
+        PortPoe::factory()->for($port)->create(['consumption' => 4.5]);
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
+            ->assertSeeText('Latest PoE readings')
+            ->assertSeeText('PoE power history')
+            ->assertSee('type=port_poe', false);
     }
 
     public function testNotesViewAndSave(): void

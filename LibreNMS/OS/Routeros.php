@@ -58,9 +58,11 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessCellPolling;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\MikrotikPowerEthernet;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Number;
 use SnmpQuery;
@@ -84,8 +86,11 @@ class Routeros extends OS implements
     WirelessRsrqDiscovery,
     WirelessRsrpDiscovery,
     WirelessSinrDiscovery,
-    WirelessQualityDiscovery
+    WirelessQualityDiscovery,
+    PoePolling
 {
+    use MikrotikPowerEthernet;
+
     private Collection $qosIdxToParent;
 
     /**

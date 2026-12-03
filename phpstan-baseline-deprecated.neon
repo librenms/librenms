@@ -3894,7 +3894,7 @@ parameters:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
-			count: 22
+			count: 14
 			path: includes/polling/ports.inc.php
 
 		-

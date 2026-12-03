@@ -2,7 +2,8 @@
 
 The v1 API follows [JSON:API v1.1](https://jsonapi.org/format/1.1/). This page
 covers the conventions that keep its endpoints consistent and how to add one.
-The user facing reference is [API v1](../API/v1.md).
+See [API v1](../API/v1.md) for how to open the built-in reference and find its
+OpenAPI source.
 
 ## Building blocks
 
@@ -32,7 +33,7 @@ public function index(ResourceRequest $request): ResourceCollection
         sorts: ['hostname' => 'hostname'],
         filters: [
             'hostname' => 'hostname',
-            'isEnabled' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
+            'isMonitored' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
         ],
     ));
 }
@@ -88,6 +89,12 @@ result with `php artisan route:list --path=api/v1`.
 - Actions include a verb, and a noun when acting on another model, in kebab-case
   like every other path segment: `/alerts/{id}/acknowledge`,
   `/devices/{id}/acknowledge-alerts`.
+- Related resources may be grouped under a section prefix with a route group, in
+  kebab-case, such as the routing resources under `/routing`
+  (`/routing/isis-adjacencies`). The resource `type` stays the bare name
+  (`isis-adjacencies`) and route names carry the section
+  (`api.v1.routing.isis-adjacencies.show`), so relationship links built with
+  `route()` resolve.
 
 ## Relationships
 
