@@ -51,7 +51,7 @@ trait UpsMib
         }
 
         // UPS-MIB is small, walking all of it is cheaper than getting the values separately
-        $data = SnmpQuery::walk('UPS-MIB::upsObjects');
+        $data = SnmpQuery::walk('UPS-MIB::upsObjects')->throwIfConnectionError();
         $scalar = fn (string $name) => $data->values()["UPS-MIB::$name.0"] ?? null;
 
         /** @var list<array{SensorType, string, int|string, string, mixed, array<string, int>}> $readings */

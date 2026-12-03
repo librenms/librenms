@@ -74,12 +74,7 @@ class Avtech extends OS
 
         // the S models have the bare enterprise oid
         if (! preg_match(self::PRODUCT_OID, $oid)) {
-            $response = SnmpQuery::cache()->numeric()->next('.1.3.6.1.4.1.20916.1');
-            if ($response->hasConnectionError()) {
-                return true;
-            }
-
-            $oid = (string) array_key_first($response->values());
+            $oid = (string) array_key_first(SnmpQuery::cache()->numeric()->next('.1.3.6.1.4.1.20916.1')->throwIfConnectionError()->values());
         }
 
         return preg_match(self::PRODUCT_OID, $oid, $matches) && (int) $matches[1] === $product;
@@ -257,7 +252,7 @@ class Avtech extends OS
     private function roomAlertMaxSensorNames(): array
     {
         $names = [];
-        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::sensorsName')->throwIfConnectionError()->valuesByIndex();
+        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::sensorsName')->valuesByIndex();
 
         foreach ($walked as $macAddress => $row) {
             $mac = array_map(fn (string $byte) => sprintf('%02X', (int) $byte), explode('.', (string) $macAddress));
@@ -273,7 +268,7 @@ class Avtech extends OS
     private function roomAlertMaxGroupLabels(): array
     {
         $labels = [];
-        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::channelGroupLabel')->throwIfConnectionError()->valuesByIndex();
+        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::channelGroupLabel')->valuesByIndex();
 
         foreach ($walked as $groupKey => $row) {
             $parts = explode('.', (string) $groupKey);

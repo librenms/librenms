@@ -149,7 +149,7 @@ protected function discoverPowerSupplySensors(): Collection
         ['value' => 6, 'generic' => 2, 'descr' => 'notFunctioning'],
     ];
 
-    $supplies = SnmpQuery::hideMib()->walk('CISCO-ENVMON-MIB::ciscoEnvMonSupplyStatusTable')->valuesByIndex();
+    $supplies = SnmpQuery::hideMib()->walk('CISCO-ENVMON-MIB::ciscoEnvMonSupplyStatusTable')->throwIfConnectionError()->valuesByIndex();
     foreach ($supplies as $index => $entry) {
         $sensors->push(new Sensor([
             'poller_type' => 'snmp',

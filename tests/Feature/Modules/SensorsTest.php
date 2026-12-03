@@ -26,6 +26,7 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
+use App\Listeners\TrackSnmpConnectionErrors;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -270,6 +271,21 @@ EOT;
         $this->assertSame(['broken', 'new'], $this->device->sensors()->orderBy('sensor_index')->pluck('sensor_index')->all());
     }
 
+    public function testIpmiThatDoesNotAnswerKeepsItsSensorsAndOtherMethodsAreDiscovered(): void
+    {
+        (new Sensors)->discover($this->os());
+        DevicePollingMethod::factory()->create(['device_id' => $this->device->device_id, 'method_type' => PollingMethodType::UnixAgent, 'affects_availability' => false]);
+        $this->fakeMethod(UnixAgentPollingMethod::class, true, ['output' => "<<<hddtemp>>>\n|/dev/sda|WDC WD1003FBYX|35|C|\n"]);
+        // the check answers, the sensor command does not
+        Process::fake(fn (PendingProcess $process) => in_array('sensor', (array) $process->command)
+            ? Process::result('', 'Error: Unable to establish IPMI v2 / RMCP+ session', 1)
+            : self::SDR_OUTPUT);
+
+        (new Sensors)->discover($this->os());
+
+        $this->assertSame(['agent', 'ipmi', 'ipmi', 'ipmi'], $this->device->sensors()->orderBy('poller_type')->pluck('poller_type')->all());
+    }
+
     public function testIpmiDiscoverHandlesEmptyAndShortOutput(): void
     {
         Process::fake(fn () => "\nCPU Temp | 45.000 | degrees C | ok\n\n");
@@ -416,6 +432,39 @@ EOT;
         (new Sensors)->discover($os);
 
         $this->assertSame(1, Sensor::where('device_id', $os->getDeviceId())->count());
+    }
+
+    /**
+     * Each source guards its queries, a source that is not answered does not remove its sensors
+     */
+    public function testEachSnmpSourceKeepsItsSensorsWhenTheDeviceDoesNotAnswer(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $sources = ['entity-sensor', 'linux', 'lm-sensors', 'rpigpiomonitor', 'server-hardware', 'ups-nut', 'yaml'];
+        foreach ($sources as $source) {
+            Sensor::factory()->create(['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_index' => $source, 'sensor_source' => $source]);
+        }
+        $this->fakeSnmpTimeout(fn (array $oids): bool => ! in_array('SNMPv2-MIB::sysObjectID.0', $oids));
+
+        (new Sensors)->discover($os);
+
+        $this->assertEqualsCanonicalizing($sources, Sensor::where('device_id', $os->getDeviceId())->pluck('sensor_source')->all());
+    }
+
+    public function testLegacyQueriesTheDeviceDoesNotAnswerAreTracked(): void
+    {
+        include_once base_path('includes/snmp.inc.php');
+        $device = DeviceCache::get($this->device->device_id)->toArray();
+        $this->fakeSnmpTimeout(fn (array $oids): bool => in_array('IF-MIB::ifDescr.1', $oids));
+
+        $this->assertSame('ok', TrackSnmpConnectionErrors::throwIfAnyFailed(function () use ($device): string {
+            snmp_get($device, 'IF-MIB::ifName.1', '-Oqv');
+
+            return 'ok';
+        }));
+
+        $this->expectException(SnmpConnectionException::class);
+        TrackSnmpConnectionErrors::throwIfAnyFailed(fn () => snmp_get($device, 'IF-MIB::ifDescr.1', '-Oqv'));
     }
 
     public function testSnmpSensorsAreNotRecordedWhenTheDeviceDoesNotAnswer(): void

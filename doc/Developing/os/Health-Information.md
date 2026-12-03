@@ -383,14 +383,67 @@ protected function discoverHealthSensors(): Collection
 ```
 
 The source is a short name for what the method discovers, unique in the
-OS. Its sensors are tagged with it (`sensor_source`), when the method
-throws its existing sensors are kept and the other sources are still
-discovered. Only throw when the data would be partial: call
-`throwIfConnectionError()` on the queries so a walk that timed out keeps
-the sensors. A query the device has no answer for, such as an
-unsupported table, means no sensors and must not throw, or the sensors
-would never be removed. An override of a method keeps the source and classes of its
-attribute, unless it has an attribute of its own.
+OS. Its sensors are tagged with it (`sensor_source`). An override of a
+method keeps the source and classes of its attribute, unless it has an
+attribute of its own. Follow the rules of
+[When sensors are kept or removed](#when-sensors-are-kept-or-removed).
+
+#### When sensors are kept or removed
+
+Discovery replaces the sensors of each discovered class with the
+sensors the sources return. A sensor that a source no longer returns is
+removed, with its history and its settings, so a source must only leave
+out a sensor when the device says the sensor is gone.
+
+Sensors are removed when:
+
+- The source ran and the device answered its queries without the
+  sensor. An empty table, or `No Such Object` for a MIB the device does
+  not support, is an answer: the device has no such sensor.
+- The sensor class is disabled with `disabled_sensors` or
+  `disabled_sensors_regex`.
+- The polling method of the sensor is removed from the device.
+
+Sensors are kept when:
+
+- Their class is not discovered, such as the other classes with
+  `-m sensors/<class>`.
+- The polling method is not available, the device did not answer its
+  check. IPMI and unix agent sensors are also kept when the tool reports
+  no sensors.
+- Their source throws. A query that was not answered (a timeout or an
+  authentication failure) means the data may be partial, other
+  exceptions are bugs. Only the sensors of that source are kept, the
+  other sources are still discovered. Sensors discovered before sensors
+  had a source are kept when a source of their class throws.
+
+The rules for a source:
+
+- Call `throwIfConnectionError()` on the queries that decide which
+  sensors exist and how they are identified and read: the tables whose
+  rows become sensors, the checks that choose between products, agents
+  or MIBs, and the values of the index, type, oid or divisor. Helper
+  methods and hooks the source calls follow the same rule. A walk that
+  times out partway returns partial data, the check catches it too.
+- Do not check the queries that only add details, such as descriptions,
+  names, groups, limits or the current value. When they are not
+  answered, the sensors are discovered without the detail until the
+  next discovery, instead of keeping all the sensors of the source
+  unchanged.
+- A query for a MIB the device does not support is answered without
+  data and never throws, so a source can try several MIBs. Return no
+  sensors for an answer without data, otherwise the sensors are never
+  removed.
+- Do not catch exceptions in a source, discovery handles them.
+- A source is kept or updated as a whole. Put tables that give
+  independent sensors in separate sources when one of them should not
+  hold back the others.
+
+The YAML walks are checked. The legacy includes use the old snmp
+functions, which return no data when the device does not answer, and
+cannot tell which queries matter: any query of the includes that is not
+answered keeps all the legacy sensors. Converting an include to a
+source method fixes that.
 
 The attributes of a sensor are:
 
@@ -493,7 +546,7 @@ protected function discoverOpticalPowerSensors(): Collection
         'CM-FACILITY-MIB::cmEthernetTrafficPortTable',
         'CM-PERFORMANCE-MIB::cmEthernetTrafficPortStatsOPT',
         'CM-PERFORMANCE-MIB::cmEthernetTrafficPortStatsOPR',
-    ])->valuesByIndex();
+    ])->throwIfConnectionError()->valuesByIndex();
 
     foreach ($data as $index => $entry) {
         if (($entry['CM-FACILITY-MIB::cmEthernetTrafficPortMediaType'] ?? null) != 'fiber') {

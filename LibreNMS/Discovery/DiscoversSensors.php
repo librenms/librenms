@@ -33,8 +33,9 @@ use LibreNMS\Enum\SensorType;
  * An OS method with this attribute is called by sensor discovery when any of its sensor classes is discovered,
  * the method takes no arguments and returns a Collection of Sensor.
  * The source names the method, its sensors are tagged with it so they are kept when the method throws.
- * Throw only when the data would be partial: call throwIfConnectionError() on the queries,
- * a query without an answer (unsupported, no such object) is no sensors, not an exception.
+ * Call throwIfConnectionError() on the queries that decide which sensors exist and how they are identified and read,
+ * not on those that only add details such as descriptions or limits. An answer without data is no sensors, not an exception.
+ * See "When sensors are kept or removed" in doc/Developing/os/Health-Information.md.
  * Sensors of other classes are dropped, no classes means the method may return any class.
  * An override keeps the source and classes of the method it overrides, unless it has its own attribute.
  */

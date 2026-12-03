@@ -138,7 +138,7 @@ class Openbsd extends Unix implements OSPolling
             'OPENBSD-SENSORS-MIB::sensorDescr',
             'OPENBSD-SENSORS-MIB::sensorValue',
             'OPENBSD-SENSORS-MIB::sensorType',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         foreach ($data as $index => $entry) {
             $value = $entry['OPENBSD-SENSORS-MIB::sensorValue'] ?? null;

@@ -79,7 +79,7 @@ class GwEydfa extends OS
         // class, oid, index, descr, value, divisor, oid of the limits when they are not those of the value
         $readings = [];
 
-        foreach (SnmpQuery::walk('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpTable')->table(1) as $index => $pump) {
+        foreach (SnmpQuery::walk('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpTable')->throwIfConnectionError()->table(1) as $index => $pump) {
             $readings[] = [SensorType::Current, ".1.3.6.1.4.1.17409.1.11.4.1.2.$index", "oaPumpBIAS$index", "BIAS Pump - $index", $pump['NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpBIAS'] ?? null, 1000, null];
             if ($index == 1) {
                 $readings[] = [SensorType::Current, '.1.3.6.1.4.1.17409.1.11.4.1.3.1', 'oaPumpTEC1', 'TEC Pump - 1', $pump['NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpTEC'] ?? null, 100, null];
@@ -89,16 +89,16 @@ class GwEydfa extends OS
 
         // the internal temperature limits are those of commonInternalTemperature
         $readings[] = [SensorType::Temperature, '.1.3.6.1.4.1.17409.1.3.3.2.2.1.12.1', 'commonDeviceInternalTemperature.1', 'Internal Temp',
-            SnmpQuery::get('NSCRTV-HFCEMS-COMMON-MIB::commonDeviceInternalTemperature.1')->value(), 1, '.1.3.6.1.4.1.17409.1.3.1.13.0'];
+            SnmpQuery::get('NSCRTV-HFCEMS-COMMON-MIB::commonDeviceInternalTemperature.1')->throwIfConnectionError()->value(), 1, '.1.3.6.1.4.1.17409.1.3.1.13.0'];
 
-        foreach (SnmpQuery::walk('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaDCPowerVoltage')->pluck() as $index => $voltage) {
+        foreach (SnmpQuery::walk('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaDCPowerVoltage')->throwIfConnectionError()->pluck() as $index => $voltage) {
             $readings[] = [SensorType::Voltage, ".1.3.6.1.4.1.17409.1.11.7.1.2.$index", "oaDCPowerVoltage$index", "DC +5V - $index", $voltage, 10, null];
         }
 
         $readings[] = [SensorType::Dbm, '.1.3.6.1.4.1.17409.1.11.2.0', 'oaOutputOpticalPower.0', 'Per Output Power',
-            SnmpQuery::get('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaOutputOpticalPower.0')->value(), 10, null];
+            SnmpQuery::get('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaOutputOpticalPower.0')->throwIfConnectionError()->value(), 10, null];
         $readings[] = [SensorType::Dbm, '.1.3.6.1.4.1.17409.1.11.3.0', 'oaInputOpticalPower.0', 'Input Power',
-            SnmpQuery::get('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaInputOpticalPower.0')->value(), 10, null];
+            SnmpQuery::get('NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaInputOpticalPower.0')->throwIfConnectionError()->value(), 10, null];
 
         // the limits are indexed by the length prefixed oid of the value
         $limits = SnmpQuery::numericIndex()->walk([
