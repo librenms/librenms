@@ -129,7 +129,7 @@ class Openbsd extends Unix implements OSPolling
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('openbsd-sensors', SensorType::Current, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverOpenbsdSensors(): Collection
     {
         $sensors = new Collection;

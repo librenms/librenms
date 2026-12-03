@@ -76,7 +76,7 @@ class RittalCmcIiiPu extends OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Frequency, SensorType::Percent, SensorType::Power, SensorType::PowerConsumed, SensorType::State, SensorType::Temperature, SensorType::Voltage, SensorType::Waterflow)]
+    #[DiscoversSensors('cmc-iii', SensorType::Current, SensorType::Frequency, SensorType::Percent, SensorType::Power, SensorType::PowerConsumed, SensorType::State, SensorType::Temperature, SensorType::Voltage, SensorType::Waterflow)]
     public function discoverCmcIiiSensors(): Collection
     {
         $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')

@@ -178,7 +178,7 @@ class Netscaler extends \LibreNMS\OS implements OSPolling
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('netscaler-health', SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverHealthCounterSensors(): Collection
     {
         $sensors = new Collection;

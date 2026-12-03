@@ -65,7 +65,7 @@ trait ServerHardware
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Power, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('server-hardware', SensorType::Fanspeed, SensorType::Power, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverServerHardwareSensors(): Collection
     {
         if ($this->hasDellOpenManage()) {

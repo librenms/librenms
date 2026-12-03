@@ -369,21 +369,28 @@ The OS discovers, in this order:
 A sensor replaces earlier sensors of the same class, type and index.
 
 To add sensors, add a protected method to the OS class that returns a
-Collection of `App\Models\Sensor` models, and list the sensor classes
-it returns in its `#[DiscoversSensors(...)]` attribute. The method only
-runs when one of its classes is discovered, and sensors of classes the
-attribute does not list are dropped. Walk a table that has sensors of
+Collection of `App\Models\Sensor` models. Its `#[DiscoversSensors(...)]`
+attribute names the source and lists the sensor classes it returns.
+The method only runs when one of its classes is discovered, and sensors
+of classes the attribute does not list are dropped. Walk a table that has sensors of
 several classes once, in one method that lists all of them. The name of
 the method is free, name it after what it discovers. Methods of a
 parent class and its traits run too, you do not need to call them.
 
 ```php
-#[DiscoversSensors(SensorType::Fanspeed, SensorType::Temperature)]
+#[DiscoversSensors('health', SensorType::Fanspeed, SensorType::Temperature)]
 protected function discoverHealthSensors(): Collection
 ```
 
-An override of a method keeps the classes of its attribute, unless it
-has an attribute of its own.
+The source is a short name for what the method discovers, unique in the
+OS. Its sensors are tagged with it (`sensor_source`), when the method
+throws its existing sensors are kept and the other sources are still
+discovered. Only throw when the data would be partial: call
+`throwIfConnectionError()` on the queries so a walk that timed out keeps
+the sensors. A query the device has no answer for, such as an
+unsupported table, means no sensors and must not throw, or the sensors
+would never be removed. An override of a method keeps the source and classes of its
+attribute, unless it has an attribute of its own.
 
 The attributes of a sensor are:
 
@@ -478,7 +485,7 @@ statistics of CM-PERFORMANCE-MIB. It adds the code to the OS class,
 `LibreNMS/OS/AdvaFsp150.php`:
 
 ```php
-#[DiscoversSensors(SensorType::Dbm)]
+#[DiscoversSensors('optical-power', SensorType::Dbm)]
 protected function discoverOpticalPowerSensors(): Collection
 {
     $sensors = new Collection;

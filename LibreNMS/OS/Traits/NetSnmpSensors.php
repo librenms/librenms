@@ -39,7 +39,7 @@ trait NetSnmpSensors
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('lm-sensors', SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
     public function discoverLmSensors(): Collection
     {
         $sensors = new Collection;
@@ -80,7 +80,7 @@ trait NetSnmpSensors
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Load, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('ups-nut', SensorType::Charge, SensorType::Load, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     public function discoverUpsNutSensors(): Collection
     {
         $sensors = new Collection;

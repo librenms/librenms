@@ -111,7 +111,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current)]
+    #[DiscoversSensors('rpdu-load', SensorType::Current)]
     protected function discoverRackPduLoadSensors(): Collection
     {
         $sensors = new Collection;
@@ -189,7 +189,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Humidity, SensorType::Temperature)]
+    #[DiscoversSensors('environment-probes', SensorType::Humidity, SensorType::Temperature)]
     protected function discoverEnvironmentProbes(): Collection
     {
         $sensors = new Collection;
@@ -289,7 +289,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('contacts', SensorType::State)]
     protected function discoverContactSensors(): Collection
     {
         $sensors = new Collection;
@@ -354,7 +354,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('ems-control', SensorType::State)]
     protected function discoverEmsControlSensors(): Collection
     {
         $sensors = new Collection;
@@ -399,7 +399,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cooling-unit-states', SensorType::State)]
     protected function discoverCoolingUnitStates(): Collection
     {
         $sensors = new Collection;
@@ -440,7 +440,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Runtime)]
+    #[DiscoversSensors('inrow-run-hours', SensorType::Runtime)]
     protected function discoverInRowRunHours(): Collection
     {
         $sensors = new Collection;

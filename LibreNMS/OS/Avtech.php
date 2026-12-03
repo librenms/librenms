@@ -88,7 +88,7 @@ class Avtech extends OS
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Count, SensorType::Humidity, SensorType::Signal, SensorType::State, SensorType::Temperature)]
+    #[DiscoversSensors('roomalert-max', SensorType::Charge, SensorType::Count, SensorType::Humidity, SensorType::Signal, SensorType::State, SensorType::Temperature)]
     protected function discoverRoomAlertMaxSensors(): Collection
     {
         $sensors = new Collection;
@@ -162,7 +162,7 @@ class Avtech extends OS
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Humidity, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('roomalert-32e', SensorType::Humidity, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverRoomAlert32eSensors(): Collection
     {
         $sensors = new Collection;

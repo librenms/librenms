@@ -32,8 +32,11 @@ use LibreNMS\Enum\SensorType;
 /**
  * An OS method with this attribute is called by sensor discovery when any of its sensor classes is discovered,
  * the method takes no arguments and returns a Collection of Sensor.
+ * The source names the method, its sensors are tagged with it so they are kept when the method throws.
+ * Throw only when the data would be partial: call throwIfConnectionError() on the queries,
+ * a query without an answer (unsupported, no such object) is no sensors, not an exception.
  * Sensors of other classes are dropped, no classes means the method may return any class.
- * An override keeps the classes of the method it overrides, unless it has its own attribute.
+ * An override keeps the source and classes of the method it overrides, unless it has its own attribute.
  */
 #[Attribute(Attribute::TARGET_METHOD)]
 final readonly class DiscoversSensors
@@ -41,7 +44,7 @@ final readonly class DiscoversSensors
     /** @var list<SensorType> */
     public array $types;
 
-    public function __construct(SensorType ...$types)
+    public function __construct(public string $source, SensorType ...$types)
     {
         $this->types = array_values($types);
     }

@@ -181,7 +181,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors]
+    #[DiscoversSensors('rpigpiomonitor')]
     protected function discoverRpiGpioMonitorSensors(): Collection
     {
         $sensors = new Collection;
@@ -265,7 +265,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Current, SensorType::Frequency, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('linux', SensorType::Charge, SensorType::Current, SensorType::Frequency, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverLinuxSensors(): Collection
     {
         $sensors = new Collection;

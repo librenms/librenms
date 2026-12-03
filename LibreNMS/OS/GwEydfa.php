@@ -40,7 +40,7 @@ class GwEydfa extends OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('power-supplies', SensorType::State)]
     protected function discoverPowerSupplySensors(): Collection
     {
         $sensors = new Collection;
@@ -71,7 +71,7 @@ class GwEydfa extends OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('amplifier', SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverAmplifierSensors(): Collection
     {
         $sensors = new Collection;

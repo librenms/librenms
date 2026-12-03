@@ -131,7 +131,7 @@ class Cumulus extends \LibreNMS\OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cumulus-hardware-state', SensorType::State)]
     protected function discoverHardwareStateSensors(): Collection
     {
         $sensors = new Collection;

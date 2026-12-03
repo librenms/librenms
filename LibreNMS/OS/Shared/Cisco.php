@@ -1409,7 +1409,7 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Count)]
+    #[DiscoversSensors('cisco-count', SensorType::Count)]
     protected function discoverCiscoCountSensors(): Collection
     {
         $sensors = new Collection;
@@ -1437,7 +1437,7 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Temperature)]
+    #[DiscoversSensors('cisco-temperature', SensorType::Temperature)]
     protected function discoverCiscoTemperatureSensors(): Collection
     {
         $sensors = new Collection;
@@ -1476,7 +1476,7 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cisco-state', SensorType::State)]
     protected function discoverCiscoStateSensors(): Collection
     {
         $sensors = new Collection;

@@ -50,7 +50,7 @@ class Beagleboard extends Linux implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Temperature)]
+    #[DiscoversSensors('beagleboard', SensorType::Temperature)]
     protected function discoverBeagleboardSensors(): Collection
     {
         $sensors = new Collection;
