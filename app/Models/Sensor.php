@@ -34,6 +34,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
         'sensor_oid',
         'sensor_index',
         'sensor_type',
+        'sensor_source',
         'sensor_descr',
         'sensor_divisor',
         'sensor_current',
