@@ -43,7 +43,6 @@ follow. Do not do these steps, because the package does them:
 
 - [Add librenms user](Install-LibreNMS.md#add-librenms-user)
 - [Download LibreNMS](Install-LibreNMS.md#download-librenms)
-- [Set permissions](Install-LibreNMS.md#set-permissions)
 - [Enable lnms command completion](Install-LibreNMS.md#enable-lnms-command-completion)
 - [Enable logrotate](Install-LibreNMS.md#enable-logrotate)
 
@@ -56,7 +55,10 @@ setup](#complete-the-setup) does them:
 
 Do the other steps of the guide, with these differences for Gentoo:
 
-- Install a web server, for example `www-servers/nginx`.
+- [Set permissions](Install-LibreNMS.md#set-permissions): only run
+  `chmod 771 /opt/librenms`, so that the web server can enter the
+  directory. The package sets the owner. The first run of the command
+  in [Complete the setup](#complete-the-setup) sets the ACLs.
 - [Set timezone](Install-LibreNMS.md#set-timezone): the PHP
   configuration files are `/etc/php/cli-php8.x/php.ini` and
   `/etc/php/fpm-php8.x/php.ini`. Use your PHP version for `8.x`. When
@@ -67,6 +69,14 @@ Do the other steps of the guide, with these differences for Gentoo:
 - [Configure PHP-FPM](Install-LibreNMS.md#configure-php-fpm): put the
   pool file in `/etc/php/fpm-php8.x/fpm.d/`. Start PHP-FPM with
   `rc-update add php-fpm default` and `rc-service php-fpm start`.
+- [Configure Web Server](Install-LibreNMS.md#configure-web-server): for
+  NGINX, install `www-servers/nginx`, create the directory
+  `/etc/nginx/conf.d` and put the `server` block in
+  `/etc/nginx/conf.d/librenms.conf`. The Gentoo `nginx.conf` does not
+  read that directory, so add `include /etc/nginx/conf.d/*.conf;` to its
+  `http` block. Gentoo also renames `fastcgi.conf` to `fastcgi_params`:
+  write `include fastcgi_params;` instead of `include fastcgi.conf;`.
+  There is no default site to remove.
 - Use `rc-update` and `rc-service` instead of `systemctl` on OpenRC.
 
 ## Complete the setup
