@@ -34,7 +34,7 @@ class DevCollectSnmprec extends LnmsCommand
 {
     // -Ox prints every string as a Hex-STRING, so a line break, quote or backslash in it needs no parsing.
     // -Ih is needed too: a display hint wins over -Ox.
-    private const SNMP_OPTIONS = ['-OUnebx', '-Ih'];
+    private const array SNMP_OPTIONS = ['-OUnebx', '-Ih'];
 
     protected $name = 'dev:collect-snmprec';
     protected bool $developer = true;
