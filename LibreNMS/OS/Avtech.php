@@ -74,7 +74,12 @@ class Avtech extends OS
 
         // the S models have the bare enterprise oid
         if (! preg_match(self::PRODUCT_OID, $oid)) {
-            $oid = (string) array_key_first(SnmpQuery::cache()->numeric()->next('.1.3.6.1.4.1.20916.1')->throwIfConnectionError()->values());
+            $response = SnmpQuery::cache()->numeric()->next('.1.3.6.1.4.1.20916.1');
+            if ($response->hasConnectionError()) {
+                return true;
+            }
+
+            $oid = (string) array_key_first($response->values());
         }
 
         return preg_match(self::PRODUCT_OID, $oid, $matches) && (int) $matches[1] === $product;
