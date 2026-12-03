@@ -113,7 +113,7 @@ class Prometheus extends BaseDatastore
         foreach ($tags as $t => $v) {
             if ($v !== null) {
                 // label names starting with __ are reserved by prometheus
-                $label = preg_replace('/^_{2,}/', '_', $this->name((string) $t));
+                $label = preg_replace('/^_{2,}/', '_', $this->name((string) $t, label: true));
                 if (isset($labels[$label])) {
                     Log::debug("Prometheus: tag $t is sent as $label, which another tag of $measurement is also sent as");
                 }
@@ -151,11 +151,12 @@ class Prometheus extends BaseDatastore
 
     /**
      * A name prometheus accepts for a metric or a label: characters it does not allow become _,
-     * a name starting with a digit gets a leading _. copy-on-write-faults is sent as copy_on_write_faults, 5min as _5min.
+     * a name starting with a digit gets a leading _. Metric names may hold colons, labels may not.
+     * copy-on-write-faults is sent as copy_on_write_faults, 5min as _5min, foo:bar as foo:bar or the label foo_bar.
      */
-    private function name(string $name): string
+    private function name(string $name, bool $label = false): string
     {
-        $name = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+        $name = preg_replace($label ? '/[^a-zA-Z0-9_]/' : '/[^a-zA-Z0-9_:]/', '_', $name);
 
         return preg_match('/^[0-9]/', $name) ? "_$name" : $name;
     }

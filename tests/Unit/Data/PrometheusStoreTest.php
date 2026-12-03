@@ -157,6 +157,19 @@ final class PrometheusStoreTest extends TestCase
             $request->body() == "__x 1\n");
     }
 
+    public function testMetricNamesKeepTheirColonsAndLabelsDoNot(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['foo:bar' => 1, 'foo_bar' => 2], ['zone:a' => 'x'], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/zone_a/x' &&
+            $request->body() == "foo:bar 1\nfoo_bar 2\n");
+    }
+
     public function testPrefixedFieldsStartingWithADigitKeepTheirName(): void
     {
         LaravelHttp::fake([
