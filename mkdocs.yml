@@ -159,6 +159,7 @@ nav:
     - Installing LibreNMS: Installation/Install-LibreNMS.md
     - Other Methods:
       - Docker: Installation/Docker.md
+      - Gentoo: Installation/Gentoo.md
       - Virtual machines: Installation/Images.md
     - Choosing a release: General/Releases.md
     - Updating: General/Updating.md
