@@ -608,30 +608,30 @@ return [
         ],
     ],
     'secret' => [
-        'title' => '機密',
+        'title' => '連線認證',
         'viewAll' => [
-            'label' => '檢視所有機密',
-            'description' => '檢視所有機密',
+            'label' => '檢視所有連線認證',
+            'description' => '檢視所有連線認證',
         ],
         'view' => [
-            'label' => '檢視機密',
-            'description' => '檢視使用者可存取裝置所用的機密',
+            'label' => '檢視連線認證',
+            'description' => '檢視使用者可存取裝置所用的連線認證',
         ],
         'create' => [
-            'label' => '新增機密',
-            'description' => '新增機密',
+            'label' => '新增連線認證',
+            'description' => '新增連線認證',
         ],
         'update' => [
-            'label' => '編輯機密',
-            'description' => '修改機密',
+            'label' => '編輯連線認證',
+            'description' => '修改連線認證',
         ],
         'delete' => [
-            'label' => '刪除機密',
-            'description' => '移除未使用的機密',
+            'label' => '刪除連線認證',
+            'description' => '移除未使用的連線認證',
         ],
         'unmask' => [
-            'label' => '顯示機密內容',
-            'description' => '檢視密碼與社群字串等機密的實際內容',
+            'label' => '顯示連線認證內容',
+            'description' => '檢視密碼與社群字串等連線認證的實際內容',
             'risk' => '會以明文顯示認證資訊。',
         ],
     ],
