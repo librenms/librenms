@@ -19,8 +19,7 @@ final class CustomMapApiTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    /** @var array<string, string> */
-    private const JSON_API_HEADERS = ['Content-Type' => 'application/vnd.api+json', 'Accept' => 'application/vnd.api+json'];
+    private const array JSON_API_HEADERS = ['Content-Type' => 'application/vnd.api+json', 'Accept' => 'application/vnd.api+json'];
 
     protected function setUp(): void
     {
@@ -284,6 +283,43 @@ final class CustomMapApiTest extends DBTestCase
         ], self::JSON_API_HEADERS)->assertOk();
 
         $this->assertSame(0, $map->nodes()->count());
+    }
+
+    public function testLayoutUpdateRequiresNodesAndEdgesToBePresent(): void
+    {
+        $map = $this->createMap();
+        $map->nodes()->forceCreate(['label' => 'n', 'style' => 'box', 'size' => 25, 'border_width' => 1, 'text_face' => 'arial', 'text_size' => 14, 'text_colour' => '#000', 'x_pos' => 0, 'y_pos' => 0]);
+        $this->actingAsAdmin();
+
+        // an empty body must not be silently treated as "clear everything"
+        $this->putJson("/api/v1/custom-maps/$map->custom_map_id/layout", [], self::JSON_API_HEADERS)
+            ->assertStatus(422);
+
+        $this->assertSame(1, $map->nodes()->count());
+    }
+
+    public function testLayoutUpdateCanRewireAnEdgeAwayFromARemovedNode(): void
+    {
+        $map = $this->createMap();
+        $oldNode = $map->nodes()->forceCreate(array_merge(['label' => 'old', 'style' => 'box', 'size' => 25, 'border_width' => 1, 'text_face' => 'arial', 'text_size' => 14, 'text_colour' => '#000', 'x_pos' => 0, 'y_pos' => 0]));
+        $keptNode = $map->nodes()->forceCreate(array_merge(['label' => 'kept', 'style' => 'box', 'size' => 25, 'border_width' => 1, 'text_face' => 'arial', 'text_size' => 14, 'text_colour' => '#000', 'x_pos' => 0, 'y_pos' => 0]));
+        $edge = $map->edges()->forceCreate(array_merge(['custom_map_node1_id' => $oldNode->custom_map_node_id, 'custom_map_node2_id' => $keptNode->custom_map_node_id, 'reverse' => 0, 'showpct' => 1, 'showbps' => 1, 'style' => 'line', 'text_face' => 'arial', 'text_size' => 12, 'text_colour' => '#000', 'text_align' => 'horizontal', 'mid_x' => 0, 'mid_y' => 0]));
+        $this->actingAsAdmin();
+
+        // $oldNode is omitted (and therefore removed), while the edge that used
+        // to point at it is kept and rewired to a new node in the same request
+        $response = $this->putJson("/api/v1/custom-maps/$map->custom_map_id/layout", [
+            'nodes' => [
+                $this->nodePayload(['id' => $keptNode->custom_map_node_id, 'label' => 'kept']),
+                $this->nodePayload(['tempId' => 'n1', 'label' => 'new']),
+            ],
+            'edges' => [
+                $this->edgePayload(['id' => $edge->custom_map_edge_id, 'sourceNodeId' => 'n1', 'targetNodeId' => $keptNode->custom_map_node_id]),
+            ],
+        ], self::JSON_API_HEADERS)->assertOk();
+
+        $this->assertCount(1, $response->json('meta.edges'));
+        $this->assertSame(1, $map->edges()->count());
     }
 
     public function testLayoutUpdateRequiresUpdatePermission(): void

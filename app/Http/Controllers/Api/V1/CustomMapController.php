@@ -60,7 +60,7 @@ class CustomMapController extends Controller
         $map->newedgeconfig = [];
         $map->save();
 
-        return (new CustomMapResource($map))
+        return new CustomMapResource($map)
             ->response()
             ->setStatusCode(201)
             ->header('Location', route('api.v1.custom-maps.show', $map->custom_map_id));

@@ -22,12 +22,8 @@ class CustomMapLayoutController extends Controller
     public function show(Request $request, CustomMap $customMap): MetaDocument
     {
         $this->authorize('view', $customMap);
-        $customMap->load('nodes', 'edges');
 
-        return new MetaDocument([
-            'nodes' => $customMap->nodes->map($this->nodeToArray(...))->values()->all(),
-            'edges' => $customMap->edges->map($this->edgeToArray(...))->values()->all(),
-        ]);
+        return $this->renderLayout($customMap);
     }
 
     public function update(Request $request, CustomMap $customMap): MetaDocument
@@ -35,7 +31,7 @@ class CustomMapLayoutController extends Controller
         $this->authorize('update', $customMap);
 
         $data = $request->validate([
-            'nodes' => ['array'],
+            'nodes' => ['present', 'array'],
             'nodes.*.id' => ['nullable', 'integer'],
             'nodes.*.tempId' => ['nullable', 'string'],
             'nodes.*.deviceId' => ['nullable', 'integer'],
@@ -56,7 +52,7 @@ class CustomMapLayoutController extends Controller
             'nodes.*.position' => ['required', 'array'],
             'nodes.*.position.x' => ['required', 'integer'],
             'nodes.*.position.y' => ['required', 'integer'],
-            'edges' => ['array'],
+            'edges' => ['present', 'array'],
             'edges.*.id' => ['nullable', 'integer'],
             'edges.*.sourceNodeId' => ['required'],
             'edges.*.targetNodeId' => ['required'],
@@ -78,10 +74,20 @@ class CustomMapLayoutController extends Controller
         ]);
 
         DB::transaction(function () use ($customMap, $data): void {
-            $this->replaceLayout($customMap, $data['nodes'] ?? [], $data['edges'] ?? []);
+            $this->replaceLayout($customMap, $data['nodes'], $data['edges']);
         });
 
-        return $this->show($request, $customMap->fresh());
+        return $this->renderLayout($customMap->fresh());
+    }
+
+    private function renderLayout(CustomMap $customMap): MetaDocument
+    {
+        $customMap->load('nodes', 'edges');
+
+        return new MetaDocument([
+            'nodes' => $customMap->nodes->map($this->nodeToArray(...))->values()->all(),
+            'edges' => $customMap->edges->map($this->edgeToArray(...))->values()->all(),
+        ]);
     }
 
     /**
@@ -125,10 +131,6 @@ class CustomMapLayoutController extends Controller
             }
         }
 
-        foreach ($existingNodes as $removed) {
-            $removed->delete();
-        }
-
         foreach ($edges as $edge) {
             $dbEdge = isset($edge['id']) ? $existingEdges->pull($edge['id']) : null;
             abort_if(isset($edge['id']) && $dbEdge === null, 404, 'Edge ' . ($edge['id'] ?? '') . ' not found.');
@@ -153,6 +155,12 @@ class CustomMapLayoutController extends Controller
         }
 
         foreach ($existingEdges as $removed) {
+            $removed->delete();
+        }
+
+        // deleted last: an edge still pointing at one of these would otherwise
+        // cascade-delete with it before the edge update above could rewire it
+        foreach ($existingNodes as $removed) {
             $removed->delete();
         }
     }
