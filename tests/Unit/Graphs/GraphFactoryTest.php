@@ -3,6 +3,7 @@
 namespace LibreNMS\Tests\Unit\Graphs;
 
 use App\Data\Graphing\GraphParameters;
+use App\Graphs\Application\OslvMonitorGraph;
 use App\Graphs\Bill\HistoricbitsGraph;
 use App\Graphs\Device\NetstatIpGraph;
 use App\Graphs\GraphFactory;
@@ -83,6 +84,35 @@ class GraphFactoryTest extends TestCase
         $this->assertContains('historicbits', $bill);
         $this->assertContains('bits', $bill);
         $this->assertNotContains('bill', $bill);
+    }
+
+    public function test_a_family_class_draws_the_subtypes_it_lists(): void
+    {
+        $factory = new GraphFactory;
+
+        $this->assertInstanceOf(OslvMonitorGraph::class, $factory->graphFor(new GraphParameters(['type' => 'application_oslv_monitor_rss'])));
+        $this->assertInstanceOf(OslvMonitorGraph::class, $factory->graphFor(new GraphParameters(['type' => 'application_oslv_monitor_cgroups_zswap_activity'])));
+    }
+
+    public function test_a_family_class_does_not_draw_subtypes_it_does_not_list(): void
+    {
+        foreach (['application_oslv_monitor', 'application_oslv_monitor_nope'] as $type) {
+            try {
+                (new GraphFactory)->graphFor(new GraphParameters(['type' => $type]));
+                $this->fail("$type should not be a graph");
+            } catch (InvalidGraph) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_it_lists_the_subtypes_of_family_classes(): void
+    {
+        $application = (new GraphFactory)->subtypes('application');
+
+        $this->assertContains('oslv_monitor_rss', $application);
+        $this->assertContains('ntp_client_offset', $application);
+        $this->assertNotContains('oslv_monitor', $application);
     }
 
     public function test_framework_classes_are_not_graph_types(): void
