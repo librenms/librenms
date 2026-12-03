@@ -19,7 +19,6 @@ echo 'Comware ';
 
 $entphydata = DeviceCache::getPrimary()->entityPhysical()
     ->whereIn('entPhysicalClass', ['module', 'sensor'])
-    // The 1950 also lists a nameless module inside a virtual container that repeats the board temperature
     ->where('entPhysicalName', '!=', '')
     ->orderBy('entPhysicalIndex')
     ->get(['entPhysicalIndex', 'entPhysicalClass', 'entPhysicalName'])
