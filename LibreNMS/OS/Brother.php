@@ -102,7 +102,7 @@ class Brother extends Shared\Printer implements OSDiscovery
         }
 
         // prtMarkerMarkTech inkjetAqueous(12), inkjetSolid(13), inkjetOther(14)
-        $supply = in_array(SnmpQuery::get('Printer-MIB::prtMarkerMarkTech.1.1')->throwIfConnectionError()->value(), ['12', '13', '14']) ? 'Ink' : 'Toner';
+        $supply = in_array(SnmpQuery::get('Printer-MIB::prtMarkerMarkTech.1.1')->value(), ['12', '13', '14']) ? 'Ink' : 'Toner';
 
         foreach (self::MAINTENANCE_LIFE as $code => $descr) {
             $descr = sprintf($descr, $supply);
