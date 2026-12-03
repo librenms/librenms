@@ -90,6 +90,21 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(2, $device->ports()->count());
     }
 
+    public function testDiscoveryKeepsTheLivePortWhenItsIndexMovesAndARetiredPortSharesItsName(): void
+    {
+        LibrenmsConfig::set('default_port_association_mode', 'ifName');
+        $device = Device::factory()->create(['os' => 'generic']);
+        $identity = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one'];
+        $live = $device->ports()->create(['ifIndex' => 1] + $identity);
+        $retired = $device->ports()->create(['ifIndex' => 2, 'deleted' => true] + $identity);
+
+        $this->discoverRows($device, [['ifIndex' => 3] + $identity]);
+
+        $this->assertDatabaseHas('ports', ['port_id' => $live->port_id, 'ifIndex' => 3, 'deleted' => 0]);
+        $this->assertDatabaseHas('ports', ['port_id' => $retired->port_id, 'ifIndex' => 2, 'deleted' => 1]);
+        $this->assertDatabaseCount('ports', 2);
+    }
+
     public function testPollingUsesExistingPortsAndProducesConsecutiveCounterSamples(): void
     {
         $this->freezeTime();
@@ -325,6 +340,40 @@ final class PortsTest extends InMemoryDbTestCase
         Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(100000000))->andReturn(true);
         $module->poll($os, $store);
         $this->assertEquals($port->ifSpeed, $port->fresh()->ifSpeed_prev);
+        $this->travel(300)->seconds();
+        $module->poll($os, $store);
+    }
+
+    public function testFailedRrdTuningLeavesTheSpeedIncreasePendingForTheNextSample(): void
+    {
+        $this->freezeTime();
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create(['os' => 'generic']);
+        $device->setAttrib('ifName_tune:eth1', 'true');
+        $port = $device->ports()->create([
+            'ifIndex' => 1, 'ifName' => 'eth1', 'ifSpeed' => 1000000000, 'ifSpeed_prev' => 100000000,
+        ]);
+        $os = $this->os($device);
+        $os->expects('pollPorts')->times(3)->andReturn(
+            [['ifIndex' => 1, 'ifInOctets' => 12]],
+            [['ifIndex' => 1, 'ifInOctets' => 42]],
+            [['ifIndex' => 1, 'ifInOctets' => 72]],
+        );
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->expects('put')->times(3);
+        Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(1000000000))
+            ->times(4)->andReturn(false, false, false, true);
+        $module = new Ports;
+
+        $module->poll($os, $store);
+        $port->refresh();
+        $this->assertEquals(100000000, $port->ifSpeed_prev);
+        $this->assertEquals(12, $port->ifInOctets);
+
+        $this->travel(300)->seconds();
+        $module->poll($os, $store);
+        $this->assertEquals(1000000000, $port->fresh()->ifSpeed_prev);
+
         $this->travel(300)->seconds();
         $module->poll($os, $store);
     }
