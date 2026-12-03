@@ -67,8 +67,11 @@ Do the other steps of the guide, with these differences for Gentoo:
 - [Configure MariaDB](Install-LibreNMS.md#configure-mariadb): for a new
   MariaDB installation, first run `emerge --config dev-db/mariadb`.
 - [Configure PHP-FPM](Install-LibreNMS.md#configure-php-fpm): put the
-  pool file in `/etc/php/fpm-php8.x/fpm.d/`. Start PHP-FPM with
-  `rc-update add php-fpm default` and `rc-service php-fpm start`.
+  pool file in `/etc/php/fpm-php8.x/fpm.d/`. Gentoo's `www.conf` leaves
+  `listen.owner` commented out, so the socket belongs to root and the web
+  server cannot connect to it: also set `listen.owner = nginx` (`apache`
+  for Apache). Start PHP-FPM with `rc-update add php-fpm default` and
+  `rc-service php-fpm start`.
 - [Configure Web Server](Install-LibreNMS.md#configure-web-server): for
   NGINX, install `www-servers/nginx`, create the directory
   `/etc/nginx/conf.d` and put the `server` block in
