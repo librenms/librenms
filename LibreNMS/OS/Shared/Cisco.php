@@ -1409,7 +1409,7 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Count)]
+    #[DiscoversSensors('cisco-count', SensorType::Count)]
     protected function discoverCiscoCountSensors(): Collection
     {
         $sensors = new Collection;
@@ -1418,7 +1418,7 @@ class Cisco extends OS implements
             ['CISCO-WAN-3G-MIB::c3gGsmNumberOfNearbyCell', '.1.3.6.1.4.1.9.9.661.1.3.4.1.1.5', 'Nearby cells'],
             ['CISCO-WAN-CELL-EXT-MIB::cwceLteCurrOperatingBand', '.1.3.6.1.4.1.9.9.817.1.1.1.1.1.6', 'Cellular operating band'],
         ] as [$oid, $numOid, $descr]) {
-            foreach (SnmpQuery::walk($oid)->pluck() as $index => $value) {
+            foreach (SnmpQuery::walk($oid)->throwIfConnectionError()->pluck() as $index => $value) {
                 $sensors->push(new Sensor([
                     'sensor_class' => 'count',
                     'sensor_oid' => "$numOid.$index",
@@ -1437,12 +1437,12 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Temperature)]
+    #[DiscoversSensors('cisco-temperature', SensorType::Temperature)]
     protected function discoverCiscoTemperatureSensors(): Collection
     {
         $sensors = new Collection;
 
-        $data = SnmpQuery::hideMib()->enumStrings()->walk('CISCO-ENVMON-MIB::ciscoEnvMonTemperatureStatusTable')->valuesByIndex();
+        $data = SnmpQuery::hideMib()->enumStrings()->walk('CISCO-ENVMON-MIB::ciscoEnvMonTemperatureStatusTable')->throwIfConnectionError()->valuesByIndex();
         foreach ($data as $index => $entry) {
             if (isset($entry['ciscoEnvMonTemperatureStatusValue']) && ($entry['ciscoEnvMonTemperatureState'] ?? null) != 'notPresent' && ! empty($entry['ciscoEnvMonTemperatureStatusDescr'])) {
                 $sensors->push(new Sensor([
@@ -1458,7 +1458,7 @@ class Cisco extends OS implements
             }
         }
 
-        foreach (SnmpQuery::walk('CISCO-WAN-3G-MIB::c3gModemTemperature')->pluck() as $index => $value) {
+        foreach (SnmpQuery::walk('CISCO-WAN-3G-MIB::c3gModemTemperature')->throwIfConnectionError()->pluck() as $index => $value) {
             $sensors->push(new Sensor([
                 'sensor_class' => 'temperature',
                 'sensor_oid' => ".1.3.6.1.4.1.9.9.661.1.1.1.12.$index",
@@ -1476,14 +1476,14 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cisco-state', SensorType::State)]
     protected function discoverCiscoStateSensors(): Collection
     {
         $sensors = new Collection;
         $stack = ['CISCO-STACKWISE-MIB::cswGlobals', 'CISCO-STACKWISE-MIB::cswSwitchRole', 'CISCO-STACKWISE-MIB::cswSwitchState', 'CISCO-STACKWISE-MIB::cswStackPortOperStatus'];
         // some 15.x switches report stacking when they are not stacked
-        $skipStack = SnmpQuery::enumStrings()->get('CISCO-STACKWISE-MIB::cswRingRedundant.0')->value() == 'false'
-            && count(SnmpQuery::walk('CISCO-STACKWISE-MIB::cswSwitchRole')->values()) <= 1;
+        $skipStack = SnmpQuery::enumStrings()->get('CISCO-STACKWISE-MIB::cswRingRedundant.0')->throwIfConnectionError()->value() == 'false'
+            && count(SnmpQuery::walk('CISCO-STACKWISE-MIB::cswSwitchRole')->throwIfConnectionError()->values()) <= 1;
         $switchRole = 0;
         $switchState = 0;
 
@@ -1512,7 +1512,7 @@ class Cisco extends OS implements
                 continue;
             }
 
-            $data = SnmpQuery::hideMib()->walk($oid)->valuesByIndex();
+            $data = SnmpQuery::hideMib()->walk($oid)->throwIfConnectionError()->valuesByIndex();
             if (empty($data)) {
                 continue;
             }
@@ -1524,7 +1524,7 @@ class Cisco extends OS implements
             }
 
             // StackWise Virtual always reports false for cswRingRedundant, it has no meaning there
-            if (($data[0]['cswRingRedundant'] ?? null) == 2 && SnmpQuery::get('ENTITY-MIB::entPhysicalName.1')->value() == 'Virtual Stack') {
+            if (($data[0]['cswRingRedundant'] ?? null) == 2 && SnmpQuery::get('ENTITY-MIB::entPhysicalName.1')->throwIfConnectionError()->value() == 'Virtual Stack') {
                 continue;
             }
 
