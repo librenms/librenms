@@ -58,7 +58,7 @@ class Ipv6Addresses implements Module
             $ips = $os->discoverIpv6Addresses();
         }
         if ($ips->isEmpty()) {
-            $ips = $this->discoverIpMib($os);
+            $ips = $this->discoverIpMib($os->getDevice());
         }
         if ($ips->isEmpty()) {
             $ips = $this->discoverIpv6Mib($os->getDevice());
@@ -145,13 +145,13 @@ class Ipv6Addresses implements Module
      *
      * @return Collection<int, Ipv6Address>
      */
-    private function discoverIpMib(OS $os): Collection
+    private function discoverIpMib(Device $device): Collection
     {
-        $device = $os->getDevice();
         $ips = new Collection;
         foreach ($device->getVrfContexts() as $context_name) {
             $prefixOrigins = null; // only walked if a row needs it
-            $ips = $ips->merge($os->walkIpAddressTable($context_name)
+            $ips = $ips->merge(SnmpQuery::context($context_name)->cache()->allowUnordered()->enumStrings()
+                ->walk('IP-MIB::ipAddressTable')
                 ->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins) {
                     if (! in_array($ipAddressAddrType, ['ipv6', 'ipv6z'])) {
                         return null;

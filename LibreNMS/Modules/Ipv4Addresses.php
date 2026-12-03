@@ -81,7 +81,7 @@ class Ipv4Addresses implements Module
             $ips = $os->discoverIpv4Addresses();
         }
         if ($ips->isEmpty()) {
-            $ips = $this->discoverIpMib($os);
+            $ips = $this->discoverIpMib($os->getDevice());
         }
 
         // Fetch all networks with blank contexts
@@ -196,15 +196,15 @@ class Ipv4Addresses implements Module
      *
      * @return Collection<int, Ipv4Address>
      */
-    private function discoverIpMib(OS $os): Collection
+    private function discoverIpMib(Device $device): Collection
     {
-        $device = $os->getDevice();
         $ips = new Collection;
         foreach ($device->getVrfContexts() as $context_name) {
             $prefixes = null;
             $hasBroadcast = false;
             $ifIndexes = [];
-            $modernResponse = $os->walkIpAddressTable($context_name);
+            $modernResponse = SnmpQuery::context($context_name)->cache()->allowUnordered()->enumStrings()
+                ->walk('IP-MIB::ipAddressTable');
             if ($modernResponse->hasConnectionError()) {
                 // A partial result looks complete to needsLegacyTable(), and the sync would drop the rows it is missing.
                 Log::warning('Failed to walk ipAddressTable, falling back to ipAddrTable');
