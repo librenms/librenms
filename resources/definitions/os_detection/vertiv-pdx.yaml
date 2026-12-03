@@ -1,5 +1,5 @@
-os: vertiv-gateway
-text: 'Vertiv Monitoring Gateway'
+os: vertiv-pdx
+text: 'Vertiv Liebert PDX/PCW/CWA'
 type: environment
 icon: vertiv
 mib_dir: liebert
