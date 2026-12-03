@@ -120,6 +120,13 @@ def satisfies(installed, op, wanted):
     return COMPARE[op](have_key, want_key)
 
 
+def valid_specifier(op, wanted):
+    # PEP 440: a .* suffix only goes with == and !=, and ~= needs at least two release numbers
+    if wanted.endswith(".*"):
+        return op in ("==", "!=")
+    return op != "~=" or "." in wanted.split("!")[-1]
+
+
 def parse_requirements(filename):
     try:
         with open(filename, "r", encoding="utf-8") as file_handle:
@@ -145,7 +152,11 @@ def parse_requirements(filename):
                 for specifier in match.group(2).split(",")
                 if specifier.strip()
             ]
-        if not match or None in specifiers:
+        if (
+            not match
+            or None in specifiers
+            or not all(valid_specifier(*specifier.groups()) for specifier in specifiers)
+        ):
             print('WARNING: Cannot check the requirement "{}"'.format(line))
             sys.exit(3)
         requirements.append(
