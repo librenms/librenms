@@ -109,12 +109,10 @@ return [
         'description' => '從裝置收集 SNMP 資料，供 snmpsim 測試檔使用',
         'help' => '將探索與輪詢使用的 OID 收集到 tests/snmpsim/<os>_<model>.snmprec。裝置必須被偵測為它自己的作業系統，而非 generic。
 
-',
-        0 => '範例：
+範例：
   lnms dev:collect-snmprec 123 -M wrt54g
 
-',
-        1 => '使用 -v 顯示擷取的 OID，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
+使用 -v 顯示擷取的 OID，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
         'arguments' => [
             'device' => '要收集資料的裝置 ID、IP 或主機名稱（省略時會詢問）',
         ],
@@ -153,14 +151,12 @@ return [
         'description' => '從 snmpsim 錄製檔產生 JSON 測試資料',
         'help' => '重新產生檔名以指定前置字串開頭的既有 JSON 測試資料檔。
 
-',
-        0 => '範例：
+範例：
   lnms dev:generate-test-data routeros
   lnms dev:generate-test-data all
   lnms dev:generate-test-data ios_ --modules=ports,sensors
 
-',
-        1 => '使用 -v 顯示探索與輪詢器輸出，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
+使用 -v 顯示探索與輪詢器輸出，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
         'arguments' => [
             'prefix' => '處理以此前置字串開頭的既有 JSON 測試資料檔（ios 會符合 iosxe 與 ios_*，ios_ 只符合 ios 變體），或指定 "all"',
         ],
@@ -282,7 +278,7 @@ return [
     'device:ping' => [
         'description' => 'Ping 裝置並記錄回應資料',
         'arguments' => [
-            'device spec' => '要 Ping 的裝置：<裝置 ID>、<主機名稱/IP>、all 其一',
+            'device spec' => '要 Ping 的裝置：<裝置 ID>、<主機名稱/IP>、all、fast 其一（fast 會 Ping 所有裝置並更新圖表與狀態）',
         ],
         'options' => [
             'groups' => '要 ping 的群組 ID，可指定多次以涵蓋多個群組。（僅在 fast 模式下有效）',

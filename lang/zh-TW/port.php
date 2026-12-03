@@ -211,11 +211,11 @@ return [
             'channels' => '通道：:channels',
         ],
         'metrics' => [
-            'power-tx' => '發射功率｜通道 :channel 發射功率',
-            'power-rx' => '接收功率｜通道 :channel 接收功率',
-            'bias' => '偏壓｜通道 :channel 偏壓',
-            'temperature' => '溫度｜通道 :channel 溫度',
-            'voltage' => '電壓｜通道 :channel 電壓',
+            'power-tx' => '發射功率|通道 :channel 發射功率',
+            'power-rx' => '接收功率|通道 :channel 接收功率',
+            'bias' => '偏壓|通道 :channel 偏壓',
+            'temperature' => '溫度|通道 :channel 溫度',
+            'voltage' => '電壓|通道 :channel 電壓',
         ],
         'units' => [
             'power-tx' => 'dBm',
