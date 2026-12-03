@@ -132,6 +132,19 @@ final class PrometheusStoreTest extends TestCase
         LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "libre_nms_rss 1\n");
     }
 
+    public function testPrefixedFieldsStartingWithADigitKeepTheirName(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+        LibrenmsConfig::set('prometheus.prefix', 'librenms');
+
+        app(Prometheus::class)->write('app', ['5min' => 1], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "librenms_5min 1\n");
+    }
+
     public function testMetricIdentityIsTheInstance(): void
     {
         LaravelHttp::fake([

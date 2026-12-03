@@ -58,9 +58,10 @@ class Prometheus extends BaseDatastore
             $this->client = $this->client->withBasicAuth($user, $passwd);
         }
 
+        // sanitized with each field, a name only needs a leading _ when the whole of it starts with a digit
         $this->prefix = LibrenmsConfig::get('prometheus.prefix', '');
         if ($this->prefix) {
-            $this->prefix = $this->name((string) $this->prefix) . '_';
+            $this->prefix = $this->prefix . '_';
         }
 
         $this->enabled = self::isEnabled();
@@ -93,7 +94,7 @@ class Prometheus extends BaseDatastore
         $values = [];
         foreach ($fields as $k => $v) {
             if ($v !== null) {
-                $name = $this->prefix . $this->name((string) $k);
+                $name = $this->name($this->prefix . $k);
                 if (isset($values[$name])) {
                     Log::debug("Prometheus: field $k is sent as $name, which another field of $measurement is also sent as");
                 }
