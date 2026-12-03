@@ -60,7 +60,7 @@ class Prometheus extends BaseDatastore
 
         $this->prefix = LibrenmsConfig::get('prometheus.prefix', '');
         if ($this->prefix) {
-            $this->prefix = "$this->prefix" . '_';
+            $this->prefix = $this->name((string) $this->prefix) . '_';
         }
 
         $this->enabled = self::isEnabled();
@@ -87,14 +87,20 @@ class Prometheus extends BaseDatastore
             return;
         }
 
-        $vals = '';
         $promtags = '/measurement/' . $measurement;
 
+        // keyed by name, a field whose name sanitizes to one already sent would make the push fail, the last one is kept
+        $values = [];
         foreach ($fields as $k => $v) {
             if ($v !== null) {
-                $vals .= $this->prefix . "$k $v\n";
+                $name = $this->prefix . $this->name((string) $k);
+                if (isset($values[$name])) {
+                    Log::debug("Prometheus: field $k is sent as $name, which another field of $measurement is also sent as");
+                }
+                $values[$name] = "$name $v\n";
             }
         }
+        $vals = implode('', $values);
 
         $device = $this->getDevice($meta);
         if (LibrenmsConfig::get('prometheus.attach_sysname', false)) {
@@ -103,7 +109,7 @@ class Prometheus extends BaseDatastore
 
         foreach ($tags as $t => $v) {
             if ($v !== null) {
-                $promtags .= $this->labelPath((string) $t, (string) $v);
+                $promtags .= $this->labelPath($this->name((string) $t), (string) $v);
             }
         }
 
@@ -132,6 +138,17 @@ class Prometheus extends BaseDatastore
             \Illuminate\Support\Facades\Log::error("%RFailed to connect to Prometheus server $this->base_uri, temporarily disabling.%n", ['color' => true]);
             $this->enabled = false;
         }
+    }
+
+    /**
+     * A name prometheus accepts for a metric or a label: characters it does not allow become _,
+     * a name starting with a digit gets a leading _. copy-on-write-faults is sent as copy_on_write_faults, 5min as _5min.
+     */
+    private function name(string $name): string
+    {
+        $name = preg_replace('/[^a-zA-Z0-9_]/', '_', $name);
+
+        return preg_match('/^[0-9]/', $name) ? "_$name" : $name;
     }
 
     /**

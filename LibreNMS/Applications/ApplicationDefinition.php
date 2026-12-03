@@ -2,6 +2,8 @@
 
 namespace LibreNMS\Applications;
 
+use App\Data\TimeSeries\MetricIdentity;
+use App\Data\TimeSeries\RrdLayout;
 use App\Facades\Rrd;
 use App\Models\Application;
 use Illuminate\Contracts\Support\Htmlable;
@@ -76,6 +78,14 @@ class ApplicationDefinition
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {
         $page->addGraphs(static::GRAPHS);
+    }
+
+    /**
+     * How rrd keeps a metric of this application that is spread over several files, null when the metric is one file
+     */
+    public function rrdLayout(MetricIdentity $metric): ?RrdLayout
+    {
+        return null;
     }
 
     /** @return list<string> */

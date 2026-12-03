@@ -94,6 +94,27 @@ final class MetricNamesTest extends TestCase
         $this->assertSame('localhost/app-ntp-client-5.rrd', Rrd::metricName($metric)->relativePath());
     }
 
+    public function testOslvMonitorKeepsAFilePerStat(): void
+    {
+        $names = new MetricNames;
+        $totals = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'oslv_monitor', 'app_id' => 5]);
+        $oslvm = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'oslv_monitor', 'app_id' => 5, 'oslvm' => 'www1']);
+
+        $this->assertSame(['rrd_name' => ['app', 'oslv_monitor', '5', 'totals_rss'], 'dataset' => 'data'], $names->rrdLayoutOf($totals)?->locate($totals, 'rss'));
+        $this->assertSame(['rrd_name' => ['app', 'oslv_monitor', '5', 'oslvm___www1___copy-on-write-faults'], 'dataset' => 'data'], $names->rrdLayoutOf($oslvm)?->locate($oslvm, 'copy-on-write-faults'));
+
+        LibrenmsConfig::set('datastore.canonical_metrics', true);
+        $this->assertNotNull($names->rrdLayoutOf($oslvm), 'the rrd layout does not change with canonical metrics');
+    }
+
+    public function testMetricsInOneFileHaveNoRrdLayout(): void
+    {
+        $names = new MetricNames;
+
+        $this->assertNull($names->rrdLayoutOf(new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'ntp-client', 'app_id' => 5])));
+        $this->assertNull($names->rrdLayoutOf($this->processor()));
+    }
+
     public function testLabelsFillLegacyTags(): void
     {
         $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'rfc', 'index' => '7'], ['descr' => null]);

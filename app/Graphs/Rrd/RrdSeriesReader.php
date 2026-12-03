@@ -61,15 +61,15 @@ class RrdSeriesReader
                 continue;
             }
 
-            $filename = $this->rrdFiles->pathFor($item->metric);
-            if ($filename === null) {
+            // rrdtool fails the whole export on a file that does not exist, the fields of a series may be in several files
+            if (array_any($item->fields(), fn (string $field) => $this->rrdFiles->pathFor($item->metric, $field) === null)) {
                 continue;
             }
 
             $ids[$key] = $id;
             $consolidations = $item->field instanceof Formula ? ['avg' => 'AVERAGE'] : self::CONSOLIDATIONS;
             foreach ($consolidations as $name => $cf) {
-                array_push($definition, ...RrdSeriesDefinition::valueDefs($id . $name, $filename, $item, $cf));
+                array_push($definition, ...RrdSeriesDefinition::valueDefs($id . $name, $this->rrdFiles, $item, $cf));
                 $definition[] = "XPORT:$id$name:$id$name";
             }
         }

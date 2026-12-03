@@ -93,6 +93,45 @@ final class PrometheusStoreTest extends TestCase
             . '/plain/CPU-Temp/hash@base64/RmFuIzE=/slash@base64/R2kwLzE_/empty@base64/=/index/1');
     }
 
+    public function testNamesPrometheusDoesNotAllowAreSanitized(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        $fields = ['copy-on-write-faults' => 1, 'core_sched.force_idle-time' => 2, '5min' => 3, 'rss' => 4];
+        app(Prometheus::class)->write('app', $fields, ['app-id' => 5], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/app_id/5' &&
+            $request->body() == "copy_on_write_faults 1\ncore_sched_force_idle_time 2\n_5min 3\nrss 4\n");
+    }
+
+    public function testFieldsSanitizedToTheSameNameAreSentOnce(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['cpu-time' => 1, 'cpu_time' => 2], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "cpu_time 2\n");
+    }
+
+    public function testThePrefixIsSanitized(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+        LibrenmsConfig::set('prometheus.prefix', 'libre-nms');
+
+        app(Prometheus::class)->write('app', ['rss' => 1], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "libre_nms_rss 1\n");
+    }
+
     public function testMetricIdentityIsTheInstance(): void
     {
         LaravelHttp::fake([

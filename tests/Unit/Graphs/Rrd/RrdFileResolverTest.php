@@ -4,10 +4,13 @@ namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\TimeSeries\LegacyMetric;
 use App\Data\TimeSeries\MetricIdentity;
+use App\Data\TimeSeries\RrdFile;
+use App\Data\TimeSeries\RrdLayout;
 use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Graphs\Rrd\RrdFileResolver;
 use LibreNMS\Data\Store\MetricNames;
+use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
@@ -37,6 +40,7 @@ class RrdFileResolverTest extends TestCase
     {
         $names = $this->mock(MetricNames::class);
         $names->shouldReceive('isCanonical')->andReturn($canonical);
+        $names->shouldReceive('rrdLayoutOf')->andReturnNull();
         $names->shouldReceive('legacyOf')->andReturn(new LegacyMetric('things', ['index' => 'thing_index'], ['things', 'id{index}']));
 
         return new RrdFileResolver;
@@ -153,6 +157,41 @@ class RrdFileResolverTest extends TestCase
 
         $this->assertNull($this->rrdFiles->pathFor($metric));
         $this->assertNull($this->rrdFiles->pathFor($metric));
+    }
+
+    public function test_metrics_in_one_file_ignore_the_field(): void
+    {
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/app-ntp-client-5.rrd'))->once()->andReturn(true);
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'ntp-client', 'app_id' => 5]);
+
+        $this->assertSame('localhost/app-ntp-client-5.rrd', $this->rrdFiles->pathFor($metric, 'offset'));
+        $this->assertSame('localhost/app-ntp-client-5.rrd', $this->rrdFiles->pathFor($metric));
+    }
+
+    public function test_metrics_in_a_file_per_field_find_the_file_of_the_field(): void
+    {
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/app-oslv_monitor-5-oslvm___www1___rss.rrd'))->once()->andReturn(true);
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/app-oslv_monitor-5-oslvm___www1___vsz.rrd'))->once()->andReturn(false);
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'oslv_monitor', 'app_id' => 5, 'oslvm' => 'www1']);
+
+        $this->assertSame('localhost/app-oslv_monitor-5-oslvm___www1___rss.rrd', $this->rrdFiles->pathFor($metric, 'rss'));
+        $this->assertNull($this->rrdFiles->pathFor($metric, 'vsz'));
+        $this->assertNull($this->rrdFiles->pathFor($metric), 'a metric kept in several files has no file of its own');
+    }
+
+    public function test_metrics_in_files_holding_several_fields_find_the_file_holding_the_field(): void
+    {
+        $names = Mockery::mock(MetricNames::class)->makePartial();
+        $names->shouldReceive('rrdLayoutOf')->andReturn(new RrdLayout([
+            RrdFile::of(['app', '{name}', '{app_id}', 'mem'], ['rss' => 'rss', 'copy-on-write-faults' => 'cow_faults'], RrdDefinition::make()),
+        ]));
+        $this->app->instance(MetricNames::class, $names);
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/app-example-5-mem.rrd'))->once()->andReturn(true);
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'example', 'app_id' => 5]);
+
+        $this->assertSame('localhost/app-example-5-mem.rrd', $this->rrdFiles->pathFor($metric, 'copy-on-write-faults'));
+        $this->assertSame('localhost/app-example-5-mem.rrd', $this->rrdFiles->pathFor($metric, 'rss'));
+        $this->assertNull($this->rrdFiles->pathFor($metric, 'unknown'));
     }
 
     public function test_it_returns_null_without_tags_to_locate_the_file(): void

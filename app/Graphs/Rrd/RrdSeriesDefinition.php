@@ -10,6 +10,7 @@ use App\Data\Graphing\RollingAverage;
 use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesSum;
 use App\Facades\LibrenmsConfig;
+use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Exceptions\NoGraphData;
 
 /**
@@ -20,8 +21,8 @@ class RrdSeriesDefinition
     // graphs this short or shorter have no room for rolling average and percentile lines
     private const int EXTRA_LINES_MIN_HEIGHT = 25;
 
-    /** @var array<string, string> rrd file of each data series that has one */
-    private array $files = [];
+    /** @var array<string, true> the data series whose rrd files all exist */
+    private array $found = [];
 
     /** @var array<string, string> value id of each series that is drawn */
     private array $ids = [];
@@ -60,17 +61,17 @@ class RrdSeriesDefinition
         $inverted = false;
         $drawable = [];
 
-        $this->files = [];
+        $this->found = [];
         $this->ids = [];
         $this->percentileDefs = [];
         foreach ($this->series as $key => $series) {
             if ($series instanceof DataSeries) {
-                $filename = $this->rrdFiles->pathFor($series->metric);
-                if ($filename === null) {
+                // rrdtool fails the whole graph on a file that does not exist, the fields of a series may be in several files
+                if (array_any($series->fields(), fn (string $field) => $this->rrdFiles->pathFor($series->metric, $field) === null)) {
                     continue;
                 }
 
-                $this->files[$key] = $filename;
+                $this->found[$key] = true;
             } elseif (! array_any($series->series, fn ($member) => isset($drawable[$member]))) {
                 continue;
             }
@@ -79,7 +80,7 @@ class RrdSeriesDefinition
             $inverted = $inverted || ($series->style->invert && ! $series->style->legendOnly);
         }
 
-        if ($this->files === []) {
+        if ($this->found === []) {
             throw new NoGraphData(__('graph.errors.no_data_files'));
         }
 
@@ -90,7 +91,7 @@ class RrdSeriesDefinition
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
         $traffic = $this->options->traffic === null ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme,
             $legend, fn (string $id, float $factor, string $color) => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
-        $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
+        $averaged = count(array_filter(array_keys($this->found),fn ($key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
@@ -290,7 +291,7 @@ class RrdSeriesDefinition
         $id = $this->ids[$key] . $period . $suffix;
 
         if ($series instanceof DataSeries) {
-            return self::valueDefs($id, $this->files[$key], $series, $cf, $range, $shift);
+            return self::valueDefs($id, $this->rrdFiles, $series, $cf, $range, $shift);
         }
 
         $defs = [];
@@ -334,16 +335,21 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Define $id as one consolidation of the series value, in the units of the series
+     * Define $id as one consolidation of the series value, in the units of the series.
+     * The files of the fields of the series must exist, see DataSeries::fields().
      *
      * @param  string  $cf  AVERAGE, MIN or MAX
      * @param  string  $range  read options appended to each DEF, such as the start and end of the previous period
      * @param  int|null  $shift  move the values later by this many seconds
      * @return list<string>
      */
-    public static function valueDefs(string $id, string $filename, DataSeries $series, string $cf, string $range = '', ?int $shift = null): array
+    public static function valueDefs(string $id, RrdFileResolver $rrdFiles, DataSeries $series, string $cf, string $range = '', ?int $shift = null): array
     {
         $transform = ($series->scale == 1 ? '' : ',' . self::number($series->scale) . ',*') . ($series->offset == 0 ? '' : ',' . self::number($series->offset) . ',+');
+
+        // file:dataset of a field, a metric rrd keeps in several files has each field in a file of its own and may name its dataset differently
+        $layout = app(MetricNames::class)->rrdLayoutOf($series->metric);
+        $source = fn (string $field): string => $rrdFiles->pathFor($series->metric, $field) . ':' . ($layout?->locate($series->metric, $field)['dataset'] ?? $field);
 
         if ($series->field instanceof Formula) {
             // the lowest and highest of a formula are those of its average values
@@ -351,7 +357,7 @@ class RrdSeriesDefinition
             $names = [];
             foreach ($series->field->fields() as $index => $field) {
                 $names[$field] = "$id{$index}f";
-                $defs[] = "DEF:{$names[$field]}=$filename:$field:AVERAGE$range";
+                $defs[] = "DEF:{$names[$field]}=" . $source($field) . ":AVERAGE$range";
                 if ($shift !== null) {
                     $defs[] = "SHIFT:{$names[$field]}:$shift";
                 }
@@ -367,13 +373,13 @@ class RrdSeriesDefinition
             default => null,
         } ?? $series->field;
 
-        $source = $transform === '' ? $id : $id . 'raw';
-        $defs = ["DEF:$source=$filename:$field:$cf$range"];
+        $read = $transform === '' ? $id : $id . 'raw';
+        $defs = ["DEF:$read=" . $source($field) . ":$cf$range"];
         if ($shift !== null) {
-            $defs[] = "SHIFT:$source:$shift";
+            $defs[] = "SHIFT:$read:$shift";
         }
         if ($transform !== '') {
-            $defs[] = "CDEF:$id=$source$transform";
+            $defs[] = "CDEF:$id=$read$transform";
         }
 
         return $defs;
