@@ -490,6 +490,29 @@ final class SmokepingCliTest extends DBTestCase
         $this->assertEmpty($this->instance->buildSlaves(null, '/etc/smokeping/qL3vB8xkTe.conf'));
     }
 
+    public function testInvalidSlaveNames(): void
+    {
+        $saved = [
+            'secrets = /etc/smokeping/qL3vB8xkTe.conf',
+            '',
+            '+ probe1_example_org',
+            '  display_name = probe1.example.org',
+            '  color = e6194b',
+            '',
+        ];
+
+        // smokeping rejects any other character in a slave section name, so these are left out
+        $output = $this->instance->buildSlaves(['2001:db8::9', 'probe1.example.org', 'site/b'], '/etc/smokeping/qL3vB8xkTe.conf');
+
+        $this->assertEquals(implode(PHP_EOL, $saved), implode(PHP_EOL, $output));
+
+        $header = implode(PHP_EOL, $this->instance->buildHeader(false, false));
+        $this->assertStringContainsString('# "2001:db8::9" ' . __('commands.smokeping:generate.slave-invalid'), $header);
+        $this->assertStringContainsString('# "site/b" ' . __('commands.smokeping:generate.slave-invalid'), $header);
+
+        $this->assertEmpty($this->instance->buildSlaves(['2001:db8::9'], '/etc/smokeping/qL3vB8xkTe.conf'));
+    }
+
     public function testSlaveColors(): void
     {
         $palette = SmokepingGenerateCommand::SLAVECOLORS;

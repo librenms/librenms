@@ -454,6 +454,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Map the configured slave names to their smokeping section names. These use
      * the same encoding as targets, so Target~Slave.rrd decodes back to the
      * configured name, and from there to a device with that hostname if one exists.
+     * Names that still contain characters smokeping rejects are left out with a warning.
      *
      * @param  array|null  $slaves
      * @return array<string, string> section name => configured name
@@ -465,9 +466,20 @@ class SmokepingGenerateCommand extends LnmsCommand
         foreach ((array) $slaves as $slave) {
             $slave = trim($this->cleanValue($slave));
 
-            if ($slave !== '') {
-                $names[$this->buildMenuEntry($slave)] = $slave;
+            if ($slave === '') {
+                continue;
             }
+
+            $name = $this->buildMenuEntry($slave);
+
+            // smokeping only accepts letters, digits, - and _ in a slave section name
+            if (! preg_match('/^[-_0-9a-zA-Z]+$/', $name)) {
+                $this->setWarning(sprintf('"%s" %s', $slave, __('commands.smokeping:generate.slave-invalid')));
+
+                continue;
+            }
+
+            $names[$name] = $slave;
         }
 
         return $names;

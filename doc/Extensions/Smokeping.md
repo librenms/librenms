@@ -445,7 +445,9 @@ eight slaves.
 
 `slavesecrets.conf` holds one `name:secret` per line. The name is the
 section name from the generated file: dots and spaces become underscores,
-the same as target names.
+the same as target names. Smokeping only accepts letters, digits, `-` and `_`
+after that, so a name with any other character (an IPv6 address, for
+example) is left out with a warning in the file header.
 
 The master checks the secret and stores the results a slave sends in the
 smokeping CGI, not in the smokeping daemon. So the secrets file has to be
@@ -468,8 +470,10 @@ smokeping --master-url=https://yourlibrenms/smokeping/ \
           --cache-dir=/var/lib/smokeping/
 ```
 
-Slaves use the master's probe configuration, so `fping` must be at the same
-path on each slave (or use an `override` section on the slave). A slave
+Slaves have no probe configuration of their own: the master sends its own,
+so `fping` must be at the same path on each slave. Smokeping can change the
+path for one slave with a `++override` section under that slave in the
+master's `*** Slaves ***` section, but `--slaves` does not write one. A slave
 can't log in through HTTP authentication, so leave the master URL
 reachable for it if you protect the web UI.
 

@@ -574,6 +574,7 @@ return [
         'no-fping' => 'fping was not found. Install fping or, if it is installed somewhere else or under another name, add FPING_PATH=/path/to/fping to .env',
         'no-probes' => 'At least one probe is required.',
         'no-slaves' => 'No slaves configured. Set "smokeping.slaves" to the names your smokeping slaves report to the master.',
+        'slave-invalid' => 'is not a valid slave name and was omitted from the configuration. Use only letters, digits, ".", "-", "_" and spaces',
         'options' => [
             'probes' => 'Generate probe list - used for splitting the smokeping configuration into multiple files. Conflicts with "--targets" and "--slaves"',
             'targets' => 'Generate the target list - used for splitting the smokeping configuration into multiple files. Conflicts with "--probes" and "--slaves"',
