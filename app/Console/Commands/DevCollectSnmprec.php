@@ -243,7 +243,7 @@ class DevCollectSnmprec extends LnmsCommand
                 }
             }
 
-            $parsed = $this->convertSnmpToSnmprec($event->response);
+            $parsed = $this->convertSnmpToSnmprec($event->response, ! $event->options->applyDisplayHints);
 
             // Re-query if bulk response couldn't be parsed into numeric snmprec lines
             if (empty($parsed) && ! empty($event->oids)) {
@@ -324,9 +324,10 @@ class DevCollectSnmprec extends LnmsCommand
     }
 
     /**
+     * @param  bool  $quoted  the query did not apply display hints (-Ih), so net-snmp quotes every string and escapes its quotes and backslashes
      * @return array<int, string>
      */
-    private function convertSnmpToSnmprec(SnmpResponse $snmpData): array
+    private function convertSnmpToSnmprec(SnmpResponse $snmpData, bool $quoted = true): array
     {
         $result = [];
         // a string cannot carry on into another response, even if this one was cut short
@@ -339,7 +340,7 @@ class DevCollectSnmprec extends LnmsCommand
 
             // inside a string, a line that looks like "OID = TYPE: value" is still part of its text
             if (! $this->openString && preg_match('/^\.[.\d]+ =/', $line)) {
-                $parsed = $this->parseOidLine($line);
+                $parsed = $this->parseOidLine($line, $quoted);
                 if ($parsed !== null) {
                     $result[] = $parsed;
                 }
@@ -354,7 +355,7 @@ class DevCollectSnmprec extends LnmsCommand
     /**
      * Parse a single "OID = TYPE: value" snmpwalk line into an "oid|type|value" snmprec line.
      */
-    private function parseOidLine(string $line): ?string
+    private function parseOidLine(string $line, bool $quoted): ?string
     {
         [$oid, $rawData] = explode(' =', $line, 2);
         $oid = ltrim($oid, '.');
@@ -378,9 +379,11 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $data = ltrim($data, ' ');
-        if (str_starts_with($data, '"') && $this->endsString(substr($data, 1))) {
+        // with display hints a hinted string is not quoted, so only a string that closes on its first line is taken as quoted
+        $closed = $quoted ? $this->endsString(substr($data, 1)) : str_ends_with($data, '"');
+        if (str_starts_with($data, '"') && $closed) {
             $data = stripslashes(substr($data, 1, -1));
-        } elseif ($type === '4' && str_starts_with($data, '"')) {
+        } elseif ($quoted && $type === '4' && str_starts_with($data, '"')) {
             // a string with line breaks: keep the end of this line untrimmed, it may have spaces or \r
             $this->openString = true;
             $data = stripslashes(substr($line, strpos($line, '"') + 1));

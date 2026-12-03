@@ -160,6 +160,15 @@ final class DevCollectSnmprecTest extends TestCase
             '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
         ])));
 
+        // with display hints a string is printed as is, a quote at its start does not open a string
+        $this->assertSame([
+            '1.3.6.1.2.1.1.5.0|4x|' . bin2hex("\"quoted\" name\nline2"),
+            '1.3.6.1.2.1.1.6.0|4|location',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.5.0' => "STRING: \"quoted\" name\nline2",
+            '.1.3.6.1.2.1.1.6.0' => 'STRING: location',
+        ]), false));
+
         // a response cut short inside a string does not swallow the next one
         $convert->invoke($command, new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'STRING: "cut']));
         $this->assertSame(['1.3.6.1.2.1.1.5.0|4|printer'], $convert->invoke($command, new SnmpResponse([
