@@ -71,7 +71,10 @@ Do the other steps of the guide, with these differences for Gentoo:
   `listen.owner` commented out, so the socket belongs to root and the web
   server cannot connect to it: also set `listen.owner = nginx` (`apache`
   for Apache). Start PHP-FPM with `rc-update add php-fpm default` and
-  `rc-service php-fpm start`.
+  `rc-service php-fpm start`. The `php-fpm` service runs the version
+  selected with `eselect php` and reads only the `fpm.d` of that
+  version: when you change the version, copy the pool file to its
+  `fpm.d` too.
 - [Configure Web Server](Install-LibreNMS.md#configure-web-server): for
   NGINX, install `www-servers/nginx`, create the directory
   `/etc/nginx/conf.d` and put the `server` block in
