@@ -36,8 +36,6 @@ use SnmpQuery;
 
 class Brother extends Shared\Printer implements OSDiscovery
 {
-    private const string MAINTENANCE_OID = '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0';
-
     /**
      * Codes of the brInfoMaintenance records with the remaining life of a consumable, in hundredths of a percent.
      * Laser printers use 6f-72 or a1-a4 for the toner, inkjets for the ink.
@@ -113,7 +111,7 @@ class Brother extends Shared\Printer implements OSDiscovery
 
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::Percent->value,
-                'sensor_oid' => self::MAINTENANCE_OID,
+                'sensor_oid' => '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0',
                 'sensor_index' => $code,
                 'sensor_type' => 'brother',
                 'sensor_descr' => $descr,
