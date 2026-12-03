@@ -906,9 +906,6 @@ return [
             'description' => 'Memcached port',
             'help' => 'The port for the memcached server. Default is 11211',
         ],
-        'enable_ports_etherlike' => [
-            'description' => 'Enable etherlike graphs for ports',
-        ],
         'email_auto_tls' => [
             'description' => 'Auto TLS support',
             'help' => 'Tries TLS first, then falls back to an unencrypted connection',
@@ -1901,6 +1898,14 @@ return [
             ],
             'xdsl' => [
                 'description' => 'xDSL',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => 'Ethernet Statistics',
+                'help' => 'Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions',
             ],
             'printer-supplies' => [
                 'description' => 'Printer Supplies',

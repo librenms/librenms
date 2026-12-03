@@ -42,9 +42,11 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\Interfaces\Polling\IsIsPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\PortSecurityPolling;
 use LibreNMS\OS\Traits\CiscoCellular;
 use LibreNMS\OS\Traits\CiscoPortSecurity;
+use LibreNMS\OS\Traits\CiscoPowerEthernet;
 use LibreNMS\Util\IP;
 use SnmpQuery;
 
@@ -58,11 +60,13 @@ class Iosxe extends Ciscowlc implements
     WirelessRsrqDiscovery,
     WirelessRsrpDiscovery,
     WirelessSnrDiscovery,
-    PortSecurityPolling
+    PortSecurityPolling,
+    PoePolling
 {
     use SyncsModels;
     use CiscoCellular;
     use CiscoPortSecurity;
+    use CiscoPowerEthernet;
 
     /**
      * Array of shortened ISIS codes

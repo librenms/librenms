@@ -1,44 +1,65 @@
 <tr>
     <td>{{ $port->ifIndex }}</td>
     <td>
-        <div>
-            <x-port-link :port="$port" class="tw:inline">
-                <span class="tw:text-xl tw:font-bold"><i class="fa fa-tag" aria-hidden='true'></i> {{ $port->getLabel() }}</span>
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-2">
+            <x-port-link :port="$port">
+                <span class="tw:inline-flex tw:items-center tw:gap-2 tw:text-xl tw:font-bold">
+                    <i class="fa fa-tag tw:text-sm" aria-hidden="true"></i>{{ $port->getLabel() }}
+                </span>
             </x-port-link>
-            @if($data['tab'] != 'basic')
-            @foreach($port->transceivers as $transceiver)
-                @php
-                    $transceiver->setRelation('port', $port); // save a query
-                @endphp
-                <x-popup>
-                    <a href="{{ route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'transceiver']) }}" class="tw:text-current">
-                        <span class="tw:ml-3 tw:text-3xl"><x-icons.transceiver/></span>
-                    </a>
-                    <x-slot name="body" class="tw:p-0">
-                        @if(array_filter($transceiver->only(['type', 'vendor', 'model', 'revision', 'serial', 'data', 'ddm', 'encoding', 'cable', 'distance', 'wavelength', 'connector'])))
-                            <div class="tw:opacity-90 tw:p-4 tw:border-b-2 tw:border-solid tw:border-gray-200 tw:dark:border-dark-gray-200 tw:rounded-t-lg">
-                                <x-transceiver :transceiver="$transceiver" :portlink="false"></x-transceiver>
-                            </div>
-                        @endif
-                        <x-transceiver-sensors :transceiver="$transceiver" class="tw:p-3"></x-transceiver-sensors>
-                    </x-slot>
-                </x-popup>
-            @endforeach
-            @endif
+
+            <div class="tw:hidden tw:has-[*]:inline-flex tw:items-center tw:gap-0.5 tw:border-s tw:border-gray-300 tw:ps-2 tw:dark:border-dark-gray-200">
+                @if($port->relationLoaded('poe') && ! $port->deleted && ! $port->disabled && $port->poe?->enabled === true)
+                    <x-port-indicator icon="fa-bolt" tone="success" :label="__('port.poe.enabled')"
+                        class="tw:not-dark:[&_i]:text-green-700"
+                        :href="route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe'])" />
+                @endif
+                @if($data['tab'] != 'basic')
+                    @foreach($port->transceivers as $transceiver)
+                        @php
+                            $transceiver->setRelation('port', $port);
+                        @endphp
+                        <x-popup>
+                            <x-port-indicator :label="__('port.transceiver')"
+                                :href="route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'transceiver'])">
+                                <x-icons.transceiver />
+                            </x-port-indicator>
+                            <x-slot name="body" class="tw:p-0">
+                                @if(array_filter($transceiver->only(['type', 'vendor', 'model', 'revision', 'serial', 'data', 'ddm', 'encoding', 'cable', 'distance', 'wavelength', 'connector'])))
+                                    <div class="tw:opacity-90 tw:p-4 tw:border-b-2 tw:border-solid tw:border-gray-200 tw:dark:border-dark-gray-200 tw:rounded-t-lg">
+                                        <x-transceiver :transceiver="$transceiver" :portlink="false"></x-transceiver>
+                                    </div>
+                                @endif
+                                <x-transceiver-sensors :transceiver="$transceiver" class="tw:p-3"></x-transceiver-sensors>
+                            </x-slot>
+                        </x-popup>
+                    @endforeach
+                @endif
+                @if($port->ifInErrors_delta > 0 || $port->ifOutErrors_delta > 0)
+                    <x-port-indicator icon="fa-flag" tone="danger" :label="__('port.errors')"
+                        :href="route('device.port', ['device' => $port->device_id, 'port' => $port->port_id])" />
+                @endif
+                @if(($data['ports_with_events'] ?? collect())->contains($port->port_id))
+                    <x-port-indicator icon="fa-sticky-note" tone="info" :label="__('Eventlog')"
+                        :href="route('device.eventlog', ['device' => $port->device_id, 'port' => $port->port_id])" />
+                @endif
+                @if($port->portSecurity)
+                    @php
+                        $securityTone = match ($port->portSecurity->status) {
+                            \LibreNMS\Enum\PortSecurityStatus::SECURE_UP => 'success',
+                            \LibreNMS\Enum\PortSecurityStatus::SECURE_DOWN => 'warning',
+                            \LibreNMS\Enum\PortSecurityStatus::SHUTDOWN => 'danger',
+                            default => 'default',
+                        };
+                    @endphp
+                    <x-port-indicator icon="fa-shield" :tone="$securityTone"
+                        :label="__('port.security_status', ['status' => $port->portSecurity->status])" />
+                @endif
+            </div>
         </div>
-        <div>
-            @if($port->ifInErrors_delta > 0 || $port->ifOutErrors_delta > 0)
-                <a href="{{ route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]) }}"><i class="fa fa-flag fa-lg tw:text-red-600"></i></a>
-            @endif
-            @if(($data['ports_with_events'] ?? collect())->contains($port->port_id))
-                <a href="{{ route('device.eventlog', ['device' => $port->device_id, 'port' => $port->port_id]) }}">
-                    <i class="fa fa-sticky-note fa-lg tw:text-blue-600" aria-hidden="true" title="{{ __('Eventlog') }}"></i>
-                </a>
-            @endif
-            @if($port->getLabel() !== $port->getDescription())
-                <span class="tw:text-base">{{ $port->getDescription() }}</span>
-            @endif
-        </div>
+        @if($port->getLabel() !== $port->getDescription())
+            <div class="tw:text-base">{{ $port->getDescription() }}</div>
+        @endif
         @if($data['tab'] != 'basic')
             @foreach($port->ipv4 as $ipv4)
                 <div class="tw:text-base">{{ $ipv4->ipv4_address }}/{{ $ipv4->ipv4_prefixlen }}</div>
@@ -46,11 +67,6 @@
             @foreach($port->ipv6 as $ipv6)
                 <div class="tw:text-base">{{ $ipv6->ipv6_compressed }}/{{ $ipv6->ipv6_prefixlen }}</div>
             @endforeach
-        @endif
-        @if($port->portSecurity)
-            <span class="tw:text-sm tw:text-gray-500">
-                <i class="fa fa-lg {{ \LibreNMS\Enum\PortSecurityStatus::getIconClass($port->portSecurity->status) }}" aria-hidden='true' title="Port Security Status: {{ $port->portSecurity->status }}"></i>
-            </span>
         @endif
     </td>
     <td @if($collapsing)class="tw:hidden tw:md:table-cell"@endif>
@@ -75,19 +91,19 @@
     </td>
     <td class="tw:whitespace-nowrap">
         <div>
-            <i class="fa fa-long-arrow-left fa-lg tw:text-green-600" aria-hidden="true"></i>
+            <i class="fa fa-long-arrow-left fa-fw tw:text-green-600" aria-hidden="true"></i>
             <span style="color: {{ \LibreNMS\Util\Color::percent($port->in_rate, $port->ifSpeed) }}">{{ \LibreNMS\Util\Number::formatSi($port->ifInOctets_rate * 8, 2, 0, 'bps') }}</span>
         </div>
         <div>
-            <i class="fa fa-long-arrow-right fa-lg" style="color:blue" aria-hidden="true"></i>
+            <i class="fa fa-long-arrow-right fa-fw" style="color:blue" aria-hidden="true"></i>
             <span style="color: {{ \LibreNMS\Util\Color::percent($port->out_rate, $port->ifSpeed) }}">{{ \LibreNMS\Util\Number::formatSi($port->ifOutOctets_rate * 8, 2, 0, 'bps') }}</span>
         </div>
         <div>
-            <i class="fa fa-long-arrow-left fa-lg" style="color:purple" aria-hidden="true"></i>
+            <i class="fa fa-long-arrow-left fa-fw" style="color:purple" aria-hidden="true"></i>
             {{ \LibreNMS\Util\Number::formatBi($port->ifInUcastPkts_rate, 2, 0, 'pps') }}
         </div>
         <div>
-            <i class="fa fa-long-arrow-right fa-lg" style="color:darkorange" aria-hidden="true"></i>
+            <i class="fa fa-long-arrow-right fa-fw" style="color:darkorange" aria-hidden="true"></i>
             {{ \LibreNMS\Util\Number::formatBi($port->ifOutUcastPkts_rate, 2, 0, 'pps') }}
         </div>
     </td>
@@ -143,17 +159,17 @@
                     @endphp
                     @if($np)
                         @if(isset($neighbor['link']))
-                            <i class="fa fa-link" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-link" aria-hidden="true"></i>
                         @elseif(isset($neighbor['pseudowire']))
-                            <i class="fa fa-arrows-left-right" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-arrows-left-right" aria-hidden="true"></i>
                         @elseif(isset($neighbor['stack_parent']))
-                            <i class="fa fa-expand" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-expand" aria-hidden="true"></i>
                         @elseif(isset($neighbor['stack_child']))
-                            <i class="fa fa-compress" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-compress" aria-hidden="true"></i>
                         @elseif(isset($neighbor['pagp']))
-                            <i class="fa fa-cube tw:text-green-600" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-cube tw:text-green-600" aria-hidden="true"></i>
                         @else
-                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                            <i class="fa fa-fw fa-arrow-right" aria-hidden="true"></i>
                         @endif
 
                         <x-port-link :port="$np"></x-port-link>

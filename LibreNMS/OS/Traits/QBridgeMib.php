@@ -49,6 +49,15 @@ trait QBridgeMib
             return [];
         }
 
+        if (! is_array(array_first($table)['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? null)) {
+            $byMac = [];
+            foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qTpFdbAddress')->pluck() as $row => $mac) {
+                $byMac[$mac] = $table[$row]['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? 0;
+            }
+
+            return [0 => $byMac];
+        }
+
         // The table is indexed by dot1qVlanFdbId, which is indexed by dot1qVlanTimeMark (ignored) and VLAN number
         $fdbIdToVlan = [];
         foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qVlanFdbId')->table(2) as $timeMark) {

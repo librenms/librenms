@@ -5,6 +5,8 @@ namespace LibreNMS\Tests\Unit\Polling;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
+use Dom\HTMLDocument;
+use Illuminate\Support\Facades\Blade;
 use LibreNMS\Enum\MtuFragOption;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Polling\Method\Definitions\IpmiDefinition;
@@ -116,6 +118,17 @@ final class PollingMethodDefinitionTest extends TestCase
         // the version is only used with a community, a stale v1 does not disable bulk for a v3 secret
         $fields = collect((new SnmpDefinition)->settingsFields((new SnmpPollingMethod)->defaults(), secretTypeVar: 'secretType'))->keyBy('key');
         $this->assertSame('settingsData["version"] === "v1" && (!secretType || ["snmp-community"].includes(secretType))', $fields['bulk']['fixed_if_expression']);
+    }
+
+    public function testSnmpTimeoutInputAllowsWholeAndFractionalSeconds(): void
+    {
+        $html = Blade::render('<x-field-schema-fields :fields="$fields" />', [
+            'fields' => (new SnmpDefinition)->settingsFields([]),
+        ]);
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+
+        $this->assertSame('any', $document->getElementById('secret_timeout')?->getAttribute('step'));
+        $this->assertFalse($document->getElementById('secret_retries')?->hasAttribute('step'));
     }
 
     public function testEverySettingIsOptional(): void

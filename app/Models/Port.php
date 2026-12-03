@@ -57,6 +57,14 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'poe',
+        'poe.status',
+        'poe.class',
+        'poe.consumption',
+        'poe.available',
+        'poe.allocated',
+        'poe.peak',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -383,6 +391,13 @@ class Port extends DeviceRelatedModel
         });
     }
 
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
+    }
+
     /**
      * Handle the "State" filter.
      * up: Admin Up + Oper Up
@@ -397,6 +412,15 @@ class Port extends DeviceRelatedModel
             default => $q->where('ifOperStatus', '!=', 'up')
                 ->where(fn (Builder $sub) => $sub->where('ifAdminStatus', '!=', 'down')->orWhereNull('ifAdminStatus')),
         });
+    }
+
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
     }
 
     /**
@@ -439,6 +463,14 @@ class Port extends DeviceRelatedModel
     public function adsl(): HasOne
     {
         return $this->hasOne(PortAdsl::class, 'port_id');
+    }
+
+    /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
     }
 
     /**

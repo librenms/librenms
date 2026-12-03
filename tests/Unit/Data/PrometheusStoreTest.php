@@ -79,6 +79,20 @@ final class PrometheusStoreTest extends TestCase
             $request->body() == "ifIn 234234\nifOut 53453\n");
     }
 
+    public function testLabelValuesThatBreakTheUrlAreEncoded(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        $tags = ['plain' => 'CPU Temp', 'hash' => 'Fan#1', 'slash' => 'Gi0/1?', 'empty' => '', 'index' => '1'];
+        app(Prometheus::class)->write('sensor', ['sensor' => 5], $tags, ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/sensor'
+            . '/plain/CPU-Temp/hash@base64/RmFuIzE=/slash@base64/R2kwLzE_/empty@base64/=/index/1');
+    }
+
     public function testMetricIdentityIsTheInstance(): void
     {
         LaravelHttp::fake([

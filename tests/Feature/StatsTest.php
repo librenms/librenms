@@ -7,6 +7,8 @@ use App\Models\Callback;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Secret;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Collection;
@@ -15,6 +17,7 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Tests\DBTestCase;
 use LibreNMS\Util\Stats;
+use LibreNMS\Util\Time;
 
 final class StatsTest extends DBTestCase
 {
@@ -45,6 +48,39 @@ final class StatsTest extends DBTestCase
         Stats::submit();
 
         Http::assertNothingSent();
+    }
+
+    public function testSubmitStatsCommandSubmits(): void
+    {
+        LibrenmsConfig::set('reporting.usage', true);
+        Http::preventStrayRequests();
+        Http::fake([LibrenmsConfig::get('callback_post') => Http::response()]);
+
+        $this->artisan('maintenance:submit-stats')->assertExitCode(0);
+
+        Http::assertSentCount(1);
+    }
+
+    public function testSubmitStatsCommandFailsQuietlyWhenTheServerCannotBeReached(): void
+    {
+        LibrenmsConfig::set('reporting.usage', true);
+        Http::preventStrayRequests();
+        Http::fake([LibrenmsConfig::get('callback_post') => Http::failedConnection('cURL error 28: Operation timed out')]);
+
+        $this->artisan('maintenance:submit-stats')
+            ->expectsOutputToContain('cURL error 28')
+            ->assertExitCode(1);
+    }
+
+    public function testStatsAreSubmittedAtAPerInstallTimeOfDay(): void
+    {
+        [$hour, $minute] = explode(':', Time::pseudoRandomBetween('00:00', '23:59'));
+
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn (Event $event): bool => str_contains((string) $event->command, 'maintenance:submit-stats'));
+
+        $this->assertNotNull($event);
+        $this->assertSame((int) $minute . ' ' . (int) $hour . ' * * *', $event->expression);
     }
 
     public function testPortAssociationModeUsesTheDefaultWithoutAnOverride(): void

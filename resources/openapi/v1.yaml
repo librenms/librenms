@@ -32,6 +32,8 @@ tags:
     description: Monitored devices and their relationships.
   - name: Ports
     description: Monitored interfaces and their relationships.
+  - name: Routing
+    description: Routing protocol neighbors and adjacencies.
 paths:
   /health:
     get:
@@ -228,6 +230,101 @@ paths:
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
       responses: *deviceResponses
+  /routing/isis-adjacencies:
+    get:
+      tags: [Routing]
+      operationId: listIsisAdjacencies
+      summary: List IS-IS adjacencies
+      description: |
+        Returns the IS-IS adjacencies visible to the token's user. Supported filter fields
+        are `id`, `search`, `device`, `port`, `ifIndex`, `state`, `neighborSystemId`, and
+        `neighborIpAddress`.
+      parameters:
+        - $ref: '#/components/parameters/IsisAdjacencyFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+        - $ref: '#/components/parameters/IsisAdjacencySort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterDevice'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of IS-IS adjacencies.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/IsisAdjacencyCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /routing/isis-adjacencies/{isisAdjacency}:
+    parameters:
+      - $ref: '#/components/parameters/IsisAdjacencyId'
+    get:
+      tags: [Routing]
+      operationId: getIsisAdjacency
+      summary: Show an IS-IS adjacency
+      parameters:
+        - $ref: '#/components/parameters/IsisAdjacencyFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+      responses:
+        '200':
+          description: A single IS-IS adjacency.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/IsisAdjacencyDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /routing/isis-adjacencies/{isisAdjacency}/device:
+    parameters:
+      - $ref: '#/components/parameters/IsisAdjacencyId'
+    get:
+      tags: [Routing]
+      operationId: getIsisAdjacencyDevice
+      summary: Show an IS-IS adjacency's device
+      description: Requires permission to view both the adjacency and its device.
+      parameters:
+        - $ref: '#/components/parameters/DeviceFields'
+      responses: *deviceResponses
+  /routing/isis-adjacencies/{isisAdjacency}/port:
+    parameters:
+      - $ref: '#/components/parameters/IsisAdjacencyId'
+    get:
+      tags: [Routing]
+      operationId: getIsisAdjacencyPort
+      summary: Show an IS-IS adjacency's local port
+      description: |
+        Requires permission to view both the adjacency and its port. An adjacency without a
+        known local port returns null data.
+      parameters:
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/IncludeDevice'
+      responses:
+        '200':
+          description: A single port, or null data when the adjacency has no port.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     bearerAuth:
@@ -330,6 +427,36 @@ components:
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: eth0, x-disabled: true }
+    IsisAdjacencyId:
+      name: isisAdjacency
+      in: path
+      required: true
+      description: Numeric IS-IS adjacency ID.
+      schema: { type: integer, minimum: 1 }
+    IsisAdjacencyFields:
+      name: fields[isis-adjacencies]
+      in: query
+      description: Comma-separated names of IS-IS adjacency attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'state,neighborSystemId,device', x-disabled: true }
+    IsisAdjacencySort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `ifIndex`, `state`, `neighborSystemId`, and
+        `neighborIpAddress`. The adjacency ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'state,neighborSystemId', x-disabled: true }
+    IncludeDeviceAndPort:
+      name: include
+      in: query
+      description: Add each related device and local port to the top-level included list when the token's user can view them.
+      schema: { type: string }
+      examples:
+        default: { value: 'device,port', x-disabled: true }
   responses:
     BadRequest:
       description: An unsupported or invalid query parameter.
@@ -388,6 +515,13 @@ components:
       properties:
         jsonapi: { $ref: '#/components/schemas/JsonApiVersion' }
         links: { $ref: '#/components/schemas/SelfLinks' }
+    EmptyDocument:
+      description: An empty to-one relationship.
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { type: 'null' }
     DeviceDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'
@@ -542,6 +676,84 @@ components:
     InterfaceStatus:
       type: [string, 'null']
       enum: [up, down, testing, unknown, dormant, notPresent, lowerLayerDown, null]
+    IsisAdjacencyDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/IsisAdjacency' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    IsisAdjacencyCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/IsisAdjacency' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    IncludedDevicesAndPorts:
+      type: array
+      description: Related devices and ports included on request and visible to the token's user.
+      items:
+        oneOf:
+          - $ref: '#/components/schemas/Device'
+          - $ref: '#/components/schemas/Port'
+    IsisAdjacency:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: isis-adjacencies }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            ifIndex: { type: [integer, 'null'], description: SNMP interface index of the local port. }
+            circuitAdministrativeStatus: { type: [string, 'null'], description: 'Administrative state of the circuit, such as on or off.' }
+            level1Metric: { type: [integer, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
+            level1WideMetric: { type: [integer, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 1. Null when the level is not configured.' }
+            level2Metric: { type: [integer, 'null'], description: 'Narrow (legacy, 0-63) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
+            level2WideMetric: { type: [integer, 'null'], description: 'Wide (extended) IS-IS metric of the circuit at Level 2. Null when the level is not configured.' }
+            state: { type: [string, 'null'], description: 'Adjacency state, such as up, down or initializing.' }
+            neighborSystemType:
+              type: [string, 'null']
+              enum: [L1, L2, L1L2, unknown, null]
+              description: Neighbour system type.
+            neighborSystemId: { type: [string, 'null'], description: Neighbour system ID. }
+            neighborPriority: { type: [integer, 'null'], description: Neighbour priority for the adjacency. }
+            lastUpTime: { type: [integer, 'null'], description: 'Device uptime, in seconds, when the adjacency last came up. Not a wall-clock time.' }
+            neighborAreaAddress: { type: [string, 'null'], description: Neighbour area address. }
+            neighborIpAddressType: { type: [string, 'null'], description: 'Neighbour IP address type, such as ipv4 or ipv6.' }
+            neighborIpAddress: { type: [string, 'null'], description: Neighbour IP address. }
+        relationships:
+          type: object
+          properties:
+            device:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related device identifier when the relationship is requested.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: devices }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+            port:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related port identifier when the relationship is requested, or null when the adjacency has no local port.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: ports }
+                    id: { $ref: '#/components/schemas/ResourceId' }
     MetaDocument:
       type: object
       required: [jsonapi, links, meta]
