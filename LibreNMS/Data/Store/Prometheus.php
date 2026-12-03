@@ -108,11 +108,19 @@ class Prometheus extends BaseDatastore
             $tags['sysName'] = $device->sysName;
         }
 
+        // keyed by label, a tag whose name sanitizes to one already sent would make the push fail, the last one is kept
+        $labels = [];
         foreach ($tags as $t => $v) {
             if ($v !== null) {
-                $promtags .= $this->labelPath($this->name((string) $t), (string) $v);
+                // label names starting with __ are reserved by prometheus
+                $label = preg_replace('/^_{2,}/', '_', $this->name((string) $t));
+                if (isset($labels[$label])) {
+                    Log::debug("Prometheus: tag $t is sent as $label, which another tag of $measurement is also sent as");
+                }
+                $labels[$label] = $this->labelPath($label, (string) $v);
             }
         }
+        $promtags .= implode('', $labels);
 
         // the instance is what the series belongs to
         $metric = $meta['metric'] ?? null;

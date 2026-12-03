@@ -132,6 +132,31 @@ final class PrometheusStoreTest extends TestCase
         LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "libre_nms_rss 1\n");
     }
 
+    public function testTagsSanitizedToTheSameLabelAreSentOnce(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['rss' => 1], ['app-id' => 5, 'app_id' => 6], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/app_id/6');
+    }
+
+    public function testLabelsDoNotStartWithTheReservedDoubleUnderscore(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['__x' => 1], ['--zone' => 'a'], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/_zone/a' &&
+            $request->body() == "__x 1\n");
+    }
+
     public function testPrefixedFieldsStartingWithADigitKeepTheirName(): void
     {
         LaravelHttp::fake([
