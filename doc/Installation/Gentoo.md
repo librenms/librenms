@@ -80,6 +80,10 @@ Do the other steps of the guide, with these differences for Gentoo:
   `http` block. Gentoo also renames `fastcgi.conf` to `fastcgi_params`:
   write `include fastcgi_params;` instead of `include fastcgi.conf;`.
   There is no default site to remove.
+- The package depends on `virtual/cron`, which installs
+  `sys-process/cronie` if the system has no cron daemon. OpenRC does not
+  start it: run `rc-update add cronie default` and `rc-service cronie
+  start`, or the same for the cron service you use.
 - Use `rc-update` and `rc-service` instead of `systemctl` on OpenRC.
 
 ## Complete the setup
