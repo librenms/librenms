@@ -21,7 +21,7 @@ args = sys.argv
 verbose = "-v" in args
 
 REQUIREMENT = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(.*)$")
-SPECIFIER = re.compile(r"^(~=|==|!=|<=|>=|<|>)\s*(\d+(?:\.\d+)*(?:\.\*)?)$")
+SPECIFIER = re.compile(r"^(~=|==|!=|<=|>=|<|>)\s*((?:\d+!)?\d+(?:\.\d+)*(?:\.\*)?)$")
 COMPARE = {
     "==": operator.eq,
     "!=": operator.ne,
@@ -37,25 +37,87 @@ def normalize(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def release(version):
-    # Only the release numbers are compared (5.9.6 of 5.9.6.post1), which is
-    # enough for the version limits of requirements.txt
-    match = re.match(r"\d+(?:\.\d+)*", version)
-    return [int(number) for number in match.group().split(".")] if match else []
+# PEP 440 versions: 1.0, 1!1.0, 1.0rc1, 1.0.post1, 1.0.dev1, 1.0+local
+VERSION = re.compile(
+    r"^v?(?:(?P<epoch>\d+)!)?(?P<release>\d+(?:\.\d+)*)"
+    r"(?:[-_.]?(?P<pre>a|b|c|rc|alpha|beta|pre|preview)[-_.]?(?P<pre_n>\d*))?"
+    r"(?:-(?P<post_n1>\d+)|[-_.]?(?P<post>post|rev|r)[-_.]?(?P<post_n2>\d*))?"
+    r"(?:[-_.]?(?P<dev>dev)[-_.]?(?P<dev_n>\d*))?"
+    r"(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?$",
+    re.IGNORECASE,
+)
+PRE_PHASE = {
+    "a": 0,
+    "alpha": 0,
+    "b": 1,
+    "beta": 1,
+    "c": 2,
+    "rc": 2,
+    "pre": 2,
+    "preview": 2,
+}
+
+
+def parse_version(version):
+    match = VERSION.match(version.strip())
+    if not match:
+        return None
+    pre = match.group("pre")
+    post = match.group("post_n1") or match.group("post")
+    return {
+        "epoch": int(match.group("epoch") or 0),
+        "release": [int(number) for number in match.group("release").split(".")],
+        "pre": (
+            (PRE_PHASE[pre.lower()], int(match.group("pre_n") or 0)) if pre else None
+        ),
+        "post": (
+            int(match.group("post_n1") or match.group("post_n2") or 0) if post else None
+        ),
+        "dev": int(match.group("dev_n") or 0) if match.group("dev") else None,
+    }
+
+
+def sort_key(version, size):
+    # PEP 440 order: 1.0.dev1 < 1.0a1 < 1.0 < 1.0.post1; the local label does not count
+    release = version["release"] + [0] * (size - len(version["release"]))
+    pre = version["pre"]
+    if pre is None:
+        only_dev = version["post"] is None and version["dev"] is not None
+        pre = (-1, 0) if only_dev else (3, 0)
+    post = -1 if version["post"] is None else version["post"]
+    dev = float("inf") if version["dev"] is None else version["dev"]
+    return (version["epoch"], release, pre, post, dev)
 
 
 def satisfies(installed, op, wanted):
-    have = release(installed)
-    want = release(wanted)
-    size = max(len(have), len(want))
-    have += [0] * (size - len(have))
-    padded = want + [0] * (size - len(want))
-    if wanted.endswith(".*") and op in ("==", "!="):
-        # 8.* matches every 8.x release
-        return (have[: len(want)] == want) == (op == "==")
+    have = parse_version(installed)
+    want = parse_version(wanted[:-2] if wanted.endswith(".*") else wanted)
+    if have is None or want is None:
+        return False
+    size = max(len(have["release"]), len(want["release"]))
+    release = have["release"] + [0] * (size - len(have["release"]))
+    prefix = want["release"]
+    same_epoch = have["epoch"] == want["epoch"]
+    if wanted.endswith(".*"):
+        # 8.* matches every 8.x release, pre and post releases included
+        matches = same_epoch and release[: len(prefix)] == prefix
+        return matches == (op == "==")
+    have_key = sort_key(have, size)
+    want_key = sort_key(want, size)
+    same_release = have_key[:2] == want_key[:2]
     if op == "~=":
-        return have >= padded and have[: len(want) - 1] == want[:-1]
-    return COMPARE[op](have, padded)
+        compatible = same_epoch and release[: len(prefix) - 1] == prefix[:-1]
+        return have_key >= want_key and compatible
+    # >1.0 does not match 1.0.post1, and <1.0 does not match 1.0rc1
+    if op == ">" and same_release and have["post"] is not None:
+        return False
+    if (
+        op == "<"
+        and same_release
+        and (have["pre"] is not None or have["dev"] is not None)
+    ):
+        return False
+    return COMPARE[op](have_key, want_key)
 
 
 def parse_requirements(filename):
