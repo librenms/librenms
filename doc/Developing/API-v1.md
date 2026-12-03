@@ -2,7 +2,8 @@
 
 The v1 API follows [JSON:API v1.1](https://jsonapi.org/format/1.1/). This page
 covers the conventions that keep its endpoints consistent and how to add one.
-The user facing reference is [API v1](../API/v1.md).
+See [API v1](../API/v1.md) for how to open the built-in reference and find its
+OpenAPI source.
 
 ## Building blocks
 
