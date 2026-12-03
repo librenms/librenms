@@ -227,8 +227,15 @@ class Ports extends LegacyModule
      */
     private function matchIdentity(?SupportCollection $candidates, int $index, string $key, array $identities, string $association): ?Port
     {
-        if ($candidates === null || $candidates->has($index) || $candidates->count() !== 1) {
+        if ($candidates === null || $candidates->has($index)) {
             return $candidates?->get($index);
+        }
+
+        if ($candidates->count() > 1) {
+            $candidates = $candidates->where('deleted', false);
+        }
+        if ($candidates->count() !== 1) {
+            return null;
         }
 
         // The index moved. Reserve the original port if another row still reports its identity there.
@@ -312,7 +319,7 @@ class Ports extends LegacyModule
                 continue;
             }
             $hasCounters = empty($row['skipCounters']) && PortMeasurement::hasCounters($row);
-            PortMeasurement::updateLink($device, $port, $row, $hasCounters);
+            PortMeasurement::updateLink($device, $port, $row);
             if (! $hasCounters) {
                 continue;
             }
