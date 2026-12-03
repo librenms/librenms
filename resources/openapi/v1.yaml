@@ -156,7 +156,26 @@ paths:
         - $ref: '#/components/parameters/FilterPortName'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses: &portCollectionResponses
+      responses:
+        '200':
+          description: A page of the device's ports.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/PortCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /ports:
+    get:
+      tags: [Ports]
+      operationId: listPorts
+      summary: List ports
+      description: *portCollectionDescription
+      parameters: *portCollectionParameters
+      responses:
         '200':
           description: A page of ports.
           content:
@@ -192,14 +211,6 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
-  /ports:
-    get:
-      tags: [Ports]
-      operationId: listPorts
-      summary: List ports
-      description: *portCollectionDescription
-      parameters: *portCollectionParameters
-      responses: *portCollectionResponses
   /ports/{port}:
     parameters:
       - $ref: '#/components/parameters/PortId'

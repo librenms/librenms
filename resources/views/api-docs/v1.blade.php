@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container-fluid">
-        @include('user.api-navigation')
+        @include('user.api-navigation', ['isReferencePage' => true])
 
         {{-- Scalar's standalone bundle automatically mounts any element with id="api-reference". --}}
         <div id="librenms-api-reference" data-openapi-url="{{ route('api-docs.v1.specification') }}"

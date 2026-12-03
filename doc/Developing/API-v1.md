@@ -33,7 +33,7 @@ public function index(ResourceRequest $request): ResourceCollection
         sorts: ['hostname' => 'hostname'],
         filters: [
             'hostname' => 'hostname',
-            'isEnabled' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
+            'isMonitored' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
         ],
     ));
 }
