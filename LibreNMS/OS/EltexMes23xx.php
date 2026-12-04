@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\EntPhysical;
 use App\Models\Ipv6Address;
+use App\Models\PortPoe;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -125,8 +126,11 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
         return $ips->filter();
     }
 
-    protected function marvellPoeMib(): string
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
     {
-        return 'MARVELL-POE-MIB';
+        return $this->pollMarvellPoe('MARVELL-POE-MIB');
     }
 }

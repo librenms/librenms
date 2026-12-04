@@ -3328,35 +3328,8 @@
         "discovery": {
             "ports_poe": [
                 {
-                    "ifIndex": 2
-                },
-                {
-                    "ifIndex": 3
-                },
-                {
-                    "ifIndex": 4
-                },
-                {
-                    "ifIndex": 5
-                },
-                {
-                    "ifIndex": 6
-                },
-                {
-                    "ifIndex": 7
-                },
-                {
-                    "ifIndex": 8
-                },
-                {
-                    "ifIndex": 9
-                }
-            ]
-        },
-        "poller": {
-            "ports_poe": [
-                {
                     "ifIndex": 2,
+                    "poe_index": "2",
                     "consumption": 9.1,
                     "available": null,
                     "allocated": null,
@@ -3367,6 +3340,7 @@
                 },
                 {
                     "ifIndex": 3,
+                    "poe_index": "3",
                     "consumption": 0,
                     "available": null,
                     "allocated": null,
@@ -3377,6 +3351,7 @@
                 },
                 {
                     "ifIndex": 4,
+                    "poe_index": "4",
                     "consumption": 2.7,
                     "available": null,
                     "allocated": null,
@@ -3387,6 +3362,7 @@
                 },
                 {
                     "ifIndex": 5,
+                    "poe_index": "5",
                     "consumption": 5.1,
                     "available": null,
                     "allocated": null,
@@ -3397,6 +3373,7 @@
                 },
                 {
                     "ifIndex": 6,
+                    "poe_index": "6",
                     "consumption": 0,
                     "available": null,
                     "allocated": null,
@@ -3407,6 +3384,7 @@
                 },
                 {
                     "ifIndex": 7,
+                    "poe_index": "7",
                     "consumption": 2.9,
                     "available": null,
                     "allocated": null,
@@ -3417,6 +3395,7 @@
                 },
                 {
                     "ifIndex": 8,
+                    "poe_index": "8",
                     "consumption": 0,
                     "available": null,
                     "allocated": null,
@@ -3427,6 +3406,7 @@
                 },
                 {
                     "ifIndex": 9,
+                    "poe_index": "9",
                     "consumption": 0,
                     "available": null,
                     "allocated": null,
@@ -3436,6 +3416,7 @@
                     "status": "short_circuit"
                 }
             ]
-        }
+        },
+        "poller": "matches discovery"
     }
 }

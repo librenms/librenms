@@ -17,8 +17,13 @@ class PortPoe extends PortRelatedModel implements Keyable
     protected $primaryKey = 'port_id';
     public $incrementing = false;
     public $timestamps = false;
+
+    /** The columns polling updates */
+    public const READINGS = ['consumption', 'available', 'allocated', 'peak', 'class', 'enabled', 'status'];
+
     protected $fillable = [
         'port_id',
+        'poe_index',
         'consumption',
         'available',
         'allocated',
@@ -49,6 +54,11 @@ class PortPoe extends PortRelatedModel implements Keyable
     public function hasPowerReadings(): bool
     {
         return $this->consumption !== null || $this->available !== null || $this->allocated !== null || $this->peak !== null;
+    }
+
+    public function hasReadings(): bool
+    {
+        return $this->hasPowerReadings() || $this->status !== null || $this->enabled !== null;
     }
 
     /** @return Builder<Port> */

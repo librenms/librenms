@@ -79,6 +79,7 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.os true
     lnms config:set discovery_modules.ports true
     lnms config:set discovery_modules.ports-stack true
+    lnms config:set discovery_modules.ports-poe true
     lnms config:set discovery_modules.entity-physical true
     lnms config:set discovery_modules.entity-state false
     lnms config:set discovery_modules.processors true
@@ -142,11 +143,8 @@ ports that the configuration options ignore.
 
 `ports-stack`: the same as `ports`, but for stacks.
 
-`ports-poe` discovers PoE ports. The poller runs only when the device has
-discovered PoE ports to read. For Cisco Small Business and Eltex MES23xx,
-discovery also records which SNMP columns responded. Polling reads those
-columns and can collect the PoE enable state even when the device does not
-report power draw.
+`ports-poe`: finds the ports that supply Power over Ethernet. The
+`ports-poe` poller module only polls devices with discovered PoE ports.
 
 `xdsl`: this module collects more metrics for xDSL interfaces.
 

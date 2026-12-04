@@ -7,8 +7,9 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\PortPoe;
+use App\Observers\ModuleModelObserver;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
@@ -42,42 +43,38 @@ class PortsPoe implements Module
 
     public function shouldDiscover(OS $os): bool
     {
-        return ($os instanceof PoeDiscovery || $os instanceof PoePolling) && $this->hasAvailableMethod($os);
+        return $os instanceof PoeDiscovery && $this->hasAvailableMethod($os);
     }
 
     public function discover(OS $os): void
     {
-        if (! $os instanceof PoeDiscovery && ! $os instanceof PoePolling) {
+        if (! $os instanceof PoeDiscovery) {
+            return;
+        }
+
+        try {
+            $discovered = $os->discoverPoe();
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, keeping the discovered PoE ports: ' . $e->getMessage());
+
             return;
         }
 
         $device = $os->getDevice();
-        try {
-            $ports = $os instanceof PoeDiscovery ? $os->discoverPoe() : $os->pollPoe();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('PoE discovery could not read the ports. Keeping the last readings. ' . $e->getMessage());
+        $ports = $discovered->filter(function (PortPoe $poe) use ($device): bool {
+            $port = PortCache::get($poe->port_id);
 
-            return;
-        }
+            return $port !== null && $port->device_id === $device->device_id && ! $port->deleted && ! $port->disabled && $poe->hasReadings();
+        })->each($this->implyEnabled(...));
 
-        if (! $os instanceof PoeDiscovery) {
-            $ports = $ports->filter(fn (PortPoe $reading) => $reading->hasPowerReadings() || $reading->status !== null || $reading->enabled !== null);
-        }
-
-        if ($ports->isNotEmpty()) {
-            $device->loadMissing('ports');
-        }
-
-        $ports = $ports->filter(function (PortPoe $reading) use ($device) {
-            $port = PortCache::get($reading->port_id);
-
-            return $port !== null && $port->device_id === $device->device_id && ! $port->deleted && ! $port->disabled;
-        })->map(fn (PortPoe $port) => new PortPoe(['port_id' => $port->port_id]));
-
+        ModuleModelObserver::observe(PortPoe::class);
         $this->syncModels($device, 'portsPoe', $ports, $device->portsPoe()->get());
-        Log::info(sprintf('Discovered %d PoE ports', $ports->count()));
+        ModuleModelObserver::done();
     }
 
+    /**
+     * Only devices with discovered PoE ports are polled.
+     */
     public function shouldPoll(OS $os): bool
     {
         return $os instanceof PoePolling
@@ -99,34 +96,13 @@ class PortsPoe implements Module
             return;
         }
 
-        $ports = $this->pollablePorts($os->getDevice());
-        $readings = $readings->keyBy('port_id');
-        $portIds = DB::transaction(function () use ($ports, $readings) {
-            // Lock the rows through the upsert so discovery can safely remove ports.
-            $portIds = $ports->lockForUpdate()->pluck('ports_poe.port_id');
-            $missing = new PortPoe;
-
-            $samples = $portIds->map(function (int $portId) use ($readings, $missing) {
-                $poe = $readings->get($portId, $missing);
-
-                return [
-                    'port_id' => $portId,
-                    'consumption' => $poe->consumption,
-                    'available' => $poe->available,
-                    'allocated' => $poe->allocated,
-                    'peak' => $poe->peak,
-                    'class' => $poe->class,
-                    'enabled' => $poe->enabled ?? $poe->status?->impliesEnabled() ?? ($poe->consumption > 0 ? true : null),
-                    'status' => $poe->status?->value,
-                ];
-            });
-
-            foreach ($samples->chunk(1000) as $chunk) {
-                PortPoe::upsert($chunk->all(), ['port_id']);
-            }
-
-            return $portIds;
+        $ports = $this->pollablePorts($os->getDevice())->get()->each(function (PortPoe $poe) use ($readings): void {
+            $reading = $readings->get($poe->poe_index);
+            $poe->fill($reading?->only(PortPoe::READINGS) ?? array_fill_keys(PortPoe::READINGS, null));
+            $this->implyEnabled($poe);
         });
+
+        PortPoe::upsert($ports->map(fn (PortPoe $poe) => Arr::only($poe->getAttributes(), ['port_id', 'poe_index', ...PortPoe::READINGS]))->all(), ['port_id']);
 
         $rrdDefinition = RrdDefinition::make()
             ->addDataset('PortPwrAllocated', 'GAUGE', 0)
@@ -134,24 +110,19 @@ class PortsPoe implements Module
             ->addDataset('PortConsumption', 'GAUGE', 0)
             ->addDataset('PortMaxPwrDrawn', 'GAUGE', 0);
 
-        foreach ($portIds as $portId) {
-            $poe = $readings->get($portId);
-            if (! $poe?->hasPowerReadings()) {
+        foreach ($ports as $poe) {
+            if (! $poe->hasPowerReadings()) {
                 continue;
             }
 
-            $port = PortCache::get($portId);
-            if ($port === null || $port->deleted || $port->disabled) {
-                continue;
-            }
-
+            // the rrd keeps milliwatts
             $datastore->write('poe', [
                 'PortPwrAllocated' => self::milliwatts($poe->allocated),
                 'PortPwrAvailable' => self::milliwatts($poe->available),
                 'PortConsumption' => self::milliwatts($poe->consumption),
                 'PortMaxPwrDrawn' => self::milliwatts($poe->peak),
-            ], ['ifName' => (string) $port->ifName], [
-                'rrd_name' => Rrd::portName($portId, 'poe'),
+            ], ['ifName' => (string) PortCache::get($poe->port_id)?->ifName], [
+                'rrd_name' => Rrd::portName($poe->port_id, 'poe'),
                 'rrd_def' => $rrdDefinition,
             ]);
         }
@@ -172,13 +143,15 @@ class PortsPoe implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        $ports = $device->portsPoe()->getQuery()->orderBy('ports.ifIndex');
-
         return [
-            'ports_poe' => $type === 'discovery'
-                ? $ports->get(['ports.ifIndex'])
-                : $ports->get(['ports.ifIndex', 'consumption', 'available', 'allocated', 'peak', 'class', 'enabled', 'status']),
+            'ports_poe' => $device->portsPoe()->getQuery()->orderBy('ports.ifIndex')
+                ->get(['ports.ifIndex', 'poe_index', ...PortPoe::READINGS]),
         ];
+    }
+
+    private function implyEnabled(PortPoe $poe): void
+    {
+        $poe->enabled ??= $poe->status?->impliesEnabled() ?? ($poe->consumption > 0 ? true : null);
     }
 
     private static function milliwatts(int|float|null $watts): int|float|null
