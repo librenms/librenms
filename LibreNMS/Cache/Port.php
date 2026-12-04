@@ -14,11 +14,14 @@ class Port
     /** @var \App\Models\Port[] */
     private array $ports = [];
 
-    /** @var array<int, array<int, int>> */
+    /** @var array<int, array<int, int>> port_id by ifIndex, per device */
     private array $ifIndexMaps = [];
 
-    /** @var array<int, array<int, string>> */
+    /** @var array<int, array<string, int>> port_id by ifName, per device */
     private array $ifNameMaps = [];
+
+    /** @var array<int, array<int, string|null>> ifName by port_id, per device */
+    private array $portNames = [];
 
     /** @var array<int, array<string, array<string, string>>> */
     private array $ipMaps = [];
@@ -74,14 +77,9 @@ class Port
      */
     public function getIdFromIfIndex(int|string|null $ifIndex, \App\Models\Device|int|null $device = null): ?int
     {
-        $device_id = $this->deviceToId($device);
-        $ifIndex = (int) $ifIndex;
+        $device_id = $this->loadPorts($device);
 
-        if (! array_key_exists($device_id, $this->ifIndexMaps)) {
-            $this->ifIndexMaps[$device_id] = \App\Models\Port::where('device_id', $device_id)->pluck('port_id', 'ifIndex')->all();
-        }
-
-        return $this->ifIndexMaps[$device_id][$ifIndex] ?? null;
+        return $this->ifIndexMaps[$device_id][(int) $ifIndex] ?? null;
     }
 
     /**
@@ -90,17 +88,9 @@ class Port
      */
     public function getIdFromIfName(string $ifName, \App\Models\Device|int|null $device = null): ?int
     {
-        $device_id = $this->deviceToId($device);
+        $device_id = $this->loadPorts($device);
 
-        if (! array_key_exists($device_id, $this->ifNameMaps)) {
-            $this->ifNameMaps[$device_id] = \App\Models\Port::where('device_id', $device_id)->pluck('port_id', 'ifName')->all();
-        }
-
-        if (isset($this->ifNameMaps[$device_id][$ifName])) {
-            return (int) $this->ifNameMaps[$device_id][$ifName];
-        }
-
-        return null;
+        return $this->ifNameMaps[$device_id][$ifName] ?? null;
     }
 
     /**
@@ -148,13 +138,29 @@ class Port
 
     public function getNameFromIfIndex(int $ifIndex, \App\Models\Device|int|null $device = null): ?string
     {
+        $device_id = $this->loadPorts($device);
+        $port_id = $this->ifIndexMaps[$device_id][$ifIndex] ?? null;
+
+        return $port_id === null ? null : $this->portNames[$device_id][$port_id];
+    }
+
+    /**
+     * Fetch the device's ports once for all the ifIndex and ifName lookups
+     *
+     * @return int the device_id
+     */
+    private function loadPorts(\App\Models\Device|int|null $device): int
+    {
         $device_id = $this->deviceToId($device);
 
-        if (! array_key_exists($device_id, $this->ifNameMaps)) {
-            $this->ifNameMaps[$device_id] = \App\Models\Port::where('device_id', $device_id)->pluck('ifName', 'ifIndex')->all();
+        if (! array_key_exists($device_id, $this->ifIndexMaps)) {
+            $ports = \App\Models\Port::where('device_id', $device_id)->toBase()->get(['port_id', 'ifIndex', 'ifName'])->all();
+            $this->ifIndexMaps[$device_id] = array_map(intval(...), array_column($ports, 'port_id', 'ifIndex'));
+            $this->ifNameMaps[$device_id] = array_map(intval(...), array_column($ports, 'port_id', 'ifName'));
+            $this->portNames[$device_id] = array_column($ports, 'ifName', 'port_id');
         }
 
-        return $this->ifNameMaps[$device_id][$ifIndex] ?? null;
+        return $device_id;
     }
 
     private function cachePort(int $port_id): void

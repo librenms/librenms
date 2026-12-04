@@ -1577,6 +1577,10 @@
             "default": false,
             "type": "boolean"
         },
+        "datastore.descriptive_labels": {
+            "default": true,
+            "type": "boolean"
+        },
         "dateformat.byminute": {
             "default": "Y-m-d H:i",
             "type": "text"
@@ -2446,13 +2450,6 @@
         },
         "enable_ports_adsl": {
             "default": true,
-            "type": "boolean"
-        },
-        "enable_ports_etherlike": {
-            "group": "webui",
-            "section": "device",
-            "order": 23,
-            "default": false,
             "type": "boolean"
         },
         "enable_ports_junoseatmvp": {
@@ -6181,6 +6178,20 @@
         },
         "poller_modules.xdsl": {
             "order": 345,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": false,
+            "type": "boolean"
+        },
+        "poller_modules.ports-poe": {
+            "order": 346,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": true,
+            "type": "boolean"
+        },
+        "poller_modules.ports-ethernet-stats": {
+            "order": 347,
             "group": "poller",
             "section": "poller_modules",
             "default": false,

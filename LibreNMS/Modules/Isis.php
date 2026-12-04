@@ -185,7 +185,8 @@ class Isis implements Module
             $discovered = $this->discoverIsIsMib($os);
             if ($discovered->isNotEmpty()) {
                 $discoveredKeys = $discovered->keyBy->getCompositeKey();
-                $obsolete = $realAdjacencies->reject(fn (IsisAdjacency $adjacency) => $discoveredKeys->has($adjacency->getCompositeKey()));
+                // check every row, so placeholders for circuits that now have an adjacency are removed too
+                $obsolete = $adjacencies->reject(fn (IsisAdjacency $adjacency) => $discoveredKeys->has($adjacency->getCompositeKey()));
                 $obsolete->each->delete();
                 $adjacencies = $adjacencies->diff($obsolete);
             }

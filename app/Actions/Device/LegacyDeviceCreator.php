@@ -41,6 +41,7 @@ class LegacyDeviceCreator
         public ?string $authlevel = null,
         public bool $force = false,
         public bool $ping_fallback = false,
+        public ?int $snmp_secret_id = null,
     ) {
     }
 
@@ -78,6 +79,11 @@ class LegacyDeviceCreator
     {
         $secretType = $this->snmpSecretType();
         $secretData = $this->snmpSecretData($secretType);
+        $secretMode = match (true) {
+            $this->snmp_secret_id !== null => SecretMode::Existing,
+            $secretData !== null => SecretMode::New,
+            default => SecretMode::Default,
+        };
 
         return [
             // a ping only device is always pinged
@@ -86,12 +92,13 @@ class LegacyDeviceCreator
                 'active' => ! $this->ping_only,
                 'settings' => array_filter([
                     // a given community version is only tried with that version, without one v2c then v1 are tried
-                    'version' => in_array($this->snmpver, ['v1', 'v2c'], true) ? $this->snmpver : null,
+                    'version' => $this->snmpver,
                     'port' => $this->port,
                     'transport' => $this->transport,
                     'port_association_mode' => $this->port_association_mode,
                 ], fn ($v) => $v !== null),
-                'secret_mode' => $secretData ? SecretMode::New->value : SecretMode::Default->value,
+                'secret_mode' => $secretMode->value,
+                'secret_id' => $this->snmp_secret_id,
                 'secret_type' => $secretType?->value,
                 'secret_data' => $secretData?->toArray(),
             ],

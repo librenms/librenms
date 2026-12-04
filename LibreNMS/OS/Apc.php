@@ -111,7 +111,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current)]
+    #[DiscoversSensors('rpdu-load', SensorType::Current)]
     protected function discoverRackPduLoadSensors(): Collection
     {
         $sensors = new Collection;
@@ -127,8 +127,8 @@ class Apc extends OS implements OSDiscovery
         }
 
         $phaseLimits = SnmpQuery::numericIndex()->walk('PowerNet-MIB::rPDULoadPhaseConfigTable')->valuesByIndex();
-        $bankLimits = SnmpQuery::get('PowerNet-MIB::rPDULoadDevNumBanks.0')->value() > 0
-            ? SnmpQuery::numericIndex()->walk('PowerNet-MIB::rPDULoadBankConfigTable')->valuesByIndex()
+        $bankLimits = SnmpQuery::get('PowerNet-MIB::rPDULoadDevNumBanks.0')->throwIfConnectionError()->value() > 0
+            ? SnmpQuery::numericIndex()->walk('PowerNet-MIB::rPDULoadBankConfigTable')->throwIfConnectionError()->valuesByIndex()
             : null;
 
         foreach ($rows as $index => $row) {
@@ -189,7 +189,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Humidity, SensorType::Temperature)]
+    #[DiscoversSensors('environment-probes', SensorType::Humidity, SensorType::Temperature)]
     protected function discoverEnvironmentProbes(): Collection
     {
         $sensors = new Collection;
@@ -197,7 +197,8 @@ class Apc extends OS implements OSDiscovery
 
         if (! empty($probes)) {
             foreach ($probes as $index => $probe) {
-                $descr = $probe['PowerNet-MIB::uioSensorConfigSensorName'] ?? '';
+                // some cards do not publish uioSensorConfigTable, the status table has the same name
+                $descr = $probe['PowerNet-MIB::uioSensorConfigSensorName'] ?? $probe['PowerNet-MIB::uioSensorStatusSensorName'] ?? '';
                 $temperature = $probe['PowerNet-MIB::uioSensorStatusTemperatureDegC'] ?? 0;
                 // 0 or less is a probe without the sensor
                 if ($temperature > 0) {
@@ -289,7 +290,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('contacts', SensorType::State)]
     protected function discoverContactSensors(): Collection
     {
         $sensors = new Collection;
@@ -354,7 +355,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('ems-control', SensorType::State)]
     protected function discoverEmsControlSensors(): Collection
     {
         $sensors = new Collection;
@@ -399,7 +400,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cooling-unit-states', SensorType::State)]
     protected function discoverCoolingUnitStates(): Collection
     {
         $sensors = new Collection;
@@ -440,7 +441,7 @@ class Apc extends OS implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Runtime)]
+    #[DiscoversSensors('inrow-run-hours', SensorType::Runtime)]
     protected function discoverInRowRunHours(): Collection
     {
         $sensors = new Collection;
@@ -455,7 +456,7 @@ class Apc extends OS implements OSDiscovery
             $oids[] = "PowerNet-MIB::$name.0";
             $oids[] = "PowerNet-MIB::$interval.0";
         }
-        $values = SnmpQuery::get(array_values(array_unique($oids)))->values();
+        $values = SnmpQuery::get(array_values(array_unique($oids)))->throwIfConnectionError()->values();
 
         if (! isset($values['PowerNet-MIB::airIRRP100GroupSetpointsCoolMetric.0'])) {
             return $sensors;
