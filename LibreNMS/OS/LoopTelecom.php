@@ -31,7 +31,7 @@ class LoopTelecom extends Generic
     {
         $ports = [];
         $rows = SnmpQuery::walk('L-AM3440-A-Private::ethernetStatusTable')->throwIfFailed()->valuesByIndex();
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
             if (! isset($row['L-AM3440-A-Private::ethernetStatusName'])) {
                 continue;
             }
@@ -39,7 +39,7 @@ class LoopTelecom extends Generic
             $mode = (int) ($row['L-AM3440-A-Private::ethernetStatusSpeed'] ?? 0);
             $link = ($row['L-AM3440-A-Private::ethernetStatusLink'] ?? 0) == 1 ? 'up' : 'down';
             $ports[] = [
-                'ifIndex' => count($ports) + 1,
+                'ifIndex' => (int) $index,
                 'ifName' => $name,
                 'ifDescr' => $name,
                 'ifType' => 'ethernetCsmacd',

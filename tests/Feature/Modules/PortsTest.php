@@ -90,6 +90,16 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(2, $device->ports()->count());
     }
 
+    public function testAnInventoryWithoutAUsableIdentityRetiresNothing(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1']);
+
+        $this->discoverRows($device, [['ifIndex' => 7, 'ifAlias' => '  ']]);
+
+        $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'deleted' => 0]);
+    }
+
     public function testDiscoveryKeepsTheLivePortWhenItsIndexMovesAndARetiredPortSharesItsName(): void
     {
         LibrenmsConfig::set('default_port_association_mode', 'ifName');
@@ -259,6 +269,9 @@ final class PortsTest extends InMemoryDbTestCase
 
         $this->assertSame($retainsHighSpeed ? '1000' : null, $rows[0]['ifHighSpeed'] ?? null);
         $this->assertContains('IF-MIB::ifName', $walked);
+        if (in_array('ifAlias', (array) $setting, true)) {
+            $this->assertNotContains('IF-MIB::ifAlias', $walked);
+        }
         $this->assertNotContains('IF-MIB::ifHCInOctets', $walked);
         $this->assertNotContains('IF-MIB::ifXTable', $walked);
         $this->assertSame('ifInOctets', $device->getAttrib('ports_if_mib_columns'));
@@ -271,7 +284,29 @@ final class PortsTest extends InMemoryDbTestCase
             'selective field exclusion' => [['IF-MIB::ifHCInOctets'], true],
             'broken table flag' => [true, false],
             'legacy hardware list' => [['example 100'], false],
+            'hardware list with a field exclusion' => [['ifAlias', 'example 100'], false],
         ];
+    }
+
+    public function testAFailedEnrichmentWalkDoesNotBlockDiscovery(): void
+    {
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create(['os' => 'generic']);
+        DeviceCache::setPrimary($device->device_id);
+        $port = $device->ports()->create(['ifIndex' => 7, 'ifName' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex']);
+        $os = Mockery::mock(OS::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $os->allows('dataSource')->andReturn($os);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true])]));
+        $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(fn (string $target, string $oid) => match ($oid) {
+            'IF-MIB::ifTable' => new SnmpResponse(['IF-MIB::ifDescr.7' => 'eth7', 'IF-MIB::ifInOctets.7' => '42']),
+            'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus' => new SnmpResponse([], 'Error in packet: genError', 1),
+            default => new SnmpResponse,
+        });
+
+        new Ports()->discover($os);
+
+        $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'ifDescr' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex', 'deleted' => 0]);
     }
 
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
@@ -378,6 +413,29 @@ final class PortsTest extends InMemoryDbTestCase
         $module->poll($os, $store);
     }
 
+    public function testAPortDeletedDuringPollingIsNotInsertedAgain(): void
+    {
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create(['os' => 'generic']);
+        $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1']);
+        $kept = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2']);
+        $os = $this->os($device);
+        $os->expects('pollPorts')->andReturnUsing(function () use ($port): array {
+            $port->delete();
+
+            return [['ifIndex' => 1, 'ifInOctets' => 42], ['ifIndex' => 2, 'ifInOctets' => 7]];
+        });
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->expects('put')->once();
+
+        new Ports()->poll($os, $store);
+
+        $this->assertDatabaseMissing('ports', ['port_id' => $port->port_id]);
+        $this->assertDatabaseMissing('ports_statistics', ['port_id' => $port->port_id]);
+        $this->assertDatabaseHas('ports', ['port_id' => $kept->port_id, 'ifInOctets' => 7]);
+        $this->assertDatabaseCount('ports', 1);
+    }
+
     public function testUnchangedPortMetadataRequiresOnlyTwoCounterWrites(): void
     {
         LibrenmsConfig::set('modules.ports.version', 2);
@@ -401,9 +459,10 @@ final class PortsTest extends InMemoryDbTestCase
         DB::connection()->disableQueryLog();
         $writes = array_filter($queries, fn ($sql) => preg_match('/^(insert|update|delete)/i', $sql));
         $this->assertCount(2, $writes, implode("\n", $writes));
-        foreach (['ports', 'ports_statistics'] as $table) {
+        // ports: the counter baseline read plus the deleted-port guard
+        foreach (['ports' => 2, 'ports_statistics' => 1] as $table => $count) {
             $reads = array_filter($queries, fn ($sql) => preg_match('/^select .* from ["`]' . $table . '["`]/i', $sql));
-            $this->assertCount(1, $reads, implode("\n", $reads));
+            $this->assertCount($count, $reads, implode("\n", $reads));
         }
         $this->assertDatabaseCount('ports_statistics', 20);
         $this->assertDatabaseCount('ports', 20);

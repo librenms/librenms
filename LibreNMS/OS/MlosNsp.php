@@ -44,8 +44,8 @@ class MlosNsp extends Generic
         $speeds = [1 => 10000000, 100000000, 1000000000, 10000000000, 40000000000];
         // IF-MIB and the vendor table use different indexes. Join on the interface name.
         $interfaces = [];
-        foreach ($ports as $index => $port) {
-            foreach (['ifName', 'ifDescr'] as $field) {
+        foreach (['ifDescr', 'ifName'] as $field) { // ifName last, so an exact name match wins
+            foreach ($ports as $index => $port) {
                 if (! empty($port[$field])) {
                     $interfaces[$port[$field]] = $index;
                 }

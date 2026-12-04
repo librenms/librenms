@@ -522,7 +522,7 @@
             }
         },
         "bad_ifXEntry": {
-            "description": "Use true for a broken ifXEntry, or list unsupported IF-MIB ifXEntry fields or affected legacy hardware names.",
+            "description": "Hardware names without ifXEntry support. Ports v2 also accepts ifXEntry field names, or true for all hardware.",
             "type": ["boolean", "array"],
             "items": {
                 "type": "string"
