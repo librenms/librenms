@@ -1986,7 +1986,7 @@
                     "mempool_type": "ucd",
                     "mempool_class": "swap",
                     "mempool_precision": 1024,
-                    "mempool_descr": "Swap Space",
+                    "mempool_descr": "Swap space",
                     "mempool_perc": 16,
                     "mempool_perc_oid": null,
                     "mempool_used": 1568583680,
@@ -1998,7 +1998,7 @@
                     "mempool_largestfree": null,
                     "mempool_lowestfree": null,
                     "mempool_deleted": 0,
-                    "mempool_perc_warn": 90
+                    "mempool_perc_warn": null
                 },
                 {
                     "mempool_index": "3",
@@ -2006,7 +2006,7 @@
                     "mempool_type": "ucd",
                     "mempool_class": "buffers",
                     "mempool_precision": 1024,
-                    "mempool_descr": "Memory Buffers",
+                    "mempool_descr": "Memory buffers",
                     "mempool_perc": 2,
                     "mempool_perc_oid": null,
                     "mempool_used": 2053062656,
@@ -2018,7 +2018,7 @@
                     "mempool_largestfree": null,
                     "mempool_lowestfree": null,
                     "mempool_deleted": 0,
-                    "mempool_perc_warn": 90
+                    "mempool_perc_warn": null
                 },
                 {
                     "mempool_index": "4",
@@ -2026,7 +2026,7 @@
                     "mempool_type": "ucd",
                     "mempool_class": "cached",
                     "mempool_precision": 1024,
-                    "mempool_descr": "Cached Memory",
+                    "mempool_descr": "Cached memory",
                     "mempool_perc": 76,
                     "mempool_perc_oid": null,
                     "mempool_used": 75249418240,
@@ -2038,7 +2038,7 @@
                     "mempool_largestfree": null,
                     "mempool_lowestfree": null,
                     "mempool_deleted": 0,
-                    "mempool_perc_warn": 90
+                    "mempool_perc_warn": null
                 }
             ]
         },

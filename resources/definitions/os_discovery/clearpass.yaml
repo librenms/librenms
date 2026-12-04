@@ -22,27 +22,3 @@ modules:
         free: CPPM-MIB::cppmSystemMemoryFree
         type: cppm
         class: system
-      -
-        total: UCD-SNMP-MIB::memTotalSwap
-        free: UCD-SNMP-MIB::memAvailSwap
-        precision: 1024
-        type: ucd
-        class: swap
-        descr: 'Swap Space'
-        index: 2
-      -
-        total: UCD-SNMP-MIB::memTotalReal
-        used: UCD-SNMP-MIB::memBuffer
-        precision: 1024
-        type: ucd
-        class: buffers
-        descr: 'Memory Buffers'
-        index: 3
-      -
-        total: UCD-SNMP-MIB::memTotalReal
-        used: UCD-SNMP-MIB::memCached
-        precision: 1024
-        type: ucd
-        class: cached
-        descr: 'Cached Memory'
-        index: 4
