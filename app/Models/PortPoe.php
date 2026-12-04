@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\PoeStatus;
+use LibreNMS\Interfaces\Models\Keyable;
 
-class PortPoe extends PortRelatedModel
+class PortPoe extends PortRelatedModel implements Keyable
 {
     /** @use HasFactory<\Database\Factories\PortPoeFactory> */
     use HasFactory;
@@ -38,6 +39,11 @@ class PortPoe extends PortRelatedModel
             'enabled' => 'boolean',
             'status' => PoeStatus::class,
         ];
+    }
+
+    public function getCompositeKey(): int
+    {
+        return $this->port_id;
     }
 
     public function hasPowerReadings(): bool

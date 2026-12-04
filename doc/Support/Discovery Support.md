@@ -142,6 +142,12 @@ ports that the configuration options ignore.
 
 `ports-stack`: the same as `ports`, but for stacks.
 
+`ports-poe` discovers PoE ports. The poller runs only when the device has
+discovered PoE ports to read. For Cisco Small Business and Eltex MES23xx,
+discovery also records which SNMP columns responded. Polling reads those
+columns and can collect the PoE enable state even when the device does not
+report power draw.
+
 `xdsl`: this module collects more metrics for xDSL interfaces.
 
 `entity-physical`: this module finds the hardware support of the device.

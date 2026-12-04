@@ -52,5 +52,5 @@ bad_iftype:
 
 oids:
     no_bulk:
-        - MARVELL-POE-MIB::rlPethPsePortOutputPower
-        - MARVELL-POE-MIB::rlPethPsePortPowerLimit
+        - rlPethPsePortOutputPower
+        - rlPethPsePortPowerLimit

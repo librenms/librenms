@@ -6,6 +6,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Models\Device;
+use App\Models\DevicePollingMethod;
 use App\Models\Port;
 use App\Models\PortPoe;
 use App\Models\Sensor;
@@ -16,6 +17,7 @@ use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Interfaces\Data\WriteInterface;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Modules\PortsPoe;
 use LibreNMS\OS;
@@ -45,8 +47,17 @@ final class PortsPoeTest extends DBTestCase
             ]);
         }
 
-        $this->assertInstanceOf(PoePolling::class, $os);
-        $power = $os->pollPoe()->keyBy('port_id');
+        if ($os instanceof PoeDiscovery) {
+            $module = new PortsPoe;
+            $datastore = Mockery::mock(WriteInterface::class);
+            $datastore->shouldReceive('write');
+            $module->discover($os);
+            $module->poll($os, $datastore);
+            $power = $os->getDevice()->portsPoe()->get()->keyBy('port_id');
+        } else {
+            $this->assertInstanceOf(PoePolling::class, $os);
+            $power = $os->pollPoe()->keyBy('port_id');
+        }
 
         $this->assertCount($count, $power);
         $port_id = Port::where('device_id', $os->getDeviceId())->where('ifIndex', $ifIndex)->value('port_id');
@@ -69,8 +80,8 @@ final class PortsPoeTest extends DBTestCase
             'brocade disabled' => ['ironware', 'ironware', 53, 1, ['allocated' => null, 'available' => 0.0, 'consumption' => 0.0, 'peak' => null], null, false],
             'alcatel virtual chassis' => ['aos7', 'aos7', 48, 1003, ['allocated' => null, 'available' => 95.0, 'consumption' => 10.0, 'peak' => null]],
             'linksys disabled' => ['linksys-ss', 'linksys-ss_lgs318p', 18, 49, ['allocated' => null, 'available' => 30.0, 'consumption' => 0.0, 'peak' => null], null, false],
-            'cisco small business' => ['ciscosb', 'ciscosb_sg300-28pp', 24, 49, ['allocated' => null, 'available' => 31.5, 'consumption' => 3.9, 'peak' => null], 'on'],
-            'eltex' => ['eltex-mes23xx', 'eltex-mes23xx_mes2324p', 24, 49, ['allocated' => null, 'available' => 30.0, 'consumption' => 3.9, 'peak' => null]],
+            'cisco small business' => ['ciscosb', 'ciscosb_sg300-28pp', 24, 49, ['allocated' => null, 'available' => 31.5, 'consumption' => 3.9, 'peak' => null], 'on', true],
+            'eltex' => ['eltex-mes23xx', 'eltex-mes23xx_mes2324p', 24, 49, ['allocated' => null, 'available' => 30.0, 'consumption' => 3.9, 'peak' => null], null, true],
             'netonix mode only' => ['netonix', 'netonix_wispswitch', 14, 2, ['allocated' => null, 'available' => null, 'consumption' => null, 'peak' => null], '48vh', true],
             'routeros in 0.1W' => ['routeros', 'routeros_rb5009upr+s+', 8, 2, ['allocated' => null, 'available' => null, 'consumption' => 9.1, 'peak' => null], 'on'],
             'swos fault with zero draw' => ['swos', 'swos_css610-8p-2s+', 8, 1, ['allocated' => null, 'available' => null, 'consumption' => 0.0, 'peak' => null], 'short_circuit'],
@@ -98,7 +109,9 @@ final class PortsPoeTest extends DBTestCase
             return true;
         });
 
-        (new PortsPoe)->poll($os, $datastore);
+        $module = new PortsPoe;
+        $module->discover($os);
+        $module->poll($os, $datastore);
 
         $this->assertSame([
             Rrd::portName($first->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/1'], ['PortPwrAllocated' => 7000, 'PortPwrAvailable' => 7000, 'PortConsumption' => 2509, 'PortMaxPwrDrawn' => 2777]],
@@ -110,17 +123,21 @@ final class PortsPoeTest extends DBTestCase
         $this->assertNull($deleted->poe);
     }
 
-    public function testPollingStoresModeOnlyKeepsReadingsWhenTheDeviceDoesNotAnswerAndRemovesUnreportedPorts(): void
+    public function testDiscoveryOwnsThePortListAndPollingUpdatesExistingPorts(): void
     {
+        $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
         $os = $this->os('netonix', 'netonix_wispswitch');
+        DevicePollingMethod::factory()->for($os->getDevice())->create();
+        DeviceCache::refresh($os->getDeviceId());
         $port = Port::factory()->for($os->getDevice())->create(['ifIndex' => 2]);
         $stopped = Port::factory()->for($os->getDevice())->create(['ifIndex' => 3]);
+        $newPort = Port::factory()->for($os->getDevice())->create(['ifIndex' => 4]);
         $otherDeviceSample = PortPoe::factory()->create();
         $oid = 'NETONIX-SWITCH-MIB::poeStatus';
         $query = Mockery::mock(SnmpQueryBuilder::class);
         $query->shouldReceive('walk')->with($oid)->times(4)->andReturn(
             new SnmpResponse(["$oid.2" => '5', "$oid.3" => '3']),
-            new SnmpResponse(["$oid.2" => '1']),
+            new SnmpResponse(["$oid.2" => '1', "$oid.4" => '3']),
             new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1),
             new SnmpResponse([]),
         );
@@ -129,22 +146,27 @@ final class PortsPoeTest extends DBTestCase
         $datastore->shouldNotReceive('write');
         $module = new PortsPoe;
 
+        $this->assertFalse($module->shouldPoll($os));
         $module->poll($os, $datastore);
-        $this->assertSame(PoeStatus::Passive48vh, $port->poe()->value('status'));
-        $this->assertSame(PoeStatus::Passive48v, $stopped->poe()->value('status'));
+        $module->discover($os);
+        $this->assertTrue($module->shouldPoll($os));
+        $this->assertNull($port->poe()->value('status'));
+        $this->assertTrue($stopped->poe()->exists());
 
         $module->poll($os, $datastore);
-        $this->assertFalse($stopped->poe()->exists());
+        $this->assertTrue($stopped->poe()->exists());
+        $this->assertFalse($newPort->poe()->exists());
 
-        $module->poll($os, $datastore);
+        $module->discover($os);
 
         $this->assertTrue($module->dataExists($os->getDevice()));
         $this->assertSame(PoeStatus::Off, $port->poe->status);
         $this->assertFalse($port->poe->enabled);
         $this->assertNull($port->poe->consumption);
 
-        $module->poll($os, $datastore);
+        $module->discover($os);
         $this->assertFalse($module->dataExists($os->getDevice()));
+        $this->assertFalse($module->shouldPoll($os));
 
         PortPoe::factory()->for($port)->create();
         $this->assertSame(1, $module->cleanup($os->getDevice()));
@@ -159,9 +181,11 @@ final class PortsPoeTest extends DBTestCase
         $datastore = Mockery::mock(WriteInterface::class);
         $datastore->shouldReceive('write')->once()->andThrow(new RuntimeException('Graph datastore unavailable'));
 
+        $module = new PortsPoe;
+        $module->discover($os);
         $this->expectExceptionMessageIsOrContains('Graph datastore unavailable');
         try {
-            (new PortsPoe)->poll($os, $datastore);
+            $module->poll($os, $datastore);
         } finally {
             $this->assertSame(2.509, $port->poe?->consumption);
         }
@@ -335,6 +359,9 @@ final class PortsPoeTest extends DBTestCase
         $byStatus = Port::factory()->for($os->getDevice())->create(['ifIndex' => 2]);
         $byDraw = Port::factory()->for($os->getDevice())->create(['ifIndex' => 3]);
         $fault = Port::factory()->for($os->getDevice())->create(['ifIndex' => 4]);
+        foreach ([$byStatus, $byDraw, $fault] as $port) {
+            PortPoe::factory()->for($port)->create();
+        }
         $status = 'MIKROTIK-MIB::mtxrPOEStatus';
         $power = 'MIKROTIK-MIB::mtxrPOEPower';
         $query = Mockery::mock(SnmpQueryBuilder::class);
@@ -409,31 +436,113 @@ final class PortsPoeTest extends DBTestCase
         $this->assertNull($power[$fast->port_id]->class);
     }
 
-    public function testCiscoSmallBusinessStatusIsReadFromItsDescription(): void
+    public function testCiscoSmallBusinessPollsOnlyDiscoveredColumns(): void
     {
-        $os = $this->os('ciscosb', 'ciscosb');
+        $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
+        $os = $this->os('ciscosb', 'ciscosb_sg300-28pp');
+        DevicePollingMethod::factory()->for($os->getDevice())->create();
+        DeviceCache::refresh($os->getDeviceId());
         $ports = [];
         foreach ([1 => 'on', 2 => 'overload', 3 => 'disabled', 4 => 'waiting_for_load', 5 => 'off'] as $ifIndex => $expected) {
-            $ports[$expected] = Port::factory()->for($os->getDevice())->create(['ifIndex' => $ifIndex]);
+            $ports[$expected] = Port::factory()->for($os->getDevice())->create([
+                'ifIndex' => $ifIndex,
+                'ifDescr' => 'GigabitEthernet1/0/' . ($ifIndex + 20),
+            ]);
         }
-        $output = 'CISCOSB-POE-MIB::rlPethPsePortOutputPower';
-        $description = 'CISCOSB-POE-MIB::rlPethPsePortStatusDescription';
+        $output = 'rlPethPsePortOutputPower';
+        $description = 'rlPethPsePortStatusDescription';
+        $operLimit = 'rlPethPsePortOperPowerLimit';
+        $limit = 'rlPethPsePortPowerLimit';
+        $admin = 'pethPsePortAdminEnable';
+        $descriptions = [
+            1 => 'Port is on - valid capacitor/resistor detected',
+            2 => 'Port is off. Overload state',
+            3 => 'Port is off. User setting',
+            4 => 'Port is off - detection is in process',
+            5 => 'Port is off. Main supply voltage is high',
+        ];
+        $powerValues = ["$output.1.1" => '3900', "$output.1.2" => '0', "$output.1.3" => '0', "$output.1.4" => '0', "$output.1.5" => '0'];
+        $descriptionValues = [];
+        foreach ($descriptions as $index => $value) {
+            $descriptionValues["$description.1.$index"] = $value;
+        }
+
         $query = Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
-            "$output.1.1" => '3900', "$description.1.1" => 'Port is on - valid capacitor/resistor detected',
-            "$output.1.2" => '0', "$description.1.2" => 'Port is off. Overload state',
-            "$output.1.3" => '0', "$description.1.3" => 'Port is off. User setting',
-            "$output.1.4" => '0', "$description.1.4" => 'Port is off - detection is in process',
-            "$output.1.5" => '0', "$description.1.5" => 'Port is off. Main supply voltage is high',
-        ]));
+        $query->shouldReceive('mibs')->with(['CISCOSB-POE-MIB', 'POWER-ETHERNET-MIB'], false)->twice()->andReturnSelf();
+        $query->shouldReceive('hideMib')->twice()->andReturnSelf();
+        $query->shouldReceive('walk')->with($output)->twice()->andReturn(new SnmpResponse($powerValues));
+        $query->shouldReceive('walk')->with($description)->twice()->andReturn(new SnmpResponse($descriptionValues));
+        $query->shouldReceive('walk')->with($operLimit)->once()
+            ->andReturn(new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
+        $query->shouldReceive('walk')->with($limit)->once()->andReturn(new SnmpResponse);
+        $query->shouldReceive('walk')->with($admin)->twice()->andReturn(new SnmpResponse(["$admin.1.21" => '2']));
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
-        $this->assertInstanceOf(PoePolling::class, $os);
-        $power = $os->pollPoe()->keyBy('port_id');
+        $module = new PortsPoe;
+        $this->assertTrue($module->shouldDiscover($os));
+        $module->discover($os);
+
+        $attributes = DeviceCache::refresh($os->getDeviceId())->toArray();
+        $os = OS::make($attributes);
+        $this->assertTrue($module->shouldPoll($os));
+        $this->assertSame("$output,$description,$admin", $os->getDevice()->getAttrib('marvell_poe_columns'));
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->times(5);
+        $module->poll($os, $datastore);
 
         foreach ($ports as $expected => $port) {
-            $this->assertSame($expected, $power[$port->port_id]->status?->value);
+            $this->assertSame($expected, $port->poe->status?->value);
         }
+        $this->assertSame(3.9, $ports['on']->poe->consumption);
+        $this->assertFalse($ports['on']->poe->enabled);
+    }
+
+    public function testCiscoSmallBusinessPollsEnableStateWhenTheVendorColumnsTimeOut(): void
+    {
+        $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
+        $os = $this->os('ciscosb', 'ciscosb_sg350x-24p');
+        DevicePollingMethod::factory()->for($os->getDevice())->create();
+        DeviceCache::refresh($os->getDeviceId());
+        $port = Port::factory()->for($os->getDevice())->create(['ifIndex' => 49, 'ifDescr' => 'GigabitEthernet1/0/1']);
+        $unrelatedPort = Port::factory()->for($os->getDevice())->create(['ifIndex' => 1, 'ifDescr' => 'Vlan1']);
+        PortPoe::factory()->for($port)->create(['consumption' => 3.9]);
+
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('mibs')->with(['CISCOSB-POE-MIB', 'POWER-ETHERNET-MIB'], false)->times(3)->andReturnSelf();
+        $query->shouldReceive('hideMib')->times(3)->andReturnSelf();
+        $admin = 'pethPsePortAdminEnable';
+        $timeout = new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1);
+        foreach (['OutputPower', 'OperPowerLimit', 'PowerLimit', 'StatusDescription'] as $column) {
+            $oid = "rlPethPsePort$column";
+            $query->shouldReceive('walk')->with($oid)->twice()->andReturn($timeout);
+        }
+        $query->shouldReceive('walk')->with($admin)->times(3)->andReturn(
+            new SnmpResponse(["$admin.1.1" => '2']),
+            new SnmpResponse(["$admin.1.1" => '1']),
+            $timeout,
+        );
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $module = new PortsPoe;
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldNotReceive('write');
+        $this->assertNull($os->getDevice()->getAttrib('marvell_poe_columns'));
+        $module->poll($os, $datastore);
+        $this->assertSame(3.9, $port->poe()->value('consumption'));
+
+        $module->discover($os);
+        $this->assertTrue($module->shouldPoll($os));
+        $this->assertSame($admin, $os->getDevice()->getAttrib('marvell_poe_columns'));
+        $os->getDevice()->setAttrib('marvell_poe_columns', "POWER-ETHERNET-MIB::$admin");
+        $module->poll($os, $datastore);
+        $this->assertTrue($port->poe()->value('enabled'));
+        $this->assertNull($port->poe()->value('consumption'));
+        $this->assertFalse($unrelatedPort->poe()->exists());
+
+        $module->discover($os);
+        $module->poll($os, $datastore);
+        $this->assertTrue($port->poe()->value('enabled'));
+        $this->assertNull($os->getDevice()->getAttrib('marvell_poe_columns'));
     }
 
     public function testPoeIsEnabledGloballyByDefaultAndUnsupportedSystemsAreSkipped(): void

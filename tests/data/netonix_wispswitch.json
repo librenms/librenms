@@ -3341,6 +3341,52 @@
         "poller": "matches discovery"
     },
     "ports-poe": {
+        "discovery": {
+            "ports_poe": [
+                {
+                    "ifIndex": 1
+                },
+                {
+                    "ifIndex": 2
+                },
+                {
+                    "ifIndex": 3
+                },
+                {
+                    "ifIndex": 4
+                },
+                {
+                    "ifIndex": 5
+                },
+                {
+                    "ifIndex": 6
+                },
+                {
+                    "ifIndex": 7
+                },
+                {
+                    "ifIndex": 8
+                },
+                {
+                    "ifIndex": 9
+                },
+                {
+                    "ifIndex": 10
+                },
+                {
+                    "ifIndex": 11
+                },
+                {
+                    "ifIndex": 12
+                },
+                {
+                    "ifIndex": 13
+                },
+                {
+                    "ifIndex": 14
+                }
+            ]
+        },
         "poller": {
             "ports_poe": [
                 {
