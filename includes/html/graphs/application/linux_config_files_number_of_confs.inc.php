@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $app_name = 'linux_config_files';
 $colours = 'psychedelic';
 $lower_limit = 0;
@@ -11,7 +13,7 @@ $rrdArray = [
     'number_of_confs' => ['descr' => 'Out-Of-Sync'],
 ];
 
-$rrd_filename = Rrd::name($device['hostname'], [
+$rrd_filename = RrdNaming::name($device['hostname'], [
     $polling_type,
     $app_name,
     $app->app_id,

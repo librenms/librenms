@@ -5,13 +5,13 @@ namespace LibreNMS\Tests\Feature\Graphs\Port;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesRole;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Graphs\GraphFactory;
 use App\Graphs\Port\PoeGraph;
 use App\Graphs\Rrd\RrdFileResolver;
 use App\Models\Device;
 use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 
 class PoeGraphTest extends TestCase
@@ -58,12 +58,12 @@ class PoeGraphTest extends TestCase
     {
         $metric = $this->port->load('device')->metricIdentity('port_poe');
 
-        $this->assertContains('switch.example.com/' . Rrd::portName($this->port->port_id, 'poe') . '.rrd', array_map(fn ($path) => $path->relativePath(), Rrd::metricNames($metric)));
+        $this->assertContains('switch.example.com/' . RrdNaming::portName($this->port->port_id, 'poe') . '.rrd', array_map(fn ($path) => $path->relativePath(), RrdNaming::metricNames($metric)));
     }
 
     public function test_the_command_scales_milliwatts_to_watts(): void
     {
-        $file = 'switch.example.com/' . Rrd::portName($this->port->port_id, 'poe') . '.rrd';
+        $file = 'switch.example.com/' . RrdNaming::portName($this->port->port_id, 'poe') . '.rrd';
         $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn($file);
 
         $command = $this->graph()->getDebugCommand();

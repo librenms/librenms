@@ -1,11 +1,13 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $scale_min = 0;
 $unit_text = 'Repos';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'routinator', $app->app_id, 'repos']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'routinator', $app->app_id, 'repos']);
 
 $array = [
     'rsync_total' => ['descr' => 'Total'],

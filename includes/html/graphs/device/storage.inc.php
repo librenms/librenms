@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = '0';
 $scale_max = '100';
 
@@ -33,8 +35,8 @@ foreach ($storages as $storage) {
         $iter = '0';
     }
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($storage['storage_descr'], 16);
-    $rrd = Rrd::name($device['hostname'], ['storage', $storage['type'], $storage['storage_descr']]);
+    $descr = RrdNaming::fixedSafeDescr($storage['storage_descr'], 16);
+    $rrd = RrdNaming::name($device['hostname'], ['storage', $storage['type'], $storage['storage_descr']]);
     $rrd_options[] = "DEF:{$storage['storage_id']}used=$rrd:used:AVERAGE";
     $rrd_options[] = "DEF:{$storage['storage_id']}free=$rrd:free:AVERAGE";
     $rrd_options[] = "CDEF:{$storage['storage_id']}size={$storage['storage_id']}used,{$storage['storage_id']}free,+";

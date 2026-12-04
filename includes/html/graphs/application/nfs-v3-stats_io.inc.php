@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $scale_min = 0;
 $colours = 'mixed';
@@ -11,7 +13,7 @@ $dostack = 0;
 $printtotal = 0;
 $addarea = 1;
 $transparency = 33;
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'nfs-stats', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'nfs-stats', $app->app_id]);
 $array = [
     'io_read' => ['descr' => 'read', 'colour' => '2B9220'],
     'io_write' => ['descr' => 'write', 'colour' => 'B0262D'],

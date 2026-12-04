@@ -14,6 +14,8 @@
  * @author     LibreNMS Contributors
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $stacked = generate_stacked_graphs();
@@ -31,7 +33,7 @@ if ($nototal) {
     $unitlen += '2';
 }
 
-$rrd_options[] = 'COMMENT:' . \LibreNMS\Data\Store\Rrd::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
+$rrd_options[] = 'COMMENT:' . RrdNaming::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
 
 $i = 0;
 $iter = 0;
@@ -55,7 +57,7 @@ foreach ($rrd_list ?? [] as $rrd) {
     $ds = $rrd['ds'];
     $filename = $rrd['filename'];
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = RrdNaming::fixedSafeDescr($rrd['descr'], $descr_len);
 
     $id = 'ds' . $i;
 

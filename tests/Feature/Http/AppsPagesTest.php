@@ -184,7 +184,7 @@ final class AppsPagesTest extends TestCase
         $ceph = Application::factory()->for($device)->create(['app_type' => 'ceph']);
         $shoutcast = Application::factory()->for($device)->create(['app_type' => 'shoutcast']);
         $other = $shoutcast->app_id . '0';
-        Rrd::partialMock()->shouldReceive('getRrdFiles')->andReturnUsing(fn (string $hostname, array $prefix) => match ($prefix[1] . '-' . ($prefix[3] ?? '')) {
+        Rrd::shouldReceive('getRrdFiles')->andReturnUsing(fn (string $hostname, array $prefix) => match ($prefix[1] . '-' . ($prefix[3] ?? '')) {
             'ceph-pool' => ["host-pool-a/app-ceph-$ceph->app_id-pool-rbd.rrd"],
             'shoutcast-' => [
                 "host-pool-a/app-shoutcast-$shoutcast->app_id-radio-one.example_8000.rrd",

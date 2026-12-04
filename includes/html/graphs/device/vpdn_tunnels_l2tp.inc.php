@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'vpdn-l2tp');
+$rrd_filename = RrdNaming::name($device['hostname'], 'vpdn-l2tp');
 
 $stats = ['tunnels'];
 

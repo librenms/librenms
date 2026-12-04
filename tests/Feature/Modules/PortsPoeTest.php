@@ -4,7 +4,6 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\PortPoe;
@@ -19,6 +18,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Modules\PortsPoe;
 use LibreNMS\OS;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\DBTestCase;
 use LibreNMS\Tests\Mocks\SnmprecSnmpBackend;
 use Mockery;
@@ -101,8 +101,8 @@ final class PortsPoeTest extends DBTestCase
         (new PortsPoe)->poll($os, $datastore);
 
         $this->assertSame([
-            Rrd::portName($first->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/1'], ['PortPwrAllocated' => 7000, 'PortPwrAvailable' => 7000, 'PortConsumption' => 2509, 'PortMaxPwrDrawn' => 2777]],
-            Rrd::portName($third->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/3'], ['PortPwrAllocated' => 16800, 'PortPwrAvailable' => 16800, 'PortConsumption' => 6952, 'PortMaxPwrDrawn' => 8904]],
+            RrdNaming::portName($first->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/1'], ['PortPwrAllocated' => 7000, 'PortPwrAvailable' => 7000, 'PortConsumption' => 2509, 'PortMaxPwrDrawn' => 2777]],
+            RrdNaming::portName($third->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/3'], ['PortPwrAllocated' => 16800, 'PortPwrAvailable' => 16800, 'PortConsumption' => 6952, 'PortMaxPwrDrawn' => 8904]],
         ], $writes);
         $this->assertSame(2.509, $first->poe?->consumption);
         $this->assertSame(8.904, $third->poe?->peak);

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'events';
 $colours = 'psychedelic';
@@ -10,9 +12,9 @@ $transparency = 15;
 $descr_len = 19;
 
 if (isset($vars['sinstance'])) {
-    $tcp__invalid_checksum_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__invalid_checksum']);
+    $tcp__invalid_checksum_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__invalid_checksum']);
 } else {
-    $tcp__invalid_checksum_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__invalid_checksum']);
+    $tcp__invalid_checksum_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__invalid_checksum']);
 }
 
 $rrd_list = [];

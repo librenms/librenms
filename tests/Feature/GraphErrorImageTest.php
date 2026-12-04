@@ -57,7 +57,7 @@ class GraphErrorImageTest extends TestCase
 
     public function test_legacy_script_errors_preserve_the_title_set_before_failure(): void
     {
-        Rrd::partialMock()->shouldReceive('checkRrdExists')->once()->andReturn(false);
+        Rrd::shouldReceive('checkRrdExists')->once()->andReturn(false);
         $params = new GraphParameters(['type' => 'application_ntp-server_stats', 'title' => 'yes']);
         $auth = new LegacyAuthResult(true, new GraphPageContext, [
             'graph_title' => 'Router NTP',

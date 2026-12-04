@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'seafile';
 $colours = 'mega';
 $dostack = 0;
@@ -17,7 +19,7 @@ $int = 0;
 $rrd_list = [];
 while (isset($arrays[$int])) {
     $array = $arrays[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $array]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $array]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [

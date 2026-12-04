@@ -513,6 +513,7 @@ EOT;
         $database = Mockery::mock(Database::class);
         $database->shouldReceive('writePoints')->once()->with(Mockery::capture($points), 's');
         $rrdBackend = $this->mock(RrdBackendInterface::class);
+        $rrdBackend->shouldReceive('remote')->andReturnTrue();
         $rrdBackend->shouldReceive('update')->once()->with(Mockery::capture($rrdPath), [-2], null);
         $datastore = new Datastore([new InfluxDB($database), new Rrd]);
 

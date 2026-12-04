@@ -4,9 +4,9 @@
 // Extend script: snmp/strongswan.py  (snmpd: `extend strongswan /usr/local/bin/strongswan.py`)
 
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 
 $name = 'strongswan';
 $output = 'OK';
@@ -38,7 +38,7 @@ $rrd_def = RrdDefinition::make()
 
 foreach ($tunnels as $t) {
     // prefix so no connection name can collide with the 'global' rrd, and match the rrd file name the UI reads back
-    $tunnel = 'tun_' . Rrd::safeName((string) ($t['name'] ?? ''));
+    $tunnel = 'tun_' . RrdNaming::safeName((string) ($t['name'] ?? ''));
     if (isset($labels[$tunnel])) {
         continue; // two connection names that sanitize to the same rrd
     }

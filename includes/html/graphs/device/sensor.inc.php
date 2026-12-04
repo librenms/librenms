@@ -1,8 +1,8 @@
 <?php
 
-use App\Facades\Rrd;
 use App\Models\Sensor;
 use LibreNMS\Exceptions\RrdGraphException;
+use LibreNMS\RRD\RrdNaming;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -30,8 +30,8 @@ foreach ($sensors as $index => $sensor) {
         default => 'FF0084',
     };
 
-    $sensor_descr_fixed = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor->sensor_descr, 12);
-    $rrd_filename = Rrd::name($device['hostname'], get_sensor_rrd_name($device, $sensor));
+    $sensor_descr_fixed = RrdNaming::fixedSafeDescr($sensor->sensor_descr, 12);
+    $rrd_filename = RrdNaming::name($device['hostname'], get_sensor_rrd_name($device, $sensor));
     $field = 'sensor' . $sensor->sensor_id;
     $rrd_options[] = "DEF:$field=$rrd_filename:sensor:AVERAGE";
 

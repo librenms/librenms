@@ -36,7 +36,6 @@ use App\Models\Eventlog;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
@@ -46,6 +45,7 @@ use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\AutonomousSystem;
 use LibreNMS\Util\IP;
@@ -157,7 +157,7 @@ class BgpPeers implements Module
 
             $datastore->put($os->getDeviceArray(), 'bgp', [
                 'bgpPeerIdentifier' => $peer->bgpPeerIdentifier,
-                'rrd_name' => Rrd::safeName('bgp-' . $peer->bgpPeerIdentifier),
+                'rrd_name' => RrdNaming::safeName('bgp-' . $peer->bgpPeerIdentifier),
                 'rrd_oldname' => $this->uncompressedRrdName($peer->bgpPeerIdentifier, 'bgp-'),
                 'rrd_def' => RrdDefinition::make()
                     ->addDataset('bgpPeerOutUpdates', 'COUNTER', null, 100000000000)
@@ -194,7 +194,7 @@ class BgpPeers implements Module
                 'bgpPeerIdentifier' => $addressFamily->bgpPeerIdentifier,
                 'afi' => $addressFamily->afi,
                 'safi' => $addressFamily->safi,
-                'rrd_name' => Rrd::safeName("cbgp-$addressFamily->bgpPeerIdentifier.$addressFamily->afi.$addressFamily->safi"),
+                'rrd_name' => RrdNaming::safeName("cbgp-$addressFamily->bgpPeerIdentifier.$addressFamily->afi.$addressFamily->safi"),
                 'rrd_oldname' => $this->uncompressedRrdName($addressFamily->bgpPeerIdentifier, 'cbgp-', ".$addressFamily->afi.$addressFamily->safi"),
                 'rrd_def' => RrdDefinition::make()
                     ->addDataset('AcceptedPrefixes', 'GAUGE', null, 100000000000)
@@ -268,7 +268,7 @@ class BgpPeers implements Module
     {
         $ip = IP::parse($identifier, true);
 
-        return $ip?->getFamily() == 'ipv6' ? Rrd::safeName($prefix . $ip->uncompressed() . $suffix) : null;
+        return $ip?->getFamily() == 'ipv6' ? RrdNaming::safeName($prefix . $ip->uncompressed() . $suffix) : null;
     }
 
     private function logStateChange(BgpPeer $peer, Device $device): void

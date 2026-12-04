@@ -1,11 +1,13 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $scale_min = 0;
 $unit_text = 'Seconds';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'routinator', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'routinator', $app->app_id]);
 
 $array = [
     'last_update_done' => ['descr' => 'Since last run'],

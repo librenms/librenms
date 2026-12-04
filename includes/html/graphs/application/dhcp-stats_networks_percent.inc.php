@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $unit_text = 'Percent';
 $unitlen = 20;
 $bigdescrlen = 20;
@@ -21,7 +23,7 @@ $int = 0;
 $rrd_list = [];
 while (isset($arrays[$int])) {
     $array = $arrays[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $array]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $array]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         [$net, $subnet] = explode('_', str_replace($category . '-', '', $array));

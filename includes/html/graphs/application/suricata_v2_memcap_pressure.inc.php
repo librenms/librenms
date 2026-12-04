@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'Mem Pressure';
 $colours = 'psychedelic';
@@ -9,11 +11,11 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $memcap_pressure_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___memcap_pressure']);
-    $memcap_pressure_max_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___memcap_pressure_max']);
+    $memcap_pressure_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___memcap_pressure']);
+    $memcap_pressure_max_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___memcap_pressure_max']);
 } else {
-    $memcap_pressure_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___memcap_pressure']);
-    $memcap_pressure_max_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___memcap_pressure_max']);
+    $memcap_pressure_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___memcap_pressure']);
+    $memcap_pressure_max_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___memcap_pressure_max']);
 }
 
 $rrd_list = [];

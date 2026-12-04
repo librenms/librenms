@@ -25,6 +25,7 @@
  */
 
 use App\Models\Device;
+use LibreNMS\RRD\RrdNaming;
 
 $scale_min = '0';
 
@@ -36,7 +37,7 @@ $cdefX = [];
 $suffixX = '';
 
 foreach (Device::pluck('hostname') as $index => $hostname) {
-    $rrd_filename = Rrd::name($hostname, 'poller-perf');
+    $rrd_filename = RrdNaming::name($hostname, 'poller-perf');
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = "DEF:pollerRaw$index=$rrd_filename:poller:AVERAGE";
         // change undefined to 0

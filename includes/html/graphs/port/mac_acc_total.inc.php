@@ -1,5 +1,6 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\Rewrite;
 
@@ -40,7 +41,7 @@ $iter = '0';
 $rrd_options[] = "COMMENT:                                     In\: Current     Maximum      Total      Out\: Current     Maximum     Total\\\\n";
 
 foreach ($accs as $acc) {
-    $this_rrd = Rrd::name($acc['hostname'], ['cip', $acc['ifIndex'], $acc['mac']]);
+    $this_rrd = RrdNaming::name($acc['hostname'], ['cip', $acc['ifIndex'], $acc['mac']]);
     if (Rrd::checkRrdExists($this_rrd)) {
         $mac = Mac::parse($acc['mac'])->readable();
         $name = $mac;
@@ -79,7 +80,7 @@ foreach ($accs as $acc) {
         }
 
         $colour = \App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter");
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($name, 36);
+        $descr = RrdNaming::fixedSafeDescr($name, 36);
         $rrd_options[] = 'DEF:in' . $this_id . "=$this_rrd:" . $prefix . 'IN:AVERAGE';
         $rrd_options[] = 'DEF:out' . $this_id . "temp=$this_rrd:" . $prefix . 'OUT:AVERAGE';
         $rrd_options[] = 'CDEF:inB' . $this_id . '=in' . $this_id . ",$multiplier,*";

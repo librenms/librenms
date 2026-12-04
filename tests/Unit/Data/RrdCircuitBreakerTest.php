@@ -3,12 +3,14 @@
 namespace LibreNMS\Tests\Unit\Data;
 
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd as RrdFacade;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Carbon\Carbon;
 use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\RrdCachedConnectionException;
 use LibreNMS\RRD\RrdProcess;
+use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
@@ -28,13 +30,13 @@ final class RrdCircuitBreakerTest extends TestCase
         LibrenmsConfig::set('rrd_dir', '/tmp');
 
         $process = Mockery::mock(RrdProcess::class);
-        $process->shouldReceive('run')->andReturnUsing(function () {
+        $process->shouldReceive('run')->andReturnUsing(function (string $command) {
             $this->runs++;
             if ($this->failing) {
                 throw new RrdCachedConnectionException('connection refused');
             }
 
-            return '';
+            return str_starts_with($command, 'last') ? '1767225600' : '';
         });
         $process->shouldReceive('stop');
         $this->app->bind(RrdProcess::class, fn () => $process);
@@ -102,6 +104,22 @@ final class RrdCircuitBreakerTest extends TestCase
         }
 
         $this->assertStringContainsString('suspended for 600s', end($this->events));
+    }
+
+    public function testFacadeSharesSuspensionAndStatisticsWithDatastore(): void
+    {
+        LibrenmsConfig::set('rrdcached', 'rrdcached.example.com:42217');
+        $rrd = $this->app->make(Rrd::class);
+        $this->writeTimes($rrd, 3);
+
+        $path = RrdPath::make('test', 'test.rrd');
+        $this->assertFalse(RrdFacade::tune($path, ['a' => ['max' => 100]]));
+        $this->assertSame(3, $this->runs);
+
+        $this->failing = false;
+        $this->assertTrue(RrdFacade::checkRrdExists($path));
+        $this->assertSame(4, $this->runs);
+        $this->assertSame(1, $rrd->getStats()->getTotalCount());
     }
 
     private function writeTimes(Rrd $rrd, int $count): void

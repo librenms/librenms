@@ -26,6 +26,7 @@
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use LibreNMS\RRD\RrdNaming;
 
 $scale_min = '0';
 $colors = LibrenmsConfig::get('graph_colours.manycolours');
@@ -43,7 +44,7 @@ foreach ($modules as $module_index => $module) {
     $suffixX = '';
 
     foreach ($hostnames as $index => $hostname) {
-        $rrd_filename = Rrd::name($hostname, ['poller-perf', $module]);
+        $rrd_filename = RrdNaming::name($hostname, ['poller-perf', $module]);
         if (Rrd::checkRrdExists($rrd_filename)) {
             $rrd_options[] = "DEF:{$module}Raw$index=$rrd_filename:poller:AVERAGE";
             // change undefined to 0
@@ -84,7 +85,7 @@ $rrd_options[] = 'COMMENT:\\n';
 
 foreach ($modules as $index => $module) {
     $color = $colors[$index % count($colors)];
-    $rrd_options[] = "AREA:$module#$color:" . \LibreNMS\Data\Store\Rrd::fixedSafeDescr($module, 16) . ':STACK';
+    $rrd_options[] = "AREA:$module#$color:" . RrdNaming::fixedSafeDescr($module, 16) . ':STACK';
     $rrd_options[] = "GPRINT:$module:LAST:%6.2lf";
     $rrd_options[] = "GPRINT:$module:MIN:%6.2lf";
     $rrd_options[] = "GPRINT:$module:MAX:%6.2lf";

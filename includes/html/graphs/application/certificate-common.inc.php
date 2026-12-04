@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'certificate';
 $colours = 'mega';
 $dostack = 0;
@@ -18,7 +20,7 @@ $int = 0;
 $rrd_list = [];
 while (isset($cert_name_list[$int])) {
     $cert_name = $cert_name_list[$int];
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $cert_name]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $cert_name]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_list[] = [

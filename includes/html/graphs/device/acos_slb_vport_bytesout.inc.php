@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options = ['filter' => ['id' => ['=', $vars['id'] ?? 0]]];
 $components = $component->getComponents($device['device_id'], $options);
@@ -22,7 +24,7 @@ if ($comp === null || $comp['type'] != 'acos-slb-vport') {
     throw new \LibreNMS\Exceptions\RrdGraphException('Virtual Service not found');
 }
 
-$rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $comp['label'], $comp['hash']]);
+$rrd_filename = RrdNaming::name($device['hostname'], [$comp['type'], $comp['label'], $comp['hash']]);
 if (! Rrd::checkRrdExists($rrd_filename)) {
     throw new \LibreNMS\Exceptions\RrdGraphException('No Data');
 }
