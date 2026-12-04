@@ -83,6 +83,24 @@ final class MetricNamesTest extends TestCase
         $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
     }
 
+    public function testLabelsFillLegacyTags(): void
+    {
+        $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'rfc', 'index' => '7'], ['descr' => null]);
+
+        $this->assertSame(['sensor_class' => 'voltage', 'sensor_type' => 'rfc', 'sensor_descr' => null, 'sensor_index' => '7'], new MetricNames()->storedAs($sensor)?->tagsOf($sensor));
+    }
+
+    public function testCanonicalTagsIncludeLabelsUnlessDisabled(): void
+    {
+        $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'index' => '7'], ['descr' => 'PSU', 'empty' => null]);
+        $names = new MetricNames;
+
+        $this->assertSame(['hostname' => 'localhost', 'class' => 'voltage', 'index' => '7', 'descr' => 'PSU'], $names->tagsOf($sensor));
+
+        LibrenmsConfig::set('datastore.descriptive_labels', false);
+        $this->assertSame($sensor->tags, $names->tagsOf($sensor));
+    }
+
     public function testAMetricThatWasAlwaysCleanHasNoOtherNames(): void
     {
         $this->assertNull(new MetricNames()->storedAs(new MetricIdentity('vm.cpu', ['cluster' => 'proxmox-abc', 'id' => 100])));
