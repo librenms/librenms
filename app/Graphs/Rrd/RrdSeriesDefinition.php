@@ -91,7 +91,7 @@ class RrdSeriesDefinition
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
         $traffic = $this->options->traffic === null ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme,
             $legend, fn (string $id, float $factor, string $color) => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
-        $averaged = count(array_filter(array_keys($this->found),fn ($key) => $this->series[$key]->style->stackAverage));
+        $averaged = count(array_filter(array_keys($this->found), fn ($key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
