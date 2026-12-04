@@ -272,7 +272,10 @@ class PrinterSupplies implements Module
 
         $tray_oids = [];
         foreach ($contexts as $context) {
-            $tray_oids = SnmpQuery::hideMib()
+            // net-snmp prints prtInputName as text or as hex depending on its bytes, so a tray named "A4"
+            // looks like the byte 0xA4: get strings always as hex (-Ox) and decode the name below
+            $tray_oids = SnmpQuery::options('-OQUXx')
+                ->hideMib()
                 ->enumStrings()
                 ->context($context)
                 ->walk([
@@ -293,6 +296,10 @@ class PrinterSupplies implements Module
 
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
+            $name = (string) preg_replace('/\s+/', '', $data['prtInputName']); // net-snmp wraps hex every 16 bytes
+            // the name has no declared charset and some devices send a trailing null byte
+            $descr = StringHelpers::isHex($name) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($name), "\0")) : $data['prtInputName'];
+
             $capacity = $data['prtInputMaxCapacity'];
             $current = $data['prtInputCurrentLevel'];
 
@@ -312,7 +319,7 @@ class PrinterSupplies implements Module
                 'supply_capacity_oid' => ".1.3.6.1.2.1.43.8.2.1.9.$index",
                 'supply_index' => $last_index,
                 'supply_type' => 'input',
-                'supply_descr' => $data['prtInputName'],
+                'supply_descr' => $descr,
                 'supply_capacity' => $capacity,
                 'supply_current' => $current,
             ]));
