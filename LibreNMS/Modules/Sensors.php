@@ -37,6 +37,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\IpmiConnectionFailed;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
@@ -83,7 +84,8 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     /**
      * Each available method replaces its sensors of the selected classes, the sensors of a method that is not available are kept.
      * IPMI and the unix agent report no sensors when their tool is not responding, their sensors are kept then too,
-     * as are SNMP sensors when the device did not answer.
+     * as are the sensors of a method that throws because the device did not answer.
+     * The OS keeps the sensors of an SNMP source that throws, see OS::discoverSensors().
      */
     public function discover(OS $os): void
     {
@@ -101,7 +103,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
             Log::info($method->label() . ':');
             try {
                 $reported = $source->discoverSensors($types);
-            } catch (SnmpConnectionException $e) {
+            } catch (SnmpConnectionException|IpmiConnectionFailed $e) {
                 Log::warning('Device did not answer, ' . $method->label() . ' sensors were not updated: ' . $e->getMessage());
 
                 continue;

@@ -22,7 +22,7 @@ reviews:
   review_details: false
   review_status: false
   collapse_walkthrough: true
-  enable_prompt_for_ai_agents: false
+  enable_prompt_for_ai_agents: true
 
   auto_review:
     enabled: true
