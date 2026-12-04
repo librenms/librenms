@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Requests\Api\V1\ResourceRequest;
 use App\Http\Resources\Api\V1\PortResource;
 use App\Http\Resources\Api\V1\ResourceCollection;
 use App\Models\Device;
+use App\Models\IsisAdjacency;
 use App\Models\Port;
+use Illuminate\Http\JsonResponse;
 
 class PortController extends Controller
 {
@@ -66,5 +69,28 @@ class PortController extends Controller
         $request->allowIncludes(['device']);
 
         return new PortResource($port);
+    }
+
+    /**
+     * The local port of an IS-IS adjacency, for the adjacency's port relationship.
+     */
+    /**
+     * An adjacency without a port is an empty to-one relationship, JSON:API answers that with null data.
+     */
+    public function showForIsisAdjacency(ResourceRequest $request, IsisAdjacency $isisAdjacency): PortResource|JsonResponse
+    {
+        $this->authorize('view', $isisAdjacency);
+
+        if ($isisAdjacency->port === null) {
+            $request->allowIncludes(['device']);
+
+            return response()->json([
+                'links' => ['self' => $request->fullUrl()],
+                'data' => null,
+                'jsonapi' => ['version' => EnforceJsonApi::VERSION],
+            ]);
+        }
+
+        return $this->show($request, $isisAdjacency->port);
     }
 }

@@ -76,10 +76,10 @@ class RittalCmcIiiPu extends OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Frequency, SensorType::Percent, SensorType::Power, SensorType::PowerConsumed, SensorType::State, SensorType::Temperature, SensorType::Voltage, SensorType::Waterflow)]
+    #[DiscoversSensors('cmc-iii', SensorType::Current, SensorType::Frequency, SensorType::Percent, SensorType::Power, SensorType::PowerConsumed, SensorType::State, SensorType::Temperature, SensorType::Voltage, SensorType::Waterflow)]
     public function discoverCmcIiiSensors(): Collection
     {
-        $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')
+        $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')->throwIfConnectionError()
             ->mapTable(function (array $entry, string $unit, string $var) {
                 $name = str_replace('.', ' ', Str::beforeLast((string) ($entry['RITTAL-CMC-III-MIB::cmcIIIVarName'] ?? ''), '.'));
 
@@ -111,7 +111,7 @@ class RittalCmcIiiPu extends OS
             : $descr);
 
         // state names include the serial, the logic of a sensor depends on the configuration of the device
-        $serial = (string) ($this->getDevice()->serial ?: SnmpQuery::get('RITTAL-CMC-III-MIB::cmcIIIUnitSerial.0')->value());
+        $serial = (string) ($this->getDevice()->serial ?: SnmpQuery::get('RITTAL-CMC-III-MIB::cmcIIIUnitSerial.0')->throwIfConnectionError()->value());
 
         // skip sensors without a value or with an unsupported unit (s, GB, ...),
         // filter keeps the keys, so skipped groups still count towards the index
