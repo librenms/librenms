@@ -26,6 +26,8 @@ tags:
     description: Monitored interfaces and their relationships.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
+  - name: Maintenance
+    description: Scheduled maintenance windows and their relationships.
 paths:
   /health:
     get:
@@ -94,14 +96,14 @@ paths:
         `id`, `search`, `displayName`, `hostname`, `systemName`, `isUp`, `deviceType`,
         `os`, `osVersion`, `osFeatures`, `hardware`, `isMonitored`, `isIgnored`, and
         `isAlertingEnabled`.
-      parameters:
+      parameters: &deviceCollectionParameters
         - $ref: '#/components/parameters/DeviceFields'
         - $ref: '#/components/parameters/DeviceSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/FilterOs'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses:
+      responses: &deviceCollectionResponses
         '200':
           description: A page of devices.
           content:
@@ -344,6 +346,68 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /maintenance-schedules:
+    get:
+      tags: [Maintenance]
+      operationId: listMaintenanceSchedules
+      summary: List maintenance schedules
+      description: |
+        Returns all scheduled maintenance windows. Requires the alert schedule view
+        permission. Supported filter fields are `id`, `search`, `title`, `behavior`,
+        `status`, and `isRecurring`.
+      parameters:
+        - $ref: '#/components/parameters/MaintenanceScheduleFields'
+        - $ref: '#/components/parameters/MaintenanceScheduleSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterMaintenanceStatus'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of maintenance schedules.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/MaintenanceScheduleCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /maintenance-schedules/{maintenanceSchedule}:
+    parameters:
+      - $ref: '#/components/parameters/MaintenanceScheduleId'
+    get:
+      tags: [Maintenance]
+      operationId: getMaintenanceSchedule
+      summary: Show a maintenance schedule
+      parameters:
+        - $ref: '#/components/parameters/MaintenanceScheduleFields'
+      responses:
+        '200':
+          description: A single maintenance schedule.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /maintenance-schedules/{maintenanceSchedule}/devices:
+    parameters:
+      - $ref: '#/components/parameters/MaintenanceScheduleId'
+    get:
+      tags: [Maintenance]
+      operationId: listMaintenanceScheduleDevices
+      summary: List a maintenance schedule's devices
+      description: |
+        Returns the devices added directly to the schedule that are visible to the token's
+        user. Devices covered through a device group or location are not listed. Supports
+        the same sorts and filters as listing devices.
+      parameters: *deviceCollectionParameters
+      responses: *deviceCollectionResponses
 components:
   securitySchemes:
     bearerAuth:
@@ -363,6 +427,12 @@ components:
       in: path
       required: true
       description: Numeric port ID.
+      schema: { type: integer, minimum: 1 }
+    MaintenanceScheduleId:
+      name: maintenanceSchedule
+      in: path
+      required: true
+      description: Numeric maintenance schedule ID.
       schema: { type: integer, minimum: 1 }
     PageNumber:
       name: page[number]
@@ -399,6 +469,29 @@ components:
       schema: { type: string, enum: [device] }
       examples:
         default: { value: device, x-disabled: true }
+    MaintenanceScheduleFields:
+      name: fields[maintenance-schedules]
+      in: query
+      description: Comma-separated names of maintenance schedule attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'title,status,startAt,endAt', x-disabled: true }
+    MaintenanceScheduleSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `title`, `startAt`, and `endAt`. The schedule ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: '-startAt', x-disabled: true }
+    FilterMaintenanceStatus:
+      name: filter[status]
+      in: query
+      description: Match a schedule status.
+      schema: { type: string, enum: [scheduled, active, lapsed] }
+      examples:
+        default: { value: active, x-disabled: true }
     DeviceSort:
       name: sort
       in: query
@@ -701,6 +794,61 @@ components:
                   properties:
                     type: { type: string, const: devices }
                     id: { $ref: '#/components/schemas/ResourceId' }
+    MaintenanceScheduleDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/MaintenanceSchedule' }
+    MaintenanceScheduleCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/MaintenanceSchedule' }
+    MaintenanceSchedule:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: maintenance-schedules }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            title: { type: string }
+            notes: { type: string }
+            behavior:
+              type: [string, 'null']
+              enum: [skipAlerts, muteAlerts, runAlerts, null]
+              description: How alerting behaves during the window.
+            status: { $ref: '#/components/schemas/MaintenanceScheduleStatus' }
+            isRecurring: { type: boolean }
+            startAt: { type: string, format: date-time, description: 'Start of the window, or the first day of a recurring schedule.' }
+            endAt: { type: [string, 'null'], format: date-time, description: 'End of the window, or the last day of a recurring schedule. Null when a recurring schedule has no end date.' }
+            recurringDays:
+              type: [array, 'null']
+              description: Days a recurring schedule is active. Null when not recurring.
+              items:
+                type: string
+                enum: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+            recurringStartTime: { type: [string, 'null'], pattern: '^[0-2][0-9]:[0-5][0-9]$', description: 'Daily start time (HH:MM) in timezone. Null when not recurring.' }
+            recurringEndTime: { type: [string, 'null'], pattern: '^[0-2][0-9]:[0-5][0-9]$', description: 'Daily end time (HH:MM) in timezone. Null when not recurring.' }
+            timezone: { type: string, description: Timezone of the recurring times. }
+        relationships:
+          type: object
+          properties:
+            devices:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+    MaintenanceScheduleStatus:
+      type: [string, 'null']
+      enum: [scheduled, active, lapsed, null]
     InterfaceStatus:
       type: [string, 'null']
       enum: [up, down, testing, unknown, dormant, notPresent, lowerLayerDown, null]

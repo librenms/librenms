@@ -5,6 +5,7 @@ namespace LibreNMS\Tests\Feature\Api\V1;
 use App\Facades\LibrenmsConfig;
 use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Middleware\FormatJsonApiError;
+use App\Models\AlertSchedule;
 use App\Models\Device;
 use App\Models\IsisAdjacency;
 use App\Models\Port;
@@ -82,6 +83,9 @@ final class ApiV1Test extends DBTestCase
             'port_id' => $port->port_id,
             'ifIndex' => $port->ifIndex,
         ]);
+        $schedule = AlertSchedule::factory()->create(['start' => now()->subHour(), 'end' => now()->addHour()]);
+        $schedule->devices()->attach($port->device_id);
+        $recurring = AlertSchedule::factory()->recurring()->create(['start' => now()->subDay(), 'end' => '9000-09-09 06:00:00', 'recurring_day' => '1,2']);
         $token = User::factory()->admin()->create()->createToken('openapi')->plainTextToken;
         $headers = ['Authorization' => 'Bearer ' . $token];
 
@@ -94,6 +98,10 @@ final class ApiV1Test extends DBTestCase
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
+            ['/maintenance-schedules', $this->getJson('/api/v1/maintenance-schedules', $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$recurring->schedule_id", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/devices', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/devices", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {

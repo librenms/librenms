@@ -6,19 +6,28 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ResourceRequest;
 use App\Http\Resources\Api\V1\DeviceResource;
 use App\Http\Resources\Api\V1\ResourceCollection;
+use App\Models\AlertSchedule;
 use App\Models\Device;
 use App\Models\IsisAdjacency;
 use App\Models\Port;
 
 class DeviceController extends Controller
 {
-    public function index(ResourceRequest $request): ResourceCollection
+    /**
+     * All devices, or the devices of a maintenance schedule for the schedule's devices relationship.
+     */
+    public function index(ResourceRequest $request, ?AlertSchedule $maintenanceSchedule = null): ResourceCollection
     {
         $this->authorize('viewAny', Device::class);
+        if ($maintenanceSchedule) {
+            $this->authorize('view', $maintenanceSchedule);
+        }
         $request->allowIncludes([]);
 
         return DeviceResource::collection($request->paginate(
-            Device::query()->hasAccess($request->user()),
+            Device::query()
+                ->hasAccess($request->user())
+                ->when($maintenanceSchedule, fn ($query) => $query->whereHas('alertSchedules', fn ($schedules) => $schedules->whereKey($maintenanceSchedule->schedule_id))),
             sorts: [
                 'displayName' => 'display',
                 'hostname' => 'hostname',
