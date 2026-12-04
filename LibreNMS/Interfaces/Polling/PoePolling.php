@@ -11,7 +11,7 @@ interface PoePolling
     /**
      * Poll power over Ethernet readings in watts and the status of the device's ports.
      * The module updates the readings of ports already registered by discovery.
-     * Call throwIfConnectionError() on the queries so a device that did not answer keeps its readings.
+     * Call throwIfConnectionError() on required queries so a device that did not answer keeps its readings.
      * Leave enabled null when the device does not report it, it is implied from the status or the power draw.
      *
      * @return Collection<int, PortPoe>
