@@ -46,7 +46,7 @@ trait DellOpenManage
      */
     protected function dellChassis(string $name): string
     {
-        return trim((string) SnmpQuery::cache()->mibDir('dell')->get("MIB-Dell-10892::$name.1")->value());
+        return trim((string) SnmpQuery::cache()->mibDir('dell')->get("MIB-Dell-10892::$name.1")->throwIfConnectionError()->value());
     }
 
     /**
@@ -67,7 +67,7 @@ trait DellOpenManage
         ];
 
         foreach ($probes as [$table, $type, $oid, $prefix, $divisor, $filter]) {
-            foreach (SnmpQuery::mibDir('dell')->walk("MIB-Dell-10892::$table")->valuesByIndex() as $index => $entry) {
+            foreach (SnmpQuery::mibDir('dell')->walk("MIB-Dell-10892::$table")->throwIfConnectionError()->valuesByIndex() as $index => $entry) {
                 if ($filter && ! $filter($entry)) {
                     continue;
                 }
@@ -94,7 +94,7 @@ trait DellOpenManage
         }
 
         foreach (self::dellStateTables() as [$table, $oid, $status, $descr, $mib, $states]) {
-            $data = SnmpQuery::mibDir('dell')->walk("$mib::$table")->valuesByIndex();
+            $data = SnmpQuery::mibDir('dell')->walk("$mib::$table")->throwIfConnectionError()->valuesByIndex();
             $names = match ($status) {
                 'batteryState' => SnmpQuery::mibDir('dell')->walk("$mib::batteryConnectionControllerName")->pluck(),
                 'arrayDiskState' => SnmpQuery::mibDir('dell')->walk("$mib::arrayDiskEnclosureConnectionEnclosureName")->pluck(),

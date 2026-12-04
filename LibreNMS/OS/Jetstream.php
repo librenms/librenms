@@ -304,7 +304,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         $power = new Collection;
         foreach ($this->getDevice()->ports as $port) {
             // supplies are indexed by the last number of the port name
-            if (! preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)$#i', (string) $port->ifDescr, $matches)) {
+            if (! preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)(?: : [a-z]+)?$#i', (string) $port->ifDescr, $matches)) {
                 continue;
             }
 

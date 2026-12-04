@@ -73,7 +73,7 @@ trait CiscoEntitySensorMib
             'CISCO-ENTITY-SENSOR-MIB::entSensorValue',
             'CISCO-ENTITY-SENSOR-MIB::entSensorMeasuredEntity',
             'CISCO-ENTITY-SENSOR-MIB::entSensorPrecision',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         if (empty($data)) {
             return $sensors;
@@ -85,7 +85,7 @@ trait CiscoEntitySensorMib
             'ENTITY-MIB::entPhysicalName',
             'ENTITY-MIB::entPhysicalClass',
             'ENTITY-MIB::entPhysicalContainedIn',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
         SnmpQuery::enumStrings()->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(2, $entities);
 
         $thresholds = SnmpQuery::enumStrings()->walk([
