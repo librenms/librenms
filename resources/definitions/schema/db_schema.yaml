@@ -2273,6 +2273,7 @@ sensors:
     - { Field: sensor_oid, Type: varchar(255), 'Null': false, Extra: '' }
     - { Field: sensor_index, Type: varchar(128), 'Null': true, Extra: '' }
     - { Field: sensor_type, Type: varchar(255), 'Null': false, Extra: '' }
+    - { Field: sensor_source, Type: varchar(64), 'Null': true, Extra: '' }
     - { Field: sensor_descr, Type: varchar(255), 'Null': true, Extra: '' }
     - { Field: group, Type: varchar(255), 'Null': true, Extra: '' }
     - { Field: category, Type: varchar(32), 'Null': true, Extra: '' }
