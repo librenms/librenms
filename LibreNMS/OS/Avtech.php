@@ -88,7 +88,7 @@ class Avtech extends OS
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Count, SensorType::Humidity, SensorType::Signal, SensorType::State, SensorType::Temperature)]
+    #[DiscoversSensors('roomalert-max', SensorType::Charge, SensorType::Count, SensorType::Humidity, SensorType::Signal, SensorType::State, SensorType::Temperature)]
     protected function discoverRoomAlertMaxSensors(): Collection
     {
         $sensors = new Collection;
@@ -162,7 +162,7 @@ class Avtech extends OS
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Humidity, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('roomalert-32e', SensorType::Humidity, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverRoomAlert32eSensors(): Collection
     {
         $sensors = new Collection;
@@ -257,7 +257,7 @@ class Avtech extends OS
     private function roomAlertMaxSensorNames(): array
     {
         $names = [];
-        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::sensorsName')->throwIfConnectionError()->valuesByIndex();
+        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::sensorsName')->valuesByIndex();
 
         foreach ($walked as $macAddress => $row) {
             $mac = array_map(fn (string $byte) => sprintf('%02X', (int) $byte), explode('.', (string) $macAddress));
@@ -273,7 +273,7 @@ class Avtech extends OS
     private function roomAlertMaxGroupLabels(): array
     {
         $labels = [];
-        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::channelGroupLabel')->throwIfConnectionError()->valuesByIndex();
+        $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::channelGroupLabel')->valuesByIndex();
 
         foreach ($walked as $groupKey => $row) {
             $parts = explode('.', (string) $groupKey);
