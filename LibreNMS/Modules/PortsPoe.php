@@ -8,7 +8,6 @@ use App\Models\Device;
 use App\Models\Port;
 use App\Models\PortPoe;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
@@ -60,11 +59,17 @@ class PortsPoe implements Module
             return;
         }
 
-        $validPorts = $device->ports()->where('deleted', 0)->where('disabled', 0)->pluck('port_id')->flip();
-        $ports = $ports->filter(fn (PortPoe $port) => $validPorts->has($port->port_id)
-            && ($os instanceof PoeDiscovery || $port->hasPowerReadings() || $port->status !== null || $port->enabled !== null))
-            ->map(fn (PortPoe $port) => new PortPoe(['port_id' => $port->port_id]));
-        DB::transaction(fn () => $this->syncModels($device, 'portsPoe', $ports, $device->portsPoe()->get()));
+        if ($ports->isNotEmpty()) {
+            $device->loadMissing('ports');
+        }
+
+        $ports = $ports->filter(function (PortPoe $reading) use ($device, $os) {
+            $port = PortCache::get($reading->port_id);
+
+            return $port !== null && $port->device_id === $device->device_id && ! $port->deleted && ! $port->disabled
+                && ($os instanceof PoeDiscovery || $reading->hasPowerReadings() || $reading->status !== null || $reading->enabled !== null);
+        })->map(fn (PortPoe $port) => new PortPoe(['port_id' => $port->port_id]));
+        $this->syncModels($device, 'portsPoe', $ports, $device->portsPoe()->get());
         Log::info(sprintf('Discovered %d PoE ports', $ports->count()));
     }
 
