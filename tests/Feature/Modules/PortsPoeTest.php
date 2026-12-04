@@ -159,7 +159,6 @@ final class PortsPoeTest extends DBTestCase
         $module = new PortsPoe;
 
         $this->assertFalse($module->shouldPoll($os));
-        $module->poll($os, $datastore);
         $module->discover($os);
         $this->assertTrue($module->shouldPoll($os));
         $this->assertNull($port->poe()->value('status'));

@@ -81,18 +81,13 @@ class PortsPoe implements Module
     public function shouldPoll(OS $os): bool
     {
         return $os instanceof PoePolling
-            && $this->pollablePorts($os->getDevice())->exists()
-            && $this->hasAvailableMethod($os);
+            && $this->hasAvailableMethod($os)
+            && $this->pollablePorts($os->getDevice())->exists();
     }
 
     public function poll(OS $os, WriteInterface $datastore): void
     {
         if (! $os instanceof PoePolling) {
-            return;
-        }
-
-        $ports = $this->pollablePorts($os->getDevice());
-        if (! $ports->exists()) {
             return;
         }
 
@@ -104,6 +99,7 @@ class PortsPoe implements Module
             return;
         }
 
+        $ports = $this->pollablePorts($os->getDevice());
         $readings = $readings->keyBy('port_id');
         $portIds = DB::transaction(function () use ($ports, $readings) {
             // Lock the rows through the upsert so discovery can safely remove ports.
@@ -168,7 +164,7 @@ class PortsPoe implements Module
 
     public function cleanup(Device $device): int
     {
-        return PortPoe::whereIn('port_id', $device->ports()->select('port_id'))->delete();
+        return $device->portsPoe()->delete();
     }
 
     /**
