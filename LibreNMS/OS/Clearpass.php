@@ -32,12 +32,13 @@ class Clearpass extends OS
     /**
      * System memory comes from CPPM-MIB (YAML), swap, buffers and cache from UCD-SNMP-MIB.
      * If CPPM-MIB returns no valid pool, fall back to the full UCD-SNMP-MIB set.
+     *
+     * @return Collection<int, Mempool>
      */
-	@return Collection<int, Mempool>
     public function discoverMempools()
     {
         $ucd = $this->discoverUcdMempools();
-        $cppm = $this->hasYamlDiscovery('mempools') ? $this->discoverYamlMempools() : new Collection;
+        $cppm = ($this->hasYamlDiscovery('mempools') ? $this->discoverYamlMempools() : new Collection)
             ->filter(fn (Mempool $mempool) => $mempool->isValid());
 
         if ($cppm->isEmpty()) {
