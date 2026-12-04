@@ -27,10 +27,12 @@
 namespace LibreNMS\OS\Traits;
 
 use App\Discovery\Sensor as SensorCollector;
+use App\Listeners\TrackSnmpConnectionErrors;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
 
 /**
@@ -44,9 +46,12 @@ trait LegacySensorDiscovery
 
     /**
      * The sensors of the classes discovered by legacy includes, in the order they ran before.
+     * The legacy snmp functions return no data when the device does not answer, their queries are tracked instead.
      *
      * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
+     *
+     * @throws SnmpConnectionException when the device did not answer a query of the includes
      */
     protected function discoverLegacySensors(array $types): Collection
     {
@@ -69,9 +74,11 @@ trait LegacySensorDiscovery
             $device = &$this->getDeviceArray();
             $pre_cache = $this->legacySensorPreCache(true);
 
-            foreach ($files as $file) {
-                include $file;
-            }
+            TrackSnmpConnectionErrors::throwIfAnyFailed(function () use ($files, $os, &$device, $pre_cache): void {
+                foreach ($files as $file) {
+                    include $file;
+                }
+            });
         } finally {
             Debug::enableErrorReporting();
             app()->forgetInstance('sensor-discovery');
@@ -88,6 +95,8 @@ trait LegacySensorDiscovery
      * Data of the legacy sensor pre-cache include, optionally with the data of all yaml modules
      *
      * @return array<string, mixed>
+     *
+     * @throws SnmpConnectionException when the device did not answer a query of the include
      */
     protected function legacySensorPreCache(bool $withYaml = false): array
     {
@@ -99,7 +108,9 @@ trait LegacySensorDiscovery
             $device = $this->getDeviceArray();
             Debug::disableErrorReporting();
             try {
-                include $file;
+                TrackSnmpConnectionErrors::throwIfAnyFailed(function () use ($file, $os, $device, &$pre_cache): void {
+                    include $file;
+                });
             } finally {
                 Debug::enableErrorReporting();
             }

@@ -4115,6 +4115,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated function snmp_get\(\)\:
+				Please use SnmpQuery instead$#
+			'''
+			identifier: function.deprecated
+			count: 2
+			path: tests/Feature/Modules/SensorsTest.php
+
+		-
+			message: '''
 				#^Call to deprecated function dbPlaceHolders\(\)\:
 				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
 			'''

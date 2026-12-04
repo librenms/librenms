@@ -181,11 +181,11 @@ class Linux extends Shared\Unix implements VminfoDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors]
+    #[DiscoversSensors('rpigpiomonitor')]
     protected function discoverRpiGpioMonitorSensors(): Collection
     {
         $sensors = new Collection;
-        $lines = SnmpQuery::numericIndex()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutLine."rpigpiomonitor"')->valuesByIndex();
+        $lines = SnmpQuery::numericIndex()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutLine."rpigpiomonitor"')->throwIfConnectionError()->valuesByIndex();
         $config = null;
         $sensorIndex = 0;
 
@@ -265,7 +265,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Current, SensorType::Frequency, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('linux', SensorType::Charge, SensorType::Current, SensorType::Frequency, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverLinuxSensors(): Collection
     {
         $sensors = new Collection;
@@ -286,7 +286,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
         // raspberry extend: 1 temperature, 2-5 voltages, 6-7 frequencies, 8-13 codecs
         $raspberry = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121';
         $lines = [];
-        foreach (SnmpQuery::numeric()->walk($raspberry)->values() as $oid => $value) {
+        foreach (SnmpQuery::numeric()->walk($raspberry)->throwIfConnectionError()->values() as $oid => $value) {
             $lines[(int) substr((string) $oid, strlen($raspberry) + 1)] = trim((string) $value, '"');
         }
 
@@ -321,7 +321,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
 
         if (preg_match('/(Linux).+(ntc)/', (string) $this->getDevice()->sysDescr)) {
             $powerStat = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116';
-            $values = SnmpQuery::numeric()->get(array_map(fn ($line) => "$powerStat.$line", range(1, 8)))->values();
+            $values = SnmpQuery::numeric()->get(array_map(fn ($line) => "$powerStat.$line", range(1, 8)))->throwIfConnectionError()->values();
             $chargerLimits = ['sensor_limit_low' => 3.8, 'sensor_limit_low_warn' => 3.8, 'sensor_limit_warn' => 6.3, 'sensor_limit' => 6.3];
             foreach ([
                 1 => [SensorType::Temperature, 'chip_axp209_temperature', 'AXP209 Temperature', ['sensor_limit_low' => -40, 'sensor_limit_low_warn' => -35, 'sensor_limit_warn' => 120, 'sensor_limit' => 130]],
@@ -346,7 +346,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
                 '.1.3.6.1.4.1.232.6.2.6.8.1.3.1',
                 '.1.3.6.1.4.1.232.6.2.6.8.1.4.1',
                 '.1.3.6.1.4.1.232.6.2.6.8.1.5.1',
-            ])->values();
+            ])->throwIfConnectionError()->values();
             foreach ($temperatures as $oid => $value) {
                 if (! str_starts_with((string) $oid, '.1.3.6.1.4.1.232.6.2.6.8.1.2.1.')) {
                     continue;
