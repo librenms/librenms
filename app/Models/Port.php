@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Data\TimeSeries\MetricIdentity;
+use App\Models\Traits\Billable;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,8 +16,10 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\IfOperStatus;
+use LibreNMS\Interfaces\Models\BillableSource;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\Rewrite;
+use LibreNMS\Util\Url;
 
 /**
  * @property IfOperStatus|null $ifOperStatus
@@ -24,8 +27,9 @@ use LibreNMS\Util\Rewrite;
  * @property IfOperStatus|null $ifAdminStatus
  * @property IfOperStatus|null $ifAdminStatus_prev
  */
-class Port extends DeviceRelatedModel
+class Port extends DeviceRelatedModel implements BillableSource
 {
+    use Billable;
     use HasFactory;
     use Filterable;
 
@@ -112,7 +116,6 @@ class Port extends DeviceRelatedModel
             $port->vlans()->delete();
             $port->links()->delete();
             $port->remoteLinks()->delete();
-            $port->bills()->detach();
 
             // dont have relationships yet
             DB::table('juniAtmVp')->where('port_id', $port->port_id)->delete();
@@ -473,12 +476,63 @@ class Port extends DeviceRelatedModel
         return $this->hasOne(PortPoe::class, 'port_id');
     }
 
-    /**
-     * @return BelongsToMany<Bill, $this>
-     */
-    public function bills(): BelongsToMany
+    public static function billingTypeName(): string
     {
-        return $this->belongsToMany(Bill::class, 'bill_ports', 'port_id', 'bill_id');
+        return 'Port';
+    }
+
+    public static function billingSelectType(): string
+    {
+        return 'port';
+    }
+
+    public static function billingApiKey(): string
+    {
+        return 'ports';
+    }
+
+    public static function billingApiFields(): array
+    {
+        return ['device_id', 'port_id', 'ifName'];
+    }
+
+    public function isBillingActive(): bool
+    {
+        return in_array($this->ifOperStatus, [IfOperStatus::Up, IfOperStatus::Dormant], true);
+    }
+
+    public function getBillingCounters(): ?array
+    {
+        if ($this->ifInOctets === null || $this->ifOutOctets === null || ! $this->poll_time) {
+            return null;
+        }
+
+        return [(int) $this->ifInOctets, (int) $this->ifOutOctets, (int) $this->poll_time];
+    }
+
+    public function getBillingSpeed(): ?int
+    {
+        return $this->ifSpeed > 0 ? (int) $this->ifSpeed : null;
+    }
+
+    public function getBillingLabel(): string
+    {
+        return $this->ifName . ($this->ifAlias ? ' - ' . $this->ifAlias : '');
+    }
+
+    public function getBillingLink(): string
+    {
+        return Url::portLink($this, $this->getBillingLabel());
+    }
+
+    public function getBillingRrd(): ?array
+    {
+        return [
+            'filename' => \Rrd::name($this->device->hostname, \Rrd::portName($this->port_id)),
+            'ds_in' => 'INOCTETS',
+            'ds_out' => 'OUTOCTETS',
+            'multiplier' => 8,
+        ];
     }
 
     /**
