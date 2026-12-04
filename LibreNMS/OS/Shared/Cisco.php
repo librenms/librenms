@@ -1765,6 +1765,10 @@ class Cisco extends OS implements
                 'pagpDeviceId' => 'CISCO-PAGP-MIB::pagpDeviceId',
                 'pagpGroupIfIndex' => 'CISCO-PAGP-MIB::pagpGroupIfIndex',
             ]);
+            // Only pagpOn runs the protocol. Clear the stored mode for manual and off.
+            if (($port['pagpEthcOperationMode'] ?? 'pagpOn') !== 'pagpOn') {
+                $port['pagpOperationMode'] = null;
+            }
         }
 
         return $ports;

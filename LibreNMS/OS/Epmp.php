@@ -638,6 +638,9 @@ class Epmp extends OS implements
             } elseif (($port['ifHighSpeed'] ?? 0) > 1000000) {
                 $down = $port['ifHighSpeed'] >= 4290000000 && ($port['ifOperStatus'] ?? '') !== 'up';
                 $port['ifHighSpeed'] = $down ? 0 : round($port['ifHighSpeed'] / 1000000);
+                if ($down) {
+                    $port['ifSpeed'] = 0;
+                }
             }
         }
 

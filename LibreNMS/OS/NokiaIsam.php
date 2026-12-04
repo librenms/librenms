@@ -12,10 +12,9 @@ class NokiaIsam extends Generic
     public function discoverPorts(): array
     {
         $ports = parent::discoverPorts();
-        $ihub = SnmpQuery::context('ihub')->enumStrings()
-            ->walk(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed'])->throwIfFailed()->valuesByIndex();
+        $ihub = $this->ihubPortRows(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
 
-        return $this->withCustomerAliases($this->mergeIhubPorts($ports, $ihub));
+        return $this->withCustomerAliases($this->mergeIhubPorts($ports, $ihub ?? []));
     }
 
     /**

@@ -59,13 +59,16 @@ trait IfMib
                 $excluded[] = $field;
             } elseif ($device->hardware !== null && strcasecmp($entry, $device->hardware) === 0) {
                 $brokenTable = true;
-                break;
             }
         }
 
-        return $brokenTable ? array_values(array_diff(self::IF_X_FIELDS, [
-            'ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts',
-        ])) : $excluded;
+        if ($brokenTable) {
+            array_push($excluded, ...array_diff(self::IF_X_FIELDS, [
+                'ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts',
+            ]));
+        }
+
+        return array_values(array_unique($excluded));
     }
 
     /**
@@ -75,10 +78,9 @@ trait IfMib
     {
         $excluded = $this->excludedIfXFields();
         $ifX = $excluded === [] ? ['ifXTable'] : array_diff(self::IF_X_FIELDS, $excluded);
-        $rows = SnmpQuery::enumStrings()->walk([
-            ...$this->ifMibOids(['ifTable', ...$ifX]),
-            'Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus',
-        ])->throwIfFailed()->valuesByIndex();
+        $rows = SnmpQuery::enumStrings()->walk($this->ifMibOids(['ifTable', ...$ifX]))->throwIfFailed()->valuesByIndex();
+        // Optional metadata: a failed walk must not block discovery.
+        SnmpQuery::enumStrings()->walk(['Q-BRIDGE-MIB::dot1qPvid', 'EtherLike-MIB::dot3StatsDuplexStatus'])->valuesByIndex($rows);
         $available = [];
         $bridgeIndexes = null;
         foreach ($rows as $bridgePort => $row) {

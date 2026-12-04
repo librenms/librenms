@@ -15,8 +15,9 @@ trait CiscoIosPorts
             return [];
         }
 
+        // Optional counters: a failed walk must not discard the IF-MIB samples.
         $counters = $selected ? $this->readSelectedCiscoCounters($ports)
-            : SnmpQuery::walk('CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable')->throwIfFailed()->valuesByIndex();
+            : SnmpQuery::walk('CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable')->valuesByIndex();
         foreach ($ports as &$port) {
             $counter = $counters[$port['ifIndex']] ?? [];
             if (isset($counter['CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs'])) {

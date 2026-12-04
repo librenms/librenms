@@ -142,7 +142,7 @@ class Ports extends LegacyModule
     /** @param list<array{ifIndex: int, ...<string, mixed>}> $rows */
     private function syncPorts(Device $device, array $rows): void
     {
-        if (! array_any($rows, fn (array $row) => isset($row['ifName']) || isset($row['ifDescr']) || isset($row['ifAlias']))) {
+        if (! array_any($rows, fn (array $row) => implode('', PortIdentity::normalize($row)) !== '')) {
             return;
         }
         $association = $device->polling()->snmp()->portAssociationMode;
@@ -312,10 +312,11 @@ class Ports extends LegacyModule
      */
     private function recordSamples(Device $device, Collection $ports, array $rows, int $time): array
     {
+        $existing = $device->ports()->pluck('port_id')->flip();
         $base = $extended = $samples = [];
         foreach ($ports as $index => $port) {
             $row = $rows[$index] ?? null;
-            if (! $row || $port->poll_time >= $time) {
+            if (! $row || ! $existing->has($port->port_id) || $port->poll_time >= $time) {
                 continue;
             }
             $hasCounters = empty($row['skipCounters']) && PortMeasurement::hasCounters($row);
