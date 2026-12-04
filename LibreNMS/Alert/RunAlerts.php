@@ -659,7 +659,7 @@ class RunAlerts
                 $noacc = false;
             }
 
-            $maintenance_status = DeviceCache::get($alert['device_id'])->getMaintenanceStatus();
+            $maintenance_status = DeviceCache::get($alert['device_id'])->getMaintenanceStatus((int) $alert['rule_id']);
             // Do not send alert notifications for these types of scheduled maintenance
             if ($maintenance_status == MaintenanceStatus::MuteAlerts) {
                 $noiss = true;

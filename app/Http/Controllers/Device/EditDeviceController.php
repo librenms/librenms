@@ -51,7 +51,7 @@ class EditDeviceController
         $types = DeviceType::icons();
         $types[$device->type] ??= null;
 
-        $alertSchedules = $device->alertSchedules()->isActive()->get();
+        $alertSchedules = $device->alertSchedules()->isActive()->appliesToAllRules()->get();
         $isUnderMaintenance = $alertSchedules->isNotEmpty();
         $exclusiveSchedules = $alertSchedules->filter(function ($schedule) {
             $totalMappings = DB::table('alert_schedulables')

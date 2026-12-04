@@ -268,13 +268,17 @@ class Device extends BaseModel
         return $this->getMaintenanceStatus() !== MaintenanceStatus::None;
     }
 
-    public function getMaintenanceStatus(): MaintenanceStatus
+    /**
+     * Without a rule only schedules that apply to all rules are considered,
+     * with a rule schedules limited to that rule are considered as well.
+     */
+    public function getMaintenanceStatus(?int $ruleId = null): MaintenanceStatus
     {
         if (! $this->device_id) {
             return MaintenanceStatus::None;
         }
 
-        return app(DeviceMaintenanceCache::class)->statusFor($this->device_id);
+        return app(DeviceMaintenanceCache::class)->statusFor($this->device_id, $ruleId);
     }
 
     public function getDeviceStatus(): DeviceStatus

@@ -411,7 +411,7 @@ class AlertUtil
         }
 
         if ($deviceId !== null) {
-            $maintenance = DeviceCache::get($deviceId)->getMaintenanceStatus();
+            $maintenance = DeviceCache::get($deviceId)->getMaintenanceStatus($ruleId);
             if ($maintenance == MaintenanceStatus::MuteAlerts || $maintenance == MaintenanceStatus::SkipAlerts) {
                 return false;
             }

@@ -90,6 +90,12 @@ readonly class AlertRules
         }
 
         foreach (AlertRule::enabled()->forDevice($this->device)->get() as $rule) {
+            if ($this->device->getMaintenanceStatus($rule->id) === MaintenanceStatus::SkipAlerts) {
+                Log::info("Under Maintenance, skipping alert rule $rule->name ($rule->id).");
+
+                continue;
+            }
+
             $this->processRule($rule);
         }
 
