@@ -104,11 +104,9 @@ trait MarvellPowerEthernet
 
             if ($portId === null && isset($row[$enabled])) {
                 // The standard table uses group and port numbers, which may differ from ifIndex.
-                $portsByName ??= $device->ports->mapWithKeys(function (Port $port) {
-                    return preg_match('#^[a-z]+ethernet(\d+)/0/(\d+)$#i', (string) $port->ifDescr, $matches)
-                        ? [$matches[1] . '.' . $matches[2] => $port->port_id]
-                        : [];
-                });
+                $portsByName ??= $device->ports->mapWithKeys(fn (Port $port) => preg_match('#^[a-z]+ethernet(\d+)/0/(\d+)$#i', (string) $port->ifDescr, $matches)
+                    ? [$matches[1] . '.' . $matches[2] => $port->port_id]
+                    : []);
                 $portId = $portsByName->get("$group.$index");
             }
 
