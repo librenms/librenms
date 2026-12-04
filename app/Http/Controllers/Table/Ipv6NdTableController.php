@@ -24,6 +24,7 @@ class Ipv6NdTableController extends TableController
     /** @var array<string, Port|null> */
     private array $remotePorts = [];
 
+    /** @return array<string, string> */
     protected function rules(): array
     {
         return [
@@ -44,6 +45,7 @@ class Ipv6NdTableController extends TableController
             ->with('port.device');
     }
 
+    /** @return array<string, string> */
     protected function filterFields(Request $request): array
     {
         return [
@@ -52,6 +54,7 @@ class Ipv6NdTableController extends TableController
         ];
     }
 
+    /** @return array<string, string> */
     protected function sortFields(Request $request): array
     {
         return [
@@ -61,11 +64,20 @@ class Ipv6NdTableController extends TableController
         ];
     }
 
+    /**
+     * @param  Builder<Ipv6Nd>  $query
+     * @return Builder<Ipv6Nd>
+     */
     protected function sort(Request $request, Builder $query): Builder
     {
         return parent::sort($request, $query)->orderBy('ipv6_nd.id');
     }
 
+    /**
+     * @param  Builder<Ipv6Nd>  $query
+     * @param  list<string>  $fields
+     * @return Builder<Ipv6Nd>
+     */
     protected function search(?string $search, Builder $query, array $fields): Builder
     {
         if ($search !== null && $search !== '') {
