@@ -98,6 +98,13 @@ class StringHelpers
         }
 
         if ($charset !== 'Windows-1252' && ($converted = @iconv('Windows-1252', 'UTF-8', $string)) !== false) {
+            // Windows-1252 decodes almost any string, but where CP850 has accented letters it has symbols,
+            // such as ó (0xA2) and ¢: prefer CP850 when it gives more letters inside words
+            if ($charset !== 'CP850' && ($cp850 = @iconv('CP850', 'UTF-8', $string)) !== false
+                && self::nonAsciiInWords($cp850) > self::nonAsciiInWords((string) $converted)) {
+                return $cp850;
+            }
+
             return (string) $converted;
         }
 
@@ -108,6 +115,18 @@ class StringHelpers
         \Log::debug('Failed to convert string: ' . $string);
 
         return $string;
+    }
+
+    /**
+     * Count the non-ASCII characters that are part of a word, between two letters. Besides letters,
+     * apostrophes, the middle dot (col·legi), dashes, the no-break space, the ellipsis and the
+     * symbols € and ™ are allowed in a word.
+     */
+    private static function nonAsciiInWords(string $string): int
+    {
+        $word = '[\p{L}\x{2018}\x{2019}\x{B7}\x{B4}\x{2013}\x{2014}\x{A0}\x{2026}\x{20AC}\x{2122}]';
+
+        return (int) preg_match_all("/(?<=$word)(?![\\x00-\\x7F])$word(?=$word)/u", $string);
     }
 
     /**
