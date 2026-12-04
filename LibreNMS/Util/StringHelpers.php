@@ -168,13 +168,14 @@ class StringHelpers
      * Decode an SNMP text value that net-snmp output as hex (ex: "41 42 43 00") because it
      * contained non-printable bytes. Common causes are a trailing null byte from devices that send
      * an off by one string length or non-ASCII text (UTF-8, GBK, etc) in an OCTET STRING.
-     * Trailing null bytes are removed and the encoding is inferred.
+     * Trailing null bytes are removed and the encoding is inferred, unless it is not UTF-8 and
+     * the device declares its charset (an iconv name).
      *
      * Only use for values known to be text, binary values (MACs, IPs, bitmaps) will be mangled.
      * Values that are not hex or decode to only printable ASCII are returned unchanged,
      * because net-snmp would not have output those as hex.
      */
-    public static function decodeSnmpHexText(string $value): string
+    public static function decodeSnmpHexText(string $value, ?string $charset = null): string
     {
         $hex = trim((string) preg_replace('/\s+/', ' ', $value));
 
@@ -188,7 +189,12 @@ class StringHelpers
             return $value;
         }
 
-        return (string) self::inferEncoding(rtrim($bytes, "\0"));
+        $bytes = rtrim($bytes, "\0");
+        if ($charset !== null && ! self::isValidUtf8($bytes) && ($converted = @iconv($charset, 'UTF-8', $bytes)) !== false) {
+            return $converted;
+        }
+
+        return (string) self::inferEncoding($bytes);
     }
 
     public static function trimHexGarbage(string $string): string
