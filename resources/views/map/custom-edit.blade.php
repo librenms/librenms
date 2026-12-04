@@ -282,20 +282,7 @@
             }
         options['manipulation']['deleteNode'] = function (data, callback) {
                 callback(null);
-
-                // Waypoint dots are removed from their edge, real map nodes delete their edges too
-                var real_nodes = data.nodes.filter((nodeid) => ! customMapVia.parseWaypointId(nodeid));
-                removeWaypoints(data.nodes.filter((nodeid) => customMapVia.parseWaypointId(nodeid)));
-
-                if (real_nodes.length > 0) {
-                    deleteEdges(data.edges);
-                    $.each( real_nodes, function( node_idx, nodeid ) {
-                        network_nodes.remove(nodeid);
-                        network_nodes.flush();
-                    });
-                }
-
-                $("#map-saveDataButton").show();
+                deleteItems(data.edges, data.nodes);
             }
         options['manipulation']['addEdge'] = function (data, callback) {
                 // Because we deal with multiple edges, do not use the default callback
@@ -1024,9 +1011,30 @@
         new Set(visEdgeIds.map((id) => String(id).split("_")[0])).forEach((edgeid) => deleteEdge(edgeid));
     }
 
+    // Delete the selected edges and nodes. Waypoint dots are removed from their edge; real map nodes
+    // delete their edges too. Edges connected to selected waypoints only are kept.
+    function deleteItems(delEdges, delNodes) {
+        var realNodes = delNodes.filter((nodeid) => ! customMapVia.parseWaypointId(nodeid));
+        removeWaypoints(delNodes.filter((nodeid) => customMapVia.parseWaypointId(nodeid)));
+
+        if (realNodes.length > 0 || delNodes.length === 0) {
+            deleteEdges(delEdges);
+            $.each( realNodes, function( node_idx, nodeid ) {
+                network_nodes.remove(nodeid);
+                network_nodes.flush();
+            });
+        }
+
+        $("#map-saveDataButton").show();
+    }
+
     function deleteEdge(edgeid) {
         const edge1 = network_edges.get(edgeid + "_from");
         const edge2 = network_edges.get(edgeid + "_to");
+
+        // Do not error if the edge has already been removed
+        if (!edge1 && !edge2) return;
+
         var nm_id = edge1.from < edge2.from ? edge1.from + '.' + edge2.from : edge2.from + '.' + edge1.from;
         edgeNodesRemove(nm_id, edgeid);
         removeEdgeWaypointArtifacts(edgeid);
@@ -1274,7 +1282,7 @@
         }
 
         $(document).on('keydown.map-container', function (e) {
-            if (!network) return;
+            if (!network || Alpine.$data(document.getElementById("showHelpContainer")).showHelp) return;
             if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
                 return;
             }
@@ -1285,6 +1293,12 @@
                 // Make sure the add node / add edge modes are not active
                 network.disableEditMode();
                 network.enableEditMode();
+            } else if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                network.selectNodes(network_nodes.getIds());
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                deleteItems(network.getSelectedEdges(), network.getSelectedNodes());
             } else if (e.key === '?') {
                 e.preventDefault();
                 Alpine.$data(document.getElementById("showHelpContainer")).toggleHelp();

@@ -505,7 +505,6 @@
                 this.baseUrl = config.baseUrl || '';
                 this.customImageBase = this.baseUrl + 'images/custommap/icons/';
                 this.enableKeyboard = Boolean(config.enableKeyboard);
-                this.autoRefresh = config.autoRefresh || 0;
                 this.alertId = config.alertId;
                 this.alertRowId = config.alertRowId;
                 this.isWidget = Boolean(config.isWidget);
@@ -515,11 +514,9 @@
                 this.networkEdges = new vis.DataSet({ queue: { delay: 100 } });
                 this.edgePortMap = {};
                 this.resizeObserver = null;
-                this.refreshInterval = null;
                 this.isDestroyed = false;
 
                 custommap.baseUrl = this.baseUrl;
-                visPopups.baseUrl = this.baseUrl;
                 this.init();
             }
 
@@ -548,22 +545,25 @@
                     .done(function (data) {
                         if (self.isDestroyed) return;
 
+                        // Collect all changes and apply them in a single call per DataSet.
+                        // Every DataSet operation emits an event that (with physics disabled)
+                        // triggers a synchronous full redraw of the network, so per-item
+                        // updates froze the browser for seconds on maps with hundreds of items.
+                        var nodeUpdates = [];
+                        var edgeUpdates = [];
+                        var nodeRemovals = [];
+                        var edgeRemovals = [];
+
                         // Add/update nodes
                         if (data.nodes) {
                             $.each(data.nodes, function (nodeid, node) {
-                                var node_cfg = custommap.getNodeCfg(nodeid, node, self.screenshot, self.customImageBase);
-                                if (self.networkNodes.get(nodeid)) {
-                                    self.networkNodes.update(node_cfg);
-                                } else {
-                                    self.networkNodes.add([node_cfg]);
-                                }
+                                nodeUpdates.push(custommap.getNodeCfg(nodeid, node, self.screenshot, self.customImageBase));
                             });
                         }
 
                         // Add/update edges
                         if (data.edges) {
                             $.each(data.edges, function (edgeid, edge) {
-                                var mid = custommap.getEdgeMidCfg(edgeid, edge, self.screenshot);
                                 var edge1 = custommap.getEdgeCfg(edgeid, edge, "from", self.reverseArrows);
                                 var edge2 = custommap.getEdgeCfg(edgeid, edge, "to", self.reverseArrows);
                                 if (edge.port_id) {
@@ -578,8 +578,8 @@
                                 var fromExtras = customMapVia.getEdgeExtras(edgeid, edge1, "from", wps.from, customMapVia.nodePos(data.nodes, edge.custom_map_node1_id), midPos, 0);
                                 var toExtras = customMapVia.getEdgeExtras(edgeid, edge2, "to", wps.to, customMapVia.nodePos(data.nodes, edge.custom_map_node2_id), midPos, 0);
 
-                                self.networkNodes.update([mid].concat(fromExtras.nodes, toExtras.nodes));
-                                self.networkEdges.update([edge1, edge2].concat(fromExtras.segments, toExtras.segments));
+                                nodeUpdates.push(custommap.getEdgeMidCfg(edgeid, edge, self.screenshot), ...fromExtras.nodes, ...toExtras.nodes);
+                                edgeUpdates.push(edge1, edge2, ...fromExtras.segments, ...toExtras.segments);
                             });
                         }
 
@@ -588,16 +588,15 @@
                             if (nodeid.endsWith('_mid')) {
                                 var edgeid = nodeid.split("_")[0];
                                 if (!data.edges || !(edgeid in data.edges)) {
-                                    self.networkNodes.remove(edgeid + "_mid");
-                                    self.networkEdges.remove(edgeid + "_to");
-                                    self.networkEdges.remove(edgeid + "_from");
+                                    nodeRemovals.push(edgeid + "_mid");
+                                    edgeRemovals.push(edgeid + "_to", edgeid + "_from");
                                     delete self.edgePortMap[edgeid];
                                 }
                             } else if (customMapVia.parseWaypointId(nodeid)) {
                                 // waypoint node - handled by the stale waypoint pass below
                             } else if (!nodeid.startsWith('legend_')) {
                                 if (!data.nodes || !(nodeid in data.nodes)) {
-                                    self.networkNodes.remove(nodeid);
+                                    nodeRemovals.push(nodeid);
                                 }
                             }
                         });
@@ -610,15 +609,21 @@
                         self.networkEdges.getIds().forEach(function (eid) {
                             var m = customMapVia.isWaypointSegmentId(eid) ? eid.match(/^(.+)_(from|to)_seg_(\d+)$/) : null;
                             if (m && isStaleWaypoint(m[1], m[2], parseInt(m[3]))) {
-                                self.networkEdges.remove(eid);
+                                edgeRemovals.push(eid);
                             }
                         });
                         self.networkNodes.getIds().forEach(function (nid) {
                             var wp = customMapVia.parseWaypointId(nid);
                             if (wp && isStaleWaypoint(wp.edgeid, wp.half, wp.index)) {
-                                self.networkNodes.remove(nid);
+                                nodeRemovals.push(nid);
                             }
                         });
+
+                        // update() adds missing items and updates existing ones
+                        if (nodeUpdates.length) self.networkNodes.update(nodeUpdates);
+                        if (edgeUpdates.length) self.networkEdges.update(edgeUpdates);
+                        if (nodeRemovals.length) self.networkNodes.remove(nodeRemovals);
+                        if (edgeRemovals.length) self.networkEdges.remove(edgeRemovals);
 
                         // Redraw legend
                         if (self.legend && self.legend.steps !== undefined) {
@@ -681,13 +686,13 @@
                 var container = document.getElementById(this.elementId);
 
                 visPopups.attach(this.network, {
-                    devicePath: function (nodeId) {
+                    deviceUrl: function (nodeId) {
                         var node = self.networkNodes.get(nodeId);
-                        return node && node.device_id ? '/device/' + node.device_id + '/popup?type=device_bits&from[]=-1d&from[]=-7d' : null;
+                        return node && node.device_id ? route('device.popup', {device: node.device_id, type: 'device_bits', from: ['-1d', '-7d']}) : null;
                     },
-                    portPath: function (edgeId) {
+                    portUrl: function (edgeId) {
                         var portData = self.edgePortMap[String(edgeId).split('_')[0]];
-                        return portData ? '/port/' + portData.port_id + '/popup?from=-1d' : null;
+                        return portData ? route('port.popup', {port: portData.port_id, from: '-1d'}) : null;
                     },
                 });
 
@@ -705,7 +710,7 @@
                             window.location.href = route('maps.custom.show', {map: node.linked_map_id});
                             return;
                         } else if (node.device_id) {
-                            window.location.href = (self.baseUrl || '') + "device/" + node.device_id;
+                            window.location.href = route('device.overview', {device: node.device_id});
                             return;
                         } else if (node_id.endsWith('_mid')) {
                             edge_id = node_id.split("_")[0];
@@ -715,7 +720,7 @@
                     }
 
                     if (edge_id && (edge_id in self.edgePortMap)) {
-                        window.location.href = (self.baseUrl || '') + 'device/device=' + self.edgePortMap[edge_id].device_id + '/tab=port/port=' + self.edgePortMap[edge_id].port_id + '/';
+                        window.location.href = route('device.port', {device: self.edgePortMap[edge_id].device_id, port: self.edgePortMap[edge_id].port_id});
                     }
                 });
 
@@ -739,17 +744,17 @@
                             menuItems.push({
                                 icon: 'fa-solid fa-server',
                                 label: "{{ __('View Device') }}",
-                                action: function () { window.location.href = (self.baseUrl || '') + 'device/' + node.device_id; }
+                                action: function () { window.location.href = route('device.overview', {device: node.device_id}); }
                             });
                             menuItems.push({
                                 icon: 'fa-solid fa-network-wired',
                                 label: "{{ __('View Ports') }}",
-                                action: function () { window.location.href = (self.baseUrl || '') + 'device/' + node.device_id + '/tab=ports/'; }
+                                action: function () { window.location.href = route('device.ports', {device: node.device_id}); }
                             });
                             menuItems.push({
                                 icon: 'fa-solid fa-chart-area',
                                 label: "{{ __('View Graphs') }}",
-                                action: function () { window.location.href = (self.baseUrl || '') + 'device/' + node.device_id + '/tab=graphs/'; }
+                                action: function () { window.location.href = route('device.graphs', {device: node.device_id}); }
                             });
                             if (node.label) {
                                 menuItems.push({
@@ -779,7 +784,7 @@
                             menuItems.push({
                                 icon: 'fa-solid fa-network-wired',
                                 label: "{{ __('View Port') }}",
-                                action: function () { window.location.href = (self.baseUrl || '') + 'device/device=' + portData.device_id + '/tab=port/port=' + portData.port_id + '/'; }
+                                action: function () { window.location.href = route('device.port', {device: portData.device_id, port: portData.port_id}); }
                             });
                         }
                     }
@@ -904,16 +909,7 @@
                     });
                 }
 
-                if (this.autoRefresh > 0) {
-                    this.refreshInterval = setInterval(function () {
-                        self.refresh();
-                    }, this.autoRefresh * 1000);
-                }
-
                 var $cont = $('#' + this.containerId);
-                $cont.on('refresh', function () {
-                    self.refresh();
-                });
                 $cont.on('destroy', function () {
                     self.destroy();
                 });
@@ -921,17 +917,13 @@
 
             destroy() {
                 this.isDestroyed = true;
-                if (this.refreshInterval) {
-                    clearInterval(this.refreshInterval);
-                    this.refreshInterval = null;
-                }
                 if (this.resizeObserver) {
                     this.resizeObserver.disconnect();
                     this.resizeObserver = null;
                 }
                 $(window).off('resize.custommap_' + this.elementId);
                 $(document).off('keydown.custommap_' + this.elementId);
-                $('#' + this.containerId).off('refresh destroy');
+                $('#' + this.containerId).off('destroy');
                 if (this.network) {
                     this.network.destroy();
                     this.network = null;

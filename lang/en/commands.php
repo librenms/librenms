@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'auth:test' => [
+        'description' => 'Test authentication and diagnose login failures',
+        'arguments' => [
+            'username' => 'Username to authenticate',
+        ],
+    ],
     'errors' => [
         'db_connect' => 'Failed to connect to the database. Check that the database service runs and that the connection settings are correct.',
         'db_auth' => 'Failed to connect to the database. Check the credentials: :error',
@@ -211,6 +217,7 @@ return [
             'group' => 'Poller group (for distributed polling)',
             'ping-fallback' => 'Add the device as ping only if it does not respond to SNMP',
             'port-association-mode' => 'Sets how ports are mapped. ifName is suggested for Linux/Unix',
+            'secret' => 'Use an existing SNMP secret by ID. Omit the ID to select a secret interactively.',
             'community' => 'SNMP v1 or v2 community',
             'transport' => 'Transport to connect to the device',
             'port' => 'SNMP transport port',
@@ -227,11 +234,17 @@ return [
         'validation-errors' => [
             'port.between' => 'Port must be 1-65535',
             'poller-group.in' => 'The given poller-group does not exist',
+            'secret_ping_only' => 'The --secret and --ping-only options cannot be used together.',
+            'secret_credentials' => 'The --secret option cannot be combined with SNMP credential options.',
+            'secret_id' => 'The secret ID must be a positive integer.',
+            'secret_non_interactive' => 'Specify a secret ID with --secret=ID in non-interactive mode.',
+            'secret_no_choices' => 'No compatible SNMP secrets are available.',
         ],
         'messages' => [
             'save_failed' => 'Failed to save device :hostname',
             'try_force' => 'Use the --force option to skip the safety checks',
             'added' => 'Added device :hostname (:device_id)',
+            'select_secret' => 'Select an existing SNMP secret',
         ],
     ],
     'device:discover' => [
@@ -385,6 +398,10 @@ return [
         'bad_days_setting' => 'Syslog cleanup is disabled because the syslog_purge setting is invalid',
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
+    ],
+    'maintenance:submit-stats' => [
+        'description' => 'Submit anonymous usage statistics, if enabled',
+        'failed' => 'Could not submit stats: :error',
     ],
     'maintenance:discover-ssl-certificates' => [
         'description' => 'Discover SSL certificates on devices (HTTPS port 443)',

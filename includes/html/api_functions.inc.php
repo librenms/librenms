@@ -13,9 +13,11 @@
  */
 
 use App\Casts\CompressedJson;
+use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Http\Resources\Device as DeviceResource;
+use App\Graphs\GraphFactory;
+use App\Http\Resources\Api\V0\DeviceResource as DeviceResource;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
@@ -73,12 +75,12 @@ use LibreNMS\Billing;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Enum\MaintenanceBehavior;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidTableColumnException;
 use LibreNMS\Syslog\Entry;
 use LibreNMS\Syslog\Processor;
-use LibreNMS\Util\Graph;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\Mac;
@@ -153,20 +155,20 @@ function api_get_graph(Request $request, array $additional = [])
             'duration',
         ]);
 
-        $graph = Graph::get([
+        $graphVars = array_merge([
             'width' => $request->input('width', 1075),
             'height' => $request->input('height', 300),
-            ...$additional,
-            ...$vars,
-        ]);
+        ], $additional, $vars);
+
+        $image = app(GraphFactory::class)->graphFor(new GraphParameters($graphVars))->render();
 
         if ($request->input('output') === 'base64') {
-            return api_success(['image' => $graph->base64(), 'content-type' => $graph->contentType()], 'image');
+            return api_success(['image' => $image->base64(), 'content-type' => $image->mediaType()], 'image');
         }
 
-        return response($graph->data, 200, ['Content-Type' => $graph->contentType()]);
-    } catch (\LibreNMS\Exceptions\RrdGraphException $e) {
-        return api_error(500, $e->getMessage());
+        return response($image->data, 200, ['Content-Type' => $image->mediaType()]);
+    } catch (GraphException $e) {
+        return api_error($e->httpStatus(), $e->getMessage());
     }
 }
 
@@ -853,7 +855,7 @@ function get_graph_by_portgroup(Request $request)
     }
 
     return api_get_graph($request, [
-        'type' => 'multiport_bits_separate',
+        'type' => 'multiport_bits',
         'id' => $if_list,
     ]);
 }
@@ -2128,7 +2130,7 @@ function get_inventory_for_device(Illuminate\Http\Request $request)
 function search_oxidized(Illuminate\Http\Request $request)
 {
     $search_in_conf_textbox = $request->route('searchstring');
-    $result = search_oxidized_config($search_in_conf_textbox);
+    $result = new \App\ApiClients\Oxidized()->searchConfigs($search_in_conf_textbox);
 
     if (! $result) {
         return api_error(404, 'Received no data from Oxidized');
@@ -2158,7 +2160,7 @@ function list_oxidized(Illuminate\Http\Request $request)
 {
     $return = [];
     $devices = Device::query()
-        ->with('attribs')
+        ->with(['attribs', 'location'])
         ->where('disabled', 0)
         ->hasAccess($request->user())
         ->when($request->route('hostname'), fn ($query, $hostname) => $query->where('hostname', $hostname))
@@ -2198,7 +2200,7 @@ function list_oxidized(Illuminate\Http\Request $request)
                 if ($field_type == 'sysname') {
                     $value = $device->sysName; // fix typo in previous code forcing users to use sysname instead of sysName
                 } elseif ($field_type == 'location') {
-                    $value = $device->location->location;
+                    $value = $device->location?->location;
                 } else {
                     $value = $device->$field_type;
                 }
@@ -2694,6 +2696,8 @@ function rename_device(Illuminate\Http\Request $request)
         return api_error(404, 'Existing device not found');
     } elseif ($request->user()->cannot('update', $device)) {
         return api_error(403, 'Insufficient permissions to update this device');
+    } elseif (! \LibreNMS\Util\Validate::hostname($new_hostname) && ! IP::isValid($new_hostname)) {
+        return api_error(400, 'Invalid hostname or IP: ' . $new_hostname);
     } else {
         try {
             $device->hostname = $new_hostname;
@@ -3736,7 +3740,7 @@ function del_parents_from_host(Illuminate\Http\Request $request)
     }
     if (is_null($result)) {
         //$result doesn't exist so $data['parent_ids'] is empty
-        $result = $device->parents()->detach(); //remove all parents
+        $result = $device->parents()->detach($device->parents()->allRelatedIds()); // remove all parents, with ids so depths are updated
     }
     if ($result) {
         return api_success_noresult(201, 'All device dependencies have been removed');

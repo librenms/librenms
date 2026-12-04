@@ -28,8 +28,10 @@ namespace LibreNMS\OS;
 
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
+use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 
 class Viptela extends OS
 {
     use CiscoCdpMib;
+    use CiscoEntitySensorMib;
 }
