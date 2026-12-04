@@ -90,7 +90,7 @@ class Brother extends Shared\Printer implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Percent)]
+    #[DiscoversSensors('maintenance', SensorType::Percent)]
     protected function discoverMaintenanceSensors(): Collection
     {
         $sensors = new Collection;
