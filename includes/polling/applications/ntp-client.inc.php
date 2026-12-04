@@ -40,11 +40,6 @@ $fields = [
     'stability' => $ntp['data']['clk_wander'],
 ];
 
-$tags = [
-    'name' => $name,
-    'app_id' => $app->app_id,
-    'rrd_name' => ['app', $name, $app->app_id],
-    'rrd_def' => $rrd_def,
-];
-app('Datastore')->put($device, 'app', $tags, $fields);
+$metric = $app->setRelation('device', DeviceCache::getPrimary())->metricIdentity();
+app('Datastore')->write($metric->measurement, $fields, $metric->tags, ['metric' => $metric, 'rrd_def' => $rrd_def]);
 update_application($app, 'OK', $fields);

@@ -93,6 +93,96 @@ final class PrometheusStoreTest extends TestCase
             . '/plain/CPU-Temp/hash@base64/RmFuIzE=/slash@base64/R2kwLzE_/empty@base64/=/index/1');
     }
 
+    public function testNamesPrometheusDoesNotAllowAreSanitized(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        $fields = ['copy-on-write-faults' => 1, 'core_sched.force_idle-time' => 2, '5min' => 3, 'rss' => 4];
+        app(Prometheus::class)->write('app', $fields, ['app-id' => 5], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/app_id/5' &&
+            $request->body() == "copy_on_write_faults 1\ncore_sched_force_idle_time 2\n_5min 3\nrss 4\n");
+    }
+
+    public function testFieldsSanitizedToTheSameNameAreSentOnce(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['cpu-time' => 1, 'cpu_time' => 2], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "cpu_time 2\n");
+    }
+
+    public function testThePrefixIsSanitized(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+        LibrenmsConfig::set('prometheus.prefix', 'libre-nms');
+
+        app(Prometheus::class)->write('app', ['rss' => 1], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "libre_nms_rss 1\n");
+    }
+
+    public function testTagsSanitizedToTheSameLabelAreSentOnce(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['rss' => 1], ['app-id' => 5, 'app_id' => 6], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/app_id/6');
+    }
+
+    public function testLabelsDoNotStartWithTheReservedDoubleUnderscore(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['__x' => 1], ['--zone' => 'a'], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/_zone/a' &&
+            $request->body() == "__x 1\n");
+    }
+
+    public function testMetricNamesKeepTheirColonsAndLabelsDoNot(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+
+        app(Prometheus::class)->write('app', ['foo:bar' => 1, 'foo_bar' => 2], ['zone:a' => 'x'], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->url() == 'http://fake:9999/metrics/job/librenms/instance/testhost/measurement/app/zone_a/x' &&
+            $request->body() == "foo:bar 1\nfoo_bar 2\n");
+    }
+
+    public function testPrefixedFieldsStartingWithADigitKeepTheirName(): void
+    {
+        LaravelHttp::fake([
+            '*' => LaravelHttp::response(),
+        ]);
+        \Log::shouldReceive('debug');
+        LibrenmsConfig::set('prometheus.prefix', 'librenms');
+
+        app(Prometheus::class)->write('app', ['5min' => 1], [], ['device' => new Device(['hostname' => 'testhost'])]);
+
+        LaravelHttp::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->body() == "librenms_5min 1\n");
+    }
+
     public function testMetricIdentityIsTheInstance(): void
     {
         LaravelHttp::fake([

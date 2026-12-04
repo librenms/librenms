@@ -27,4 +27,16 @@ readonly class DataSeries
         public ?string $maxField = null,
     ) {
     }
+
+    /**
+     * The fields the series reads, each once: its field or the fields of its formula, then its lowest and highest fields
+     *
+     * @return list<string>
+     */
+    public function fields(): array
+    {
+        $fields = $this->field instanceof Formula ? $this->field->fields() : [$this->field];
+
+        return array_values(array_unique(array_filter([...$fields, $this->minField, $this->maxField], fn ($field) => $field !== null)));
+    }
 }

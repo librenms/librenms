@@ -4,7 +4,9 @@ namespace LibreNMS\Data\Store;
 
 use App\Data\TimeSeries\LegacyMetric;
 use App\Data\TimeSeries\MetricIdentity;
+use App\Data\TimeSeries\RrdLayout;
 use App\Facades\LibrenmsConfig;
+use LibreNMS\Applications\ApplicationDefinition;
 
 /**
  * The names metrics are stored under.
@@ -58,6 +60,19 @@ class MetricNames
             'ping' => new LegacyMetric('icmp-perf'),
             'atm_vp' => new LegacyMetric('atm-vp', ['ifIndex' => 'ifIndex', 'vp' => 'vp_id'], ['vp', '{ifIndex}', '{vp}']),
             'ucd_diskio' => new LegacyMetric('ucd_diskio', ['descr' => 'descr'], ['ucd_diskio', '{descr}']),
+            // keeps the graphite path and prometheus labels applications were written with before identities
+            'app' => new LegacyMetric('app', ['name' => 'name', 'app_id' => 'app_id'], ['app', '{name}', '{app_id}']),
+            default => null,
+        };
+    }
+
+    /**
+     * How rrd keeps a metric that is spread over several files, null when the metric is one file
+     */
+    public function rrdLayoutOf(MetricIdentity $metric): ?RrdLayout
+    {
+        return match ($metric->measurement) {
+            'app' => ApplicationDefinition::forType((string) ($metric->tags['name'] ?? ''))->rrdLayout($metric),
             default => null,
         };
     }

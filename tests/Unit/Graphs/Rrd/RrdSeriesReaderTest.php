@@ -25,8 +25,8 @@ class RrdSeriesReaderTest extends TestCase
         $this->metric = new MetricIdentity('traffic', ['hostname' => 'localhost']);
         $this->missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
         $this->rrdFiles = Mockery::mock(RrdFileResolver::class);
-        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn('localhost/traffic.rrd');
-        $this->rrdFiles->shouldReceive('pathFor')->with($this->missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric, Mockery::any())->andReturn('localhost/traffic.rrd');
+        $this->rrdFiles->shouldReceive('pathFor')->with($this->missing, Mockery::any())->andReturn(null);
         $this->backend = Mockery::mock(RrdBackendInterface::class);
     }
 
@@ -68,6 +68,27 @@ class RrdSeriesReaderTest extends TestCase
         ]))->andReturn([]);
 
         $this->reader()->read(['bits' => new DataSeries($this->metric, 'bytes', 'Traffic', 'bps', 8, minField: 'low')], 1000, 1900, 500);
+    }
+
+    public function test_metrics_in_a_file_per_field_read_each_field_from_its_file(): void
+    {
+        $oslv = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'oslv_monitor', 'app_id' => 5]);
+        $this->rrdFiles->shouldReceive('pathFor')->with($oslv, Mockery::any())
+            ->andReturnUsing(fn ($metric, $field) => $field === 'gone' ? null : "localhost/app-oslv_monitor-5-totals_$field.rrd");
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, 6) === [
+            'DEF:ds0avg=localhost/app-oslv_monitor-5-totals_rss.rrd:data:AVERAGE', 'XPORT:ds0avg:ds0avg',
+            'DEF:ds0min=localhost/app-oslv_monitor-5-totals_rss.rrd:data:MIN', 'XPORT:ds0min:ds0min',
+            'DEF:ds0max=localhost/app-oslv_monitor-5-totals_rss.rrd:data:MAX', 'XPORT:ds0max:ds0max',
+            'DEF:ds1avg0f=localhost/app-oslv_monitor-5-totals_user-time.rrd:data:AVERAGE',
+            'DEF:ds1avg1f=localhost/app-oslv_monitor-5-totals_system-time.rrd:data:AVERAGE',
+            'CDEF:ds1avg=ds1avg0f,ds1avg1f,+', 'XPORT:ds1avg:ds1avg',
+        ]))->andReturn([]);
+
+        $this->reader()->read([
+            'rss' => new DataSeries($oslv, 'rss', 'RSS'),
+            'time' => new DataSeries($oslv, new Formula('user-time', 'system-time', '+'), 'Time'),
+            'partial' => new DataSeries($oslv, new Formula('rss', 'gone', '+'), 'Partial'),
+        ], 1000, 1900, 500);
     }
 
     public function test_min_and_max_are_left_out_when_they_are_the_average(): void

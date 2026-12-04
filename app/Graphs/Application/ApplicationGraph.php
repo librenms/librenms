@@ -35,13 +35,23 @@ abstract class ApplicationGraph extends AbstractSeriesGraph
     }
 
     /**
-     * The app-<app_type>-<app_id>.rrd file written by the application poller
+     * The metric written by the application poller, see Application::metricIdentity()
+     *
+     * @param  array<string, scalar>  $tags  what tells the series of the application apart, such as ['oslvm' => 'www1']
      *
      * @throws NoGraphData
      */
-    protected function metric(): MetricIdentity
+    protected function metric(array $tags = []): MetricIdentity
     {
-        return ($this->findApplication() ?? throw new NoGraphData)->metricIdentity();
+        return $this->application()->metricIdentity($tags);
+    }
+
+    /**
+     * @throws NoGraphData
+     */
+    protected function application(): Application
+    {
+        return $this->findApplication() ?? throw new NoGraphData;
     }
 
     private function findApplication(): ?Application
