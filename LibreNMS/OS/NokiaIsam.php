@@ -97,21 +97,14 @@ class NokiaIsam extends Generic
     private function ihubPollingOids(): array
     {
         $device = $this->getDevice();
-        $setting = LibrenmsConfig::getOsSetting($device->os, 'bad_ifXEntry');
-        $exclusions = array_filter((array) $setting, is_string(...));
-        $brokenIfX = $setting === true || in_array(strtolower($device->hardware ?? ''), array_map(strtolower(...), $exclusions), true);
-        $columns = ['ifName', 'ifDescr', 'ifAlias', 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', ...PortMeasurement::COUNTERS];
+        $brokenHardware = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.broken_hardware', []);
+        $brokenIfX = array_any($brokenHardware, fn ($model) => strcasecmp($model, $device->hardware ?? '') === 0);
+        $columns = ['ifName', 'ifDescr', 'ifAlias', 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', ...PortMeasurement::COUNTERS];
         if (! $brokenIfX && $device->polling()->snmp()->version !== 'v1') {
-            array_push($columns, ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS));
+            array_push($columns, 'ifHighSpeed', ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS));
         }
+        $excluded = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.unsupported_columns', []);
 
-        $oids = array_map(fn (string $column) => "IF-MIB::$column", $columns);
-        if ($brokenIfX) {
-            return $oids;
-        }
-
-        $excludedOids = array_map(fn (string $field) => str_starts_with($field, 'IF-MIB::') ? $field : "IF-MIB::$field", $exclusions);
-
-        return array_values(array_diff($oids, $excludedOids));
+        return array_values(array_map(fn (string $column) => "IF-MIB::$column", array_diff($columns, $excluded)));
     }
 }

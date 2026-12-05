@@ -3,60 +3,87 @@
 namespace LibreNMS\Ports;
 
 use App\Facades\LibrenmsConfig;
-use Illuminate\Support\Str;
 
 final readonly class PortFilter
 {
-    private bool $allowEmptyDescription;
+    /** The global settings keep their version 1 names. */
+    private const array GLOBAL_EXCLUDE = [
+        'ifDescr' => ['bad_if', 'bad_if_regexp'],
+        'ifName' => ['bad_ifname_regexp'],
+        'ifAlias' => ['bad_ifalias_regexp'],
+        'ifType' => ['bad_iftype'],
+        'ifOperStatus' => ['bad_ifoperstatus'],
+    ];
 
-    /** @var array<array-key, string> */
-    private array $allowed;
+    /** Enumerated values keep their case. */
+    private const array CASE_SENSITIVE = ['ifType', 'ifOperStatus'];
 
-    /** @var array<string, array<array-key, string>> */
+    private bool $excludeEmptyDescription;
+
+    /** @var array<string, list<string>> */
+    private array $included;
+
+    /** @var array<string, list<string>> */
     private array $excluded;
-
-    /** @var array<string, array<array-key, string>> */
-    private array $patterns;
 
     public function __construct(?string $os)
     {
-        $this->allowEmptyDescription = LibrenmsConfig::getOsSetting($os, 'empty_ifdescr', LibrenmsConfig::get('empty_ifdescr', false));
-        $this->allowed = (array) LibrenmsConfig::getOsSetting($os, 'good_if', LibrenmsConfig::get('good_if'));
-        $this->excluded = [
-            'ifDescr' => LibrenmsConfig::getCombined($os, 'bad_if'),
-            'ifType' => LibrenmsConfig::getCombined($os, 'bad_iftype'),
-            'ifOperStatus' => LibrenmsConfig::getCombined($os, 'bad_ifoperstatus'),
-        ];
-        $this->patterns = [
-            'ifDescr' => LibrenmsConfig::getCombined($os, 'bad_if_regexp'),
-            'ifName' => LibrenmsConfig::getCombined($os, 'bad_ifname_regexp'),
-            'ifAlias' => LibrenmsConfig::getCombined($os, 'bad_ifalias_regexp'),
-        ];
+        $this->excludeEmptyDescription = (bool) LibrenmsConfig::getOsSetting($os, 'ports.exclude.empty_ifDescr', ! LibrenmsConfig::get('empty_ifdescr', false));
+        // An OS include replaces the global one, OS excludes add to the global ones.
+        $this->included = self::patterns((array) LibrenmsConfig::getOsSetting($os, 'ports.include', ['ifDescr' => LibrenmsConfig::get('good_if', [])]));
+        $exclude = (array) LibrenmsConfig::getOsSetting($os, 'ports.exclude', []);
+        foreach (self::GLOBAL_EXCLUDE as $field => $keys) {
+            foreach ($keys as $key) {
+                $exclude[$field] = [...(array) LibrenmsConfig::get($key, []), ...(array) ($exclude[$field] ?? [])];
+            }
+        }
+        unset($exclude['empty_ifDescr']);
+        $this->excluded = self::patterns($exclude);
     }
 
     /** @param array<string, mixed> $port */
     public function accepts(array $port): bool
     {
-        $description = $port['ifDescr'] ?? '';
-        if ($description === '' && (! $this->allowEmptyDescription || ($port['ifName'] ?? '') === '' && ($port['ifAlias'] ?? '') === '')) {
+        if (($port['ifDescr'] ?? '') === '' && ($this->excludeEmptyDescription || ($port['ifName'] ?? '') === '' && ($port['ifAlias'] ?? '') === '')) {
             return false;
         }
-        if (Str::contains($description, $this->allowed, ignoreCase: true)) {
-            return true;
-        }
-        foreach ($this->excluded as $field => $values) {
-            if (Str::contains($port[$field] ?? '', $values, ignoreCase: $field === 'ifDescr')) {
-                return false;
+
+        return self::matches($this->included, $port) || ! self::matches($this->excluded, $port);
+    }
+
+    /**
+     * Values written as /regex/ are patterns, any other value matches as a substring.
+     *
+     * @param  array<array-key, mixed>  $settings
+     * @return array<string, list<string>>
+     */
+    private static function patterns(array $settings): array
+    {
+        $patterns = [];
+        foreach ($settings as $field => $values) {
+            $flags = in_array($field, self::CASE_SENSITIVE, true) ? '' : 'i';
+            foreach (array_unique(array_map(strval(...), (array) $values)) as $value) {
+                $patterns[$field][] = preg_match('#^/.+/[a-zA-Z]*$#', $value) ? $value . $flags : '/' . preg_quote($value, '/') . "/$flags";
             }
         }
-        foreach ($this->patterns as $field => $patterns) {
-            foreach ($patterns as $pattern) {
-                if (preg_match($pattern . 'i', $port[$field] ?? '')) {
-                    return false;
+
+        return $patterns;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $patterns
+     * @param  array<string, mixed>  $port
+     */
+    private static function matches(array $patterns, array $port): bool
+    {
+        foreach ($patterns as $field => $fieldPatterns) {
+            foreach ($fieldPatterns as $pattern) {
+                if (preg_match($pattern, (string) ($port[$field] ?? ''))) {
+                    return true;
                 }
             }
         }
 
-        return true;
+        return false;
     }
 }

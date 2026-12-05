@@ -3,6 +3,9 @@ text: Montclair EDFA
 type: optical
 ifname: true
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 mib_dir: montclair
 icon: montclair
 over:

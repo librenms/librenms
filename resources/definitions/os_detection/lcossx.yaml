@@ -4,6 +4,9 @@ type: network
 icon: lancom
 mib_dir: lancom
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }

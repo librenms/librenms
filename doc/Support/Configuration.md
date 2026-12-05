@@ -1045,6 +1045,16 @@ Examples:
     lnms config:set os.iosxe.bad_iftype.+ macSecUncontrolledIF
     ```
 
+Ports module version 2 reads OS specific port settings from the `ports`
+group under new names. The global settings keep their names. See
+[OS Settings](../Developing/os/Settings.md#ignoring-interfaces) for the
+full list:
+
+!!! setting "discovery/ports"
+    ```bash
+    lnms config:set os.iosxe.ports.exclude.ifType.+ macSecControlledIF
+    ```
+
 #### Various bad_if\* selection options available
 
 `bad_if` matches the ifDescr value.

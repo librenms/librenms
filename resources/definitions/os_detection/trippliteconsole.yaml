@@ -15,3 +15,7 @@ discovery:
 
 bad_if:
     - lo
+ports:
+    exclude:
+        ifDescr:
+            - lo

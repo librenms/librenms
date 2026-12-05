@@ -9,7 +9,6 @@ use App\Models\Eventlog;
 use App\Models\Port;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\RRD\PortRrd;
@@ -49,6 +48,22 @@ final readonly class PortMeasurement
             || array_any(self::HIGH_CAPACITY_COUNTERS, fn ($field) => ctype_digit((string) ($row[$field] ?? '')));
     }
 
+    /**
+     * The link speed in bps, preferring ifHighSpeed and honoring a configured override.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function speed(Device $device, string $ifName, array $row): ?int
+    {
+        $speed = $row['ifSpeed'] ?? null;
+        if (is_numeric($row['ifHighSpeed'] ?? null) && ($row['ifHighSpeed'] > 0 || ! $speed)) {
+            $speed = (int) $row['ifHighSpeed'] * 1000000;
+        }
+        $speed = $device->getAttrib("ifSpeed:$ifName", $speed);
+
+        return is_numeric($speed) ? (int) $speed : null;
+    }
+
     /** @param array<string, mixed> $row */
     public static function updateLink(Device $device, Port $port, array $row): void
     {
@@ -56,8 +71,13 @@ final readonly class PortMeasurement
         if (is_numeric($row['ifLastChange'] ?? null)) {
             $data['ifLastChange'] = $row['ifLastChange'];
         }
+        $speed = self::speed($device, $port->ifName ?? '', $row);
+        if ($speed !== null) {
+            $data['ifSpeed'] = $speed;
+        }
         $port->fill($data);
-        foreach (['ifOperStatus', 'ifAdminStatus'] as $field) {
+        // The _prev values hold the previous poll, so alert rules see a change for one poll.
+        foreach (['ifOperStatus', 'ifAdminStatus', 'ifSpeed'] as $field) {
             if (isset($data[$field])) {
                 $port->{$field . '_prev'} = $port->getRawOriginal($field) ?? $data[$field];
             }
@@ -131,13 +151,12 @@ final readonly class PortMeasurement
             $fields["if{$direction}Bits_rate"] = $delta === null ? null : round(8 * $delta / $counters['poll_period']);
         }
 
-        $name = Rrd::portName($port->port_id);
-        $retrySpeedLimit = $port->ifSpeed != $port->ifSpeed_prev && ! $this->updateSpeedLimit($device, $port->port_id, $name);
         $store->put($device, 'ports', $port->only(['ifName', 'ifAlias', 'ifIndex', 'port_descr_type']) + [
-            'rrd_name' => $name, 'rrd_def' => $this->definition,
+            'rrd_name' => Rrd::portName($port->port_id), 'rrd_def' => $this->definition,
         ], $fields);
-        if ($retrySpeedLimit) { // The first sample may have just created the RRD.
-            $this->updateSpeedLimit($device, $port->port_id, $name);
+        $faster = $port->wasChanged('ifSpeed') && $port->ifSpeed > $port->ifSpeed_prev;
+        if ($faster || $port->poll_time === null) { // The first sample created the RRD.
+            self::tuneSpeedLimit($device, $port);
         }
 
         if (isset($row['cie'])) {
@@ -151,27 +170,13 @@ final readonly class PortMeasurement
         }
     }
 
-    private function updateSpeedLimit(Device $device, int $portId, string $rrdName): bool
+    /** Cap the port RRD at the link speed to drop counter spikes. */
+    public static function tuneSpeedLimit(Device $device, Port $port): void
     {
-        return DB::transaction(function () use ($device, $portId, $rrdName): bool {
-            // Serialize tuning with concurrent polls and discovery's speed updates.
-            $port = $device->ports()->lockForUpdate()->find($portId, ['port_id', 'ifName', 'ifSpeed', 'ifSpeed_prev', 'deleted']);
-            if ($port === null || $port->deleted || $port->ifSpeed == $port->ifSpeed_prev) {
-                return true;
-            }
-
-            if ($port->ifSpeed > ($port->ifSpeed_prev ?? 0)) {
-                $setting = $device->getAttrib('ifName_tune:' . $port->ifName)
-                    ?? $device->getAttrib('override_rrdtool_tune') ?? LibrenmsConfig::get('rrdtool_tune');
-                $limits = filter_var($setting, FILTER_VALIDATE_BOOL) ? PortRrd::tuneLimits((int) $port->ifSpeed) : [];
-                if ($limits && ! Rrd::tune(Rrd::name($device->hostname, $rrdName), $limits)) {
-                    return false;
-                }
-            }
-
-            $port->ifSpeed_prev = $port->ifSpeed;
-
-            return $port->save();
-        });
+        $setting = $device->getAttrib('ifName_tune:' . $port->ifName)
+            ?? $device->getAttrib('override_rrdtool_tune') ?? LibrenmsConfig::get('rrdtool_tune');
+        if (filter_var($setting, FILTER_VALIDATE_BOOL)) {
+            Rrd::tune(Rrd::name($device->hostname, Rrd::portName($port->port_id)), PortRrd::tuneLimits((int) $port->ifSpeed));
+        }
     }
 }

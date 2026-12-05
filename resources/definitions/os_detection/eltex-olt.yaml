@@ -9,6 +9,10 @@ over:
 mib_dir: eltex
 bad_ifXEntry:
     - 'Eltex LTP-8X'
+ports:
+    ifXTable:
+        broken_hardware:
+            - 'Eltex LTP-8X'
 discovery:
     -
         sysObjectID:

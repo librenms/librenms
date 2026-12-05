@@ -164,9 +164,8 @@ class Fortigate extends OS implements
         return $values;
     }
 
-    public function discoverPorts(): array
+    protected function transformPortRows(array $ports): array
     {
-        $ports = parent::discoverPorts();
         foreach ($ports as &$port) {
             if (($port['ifHighSpeed'] ?? 0) > 2147483647) {
                 unset($port['ifHighSpeed']);
