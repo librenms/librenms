@@ -32,4 +32,9 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
         Route::get('isis-adjacencies/{isisAdjacency}/device', [V1\DeviceController::class, 'showForIsisAdjacency'])->name('isis-adjacencies.device');
         Route::get('isis-adjacencies/{isisAdjacency}/port', [V1\PortController::class, 'showForIsisAdjacency'])->name('isis-adjacencies.port');
     });
+
+    Route::apiResource('maintenance-schedules', V1\MaintenanceScheduleController::class)
+        ->only(['index', 'show'])
+        ->parameters(['maintenance-schedules' => 'maintenanceSchedule']);
+    Route::get('maintenance-schedules/{maintenanceSchedule}/devices', [V1\DeviceController::class, 'index'])->name('maintenance-schedules.devices');
 });
