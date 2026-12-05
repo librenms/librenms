@@ -18,6 +18,19 @@ bad_ifXEntry:
     - SG300-28
     - SG300-28MP
     - SG350-10
+ports:
+    ifXTable:
+        broken_hardware:
+            - SF300-24
+            - SF300-24P
+            - SF300-48
+            - SF302-08
+            - SG300-10
+            - SG300-10SFP
+            - SG300-20
+            - SG300-28
+            - SG300-28MP
+            - SG350-10
 poller_modules:
     bgp-peers: false
     hr-mib: false

@@ -47,22 +47,10 @@ trait IfMib
     private function excludedIfXFields(): array
     {
         $device = $this->getDevice();
-        $setting = LibrenmsConfig::getOsSetting($device->os, 'bad_ifXEntry');
-        $brokenTable = $setting === true;
-        $excluded = [];
-        foreach ((array) $setting as $entry) {
-            if (! is_string($entry)) {
-                continue;
-            }
-            $field = str_starts_with($entry, 'IF-MIB::') ? substr($entry, 8) : $entry;
-            if (in_array($field, self::IF_X_FIELDS, true)) {
-                $excluded[] = $field;
-            } elseif ($device->hardware !== null && strcasecmp($entry, $device->hardware) === 0) {
-                $brokenTable = true;
-            }
-        }
-
-        if ($brokenTable) {
+        $excluded = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.unsupported_columns', []);
+        $brokenHardware = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.broken_hardware', []);
+        if (array_any($brokenHardware, fn ($model) => strcasecmp($model, $device->hardware ?? '') === 0)) {
+            // These columns still work when the rest of the table is broken.
             array_push($excluded, ...array_diff(self::IF_X_FIELDS, [
                 'ifName', 'ifAlias', 'ifConnectorPresent', 'ifInMulticastPkts', 'ifOutMulticastPkts', 'ifInBroadcastPkts', 'ifOutBroadcastPkts',
             ]));
@@ -139,7 +127,7 @@ trait IfMib
     /** @return array<int, string> */
     private function portMetricColumns(): array
     {
-        $columns = ['ifOperStatus', 'ifAdminStatus', 'ifLastChange', ...PortMeasurement::COUNTERS];
+        $columns = ['ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', 'ifHighSpeed', ...PortMeasurement::COUNTERS];
         if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
             array_push($columns, ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS));
         }

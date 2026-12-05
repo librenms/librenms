@@ -19,3 +19,7 @@ discovery:
             - 'Virtual Services Platform 7024XT'
 good_if:
     - 'Virtual Services Platform'
+ports:
+    include:
+        ifDescr:
+            - 'Virtual Services Platform'

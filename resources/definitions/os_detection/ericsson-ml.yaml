@@ -2,6 +2,9 @@ os: ericsson-ml
 text: 'Ericsson MINI-LINK'
 type: wireless
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 icon: ericsson
 over:
     - { graph: device_processor, text: 'CPU Usage' }

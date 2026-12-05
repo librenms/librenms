@@ -52,3 +52,8 @@ discovery:
 bad_iftype:
     - macSecControlledIF
     - macSecUncontrolledIF
+ports:
+    exclude:
+        ifType:
+            - macSecControlledIF
+            - macSecUncontrolledIF

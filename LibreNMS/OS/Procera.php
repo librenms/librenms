@@ -26,7 +26,7 @@ class Procera extends Shared\Unix
         }
 
         $ports = parent::pollPorts($knownPorts, $selected);
-        $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
+        $packetLogicPorts = $this->packetLogicPorts(['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable']);
 
         return PortRows::forKnownPorts(array_values(array_column([...$ports, ...$packetLogicPorts], null, 'ifIndex')), $knownPorts);
     }

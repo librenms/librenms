@@ -100,6 +100,32 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'deleted' => 0]);
     }
 
+    public function testDiscoveryFiltersWithTheGlobalAndOsPortsSettings(): void
+    {
+        LibrenmsConfig::set('bad_if', ['global']);
+        LibrenmsConfig::set('bad_iftype', ['tunnel']);
+        LibrenmsConfig::set('os.generic.bad_if', ['v1']);
+        LibrenmsConfig::set('os.generic.ports', [
+            'include' => ['ifName' => ['/^keep/']],
+            'exclude' => ['empty_ifDescr' => false, 'ifDescr' => ['V2', '/^regex [0-9]$/'], 'ifName' => ['drop']],
+        ]);
+        $device = Device::factory()->create(['os' => 'generic']);
+
+        $this->discoverRows($device, [
+            ['ifIndex' => 1, 'ifDescr' => 'global 1'],
+            ['ifIndex' => 2, 'ifDescr' => 'v2 2'],
+            ['ifIndex' => 3, 'ifDescr' => 'v1 3'],
+            ['ifIndex' => 4, 'ifDescr' => 'Regex 4'],
+            ['ifIndex' => 5, 'ifDescr' => 'global 5', 'ifName' => 'keep5'],
+            ['ifIndex' => 6, 'ifDescr' => 'eth6', 'ifName' => 'drop6'],
+            ['ifIndex' => 7, 'ifDescr' => 'eth7', 'ifType' => 'tunnel'],
+            ['ifIndex' => 8, 'ifDescr' => 'eth8', 'ifType' => 'mplsTunnel'],
+            ['ifIndex' => 9, 'ifDescr' => '', 'ifName' => 'eth9'],
+        ]);
+
+        $this->assertSame(['v1 3', 'global 5', 'eth8', 'eth9'], $device->ports()->orderBy('ifIndex')->pluck('ifDescr')->all());
+    }
+
     public function testDiscoveryKeepsTheLivePortWhenItsIndexMovesAndARetiredPortSharesItsName(): void
     {
         LibrenmsConfig::set('default_port_association_mode', 'ifName');
@@ -130,7 +156,7 @@ final class PortsTest extends InMemoryDbTestCase
         $this->discoverRows($device, [['ifIndex' => 1] + $row, ['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'eth2']]);
         $this->assertEquals(10000000000, $port->fresh()->ifSpeed);
         $this->assertSame('fullDuplex', $port->fresh()->ifDuplex);
-        // A vendor or an alternate transport can return extra columns alongside its counters.
+        // Polling updates the link speed. Other link properties wait for discovery.
         $row['ifHighSpeed'] = 100;
         $row['EtherLike-MIB::dot3StatsDuplexStatus'] = 'halfDuplex';
         $os->expects('pollPorts')->with(Mockery::on(fn ($ports) => array_column($ports, 'ifIndex') === [1]), true)->times(4)->andReturn(
@@ -147,12 +173,14 @@ final class PortsTest extends InMemoryDbTestCase
         $module = new Ports;
         $module->poll($os, $store);
         $this->assertNull($port->fresh()->ifInOctets_rate);
+        $this->assertEquals(100000000, $port->fresh()->ifSpeed);
+        $this->assertEquals(10000000000, $port->fresh()->ifSpeed_prev);
         $this->travel(300)->seconds();
         $module->poll($os, $store);
         $port->refresh();
         $this->assertEquals(3, $port->ifInOctets_rate);
         $this->assertEquals(6, $port->statistics?->ifInDiscards_delta);
-        $this->assertEquals(10000000000, $port->ifSpeed);
+        $this->assertEquals(100000000, $port->ifSpeed_prev);
         $this->assertSame('000102030405', $port->getRawOriginal('ifPhysAddress'));
         $this->assertSame('transit', $port->port_descr_type);
         $this->travel(300)->seconds();
@@ -214,7 +242,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testNokiaIsamMergesIhubPortsDuringDiscoveryAndPolling(): void
     {
-        LibrenmsConfig::set('os.nokia-isam.bad_ifXEntry', ['IF-MIB::ifHCOutOctets']);
+        LibrenmsConfig::set('os.nokia-isam.ports.ifXTable.unsupported_columns', ['ifHCOutOctets']);
         $device = Device::factory()->create(['os' => 'nokia-isam']);
         DeviceCache::setPrimary($device->device_id);
         $knownPort = $device->ports()->create(['ifIndex' => 7]);
@@ -245,11 +273,14 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame('258', $samples[0]['ifHCInOctets']);
     }
 
-    /** @param bool|list<string> $setting */
-    #[DataProvider('ifXEntrySettings')]
-    public function testIfXEntrySettingsSkipOnlyTheConfiguredFields(bool|array $setting, bool $retainsHighSpeed): void
+    /**
+     * @param  list<string>  $columns
+     * @param  list<string>  $hardware
+     */
+    #[DataProvider('ifXTableSettings')]
+    public function testIfXTableSettingsSkipOnlyTheConfiguredFields(array $columns, array $hardware, bool $retainsHighSpeed): void
     {
-        LibrenmsConfig::set('os.generic.bad_ifXEntry', $setting);
+        LibrenmsConfig::set('os.generic.ports.ifXTable', ['unsupported_columns' => $columns, 'broken_hardware' => $hardware]);
         $device = Device::factory()->create(['os' => 'generic', 'hardware' => 'Example 100']);
         DeviceCache::setPrimary($device->device_id);
         $os = Mockery::mock(OS::class)->makePartial();
@@ -269,22 +300,22 @@ final class PortsTest extends InMemoryDbTestCase
 
         $this->assertSame($retainsHighSpeed ? '1000' : null, $rows[0]['ifHighSpeed'] ?? null);
         $this->assertContains('IF-MIB::ifName', $walked);
-        if (in_array('ifAlias', (array) $setting, true)) {
+        if (in_array('ifAlias', $columns, true)) {
             $this->assertNotContains('IF-MIB::ifAlias', $walked);
         }
         $this->assertNotContains('IF-MIB::ifHCInOctets', $walked);
         $this->assertNotContains('IF-MIB::ifXTable', $walked);
-        $this->assertSame('ifInOctets', $device->getAttrib('ports_if_mib_columns'));
+        $this->assertSame($retainsHighSpeed ? 'ifHighSpeed,ifInOctets' : 'ifInOctets', $device->getAttrib('ports_if_mib_columns'));
     }
 
-    /** @return array<string, array{bool|list<string>, bool}> */
-    public static function ifXEntrySettings(): array
+    /** @return array<string, array{list<string>, list<string>, bool}> */
+    public static function ifXTableSettings(): array
     {
         return [
-            'selective field exclusion' => [['IF-MIB::ifHCInOctets'], true],
-            'broken table flag' => [true, false],
-            'legacy hardware list' => [['example 100'], false],
-            'hardware list with a field exclusion' => [['ifAlias', 'example 100'], false],
+            'column exclusion' => [['ifHCInOctets'], [], true],
+            'broken hardware' => [[], ['example 100'], false],
+            'other hardware' => [['ifHCInOctets'], ['example 200'], true],
+            'broken hardware and a column exclusion' => [['ifAlias'], ['example 100'], false],
         ];
     }
 
@@ -350,65 +381,69 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertDatabaseHas('ports', ['port_id' => $ethernet->port_id, 'ifDescr' => 'Ethernet 1']);
     }
 
-    public function testDiscoveredSpeedIncreaseTunesOnceAtTheNextCounterSample(): void
+    public function testDiscoveryTunesASpeedIncrease(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setAttrib('ifName_tune:eth1', 'true');
-        $device->setAttrib('ifSpeed:eth1', 1000000000);
-        $row = ['ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifHighSpeed' => 0, 'ifSpeed' => 100000000];
-        $this->discoverRows($device, [['ifIndex' => 1] + $row]);
-        $port = $device->ports()->sole();
-        $this->assertEquals(1000000000, $port->ifSpeed);
-        $os = $this->os($device);
-        $os->expects('pollPorts')->times(3)->andReturn([['ifIndex' => 1, 'skipCounters' => true]], [['ifIndex' => 1, 'ifInOctets' => 12]], [['ifIndex' => 1, 'ifInOctets' => 42]]);
-        $store = Mockery::mock(DataStorageInterface::class);
-        $store->expects('put')->twice();
-        $module = new Ports;
-        $module->poll($os, $store);
-        $this->assertNull($port->fresh()->poll_time);
+        $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifSpeed' => 100000000]);
+        $row = ['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifSpeed' => 1000000000];
+        Rrd::partialMock()->expects('tune')->once()->with(Mockery::any(), PortRrd::tuneLimits(1000000000))->andReturn(true);
 
-        $device->forgetAttrib('ifSpeed:eth1');
-        $this->discoverRows($device, [['ifIndex' => 1] + $row]);
-        $port->refresh();
-        $this->assertEquals(100000000, $port->ifSpeed);
-        Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(100000000))->andReturn(true);
-        $module->poll($os, $store);
-        $this->assertEquals($port->ifSpeed, $port->fresh()->ifSpeed_prev);
-        $this->travel(300)->seconds();
-        $module->poll($os, $store);
+        $this->discoverRows($device, [$row]);
+        $this->discoverRows($device, [$row]);
+        $this->discoverRows($device, [['ifSpeed' => 10000000] + $row]);
+
+        $this->assertEquals(10000000, $port->fresh()->ifSpeed);
+        $this->assertNull($port->fresh()->ifSpeed_prev);
     }
 
-    public function testFailedRrdTuningLeavesTheSpeedIncreasePendingForTheNextSample(): void
+    public function testPollingKeepsThePreviousSpeedForOnePollAndTunesIncreases(): void
     {
-        $this->freezeTime();
         LibrenmsConfig::set('modules.ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setAttrib('ifName_tune:eth1', 'true');
-        $port = $device->ports()->create([
-            'ifIndex' => 1, 'ifName' => 'eth1', 'ifSpeed' => 1000000000, 'ifSpeed_prev' => 100000000,
-        ]);
+        $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1', 'ifSpeed' => 100000000, 'poll_time' => now()->timestamp - 300]);
         $os = $this->os($device);
         $os->expects('pollPorts')->times(3)->andReturn(
-            [['ifIndex' => 1, 'ifInOctets' => 12]],
-            [['ifIndex' => 1, 'ifInOctets' => 42]],
-            [['ifIndex' => 1, 'ifInOctets' => 72]],
+            [['ifIndex' => 1, 'ifSpeed' => 1000000000, 'ifInOctets' => 12]],
+            [['ifIndex' => 1, 'ifSpeed' => 1000000000, 'ifInOctets' => 42]],
+            [['ifIndex' => 1, 'ifSpeed' => 100000000, 'ifInOctets' => 72]],
         );
         $store = Mockery::mock(DataStorageInterface::class);
         $store->expects('put')->times(3);
-        Rrd::partialMock()->expects('tune')->with(Mockery::any(), PortRrd::tuneLimits(1000000000))
-            ->times(4)->andReturn(false, false, false, true);
+        Rrd::partialMock()->expects('tune')->once()->with(Mockery::any(), PortRrd::tuneLimits(1000000000))->andReturn(true);
         $module = new Ports;
 
         $module->poll($os, $store);
-        $port->refresh();
-        $this->assertEquals(100000000, $port->ifSpeed_prev);
-        $this->assertEquals(12, $port->ifInOctets);
+        $this->assertEquals(1000000000, $port->fresh()->ifSpeed);
+        $this->assertEquals(100000000, $port->fresh()->ifSpeed_prev);
+        $this->assertDatabaseHas('eventlog', ['reference' => $port->port_id, 'message' => 'ifSpeed: 100000000 -> 1000000000']);
 
         $this->travel(300)->seconds();
         $module->poll($os, $store);
         $this->assertEquals(1000000000, $port->fresh()->ifSpeed_prev);
 
+        // A decrease is visible to alerts for one poll but needs no tuning.
+        $this->travel(300)->seconds();
+        $module->poll($os, $store);
+        $this->assertEquals(100000000, $port->fresh()->ifSpeed);
+        $this->assertEquals(1000000000, $port->fresh()->ifSpeed_prev);
+    }
+
+    public function testTheFirstCounterSampleTunesANewPort(): void
+    {
+        LibrenmsConfig::set('modules.ports.version', 2);
+        $device = Device::factory()->create(['os' => 'generic']);
+        $device->setAttrib('ifName_tune:eth1', 'true');
+        $this->discoverRows($device, [['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifSpeed' => 100000000]]);
+        $os = $this->os($device);
+        $os->expects('pollPorts')->twice()->andReturn([['ifIndex' => 1, 'ifInOctets' => 12]], [['ifIndex' => 1, 'ifInOctets' => 42]]);
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->expects('put')->twice();
+        Rrd::partialMock()->expects('tune')->once()->with(Mockery::any(), PortRrd::tuneLimits(100000000))->andReturn(true);
+        $module = new Ports;
+
+        $module->poll($os, $store);
         $this->travel(300)->seconds();
         $module->poll($os, $store);
     }
@@ -486,7 +521,6 @@ final class PortsTest extends InMemoryDbTestCase
             }
         });
         $module->discover($os);
-        $linkProperties = ['IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed', 'EtherLike-MIB::dot3StatsDuplexStatus'];
         $this->assertContains('IF-MIB::ifTable', $requested);
         $this->assertContains('IF-MIB::ifXTable', $requested);
         $this->assertContains('EtherLike-MIB::dot3StatsDuplexStatus', $requested);
@@ -503,6 +537,8 @@ final class PortsTest extends InMemoryDbTestCase
         foreach (['ifTable', 'ifXTable', 'ifConnectorPresent'] as $field) {
             $this->assertNotContains("IF-MIB::$field", $requested);
         }
+        // Polling must compute the same speed as discovery.
+        $this->assertFalse($device->eventlogs()->where('message', 'like', 'ifSpeed:%')->exists());
         $this->travel(300)->seconds();
         $device->ports()->where('ifIndex', '!=', 10115)->update(['disabled' => true]);
         $port = $device->ports()->isValid()->sole();
@@ -529,7 +565,7 @@ final class PortsTest extends InMemoryDbTestCase
         $down->refresh();
         $this->assertEquals(4525, $down->ifLastChange);
         $this->assertEquals($lastSample, $down->poll_time);
-        $this->assertEmpty(array_intersect($linkProperties, $requested));
+        $this->assertContains('IF-MIB::ifHighSpeed', $requested);
         $this->assertDoesNotMatchRegularExpression('/EtherLike-MIB::|CISCO-POWER-ETHERNET-EXT-MIB::|CISCO-STACK-MIB::portIfIndex/', implode("\n", $requested));
     }
 

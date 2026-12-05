@@ -147,7 +147,8 @@ pdns-recursor. Then configure `/etc/resolv.conf` to send queries to
 ## Ports module version 2
 
 Version 2 reduces polling overhead by moving infrequently changing
-port attributes to discovery.
+port attributes to discovery. Link status and speed are still polled,
+so a speed drop such as 1Gbps to 100Mbps shows at the next poll.
 
 Version 1 is the default. To try version 2, enable it and
 run discovery before the first poll:

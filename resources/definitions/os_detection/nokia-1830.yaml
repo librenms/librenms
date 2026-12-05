@@ -6,6 +6,9 @@ type: optical
 ifXmcbc: true
 ifname: true
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_state, text: States }
     - { graph: device_dbm, text: 'Optical Power' }

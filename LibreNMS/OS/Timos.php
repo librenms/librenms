@@ -1439,7 +1439,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         }
 
         $ports = parent::pollPorts($knownPorts, $selected);
-        $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true]) + self::VRF_PORT_COUNTERS;
+        $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true, 'ifSpeed' => true]) + self::VRF_PORT_COUNTERS;
 
         return PortRows::forKnownPorts($this->withVrfPorts($ports, $map), $knownPorts);
     }

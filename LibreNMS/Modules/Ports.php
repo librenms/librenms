@@ -148,7 +148,7 @@ class Ports extends LegacyModule
         $association = $device->polling()->snmp()->portAssociationMode;
         $rows = array_column($rows, null, 'ifIndex');
 
-        DB::transaction(function () use ($device, $rows, $association): void {
+        $faster = DB::transaction(function () use ($device, $rows, $association): array {
             Device::whereKey($device->device_id)->lockForUpdate()->firstOrFail(['device_id']);
             $ports = $device->ports()->orderByDesc('deleted')->orderBy('port_id')->get();
             $byIndex = $ports->keyBy('ifIndex');
@@ -160,7 +160,7 @@ class Ports extends LegacyModule
             $parser = new PortDescription;
             $groupId = LibrenmsConfig::get('default_port_group');
             $group = $groupId ? PortGroup::find($groupId) : null;
-            $identities = $overrides = [];
+            $identities = $overrides = $faster = [];
             foreach ($rows as $row) {
                 $index = $row['ifIndex'];
                 $identity = PortIdentity::normalize($row);
@@ -193,10 +193,10 @@ class Ports extends LegacyModule
                 }
                 $port ??= new Port(['device_id' => $device->device_id]);
                 $port->fill($identity + ['ifIndex' => $row['ifIndex']] + $this->metadata($device, $identity['ifName'], $row));
-                if ($port->isDirty('ifSpeed') && $port->ifSpeed_prev === null) {
-                    $port->ifSpeed_prev = $port->getRawOriginal('ifSpeed') ?? 0;
-                }
                 if ($port->exists) {
+                    if ($port->ifSpeed > $port->getRawOriginal('ifSpeed')) {
+                        $faster[] = $port;
+                    }
                     foreach (Arr::only($port->getDirty(), ['ifSpeed', 'ifDuplex']) as $field => $value) {
                         Eventlog::log("$field: " . ($port->getRawOriginal($field) ?? 'NULL') . " -> $value", $device, 'interface', Severity::Notice, $port->port_id);
                     }
@@ -218,7 +218,13 @@ class Ports extends LegacyModule
             if ($missing->isNotEmpty()) {
                 $device->ports()->whereIntegerInRaw('port_id', $missing->keys())->update(['deleted' => true]);
             }
+
+            return $faster;
         });
+
+        foreach ($faster as $port) {
+            PortMeasurement::tuneSpeedLimit($device, $port);
+        }
     }
 
     /**
@@ -253,12 +259,8 @@ class Ports extends LegacyModule
         $data = Arr::only($row, ['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
             'ifDuplex', 'ifTrunk', 'ifVlan', 'pagpOperationMode', 'pagpPortState', 'pagpPartnerDeviceId', 'pagpPartnerLearnMethod',
             'pagpPartnerIfIndex', 'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex']);
-        $speed = $row['ifSpeed'] ?? null;
-        if (is_numeric($row['ifHighSpeed'] ?? null) && ($row['ifHighSpeed'] > 0 || ! $speed)) {
-            $speed = (int) $row['ifHighSpeed'] * 1000000;
-        }
-        $speed = $device->getAttrib("ifSpeed:$ifName", $speed);
-        if (is_numeric($speed)) {
+        $speed = PortMeasurement::speed($device, $ifName, $row);
+        if ($speed !== null) {
             $data['ifSpeed'] = $speed;
         }
         if (isset($row['EtherLike-MIB::dot3StatsDuplexStatus'])) {
