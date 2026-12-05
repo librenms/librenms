@@ -47,6 +47,52 @@ class PrinterSupplies implements Module
     use RequiresPollingMethod;
 
     /**
+     * iconv names of the IANA charsets (IANA-CHARSET-MIB) printers declare in prtLocalizationCharacterSet
+     */
+    private const array CHARSETS = [
+        3 => 'ASCII',
+        4 => 'ISO-8859-1',
+        5 => 'ISO-8859-2',
+        6 => 'ISO-8859-3',
+        7 => 'ISO-8859-4',
+        8 => 'ISO-8859-5',
+        9 => 'ISO-8859-6',
+        10 => 'ISO-8859-7',
+        11 => 'ISO-8859-8',
+        12 => 'ISO-8859-9',
+        13 => 'ISO-8859-10',
+        17 => 'SHIFT_JIS',
+        18 => 'EUC-JP',
+        38 => 'EUC-KR',
+        106 => 'UTF-8',
+        109 => 'ISO-8859-13',
+        111 => 'ISO-8859-15',
+        112 => 'ISO-8859-16',
+        113 => 'GBK',
+        114 => 'GB18030',
+        2004 => 'HP-ROMAN8',
+        2009 => 'IBM850',
+        2011 => 'IBM437',
+        2025 => 'GB2312',
+        2026 => 'BIG5',
+        2084 => 'KOI8-R',
+        2250 => 'WINDOWS-1250',
+        2251 => 'WINDOWS-1251',
+        2252 => 'WINDOWS-1252',
+        2253 => 'WINDOWS-1253',
+        2254 => 'WINDOWS-1254',
+        2255 => 'WINDOWS-1255',
+        2256 => 'WINDOWS-1256',
+        2257 => 'WINDOWS-1257',
+        2258 => 'WINDOWS-1258',
+    ];
+
+    /**
+     * @var array<string, string|null>
+     */
+    private array $localizationCharsets = [];
+
+    /**
      * @inheritDoc
      */
     public function dependencies(): array
@@ -208,7 +254,9 @@ class PrinterSupplies implements Module
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
             // Decode non-ASCII descriptions net-snmp returns as hex (e.g. UTF-8 CJK characters from Fujitsu/Ricoh/Kyocera printers)
-            $descr = StringHelpers::decodeSnmpHexText((string) $data['prtMarkerSuppliesDescription']);
+            $descr = (string) $data['prtMarkerSuppliesDescription'];
+            $hex = StringHelpers::isHex((string) preg_replace('/\s+/', ' ', $descr), ' '); // net-snmp wraps long hex values
+            $descr = StringHelpers::decodeSnmpHexText($descr, $hex ? $this->localizationCharset($context, (string) $index) : null);
             $raw_capacity = $data['prtMarkerSuppliesMaxCapacity'];
             $raw_toner = $data['prtMarkerSuppliesLevel'];
             $supply_oid = ".1.3.6.1.2.1.43.11.1.1.9.$index";
@@ -264,6 +312,23 @@ class PrinterSupplies implements Module
         }
 
         return $levels;
+    }
+
+    /**
+     * The charset of the descriptions in the current localization of the printer of a supply
+     */
+    private function localizationCharset(string $context, string $index): ?string
+    {
+        $printer = explode('.', $index)[0]; // hrDeviceIndex
+        if (! array_key_exists("$context.$printer", $this->localizationCharsets)) {
+            $localization = SnmpQuery::context($context)->get("Printer-MIB::prtGeneralCurrentLocalization.$printer")->value();
+            $charset = is_numeric($localization)
+                ? SnmpQuery::context($context)->get("Printer-MIB::prtLocalizationCharacterSet.$printer.$localization")->value()
+                : null;
+            $this->localizationCharsets["$context.$printer"] = self::CHARSETS[(int) $charset] ?? null;
+        }
+
+        return $this->localizationCharsets["$context.$printer"];
     }
 
     private function discoveryPapers(array $contexts): Collection
