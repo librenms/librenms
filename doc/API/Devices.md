@@ -1595,10 +1595,38 @@ Input (JSON):
 - field: The column name within the database (can be an array of fields)
 - data: The data to update the column with (can be an array of data))
 
+The SNMP fields `snmp_disable`, `snmpver`, `community`, `authlevel`, `authname`, `authpass`,
+`authalgo`, `cryptopass`, `cryptoalgo`, `port`, `transport`, `timeout`, `retries` and
+`port_association_mode` are not device columns, they are applied to the SNMP polling method of the
+device. Fields that are not sent keep their value.
+
+- `snmp_disable` (0 or 1) disables (1) or enables (0) the SNMP polling method. A device without one
+  only needs it to be disabled, to get SNMP on it send the credentials as well.
+- `snmpver` is `v1`, `v2c` or `v3`.
+- SNMP v1 and v2c take a `community` and nothing else. SNMP v3 takes `authname` (the user) and
+  `authlevel`:
+  - `noAuthNoPriv` uses `authname` only.
+  - `authNoPriv` also needs `authpass` and `authalgo` (MD5 when not sent).
+  - `authPriv` also needs `cryptopass` and `cryptoalgo` (AES when not sent).
+  - A field that the level does not use is rejected. A password has at least 8 characters.
+  - When `authlevel` is not sent the current one stays, so clearing a password does not lower the
+    security, send `authlevel` to change it. New credentials without `authlevel` take the level of
+    the passwords sent.
+- A community and SNMP v3 fields can not be sent together, and a version has to fit the credentials.
+  To change between a community and SNMP v3 send `snmpver` with the complete new credentials.
+- Credentials are saved as a secret. An identical secret that the user can access is reused, so it
+  does not need a permission. Creating a new secret needs permission to create secrets.
+- The settings are validated as when a device is added.
+- A request that does not fit these rules fails with 422 and changes nothing.
+
 Examples:
 
 ```curl
 curl -X PATCH -d '{"field": "notes", "data": "This server should be kept online"}' -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/devices/localhost
+```
+
+```curl
+curl -X PATCH -d '{"field": ["snmpver", "community", "snmp_disable"], "data": ["v2c", "public", 0]}' -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/devices/localhost
 ```
 
 Output:
