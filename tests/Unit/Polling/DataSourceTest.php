@@ -31,8 +31,8 @@ final class DataSourceTest extends TestCase
         $device = new Device(['hostname' => 'pve.example.com']);
         $registry = new PollingMethodRegistry;
         $expected = [
-            PollingMethodType::Bmc->value => BmcDataSource::class,
-            PollingMethodType::Ipmi->value => IpmiDataSource::class,
+            PollingMethodType::BmcSnmp->value => BmcDataSource::class,
+            PollingMethodType::BmcIpmi->value => IpmiDataSource::class,
             PollingMethodType::ProxmoxApi->value => ProxmoxApiDataSource::class,
             PollingMethodType::UnixAgent->value => UnixAgentDataSource::class,
         ];
@@ -52,8 +52,8 @@ final class DataSourceTest extends TestCase
         $this->assertSame([PollingMethodType::ProxmoxApi], $registry->providing(VminfoDiscovery::class));
         $this->assertSame([PollingMethodType::ProxmoxApi], $registry->providing(VminfoPolling::class));
         $this->assertSame([PollingMethodType::UnixAgent], $registry->providing(MempoolsDiscovery::class));
-        $this->assertSame([PollingMethodType::Bmc, PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsDiscovery::class));
-        $this->assertSame([PollingMethodType::Bmc, PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsPolling::class));
+        $this->assertSame([PollingMethodType::BmcSnmp, PollingMethodType::BmcIpmi, PollingMethodType::UnixAgent], $registry->providing(SensorsDiscovery::class));
+        $this->assertSame([PollingMethodType::BmcSnmp, PollingMethodType::BmcIpmi, PollingMethodType::UnixAgent], $registry->providing(SensorsPolling::class));
     }
 
     public function testDataSourcesOfAvailableMethods(): void

@@ -31,15 +31,15 @@ class System extends Component
         $this->title = LibrenmsConfig::get('overview_show_sysDescr')
             ? (string) $device->sysDescr
             : __('System');
-        $bmcMethod = $device->pollingMethod(PollingMethodType::Bmc);
-        $ipmiMethod = $device->pollingMethod(PollingMethodType::Ipmi);
+        $bmcMethod = $device->pollingMethod(PollingMethodType::BmcSnmp);
+        $ipmiMethod = $device->pollingMethod(PollingMethodType::BmcIpmi);
         $this->rows = array_values(array_filter([
             ['label' => __('System Name'), 'value' => $device->sysName],
             $device->overwrite_ip
                 ? ['label' => __('Assigned IP'), 'value' => $device->overwrite_ip]
                 : ['label' => __('Resolved IP'), 'value' => $device->ip],
             ($bmcMethod?->enabled || $ipmiMethod?->enabled)
-                ? ['label' => __('BMC Address'), 'value' => $bmcMethod?->settings['hostname'] ?? $ipmiMethod?->settings['hostname'] ?? $device->hostname]
+                ? ['label' => __('poller.method_settings.bmc_snmp.hostname'), 'value' => $bmcMethod?->settings['hostname'] ?? $ipmiMethod?->settings['hostname'] ?? $device->hostname]
                 : null,
             ['label' => __('Description'), 'value' => $device->purpose],
             ['label' => __('Hardware'), 'value' => $device->hardware],

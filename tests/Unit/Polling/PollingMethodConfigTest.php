@@ -148,13 +148,13 @@ final class PollingMethodConfigTest extends TestCase
         $device = new Device(['hostname' => 'switch.example.com']);
         $method = new IpmiPollingMethod;
 
-        $config = $this->config($method, $this->deviceMethod(PollingMethodType::Ipmi, device: $device));
+        $config = $this->config($method, $this->deviceMethod(PollingMethodType::BmcIpmi, device: $device));
         $this->assertSame('switch.example.com', $config->hostname);
         $this->assertNull($config->port); // left to ipmitool
         $this->assertNull($config->timeout);
         $this->assertSame('', $config->type); // detected
 
-        $config = $this->config($method, $this->deviceMethod(PollingMethodType::Ipmi, [
+        $config = $this->config($method, $this->deviceMethod(PollingMethodType::BmcIpmi, [
             'hostname' => 'ipmi.example.com',
             'port' => 6230,
             'ciphersuite' => 3,
@@ -168,14 +168,14 @@ final class PollingMethodConfigTest extends TestCase
 
     public function testBmcDefaultsToTheIpmiHostAndUsesTheHostSnmpSettings(): void
     {
-        $ipmi = new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['hostname' => 'bmc.example.com']]);
+        $ipmi = new DevicePollingMethod(['method_type' => PollingMethodType::BmcIpmi, 'settings' => ['hostname' => 'bmc.example.com']]);
         $snmp = new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'settings' => ['port' => 1161]]);
         $snmp->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'shared']]));
         $device = new Device(['hostname' => 'host.example.com']);
         $device->setRelation('pollingMethods', new Collection([$ipmi, $snmp]));
 
         $method = new BmcPollingMethod;
-        $config = $this->config($method, $this->deviceMethod(PollingMethodType::Bmc, device: $device));
+        $config = $this->config($method, $this->deviceMethod(PollingMethodType::BmcSnmp, device: $device));
 
         $this->assertInstanceOf(BmcConfig::class, $config);
         $this->assertSame('bmc.example.com', $config->hostname); // the IPMI host
@@ -187,7 +187,7 @@ final class PollingMethodConfigTest extends TestCase
     {
         $device = new Device(['hostname' => 'host.example.com']);
         $method = new BmcPollingMethod;
-        $deviceMethod = $this->deviceMethod(PollingMethodType::Bmc, ['hostname' => 'idrac.example.com'], ['community' => 'bmc-community'], $device);
+        $deviceMethod = $this->deviceMethod(PollingMethodType::BmcSnmp, ['hostname' => 'idrac.example.com'], ['community' => 'bmc-community'], $device);
 
         $config = $this->config($method, $deviceMethod);
 
@@ -245,8 +245,8 @@ final class PollingMethodConfigTest extends TestCase
         $this->assertTrue($device->polling()->isEnabled(PollingMethodType::Icmp));
         $this->assertSame('ipv6', $device->polling()->icmp()->ipVersion);
 
-        $this->assertFalse($device->polling()->isEnabled(PollingMethodType::Ipmi));
-        $ipmi = $device->polling()->get(PollingMethodType::Ipmi);
+        $this->assertFalse($device->polling()->isEnabled(PollingMethodType::BmcIpmi));
+        $ipmi = $device->polling()->get(PollingMethodType::BmcIpmi);
         $this->assertInstanceOf(IpmiConfig::class, $ipmi);
         $this->assertSame('192.0.2.1', $ipmi->hostname);
         $agent = $device->polling()->get(PollingMethodType::UnixAgent);

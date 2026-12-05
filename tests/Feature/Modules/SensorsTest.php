@@ -74,7 +74,7 @@ EOT;
         $this->device = Device::factory()->create(['os' => 'linux']);
         $this->ipmiMethod = DevicePollingMethod::factory()->create([
             'device_id' => $this->device->device_id,
-            'method_type' => PollingMethodType::Ipmi,
+            'method_type' => PollingMethodType::BmcIpmi,
             'affects_availability' => false,
             'last_check_successful' => true,
             'settings' => ['hostname' => 'bmc.example.com', 'type' => 'lanplus'],
@@ -144,12 +144,12 @@ EOT;
         ]);
         DevicePollingMethod::factory()->create([
             'device_id' => $this->device->device_id,
-            'method_type' => PollingMethodType::Bmc,
+            'method_type' => PollingMethodType::BmcSnmp,
             'affects_availability' => false,
             'last_check_successful' => true,
             'settings' => ['hostname' => 'idrac.example.com'],
         ]);
-        $this->device->pollingMethod(PollingMethodType::Ipmi)->update(['enabled' => false]);
+        $this->device->pollingMethod(PollingMethodType::BmcIpmi)->update(['enabled' => false]);
 
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('get')

@@ -108,7 +108,7 @@ class PageLinks extends Component
 
         // IPMI
         // read the hostname from the settings, the secret is not needed
-        $ipmiMethod = $device->pollingMethod(PollingMethodType::Ipmi);
+        $ipmiMethod = $device->pollingMethod(PollingMethodType::BmcIpmi);
         $ipmiHostname = $ipmiMethod?->settings['hostname'] ?? $device->hostname;
         if ($ipmiMethod?->enabled && $ipmiHostname) {
             $device_links['ipmi'] = [

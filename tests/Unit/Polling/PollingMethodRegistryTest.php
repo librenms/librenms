@@ -23,9 +23,9 @@ final class PollingMethodRegistryTest extends TestCase
     {
         $registry = new PollingMethodRegistry;
 
-        $this->assertInstanceOf(BmcPollingMethod::class, $registry->get(PollingMethodType::Bmc));
+        $this->assertInstanceOf(BmcPollingMethod::class, $registry->get(PollingMethodType::BmcSnmp));
         $this->assertInstanceOf(IcmpPollingMethod::class, $registry->get(PollingMethodType::Icmp));
-        $this->assertInstanceOf(IpmiPollingMethod::class, $registry->get(PollingMethodType::Ipmi));
+        $this->assertInstanceOf(IpmiPollingMethod::class, $registry->get(PollingMethodType::BmcIpmi));
         $this->assertInstanceOf(ProxmoxApiPollingMethod::class, $registry->get(PollingMethodType::ProxmoxApi));
         $this->assertInstanceOf(SnmpPollingMethod::class, $registry->get(PollingMethodType::Snmp));
         $this->assertInstanceOf(UnixAgentPollingMethod::class, $registry->get(PollingMethodType::UnixAgent));
@@ -53,20 +53,20 @@ final class PollingMethodRegistryTest extends TestCase
         $registry = new PollingMethodRegistry;
 
         $this->assertSame([], $registry->get(PollingMethodType::Icmp)->secretTypes());
-        $this->assertSame([SecretType::Ipmi], $registry->get(PollingMethodType::Ipmi)->secretTypes());
+        $this->assertSame([SecretType::Ipmi], $registry->get(PollingMethodType::BmcIpmi)->secretTypes());
         $this->assertSame([SecretType::ProxmoxApi], $registry->get(PollingMethodType::ProxmoxApi)->secretTypes());
         $this->assertSame([], $registry->get(PollingMethodType::UnixAgent)->secretTypes());
 
         $snmp = $registry->get(PollingMethodType::Snmp);
         $this->assertSame([SecretType::SnmpCommunity, SecretType::SnmpV3], $snmp->secretTypes());
-        $this->assertSame([SecretType::SnmpCommunity, SecretType::SnmpV3], $registry->get(PollingMethodType::Bmc)->secretTypes());
+        $this->assertSame([SecretType::SnmpCommunity, SecretType::SnmpV3], $registry->get(PollingMethodType::BmcSnmp)->secretTypes());
     }
 
     public function testSecretTypeFrom(): void
     {
         $registry = new PollingMethodRegistry;
         $snmp = $registry->get(PollingMethodType::Snmp);
-        $ipmi = $registry->get(PollingMethodType::Ipmi);
+        $ipmi = $registry->get(PollingMethodType::BmcIpmi);
 
         $this->assertSame(SecretType::SnmpV3, $snmp->secretTypeFrom('snmp-v3'));
         $this->assertSame(SecretType::SnmpCommunity, $snmp->secretTypeFrom(SecretType::SnmpCommunity));
@@ -92,9 +92,9 @@ final class PollingMethodRegistryTest extends TestCase
     {
         $registry = new PollingMethodRegistry;
 
-        $this->assertFalse($registry->get(PollingMethodType::Bmc)->defaultAffectsAvailability());
+        $this->assertFalse($registry->get(PollingMethodType::BmcSnmp)->defaultAffectsAvailability());
         $this->assertTrue($registry->get(PollingMethodType::Icmp)->defaultAffectsAvailability());
-        $this->assertFalse($registry->get(PollingMethodType::Ipmi)->defaultAffectsAvailability());
+        $this->assertFalse($registry->get(PollingMethodType::BmcIpmi)->defaultAffectsAvailability());
         $this->assertFalse($registry->get(PollingMethodType::ProxmoxApi)->defaultAffectsAvailability());
         $this->assertTrue($registry->get(PollingMethodType::Snmp)->defaultAffectsAvailability());
         $this->assertFalse($registry->get(PollingMethodType::UnixAgent)->defaultAffectsAvailability());

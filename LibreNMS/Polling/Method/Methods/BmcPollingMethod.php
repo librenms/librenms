@@ -51,7 +51,7 @@ final class BmcPollingMethod extends PollingMethod
      */
     public function defaults(?Device $device = null): array
     {
-        $ipmiHost = $device?->pollingMethod(PollingMethodType::Ipmi)?->settings['hostname'] ?? null;
+        $ipmiHost = $device?->pollingMethod(PollingMethodType::BmcIpmi)?->settings['hostname'] ?? null;
 
         return [
             'hostname' => (string) ($ipmiHost ?: ($device->hostname ?? '')),

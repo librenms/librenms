@@ -53,11 +53,11 @@ class Ipmitool
     public static function init(?Device $device = null, ?IpmiConfig $config = null): ?self
     {
         $device ??= DeviceCache::getPrimary();
-        if ($config === null && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
+        if ($config === null && ! $device->polling()->isEnabled(PollingMethodType::BmcIpmi)) {
             return null;
         }
 
-        $ipmi = $config ?? $device->polling()->get(PollingMethodType::Ipmi);
+        $ipmi = $config ?? $device->polling()->get(PollingMethodType::BmcIpmi);
         if (! $ipmi instanceof IpmiConfig || ! $ipmi->hostname) {
             return null;
         }
@@ -91,7 +91,7 @@ class Ipmitool
                 if ($result->successful()) {
                     $this->type = $ipmi_type;
 
-                    $method = $this->device->pollingMethod(PollingMethodType::Ipmi);
+                    $method = $this->device->pollingMethod(PollingMethodType::BmcIpmi);
                     if ($method) {
                         $settings = $method->settings ?? [];
                         $settings['type'] = $ipmi_type;

@@ -32,7 +32,7 @@ final class DeviceEditRedirectTest extends DBTestCase
             'modules' => ['{id}/edit/section=modules', 'device.edit.modules'],
             'polling tab' => ['{id}/edit/section=polling?tab=icmp', 'device.edit.polling', ['tab' => 'icmp']],
             'SNMP' => ['{id}/edit/section=snmp', 'device.edit.polling', ['tab' => 'snmp']],
-            'IPMI' => ['{id}/edit/section=ipmi', 'device.edit.polling', ['tab' => 'ipmi']],
+            'IPMI' => ['{id}/edit/section=ipmi', 'device.edit.polling', ['tab' => 'bmc_ipmi']],
             'ports filter' => ['{id}/edit/section=ports?filter[ifName][eq]=eth0', 'device.edit.ports', ['filter' => ['ifName' => ['eq' => 'eth0']]]],
             'clear ports filter' => ['{id}/edit/section=ports?filter=', 'device.edit.ports', ['filter' => '']],
             'processors' => ['{id}/edit/section=processors', 'device.edit.processors'],

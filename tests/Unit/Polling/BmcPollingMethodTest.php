@@ -34,7 +34,7 @@ final class BmcPollingMethodTest extends TestCase
     {
         $device = new Device(['hostname' => 'host.example.com']);
         $device->setRelation('pollingMethods', new Collection([
-            new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['hostname' => 'bmc.example.com']]),
+            new DevicePollingMethod(['method_type' => PollingMethodType::BmcIpmi, 'settings' => ['hostname' => 'bmc.example.com']]),
         ]));
 
         $this->assertSame('bmc.example.com', (new BmcPollingMethod)->defaults($device)['hostname']);
@@ -52,7 +52,7 @@ final class BmcPollingMethodTest extends TestCase
     {
         $device = new Device(['hostname' => 'host.example.com']);
         $device->setRelation('pollingMethods', new Collection([
-            new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => []]),
+            new DevicePollingMethod(['method_type' => PollingMethodType::BmcIpmi, 'settings' => []]),
         ]));
 
         $this->assertSame('host.example.com', (new BmcPollingMethod)->defaults($device)['hostname']);
@@ -61,7 +61,7 @@ final class BmcPollingMethodTest extends TestCase
     public function testBmcSnmpUsesTheConfigCredential(): void
     {
         $device = $this->device(snmpSecret: ['community' => 'host-community']);
-        $bmc = new DevicePollingMethod(['method_type' => PollingMethodType::Bmc]);
+        $bmc = new DevicePollingMethod(['method_type' => PollingMethodType::BmcSnmp]);
         $bmc->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'persisted-bmc-community']]));
         $device->setRelation('pollingMethods', $device->pollingMethods->push($bmc));
 
@@ -85,7 +85,7 @@ final class BmcPollingMethodTest extends TestCase
     {
         $device = $this->device(['port' => 1161], ['community' => 'host-community']);
 
-        $config = (new BmcPollingMethod)->config($device, new DevicePollingMethod(['method_type' => PollingMethodType::Bmc]));
+        $config = (new BmcPollingMethod)->config($device, new DevicePollingMethod(['method_type' => PollingMethodType::BmcSnmp]));
 
         $this->assertSame('host.example.com', $config->hostname);
         $this->assertSame('v2c', $config->version);
@@ -96,7 +96,7 @@ final class BmcPollingMethodTest extends TestCase
     public function testConfigPrefersTheBmcHostnameAndSecret(): void
     {
         $device = $this->device(['port' => 1161], ['community' => 'host-community']);
-        $bmc = new DevicePollingMethod(['method_type' => PollingMethodType::Bmc, 'settings' => ['hostname' => 'idrac.example.com']]);
+        $bmc = new DevicePollingMethod(['method_type' => PollingMethodType::BmcSnmp, 'settings' => ['hostname' => 'idrac.example.com']]);
         $bmc->setRelation('secret', new Secret(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'bmc-community']]));
 
         $config = (new BmcPollingMethod)->config($device, $bmc);

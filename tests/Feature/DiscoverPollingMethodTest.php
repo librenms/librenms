@@ -103,7 +103,7 @@ final class DiscoverPollingMethodTest extends DBTestCase
 
     public function testOtherMethodsAreTriedAsTheyAre(): void
     {
-        $deviceMethod = new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['port' => 623]]);
+        $deviceMethod = new DevicePollingMethod(['method_type' => PollingMethodType::BmcIpmi, 'settings' => ['port' => 623]]);
 
         $candidates = app(BuildPollingMethodCandidates::class)->execute(new Device, $deviceMethod);
 

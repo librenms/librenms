@@ -3,23 +3,23 @@
 return [
     'affects_availability' => 'Affects availability',
     'methods' => [
-        'bmc' => 'BMC (SNMP)',
+        'bmc_snmp' => 'BMC (SNMP)',
         'snmp' => 'SNMP',
         'icmp' => 'ICMP',
-        'ipmi' => 'BMC (IPMI)',
+        'bmc_ipmi' => 'BMC (IPMI)',
         'proxmox-api' => 'Proxmox API',
         'unix-agent' => 'Unix Agent',
         'unknown' => 'Unknown',
     ],
     'method_settings' => [
-        'bmc' => [
+        'bmc_snmp' => [
             'hostname' => 'BMC Address',
         ],
         'icmp' => [
             'ip_version' => 'IP Version',
         ],
-        'ipmi' => [
-            'hostname' => 'Hostname',
+        'bmc_ipmi' => [
+            'hostname' => 'BMC Address',
             'port' => 'Port',
             'ciphersuite' => 'Cipher Suite',
             'timeout' => 'Timeout',

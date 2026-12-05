@@ -24,9 +24,9 @@ class PollingMethodRegistry
     public function get(PollingMethodType $type): PollingMethod
     {
         return resolve(match ($type) {
-            PollingMethodType::Bmc => BmcPollingMethod::class,
+            PollingMethodType::BmcSnmp => BmcPollingMethod::class,
             PollingMethodType::Icmp => IcmpPollingMethod::class,
-            PollingMethodType::Ipmi => IpmiPollingMethod::class,
+            PollingMethodType::BmcIpmi => IpmiPollingMethod::class,
             PollingMethodType::ProxmoxApi => ProxmoxApiPollingMethod::class,
             PollingMethodType::Snmp => SnmpPollingMethod::class,
             PollingMethodType::UnixAgent => UnixAgentPollingMethod::class,
