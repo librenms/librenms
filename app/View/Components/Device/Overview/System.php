@@ -7,6 +7,7 @@ use App\Models\Device;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Util\Time;
 
 class System extends Component
@@ -30,11 +31,16 @@ class System extends Component
         $this->title = LibrenmsConfig::get('overview_show_sysDescr')
             ? (string) $device->sysDescr
             : __('System');
+        $bmcMethod = $device->pollingMethod(PollingMethodType::Bmc);
+        $ipmiMethod = $device->pollingMethod(PollingMethodType::Ipmi);
         $this->rows = array_values(array_filter([
             ['label' => __('System Name'), 'value' => $device->sysName],
             $device->overwrite_ip
                 ? ['label' => __('Assigned IP'), 'value' => $device->overwrite_ip]
                 : ['label' => __('Resolved IP'), 'value' => $device->ip],
+            ($bmcMethod?->enabled || $ipmiMethod?->enabled)
+                ? ['label' => __('BMC Address'), 'value' => $bmcMethod?->settings['hostname'] ?? $ipmiMethod?->settings['hostname'] ?? $device->hostname]
+                : null,
             ['label' => __('Description'), 'value' => $device->purpose],
             ['label' => __('Hardware'), 'value' => $device->hardware],
             ['label' => __('Operating System'), 'value' => trim(LibrenmsConfig::getOsSetting($device->os, 'text') . " $device->version $features")],

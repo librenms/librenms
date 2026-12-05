@@ -114,7 +114,7 @@ class PageLinks extends Component
             $device_links['ipmi'] = [
                 'icon' => 'fa-microchip',
                 'url' => 'https://' . $ipmiHostname,
-                'title' => __('IPMI'),
+                'title' => __('BMC'),
                 'external' => true,
                 'onclick' => 'http_fallback(this); return false;',
             ];

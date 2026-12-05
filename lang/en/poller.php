@@ -6,7 +6,7 @@ return [
         'bmc' => 'BMC (SNMP)',
         'snmp' => 'SNMP',
         'icmp' => 'ICMP',
-        'ipmi' => 'IPMI',
+        'ipmi' => 'BMC (IPMI)',
         'proxmox-api' => 'Proxmox API',
         'unix-agent' => 'Unix Agent',
         'unknown' => 'Unknown',
