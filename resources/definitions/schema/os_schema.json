@@ -308,6 +308,10 @@
                         "empty_ifDescr": {
                             "description": "Skip ports with an empty ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.",
                             "type": "boolean"
+                        },
+                        "unmappable": {
+                            "description": "Skip new ports without a value for the port association mode",
+                            "type": "boolean"
                         }
                     },
                     "additionalProperties": false

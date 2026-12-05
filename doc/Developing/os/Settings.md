@@ -56,7 +56,8 @@ See also: [Global Ignoring Interfaces Config](../../Support/Configuration.md#int
 > `good_if` cancels a global setting.
 
 > Ports module version 2 reads these OS settings from the `ports` group
-> under new names. Set both until version 1 is removed.
+> under new names, like the global settings. Set both until version 1 is
+> removed.
 
 ```yaml
 empty_ifdescr: false # allow empty ifDescr
