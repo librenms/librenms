@@ -1,0 +1,11 @@
+modules:
+    os:
+        # Voltronic Power builds UPS for other brands, so show the UPS brand when the card reports it
+        hardware:
+            - UPS-MIB::upsIdentManufacturer.0
+            - UPS-MIB::upsIdentModel.0
+        # numeric keys because the serial OID below has no MIB, which makes all OS data numeric
+        hardware_template: '{{ .1.3.6.1.2.1.33.1.1.1.0 }} {{ .1.3.6.1.2.1.33.1.1.2.0 }}'
+        version: UPS-MIB::upsIdentUPSSoftwareVersion.0
+        # upsIdSerialNumber of the Voltronic Power MIB, which these cards publish under products.6 instead of ups (products.1)
+        serial: .1.3.6.1.4.1.21111.1.6.1.4.0
