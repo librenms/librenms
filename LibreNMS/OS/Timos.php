@@ -51,6 +51,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
@@ -636,9 +637,12 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 ->addDataset('sapIngressDroppedBits', 'COUNTER', 0)
                 ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
 
+            $sapIngressOctets = self::sapOctets($value, 'sapBaseStatsIngressPchipOfferedLoPrioOctets', 'sapBaseStatsIngressPchipOfferedHiPrioOctets');
+            $sapEgressOctets = self::sapOctets($value, 'sapBaseStatsEgressQchipForwardedOutProfOctets', 'sapBaseStatsEgressQchipForwardedInProfOctets');
+
             $fields = [
-                'sapIngressBits' => (($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)) * 8,
-                'sapEgressBits' => (($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0)) * 8,
+                'sapIngressBits' => $sapIngressOctets * 8,
+                'sapEgressBits' => $sapEgressOctets * 8,
                 'sapIngressDroppedBits' => (($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)) * 8,
                 'sapEgressDroppedBits' => (($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0)) * 8,
             ];
@@ -666,8 +670,21 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 'sapOperStatus' => $value['sapOperStatus'],
                 'sapLastMgmtChange' => round($value['sapLastMgmtChange'] / 100),
                 'sapLastStatusChange' => round($value['sapLastStatusChange'] / 100),
+                'sapIngressOctets' => $sapIngressOctets,
+                'sapEgressOctets' => $sapEgressOctets,
             ]);
         })->filter();
+    }
+
+    public static function sapOctets(array $stats, string ...$names): int
+    {
+        $octets = 0;
+        foreach ($names as $name) {
+            $value = (string) ($stats[$name] ?? 0);
+            $octets += $value === IntegerType::Uint64->maxValue() ? 0 : (int) $value;
+        }
+
+        return $octets;
     }
 
     /**
@@ -1217,22 +1234,19 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * Format TmnxEncapVal for display (Nokia-friendly format)
      *
      * @param  int|string  $encapVal  The encoded encapsulation value
-     * @return string Formatted encap value (e.g., "500" or "100.200" for QinQ)
+     * @return string Formatted encap value (e.g., "500", "100.200" for QinQ or "100.*" for a QinQ wildcard inner tag)
      */
     public static function formatEncapValue($encapVal): string
     {
         $decoded = self::decodeEncapValue($encapVal);
+        $format = fn (int $tag): string => $tag == 4095 ? '*' : (string) $tag;  // 4095 is the wildcard
 
         if ($decoded['inner'] !== null) {
             // QinQ format: outer.inner
-            return $decoded['outer'] . '.' . $decoded['inner'];
+            return $format($decoded['outer']) . '.' . $format($decoded['inner']);
         }
 
-        if ($decoded['outer'] == 4095) {
-            return '*';  // Wildcard
-        }
-
-        return (string) $decoded['outer'];
+        return $format($decoded['outer']);
     }
 
     /**
