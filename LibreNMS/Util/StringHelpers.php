@@ -258,4 +258,28 @@ class StringHelpers
 
         return $indices;
     }
+
+    /**
+     * Redact credentials that can reach log output through transport URLs.
+     *
+     * Alert transports build request URLs containing the credential (Telegram embeds the
+     * bot token in the path, others use basic auth or a query parameter). When a delivery
+     * fails, the client exception quotes that URL, so the secret ends up in the eventlog
+     * and in librenms.log. Redact the common shapes so the message stays safe and short.
+     */
+    public static function redactCredentials(string $message): string
+    {
+        // Telegram bot tokens: https://api.telegram.org/bot<id>:<token>/sendMessage
+        $message = preg_replace('/bot\d+:[A-Za-z0-9_-]+/', 'bot<redacted>', $message) ?? $message;
+
+        // Credentials in the userinfo part of a URL: scheme://user:password@host
+        $message = preg_replace('#(\w+://)[^/\s:@]+:[^/\s@]+@#', '$1<redacted>@', $message) ?? $message;
+
+        // Common credential query parameters
+        return preg_replace(
+            '/([?&](?:token|api_?key|access_token|auth_token|key|secret)=)[^&\s]+/i',
+            '$1<redacted>',
+            $message
+        ) ?? $message;
+    }
 }
