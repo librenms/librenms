@@ -2,11 +2,15 @@
 
 namespace LibreNMS\Applications;
 
+use App\Data\TimeSeries\MetricIdentity;
+use App\Data\TimeSeries\RrdFile;
+use App\Data\TimeSeries\RrdLayout;
 use App\Facades\LibrenmsConfig;
 use App\Facades\PortCache;
 use App\Models\Application;
 use App\Models\Device;
 use App\Models\Port;
+use LibreNMS\RRD\RrdDefinition;
 
 class OslvMonitor extends ApplicationDefinition
 {
@@ -55,6 +59,19 @@ class OslvMonitor extends ApplicationDefinition
         'workingset_stats' => ['cgroups_workingset' => 'Workingset Stats'],
         'thp_activity' => ['cgroups_thp_activity' => 'THP Activity'],
     ];
+
+    /**
+     * Each stat is a file of its own, app-oslv_monitor-5-totals_rss.rrd for the totals
+     * and app-oslv_monitor-5-oslvm___<oslvm>___rss.rrd for an oslvm
+     */
+    public function rrdLayout(MetricIdentity $metric): RrdLayout
+    {
+        $rrdName = isset($metric->tags['oslvm'])
+            ? ['app', '{name}', '{app_id}', 'oslvm___{oslvm}___{field}']
+            : ['app', '{name}', '{app_id}', 'totals_{field}'];
+
+        return new RrdLayout([RrdFile::perField($rrdName, RrdDefinition::make()->addDataset('data', 'GAUGE', 0))]);
+    }
 
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {

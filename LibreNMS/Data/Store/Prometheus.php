@@ -58,9 +58,10 @@ class Prometheus extends BaseDatastore
             $this->client = $this->client->withBasicAuth($user, $passwd);
         }
 
+        // sanitized with each field, a name only needs a leading _ when the whole of it starts with a digit
         $this->prefix = LibrenmsConfig::get('prometheus.prefix', '');
         if ($this->prefix) {
-            $this->prefix = "$this->prefix" . '_';
+            $this->prefix = $this->prefix . '_';
         }
 
         $this->enabled = self::isEnabled();
@@ -87,25 +88,39 @@ class Prometheus extends BaseDatastore
             return;
         }
 
-        $vals = '';
         $promtags = '/measurement/' . $measurement;
 
+        // keyed by name, a field whose name sanitizes to one already sent would make the push fail, the last one is kept
+        $values = [];
         foreach ($fields as $k => $v) {
             if ($v !== null) {
-                $vals .= $this->prefix . "$k $v\n";
+                $name = $this->name($this->prefix . $k);
+                if (isset($values[$name])) {
+                    Log::debug("Prometheus: field $k is sent as $name, which another field of $measurement is also sent as");
+                }
+                $values[$name] = "$name $v\n";
             }
         }
+        $vals = implode('', $values);
 
         $device = $this->getDevice($meta);
         if (LibrenmsConfig::get('prometheus.attach_sysname', false)) {
             $tags['sysName'] = $device->sysName;
         }
 
+        // keyed by label, a tag whose name sanitizes to one already sent would make the push fail, the last one is kept
+        $labels = [];
         foreach ($tags as $t => $v) {
             if ($v !== null) {
-                $promtags .= $this->labelPath((string) $t, (string) $v);
+                // label names starting with __ are reserved by prometheus
+                $label = preg_replace('/^_{2,}/', '_', $this->name((string) $t, label: true));
+                if (isset($labels[$label])) {
+                    Log::debug("Prometheus: tag $t is sent as $label, which another tag of $measurement is also sent as");
+                }
+                $labels[$label] = $this->labelPath($label, (string) $v);
             }
         }
+        $promtags .= implode('', $labels);
 
         // the instance is what the series belongs to
         $metric = $meta['metric'] ?? null;
@@ -132,6 +147,18 @@ class Prometheus extends BaseDatastore
             \Illuminate\Support\Facades\Log::error("%RFailed to connect to Prometheus server $this->base_uri, temporarily disabling.%n", ['color' => true]);
             $this->enabled = false;
         }
+    }
+
+    /**
+     * A name prometheus accepts for a metric or a label: characters it does not allow become _,
+     * a name starting with a digit gets a leading _. Metric names may hold colons, labels may not.
+     * copy-on-write-faults is sent as copy_on_write_faults, 5min as _5min, foo:bar as foo:bar or the label foo_bar.
+     */
+    private function name(string $name, bool $label = false): string
+    {
+        $name = preg_replace($label ? '/[^a-zA-Z0-9_]/' : '/[^a-zA-Z0-9_:]/', '_', $name);
+
+        return preg_match('/^[0-9]/', $name) ? "_$name" : $name;
     }
 
     /**

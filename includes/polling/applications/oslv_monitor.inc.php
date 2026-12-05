@@ -4,7 +4,6 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
-use LibreNMS\RRD\RrdDefinition;
 
 $name = 'oslv_monitor';
 
@@ -141,9 +140,6 @@ if (LibrenmsConfig::get('apps.oslv_monitor.thp_activity')) {
     );
 }
 
-$gauge_rrd_def = RrdDefinition::make()
-    ->addDataset('data', 'GAUGE', 0);
-
 $data = $returned['data'];
 
 $metrics = [];
@@ -159,18 +155,23 @@ if (isset($data['has']) && is_array($data['has'])) {
     $new_data['has'] = $data['has'];
 }
 
+// the identity names the device, use the one being polled rather than loading it again
+$app->setRelation('device', DeviceCache::getPrimary());
+
 // process total stats, .data.totals
+// rrd keeps each stat in a file of its own, see OslvMonitor::rrdLayout()
 if (isset($data['totals']) && is_array($data['totals'])) {
+    $stats = [];
     foreach ($stat_vars as $stat) {
         if (isset($data['totals'][$stat])) {
-            $var_name = 'totals_' . $stat;
-            $value = $data['totals'][$stat];
-            $rrd_name = ['app', $name, $app->app_id, $var_name];
-            $fields = ['data' => $value];
-            $metrics[$var_name] = $value;
-            $tags = ['name' => $name, 'app_id' => $app->app_id, 'rrd_def' => $gauge_rrd_def, 'rrd_name' => $rrd_name];
-            app('Datastore')->put($device, 'app', $tags, $fields);
+            $stats[$stat] = $data['totals'][$stat];
+            $metrics['totals_' . $stat] = $data['totals'][$stat];
         }
+    }
+
+    if ($stats !== []) {
+        $metric = $app->metricIdentity();
+        app('Datastore')->write($metric->measurement, $stats, $metric->tags, ['metric' => $metric]);
     }
 }
 
@@ -188,16 +189,17 @@ if (isset($data['oslvms']) && is_array($data['oslvms'])) {
         $metrics['running_' . $oslvms_key] = 1;
 
         $oslvms[] = $oslvms_key;
+        $stats = [];
         foreach ($stat_vars as $stat) {
             if (isset($oslvms_stats[$stat])) {
-                $var_name = 'oslvm___' . $oslvms_key . '___' . $stat;
-                $value = $oslvms_stats[$stat];
-                $rrd_name = ['app', $name, $app->app_id, $var_name];
-                $fields = ['data' => $value];
-                $metrics[$var_name] = $value;
-                $tags = ['name' => $name, 'app_id' => $app->app_id, 'rrd_def' => $gauge_rrd_def, 'rrd_name' => $rrd_name];
-                app('Datastore')->put($device, 'app', $tags, $fields);
+                $stats[$stat] = $oslvms_stats[$stat];
+                $metrics['oslvm___' . $oslvms_key . '___' . $stat] = $oslvms_stats[$stat];
             }
+        }
+
+        if ($stats !== []) {
+            $metric = $app->metricIdentity(['oslvm' => $oslvms_key]);
+            app('Datastore')->write($metric->measurement, $stats, $metric->tags, ['metric' => $metric]);
         }
     }
 }
