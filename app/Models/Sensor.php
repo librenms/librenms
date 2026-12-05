@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorState;
 use LibreNMS\Enum\SensorType;
@@ -204,6 +205,22 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     public function syncGroup(): string
     {
         return "$this->sensor_class-$this->poller_type";
+    }
+
+    /**
+     * Access through the device, or through a sensor that was shared directly with the user.
+     *
+     * @param  Builder  $query
+     */
+    public function scopeHasAccess($query, User $user): Builder
+    {
+        $gate = Gate::forUser($user);
+        if ($gate->allows('viewAll', Device::class) || $gate->allows('viewAll', Sensor::class)) {
+            return $query;
+        }
+
+        return $query->where(fn ($query) => $query->whereIntegerInRaw('sensors.device_id', \Permissions::devicesForUser($user))
+            ->orWhereIntegerInRaw('sensors.sensor_id', \Permissions::sensorsForUser($user)));
     }
 
     /**

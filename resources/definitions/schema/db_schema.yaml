@@ -2300,6 +2300,18 @@ sensors:
     sensors_sensor_type_index: { Name: sensors_sensor_type_index, Columns: [sensor_type], Unique: false, Type: BTREE }
   Constraints:
     sensors_device_id_foreign: { name: sensors_device_id_foreign, foreign_key: device_id, table: devices, key: device_id, extra: 'ON DELETE CASCADE' }
+sensors_perms:
+  Columns:
+    - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
+    - { Field: user_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: sensor_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
+    sensors_perms_sensor_id_foreign: { Name: sensors_perms_sensor_id_foreign, Columns: [sensor_id], Unique: false, Type: BTREE }
+    sensors_perms_user_id_sensor_id_unique: { Name: sensors_perms_user_id_sensor_id_unique, Columns: [user_id, sensor_id], Unique: true, Type: BTREE }
+  Constraints:
+    sensors_perms_sensor_id_foreign: { name: sensors_perms_sensor_id_foreign, foreign_key: sensor_id, table: sensors, key: sensor_id, extra: 'ON DELETE CASCADE' }
+    sensors_perms_user_id_foreign: { name: sensors_perms_user_id_foreign, foreign_key: user_id, table: users, key: user_id, extra: 'ON DELETE CASCADE' }
 sensors_to_state_indexes:
   Columns:
     - { Field: sensors_to_state_translations_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }

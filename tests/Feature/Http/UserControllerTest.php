@@ -5,8 +5,10 @@ namespace LibreNMS\Tests\Feature\Http;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePerm;
+use App\Models\Sensor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use LibreNMS\Tests\TestCase;
@@ -265,5 +267,37 @@ class UserControllerTest extends TestCase
             'user_id' => $targetUser->user_id,
             'device_id' => $device->device_id,
         ]);
+    }
+
+    public function testSharedSensorIsVisibleWithoutDeviceAccess(): void
+    {
+        Permission::findOrCreate('sensor.view');
+        $admin = User::factory()->create(['enabled' => 1]);
+        $admin->givePermissionTo('user.manage');
+        $customer = User::factory()->create(['enabled' => 1]);
+        $customer->givePermissionTo('sensor.view');
+
+        $device = Device::factory()->create();
+        $shared = Sensor::factory()->create(['device_id' => $device->device_id]);
+        $other = Sensor::factory()->create(['device_id' => $device->device_id]);
+
+        $this->actingAs($admin)
+            ->post(route('users.permissions.sensor.attach', $customer), ['sensor_id' => $shared->sensor_id])
+            ->assertRedirect(route('users.permissions.edit', [$customer, 'tab' => 'sensor']));
+
+        $this->assertEquals([$shared->sensor_id], Sensor::hasAccess($customer)->pluck('sensor_id')->all());
+        $this->assertTrue(Gate::forUser($customer)->allows('view', $shared));
+        $this->assertFalse(Gate::forUser($customer)->allows('view', $other));
+
+        $this->actingAs($admin)
+            ->delete(route('users.permissions.sensor.detach', [$customer, $shared->sensor_id]))
+            ->assertRedirect(route('users.permissions.edit', [$customer, 'tab' => 'sensor']));
+
+        $this->assertEmpty(Sensor::hasAccess($customer)->pluck('sensor_id')->all());
+
+        // discovery deletes sensors in bulk, the foreign key removes the permission
+        $customer->sensorsOwned()->attach($shared->sensor_id);
+        Sensor::where('sensor_id', $shared->sensor_id)->delete();
+        $this->assertDatabaseMissing('sensors_perms', ['sensor_id' => $shared->sensor_id]);
     }
 }
