@@ -69,6 +69,13 @@ After you create your own parser, enable it with:
     lnms config:set port_descr_parser includes/custom/my-port-descr-parser.inc.php
     ```
 
+Ports module version 2 reads `ports.description_parser` instead:
+
+!!! setting "webui/port-descr"
+    ```bash
+    lnms config:set ports.description_parser includes/custom/my-port-descr-parser.inc.php
+    ```
+
 Here is an example of a very simple file that parses type and descr.
 ```php
 <?php

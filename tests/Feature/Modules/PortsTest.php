@@ -65,7 +65,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testDiscoveryReusesPortIdsAndOnlyRetiresAfterANonemptyInventory(): void
     {
-        $this->artisan('config:set', ['setting' => 'modules.ports.version', 'value' => '2'])->assertExitCode(0);
+        $this->artisan('config:set', ['setting' => 'ports.version', 'value' => '2'])->assertExitCode(0);
         LibrenmsConfig::set('default_port_association_mode', 'ifName');
         $device = Device::factory()->create(['os' => 'generic']);
         $os = $this->os($device);
@@ -102,9 +102,11 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testDiscoveryFiltersWithTheGlobalAndOsPortsSettings(): void
     {
-        LibrenmsConfig::set('bad_if', ['global']);
-        LibrenmsConfig::set('bad_iftype', ['tunnel']);
+        LibrenmsConfig::set('bad_if', ['v1']);
         LibrenmsConfig::set('os.generic.bad_if', ['v1']);
+        LibrenmsConfig::set('ports.exclude.ifDescr', ['global']);
+        LibrenmsConfig::set('ports.exclude.ifType', ['tunnel']);
+        LibrenmsConfig::set('ports.include.ifDescr', ['global 10']);
         LibrenmsConfig::set('os.generic.ports', [
             'include' => ['ifName' => ['/^keep/']],
             'exclude' => ['empty_ifDescr' => false, 'ifDescr' => ['V2', '/^regex [0-9]$/'], 'ifName' => ['drop']],
@@ -121,9 +123,23 @@ final class PortsTest extends InMemoryDbTestCase
             ['ifIndex' => 7, 'ifDescr' => 'eth7', 'ifType' => 'tunnel'],
             ['ifIndex' => 8, 'ifDescr' => 'eth8', 'ifType' => 'mplsTunnel'],
             ['ifIndex' => 9, 'ifDescr' => '', 'ifName' => 'eth9'],
+            ['ifIndex' => 10, 'ifDescr' => 'global 10'],
         ]);
 
-        $this->assertSame(['v1 3', 'global 5', 'eth8', 'eth9'], $device->ports()->orderBy('ifIndex')->pluck('ifDescr')->all());
+        // The OS ifName include list leaves the global ifDescr include list in place.
+        $this->assertSame(['v1 3', 'global 5', 'eth8', 'eth9', 'global 10'], $device->ports()->orderBy('ifIndex')->pluck('ifDescr')->all());
+    }
+
+    public function testUnmappablePortsAreSkippedWhenConfigured(): void
+    {
+        LibrenmsConfig::set('default_port_association_mode', 'ifName');
+        LibrenmsConfig::set('ports.exclude.unmappable', true);
+        LibrenmsConfig::set('os.generic.ports.exclude.empty_ifDescr', false);
+        $device = Device::factory()->create(['os' => 'generic']);
+
+        $this->discoverRows($device, [['ifIndex' => 1, 'ifName' => 'eth1'], ['ifIndex' => 2, 'ifAlias' => 'No name']]);
+
+        $this->assertSame(['eth1'], $device->ports()->pluck('ifName')->all());
     }
 
     public function testDiscoveryKeepsTheLivePortWhenItsIndexMovesAndARetiredPortSharesItsName(): void
@@ -144,7 +160,7 @@ final class PortsTest extends InMemoryDbTestCase
     public function testPollingUsesExistingPortsAndProducesConsecutiveCounterSamples(): void
     {
         $this->freezeTime();
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setAttrib('selected_ports', 'true');
         $device->setAttrib('ifName:eth1', 'Transit: Example [10G]');
@@ -200,7 +216,7 @@ final class PortsTest extends InMemoryDbTestCase
     public function testStatusOnlyPollKeepsTheCounterBaseline(): void
     {
         $this->freezeTime();
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create();
         $port = $device->ports()->create(['ifIndex' => 1]);
         $os = $this->os($device);
@@ -321,7 +337,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testAFailedEnrichmentWalkDoesNotBlockDiscovery(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         DeviceCache::setPrimary($device->device_id);
         $port = $device->ports()->create(['ifIndex' => 7, 'ifName' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex']);
@@ -342,7 +358,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'cxr-ts']);
         DeviceCache::setPrimary($device->device_id);
         $os = Mockery::mock(CxrTs::class)->makePartial();
@@ -399,7 +415,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testPollingKeepsThePreviousSpeedForOnePollAndTunesIncreases(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setAttrib('ifName_tune:eth1', 'true');
         $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1', 'ifSpeed' => 100000000, 'poll_time' => now()->timestamp - 300]);
@@ -432,7 +448,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testTheFirstCounterSampleTunesANewPort(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $device->setAttrib('ifName_tune:eth1', 'true');
         $this->discoverRows($device, [['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Ethernet one', 'ifSpeed' => 100000000]]);
@@ -450,7 +466,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testAPortDeletedDuringPollingIsNotInsertedAgain(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1']);
         $kept = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2']);
@@ -473,7 +489,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testUnchangedPortMetadataRequiresOnlyTwoCounterWrites(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create(['os' => 'generic']);
         $os = $this->os($device);
         $rows = [];
@@ -507,7 +523,7 @@ final class PortsTest extends InMemoryDbTestCase
     {
         $this->requireSnmpsim();
         $this->freezeTime();
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $os = $this->recordedDevice('ios', 'ios');
         $device = $os->getDevice();
         $module = new Ports;
@@ -588,7 +604,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testPortsWritesInterfaceCountersAndCiscoDrops(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $device = Device::factory()->create();
         $port = $device->ports()->create(['ifIndex' => 1, 'ifType' => 'ethernetCsmacd', 'ifName' => 'eth1']);
         $os = $this->os($device);
@@ -640,7 +656,7 @@ final class PortsTest extends InMemoryDbTestCase
         $root = sys_get_temp_dir() . '/port-parser-' . bin2hex(random_bytes(8));
         File::makeDirectory("$root/includes", recursive: true);
         LibrenmsConfig::set('install_dir', $root);
-        LibrenmsConfig::set('port_descr_parser', 'includes/custom.php');
+        LibrenmsConfig::set('ports.description_parser', 'includes/custom.php');
         $device = Device::factory()->create();
         $rows = [['ifIndex' => 1, 'ifDescr' => 'eth1', 'ifAlias' => 'uplink']];
         try {
@@ -800,7 +816,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testAlternativeMethodCanSupplyTheInventoryAndCounters(): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $registry = Mockery::mock(PollingMethodRegistry::class)->makePartial();
         $registry->allows('providing')->with(PortDataSource::class)->andReturn([PollingMethodType::UnixAgent]);
         $this->app->instance(PollingMethodRegistry::class, $registry);
@@ -831,7 +847,7 @@ final class PortsTest extends InMemoryDbTestCase
         $os = $this->os($device);
         $os->expects('discoverPorts')->andReturn(array_values($rows));
 
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $module = new Ports;
         $module->discover($os);
         $ports = $device->ports()->get()->keyBy('ifIndex');
@@ -872,7 +888,7 @@ final class PortsTest extends InMemoryDbTestCase
     /** @param list<array{ifIndex: int, ...<string, mixed>}> $rows */
     private function discoverRows(Device $device, array $rows): void
     {
-        LibrenmsConfig::set('modules.ports.version', 2);
+        LibrenmsConfig::set('ports.version', 2);
         $os = $this->os($device);
         $os->expects('discoverPorts')->andReturn($rows);
 

@@ -158,8 +158,9 @@ class Ports extends LegacyModule
                 ->map(fn ($group) => $group->keyBy('ifIndex'));
             $filter = new PortFilter($device->os);
             $parser = new PortDescription;
-            $groupId = LibrenmsConfig::get('default_port_group');
+            $groupId = LibrenmsConfig::get('ports.default_group');
             $group = $groupId ? PortGroup::find($groupId) : null;
+            $skipUnmappable = LibrenmsConfig::getOsSetting($device->os, 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false));
             $identities = $overrides = $faster = [];
             foreach ($rows as $row) {
                 $index = $row['ifIndex'];
@@ -188,7 +189,7 @@ class Ports extends LegacyModule
                 if ($port && isset($seen[$port->port_id])) {
                     $port = null;
                 }
-                if (! $port && $key === '' && LibrenmsConfig::get('ignore_unmapable_port')) {
+                if (! $port && $key === '' && $skipUnmappable) {
                     continue;
                 }
                 $port ??= new Port(['device_id' => $device->device_id]);
@@ -342,7 +343,7 @@ class Ports extends LegacyModule
 
     private function useNewModule(): bool
     {
-        return (int) LibrenmsConfig::get('modules.ports.version') === 2;
+        return (int) LibrenmsConfig::get('ports.version') === 2;
     }
 
     private function source(OS $os): ?PortDataSource

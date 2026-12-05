@@ -1919,19 +1919,77 @@ return [
                 'description' => 'Transceivers',
             ],
         ],
-        'modules' => [
-            'ports' => [
-                'version' => [
-                    'description' => 'Ports module version',
-                    'help' => 'Choose the implementation used for port discovery and polling.',
-                    'options' => ['1' => 'Original (default)', '2' => 'Version 2 (experimental)'],
-                ],
-            ],
-        ],
         'polling' => [
             'selected_ports' => [
                 'description' => 'Selected Port Polling',
                 'help' => 'Poll only the ports that are up and enabled',
+            ],
+        ],
+        'ports' => [
+            'version' => [
+                'description' => 'Ports module version',
+                'help' => 'Choose the implementation used for port discovery and polling. Each version shows its own settings in this section.',
+                'options' => ['1' => 'Original (default)', '2' => 'Version 2 (experimental)'],
+            ],
+            'default_group' => [
+                'description' => 'Default Port Group',
+                'help' => 'Newly discovered ports are assigned to this port group.',
+            ],
+            'description_parser' => [
+                'description' => 'Port Description Parser',
+                'help' => 'File in includes/ that parses port descriptions.',
+            ],
+            'exclude' => [
+                'empty_ifDescr' => [
+                    'description' => 'Exclude Empty ifDescr',
+                    'help' => 'Skip ports with an empty IF-MIB:!:ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.',
+                ],
+                'ifDescr' => [
+                    'description' => 'Exclude by ifDescr',
+                    'help' => 'Skip ports whose IF-MIB:!:ifDescr matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Exclude by ifName',
+                    'help' => 'Skip ports whose IF-MIB:!:ifName matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Exclude by ifAlias',
+                    'help' => 'Skip ports whose IF-MIB:!:ifAlias matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Exclude by ifType',
+                    'help' => 'Skip ports whose IF-MIB:!:ifType matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Exclude by ifOperStatus',
+                    'help' => 'Skip ports whose IF-MIB:!:ifOperStatus matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'unmappable' => [
+                    'description' => 'Exclude Unmappable Ports',
+                    'help' => 'Skip new ports without a value for the port association mode.',
+                ],
+            ],
+            'include' => [
+                'ifDescr' => [
+                    'description' => 'Include by ifDescr',
+                    'help' => 'Keep ports whose IF-MIB:!:ifDescr matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Include by ifName',
+                    'help' => 'Keep ports whose IF-MIB:!:ifName matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Include by ifAlias',
+                    'help' => 'Keep ports whose IF-MIB:!:ifAlias matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Include by ifType',
+                    'help' => 'Keep ports whose IF-MIB:!:ifType matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Include by ifOperStatus',
+                    'help' => 'Keep ports whose IF-MIB:!:ifOperStatus matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
             ],
         ],
         'ports_fdb_purge' => [

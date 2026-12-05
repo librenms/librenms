@@ -154,13 +154,13 @@ Version 1 is the default. To try version 2, enable it and
 run discovery before the first poll:
 
 ```bash
-lnms config:set modules.ports.version 2
+lnms config:set ports.version 2
 lnms device:discover -m ports all
 ```
 
 Existing ports and historical data are preserved.
 
-To revert to version 1, set `modules.ports.version` back to `1`.
+To revert to version 1, set `ports.version` back to `1`.
 
 ## Per port polling
 

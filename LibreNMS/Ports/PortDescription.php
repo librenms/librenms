@@ -14,7 +14,7 @@ final class PortDescription
 
     public function __construct()
     {
-        $setting = LibrenmsConfig::get('port_descr_parser');
+        $setting = LibrenmsConfig::get('ports.description_parser');
         $root = LibrenmsConfig::get('install_dir');
         $directory = realpath("$root/includes");
         $file = $setting ? realpath("$root/$setting") : false;

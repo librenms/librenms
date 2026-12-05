@@ -6,14 +6,7 @@ use App\Facades\LibrenmsConfig;
 
 final readonly class PortFilter
 {
-    /** The global settings keep their version 1 names. */
-    private const array GLOBAL_EXCLUDE = [
-        'ifDescr' => ['bad_if', 'bad_if_regexp'],
-        'ifName' => ['bad_ifname_regexp'],
-        'ifAlias' => ['bad_ifalias_regexp'],
-        'ifType' => ['bad_iftype'],
-        'ifOperStatus' => ['bad_ifoperstatus'],
-    ];
+    private const array FIELDS = ['ifDescr', 'ifName', 'ifAlias', 'ifType', 'ifOperStatus'];
 
     /** Enumerated values keep their case. */
     private const array CASE_SENSITIVE = ['ifType', 'ifOperStatus'];
@@ -28,16 +21,14 @@ final readonly class PortFilter
 
     public function __construct(?string $os)
     {
-        $this->excludeEmptyDescription = (bool) LibrenmsConfig::getOsSetting($os, 'ports.exclude.empty_ifDescr', ! LibrenmsConfig::get('empty_ifdescr', false));
-        // An OS include replaces the global one, OS excludes add to the global ones.
-        $this->included = self::patterns((array) LibrenmsConfig::getOsSetting($os, 'ports.include', ['ifDescr' => LibrenmsConfig::get('good_if', [])]));
-        $exclude = (array) LibrenmsConfig::getOsSetting($os, 'ports.exclude', []);
-        foreach (self::GLOBAL_EXCLUDE as $field => $keys) {
-            foreach ($keys as $key) {
-                $exclude[$field] = [...(array) LibrenmsConfig::get($key, []), ...(array) ($exclude[$field] ?? [])];
-            }
+        $this->excludeEmptyDescription = (bool) LibrenmsConfig::getOsSetting($os, 'ports.exclude.empty_ifDescr', LibrenmsConfig::get('ports.exclude.empty_ifDescr', true));
+        // An OS include list replaces the global one, an OS exclude list adds to it.
+        $include = $exclude = [];
+        foreach (self::FIELDS as $field) {
+            $include[$field] = LibrenmsConfig::getOsSetting($os, "ports.include.$field", LibrenmsConfig::get("ports.include.$field", []));
+            $exclude[$field] = [...(array) LibrenmsConfig::get("ports.exclude.$field", []), ...(array) LibrenmsConfig::getOsSetting($os, "ports.exclude.$field", [])];
         }
-        unset($exclude['empty_ifDescr']);
+        $this->included = self::patterns($include);
         $this->excluded = self::patterns($exclude);
     }
 
