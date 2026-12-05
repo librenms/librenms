@@ -105,6 +105,29 @@ final class VrfTest extends DBTestCase
         $this->assertSame(['', 'ctx-red'], $this->device->fresh()->getVrfContexts());
     }
 
+    public function testAutomaticContextIsRemovedWhenDiscoveryClearsIt(): void
+    {
+        VrfModel::factory()->for($this->device)->create([
+            'vrf_oid' => '1',
+            'vrf_name' => 'red',
+            'context_name' => 'ctx-red',
+            'context_verified' => true,
+        ]);
+        $os = Mockery::mock(OS::class);
+        $os->shouldReceive('getDevice')->andReturn($this->device);
+        $os->shouldReceive('discoverVrfs')->andReturn(collect([
+            new VrfModel(['vrf_oid' => '1', 'vrf_name' => 'red', 'context_name' => null, 'mplsVpnVrfDescription' => '']),
+        ]));
+        $os->shouldReceive('discoverVrfPorts')->andReturn(collect());
+
+        new TestVrfModule([])->discover($os);
+
+        $vrf = $this->device->vrfs()->sole();
+        $this->assertNull($vrf->context_name);
+        $this->assertFalse($vrf->context_verified);
+        $this->assertSame([''], $this->device->fresh()->getVrfContexts());
+    }
+
     public function testContextsAnswerWithAnyObject(): void
     {
         $this->assertTrue($this->checkContext(new SnmpResponse(['.1.3.6.1.4.1.30065.4.1.1.2.1.13.1.1.4.192.0.2.1' => '6'])));
