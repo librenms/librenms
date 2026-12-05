@@ -237,6 +237,9 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     {
         return match ($method) {
             PollingMethodType::UnixAgent => 'agent',
+            // keep the stable sensor poller types, they predate the method rename (metric identity, RRD)
+            PollingMethodType::BmcSnmp => 'bmc',
+            PollingMethodType::BmcIpmi => 'ipmi',
             default => $method->value,
         };
     }
