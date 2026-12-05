@@ -2,19 +2,25 @@
 
 namespace LibreNMS;
 
-use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
+use App\Models\BillCounter;
 use App\Models\BillData;
 use App\Models\BillHistory;
+use App\Models\Device;
+use Carbon\Carbon;
 use DateTime;
 use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use LibreNMS\Interfaces\Models\BillableSource;
 use LibreNMS\Util\Number;
-use SnmpQuery;
 use UnexpectedValueException;
 
 class Billing
@@ -176,18 +182,6 @@ class Billing
         return round(($measurement - $last_measurement) * 8 / $period, 2);
     }
 
-    public static function getValue($device_id, $id, $inout): ?int
-    {
-        $device = DeviceCache::get($device_id);
-        $value = SnmpQuery::device($device)->get('IF-MIB::ifHC' . $inout . 'Octets.' . $id)->value();
-
-        if (! is_numeric($value)) {
-            $value = SnmpQuery::device($device)->get('IF-MIB::if' . $inout . 'Octets.' . $id)->value();
-        }
-
-        return is_numeric($value) ? (int) $value : null;
-    }
-
     /**
      * @return array{rate_agg: float, rate_in: float, rate_out: float}
      */
@@ -211,6 +205,141 @@ class Billing
             'rate_in' => $rate_at('rate_in'),
             'rate_out' => $rate_at('rate_out'),
         ];
+    }
+
+    public static function pollBill(Bill $bill): void
+    {
+        $in_delta = 0;
+        $out_delta = 0;
+        $samples = [];
+
+        foreach (self::pollerSources($bill) as $source) {
+            /** @var Device $device */
+            $device = $source->getRelation('device');
+            if ($device->disabled || ! $device->status || ! $source->isBillingActive()) {
+                continue;
+            }
+
+            Log::info('  ' . $source::billingTypeName() . ' ' . $source->getBillingLabel() . ' on ' . $device->display);
+            $sample = self::counterSample($source);
+            if ($sample === null) {
+                continue;
+            }
+
+            $samples[] = [$source, $sample];
+            $in_delta += $sample['in_delta'];
+            $out_delta += $sample['out_delta'];
+        }
+
+        if ($samples === []) {
+            return;
+        }
+
+        $now = Carbon::now();
+        $previous = $bill->data()->latest('timestamp')->first();
+        $period = $previous ? $now->getTimestamp() - Carbon::parse($previous->timestamp)->getTimestamp() : 0;
+
+        DB::transaction(function () use ($bill, $samples, $now, $period, $in_delta, $out_delta): void {
+            foreach ($samples as [$source, $sample]) {
+                $source->bills()->updateExistingPivot($bill->bill_id, $sample);
+            }
+
+            if ($period < 0) {
+                Log::debug("BILLING: negative period! id:{$bill->bill_id} period:$period in_delta:$in_delta out_delta:$out_delta");
+
+                return;
+            }
+
+            $bill->data()->create([
+                'timestamp' => $now,
+                'period' => $period,
+                'delta' => $in_delta + $out_delta,
+                'in_delta' => $in_delta,
+                'out_delta' => $out_delta,
+            ]);
+        });
+    }
+
+    /**
+     * @return array{timestamp: Carbon, in_counter: int, out_counter: int, in_delta: int, out_delta: int}|null
+     */
+    private static function counterSample(Model&BillableSource $source): ?array
+    {
+        $counters = $source->fetchBillingCounters();
+        $read_at = Carbon::now();
+
+        if ($counters === null) {
+            Log::error('    Could not read the counters, skipping');
+
+            return null;
+        }
+
+        [$in, $out] = $counters;
+        /** @var BillCounter $last */
+        $last = $source->getRelation('pivot');
+        $in_delta = 0;
+        $out_delta = 0;
+
+        if ($last->in_counter !== null) {
+            $period = max(1, $read_at->getTimestamp() - $last->timestamp->getTimestamp());
+            $in_delta = self::counterDelta($in, $last->in_counter, $last->in_delta, $period, $source->getBillingSpeed());
+            $out_delta = self::counterDelta($out, $last->out_counter, $last->out_delta, $period, $source->getBillingSpeed());
+        }
+
+        Log::debug("    in: $in (+$in_delta)  out: $out (+$out_delta)");
+
+        return [
+            'timestamp' => $read_at,
+            'in_counter' => $in,
+            'out_counter' => $out,
+            'in_delta' => $in_delta,
+            'out_delta' => $out_delta,
+        ];
+    }
+
+    private static function counterDelta(int $current, int $last, int $last_delta, int $period, ?int $speed): int
+    {
+        if ($current < $last) {
+            return $last_delta;
+        }
+
+        if ($speed !== null && self::calculateBitrate($current, $last, $period) > $speed) {
+            return $last_delta;
+        }
+
+        return $current - $last;
+    }
+
+    /**
+     * @return SupportCollection<int, Model&BillableSource>
+     */
+    private static function pollerSources(Bill $bill): SupportCollection
+    {
+        return $bill->counters()->with('source.device')->get()
+            ->filter(function (BillCounter $counter) {
+                /** @var Device|null $device */
+                $device = $counter->source?->getRelation('device');
+
+                return $device !== null && self::isLocalDevice($device);
+            })
+            ->map(function (BillCounter $counter) {
+                /** @var Model&BillableSource $source */
+                $source = $counter->source;
+
+                return $source->setRelation('pivot', $counter);
+            })
+            ->values();
+    }
+
+    private static function isLocalDevice(Device $device): bool
+    {
+        if (! LibrenmsConfig::get('distributed_poller') || ! LibrenmsConfig::get('distributed_billing')) {
+            return true;
+        }
+
+        $groups = array_map(intval(...), explode(',', (string) LibrenmsConfig::get('distributed_poller_group')));
+
+        return in_array($device->poller_group, $groups);
     }
 
     public static function getRates($bill_id, $datefrom, $dateto, $dir_95th): array

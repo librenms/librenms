@@ -28,7 +28,25 @@ To enable and use the billing module, do these steps:
 To create a new bill, from the LibreNMS menu select Ports -> Traffic Bills and
 select `+ Create Bill`.
 
-Enter the details in the form. Select at least one device and one port.
+Enter the details in the form. Choose the source type to bill, such as a
+port or a Nokia SAP, then select the source.
+
+To add more sources later, open the bill, select `Edit` and use the
+`Add Source` form. One bill can mix source types, and billing sums their
+usage.
+
+## Billing Nokia SAPs
+
+On Nokia SR OS devices, also called TiMOS, the customer handoff of a service
+is a SAP. SAP stands for Service Access Point, which is a port plus an
+encapsulation. A SAP is not an interface in the ifTable, so it cannot be
+billed as a port. Instead a bill can be based on individual SAPs. Billing
+reads the SAP traffic counters from the device each time it runs, as it does
+for ports. These are the same counters that the SAP graphs show.
+
+Select `Nokia SAP` as the source in the `Add Traffic Bill` dialog or the
+`Add Source` form. LibreNMS only knows the SAPs of a device when the MPLS
+discovery and poller modules are enabled on it.
 
 ## 95th Percentile Calculation
 
