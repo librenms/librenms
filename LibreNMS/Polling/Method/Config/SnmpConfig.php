@@ -30,7 +30,7 @@ use LibreNMS\Enum\SecretType;
 use LibreNMS\Polling\Secrets\Data\SnmpCommunitySecretData;
 use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
 
-final readonly class SnmpConfig extends PollingMethodConfig
+readonly class SnmpConfig extends PollingMethodConfig
 {
     public const array SECRET_TYPE_BY_VERSION = [
         'v1' => SecretType::SnmpCommunity,

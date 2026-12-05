@@ -62,7 +62,10 @@ class Vminfo implements \LibreNMS\Interfaces\Module, RemovesMethodData
     public function pollingMethods(Device $device): array
     {
         // the OS is mostly a data source with snmp
-        return [...app(PollingMethodRegistry::class)->providing(VminfoDiscovery::class), PollingMethodType::Snmp];
+        return app(PollingMethodRegistry::class)->ordered([
+            ...app(PollingMethodRegistry::class)->providing(VminfoDiscovery::class),
+            PollingMethodType::Snmp,
+        ]);
     }
 
     public function removeMethodData(Device $device, PollingMethodType $type): void

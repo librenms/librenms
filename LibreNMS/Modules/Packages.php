@@ -32,6 +32,7 @@ class Packages implements Module, RemovesMethodData
 
     /**
      * The unix agent reports richer package data (version, build, size) than the HOST-RESOURCES-MIB, so it is preferred.
+     * This deliberately inverts PollingMethodRegistry::ORDER, so it is not passed through ordered().
      *
      * @return list<PollingMethodType>
      */

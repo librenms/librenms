@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Discovery;
 
+use App\Models\Device;
 use App\Models\Eventlog;
 use App\View\SimpleTemplate;
 use Illuminate\Support\Arr;
@@ -165,7 +166,7 @@ class YamlDiscoveryDefinition
      *
      * @throws SnmpConnectionException when the device did not answer
      */
-    public static function walkAll(iterable $sections, array $knownOids = []): array
+    public static function walkAll(iterable $sections, array $knownOids = [], ?Device $device = null): array
     {
         $walked = [];
         $items = [];
@@ -174,7 +175,7 @@ class YamlDiscoveryDefinition
             foreach ($section['data'] ?? [] as $item) {
                 $items[] = $item;
                 foreach (Arr::wrap($item['oid'] ?? []) as $oid) {
-                    self::walkOid($walked, $oid, $item);
+                    self::walkOid($walked, $oid, $item, $device);
                 }
             }
         }
@@ -190,7 +191,7 @@ class YamlDiscoveryDefinition
             foreach (self::references($item) as $oid) {
                 if (! isset($walked[$oid]) && ! isset($columns[$oid]) && (str_contains($oid, '::') || in_array($oid, $knownOids))) {
                     Log::debug("Walking $oid, it is referenced by the yaml");
-                    self::walkOid($walked, $oid, []);
+                    self::walkOid($walked, $oid, [], $device);
                 }
             }
         }
@@ -201,11 +202,10 @@ class YamlDiscoveryDefinition
     /**
      * @param  array<string, array<int|string, mixed>>  $walked
      * @param  array<string, mixed>  $item
-     */
-    /**
+     *
      * @throws SnmpConnectionException
      */
-    private static function walkOid(array &$walked, string $oid, array $item): void
+    private static function walkOid(array &$walked, string $oid, array $item, ?Device $device = null): void
     {
         if (array_key_exists($oid, $walked)) {
             return;
@@ -222,8 +222,9 @@ class YamlDiscoveryDefinition
             $flags[] = '-Ih';
         }
 
+        $query = $device === null ? SnmpQuery::cache() : SnmpQuery::device($device)->cache();
         $walked[$oid] = [];
-        SnmpQuery::cache()->options($flags)->bulk($item['snmp_bulk'] ?? true)->walk($oid)->throwIfConnectionError()->valuesByIndex($walked[$oid]);
+        $query->options($flags)->bulk($item['snmp_bulk'] ?? true)->walk($oid)->throwIfConnectionError()->valuesByIndex($walked[$oid]);
     }
 
     /**

@@ -40,6 +40,7 @@ use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\MempoolsPolling;
 use LibreNMS\Interfaces\RemovesMethodData;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Number;
 
@@ -60,7 +61,7 @@ class Mempools implements Module, RemovesMethodData
      */
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::UnixAgent];
+        return app(PollingMethodRegistry::class)->ordered([PollingMethodType::Snmp, PollingMethodType::UnixAgent]);
     }
 
     public function shouldDiscover(OS $os): bool

@@ -42,7 +42,7 @@ final class AddDeviceControllerTest extends DBTestCase
         $this->actingAs($this->admin)->get(route('device.add'))
             ->assertOk()
             ->assertViewHas('add_device_config', fn (array $config): bool => json_encode($config['methods']['proxmox-api']['formData']) === '{}'
-                && json_encode($config['methods']['ipmi']['formData']) === '{}'
+                && json_encode($config['methods']['bmc_ipmi']['formData']) === '{}'
                 && json_encode($config['methods']['snmp']['formData']) !== '{}');
     }
 

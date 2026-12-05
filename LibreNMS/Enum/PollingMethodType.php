@@ -8,8 +8,9 @@ enum PollingMethodType: string
 {
     use HasUnknownCase;
 
+    case BmcSnmp = 'bmc_snmp';
     case Icmp = 'icmp';
-    case Ipmi = 'ipmi';
+    case BmcIpmi = 'bmc_ipmi';
     case ProxmoxApi = 'proxmox-api';
     case Snmp = 'snmp';
     case UnixAgent = 'unix-agent';
