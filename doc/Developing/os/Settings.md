@@ -55,6 +55,10 @@ See also: [Global Ignoring Interfaces Config](../../Support/Configuration.md#int
 > LibreNMS combines these settings with the global settings. Only
 > `good_if` cancels a global setting.
 
+> Ports module version 2 reads these OS settings from the `ports` group
+> under new names, like the global settings. Set both until version 1 is
+> removed.
+
 ```yaml
 empty_ifdescr: false # allow empty ifDescr
 bad_if: # ifDescr (substring, case insensitive)
@@ -71,6 +75,31 @@ good_if: # ignore all other bad_if settings ifDescr (substring, case insensitive
     - virtual
 bad_ifoperstatus # IfOperStatus (substring, case insensitive)
     - notPresent
+```
+
+The same settings for ports module version 2. Each list is keyed by the
+IF-MIB column it matches. A value written as `/regex/` is a regular
+expression, any other value matches as a substring. Matching ignores case,
+except for `ifType` and `ifOperStatus`.
+
+```yaml
+ports:
+    include: # keep the port even when an exclude setting matches it
+        ifDescr:
+            - virtual
+    exclude:
+        empty_ifDescr: true # ports without ifDescr, ifName and ifAlias are always skipped
+        ifDescr:
+            - lp0
+            - "/^ng[0-9]+$/"
+        ifName:
+            - "/^xdsl_channel /"
+        ifAlias:
+            - "/^vlan/"
+        ifType:
+            - sonet
+        ifOperStatus:
+            - notPresent
 ```
 
 ### Controlling interface labels

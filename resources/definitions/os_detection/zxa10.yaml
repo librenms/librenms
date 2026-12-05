@@ -6,6 +6,9 @@ mib_dir: zte
 ifname: true
 bad_snmpEngineTime: true
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

@@ -12,6 +12,13 @@ bad_if:
     - Lo0
     - Null0
     - system0
+ports:
+    exclude:
+        ifDescr:
+            - downstream0
+            - Lo0
+            - Null0
+            - system0
 discovery:
     -
         sysObjectID:

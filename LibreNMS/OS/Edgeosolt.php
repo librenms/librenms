@@ -27,6 +27,8 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use LibreNMS\Ports\PortRows;
+use SnmpQuery;
 
 class Edgeosolt extends \LibreNMS\OS
 {
@@ -41,5 +43,33 @@ class Edgeosolt extends \LibreNMS\OS
                 break;
             }
         }
+    }
+
+    public function discoverPorts(): array
+    {
+        return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpName']);
+    }
+
+    public function pollPorts(array $knownPorts, bool $selected): array
+    {
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        return PortRows::forKnownPorts($this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']), $knownPorts);
+    }
+
+    private function sfpPortRows(array $columns): array
+    {
+        return SnmpQuery::walk($columns)->throwIfFailed()
+            ->mapTable(fn (array $row, int $index) => [
+                'ifIndex' => 1000 + $index,
+            ] + PortRows::mapFields($row, [
+                'ifName' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifDescr' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifInOctets' => 'UBNT-UFIBER-MIB::ubntSfpRxBytes',
+                'ifOutOctets' => 'UBNT-UFIBER-MIB::ubntSfpTxBytes',
+            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($row['UBNT-UFIBER-MIB::ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'])
+            ->all();
     }
 }

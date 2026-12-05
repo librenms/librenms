@@ -3,6 +3,9 @@ text: Calix Legacy
 type: network
 ifname: true
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 icon: calix
 over:
     - { graph: device_bits, text: 'Device Traffic' }

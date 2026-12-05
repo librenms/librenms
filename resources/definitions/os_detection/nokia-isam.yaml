@@ -24,3 +24,18 @@ bad_iftype:
     - linegroup
     - gpon
     - other
+ports:
+    exclude:
+        ifType:
+            - aluGponOnu
+            - bridge
+            - l2vlan
+            - slip
+            - softwareLoopback
+            - aluGponPhysicalUni
+            - linegroup
+            - gpon
+            - other
+    ifXTable:
+        broken_hardware:
+            - NFXS-E

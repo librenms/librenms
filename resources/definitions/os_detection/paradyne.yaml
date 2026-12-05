@@ -7,6 +7,10 @@ over:
     - { graph: device_count, text: 'xDSL speed' }
 good_if:
     - SHDSL
+ports:
+    include:
+        ifDescr:
+            - SHDSL
 discovery:
     -
         sysObjectID:

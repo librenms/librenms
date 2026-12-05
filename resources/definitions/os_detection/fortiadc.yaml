@@ -4,6 +4,9 @@ type: loadbalancer
 icon: fortinet
 mib_dir: fortinet
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 ifname: true
 over:
     - { graph: device_processor, text: 'CPU Usage' }

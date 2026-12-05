@@ -13,3 +13,10 @@ discovery:
 good_if:
     - po
     - vlan
+ports:
+    include:
+        ifDescr:
+            - po
+            - vlan
+    exclude:
+        empty_ifDescr: true

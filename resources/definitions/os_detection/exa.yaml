@@ -3,6 +3,9 @@ text: Calix EXA
 type: network
 ifname: true
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 icon: calix
 mib_dir: calix
 over:

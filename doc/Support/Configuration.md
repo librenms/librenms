@@ -886,6 +886,13 @@ port group ID. The value 0 means no port group.
     lnms config:set default_port_group 0
     ```
 
+Ports module version 2 reads `ports.default_group` instead:
+
+!!! setting "discovery/ports"
+    ```bash
+    lnms config:set ports.default_group 0
+    ```
+
 ## External integration
 
 ### Rancid
@@ -1043,6 +1050,40 @@ Examples:
     ```bash
     lnms config:set os.iosxe.bad_iftype.+ macSecControlledIF
     lnms config:set os.iosxe.bad_iftype.+ macSecUncontrolledIF
+    ```
+
+#### Ports module version 2
+
+Ports module version 2 reads these settings from the `ports` group, both
+globally and for one OS. Each list is keyed by the IF-MIB column it
+matches. A value written as `/regex/` is a regular expression, any other
+value matches as a substring. Matching ignores case, except for `ifType`
+and `ifOperStatus`.
+
+| Version 1 | Version 2 |
+|---|---|
+| `bad_if`, `bad_if_regexp` | `ports.exclude.ifDescr` |
+| `bad_ifname_regexp` | `ports.exclude.ifName` |
+| `bad_ifalias_regexp` | `ports.exclude.ifAlias` |
+| `bad_iftype` | `ports.exclude.ifType` |
+| `bad_ifoperstatus` | `ports.exclude.ifOperStatus` |
+| `empty_ifdescr` | `ports.exclude.empty_ifDescr` (inverted) |
+| `ignore_unmapable_port` | `ports.exclude.unmappable` |
+| `good_if` | `ports.include.ifDescr` |
+
+`ports.include` also accepts `ifName`, `ifAlias`, `ifType` and
+`ifOperStatus`. An OS include list replaces the global list for that
+column, an OS exclude list adds to it.
+
+Version 2 does not read the version 1 settings. If you changed them, set
+the version 2 settings too. Version 1 still reads the old names, so keep
+both until version 1 is removed.
+
+!!! setting "discovery/ports"
+    ```bash
+    lnms config:set ports.exclude.ifDescr.+ '/^lo[0-9].*/'
+    lnms config:set os.iosxe.ports.exclude.ifType.+ macSecControlledIF
+    lnms config:set os.ios.ports.include.ifDescr.+ FastEthernet
     ```
 
 #### Various bad_if\* selection options available

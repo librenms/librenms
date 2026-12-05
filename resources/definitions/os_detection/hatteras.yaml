@@ -16,3 +16,12 @@ bad_if:
   - serConsole
 good_if:
   - ras #all interfaces has 'Hatteras' in it...
+ports:
+    include:
+        ifDescr:
+            - ras # every ifDescr contains Hatteras, which the global 'ras' exclusion matches
+    exclude:
+        empty_ifDescr: false
+        ifDescr:
+            - notPresent
+            - serConsole
