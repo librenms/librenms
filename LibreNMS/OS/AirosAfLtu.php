@@ -11,6 +11,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
+use SnmpQuery;
 
 class AirosAfLtu extends OS implements
     OSDiscovery,
@@ -126,5 +128,53 @@ class AirosAfLtu extends OS implements
         }
 
         return $sensors;
+    }
+
+    public function discoverPorts(): array
+    {
+        $ports = parent::discoverPorts();
+        $ethernet = SnmpQuery::enumStrings()
+            ->walk('UBNT-AFLTU-MIB::afLTUethConnected')->throwIfFailed()->valuesByIndex()[0] ?? [];
+
+        return $this->withEthernetStats($ports, $ethernet);
+    }
+
+    public function pollPorts(array $knownPorts, bool $selected): array
+    {
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
+        $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
+        if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethTxBytes.0';
+        }
+        $ethernet = SnmpQuery::enumStrings()->get($oids)
+            ->throwIfConnectionError()->valuesByIndex()[0] ?? [];
+
+        return $this->withEthernetStats($ports, $ethernet);
+    }
+
+    private function withEthernetStats(array $ports, array $ethernet): array
+    {
+        foreach ($ports as $index => &$port) {
+            if (($port['ifDescr'] ?? '') !== 'eth0') {
+                continue;
+            }
+            if (! isset($ethernet['UBNT-AFLTU-MIB::afLTUethConnected'])) {
+                unset($ports[$index]);
+                continue;
+            }
+            $port = PortRows::mapFields($ethernet, [
+                'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
+            ]) + $port;
+            $port['ifOperStatus'] = $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down';
+            $port['ifHighSpeed'] = 1000;
+            break;
+        }
+
+        return array_values($ports);
     }
 }

@@ -29,7 +29,9 @@ namespace LibreNMS\OS;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use LibreNMS\RRD\RrdDefinition;
+use SnmpQuery;
 
 class F5 extends OS implements OSPolling
 {
@@ -95,5 +97,34 @@ class F5 extends OS implements OSPolling
             $datastore->put($this->getDeviceArray(), 'bigip_system_tps', $tags, $fields);
             $this->enableGraph('bigip_system_tps');
         }
+    }
+
+    protected function transformPortRows(array $ports): array
+    {
+        $version = $this->getDevice()->version ?? '';
+        if (version_compare($version, '11.2.0', '<') || version_compare($version, '11.7', '>=')) {
+            return $ports;
+        }
+        $interfaces = SnmpQuery::enumStrings()
+            ->walk('F5-BIGIP-SYSTEM-MIB::sysIfxStat')->throwIfFailed()->valuesByIndex();
+        foreach ($ports as &$port) {
+            $name = $port['ifDescr'] ?? '';
+            $port = PortRows::mapFields($interfaces[$name] ?? $interfaces['"' . $name . '"'] ?? [], [
+                'ifName' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatName',
+                'ifHighSpeed' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHighSpeed',
+                'ifHCInOctets' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInOctets',
+                'ifHCOutOctets' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutOctets',
+                'ifHCInUcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInUcastPkts',
+                'ifHCOutUcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutUcastPkts',
+                'ifHCInMulticastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInMulticastPkts',
+                'ifHCOutMulticastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutMulticastPkts',
+                'ifHCInBroadcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInBroadcastPkts',
+                'ifHCOutBroadcastPkts' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcOutBroadcastPkts',
+                'ifConnectorPresent' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatConnectorPresent',
+                'ifAlias' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatAlias',
+            ]) + $port;
+        }
+
+        return $ports;
     }
 }

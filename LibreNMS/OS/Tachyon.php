@@ -32,6 +32,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
+use LibreNMS\Util\Mac;
 use SnmpQuery;
 
 class Tachyon extends OS implements
@@ -259,5 +261,31 @@ class Tachyon extends OS implements
         }
 
         return $sensors;
+    }
+
+    protected function transformPortRows(array $ports): array
+    {
+        $peerPorts = SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
+            ->mapTable(function (array $row, string ...$indexes) {
+                $index = 1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT);
+                $status = ($row['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
+
+                return ['ifIndex' => $index] + PortRows::mapFields($row, [
+                    'ifName' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
+                    'ifOutOctets' => 'TACHYON-MIB::wirelessPeerTxBytes',
+                    'ifInUcastPkts' => 'TACHYON-MIB::wirelessPeerRxPackets',
+                    'ifOutUcastPkts' => 'TACHYON-MIB::wirelessPeerTxPackets',
+                ]) + [
+                    'ifType' => 'ieee80211',
+                    'ifSpeed' => ($row['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
+                    'ifPhysAddress' => Mac::parseSnmp($row['TACHYON-MIB::wirelessPeerMac'] ?? '')->hex(),
+                    'ifOperStatus' => $status,
+                    'ifAdminStatus' => $status,
+                ];
+            })->all();
+
+        return array_values(array_column([...$ports, ...$peerPorts], null, 'ifIndex'));
     }
 }

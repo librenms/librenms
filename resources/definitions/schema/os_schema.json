@@ -280,6 +280,57 @@
             },
             "additionalProperties": false
         },
+        "ports": {
+            "description": "Settings for ports module version 2",
+            "type": "object",
+            "properties": {
+                "include": {
+                    "description": "Keep ports that match, even when an exclude setting matches them",
+                    "type": "object",
+                    "properties": {
+                        "ifDescr": {"$ref": "#/$defs/port_match"},
+                        "ifName": {"$ref": "#/$defs/port_match"},
+                        "ifAlias": {"$ref": "#/$defs/port_match"},
+                        "ifType": {"$ref": "#/$defs/port_match"},
+                        "ifOperStatus": {"$ref": "#/$defs/port_match"}
+                    },
+                    "additionalProperties": false
+                },
+                "exclude": {
+                    "description": "Skip ports that match",
+                    "type": "object",
+                    "properties": {
+                        "ifDescr": {"$ref": "#/$defs/port_match"},
+                        "ifName": {"$ref": "#/$defs/port_match"},
+                        "ifAlias": {"$ref": "#/$defs/port_match"},
+                        "ifType": {"$ref": "#/$defs/port_match"},
+                        "ifOperStatus": {"$ref": "#/$defs/port_match"},
+                        "empty_ifDescr": {
+                            "description": "Skip ports with an empty ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.",
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ifXTable": {
+                    "type": "object",
+                    "properties": {
+                        "broken_hardware": {
+                            "description": "Hardware models with a broken ifXTable. Only ifName, ifAlias, ifConnectorPresent and the multicast and broadcast counters are read from it.",
+                            "type": "array",
+                            "items": {"type": "string"}
+                        },
+                        "unsupported_columns": {
+                            "description": "ifXTable columns this OS does not support",
+                            "type": "array",
+                            "items": {"enum": ["ifName", "ifInMulticastPkts", "ifInBroadcastPkts", "ifOutMulticastPkts", "ifOutBroadcastPkts", "ifHCInOctets", "ifHCInUcastPkts", "ifHCInMulticastPkts", "ifHCInBroadcastPkts", "ifHCOutOctets", "ifHCOutUcastPkts", "ifHCOutMulticastPkts", "ifHCOutBroadcastPkts", "ifLinkUpDownTrapEnable", "ifHighSpeed", "ifPromiscuousMode", "ifConnectorPresent", "ifAlias", "ifCounterDiscontinuityTime"]}
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
+        },
         "discovery_modules": {
             "type": "object",
             "properties": {
@@ -626,6 +677,11 @@
                     }
                 }
             ]
+        },
+        "port_match": {
+            "description": "Substrings to match, or /regex/ patterns. Matching is case insensitive except for ifType and ifOperStatus.",
+            "type": "array",
+            "items": {"type": "string"}
         },
         "regex_group": {
             "oneOf": [

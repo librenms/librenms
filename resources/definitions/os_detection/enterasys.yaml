@@ -14,3 +14,7 @@ discovery:
         sysDescr: 'Enterasys Networks'
 good_if:
     - ras
+ports:
+    include:
+        ifDescr:
+            - ras
