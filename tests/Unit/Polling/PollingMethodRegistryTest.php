@@ -99,4 +99,57 @@ final class PollingMethodRegistryTest extends TestCase
         $this->assertTrue($registry->get(PollingMethodType::Snmp)->defaultAffectsAvailability());
         $this->assertFalse($registry->get(PollingMethodType::UnixAgent)->defaultAffectsAvailability());
     }
+
+    public function testOrderCoversEveryMethod(): void
+    {
+        foreach (PollingMethodType::cases() as $type) {
+            if ($type === PollingMethodType::Unknown) {
+                continue;
+            }
+
+            $this->assertContains($type, PollingMethodRegistry::ORDER, "$type->value is missing from ORDER");
+        }
+    }
+
+    public function testOrderedSortsByPreference(): void
+    {
+        $registry = new PollingMethodRegistry;
+
+        $this->assertSame([
+            PollingMethodType::Snmp,
+            PollingMethodType::BmcSnmp,
+            PollingMethodType::BmcIpmi,
+            PollingMethodType::UnixAgent,
+        ], $registry->ordered([
+            PollingMethodType::UnixAgent,
+            PollingMethodType::BmcIpmi,
+            PollingMethodType::Snmp,
+            PollingMethodType::BmcSnmp,
+        ]));
+    }
+
+    public function testOrderedKeepsUnknownMethodsAfterKnownOnes(): void
+    {
+        $registry = new PollingMethodRegistry;
+
+        $this->assertSame([
+            PollingMethodType::Snmp,
+            PollingMethodType::Icmp,
+            PollingMethodType::Unknown,
+        ], $registry->ordered([
+            PollingMethodType::Unknown,
+            PollingMethodType::Icmp,
+            PollingMethodType::Snmp,
+        ]));
+    }
+
+    public function testSensorPollerTypeKeepsTheLegacyValues(): void
+    {
+        $registry = new PollingMethodRegistry;
+
+        $this->assertSame('snmp', $registry->pollerType(PollingMethodType::Snmp));
+        $this->assertSame('bmc', $registry->pollerType(PollingMethodType::BmcSnmp));
+        $this->assertSame('ipmi', $registry->pollerType(PollingMethodType::BmcIpmi));
+        $this->assertSame('agent', $registry->pollerType(PollingMethodType::UnixAgent));
+    }
 }

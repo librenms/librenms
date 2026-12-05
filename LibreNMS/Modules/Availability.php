@@ -33,6 +33,7 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Time;
 
@@ -51,10 +52,10 @@ class Availability implements Module
      */
     public function pollingMethods(Device $device): array
     {
-        return array_values(array_filter(
+        return app(PollingMethodRegistry::class)->ordered(array_values(array_filter(
             PollingMethodType::cases(),
             fn (PollingMethodType $type): bool => (bool) $device->pollingMethod($type)?->affects_availability,
-        ));
+        )));
     }
 
     public function shouldDiscover(OS $os): bool
