@@ -31,9 +31,8 @@ trait MarvellPowerEthernet
     protected function pollMarvellPoe(string $mib): Collection
     {
         $response = SnmpQuery::walk("$mib::rlPethPsePortOutputPower");
+        $response->throwIfConnectionError();
         if ($response->isEmpty()) {
-            $response->throwIfConnectionError();
-
             return new Collection;
         }
 
