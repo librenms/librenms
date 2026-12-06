@@ -30,6 +30,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use SnmpQuery;
 
 /**
@@ -41,22 +42,29 @@ trait ServerHardware
     use HpInsightAgents;
     use SupermicroHealthMib;
 
+    /**
+     * The hardware and serial are kept when an agent check is not answered
+     */
     protected function discoverServerHardware(): void
     {
         $device = $this->getDevice();
 
-        if ($this->hasDellOpenManage()) {
-            $model = $this->dellChassis('chassisModelName');
-            $device->hardware = $model ? "Dell $model" : $device->hardware;
-            $device->serial = $this->dellChassis('chassisServiceTagName') ?: $device->serial;
-        } elseif ($this->hasHpInsightAgents()) {
-            $device->hardware = $this->hpServerInfo('cpqSiProductName') ?: $device->hardware;
-            $device->serial = $this->hpServerInfo('cpqSiSysSerialNum') ?: $device->serial;
-        } else {
-            // Supermicro SuperDoctor 5
-            $model = $this->supermicroBoard('mbProductName');
-            $device->hardware = $model ? "Supermicro $model" : $device->hardware;
-            $device->serial = $this->supermicroBoard('mbSerialNumber') ?: $device->serial;
+        try {
+            if ($this->hasDellOpenManage()) {
+                $model = $this->dellChassis('chassisModelName');
+                $device->hardware = $model ? "Dell $model" : $device->hardware;
+                $device->serial = $this->dellChassis('chassisServiceTagName') ?: $device->serial;
+            } elseif ($this->hasHpInsightAgents()) {
+                $device->hardware = $this->hpServerInfo('cpqSiProductName') ?: $device->hardware;
+                $device->serial = $this->hpServerInfo('cpqSiSysSerialNum') ?: $device->serial;
+            } else {
+                // Supermicro SuperDoctor 5
+                $model = $this->supermicroBoard('mbProductName');
+                $device->hardware = $model ? "Supermicro $model" : $device->hardware;
+                $device->serial = $this->supermicroBoard('mbSerialNumber') ?: $device->serial;
+            }
+        } catch (SnmpConnectionException) {
+            // keep the hardware and serial
         }
     }
 
@@ -65,7 +73,7 @@ trait ServerHardware
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Power, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('server-hardware', SensorType::Fanspeed, SensorType::Power, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverServerHardwareSensors(): Collection
     {
         if ($this->hasDellOpenManage()) {

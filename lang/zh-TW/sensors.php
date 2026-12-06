@@ -2,6 +2,12 @@
 
 return [
     'title' => '感測器',
+    'category' => [
+        'access-point' => '存取點|存取點',
+        'cluster' => '叢集|叢集',
+        'license' => '授權|授權',
+        'stack' => '堆疊|堆疊',
+    ],
     'airflow' => [
         'short' => '風量',
         'long' => '風量',
@@ -24,7 +30,7 @@ return [
         'short' => '色散',
         'long' => '色度色散',
         'unit' => 'ps/nm',
-        'unit_long' => '皮秒／奈米',
+        'unit_long' => '皮秒/奈米',
     ],
     'cooling' => [
         'short' => '冷卻功率',
@@ -162,6 +168,7 @@ return [
         'short' => '狀態',
         'long' => '狀態',
         'unit' => '',
+        'unit_long' => '',
     ],
     'temperature' => [
         'short' => '溫度',

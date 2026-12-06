@@ -6,21 +6,13 @@ info:
     name: GNU General Public License v3.0 or later
     identifier: GPL-3.0-or-later
   description: |
-    The v1 API is in beta and may change. Enable it under Settings → API → API v1 (Beta).
-    Responses follow JSON:API 1.1 and use `application/vnd.api+json`.
+    > **Bearer token required** except for `GET /health`.
 
-    Create a personal access token on the API Tokens page. Requests inherit the
-    permissions of the token's user, including access to individual devices and ports.
-
-    On collection endpoints, use `filter[field]=value` for equality or
-    `filter[field][operator]=value` to choose an operator. The supported operators are
-    `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `not_contains`, `starts_with`,
-    `ends_with`, `is_empty`, `is_not_empty`, `in`, and `not_in`. Use comma-separated
-    values for `in` and `not_in`. Boolean filters take `true` or `false` and support
-    `eq`, `neq`, `in`, and `not_in`.
+    Create a token under **API Tokens** and paste the full `id|secret` into
+    **Authentication → Bearer Token**. Open **List devices** and select **Test Request → Send**.
 externalDocs:
-  description: API v1 guide
-  url: https://docs.librenms.org/API/v1/
+  description: OpenAPI source on GitHub
+  url: https://github.com/librenms/librenms/blob/master/resources/openapi/v1.yaml
 servers:
   - url: /api/v1
 security:
@@ -40,7 +32,9 @@ paths:
       tags: [System]
       operationId: getHealth
       summary: Check API readiness
-      description: Public readiness probe limited to 60 requests per minute per client.
+      description: |
+        Public readiness probe limited to 60 requests per minute per client. If a
+        required service is unavailable, the response is a generic 503.
       security: []
       responses:
         '200':
@@ -49,6 +43,10 @@ paths:
             application/vnd.api+json:
               schema:
                 $ref: '#/components/schemas/HealthDocument'
+              example:
+                jsonapi: { version: '1.1' }
+                links: { self: 'https://librenms.example.com/api/v1/health' }
+                meta: { status: healthy }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
@@ -74,6 +72,12 @@ paths:
           content:
             application/vnd.api+json:
               schema: { $ref: '#/components/schemas/SystemDocument' }
+              example:
+                jsonapi: { version: '1.1' }
+                links: { self: 'https://librenms.example.com/api/v1/system' }
+                meta:
+                  application: { name: LibreNMS, version: '26.7.0' }
+                  statistics: { devices: 42, ports: 512, sensors: 1024 }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -88,7 +92,7 @@ paths:
       description: |
         Returns the devices visible to the token's user. Supported filter fields are
         `id`, `search`, `displayName`, `hostname`, `systemName`, `isUp`, `deviceType`,
-        `os`, `osVersion`, `osFeatures`, `hardware`, `isEnabled`, `isIgnored`, and
+        `os`, `osVersion`, `osFeatures`, `hardware`, `isMonitored`, `isIgnored`, and
         `isAlertingEnabled`.
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
@@ -141,7 +145,7 @@ paths:
         Returns the ports visible to the token's user. Supported filter fields are
         `id`, `search`, `device`, `name`, `description`, `ifIndex`, `ifDescr`,
         `interfaceType`, `administrativeStatus`, `operationalStatus`, `speed`, `duplex`,
-        `mtu`, `macAddress`, `vlan`, `isEnabled`, `isIgnored`, and `isDeleted`.
+        `mtu`, `macAddress`, `untaggedVlan`, `isPollingEnabled`, `isIgnored`, and `isDeleted`.
       parameters: &portCollectionParameters
         - $ref: '#/components/parameters/PortFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -152,7 +156,26 @@ paths:
         - $ref: '#/components/parameters/FilterPortName'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses: &portCollectionResponses
+      responses:
+        '200':
+          description: A page of the device's ports.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/PortCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /ports:
+    get:
+      tags: [Ports]
+      operationId: listPorts
+      summary: List ports
+      description: *portCollectionDescription
+      parameters: *portCollectionParameters
+      responses:
         '200':
           description: A page of ports.
           content:
@@ -188,14 +211,6 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
-  /ports:
-    get:
-      tags: [Ports]
-      operationId: listPorts
-      summary: List ports
-      description: *portCollectionDescription
-      parameters: *portCollectionParameters
-      responses: *portCollectionResponses
   /ports/{port}:
     parameters:
       - $ref: '#/components/parameters/PortId'
@@ -238,7 +253,11 @@ paths:
       description: |
         Returns the IS-IS adjacencies visible to the token's user. Supported filter fields
         are `id`, `search`, `device`, `port`, `ifIndex`, `state`, `neighborSystemId`, and
-        `neighborIpAddress`.
+        `neighborIpAddress`. The `search` filter matches the neighbor system ID or IP address.
+
+        Users with `routing.viewAll` can list all adjacencies. Users with `routing.view`
+        can list adjacencies on devices or ports they can access. This includes all
+        adjacencies if they also have `port.viewAll`.
       parameters:
         - $ref: '#/components/parameters/IsisAdjacencyFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -330,7 +349,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: A LibreNMS personal access token with the API Access permission.
+      description: 'Send `Authorization: Bearer <token>` with the full `id|secret` from API Tokens.'
   # Keep optional values visible in Scalar without adding them to every test request.
   parameters:
     DeviceId:
@@ -348,7 +367,7 @@ components:
     PageNumber:
       name: page[number]
       in: query
-      description: Page number, starting at 1.
+      description: Page number, starting at 1. Follow `links.next` for the next page and see `meta.page` for counts.
       schema: { type: integer, minimum: 1, default: 1 }
       examples:
         default: { value: 2, x-disabled: true }
@@ -403,7 +422,15 @@ components:
     SearchContains:
       name: filter[search][contains]
       in: query
-      description: Match a substring across searchable fields.
+      description: |
+        Match a substring across searchable fields.
+
+        Add filters for the endpoint's supported fields under **Query Parameters**.
+        Use `filter[field]=value` for equality or `filter[field][operator]=value`.
+        Operators include `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`,
+        `not_contains`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`,
+        `in` and `not_in`. Separate values for `in` and `not_in` with commas.
+        Boolean filters accept `true` or `false` with `eq`, `neq`, `in` or `not_in`.
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: core, x-disabled: true }
@@ -412,11 +439,12 @@ components:
       in: query
       description: Match an operating system exactly.
       schema: { type: string, maxLength: 255 }
-      example: ios
+      examples:
+        default: { value: ios, x-disabled: true }
     FilterDevice:
       name: filter[device]
       in: query
-      description: Match a port's device ID exactly.
+      description: Match a device ID exactly.
       schema: { type: integer, minimum: 1 }
       examples:
         default: { value: 3, x-disabled: true }
@@ -459,7 +487,7 @@ components:
         default: { value: 'device,port', x-disabled: true }
   responses:
     BadRequest:
-      description: An unsupported or invalid query parameter.
+      description: An unsupported or invalid query parameter. See `errors[].source.parameter`.
       content:
         application/vnd.api+json:
           schema: { $ref: '#/components/schemas/ErrorDocument' }
@@ -471,7 +499,7 @@ components:
                 detail: 'Unsupported sort: invalid'
                 source: { parameter: sort }
     Unauthorized:
-      description: A valid bearer token is required.
+      description: The bearer token is missing, invalid, or expired.
       content: &errorContent
         application/vnd.api+json:
           schema: { $ref: '#/components/schemas/ErrorDocument' }
@@ -596,14 +624,14 @@ components:
             displayName: { type: [string, 'null'], description: Name shown in the web UI. }
             hostname: { type: string, description: Hostname or IP used to reach the device. }
             ipAddress: { type: [string, 'null'], description: Resolved IPv4 or IPv6 address. }
-            description: { type: [string, 'null'] }
-            notes: { type: [string, 'null'] }
-            systemName: { type: [string, 'null'] }
-            systemDescription: { type: [string, 'null'] }
-            systemContact: { type: [string, 'null'] }
+            description: { type: [string, 'null'], description: Description entered in LibreNMS. }
+            notes: { type: [string, 'null'], description: Notes entered in LibreNMS. }
+            systemName: { type: [string, 'null'], description: SNMP system name. }
+            systemDescription: { type: [string, 'null'], description: SNMP system description. }
+            systemContact: { type: [string, 'null'], description: SNMP system contact. }
             sysObjectID: { type: [string, 'null'], description: SNMP object identifier of the device model. }
             isUp: { type: boolean }
-            statusReason: { type: string }
+            statusReason: { type: string, description: Reason the device is down. }
             uptime: { type: [integer, 'null'], description: Uptime in seconds. }
             deviceType: { type: string }
             os: { type: [string, 'null'] }
@@ -611,8 +639,8 @@ components:
             osFeatures: { type: [string, 'null'] }
             hardware: { type: [string, 'null'] }
             serialNumber: { type: [string, 'null'] }
-            bgpLocalAs: { type: [integer, 'null'] }
-            isEnabled: { type: boolean }
+            bgpLocalAs: { type: [integer, 'null'], description: Local BGP autonomous system number. }
+            isMonitored: { type: boolean, description: Whether the device is enabled for monitoring. }
             isIgnored: { type: boolean }
             isStatusIgnored: { type: boolean }
             isAlertingEnabled: { type: boolean }
@@ -640,9 +668,9 @@ components:
           type: object
           description: Attributes can be omitted through sparse fieldsets.
           properties:
-            label: { type: string, description: Name shown in the web UI. }
+            displayName: { type: string, description: Name shown in the web UI. }
             name: { type: [string, 'null'], description: Interface name. }
-            description: { type: [string, 'null'], description: Interface alias. }
+            description: { type: [string, 'null'], description: Interface alias configured on the device. }
             ifIndex: { type: [integer, 'null'], description: SNMP interface index. }
             ifDescr: { type: [string, 'null'], description: Interface description reported by the device. }
             interfaceType: { type: [string, 'null'], description: IANA interface type. }
@@ -652,9 +680,9 @@ components:
             duplex: { type: [string, 'null'] }
             mtu: { type: [integer, 'null'], description: MTU in bytes. }
             macAddress: { type: [string, 'null'] }
-            vlan: { type: [string, 'null'], description: Access or native VLAN. }
-            trunkEncapsulation: { type: [string, 'null'] }
-            isEnabled: { type: boolean }
+            untaggedVlan: { type: [string, 'null'], description: Untagged VLAN such as the access VLAN or PVID. }
+            trunkEncapsulation: { type: [string, 'null'], description: Trunk encapsulation such as dot1Q. }
+            isPollingEnabled: { type: boolean, description: Whether polling is enabled for the port. }
             isIgnored: { type: boolean }
             isDeleted: { type: boolean }
             lastPolledAt: { $ref: '#/components/schemas/NullableDateTime' }
@@ -719,8 +747,7 @@ components:
             state: { type: [string, 'null'], description: 'Adjacency state, such as up, down or initializing.' }
             neighborSystemType:
               type: [string, 'null']
-              enum: [L1, L2, L1L2, unknown, null]
-              description: Neighbour system type.
+              description: Stored neighbour system type. Discovery normally reports L1, L2, L1L2, or unknown.
             neighborSystemId: { type: [string, 'null'], description: Neighbour system ID. }
             neighborPriority: { type: [integer, 'null'], description: Neighbour priority for the adjacency. }
             lastUpTime: { type: [integer, 'null'], description: 'Device uptime, in seconds, when the adjacency last came up. Not a wall-clock time.' }

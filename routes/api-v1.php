@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Served under /api/v1, named api.v1.* and wrapped in the api.v1
-| middleware group (see bootstrap/app.php). See doc/API/v1.md.
+| middleware group (see bootstrap/app.php). Document the routes in
+| resources/openapi/v1.yaml.
 |
 */
 
