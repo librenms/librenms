@@ -48,7 +48,7 @@ trait EntitySensorMib
      *
      * @throws SnmpConnectionException when the device did not answer
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Dbm, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('entity-sensor', SensorType::Current, SensorType::Dbm, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
     public function discoverEntitySensors(): Collection
     {
         $sensors = new Collection;

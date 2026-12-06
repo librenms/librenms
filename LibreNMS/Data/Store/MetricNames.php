@@ -13,11 +13,26 @@ use App\Facades\LibrenmsConfig;
  */
 class MetricNames
 {
-    private const array SENSOR_TAGS = ['class' => 'sensor_class', 'type' => 'sensor_type', 'index' => 'sensor_index', 'descr' => 'sensor_descr'];
+    private const array SENSOR_TAGS = ['class' => 'sensor_class', 'type' => 'sensor_type', 'descr' => 'sensor_descr', 'index' => 'sensor_index'];
 
     public function isCanonical(): bool
     {
         return (bool) LibrenmsConfig::get('datastore.canonical_metrics', false);
+    }
+
+    /**
+     * The tags a canonical metric is written with: its identity, plus its labels when datastore.descriptive_labels is on.
+     * Labels make series easier to use in a tsdb (grafana), at the cost of cardinality.
+     *
+     * @return array<string, scalar>
+     */
+    public function tagsOf(MetricIdentity $metric): array
+    {
+        if (! LibrenmsConfig::get('datastore.descriptive_labels', true)) {
+            return $metric->tags;
+        }
+
+        return $metric->tags + array_filter($metric->labels, fn ($label) => $label !== null);
     }
 
     /**
@@ -35,6 +50,7 @@ class MetricNames
     {
         return match ($metric->measurement) {
             'port' => new LegacyMetric('ports', rrdName: ['port', 'id{id}']),
+            'port_poe' => new LegacyMetric('poe', rrdName: ['port', 'id{id}', 'poe']),
             'processor' => new LegacyMetric('processors', ['type' => 'processor_type', 'index' => 'processor_index'], ['processor', '{type}', '{index}']),
             'mempool' => new LegacyMetric('mempool', ['type' => 'mempool_type', 'class' => 'mempool_class', 'index' => 'mempool_index'], ['mempool', '{type}', '{class}', '{index}']),
             // ipmi sensors were a measurement of their own, except in rrd files
