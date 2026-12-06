@@ -399,6 +399,12 @@ return [
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
     ],
+    'maintenance:rrd-purge' => [
+        'description' => 'Cleanup RRD files older than a specified number of days',
+        'disabled' => 'RRD cleanup is disabled, because rrd_purge <= 0 or is not numeric',
+        'already_running' => 'RRD cleanup is already running, skipping',
+        'purged' => 'Purged the following RRD files due to old age (over :days days old):',
+    ],
     'maintenance:submit-stats' => [
         'description' => 'Submit anonymous usage statistics, if enabled',
         'failed' => 'Could not submit stats: :error',

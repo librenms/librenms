@@ -7,6 +7,7 @@ use App\Console\Commands\MaintenanceDiscoverSslCertificates;
 use App\Console\Commands\MaintenanceFetchOuis;
 use App\Console\Commands\MaintenanceFetchRSS;
 use App\Console\Commands\MaintenanceRefreshSslCertificates;
+use App\Console\Commands\MaintenanceRrdPurge;
 use App\Console\Commands\MaintenanceSubmitStats;
 use App\Facades\LibrenmsConfig;
 use App\Horizon\Supervisors;
@@ -81,6 +82,13 @@ Schedule::command(MaintenanceCleanupSyslog::class)
     ->withoutOverlapping()
     ->appendOutputTo($maintenance_log_file)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cleanup-syslog failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
+
+Schedule::command(MaintenanceRrdPurge::class)
+    ->dailyAt(Time::pseudoRandomBetween('08:00', '08:59'))
+    ->onOneServer()
+    ->appendOutputTo($maintenance_log_file)
+    ->when(fn () => is_numeric(LibrenmsConfig::get('rrd_purge')) && LibrenmsConfig::get('rrd_purge') > 0)
+    ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:rrd-purge failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
 Schedule::command(MaintenanceDiscoverSslCertificates::class)
     ->dailyAt(Time::pseudoRandomBetween('04:00', '04:59'))
