@@ -10,8 +10,10 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'canopy-generic-450-powerlevel');
+$rrdfilename = RrdNaming::name($device['hostname'], 'canopy-generic-450-powerlevel');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:dBm                Now       Ave      Max     \\n';
     $rrd_options[] = 'DEF:last=' . $rrdfilename . ':last:AVERAGE';

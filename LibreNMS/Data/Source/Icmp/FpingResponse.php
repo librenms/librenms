@@ -26,12 +26,12 @@
 
 namespace LibreNMS\Data\Source\Icmp;
 
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\DeviceStats;
 use LibreNMS\Enum\FpingExitCode;
 use LibreNMS\Exceptions\FpingUnparsableLine;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 
 class FpingResponse implements \Stringable
 {
@@ -229,7 +229,7 @@ class FpingResponse implements \Stringable
         // detailed multi-ping capable graph
         app('Datastore')->put($device->toArray(), 'icmp-perf', [
             'rrd_def' => RrdDefinition::make()
-                ->addDataset('avg', 'GAUGE', 0, 65535, source_ds: 'ping', source_file: Rrd::name($device->hostname, 'ping-perf'))
+                ->addDataset('avg', 'GAUGE', 0, 65535, source_ds: 'ping', source_file: RrdNaming::name($device->hostname, 'ping-perf'))
                 ->addDataset('xmt', 'GAUGE', 0, 65535)
                 ->addDataset('rcv', 'GAUGE', 0, 65535)
                 ->addDataset('min', 'GAUGE', 0, 65535)

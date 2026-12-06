@@ -4,8 +4,8 @@ namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use LibreNMS\Data\Store\MetricNames;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -80,7 +80,7 @@ final class MetricNamesTest extends TestCase
         $this->assertSame('ucd_diskio', $legacy->measurement);
         $this->assertSame(['descr' => 'sda'], $legacy->tagsOf($metric));
         $this->assertSame(['ucd_diskio', 'sda'], $legacy->rrdNameOf($metric));
-        $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
+        $this->assertSame('localhost/ucd_diskio-sda.rrd', RrdNaming::metricName($metric)->relativePath());
     }
 
     public function testLabelsFillLegacyTags(): void

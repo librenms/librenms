@@ -18,6 +18,7 @@
  */
 
 use App\Facades\LibrenmsConfig;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Laravel;
 
@@ -33,7 +34,7 @@ function get_sensor_rrd_name($device, $sensor)
 
 function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
 {
-    return Rrd::name($hostname, Rrd::portName($port_id, $suffix));
+    return RrdNaming::name($hostname, RrdNaming::portName($port_id, $suffix));
 }
 
 /**

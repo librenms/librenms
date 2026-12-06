@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
 
@@ -35,7 +37,7 @@ $stack = '';
 $count = 0;
 
 foreach ($graphs as $thisQos) {
-    $rrd_filename = Rrd::name($device['hostname'], $thisQos->rrd_id);
+    $rrd_filename = RrdNaming::name($device['hostname'], $thisQos->rrd_id);
 
     if ($count != 0) {
         $stack = ':STACK';

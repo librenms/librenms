@@ -3,13 +3,13 @@
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\User;
 use App\Models\Vminfo;
 use App\View\Components\VminfoGraphs;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -37,7 +37,7 @@ final class VmInfoTabTest extends TestCase
 
         try {
             foreach (['vm.cpu', 'vm.net'] as $metric) {
-                $path = Rrd::metricName($vm->metricIdentity($metric))->fullPath();
+                $path = RrdNaming::metricName($vm->metricIdentity($metric))->fullPath();
                 File::ensureDirectoryExists(dirname($path));
                 touch($path);
             }
@@ -243,7 +243,7 @@ final class VmInfoTabTest extends TestCase
 
     private function recordMetric(Vminfo $vm, string $metric): void
     {
-        $path = Rrd::metricName($vm->metricIdentity($metric))->fullPath();
+        $path = RrdNaming::metricName($vm->metricIdentity($metric))->fullPath();
         File::ensureDirectoryExists(dirname($path));
         touch($path);
     }

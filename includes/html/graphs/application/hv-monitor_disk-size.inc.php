@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'hv-monitor';
 $unit_text = 'Bytes';
 $colours = 'psychedelic';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'vmdisk', $vars['vm'], '__-__', $vars['vmdisk']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'vmdisk', $vars['vm'], '__-__', $vars['vmdisk']]);
 
 $rrd_list = [
     [

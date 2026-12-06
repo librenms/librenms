@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'panos-panFlowDosRuleDrop');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'panos-panFlowDosRuleDrop');
 
 $ds = 'panFlowDosRuleDrop';
 

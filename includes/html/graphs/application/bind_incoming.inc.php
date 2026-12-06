@@ -25,6 +25,8 @@
  * @subpackage Graphs
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $unitlen = 10;
 $bigdescrlen = 9;
 $smalldescrlen = 9;
@@ -34,7 +36,7 @@ $unit_text = 'query/sec';
 $colours = 'psychedelic';
 $rrd_list = [];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'bind', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'bind', $app->app_id]);
 $array = [
     'any',
     'a',
@@ -59,7 +61,7 @@ if (Rrd::checkRrdExists($rrd_filename)) {
     throw new \LibreNMS\Exceptions\RrdGraphException("No Data file $rrd_filename");
 }
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'bind', $app->app_id, 'incoming']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'bind', $app->app_id, 'incoming']);
 $array = [
     'afsdb',
     'apl',

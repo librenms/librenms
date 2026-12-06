@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'cape';
 $app_id = $app['app_id'];
 $unit_text = 'API Calls Per Run';
@@ -13,9 +15,9 @@ $float_precision = 3;
 $vars['stddev'] = ($vars['stddev'] ?? 'off') === 'on' ? 'on' : 'off';
 
 if (isset($vars['package'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg-api_calls___-___', $vars['package']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg-api_calls___-___', $vars['package']]);
 } else {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], 'api_calls']);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], 'api_calls']);
 }
 
 $descr = 'Average';

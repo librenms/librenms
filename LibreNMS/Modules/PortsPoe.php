@@ -3,7 +3,6 @@
 namespace LibreNMS\Modules;
 
 use App\Facades\PortCache;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\PortPoe;
@@ -20,6 +19,7 @@ use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
 
@@ -122,7 +122,8 @@ class PortsPoe implements Module
                 'PortConsumption' => self::milliwatts($poe->consumption),
                 'PortMaxPwrDrawn' => self::milliwatts($poe->peak),
             ], ['ifName' => (string) PortCache::get($poe->port_id)?->ifName], [
-                'rrd_name' => Rrd::portName($poe->port_id, 'poe'),
+                'rrd_name' => RrdNaming::portName($poe->port_id, 'poe'),
+
                 'rrd_def' => $rrdDefinition,
             ]);
         }

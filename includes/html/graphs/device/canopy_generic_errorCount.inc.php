@@ -10,8 +10,10 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'canopy-generic-errorCount');
+$rrdfilename = RrdNaming::name($device['hostname'], 'canopy-generic-errorCount');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:dBm                Now       Ave      Max     \\n';
     $rrd_options[] = 'DEF:fecInErrorsCount=' . $rrdfilename . ':fecInErrorsCount:AVERAGE';

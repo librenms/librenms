@@ -15,11 +15,12 @@
 use App\Data\Graphing\Legacy\LegacyGraphParameters;
 use App\Facades\LibrenmsConfig;
 use App\Models\Service;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Services;
 
 /** @var Service $service */
 /** @var LegacyGraphParameters $graph_params */
-$rrd_filename = Rrd::name($service->device->hostname, ['services', $service->service_id]);
+$rrd_filename = RrdNaming::name($service->device->hostname, ['services', $service->service_id]);
 
 ['sources' => $service_ds, 'options' => $check_graph] = Services::graphDefinitions($service, $rrd_filename);
 

@@ -34,6 +34,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use LibreNMS\Interfaces\UI\DeviceTab;
+use LibreNMS\RRD\RrdNaming;
 
 class VmInfoController implements DeviceTab
 {
@@ -97,7 +98,7 @@ class VmInfoController implements DeviceTab
             'device' => $device,
             'vm' => $vminfo,
             // not every source records metrics
-            'graphs' => array_values(array_filter(VminfoGraphs::types(), fn (array $graph): bool => Rrd::checkRrdExists(Rrd::metricName($vminfo->metricIdentity($graph['metric']))))),
+            'graphs' => array_values(array_filter(VminfoGraphs::types(), fn (array $graph): bool => Rrd::checkRrdExists(RrdNaming::metricName($vminfo->metricIdentity($graph['metric']))))),
         ]);
     }
 }

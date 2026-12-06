@@ -16,6 +16,9 @@
 /*
  * Get module's components for a device
  */
+
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $components = $component->getComponents($device['device_id'], ['type' => 'cisco-qfp']);
 $components = $components[$device['device_id']];
@@ -25,7 +28,7 @@ $components = $components[$device['device_id']];
  */
 $i = 1;
 foreach ($components as $component_id => $tmp_component) {
-    $rrd_filename = Rrd::name($device['hostname'], ['cisco-qfp', 'util', $tmp_component['entPhysicalIndex']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['cisco-qfp', 'util', $tmp_component['entPhysicalIndex']]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         $descr = \LibreNMS\Util\Rewrite::processorDescr($tmp_component['name']);

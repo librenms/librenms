@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'netstats-ip_forward');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'netstats-ip_forward');
 
 $stats = ['ipCidrRouteNumber' => []];
 

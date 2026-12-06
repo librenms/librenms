@@ -26,7 +26,6 @@
 
 namespace LibreNMS\OS;
 
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\WirelessSensor as WirelessSensorModel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -46,6 +45,7 @@ use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\RRD\RrdPath;
 
 class Pmp extends OS implements
@@ -331,7 +331,7 @@ class Pmp extends OS implements
             return null;
         }
 
-        return Rrd::name($this->getDevice()->hostname, ['sensor', 'signal', 'cambium', '.1.3.6.1.4.1.161.19.3.2.2.21.0']);
+        return RrdNaming::name($this->getDevice()->hostname, ['sensor', 'signal', 'cambium', '.1.3.6.1.4.1.161.19.3.2.2.21.0']);
     }
 
     /**

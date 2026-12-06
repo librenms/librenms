@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'syslog-ng';
 $unit_text = 'msgs/sec';
 $colours = 'rainbow';
@@ -8,7 +10,7 @@ $printtotal = 1;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'center']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'center']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($rrd_filename)) {

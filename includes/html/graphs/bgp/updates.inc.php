@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = '0';
 
-$rrd_filename = Rrd::name($device['hostname'], ['bgp', $data['bgpPeerIdentifier']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['bgp', $data['bgpPeerIdentifier']]);
 
 $ds_in = 'bgpPeerInUpdates';
 $ds_out = 'bgpPeerOutUpdates';

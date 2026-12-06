@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
@@ -15,7 +17,7 @@ $array = [
     'blocked' => 'Blocked',
 ];
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'redis', $app->app_id, 'clients']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'redis', $app->app_id, 'clients']);
 
 $rrd_list = [];
 $i = 0;

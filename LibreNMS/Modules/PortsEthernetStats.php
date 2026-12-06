@@ -3,13 +3,13 @@
 namespace LibreNMS\Modules;
 
 use App\Facades\PortCache;
-use App\Facades\Rrd;
 use App\Models\Device;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 use SnmpQuery;
 
@@ -99,7 +99,7 @@ class PortsEthernetStats implements Module
                 'dot3StatsInternalMacReceiveErrors' => $counters['EtherLike-MIB::dot3StatsInternalMacReceiveErrors'] ?? null,
                 'dot3StatsSymbolErrors' => $counters['EtherLike-MIB::dot3StatsSymbolErrors'] ?? null,
             ], ['ifName' => (string) $port->ifName], [
-                'rrd_name' => Rrd::portName($port->port_id, 'dot3'),
+                'rrd_name' => RrdNaming::portName($port->port_id, 'dot3'),
                 'rrd_oldname' => 'etherlike-' . $ifIndex,
                 'rrd_def' => $rrd_def,
             ]);

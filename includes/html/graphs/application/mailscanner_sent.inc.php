@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $nototal = 1;
 
 $ds_in = 'msg_recv';
@@ -15,6 +17,6 @@ $colour_area_out = 'CECEFF66';
 $colour_area_in_max = 'CC88CC';
 $colour_area_out_max = 'FFEFAA';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'mailscannerV2', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'mailscannerV2', $app->app_id]);
 
 require 'includes/html/graphs/generic_duplex.inc.php';

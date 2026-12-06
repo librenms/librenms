@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'sgos_client_connections_active');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'sgos_client_connections_active');
 
 require 'includes/html/graphs/common.inc.php';
 
