@@ -198,7 +198,8 @@
                     this.closeColumnsMenu();
                     this.$dispatch('graph-close-menus');
                     this.tooltip = null;
-                    const popup = this.annotationPopup = { ids: items && new Set(items.map(({ id }) => id)) };
+                    this.annotationPopup = { ids: items && new Set(items.map(({ id }) => id)) };
+                    const popup = this.annotationPopup;
                     this.$nextTick(() => {
                         if (this.annotationPopup === popup) {
                             this.placeAnnotationEntries(x, y);
