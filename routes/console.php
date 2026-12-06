@@ -87,7 +87,7 @@ Schedule::command(MaintenanceRrdPurge::class)
     ->dailyAt(Time::pseudoRandomBetween('08:00', '08:59'))
     ->onOneServer()
     ->appendOutputTo($maintenance_log_file)
-    ->when(fn () => is_numeric(LibrenmsConfig::get('rrd_purge')) && LibrenmsConfig::get('rrd_purge') > 0)
+    ->when(fn () => filter_var(LibrenmsConfig::get('rrd_purge'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:rrd-purge failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
 Schedule::command(MaintenanceDiscoverSslCertificates::class)

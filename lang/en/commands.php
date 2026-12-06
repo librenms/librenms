@@ -401,8 +401,9 @@ return [
     ],
     'maintenance:rrd-purge' => [
         'description' => 'Cleanup RRD files older than a specified number of days',
-        'disabled' => 'RRD cleanup is disabled, because rrd_purge <= 0 or is not numeric',
-        'already_running' => 'RRD cleanup is already running, skipping',
+        'disabled' => 'RRD cleanup is disabled, because rrd_purge is not a positive whole number',
+        'invalid_dir' => 'The rrd_dir does not exist: :dir',
+        'find_failed' => 'Failed to purge old RRD files: :error',
         'purged' => 'Purged the following RRD files due to old age (over :days days old):',
     ],
     'maintenance:submit-stats' => [

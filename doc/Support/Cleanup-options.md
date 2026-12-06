@@ -6,9 +6,6 @@ the eventlog, the syslog, and the performance data. A large install
 therefore needs a cleanup of these entries. The cleanup options give
 you this control.
 
-These options need `daily.sh` in cron, as in the installation
-instructions.
-
 !!! setting "system/cleanup"
     ```bash
     lnms config:set eventlog_purge 30
