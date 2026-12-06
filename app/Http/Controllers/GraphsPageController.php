@@ -94,6 +94,11 @@ class GraphsPageController extends Controller
                 'lang' => ['copied' => __('graph.link_copied'), 'failed' => __('graph.link_not_copied')],
             ],
             'annotationSources' => $annotationSources,
+            'annotationColors' => [
+                GraphAnnotationSource::Eventlog->value => 'tw:text-cyan-600 tw:dark:text-cyan-400',
+                GraphAnnotationSource::Syslog->value => 'tw:text-amber-600 tw:dark:text-amber-400',
+                GraphAnnotationSource::AlertLog->value => 'tw:text-rose-600 tw:dark:text-rose-400',
+            ],
             'annotationsUrl' => $annotationSources === [] ? null : route('graph.annotations', $dataVars),
             'graphFrom' => $request->input('from') ?? '-1d',
             'graphTo' => $request->input('to'),

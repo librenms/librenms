@@ -5,6 +5,7 @@
 /** @typedef {import('./graphs/seriesData.js').Threshold} Threshold */
 /** @typedef {import('./graphs/seriesData.js').View} View */
 /** @typedef {{id: string, time: number, source: string, device: ?string, message: string}} Annotation */
+/** @typedef {{x: number, position: number, items: Annotation[]}} Marker CSS pixels: x is drawn (kept inside the plot), position is the exact time. Items newest first. */
 
 /**
  * @typedef {object} ChartOptions
@@ -15,19 +16,19 @@
  * @property {?GraphData} previous an earlier time moved to line up with the graph, drawn as dashed lines
  * @property {Threshold[]} thresholds the ones to draw, always inside the value axis
  * @property {Annotation[]} annotations
+ * @property {(source: string) => ?string} annotationColor null uses the text color
  * @property {(view: View, moving: boolean) => void} onView zoomed or panned, moving while more is likely to follow
  * @property {() => void} onReset
  * @property {(position: ?{index: number, time: number, left: number, previous: Object<string, ?number>, trends: Object<string, ?number>}) => void} onHover
  *     the point whose interval the cursor is in, and the earlier values and trends there. Past the data, only earlier values and trends are drawn.
- * @property {(items: Annotation[], left: number) => void} onAnnotationHover
- * @property {(items: Annotation[], x: number, y: number) => void} onAnnotationSelect
+ * @property {(items: Annotation[], left: number) => void} onAnnotationHover left within the plot
+ * @property {(items: Annotation[], x: number, y: number) => void} onAnnotationSelect x and y within the window
  */
 
 /**
  * @typedef {object} Chart
  * @property {(graph: GraphData, previous: ?GraphData) => void} update new data for the same series, previous when it has it
  * @property {(view: View) => void} setView
- * @property {() => View} getView
  * @property {(items: Annotation[]) => void} setAnnotations
  * @property {() => void} resize to the element
  * @property {() => Promise<Blob>} image a PNG of the plot
@@ -42,11 +43,8 @@ import {createPlotData, thresholdLines} from './graphs/plotData.js';
 import {formatValue} from './graphs/seriesData.js';
 
 const GRID = 'rgba(128, 128, 128, 0.2)';
-const ANNOTATION_SPACING = 36;
-const ANNOTATION_BADGE_WIDTH = 28;
-const ANNOTATION_BADGE_HEIGHT = 16;
-const ANNOTATION_BADGE_INSET = 3;
-const ANNOTATION_HIT_HEIGHT = 22;
+// CSS pixels. Markers closer than spacing merge into a counted badge.
+const MARKER = { spacing: 36, width: 28, height: 16, top: 3, dot: 3.5, hitHeight: 22 };
 const SELECTION = 'rgba(128, 128, 128, 0.3)';
 const MIN_ZOOM_PIXELS = 5;
 const WHEEL_ZOOM = 0.8;
@@ -187,39 +185,65 @@ function commonUnit(series) {
 }
 
 // Group by screen distance so crowded periods separate as the viewer zooms in.
+/** @returns {Marker[]} */
 function annotationMarkers(plot, annotations, view) {
     const width = plot.bbox.width / uPlot.pxRatio;
-    const padding = Math.min(ANNOTATION_BADGE_WIDTH / 2, width / 2);
-    const visible = annotations.filter(({ time }) => time >= view.from && time <= view.to)
+    const edge = Math.min(MARKER.width / 2, width / 2);
+    const visible = annotations
+        .filter(({ time }) => time >= view.from && time <= view.to)
         .sort((a, b) => a.time - b.time);
     const markers = [];
     for (const item of visible) {
         const position = plot.valToPos(item.time, 'x');
-        const x = Math.max(padding, Math.min(width - padding, position));
+        const x = Math.min(Math.max(position, edge), width - edge);
         const last = markers.at(-1);
-        if (last && x - last.x < ANNOTATION_SPACING) {
-            last.items.push(item);
+        if (last && x - last.x < MARKER.spacing) {
+            last.items.unshift(item);
         } else {
             markers.push({ x, position, items: [item] });
         }
-    }
-    for (const { items } of markers) {
-        items.reverse();
     }
 
     return markers;
 }
 
-function drawAnnotations(plot, markers) {
+function drawDot(ctx, { x, position }, { top, height, center }, ratio) {
+    ctx.globalAlpha = 0.22;
+    ctx.setLineDash([3 * ratio, 3 * ratio]);
+    ctx.beginPath();
+    ctx.moveTo(position, center + 5 * ratio);
+    ctx.lineTo(position, top + height);
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(x, center, MARKER.dot * ratio, 0, 2 * Math.PI);
+    ctx.fill();
+}
+
+// No line: a group spans an interval, not one time.
+function drawBadge(ctx, { x, count }, { top, center }, ratio) {
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.roundRect(x - MARKER.width / 2 * ratio, top + MARKER.top * ratio, MARKER.width * ratio, MARKER.height * ratio, MARKER.height / 2 * ratio);
+    ctx.globalAlpha = 0.14;
+    ctx.fill();
+    ctx.globalAlpha = 0.42;
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.fillText(String(count), x, center);
+}
+
+function drawAnnotations(plot, markers, colorOf) {
     if (! markers.length) {
         return;
     }
 
     const { ctx, bbox: { top, left, width, height } } = plot;
     const ratio = uPlot.pxRatio;
-    const theme = getComputedStyle(plot.root);
-    const colors = {};
-    const color = (source) => colors[source] ??= theme.getPropertyValue(`--graph-log-${source}`).trim() || theme.color;
+    const text = getComputedStyle(plot.root).color;
+    const area = { top, height, center: top + (MARKER.top + MARKER.height / 2) * ratio };
 
     ctx.save();
     ctx.beginPath();
@@ -229,35 +253,15 @@ function drawAnnotations(plot, markers) {
     ctx.font = `600 ${11 * ratio}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const markerCenter = top + (ANNOTATION_BADGE_INSET + ANNOTATION_BADGE_HEIGHT / 2) * ratio;
     for (const { x, position, items } of markers) {
-        const pixel = left + x * ratio;
-        const source = items[0].source;
-        ctx.fillStyle = items.every((item) => item.source === source) ? color(source) : theme.color;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.beginPath();
+        const { source } = items[0];
+        const mixed = items.some((item) => item.source !== source);
+        ctx.fillStyle = ctx.strokeStyle = mixed ? text : (colorOf(source) ?? text);
+        const pixels = { x: left + x * ratio, position: left + position * ratio, count: items.length };
         if (items.length === 1) {
-            ctx.globalAlpha = 0.22;
-            ctx.setLineDash([3 * ratio, 3 * ratio]);
-            const line = left + position * ratio;
-            ctx.moveTo(line, markerCenter + 5 * ratio);
-            ctx.lineTo(line, top + height);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(pixel, markerCenter, 3.5 * ratio, 0, 2 * Math.PI);
-            ctx.globalAlpha = 1;
-            ctx.fill();
+            drawDot(ctx, pixels, area, ratio);
         } else {
-            // A group covers a time interval, so it has no vertical line suggesting one exact time.
-            ctx.roundRect(pixel - ANNOTATION_BADGE_WIDTH / 2 * ratio, top + ANNOTATION_BADGE_INSET * ratio,
-                ANNOTATION_BADGE_WIDTH * ratio, ANNOTATION_BADGE_HEIGHT * ratio, ANNOTATION_BADGE_HEIGHT / 2 * ratio);
-            ctx.globalAlpha = 0.14;
-            ctx.fill();
-            ctx.globalAlpha = 0.42;
-            ctx.setLineDash([]);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-            ctx.fillText(String(items.length), pixel, markerCenter);
+            drawBadge(ctx, pixels, area, ratio);
         }
     }
     ctx.restore();
@@ -272,7 +276,7 @@ function drawAnnotations(plot, markers) {
  * @param {ChartOptions} options
  * @returns {Chart}
  */
-export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, annotations, onView, onReset, onHover, onAnnotationHover, onAnnotationSelect }) {
+export default function createChart(element, graph, { view, hidden, compact, draw, previous, thresholds, annotations, annotationColor, onView, onReset, onHover, onAnnotationHover, onAnnotationSelect }) {
     const label = compact ? '' : graph.axis.label;
     const comparing = previous !== null;
     const { layers, dataFor } = createPlotData(graph, { hidden, draw, thresholds, comparing });
@@ -297,25 +301,17 @@ export default function createChart(element, graph, { view, hidden, compact, dra
         lineStyle === 'stepped' && plot.data[0][closest] < time && closest < plot.data[0].length - 1 ? closest + 1 : closest
     );
 
-    // Only the marker area responds, leaving the rest of the plot available for inspecting values.
-    const annotationAt = (plot, left, top) => {
-        if (top < 0 || top > ANNOTATION_HIT_HEIGHT || left < 0 || left > plot.over.clientWidth) {
-            return undefined;
-        }
-
-        return markers.find((marker) => Math.abs(marker.x - left) <= ANNOTATION_BADGE_WIDTH / 2);
-    };
-    const annotationAtEvent = (plot, event) => {
-        if (! markers.length) {
-            return undefined;
-        }
-
+    // Only the top strip is interactive so the rest of the plot still inspects values.
+    const markerAt = (left, top) => (left >= 0 && top >= 0 && top <= MARKER.hitHeight
+        ? markers.find((marker) => Math.abs(marker.x - left) <= MARKER.width / 2)
+        : undefined);
+    const markerAtEvent = ({ clientX, clientY }) => {
         const { left, top } = plot.over.getBoundingClientRect();
 
-        return annotationAt(plot, event.clientX - left, event.clientY - top);
+        return markerAt(clientX - left, clientY - top);
     };
-
-    let pressedAnnotation = null;
+    // first entry id of the pressed marker; a click selects only if released on the same marker
+    let pressedMarker = null;
     let stopPan = null;
     const startPan = (event) => {
         stopPan?.();
@@ -400,8 +396,8 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     const onTouchEnd = (event) => {
         if (event.touches.length === 0 && gesture !== null && ! gesture.moved) {
             const tapped = Date.now();
-            if (annotationAtEvent(plot, event.changedTouches[0])) {
-                lastTap = 0;
+            if (markerAtEvent(event.changedTouches[0])) {
+                lastTap = 0; // a marker tap is not half of a double tap
             } else if (tapped - lastTap < DOUBLE_TAP_MS) {
                 onReset();
                 lastTap = 0;
@@ -468,22 +464,20 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             drag: { x: true, y: false, setScale: false, dist: MIN_ZOOM_PIXELS },
             bind: {
                 mousedown: (self, target, handler) => (event) => {
-                    pressedAnnotation = null;
+                    pressedMarker = null;
                     if (event.shiftKey) {
                         return handler(event);
                     }
-
-                    if (event.button === 0) {
-                        pressedAnnotation = annotationAtEvent(self, event)?.items[0].id ?? null;
-                        if (pressedAnnotation === null) {
-                            return startPan(event);
-                        }
+                    if (event.button !== 0) {
+                        return null;
                     }
 
-                    return null;
+                    pressedMarker = markerAtEvent(event)?.items[0].id ?? null;
+
+                    return pressedMarker === null ? startPan(event) : null;
                 },
-                dblclick: (self) => (event) => {
-                    if (! annotationAtEvent(self, event)) {
+                dblclick: () => (event) => {
+                    if (! markerAtEvent(event)) {
                         onReset();
                     }
 
@@ -494,7 +488,7 @@ export default function createChart(element, graph, { view, hidden, compact, dra
         hooks: {
             draw: [(self) => {
                 markers = annotationMarkers(self, annotations, shown);
-                drawAnnotations(self, markers);
+                drawAnnotations(self, markers, annotationColor);
             }],
             setSelect: [(self) => {
                 const { left, width } = self.select;
@@ -505,23 +499,17 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             }],
             setCursor: [(self) => {
                 const { idx, left, top } = self.cursor;
-                const marker = annotationAt(self, left, top);
+                const marker = markerAt(left, top);
                 if (! stopPan) {
                     self.over.style.cursor = marker ? 'pointer' : 'grab';
                 }
-                if (left < 0) {
-                    onHover(null);
-
-                    return;
-                }
-
                 if (marker) {
                     onAnnotationHover(marker.items, self.over.offsetLeft + left);
 
                     return;
                 }
 
-                const index = idx == null ? null : sampleIndex(self, idx, self.posToVal(left, 'x'));
+                const index = idx == null || left < 0 ? null : sampleIndex(self, idx, self.posToVal(left, 'x'));
                 // past the data there are only trends and earlier values
                 const past = index !== null && index >= current.graph.timestamps.length;
                 const at = (columns) => Object.fromEntries(Object.entries(columns).map(([key, values]) => [key, values[index]]));
@@ -543,11 +531,11 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     plot.root.querySelector('.u-select').style.background = SELECTION;
     // uPlot can consume clicks on its plot wrapper when it thinks the cursor has moved.
     plot.root.addEventListener('click', (event) => {
-        const marker = pressedAnnotation === null ? undefined : annotationAtEvent(plot, event);
-        if (marker?.items[0].id === pressedAnnotation) {
+        const marker = pressedMarker === null ? undefined : markerAtEvent(event);
+        if (marker?.items[0].id === pressedMarker) {
             onAnnotationSelect(marker.items, event.clientX, event.clientY);
         }
-        pressedAnnotation = null;
+        pressedMarker = null;
     }, { capture: true });
     plot.over.addEventListener('wheel', onWheel, { passive: false });
     plot.over.addEventListener('touchstart', (event) => startGesture(event, false), { passive: true });
@@ -577,7 +565,6 @@ export default function createChart(element, graph, { view, hidden, compact, dra
             }
             plot.setScale('x', { min: shown.from, max: shown.to });
         },
-        getView: () => shown,
         setAnnotations: (items) => {
             annotations = items;
             plot.redraw(false);

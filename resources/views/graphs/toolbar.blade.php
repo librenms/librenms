@@ -101,8 +101,7 @@
                             <x-toggle size="compact" label-first value="{{ $source }}" x-bind:checked="logSources.includes($el.value)"
                                       x-on:change="toggleLogSource($el.value, $el.checked)">
                                 <span class="tw:inline-flex tw:items-center tw:gap-2">
-                                    <span class="tw:size-2.5 tw:shrink-0 tw:rounded-full"
-                                          style="background-color: var(--graph-log-{{ $source }})" aria-hidden="true"></span>
+                                    <span class="tw:size-2.5 tw:shrink-0 tw:rounded-full tw:bg-current {{ $annotationColors[$source] }}" aria-hidden="true"></span>
                                     {{ $label }}
                                 </span>
                             </x-toggle>
