@@ -2,6 +2,7 @@
     document.addEventListener('alpine:init', () => {
         const { limitRange, now, panRange, resolveRange, zoomRange, columnChoices, columnPercentile, columnShown, formatValue, joinGraph, shownPoints, sliceGraph, summarize, toCsv, loadChart } = window.LibreNMS.Graphs;
         const MAX_TOOLTIP_ROWS = 12;
+        const MAX_TOOLTIP_ANNOTATIONS = 3;
         const TOOLTIP_GAP = 32; // from the cursor
         const TOOLTIP_MARGIN = 8; // from the window edges
         const SETTLE_DELAY = 200; // a move loads data once it pauses
@@ -34,7 +35,7 @@
             return JSON.stringify([axis, thresholds, percentiles, series.map(({ avg, min, max, ...definition }) => definition)]);
         }
 
-        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight, annotationsUrl, annotationLabels }) => {
+        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight, annotationsUrl, annotationLabels, annotationColors }) => {
             // Keep the plot and its sample arrays outside Alpine reactivity.
             let createChart;
             let chart = null;
@@ -69,9 +70,10 @@
                 // column and direction, null for the order of the graph
                 sort: null,
                 columnsMenuStyle: {},
-                annotationSources: [],
+                annotationColors,
+                selectedSources: [],
                 annotations: [],
-                annotationPopup: null,
+                annotationPopup: null, // {ids} of the listed entries, null ids for all
                 annotationLoading: false,
                 annotationError: false,
                 annotationLimited: false,
@@ -108,17 +110,16 @@
                 },
 
                 refresh() {
-                    if (this.annotationSources.length) {
-                        chart?.setView(shown());
-                        this.loadAnnotations();
-                    }
+                    // a relative range has moved with now
+                    chart?.setView(shown());
+                    this.loadAnnotations();
 
                     return this.load(true);
                 },
 
                 setAnnotationSources(sources) {
                     this.closeAnnotationEntries();
-                    this.annotationSources = [...sources];
+                    this.selectedSources = [...sources];
                     this.updateAnnotations(this.annotations.filter(({ source }) => sources.includes(source)));
                     this.loadAnnotations();
                 },
@@ -139,35 +140,34 @@
                     annotationRequest = null;
                     this.annotationError = false;
                     this.annotationLimited = false;
-                    this.annotationLoading = Boolean(annotationsUrl && this.annotationSources.length);
+                    this.annotationLoading = this.selectedSources.length > 0;
                     if (! this.annotationLoading) {
                         return;
                     }
 
-                    const current = annotationRequest = new AbortController();
-                    const params = { ...(chart?.getView() ?? shown()), sources: this.annotationSources };
-                    const visible = this.annotations.filter(({ time }) => time >= params.from && time <= params.to);
+                    // drop entries now out of view while loading
+                    const { from, to } = shown();
+                    const visible = this.annotations.filter(({ time }) => time >= from && time <= to);
                     if (visible.length !== this.annotations.length) {
                         this.updateAnnotations(visible);
                     }
 
+                    const current = annotationRequest = new AbortController();
+                    let data = null;
                     try {
-                        const { data } = await window.axios.get(annotationsUrl, { params, signal: current.signal });
-                        if (! current.signal.aborted) {
-                            this.updateAnnotations(data.annotations);
-                            this.annotationLimited = data.limited;
-                        }
+                        ({ data } = await window.axios.get(annotationsUrl, { params: { from, to, sources: this.selectedSources }, signal: current.signal }));
                     } catch {
-                        if (! current.signal.aborted) {
-                            this.updateAnnotations([]);
-                            this.annotationError = true;
-                        }
-                    } finally {
-                        if (! current.signal.aborted) {
-                            annotationRequest = null;
-                            this.annotationLoading = false;
-                        }
+                        // data stays null, shown as an error
                     }
+                    if (current.signal.aborted) {
+                        return; // replaced by a newer load
+                    }
+
+                    annotationRequest = null;
+                    this.annotationLoading = false;
+                    this.annotationError = data === null;
+                    this.annotationLimited = data?.limited ?? false;
+                    this.updateAnnotations(data?.annotations ?? []);
                 },
 
                 annotationTitle({ source, device }) {
@@ -176,8 +176,11 @@
                     return device ? `${label} · ${device}` : label;
                 },
 
+                // read per draw so theme changes apply
                 annotationColor(source) {
-                    return `var(--graph-log-${source})`;
+                    const swatch = this.$refs.annotationSwatches?.querySelector(`[data-source="${source}"]`);
+
+                    return swatch ? getComputedStyle(swatch).color : null;
                 },
 
                 annotationTime(time) {
@@ -185,38 +188,35 @@
                 },
 
                 listedAnnotations() {
-                    if (this.annotationPopup === null) {
-                        return [];
-                    }
+                    const ids = this.annotationPopup?.ids;
 
-                    const { ids } = this.annotationPopup;
-
-                    return ids === null
-                        ? this.annotations
-                        : this.annotations.filter(({ id }) => ids.has(id));
+                    return ids ? this.annotations.filter(({ id }) => ids.has(id)) : this.annotations;
                 },
 
+                // items null lists all; x and y are window coordinates
                 showAnnotationEntries(items, x, y) {
                     this.closeColumnsMenu();
                     this.$dispatch('graph-close-menus');
-                    this.annotationPopup = { ids: items === null ? null : new Set(items.map(({ id }) => id)) };
                     this.tooltip = null;
-                    const popup = this.annotationPopup;
+                    const popup = this.annotationPopup = { ids: items && new Set(items.map(({ id }) => id)) };
                     this.$nextTick(() => {
-                        if (this.annotationPopup !== popup) {
-                            return;
+                        if (this.annotationPopup === popup) {
+                            this.placeAnnotationEntries(x, y);
                         }
-
-                        const panel = this.$refs.logEntries;
-                        panel.showPopover();
-                        this.$refs.logEntryList.scrollTop = 0;
-                        const { width, height } = panel.getBoundingClientRect();
-                        const viewport = document.documentElement;
-                        const gap = 12;
-                        const left = x + width + gap <= viewport.clientWidth - gap ? x + gap : x - width - gap;
-                        panel.style.left = `${clamp(left, gap, viewport.clientWidth - width - gap)}px`;
-                        panel.style.top = `${clamp(y, gap, viewport.clientHeight - height - gap)}px`;
                     });
+                },
+
+                // right of the point, left if there is no room, kept in the window
+                placeAnnotationEntries(x, y) {
+                    const gap = 12;
+                    const panel = this.$refs.logEntries;
+                    panel.showPopover();
+                    this.$refs.logEntryList.scrollTop = 0;
+                    const { width, height } = panel.getBoundingClientRect();
+                    const { clientWidth, clientHeight } = document.documentElement;
+                    const left = x + gap + width <= clientWidth - gap ? x + gap : x - gap - width;
+                    panel.style.left = `${clamp(left, gap, clientWidth - width - gap)}px`;
+                    panel.style.top = `${clamp(y, gap, clientHeight - height - gap)}px`;
                 },
 
                 browseAnnotationEntries(event) {
@@ -491,6 +491,7 @@
                         draw: this.options,
                         previous: earlier,
                         annotations: this.annotations,
+                        annotationColor: (source) => this.annotationColor(source),
                         thresholds: graph.thresholds.filter((threshold, index) => this.thresholdShown(index)),
                         onView: (next, moving) => this.show(next, moving),
                         onReset: () => this.reset(),
@@ -657,8 +658,8 @@
                     this.tooltip = {
                         time: this.annotationTime(time),
                         annotationTime: time,
-                        annotations: items.slice(0, 3),
-                        more: Math.max(0, items.length - 3),
+                        annotations: items.slice(0, MAX_TOOLTIP_ANNOTATIONS),
+                        more: Math.max(0, items.length - MAX_TOOLTIP_ANNOTATIONS),
                         style: { ...this.tooltipStyle(left), width: '24rem' },
                     };
                 },

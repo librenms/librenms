@@ -1,5 +1,5 @@
 @props(['src', 'range', 'options' => new App\Data\Graphing\GraphViewOptions, 'view' => ['compare' => null, 'trend' => false, 'percentile_lines' => true]])
-@props(['annotationsUrl' => null, 'annotationLabels' => []])
+@props(['annotationsUrl' => null, 'annotationLabels' => [], 'annotationColors' => []])
 
 @pushOnce('before-app', 'graph-components')
     @vite('resources/js/graphs.js')
@@ -9,6 +9,7 @@
     range: ['last' => seconds] up to now, or ['from' => time, 'to' => time].
     options: App\Data\Graphing\GraphViewOptions.
     view: compare with an earlier time (period, day or week, null for none), trend lines and percentile lines.
+    annotationsUrl: log entries endpoint, null for none. annotationLabels: [source => label]. annotationColors: [source => text color classes].
     Use it with $el.timeSeriesGraph: setRange(range), refresh(), zoom(steps), pan(steps), reset(), setOptions(options),
     setAnnotationSources(sources), image() for a PNG Blob and csv() for the data shown.
     Dispatches graph-range-changed with what is shown, graph-state-changed with {loading, refreshing, zoomed, features},
@@ -29,6 +30,7 @@
         'columnLabels' => $columnLabels,
         'annotationsUrl' => $annotationsUrl,
         'annotationLabels' => $annotationLabels,
+        'annotationColors' => $annotationColors,
         // the header of a percentile column of the graph, such as 25th
         'percentileLabel' => __('graph.legend.percentile', ['percentile' => '%p']),
         'minWidth' => App\Data\Graphing\GraphViewOptions::MIN_WIDTH,
@@ -65,7 +67,7 @@
                 <template x-for="item in tooltip?.annotations ?? []" :key="item.id">
                     <div class="tw:mt-1.5 tw:whitespace-normal tw:wrap-anywhere">
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-2">
-                            <span class="tw:size-2 tw:shrink-0 tw:rounded-full" :style="{ backgroundColor: annotationColor(item.source) }" aria-hidden="true"></span>
+                            <span class="tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-current" :class="annotationColors[item.source]" aria-hidden="true"></span>
                             <span class="tw:font-semibold" x-text="annotationTitle(item)"></span>
                             <span x-show="item.time !== tooltip?.annotationTime" class="tw:text-xs tw:text-gray-600 tw:dark:text-gray-300"
                                   x-text="annotationTime(item.time)"></span>
@@ -176,7 +178,7 @@
     </div>
 
     @if ($annotationsUrl)
-        <div x-show="annotationSources.length" x-cloak
+        <div x-show="selectedSources.length" x-cloak
              class="tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-x-3 tw:gap-y-1 tw:text-sm">
             <button type="button" x-show="annotations.length" x-on:click="browseAnnotationEntries($event)"
                     aria-haspopup="dialog" aria-controls="log-entries-{{ $attributes->get('id', 'graph') }}" :aria-expanded="annotationPopup !== null"
@@ -196,6 +198,13 @@
                 <span x-show="! annotationLoading && ! annotationError && ! annotations.length">{{ __('graph.annotations.empty') }}</span>
                 <span x-show="! annotationLoading && annotationLimited">{{ __('graph.annotations.limited') }}</span>
             </div>
+        </div>
+
+        {{-- the canvas reads marker colors from these --}}
+        <div hidden x-ref="annotationSwatches">
+            @foreach ($annotationColors as $source => $classes)
+                <span data-source="{{ $source }}" class="{{ $classes }}"></span>
+            @endforeach
         </div>
 
         <div popover id="log-entries-{{ $attributes->get('id', 'graph') }}" x-ref="logEntries"
@@ -224,7 +233,7 @@
                     <li class="tw:flex tw:flex-col tw:gap-1 tw:px-3 tw:py-2.5">
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-x-2 tw:gap-y-1 tw:text-xs">
                             <span class="tw:inline-flex tw:items-center tw:gap-2 tw:font-medium">
-                                <span class="tw:size-2 tw:shrink-0 tw:rounded-full" :style="{ backgroundColor: annotationColor(item.source) }" aria-hidden="true"></span>
+                                <span class="tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-current" :class="annotationColors[item.source]" aria-hidden="true"></span>
                                 <span class="tw:wrap-anywhere" x-text="annotationTitle(item)"></span>
                             </span>
                             <time :datetime="new Date(item.time * 1000).toISOString()" x-text="annotationTime(item.time)"

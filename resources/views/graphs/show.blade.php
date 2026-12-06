@@ -67,7 +67,7 @@
 @if ($drawInBrowser)
     <x-time-series-graph id="page-graph" :src="$graphPage['dataUrl']" :range="$graphPage['range']"
                          :options="$graphPage['options']" :view="$graphPage['view']"
-                         :annotations-url="$annotationsUrl" :annotation-labels="$annotationSources"></x-time-series-graph>
+                         :annotations-url="$annotationsUrl" :annotation-labels="$annotationSources" :annotation-colors="$annotationColors"></x-time-series-graph>
 @elseif ($isDynamicGraph)
     <img data-graph-image class="graph graph-image img-responsive tw:w-full tw:h-auto tw:border-0" data-src-template="{{ $dynamicGraphSrcTemplate }}" fetchpriority="high" />
 @else
