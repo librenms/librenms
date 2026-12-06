@@ -20,7 +20,7 @@
         <x-slot:slot class="tw:p-0 tw:pt-3">
         <x-tabs active="{{ $tab }}">
             <x-tab name="{{ __('permissions.permissions.device_access', ['count' => $deviceCount]) }}" value="device">
-                    @if($deviceCount == 'all')
+                    @if($deviceCount === __('all'))
                         <h4 class="tw:m-3">{{ __('permissions.permissions.device_all') }}</h4>
                     @else
                     <div class="tw:p-5">
@@ -66,7 +66,7 @@
             </x-tab>
 
             <x-tab name="{{ __('permissions.permissions.device_group_access', ['count' => $deviceGroupCount]) }}" value="device-group">
-                    @if($deviceGroupCount == 'all')
+                    @if($deviceGroupCount === __('all'))
                         <h4 class="tw:m-3">{{ __('permissions.permissions.device_group_all') }}</h4>
                     @else
                     <div class="tw:p-5">
@@ -112,7 +112,7 @@
             </x-tab>
 
             <x-tab name="{{ __('permissions.permissions.port_access', ['count' => $portCount]) }}" value="port">
-                    @if($portCount == 'all')
+                    @if($portCount === __('all'))
                         <h4 class="tw:m-3">{{ __('permissions.permissions.port_all') }}</h4>
                     @else
                     <div class="tw:p-5">
@@ -176,7 +176,7 @@
             </x-tab>
 
             <x-tab name="{{ __('permissions.permissions.sensor_access', ['count' => $sensorCount]) }}" value="sensor">
-                    @if($sensorCount == 'all')
+                    @if($sensorCount === __('all'))
                         <h4 class="tw:m-3">{{ __('permissions.permissions.sensor_all') }}</h4>
                     @else
                     <div class="tw:p-5">
@@ -240,7 +240,7 @@
             </x-tab>
 
             <x-tab name="{{ __('permissions.permissions.bill_access', ['count' => $billCount]) }}" value="bill">
-                    @if($billCount == 'all')
+                    @if($billCount === __('all'))
                         <h4 class="tw:m-3">{{ __('permissions.permissions.bill_all') }}</h4>
                     @else
                         <div class="tw:p-5">

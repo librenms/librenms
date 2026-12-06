@@ -9,7 +9,6 @@ use App\Models\Device;
 use App\Models\DevicePerm;
 use App\Models\Port;
 use App\Models\PortPerm;
-use App\Models\Sensor;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -149,10 +148,9 @@ class UserPermissionsController extends Controller
             'sensor_id' => ['required', 'integer', 'exists:sensors,sensor_id'],
         ]);
 
-        if (! Sensor::where('sensor_id', $validated['sensor_id'])->hasAccess($user)->exists()) {
-            $user->sensorsOwned()->syncWithoutDetaching($validated['sensor_id']);
-            Permissions::invalidateCache();
-        }
+        // record the direct grant even with device access, so it survives removal of the device grant
+        $user->sensorsOwned()->syncWithoutDetaching($validated['sensor_id']);
+        Permissions::invalidateCache();
 
         return redirect()->route('users.permissions.edit', [$user, 'tab' => 'sensor']);
     }
