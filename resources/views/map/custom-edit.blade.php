@@ -36,7 +36,6 @@
     </div>
     <div class="col-md-5 text-right">
       <button type=button value="mapselectall" id="map-selectallButton" class="btn btn-primary" onclick="network.selectNodes(network_nodes.getIds());" title="{{ __('map.custom.edit.map.multiselect_info') }}">{{ __('map.custom.edit.map.selectall') }}</button>
-      <button type=button value="maprender" id="map-renderButton" class="btn btn-primary" style="display: none" onclick="CreateNetwork();">{{ __('map.custom.edit.map.rerender') }}</button>
       <button type=button value="mapsave" id="map-saveDataButton" class="btn btn-primary" style="display: none" onclick="saveMapData();">{{ __('map.custom.edit.map.save') }}</button>
       <button type=button value="maplist" id="map-listButton" class="btn btn-primary" onclick="mapList();">{{ __('map.custom.edit.map.list') }}</button>
     </div>
@@ -282,15 +281,7 @@
             }
         options['manipulation']['deleteNode'] = function (data, callback) {
                 callback(null);
-                $.each( data.edges, function( edge_idx, edgeid ) {
-                    edgeid = edgeid.split("_")[0];
-                    deleteEdge(edgeid);
-                });
-                $.each( data.nodes, function( node_idx, nodeid ) {
-                    network_nodes.remove(nodeid);
-                    network_nodes.flush();
-                });
-                $("#map-saveDataButton").show();
+                deleteItems(data.edges, data.nodes);
             }
         options['manipulation']['addEdge'] = function (data, callback) {
                 // Because we deal with multiple edges, do not use the default callback
@@ -414,8 +405,8 @@
                     node.id = nodeid;
                     network_nodes.update(node);
                 });
+                repositionBezierNodes();
                 $("#map-saveDataButton").show();
-                $("#map-renderButton").show();
             }
         });
 
@@ -502,13 +493,6 @@
                     label: "{{ __('map.custom.edit.map.legend_toggle') }}",
                     action: function () { toggleLegend(); }
                 });
-                if($("#map-renderButton").is(":visible")) {
-                    menuItems.push({
-                        icon: 'fa-solid fa-brush',
-                        label: "{{ __('map.custom.edit.map.rerender') }} (R)",
-                        action: function () { CreateNetwork(); }
-                    });
-                }
                 if($("#map-saveDataButton").is(":visible")) {
                     menuItems.push({
                         icon: 'fa-solid fa-floppy-disk',
@@ -535,8 +519,6 @@
 
             showContextMenu(menuHeader, menuItems, domX, domY);
         });
-
-        $("#map-renderButton").hide();
     }
 
     function recenterEdge(edgeId) {
@@ -547,7 +529,7 @@
         edgedata.mid.x = mid_pos.x;
         edgedata.mid.y = mid_pos.y;
         network_nodes.update([edgedata.mid]);
-        $("#map-renderButton").show();
+        repositionBezierNodes();
         $("#map-saveDataButton").show();
     }
 
@@ -703,7 +685,8 @@
         $("#savemap-alert").attr("class", "col-sm-12");
         $("#savemap-alert").text("");
 
-        edge_sep = data.edge_separation;
+        edge_sep = parseInt(data.edge_separation);
+        node_align = parseInt(data.node_align);
         if(reverse_arrows != parseInt(data.reverse_arrows)) {
             swapArrows(Boolean(parseInt(data.reverse_arrows)));
         }
@@ -860,9 +843,25 @@
         edgeEdit(getEdgeData(edge.id));
     }
 
+    function deleteItems(delEdges, delNodes) {
+        $.each( delEdges, function( edge_idx, edgeid ) {
+            edgeid = edgeid.split("_")[0];
+            deleteEdge(edgeid);
+        });
+        $.each( delNodes, function( node_idx, nodeid ) {
+            network_nodes.remove(nodeid);
+            network_nodes.flush();
+        });
+        $("#map-saveDataButton").show();
+    }
+
     function deleteEdge(edgeid) {
         const edge1 = network_edges.get(edgeid + "_from");
         const edge2 = network_edges.get(edgeid + "_to");
+
+        // Do not error if the edge has already been removed
+        if (!edge1 && !edge2) return;
+
         var nm_id = edge1.from < edge2.from ? edge1.from + '.' + edge2.from : edge2.from + '.' + edge1.from;
         edgeNodesRemove(nm_id, edgeid);
         network_edges.remove(edgeid + "_to");
@@ -871,6 +870,26 @@
         network_nodes.remove(edgeid + "_mid");
         network_nodes.flush();
         $("#map-saveDataButton").show();
+    }
+
+    // dynamic edges use hidden via nodes that are not repositioned when physics is disabled
+    function repositionBezierNodes() {
+        if (network) {
+            network_nodes.flush();
+            network_edges.flush();
+            network.body.emitter.emit('_repositionBezierNodes');
+            network.redraw();
+        }
+    }
+
+    // vis-network ignores blank labels on update, so remove and re-add the node to clear it
+    // connected edges are dropped and re-added from the edge DataSet automatically
+    function recreateNode(node) {
+        network_nodes.flush();
+        network_nodes.remove(node.id);
+        network_nodes.flush();
+        network_nodes.add(node);
+        network_nodes.flush();
     }
 
     function refreshMap() {
@@ -999,6 +1018,7 @@
                 // Flush in order to make sure nodes exist for edges to connect to
                 network_nodes.flush();
                 network_edges.flush();
+                repositionBezierNodes();
                 $("#alert").empty();
                 $("#alert-row").hide();
             });
@@ -1091,7 +1111,7 @@
         }
 
         $(document).on('keydown.map-container', function (e) {
-            if (!network) return;
+            if (!network || Alpine.$data(document.getElementById("showHelpContainer")).showHelp) return;
             if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
                 return;
             }
@@ -1102,6 +1122,12 @@
                 // Make sure the add node / add edge modes are not active
                 network.disableEditMode();
                 network.enableEditMode();
+            } else if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                network.selectNodes(network_nodes.getIds());
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                deleteItems(network.getSelectedEdges(), network.getSelectedNodes());
             } else if (e.key === '?') {
                 e.preventDefault();
                 Alpine.$data(document.getElementById("showHelpContainer")).toggleHelp();
@@ -1147,9 +1173,6 @@
             } else if (e.key.toLowerCase() === 's') {
                 e.preventDefault();
                 saveMapData();
-            } else if (e.key.toLowerCase() === 'r') {
-                e.preventDefault();
-                CreateNetwork();
             } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 const selectedNodes = network.getSelectedNodes();
                 const selectedEdges = network.getSelectedEdges();
@@ -1172,8 +1195,8 @@
                         network_nodes.update([node]);
                     });
 
+                    repositionBezierNodes();
                     $("#map-saveDataButton").show();
-                    $("#map-renderButton").show();
                 }
             }
 

@@ -26,27 +26,18 @@
 
 namespace LibreNMS\Modules;
 
-use App\Facades\LibrenmsConfig;
 use App\Models\Application;
 use App\Models\Device;
-use App\Models\Eventlog;
-use App\Models\Package;
 use App\Models\Process;
-use App\Models\Sensor;
-use ErrorException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Enum\Severity;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
 use LibreNMS\RRD\RrdDefinition;
-use LibreNMS\Util\Number;
-use LibreNMS\Util\Rewrite;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 /**
  * Parsed agent output, keyed by section name.
@@ -69,10 +60,12 @@ use LibreNMS\Util\Rewrite;
  */
 class UnixAgent implements Module
 {
+    use RequiresPollingMethod;
+
     /**
      * Agent sections that are applications and will be automatically enabled
      */
-    private const AGENT_APPS = [
+    private const array AGENT_APPS = [
         'apache',
         'bind',
         'ceph',
@@ -82,14 +75,11 @@ class UnixAgent implements Module
         'php-fpm',
         'powerdns',
         'powerdns-recursor',
-        'proxmox',
         'redis',
         'rrdcached',
         'tinydns',
         'gpsd',
     ];
-
-    private const CACHE_KEY = 'unix_agent_data.';
 
     /**
      * @return string[]
@@ -99,7 +89,12 @@ class UnixAgent implements Module
         return [];
     }
 
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
+    {
+        return [PollingMethodType::UnixAgent];
+    }
+
+    public function shouldDiscover(OS $os): bool
     {
         return false;
     }
@@ -114,25 +109,16 @@ class UnixAgent implements Module
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        return $status->isEnabled() && $connectivity->unixAgentIsAvailable();
-    }
-
-    /**
-     * @inheritDoc
-     */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         $device = $os->getDevice();
 
-        $start = microtime(true);
-        $raw = $this->fetch($device);
-        $agent_time = round((microtime(true) - $start) * 1000);
+        // the unix agent check fetched the output
+        $result = $os->getMethodResults()->result(PollingMethodType::UnixAgent);
+        $raw = (string) $result?->stat('output');
+        $agent_time = $result?->stat('time');
 
-        if (empty($raw)) {
-            Cache::driver('array')->put(self::CACHE_KEY . $device->device_id, []);
-
+        if ($raw === '') {
             return;
         }
 
@@ -144,34 +130,14 @@ class UnixAgent implements Module
         ]);
         $os->enableGraph('agent');
 
-        $agent_data = $this->parse($raw);
+        $agent_data = self::parse($raw);
         Log::debug('Agent data', $agent_data);
 
-        $this->pollPackages($device, $agent_data);
         $this->pollMunin($os, $datastore, (array) ($agent_data['munin'] ?? []));
-        $this->pollHddtemp($os, $datastore, (string) ($agent_data['hddtemp'] ?? ''));
         $this->pollProcesses($device, $agent_data);
 
-        $apps = $this->discoverApplications($device, $agent_data);
-        if (! empty($apps)) {
-            $agent_data['app'] = $apps;
-        }
-
+        $this->discoverApplications($device, $agent_data);
         $this->updateHardwareFromDmi($device, (array) ($agent_data['dmi'] ?? []));
-
-        // store results for the applications module
-        Cache::driver('array')->put(self::CACHE_KEY . $device->device_id, $agent_data);
-    }
-
-    /**
-     * Get the agent data parsed while polling the given device.
-     * Empty if the unix-agent module did not run or the agent did not respond.
-     *
-     * @return AgentData
-     */
-    public static function getData(int $device_id): array
-    {
-        return Cache::driver('array')->get(self::CACHE_KEY . $device_id, []);
     }
 
     /**
@@ -180,9 +146,7 @@ class UnixAgent implements Module
     public function dataExists(Device $device): bool
     {
         return $device->processes()->exists()
-            || $device->packages()->exists()
-            || $device->muninPlugins()->exists()
-            || $device->sensors()->where('poller_type', 'agent')->exists();
+            || $device->muninPlugins()->exists();
     }
 
     /**
@@ -194,9 +158,7 @@ class UnixAgent implements Module
         DB::table('munin_plugins_ds')->whereIn('mplug_id', $plugin_ids)->delete();
 
         return $device->processes()->delete()
-            + $device->packages()->delete()
-            + $device->muninPlugins()->delete()
-            + $device->sensors()->where('poller_type', 'agent')->delete();
+            + $device->muninPlugins()->delete();
     }
 
     /**
@@ -207,50 +169,14 @@ class UnixAgent implements Module
         return null; // no test data
     }
 
-    private function fetch(Device $device): ?string
-    {
-        $port = $device->getAttrib('override_Unixagent_port') ?: LibrenmsConfig::get('unix-agent.port');
-
-        try {
-            $target = Rewrite::addIpv6Brackets($device->pollerTarget());
-            $socket = @fsockopen($target, (int) $port, $errno, $errstr, LibrenmsConfig::get('unix-agent.connection-timeout'));
-        } catch (ErrorException $e) {
-            Log::error($e->getMessage()); // usually connection timed out
-
-            return null;
-        }
-
-        if (! $socket) {
-            Log::error("Connection to UNIX agent failed on port $port: $errstr");
-
-            return null;
-        }
-
-        stream_set_timeout($socket, (int) LibrenmsConfig::get('unix-agent.read-timeout'));
-
-        $raw = '';
-        $info = stream_get_meta_data($socket);
-        while (! feof($socket) && ! $info['timed_out']) {
-            $raw .= fgets($socket, 128);
-            $info = stream_get_meta_data($socket);
-        }
-        fclose($socket);
-
-        if ($info['timed_out']) {
-            Log::error("Connection to UNIX agent timed out during fetch on port $port");
-        }
-
-        return $raw;
-    }
-
     /**
      * Split the raw agent output into sections.
      * Sections with a dash are nested: <<<munin-cpu>>> becomes $data['munin']['cpu']
-     * Known applications are also placed under $data['app']
+     * Known applications are also placed under $data['app'], memcached and drbd keyed by instance
      *
      * @return AgentData
      */
-    private function parse(string $raw): array
+    public static function parse(string $raw): array
     {
         $agent_data = [];
 
@@ -275,7 +201,23 @@ class UnixAgent implements Module
         }
 
         if (isset($agent_data['dmi']) && is_string($agent_data['dmi'])) {
-            $agent_data['dmi'] = $this->parseKeyValue($agent_data['dmi']);
+            $agent_data['dmi'] = self::parseKeyValue($agent_data['dmi']);
+        }
+
+        if (! empty($agent_data['app']['memcached']) && is_string($agent_data['app']['memcached'])) {
+            $memcached = json_decode($agent_data['app']['memcached'], true);
+            $agent_data['app']['memcached'] = is_array($memcached) ? $memcached : [];
+        }
+
+        if (! empty($agent_data['drbd']) && is_string($agent_data['drbd'])) {
+            $drbd = [];
+            foreach (explode("\n", $agent_data['drbd']) as $line) {
+                [$drbd_dev, $drbd_data] = array_pad(explode(':', $line, 2), 2, '');
+                if (str_starts_with($drbd_dev, 'drbd')) {
+                    $drbd[$drbd_dev] = $drbd_data;
+                }
+            }
+            $agent_data['app']['drbd'] = $drbd;
         }
 
         return $agent_data;
@@ -284,7 +226,7 @@ class UnixAgent implements Module
     /**
      * @return array<string, string>
      */
-    private function parseKeyValue(string $data): array
+    private static function parseKeyValue(string $data): array
     {
         $result = [];
 
@@ -296,87 +238,6 @@ class UnixAgent implements Module
         }
 
         return $result;
-    }
-
-    /**
-     * @param  AgentData  $agent_data
-     */
-    private function pollPackages(Device $device, array $agent_data): void
-    {
-        $managers = [
-            'rpm' => function (string $line): Package {
-                [$name, $version, $build, $arch, $size] = array_pad(explode(' ', $line), 5, '');
-
-                return new Package([
-                    'manager' => 'rpm',
-                    'name' => $name,
-                    'arch' => $arch,
-                    'version' => $version,
-                    'build' => $build,
-                    'size' => $size,
-                    'status' => true,
-                ]);
-            },
-            'dpkg' => function (string $line): Package {
-                [$name, $version, $arch, $size] = array_pad(explode(' ', $line), 4, '');
-
-                return new Package([
-                    'manager' => 'deb',
-                    'name' => $name,
-                    'arch' => $arch,
-                    'version' => $version,
-                    'build' => '',
-                    'size' => Number::cast($size) * 1024,
-                    'status' => true,
-                ]);
-            },
-            'pacman' => function (string $line): Package {
-                [$name, $version, $arch, $size] = array_pad(explode(' ', $line), 4, '');
-
-                return new Package([
-                    'manager' => 'pacman',
-                    'name' => $name,
-                    'arch' => $arch,
-                    'version' => $version,
-                    'build' => '',
-                    'size' => (int) Number::toBytes($size),
-                    'status' => true,
-                ]);
-            },
-        ];
-
-        foreach ($managers as $key => $parser) {
-            if (empty($agent_data[$key])) {
-                continue;
-            }
-
-            Log::info("$key packages");
-
-            // mark all existing packages as removed, then flag the ones still installed
-            $packages = $device->packages->each(function (Package $package): void {
-                $package->status = false;
-            })->keyBy->getCompositeKey();
-
-            foreach (explode("\n", $agent_data[$key]) as $line) {
-                $package = $parser($line);
-
-                if (! $package->isValid()) {
-                    continue; // failed to parse
-                }
-
-                $package_key = $package->getCompositeKey();
-                if ($existing = $packages->get($package_key)) {
-                    $existing->fill($package->attributesToArray());
-                } else {
-                    $packages->put($package_key, $package);
-                }
-            }
-
-            $device->packages()->saveMany($packages->where('status', true));
-            $packages->where('status', false)->each->delete();
-
-            return; // only one package manager per device
-        }
     }
 
     /**
@@ -449,99 +310,6 @@ class UnixAgent implements Module
 
             // unique on mplug_id + ds_name, existing data sources are left as is
             DB::table('munin_plugins_ds')->insertOrIgnore($data_sources);
-        }
-    }
-
-    /**
-     * hddtemp format: |/dev/sda|WDC WD1003FBYX|35|C||/dev/sdb|...|
-     */
-    private function pollHddtemp(OS $os, DataStorageInterface $datastore, string $hddtemp): void
-    {
-        $hddtemp = trim($hddtemp, '|');
-        if ($hddtemp === '') {
-            return; // hddtemp not installed or not responding, leave existing sensors alone
-        }
-
-        $device = $os->getDevice();
-
-        // capture current values before sync overwrites them
-        $previous = $device->sensors()
-            ->where('sensor_class', 'temperature')
-            ->where('poller_type', 'agent')
-            ->pluck('sensor_current', 'sensor_index');
-
-        $temperatures = [];
-        $sensor_discovery = new \App\Discovery\Sensor($device);
-        foreach (explode('||', $hddtemp) as $index => $disk) {
-            [$block_device, $descr, $temperature] = array_pad(explode('|', $disk, 4), 3, '');
-            $temperature = trim(str_replace('C', '', $temperature));
-            $sensor_index = $index + 1;
-
-            $sensor = new Sensor([
-                'poller_type' => 'agent',
-                'sensor_class' => 'temperature',
-                'device_id' => $device->device_id,
-                'sensor_oid' => '',
-                'sensor_index' => $sensor_index,
-                'sensor_type' => 'hddtemp',
-                'sensor_descr' => "$block_device: $descr",
-                'sensor_divisor' => 1,
-                'sensor_multiplier' => 1,
-                'rrd_type' => 'GAUGE',
-            ]);
-
-            if (is_numeric($temperature)) {
-                $temperatures[$sensor_index] = (float) $temperature;
-                $sensor->sensor_current = (float) $temperature;
-            } elseif (! $previous->has($sensor_index)) {
-                continue; // no temperature (SLP, NA, ERR), only keep sensors that already exist
-            }
-
-            $sensor_discovery->discover($sensor);
-        }
-
-        $sensors = $sensor_discovery->sync(sensor_class: 'temperature', poller_type: 'agent');
-
-        foreach ($sensors as $sensor) {
-            if (isset($temperatures[$sensor->sensor_index])) {
-                $this->updateSensor($os, $datastore, $sensor, $previous->get($sensor->sensor_index));
-            }
-        }
-    }
-
-    private function updateSensor(OS $os, DataStorageInterface $datastore, Sensor $sensor, ?float $previous): void
-    {
-        $value = $sensor->sensor_current;
-        Log::info("$sensor->sensor_descr: $value {$sensor->unit()}");
-
-        $rrd_key = LibrenmsConfig::getOsSetting($os->getDevice()->os, 'sensor_descr') ? $sensor->sensor_descr : $sensor->sensor_index;
-        $datastore->put($os->getDeviceArray(), 'sensor', [
-            'sensor_class' => $sensor->sensor_class,
-            'sensor_type' => $sensor->sensor_type,
-            'sensor_descr' => $sensor->sensor_descr,
-            'sensor_index' => $sensor->sensor_index,
-            'rrd_name' => ['sensor', $sensor->sensor_class, $sensor->sensor_type, $rrd_key],
-            'rrd_def' => RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type),
-        ], [
-            'sensor' => $value,
-        ]);
-
-        if ($previous === null || $value == $previous) {
-            return;
-        }
-
-        $sensor->sensor_prev = $previous;
-        $sensor->save();
-
-        if ($sensor->sensor_alert) {
-            $class = $sensor->classDescr();
-            $unit = $sensor->unit();
-
-            if ($sensor->sensor_limit_low !== null && $previous > $sensor->sensor_limit_low && $value < $sensor->sensor_limit_low) {
-                Eventlog::log("$class under threshold: $value $unit (< $sensor->sensor_limit_low $unit)", $sensor->device_id, $sensor->sensor_class, Severity::Warning, $sensor->sensor_id);
-            } elseif ($sensor->sensor_limit !== null && $previous < $sensor->sensor_limit && $value > $sensor->sensor_limit) {
-                Eventlog::log("$class above threshold: $value $unit (> $sensor->sensor_limit $unit)", $sensor->device_id, $sensor->sensor_class, Severity::Warning, $sensor->sensor_id);
-            }
         }
     }
 
@@ -632,43 +400,25 @@ class UnixAgent implements Module
     }
 
     /**
-     * Enable applications found in the agent data.
-     * memcached and drbd are expanded into per-instance data for their application pollers.
+     * Enable the applications found in the agent output
      *
      * @param  AgentData  $agent_data
-     * @return array<string, string|array<mixed>>
      */
-    private function discoverApplications(Device $device, array $agent_data): array
+    private function discoverApplications(Device $device, array $agent_data): void
     {
-        $apps = $agent_data['app'] ?? [];
-
-        foreach (array_keys($apps) as $app_type) {
+        foreach (array_keys($agent_data['app'] ?? []) as $app_type) {
             if (in_array($app_type, self::AGENT_APPS)) {
                 $this->enableApplication($device, $app_type);
             }
         }
 
-        if (! empty($apps['memcached']) && is_string($apps['memcached'])) {
-            $memcached = json_decode($apps['memcached'], true);
-            $apps['memcached'] = is_array($memcached) ? $memcached : [];
-            foreach (array_keys($apps['memcached']) as $instance) {
-                $this->enableApplication($device, 'memcached', (string) $instance);
-            }
+        foreach (array_keys((array) ($agent_data['app']['memcached'] ?? [])) as $instance) {
+            $this->enableApplication($device, 'memcached', (string) $instance);
         }
 
-        if (! empty($agent_data['drbd'])) {
-            $drbd = [];
-            foreach (explode("\n", $agent_data['drbd']) as $line) {
-                [$drbd_dev, $drbd_data] = array_pad(explode(':', $line, 2), 2, '');
-                if (str_starts_with($drbd_dev, 'drbd')) {
-                    $drbd[$drbd_dev] = $drbd_data;
-                    $this->enableApplication($device, 'drbd', $drbd_dev);
-                }
-            }
-            $apps['drbd'] = $drbd;
+        foreach (array_keys((array) ($agent_data['app']['drbd'] ?? [])) as $drbd_dev) {
+            $this->enableApplication($device, 'drbd', (string) $drbd_dev);
         }
-
-        return $apps;
     }
 
     /**

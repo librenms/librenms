@@ -26,6 +26,106 @@
 
 namespace LibreNMS\OS;
 
-class Xos extends Shared\Extreme
+use App\Facades\PortCache;
+use App\Models\Port;
+use App\Models\PortVlan;
+use App\Models\Vlan;
+use Illuminate\Support\Collection;
+use LibreNMS\Discovery\Neighbors\Neighbor;
+use LibreNMS\Discovery\Neighbors\PortFinder;
+use LibreNMS\Interfaces\Discovery\NeighborPortResolution;
+use LibreNMS\Interfaces\Discovery\VlanDiscovery;
+use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Util\StringHelpers;
+use SnmpQuery;
+
+class Xos extends Shared\Extreme implements NeighborPortResolution, VlanDiscovery, VlanPortDiscovery
 {
+    /**
+     * XOS advertises ports as slot:port (or just port when standalone), the ifIndex is slot * 1000 + port
+     */
+    public function findNeighborPort(Neighbor $neighbor, PortFinder $ports): ?Port
+    {
+        if (! preg_match('/^(?:(\d+):)?(\d+)$/', $neighbor->portId, $matches)) {
+            return null;
+        }
+
+        $slot = (int) ($matches[1] ?: 1);
+
+        return $ports->byIfIndex($slot * 1000 + (int) $matches[2]);
+    }
+
+    /**
+     * Sensors in a port are named by the port
+     */
+    protected function entitySensorDescr(int $index, array $entities): string
+    {
+        $parent = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalContainedIn')->pluck()[$index] ?? null;
+        $alias = SnmpQuery::cache()->numeric()->walk('ENTITY-MIB::entAliasMappingIdentifier')->values()[".1.3.6.1.2.1.47.1.3.2.1.2.$parent.0"] ?? '';
+
+        if ($parent && preg_match('/^\.1\.3\.6\.1\.2\.1\.2\.2\.1\.1\.(\d+)$/', (string) $alias, $matches)) {
+            $ifName = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck()[$matches[1]] ?? '';
+
+            return ucwords($ifName . ' ' . str_replace(' Sensor', '', $entities[$index]['entPhysicalDescr'] ?? ''));
+        }
+
+        return parent::entitySensorDescr($index, $entities);
+    }
+
+    public function discoverVlans(): Collection
+    {
+        // Older EXOS releases do not implement Q-BRIDGE-MIB
+        if (($QBridgeMibVlans = parent::discoverVlans())->isNotEmpty()) {
+            return $QBridgeMibVlans;
+        }
+
+        return SnmpQuery::walk(['EXTREME-VLAN-MIB::extremeVlanIfDescr', 'EXTREME-VLAN-MIB::extremeVlanIfVlanId'])
+            ->mapTable(fn ($row, $vlanIfIndex) => new Vlan([
+                'vlan_vlan' => $row['EXTREME-VLAN-MIB::extremeVlanIfVlanId'] ?? null,
+                'vlan_name' => $row['EXTREME-VLAN-MIB::extremeVlanIfDescr'] ?? null,
+                'vlan_domain' => 1,
+                'vlan_type' => null,
+            ]))
+            ->filter(fn (Vlan $vlan) => $vlan->vlan_vlan !== null)
+            ->values();
+    }
+
+    public function discoverVlanPorts(Collection $vlans): Collection
+    {
+        if (($QBridgeMibPorts = parent::discoverVlanPorts($vlans))->isNotEmpty()) {
+            return $QBridgeMibPorts;
+        }
+
+        // VLAN ifIndex => 802.1Q VLAN ID
+        $vlanIds = SnmpQuery::walk('EXTREME-VLAN-MIB::extremeVlanIfVlanId')->table(1);
+        // VLAN ifIndex => stack slot => port bitmaps
+        $opaque = SnmpQuery::walk(['EXTREME-VLAN-MIB::extremeVlanOpaqueTaggedPorts', 'EXTREME-VLAN-MIB::extremeVlanOpaqueUntaggedPorts'])->table(2);
+
+        $ports = collect();
+
+        foreach ($opaque as $vlanIfIndex => $slots) {
+            $vlan = $vlanIds[$vlanIfIndex]['EXTREME-VLAN-MIB::extremeVlanIfVlanId'] ?? null;
+            if ($vlan === null) {
+                continue;
+            }
+
+            foreach ($slots as $slot => $bitmaps) {
+                foreach (['EXTREME-VLAN-MIB::extremeVlanOpaqueTaggedPorts' => 0, 'EXTREME-VLAN-MIB::extremeVlanOpaqueUntaggedPorts' => 1] as $oid => $untagged) {
+                    foreach (StringHelpers::bitsToIndices($bitmaps[$oid] ?? '') as $port) {
+                        // XOS ifIndex is slot * 1000 + port
+                        $ifIndex = ((int) $slot * 1000) + $port;
+
+                        $ports->push(new PortVlan([
+                            'vlan' => $vlan,
+                            'baseport' => $this->bridgePortFromIfIndex($ifIndex) ?: $ifIndex,
+                            'untagged' => $untagged,
+                            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()) ?? 0,
+                        ]));
+                    }
+                }
+            }
+        }
+
+        return $ports;
+    }
 }
