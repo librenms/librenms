@@ -23,16 +23,18 @@ class UserPermissionsController extends Controller
     public function edit(Request $request, User $user): View
     {
         $this->authorize('manage', $user);
-        $this->validate($request, ['tab' => Rule::in(['device', 'device-group', 'port', 'bill'])]);
+        $this->validate($request, ['tab' => Rule::in(['device', 'device-group', 'port', 'sensor', 'bill'])]);
         $tab = $request->string('tab', 'device');
 
         $deviceViewAll = Gate::forUser($user)->allows('device.viewAll');
         $portViewAll = Gate::forUser($user)->allows('port.viewAll');
+        $sensorViewAll = Gate::forUser($user)->allows('sensor.viewAll');
         $billViewAll = Gate::forUser($user)->allows('bill.viewAll');
 
         $devices = $deviceViewAll ? new Collection : Device::hasAccess($user)->get();
         $groups = $deviceViewAll ? new Collection : $user->deviceGroups;
         $ports = $portViewAll ? new Collection : $user->portsOwned->load('device');
+        $sensors = $sensorViewAll ? new Collection : $user->sensorsOwned->load('device');
         $bills = $billViewAll ? new Collection : $user->bills;
 
         $allString = __('all');
@@ -44,10 +46,12 @@ class UserPermissionsController extends Controller
             'devicePermissions' => $devices,
             'deviceGroupPermissions' => $groups,
             'portPermissions' => $ports,
+            'sensorPermissions' => $sensors,
             'billPermissions' => $bills,
             'deviceCount' => $deviceViewAll ? $allString : $devices->count(),
             'deviceGroupCount' => $deviceViewAll ? $allString : $groups->count(),
             'portCount' => $portViewAll ? $allString : $ports->count(),
+            'sensorCount' => $sensorViewAll ? $allString : $sensors->count(),
             'billCount' => $billViewAll ? $allString : $bills->count(),
         ]);
     }
@@ -134,6 +138,31 @@ class UserPermissionsController extends Controller
         Permissions::invalidateCache();
 
         return redirect()->route('users.permissions.edit', [$user, 'tab' => 'port']);
+    }
+
+    public function attachSensor(Request $request, User $user): RedirectResponse
+    {
+        $this->authorize('manage', $user);
+
+        $validated = $request->validate([
+            'sensor_id' => ['required', 'integer', 'exists:sensors,sensor_id'],
+        ]);
+
+        // record the direct grant even with device access, so it survives removal of the device grant
+        $user->sensorsOwned()->syncWithoutDetaching($validated['sensor_id']);
+        Permissions::invalidateCache();
+
+        return redirect()->route('users.permissions.edit', [$user, 'tab' => 'sensor']);
+    }
+
+    public function detachSensor(User $user, int $sensor): RedirectResponse
+    {
+        $this->authorize('manage', $user);
+
+        $user->sensorsOwned()->detach($sensor);
+        Permissions::invalidateCache();
+
+        return redirect()->route('users.permissions.edit', [$user, 'tab' => 'sensor']);
     }
 
     public function attachBill(Request $request, User $user): RedirectResponse

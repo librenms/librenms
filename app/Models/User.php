@@ -225,6 +225,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Sensor, $this>
+     */
+    public function sensorsOwned(): BelongsToMany
+    {
+        return $this->belongsToMany(Sensor::class, 'sensors_perms', 'user_id', 'sensor_id');
+    }
+
+    /**
      * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Dashboard, $this>
      */
     public function dashboards(): HasMany

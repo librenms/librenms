@@ -11,6 +11,7 @@
  */
 
 use App\Models\Sensor;
+use Illuminate\Support\Facades\Gate;
 
 $multisensor_sensors = [];
 
@@ -28,8 +29,8 @@ if (! $auth) {
             break;
         }
 
-        // Check if user has permission to view this sensor's device
-        if (! device_permitted($sensor->device_id)) {
+        // Check if user can view this sensor through its device or a direct share
+        if (! device_permitted($sensor->device_id) && ! Gate::allows('view', $sensor)) {
             $auth = false;
             break;
         }
