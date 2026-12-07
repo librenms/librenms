@@ -235,6 +235,34 @@ class Rrd extends BaseDatastore
     }
 
     /**
+     * Rename data sources in an existing rrd file, keeping their data
+     *
+     * @param  array<string, string>  $names  old data source name => new name
+     * @return bool true if the data sources were renamed
+     */
+    public function renameDataSources(RrdPath $rrd, array $names): bool
+    {
+        if ($this->isSuspended() || empty($names)) {
+            return false;
+        }
+
+        $stat = Measurement::start('other');
+        try {
+            $this->backend()->renameDataSources($rrd, $names);
+
+            return true;
+        } catch (RrdException $e) {
+            if (! $e instanceof RrdNotFoundException) {
+                Log::debug('RRD data source rename failed: ' . $e->getMessage());
+            }
+
+            return false;
+        } finally {
+            $this->recordStatistic($stat->end());
+        }
+    }
+
+    /**
      * Get the name of the port rrd file.  For alternate rrd, specify the suffix.
      */
     public function portName(int $port_id, ?string $suffix = null): string

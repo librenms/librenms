@@ -3,10 +3,12 @@
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\DBTestCase;
+use Mockery;
 
 final class ServicePollTest extends DBTestCase
 {
@@ -24,6 +26,8 @@ final class ServicePollTest extends DBTestCase
         file_put_contents("$this->plugins/check_echo", "#!/bin/sh\necho \"\$3\"\n");
         chmod("$this->plugins/check_echo", 0755);
         LibrenmsConfig::set('nagios_plugins', $this->plugins);
+        // the graph data is not under test, don't write rrd files
+        $this->app->instance('Datastore', Mockery::spy());
     }
 
     protected function tearDown(): void
@@ -45,6 +49,37 @@ final class ServicePollTest extends DBTestCase
         $this->poll($service);
 
         $this->assertSame(['new' => ['uom' => 's', 'full_name' => 'new']], json_decode($service->refresh()->service_ds, true));
+    }
+
+    public function testRrdDataSourcesAreRenamedWithThePerformanceData(): void
+    {
+        LibrenmsConfig::set('rrd.enable', true);
+        $service = $this->service('OK|old=1s other=2s');
+        $service->service_ds = json_encode(['old' => ['uom' => 's', 'full_name' => 'old'], 'other' => ['uom' => 's', 'full_name' => 'other']]);
+        $service->service_param = "'OK|new=1s other=2s'";
+        $service->save();
+        $rrd = Rrd::name($service->device->hostname, ['services', $service->service_id]);
+        Rrd::partialMock()->shouldReceive('renameDataSources')->once()
+            ->withArgs(fn ($path, array $names) => (string) $path === (string) $rrd && $names === ['old' => 'new'])
+            ->andReturnTrue();
+
+        $this->poll($service);
+
+        $this->assertSame(['new', 'other'], array_keys(json_decode($service->refresh()->service_ds, true)));
+    }
+
+    public function testRrdDataSourcesAreNotRenamedWhenTheirNumberChanges(): void
+    {
+        LibrenmsConfig::set('rrd.enable', true);
+        $service = $this->service('OK|old=1s');
+        $service->service_ds = json_encode(['old' => ['uom' => 's', 'full_name' => 'old']]);
+        $service->service_param = "'OK|new=1s other=2s'";
+        $service->save();
+        Rrd::partialMock()->shouldNotReceive('renameDataSources');
+
+        $this->poll($service);
+
+        $this->assertSame(['new', 'other'], array_keys(json_decode($service->refresh()->service_ds, true)));
     }
 
     public function testDataSourcesAreKeptWithoutPerformanceData(): void

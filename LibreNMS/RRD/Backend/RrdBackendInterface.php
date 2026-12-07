@@ -82,6 +82,16 @@ interface RrdBackendInterface
     public function tune(RrdPath $rrd, array $limits): void;
 
     /**
+     * Rename data sources in an existing file, keeping their data.
+     *
+     * @param  array<string, string>  $names  old data source name => new name
+     *
+     * @throws RrdNotFoundException if the file does not exist
+     * @throws RrdException
+     */
+    public function renameDataSources(RrdPath $rrd, array $names): void;
+
+    /**
      * Gets the timestamp of the last update to the RRD file
      *
      * @throws RrdException if the store can not be checked

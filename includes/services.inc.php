@@ -1,6 +1,7 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Eventlog;
 use App\Models\Service;
 use LibreNMS\Alert\AlertRules;
@@ -53,6 +54,7 @@ function poll_service($service)
         $service_ds = json_encode($DS);
         if ($service['service_ds'] !== $service_ds) {
             $update['service_ds'] = $service_ds;
+            rename_service_rrd_ds($service, $rrd_name, array_keys($DS));
         }
 
         // rrd definition
@@ -112,6 +114,32 @@ function poll_service($service)
     }
 
     return true;
+}
+
+/**
+ * The rrd file keeps the data source names it was created with and values are written to it by position.
+ * When a check renames its performance data, rename the data sources too, so the graphs find the new names.
+ *
+ * @param  array<string, mixed>  $service
+ * @param  array<int, string|int>  $rrd_name
+ * @param  array<int, string|int>  $new_names
+ */
+function rename_service_rrd_ds(array $service, array $rrd_name, array $new_names): void
+{
+    $stored = (string) $service['service_ds'];
+    $old_names = array_keys(json_decode($stored, true) ?? json_decode(htmlspecialchars_decode($stored), true) ?? []);
+    if (count($old_names) !== count($new_names) || ! Rrd::isEnabled()) {
+        return;
+    }
+
+    $names = [];
+    foreach ($old_names as $position => $old_name) {
+        if ((string) $old_name !== (string) $new_names[$position]) {
+            $names[(string) $old_name] = (string) $new_names[$position];
+        }
+    }
+
+    Rrd::renameDataSources(Rrd::name($service['hostname'], $rrd_name), $names);
 }
 
 function check_service($command, ?callable $parser = null)

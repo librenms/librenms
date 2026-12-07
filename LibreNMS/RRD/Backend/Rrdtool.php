@@ -139,6 +139,16 @@ class Rrdtool implements RrdBackendInterface
     }
 
     /**
+     * @param  array<string, string>  $names
+     *
+     * @throws RrdException
+     */
+    public function renameDataSources(RrdPath $rrd, array $names): void
+    {
+        $this->run('tune', $rrd->relativePath(), $this->renameArguments($names));
+    }
+
+    /**
      * @throws RrdException
      */
     public function last(RrdPath $rrd): int
@@ -284,6 +294,20 @@ class Rrdtool implements RrdBackendInterface
             if (array_key_exists('max', $limit)) {
                 array_push($arguments, '--maximum', $ds . ':' . ($limit['max'] ?? 'U'));
             }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * @param  array<string, string>  $names
+     * @return string[]
+     */
+    protected function renameArguments(array $names): array
+    {
+        $arguments = [];
+        foreach ($names as $old => $new) {
+            array_push($arguments, '--data-source-rename', $old . ':' . $new);
         }
 
         return $arguments;
