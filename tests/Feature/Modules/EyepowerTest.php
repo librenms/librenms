@@ -72,6 +72,39 @@ final class EyepowerTest extends InMemoryDbTestCase
         $this->assertSame(36, $device->sensors()->count());
     }
 
+    #[TestWith([255, 255, []])]
+    #[TestWith([0, 255, ['temperature']])]
+    #[TestWith([255, 0, ['humidity']])]
+    public function testAbsentExternalReadingsAreOmittedFromDiscoveryAndPolling(int $temperature, int $humidity, array $available): void
+    {
+        [$port, $pid] = $this->peer(temperature: $temperature, humidity: $humidity);
+        $device = new Device(['hostname' => '127.0.0.1']);
+        $method = new \LibreNMS\Polling\Method\Methods\EyepowerPollingMethod;
+        $config = $method->config($device, new DevicePollingMethod(['settings' => ['port' => $port]]));
+        try {
+            $result = $method->probe($device, $config);
+            $this->assertTrue($result->isSuccess());
+            $source = $method->dataSource($device, $config, $result);
+            $discovered = $source->discoverSensors([\LibreNMS\Enum\SensorType::Temperature, \LibreNMS\Enum\SensorType::Humidity]);
+            $this->assertSame($available, $discovered->where('sensor_index', 'external')->pluck('sensor_class')->values()->all());
+
+            $sensors = new \Illuminate\Database\Eloquent\Collection;
+            $expected = [];
+            foreach ([1 => 'temperature', 2 => 'humidity'] as $id => $class) {
+                $sensor = new \App\Models\Sensor(['sensor_class' => $class, 'sensor_index' => 'external']);
+                $sensor->sensor_id = $id;
+                $sensors->push($sensor);
+                if (in_array($class, $available, true)) {
+                    $expected[$id] = 0;
+                }
+            }
+            $this->assertSame($expected, $source->pollSensors($sensors));
+        } finally {
+            pcntl_waitpid($pid, $status);
+        }
+        $this->assertSame(0, pcntl_wexitstatus($status));
+    }
+
     public function testEnrollmentIdentifiesTheDeviceAndReadsItsSerial(): void
     {
         [$port, $pid] = $this->peer();
@@ -123,7 +156,7 @@ final class EyepowerTest extends InMemoryDbTestCase
     }
 
     /** @return array{int, int} */
-    private function peer(string $mode = 'success'): array
+    private function peer(string $mode = 'success', int $temperature = 0, int $humidity = 0): array
     {
         $listener = stream_socket_server('tcp://127.0.0.1:0');
         $this->assertIsResource($listener);
@@ -145,6 +178,8 @@ final class EyepowerTest extends InMemoryDbTestCase
         $serial = "\xfa\x21\x10\x12\x34\x56";
         $env = str_repeat("\0", 22);
         $env[15] = chr(27);
+        $env[18] = chr($temperature);
+        $env[21] = chr($humidity);
         $measurements = substr_replace(str_repeat("\0", 52), "\x08\xfd", 2, 2);
         $power = substr_replace(str_repeat("\0", 32), "\x80\x19", 2, 2);
         foreach ([

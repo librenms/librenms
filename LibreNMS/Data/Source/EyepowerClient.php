@@ -4,6 +4,9 @@ namespace LibreNMS\Data\Source;
 
 use RuntimeException;
 
+/**
+ * @see https://www.eyepowerlimited.co.uk/wp-content/uploads/eyePower-Technical-Manual-V2.03.pdf#page=23
+ */
 final class EyepowerClient
 {
     private const string DLE = "\x10";
@@ -35,15 +38,20 @@ final class EyepowerClient
         $sensors = [
             'temperature' => [
                 'internal' => ['Internal', ord($environment[15])],
-                'external' => ['External', ord($environment[18])],
             ],
-            'humidity' => ['external' => ['External', ord($environment[21])]],
             'voltage' => [
                 'main_12v' => ['Main 12V', ord($environment[6]) / 10],
                 'input_main' => ['Main Input', $this->word($measurement, 2) / 10],
                 'input_backup' => ['Backup Input', $this->word($measurement, 4) / 10],
             ],
         ];
+
+        // The 0x81 environment reply uses 0xff for an absent 1-Wire reading.
+        foreach (['temperature' => 18, 'humidity' => 21] as $class => $offset) {
+            if ($environment[$offset] !== "\xff") {
+                $sensors[$class]['external'] = ['External', ord($environment[$offset])];
+            }
+        }
 
         for ($outlet = 0; $outlet < 14; $outlet++) {
             $index = sprintf('outlet_%02d', $outlet + 1);
