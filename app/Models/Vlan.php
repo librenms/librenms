@@ -10,7 +10,12 @@ class Vlan extends DeviceRelatedModel
 {
     use HasFactory, Filterable;
     protected $primaryKey = 'vlan_id';
-    protected array $filterable = ['vlan_vlan'];
+    protected array $filterable = [
+        'device_id',
+        'vlan_vlan',
+        'vlan_name',
+        'device.groups.id',
+    ];
     public $timestamps = false;
     protected $fillable = [
         'device_id',
@@ -20,6 +25,39 @@ class Vlan extends DeviceRelatedModel
         'vlan_type',
         'vlan_state',
     ];
+
+    /**
+     * @return array<array{key: string, label: string, type: string, search?: bool, endpoint?: string}>
+     */
+    public static function filterFieldDefinitions(): array
+    {
+        return [
+            [
+                'key' => 'vlan_name',
+                'label' => __('VLAN name'),
+                'type' => 'text',
+                'search' => true,
+            ],
+            [
+                'key' => 'vlan_vlan',
+                'label' => __('VLAN'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.vlan'),
+            ],
+            [
+                'key' => 'device.groups.id',
+                'label' => __('device.device_group'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.device-group'),
+            ],
+            [
+                'key' => 'device_id',
+                'label' => __('Device'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.device'),
+            ],
+        ];
+    }
 
     public function ports(): HasMany
     {
