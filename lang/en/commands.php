@@ -348,6 +348,9 @@ return [
     'maintenance:cache-peeringdb' => [
         'description' => 'Cache PeeringDB exchange and peer data for the local ASNs',
     ],
+    'maintenance:cleanup' => [
+        'description' => 'Run all cleanup commands',
+    ],
     'maintenance:cleanup-database' => [
         'description' => 'Database cleanup of orphaned items.',
     ],

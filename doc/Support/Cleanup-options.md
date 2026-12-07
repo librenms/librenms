@@ -51,3 +51,9 @@ If you add and remove subnets, the database can hold subnets without IP
 addresses. The `networks_purge` option removes these unused networks
 from the database.
 
+## Run All Cleanups
+
+The individual cleanup commands are scheduled by the Laravel scheduler.
+To run them all on demand, use `lnms maintenance:cleanup`. This command
+is not scheduled itself.
+
