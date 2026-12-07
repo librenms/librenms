@@ -66,10 +66,11 @@ trait SafHpiSensors
         // saHpiCurrentSensorStateTable, indexed by domain, resource and sensor number
         $states = $this->walkSafHpiColumns("$base.4.9.3.1", [3 => 'value', 4 => 'event']);
         // threshold tables, same index as saHpiSensorTable
+        // a partial walk would put a fallback limit in place of a missing one, so a timeout fails discovery
         $limits = $this->walkSafHpiColumns("$base.4.9", [
             '9.1.4' => 'lowCritical', '10.1.4' => 'lowMajor', '11.1.4' => 'lowMinor',
             '12.1.4' => 'upCritical', '13.1.4' => 'upMajor', '14.1.4' => 'upMinor',
-        ], false);
+        ]);
 
         // saHpiSensorType => class and the saHpiSensorBaseUnits it must have, the MIB enums are the HPI values plus one
         $numeric = [
