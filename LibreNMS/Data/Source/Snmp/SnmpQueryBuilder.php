@@ -425,7 +425,18 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             Cache::driver('array')->put('SnmpQuery_cache_performance', $cache_performance);
         }
 
-        return Cache::driver('device')->rememberForever($key, $execute);
+        $cached = Cache::driver('device')->get($key);
+        if ($cached instanceof SnmpResponse) {
+            return $cached;
+        }
+
+        // keep only answered queries, the next query of unanswered data has to see (and report) the failure
+        $response = $execute();
+        if (! $response->hasConnectionError()) {
+            Cache::driver('device')->forever($key, $response);
+        }
+
+        return $response;
     }
 
     /**

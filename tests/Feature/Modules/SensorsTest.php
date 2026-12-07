@@ -467,6 +467,17 @@ EOT;
         TrackSnmpConnectionErrors::throwIfAnyFailed(fn () => snmp_get($device, 'IF-MIB::ifDescr.1', '-Oqv'));
     }
 
+    public function testLegacyQueriesAnEarlierModuleCouldNotGetAreTracked(): void
+    {
+        DeviceCache::setPrimary($this->device->device_id);
+        // every walk times out, an earlier module (like transceivers) runs the same cached walk as the legacy include
+        $this->fakeSnmpTimeout(fn (array $oids): bool => false);
+        \SnmpQuery::cache()->walk('IF-MIB::ifDescr');
+
+        $this->expectException(SnmpConnectionException::class);
+        TrackSnmpConnectionErrors::throwIfAnyFailed(fn () => \SnmpQuery::cache()->walk('IF-MIB::ifDescr'));
+    }
+
     public function testSnmpSensorsAreNotRecordedWhenTheDeviceDoesNotAnswer(): void
     {
         $os = $this->makeOs([PollingMethodType::Snmp]);

@@ -176,6 +176,29 @@ class SnmpQueryTest extends TestCase
         $this->assertSame(['sysDescr.0' => 'CachedLinux'], $second->values());
     }
 
+    public function testCacheDoesNotKeepUnansweredQueries(): void
+    {
+        Cache::flush();
+
+        // a later query must see the failure, it is the only way to know the data is missing
+        $mockBackend = $this->mockBackend();
+        $mockBackend->shouldReceive('get')
+            ->twice()
+            ->withArgs(fn (string $target, array $oids) => $oids === ['sysDescr.0'])
+            ->andReturn(
+                new SnmpResponse([], 'Timeout: No Response from udp:10.1.2.3:161', 1),
+                new SnmpResponse(['sysDescr.0' => 'Linux']),
+            );
+
+        $query = new SnmpQueryBuilder($mockBackend)
+            ->device($this->device)
+            ->cache();
+
+        $this->assertTrue($query->get('sysDescr.0')->hasConnectionError());
+        $this->assertSame(['sysDescr.0' => 'Linux'], $query->get('sysDescr.0')->values());
+        $this->assertSame(['sysDescr.0' => 'Linux'], $query->get('sysDescr.0')->values());
+    }
+
     public function testTranslateDelegatesToTranslateBackend(): void
     {
         $mockBackend = $this->mockBackend();
