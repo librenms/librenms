@@ -252,6 +252,9 @@ groups:
         - vminfo.view
         - vminfo.update
 
+    vulnerability:
+        - vulnerability.view
+
     wireless-sensor:
         - wireless-sensor.viewAll
         - wireless-sensor.view

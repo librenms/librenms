@@ -1,4 +1,7 @@
 os: nxos
+cpe:
+    vendor: cisco
+    product: nx-os
 group: cisco
 text: 'Cisco NX-OS'
 type: network

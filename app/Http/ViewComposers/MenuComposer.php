@@ -48,6 +48,7 @@ use App\Models\Sensor;
 use App\Models\Storage;
 use App\Models\UserPref;
 use App\Models\Vlan;
+use App\Models\Cve;
 use App\Models\Vminfo;
 use App\Models\WirelessSensor;
 use Illuminate\Support\Collection;
@@ -107,6 +108,8 @@ class MenuComposer
             Location::hasAccess($user)->where('location', '!=', '')->orderBy('location')->get(['location', 'id']) :
             new Collection();
         $vars['show_vmwinfo'] = $user->can('viewAny', \App\Models\Vminfo::class) && Vminfo::hasAccess($user)->exists();
+        $vars['show_vulnerabilities'] = $user->can('vulnerability.view')
+            && Cve::query()->whereHas('devices', fn ($query) => $query->hasAccess($user))->exists();
         $vars['show_device_extra_divider'] = $vars['show_vmwinfo']
             || $user->can('viewAny', \App\Models\DeviceGroup::class)
             || $user->can('device.update');

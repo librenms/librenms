@@ -1,4 +1,7 @@
 os: ios
+cpe:
+    vendor: cisco
+    product: ios
 group: cisco
 text: 'Cisco IOS'
 type: network

@@ -1,4 +1,7 @@
 os: routeros
+cpe:
+    vendor: mikrotik
+    product: routeros
 text: 'Mikrotik RouterOS'
 icon: mikrotik
 group: mikrotik

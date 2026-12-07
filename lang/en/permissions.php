@@ -360,6 +360,11 @@ return [
         'update' => ['label' => 'Edit virtual machines', 'description' => 'Change virtual machine data.'],
     ],
 
+    'vulnerability' => [
+        'title' => 'Vulnerabilities',
+        'view' => ['label' => 'View vulnerabilities', 'description' => 'See known CVEs on the vulnerabilities page and for devices the user can access.'],
+    ],
+
     'wireless-sensor' => [
         'title' => 'Wireless Sensors',
         'viewAll' => ['label' => 'View all wireless sensors', 'description' => 'See wireless sensors on every device.'],

@@ -1,4 +1,7 @@
 os: arista_eos
+cpe:
+    vendor: arista
+    product: eos
 text: 'Arista EOS'
 type: network
 icon: arista

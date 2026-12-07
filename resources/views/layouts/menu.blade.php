@@ -182,6 +182,10 @@
                             <li><a href="{{ route('vminfo.index') }}"><i
                                         class="fa fa-cog fa-fw fa-lg"></i> {{ __('Virtual Machines') }}</a></li>
                         @endif
+                        @if($show_vulnerabilities)
+                            <li><a href="{{ route('vulnerabilities.index') }}"><i
+                                        class="fa fa-shield fa-fw fa-lg"></i> {{ __('Vulnerabilities') }}</a></li>
+                        @endif
                         @canany(['device.create', 'device.delete'])
                         <li role="presentation" class="divider"></li>
                         @endcanany
