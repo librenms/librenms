@@ -165,7 +165,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::resource('port', PortController::class)->only('update');
     Route::put('port/{port}/notes', [PortController::class, 'notes'])->name('port.notes.update');
     Route::get('port/{port}/popup', App\Http\Controllers\PortPopupController::class)->name('port.popup');
-    Route::get('vlans', [App\Http\Controllers\VlansController::class, 'index'])->name('vlans.index');
+    Route::get('vlans', [App\Http\Controllers\VlansController::class, 'index'])->middleware('saved-filter:vlans')->name('vlans.index');
     Route::prefix('routing')->name('routing.')->middleware('can:viewAny,App\Models\Route')->group(function (): void {
         Route::get('bgp', Routing\BgpController::class)->name('bgp');
         Route::get('cef', Routing\CefController::class)->name('cef');
@@ -561,6 +561,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::get('device-field', Select\DeviceFieldController::class)->name('ajax.select.device-field');
             Route::get('device-group', Select\DeviceGroupController::class)->name('ajax.select.device-group');
             Route::get('port-group', Select\PortGroupController::class)->name('ajax.select.port-group');
+            Route::get('vlan', Select\VlanController::class)->name('ajax.select.vlan');
             Route::get('eventlog', Select\EventlogController::class)->name('ajax.select.eventlog');
             Route::get('graph', Select\GraphController::class)->name('ajax.select.graph');
             Route::get('graph-aggregate', Select\GraphAggregateController::class)->name('ajax.select.graph-aggregate');
