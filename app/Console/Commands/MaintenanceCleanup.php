@@ -23,7 +23,7 @@ class MaintenanceCleanup extends LnmsCommand
             'maintenance:cleanup-database',
             'maintenance:cleanup-networks',
             'maintenance:cleanup-rrd',
-            'maintenance:cleanup-syslog'
+            'maintenance:cleanup-syslog',
         ];
 
         foreach ($commands as $command) {
