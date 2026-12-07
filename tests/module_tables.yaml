@@ -18,7 +18,7 @@ ports:
 cipsec-tunnels:
     ipsec_tunnels:
         excluded_fields: [local_addr, tunnel_id, device_id]
-        order_by: peer_addr
+        order_by: peer_addr, tunnel_index
 cisco-pw:
     pseudowires:
         excluded_fields: [pseudowire_id, device_id, port_id, peer_device_id]
