@@ -24,6 +24,8 @@ tags:
     description: Monitored devices and their relationships.
   - name: Ports
     description: Monitored interfaces and their relationships.
+  - name: Address Tables
+    description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
 paths:
@@ -245,6 +247,206 @@ paths:
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
       responses: *deviceResponses
+  /fdb-entries:
+    get:
+      tags: [Address Tables]
+      operationId: listFdbEntries
+      summary: List FDB entries
+      description: |
+        Returns the forwarding database (MAC address table) entries visible to the token's
+        user. Supported filter fields are `id`, `search`, `device`, `port`, `macAddress`,
+        and `vlan`. The `search` filter matches the MAC address. MAC address filters accept
+        any common notation, such as `00:0a:1f:a3:cc:14` or `000a.1fa3.cc14`.
+
+        Users with `port.viewAll` can list all entries. Users with `port.view` can list
+        entries on devices or ports they can access.
+      parameters:
+        - $ref: '#/components/parameters/FdbEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+        - $ref: '#/components/parameters/FdbEntrySort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterDevice'
+        - $ref: '#/components/parameters/FilterMacAddress'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of FDB entries.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/FdbEntryCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /fdb-entries/{fdbEntry}:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntry
+      summary: Show an FDB entry
+      parameters:
+        - $ref: '#/components/parameters/FdbEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+      responses:
+        '200':
+          description: A single FDB entry.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/FdbEntryDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /fdb-entries/{fdbEntry}/device:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntryDevice
+      summary: Show an FDB entry's device
+      description: Requires permission to view both the entry and its device.
+      parameters:
+        - $ref: '#/components/parameters/DeviceFields'
+      responses: *deviceResponses
+  /fdb-entries/{fdbEntry}/port:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntryPort
+      summary: Show an FDB entry's port
+      description: |
+        Requires permission to view both the entry and its port. An entry learned on an
+        unknown port returns null data.
+      parameters:
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/IncludeDevice'
+      responses:
+        '200':
+          description: A single port, or null data when the entry has no port.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries:
+    get:
+      tags: [Address Tables]
+      operationId: listArpEntries
+      summary: List ARP entries
+      description: |
+        Returns the IPv4 ARP table entries visible to the token's user. Supported filter
+        fields are `id`, `search`, `device`, `port`, `ipAddress`, `macAddress`, and
+        `contextName`. The `search` filter matches the IP or MAC address. MAC address
+        filters accept any common notation, such as `00:0a:1f:a3:cc:14` or `000a.1fa3.cc14`.
+
+        Users with `port.viewAll` can list all entries. Users with `port.view` can list
+        entries on devices or ports they can access.
+      parameters:
+        - $ref: '#/components/parameters/ArpEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+        - $ref: '#/components/parameters/ArpEntrySort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterDevice'
+        - $ref: '#/components/parameters/FilterMacAddress'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of ARP entries.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/ArpEntryCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries/{arpEntry}:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntry
+      summary: Show an ARP entry
+      parameters:
+        - $ref: '#/components/parameters/ArpEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+      responses:
+        '200':
+          description: A single ARP entry.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/ArpEntryDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries/{arpEntry}/device:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntryDevice
+      summary: Show an ARP entry's device
+      description: Requires permission to view both the entry and its device.
+      parameters:
+        - $ref: '#/components/parameters/DeviceFields'
+      responses: *deviceResponses
+  /arp-entries/{arpEntry}/port:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntryPort
+      summary: Show an ARP entry's port
+      description: |
+        Requires permission to view both the entry and its port. An entry whose port is
+        no longer known returns null data.
+      parameters:
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/IncludeDevice'
+      responses:
+        '200':
+          description: A single port, or null data when the entry has no port.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /routing/isis-adjacencies:
     get:
       tags: [Routing]
@@ -455,6 +657,59 @@ components:
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: eth0, x-disabled: true }
+    FilterMacAddress:
+      name: filter[macAddress]
+      in: query
+      description: Match a MAC address exactly, in any common notation.
+      schema: { type: string, maxLength: 255 }
+      examples:
+        default: { value: '00:0a:1f:a3:cc:14', x-disabled: true }
+    FdbEntryId:
+      name: fdbEntry
+      in: path
+      required: true
+      description: Numeric FDB entry ID.
+      schema: { type: integer, minimum: 1 }
+    FdbEntryFields:
+      name: fields[fdb-entries]
+      in: query
+      description: Comma-separated names of FDB entry attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'macAddress,vlan,port', x-disabled: true }
+    FdbEntrySort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `macAddress`, `vlan`, `createdAt`, and `updatedAt`.
+        The entry ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'vlan,-updatedAt', x-disabled: true }
+    ArpEntryId:
+      name: arpEntry
+      in: path
+      required: true
+      description: Numeric ARP entry ID.
+      schema: { type: integer, minimum: 1 }
+    ArpEntryFields:
+      name: fields[arp-entries]
+      in: query
+      description: Comma-separated names of ARP entry attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'ipAddress,macAddress,port', x-disabled: true }
+    ArpEntrySort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `ipAddress`, `macAddress`, and `contextName`. The IP address
+        sorts as text. The entry ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'contextName,ipAddress', x-disabled: true }
     IsisAdjacencyId:
       name: isisAdjacency
       in: path
@@ -704,6 +959,121 @@ components:
     InterfaceStatus:
       type: [string, 'null']
       enum: [up, down, testing, unknown, dormant, notPresent, lowerLayerDown, null]
+    FdbEntryDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/FdbEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    FdbEntryCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/FdbEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    FdbEntry:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: fdb-entries }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            macAddress: { type: string, description: 'MAC address as 12 hex digits without separators, such as 000a1fa3cc14.' }
+            vlan: { type: [integer, 'null'], description: VLAN ID the address was learned in. Null when the device does not report one. }
+            createdAt: { $ref: '#/components/schemas/NullableDateTime', description: When the address was first seen. }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime', description: When the address was last seen. }
+        relationships:
+          type: object
+          properties:
+            device:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related device identifier when the relationship is requested.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: devices }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+            port:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related port identifier when the relationship is requested, or null when the address was learned on an unknown port.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: ports }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+    ArpEntryDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ArpEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    ArpEntryCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/ArpEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    ArpEntry:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: arp-entries }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            ipAddress: { type: string, description: IPv4 address. }
+            macAddress: { type: string, description: 'MAC address as 12 hex digits without separators, such as 000a1fa3cc14.' }
+            contextName: { type: [string, 'null'], description: 'SNMP context the entry was read from, such as a VRF. Null or empty for the default context.' }
+        relationships:
+          type: object
+          properties:
+            device:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related device identifier when the relationship is requested, or null when the entry has no device.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: devices }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+            port:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related port identifier when the relationship is requested, or null when the port is no longer known.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: ports }
+                    id: { $ref: '#/components/schemas/ResourceId' }
     IsisAdjacencyDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'

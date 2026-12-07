@@ -144,6 +144,35 @@ class ResourceRequest extends FormRequest
     }
 
     /**
+     * Converts MAC addresses in any common notation to the stored 12 digit hex form.
+     * Partial addresses are allowed for the pattern operators.
+     *
+     * @return Closure(mixed, string): (string|list<string>|null)
+     */
+    public static function macAddressFilter(): Closure
+    {
+        $convert = function (mixed $value): ?string {
+            $mac = strtolower(str_replace([':', '-', '.', ' '], '', (string) $value));
+
+            return ctype_xdigit($mac) && strlen($mac) <= 12 ? $mac : null;
+        };
+
+        return function (mixed $value, string $operator) use ($convert): string|array|null {
+            if (in_array($operator, ['is_empty', 'is_not_empty'], true)) {
+                return '';
+            }
+
+            if (! is_array($value)) {
+                return $convert($value);
+            }
+
+            $values = array_map($convert, array_values($value));
+
+            return in_array(null, $values, true) ? null : $values;
+        };
+    }
+
+    /**
      * Converted values are no longer strings, so split set operator lists first.
      * A null conversion means the value or the operator is not supported.
      *

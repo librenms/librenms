@@ -7,8 +7,10 @@ use App\Http\Requests\Api\V1\ResourceRequest;
 use App\Http\Resources\Api\V1\DeviceResource;
 use App\Http\Resources\Api\V1\ResourceCollection;
 use App\Models\Device;
+use App\Models\Ipv4Mac;
 use App\Models\IsisAdjacency;
 use App\Models\Port;
+use App\Models\PortsFdb;
 
 class DeviceController extends Controller
 {
@@ -76,5 +78,27 @@ class DeviceController extends Controller
         abort_if($isisAdjacency->device === null, 404);
 
         return $this->show($request, $isisAdjacency->device);
+    }
+
+    /**
+     * The device of an FDB entry, for the entry's device relationship.
+     */
+    public function showForFdbEntry(ResourceRequest $request, PortsFdb $fdbEntry): DeviceResource
+    {
+        $this->authorize('view', $fdbEntry);
+        abort_if($fdbEntry->device === null, 404);
+
+        return $this->show($request, $fdbEntry->device);
+    }
+
+    /**
+     * The device of an ARP entry, for the entry's device relationship.
+     */
+    public function showForArpEntry(ResourceRequest $request, Ipv4Mac $arpEntry): DeviceResource
+    {
+        $this->authorize('view', $arpEntry);
+        abort_if($arpEntry->device === null, 404);
+
+        return $this->show($request, $arpEntry->device);
     }
 }

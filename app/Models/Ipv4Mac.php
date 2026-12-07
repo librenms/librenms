@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -9,8 +11,25 @@ use LibreNMS\Interfaces\Models\Keyable;
 
 class Ipv4Mac extends PortRelatedModel implements Keyable
 {
+    use Filterable;
     use HasFactory;
+
     protected $table = 'ipv4_mac';
+
+    /**
+     * Columns the v1 API may filter on, see App\Http\Controllers\Api\V1\ArpEntryController.
+     *
+     * @var list<string>
+     */
+    protected array $filterable = [
+        'id',
+        'device_id',
+        'port_id',
+        'mac_address',
+        'ipv4_address',
+        'context_name',
+        'search',
+    ];
     public $timestamps = false;
     protected $fillable = [
         'port_id',
@@ -65,5 +84,21 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
     public function getCompositeKey(): string
     {
         return $this->getAttribute('port_id') . '_' . $this->getAttribute('ipv4_address');
+    }
+
+    /**
+     * The v1 API search filter: IP address, or MAC address in any common notation.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $mac = is_string($value) ? str_replace([':', '-', '.', ' '], '', $value) : $value;
+        $boolean = ($config['not'] ?? false) ? 'and' : 'or';
+
+        $query->where(function (Builder $q) use ($value, $mac, $config, $boolean): void {
+            $this->applyQueryLogic($q, $this->qualifyColumn('ipv4_address'), $value, $config, $boolean);
+            if ($mac !== '') {
+                $this->applyQueryLogic($q, $this->qualifyColumn('mac_address'), $mac, $config, $boolean);
+            }
+        });
     }
 }
