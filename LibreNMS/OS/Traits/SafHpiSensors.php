@@ -6,7 +6,7 @@
  * Sensors of the SA Forum Hardware Platform Interface (HPI) SNMP agent, HPI-B0101-MIB.
  * ATCA shelf managers run it next to Net-SNMP. It reports the shelf hardware:
  * blade, RTM and shelf manager temperatures, -48V feeds and rails, fan speeds,
- * feed failure and redundancy.
+ * feed failure, overcurrent, self test and redundancy.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ trait SafHpiSensors
 {
     /**
      * HPI-B0101-MIB threshold sensors (temperature, voltage, current, fan speed),
-     * redundancy and predictive failure state sensors.
+     * redundancy, predictive failure, limit and performance state sensors.
      * The MIB is not loaded, the agent answers numeric OIDs and some of its tables are out of order.
      *
      * @return Collection<int, Sensor>
@@ -128,7 +128,7 @@ trait SafHpiSensors
                 continue;
             }
 
-            // event states of the redundancy (12) and predictive failure (5) categories
+            // event states of the redundancy (12), predictive failure (5), limit (6) and performance (7) categories
             [$stateName, $translations] = match ($category) {
                 12 => ['safHpiRedundancy', [
                     StateTranslation::define('FULLY_REDUNDANT', 1, Severity::Ok),
@@ -143,6 +143,16 @@ trait SafHpiSensors
                 5 => ['safHpiPredFail', [
                     StateTranslation::define('PRED_FAILURE_DEASSERT', 1, Severity::Ok),
                     StateTranslation::define('PRED_FAILURE_ASSERT', 2, Severity::Error),
+                ]],
+                // such as overcurrent
+                6 => ['safHpiLimit', [
+                    StateTranslation::define('LIMIT_NOT_EXCEEDED', 1, Severity::Ok),
+                    StateTranslation::define('LIMIT_EXCEEDED', 2, Severity::Error),
+                ]],
+                // such as the IPMC power on self test
+                7 => ['safHpiPerformance', [
+                    StateTranslation::define('PERFORMANCE_MET', 1, Severity::Ok),
+                    StateTranslation::define('PERFORMANCE_LAGS', 2, Severity::Error),
                 ]],
                 default => [null, []],
             };
