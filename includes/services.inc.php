@@ -53,7 +53,7 @@ function poll_service($service)
         }
         d_echo('Service DS: ' . json_encode($DS, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         $service_ds = json_encode($DS);
-        if ($service['service_ds'] !== $service_ds && service_rrd_matches_ds($service, $rrd_name, array_keys($DS))) {
+        if ($service['service_ds'] !== $service_ds && service_rrd_matches_ds((string) $service['hostname'], (string) $service['service_ds'], $rrd_name, array_keys($DS))) {
             $update['service_ds'] = $service_ds;
         }
 
@@ -122,19 +122,21 @@ function poll_service($service)
  * so when a check renames its performance data, rename the data sources in the file too.
  * Returns false while the file still has other data sources, service_ds is then kept and the rename retried.
  *
- * @param  array<string, mixed>  $service
  * @param  array<int, string|int>  $rrd_name
  * @param  array<int, string|int>  $new_names
  */
-function service_rrd_matches_ds(array $service, array $rrd_name, array $new_names): bool
+function service_rrd_matches_ds(string $hostname, string $stored, array $rrd_name, array $new_names): bool
 {
-    $stored = (string) $service['service_ds'];
     $old_names = array_keys(json_decode($stored, true) ?? json_decode(htmlspecialchars_decode($stored), true) ?? []);
-    if ($old_names === [] || ! Rrd::isEnabled()) {
+    if ($old_names === []) {
         return true;
     }
 
-    $rrd = Rrd::name($service['hostname'], $rrd_name);
+    if (! Rrd::isEnabled()) {
+        return false; // the next poll with rrd renames the data sources in the file
+    }
+
+    $rrd = Rrd::name($hostname, $rrd_name);
     try {
         if (! Rrd::checkRrdExists($rrd)) {
             return true; // created with the new names

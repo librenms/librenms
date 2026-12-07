@@ -82,6 +82,17 @@ final class ServicePollTest extends DBTestCase
         $this->assertSame(['old', 'other'], $this->graphDataSources($service));
     }
 
+    public function testDataSourcesAreKeptWhileRrdIsDisabled(): void
+    {
+        $service = $this->renamedService('OK|new=1s other=2s');
+        LibrenmsConfig::set('rrd.enable', false);
+        Rrd::partialMock()->shouldNotReceive('renameDataSources');
+
+        $this->poll($service);
+
+        $this->assertSame(['old', 'other'], $this->graphDataSources($service));
+    }
+
     public function testDataSourcesOfANewRrdAreStored(): void
     {
         $service = $this->renamedService('OK|new=1s');
@@ -155,10 +166,11 @@ final class ServicePollTest extends DBTestCase
 
     private function poll(Service $service): void
     {
-        $device = $service->device;
-        poll_service($service->refresh()->getAttributes() + [
-            'hostname' => $device->hostname,
-            'overwrite_ip' => $device->overwrite_ip,
-        ]);
+        // check-services.php passes the device model with the service columns
+        $row = Device::query()->select('devices.*', 'services.*')
+            ->join('services', 'devices.device_id', '=', 'services.device_id')
+            ->where('services.service_id', $service->service_id)
+            ->first();
+        poll_service($row);
     }
 }

@@ -305,9 +305,15 @@ class Rrdtool implements RrdBackendInterface
      */
     protected function renameArguments(array $names): array
     {
+        // rrdtool applies each rename in turn, so go through temporary names in case a new name is an old one (a:b b:c)
         $arguments = [];
+        $temporary = [];
+        foreach (array_keys($names) as $position => $old) {
+            $temporary[$old] = 'lnms_rename_' . $position;
+            array_push($arguments, '--data-source-rename', $old . ':' . $temporary[$old]);
+        }
         foreach ($names as $old => $new) {
-            array_push($arguments, '--data-source-rename', $old . ':' . $new);
+            array_push($arguments, '--data-source-rename', $temporary[$old] . ':' . $new);
         }
 
         return $arguments;

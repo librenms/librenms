@@ -219,6 +219,13 @@ abstract class BackendContractTestCase extends TestCase
         $this->assertSame('"GAUGE"', $info['ds[c].type']);
         $this->assertSame('"COUNTER"', $info['ds[d].type']);
         $this->assertArrayNotHasKey('ds[a].type', $info);
+
+        // a new name can be the old name of another data source
+        $this->backend->renameDataSources($rrd, ['c' => 'd', 'd' => 'e']);
+
+        $info = $this->info($rrd);
+        $this->assertSame('"GAUGE"', $info['ds[d].type']);
+        $this->assertSame('"COUNTER"', $info['ds[e].type']);
     }
 
     #[DataProvider('modes')]
