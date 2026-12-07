@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class Vlan extends DeviceRelatedModel
 {
@@ -57,6 +60,42 @@ class Vlan extends DeviceRelatedModel
                 'endpoint' => route('ajax.select.device'),
             ],
         ];
+    }
+
+    /**
+     * Also include the VLANs that are only reported by the ifVlan of a port,
+     * for devices without a vlans entry for it. The result is a table named vlans,
+     * so hasAccess() and applyFilters() work as usual.
+     *
+     * @param  Builder<Vlan>  $query
+     * @param  array<string, array<string, mixed>>  $filter  the filter that is applied to the query afterwards
+     */
+    public function scopeIncludingPortVlans(Builder $query, array $filter = []): void
+    {
+        $columns = ['vlan_id', 'device_id', 'vlan_vlan', 'vlan_domain', 'vlan_name', 'vlan_type', 'vlan_state'];
+
+        $fromPorts = Port::query()
+            ->applyFilters(Arr::only($filter, ['device_id', 'device.groups.id']))
+            ->where('ports.ifVlan', '>', 0)
+            ->whereNotExists(fn ($exists) => $exists->from('vlans')
+                ->whereColumn('vlans.device_id', 'ports.device_id')
+                ->whereColumn('vlans.vlan_vlan', 'ports.ifVlan'))
+            ->select([
+                DB::raw('NULL as vlan_id'),
+                'ports.device_id',
+                'ports.ifVlan as vlan_vlan',
+                DB::raw('NULL as vlan_domain'),
+                DB::raw('NULL as vlan_name'),
+                DB::raw('NULL as vlan_type'),
+                DB::raw('NULL as vlan_state'),
+            ])
+            ->distinct();
+
+        $fromVlans = static::query()
+            ->applyFilters($filter)
+            ->select(array_map(fn ($column) => "vlans.$column", $columns));
+
+        $query->fromSub($fromVlans->toBase()->unionAll($fromPorts->toBase()), 'vlans');
     }
 
     public function ports(): HasMany
