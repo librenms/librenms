@@ -61,6 +61,16 @@ class AlertSchedule extends Model
         'Su' => 7,
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (AlertSchedule $schedule): void {
+            $schedule->devices()->detach();
+            $schedule->deviceGroups()->detach();
+            $schedule->locations()->detach();
+            $schedule->alertRules()->detach();
+        });
+    }
+
     public function __construct(array $attributes = [])
     {
         parent::__construct($attributes);

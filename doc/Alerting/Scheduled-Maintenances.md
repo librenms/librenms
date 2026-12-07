@@ -35,6 +35,15 @@ device groups, and the locations of the maintenance. A location is an
 entity in a separate table, and a device points to it. You can select
 these locations here.
 
+The optional "Alert Rules" field limits the maintenance to the selected
+alert rules. The other rules on the devices keep running as normal. For
+example, during planned work on a cellular network you can mute only
+the cellular rule for the affected devices. Leave the field empty to
+apply the maintenance to all alert rules. A maintenance that is limited
+to alert rules does not show the device as in maintenance, and it does
+not affect availability. If you delete the last alert rule of such a
+maintenance, LibreNMS removes the maintenance as well.
+
 The form also has a slider with the label "Recurring". This slider
 selects one of two maintenance types:
 

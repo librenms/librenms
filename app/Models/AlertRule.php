@@ -69,6 +69,15 @@ class AlertRule extends BaseModel
             $rule->devices()->detach();
             $rule->groups()->detach();
             $rule->locations()->detach();
+
+            // a schedule left with no rules would apply to all rules, so remove it instead
+            foreach ($rule->maintenanceSchedules()->withCount('alertRules')->get() as $schedule) {
+                if ($schedule->alert_rules_count <= 1) {
+                    $schedule->delete();
+                } else {
+                    $schedule->alertRules()->detach($rule->id);
+                }
+            }
         });
     }
 

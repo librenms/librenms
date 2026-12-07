@@ -17,10 +17,13 @@ class AlertRuleController extends SelectController
     protected ?string $idField = 'id';
     protected ?string $textField = 'name';
 
-    /** @return array{device: string} */
+    /** @return array{device: string, all: string} */
     protected function rules(): array
     {
-        return ['device' => 'sometimes|integer|min:1'];
+        return [
+            'device' => 'sometimes|integer|min:1',
+            'all' => 'sometimes|boolean',
+        ];
     }
 
     /**
@@ -37,6 +40,10 @@ class AlertRuleController extends SelectController
     public function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Alert::class);
+
+        if ($request->boolean('all')) {
+            return AlertRule::query()->orderBy('name');
+        }
 
         $faults = AlertFault::hasAccess($request->user())
             ->open()

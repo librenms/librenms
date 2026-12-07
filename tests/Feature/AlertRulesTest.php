@@ -53,6 +53,38 @@ class AlertRulesTest extends TestCase
         $this->assertFalse($result);
     }
 
+    public function testRuleScopedSkipOnlySkipsThatRule(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $skipped = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+        ]);
+        $running = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+        ]);
+
+        $schedule = \App\Models\AlertSchedule::forceCreate([
+            'title' => 'Cellular works',
+            'notes' => '',
+            'start' => \Carbon\Carbon::now()->subHour(),
+            'end' => \Carbon\Carbon::now()->addHour(),
+            'recurring' => 0,
+            'behavior' => 1, // SkipAlerts
+        ]);
+        $schedule->devices()->attach($device->device_id);
+        $schedule->alertRules()->attach($skipped->id);
+
+        $this->assertTrue((new AlertRules($device))->run());
+
+        $this->assertDatabaseMissing('alerts', ['device_id' => $device->device_id, 'rule_id' => $skipped->id]);
+        $this->assertDatabaseHas('alerts', [
+            'device_id' => $device->device_id,
+            'rule_id' => $running->id,
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+        ]);
+    }
+
     public function testRunRulesDisableAlerting(): void
     {
         $device = Device::factory()->create(['disable_notify' => 1]);
