@@ -13,18 +13,6 @@ modules:
             data:
                 -
                     oid: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParameters
-                    value: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParGain
-                    num_oid: '.1.3.6.1.4.1.49224.2.5.52.1.1.1.{{ $index }}'
-                    index: 'devOBA32ObParGain.0'
-                    descr: 'Amplifier actual gain value'
-                -
-                    oid: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParameters
-                    value: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParSetGain
-                    num_oid: '.1.3.6.1.4.1.49224.2.5.52.1.1.2.{{ $index }}'
-                    index: 'devOBA32ObParSetGain.0'
-                    descr: 'Amplifier gain set value'
-                -
-                    oid: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParameters
                     value: PIKTIME-OSTT-OBA32-MIB::devOBA32ObParPiA
                     num_oid: '.1.3.6.1.4.1.49224.2.5.52.1.1.5.{{ $index }}'
                     index: 'devOBA32ObParPiA.0'
