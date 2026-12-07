@@ -110,6 +110,16 @@ final class ServicePollTest extends DBTestCase
         $this->assertSame(['old', 'other'], $this->graphDataSources($service));
     }
 
+    public function testDataSourcesAreKeptWhenTheirNamesMove(): void
+    {
+        $service = $this->renamedService('OK|other=1s new=2s');
+        $this->fakeRrd($service, exists: true);
+
+        $this->poll($service);
+
+        $this->assertSame(['old', 'other'], $this->graphDataSources($service));
+    }
+
     public function testDataSourcesOfANewRrdAreStored(): void
     {
         $service = $this->renamedService('OK|new=1s');

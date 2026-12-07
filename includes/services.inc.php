@@ -159,6 +159,16 @@ function service_rrd_matches_ds(string $hostname, string $stored, array $rrd_nam
         return true;
     }
 
+    foreach ($new_names as $position => $new_name) {
+        $old_position = array_search($new_name, $old_names, true);
+        if ($old_position !== false && $old_position !== $position) {
+            // from the names alone, a file with moved names can't be told from one that was already renamed
+            d_echo("The data sources of the rrd file $rrd moved, delete it to recreate it\n");
+
+            return false;
+        }
+    }
+
     if (Rrd::renameDataSources($rrd, array_combine($old_names, $new_names))) {
         return true;
     }
