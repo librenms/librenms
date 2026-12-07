@@ -138,10 +138,10 @@ trait QBridgeMib
         foreach ($port_data as $vlan_id => $vlan) {
             //portmap for untagged ports
             $untagged = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentUntaggedPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts'] ?? '';
-            $untagged_ids = StringHelpers::bitsToIndices($untagged);
+            $untagged_ids = $this->bridgePortsFromPortList($untagged);
             //portmap for members ports (might be tagged)
             $all = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentEgressPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts'] ?? '';
-            $egress_ids = StringHelpers::bitsToIndices($all);
+            $egress_ids = $this->bridgePortsFromPortList($all);
 
             foreach ($egress_ids as $baseport) {
                 $ifIndex = $this->ifIndexFromBridgePort($baseport);
@@ -165,6 +165,16 @@ trait QBridgeMib
         }
 
         return $ports;
+    }
+
+    /**
+     * Bridge ports of a Q-BRIDGE-MIB PortList, each bit is the dot1dBasePort of the same number
+     *
+     * @return int[]
+     */
+    protected function bridgePortsFromPortList(string $portList): array
+    {
+        return StringHelpers::bitsToIndices($portList);
     }
 
     private function discoverIeeeQBridgeMibPorts(): Collection
