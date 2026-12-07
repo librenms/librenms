@@ -305,15 +305,31 @@ class Rrdtool implements RrdBackendInterface
      */
     protected function renameArguments(array $names): array
     {
-        // rrdtool applies each rename in turn, so go through temporary names in case a new name is an old one (a:b b:c)
         $arguments = [];
-        $temporary = [];
-        foreach (array_keys($names) as $position => $old) {
-            $temporary[$old] = 'lnms_rename_' . $position;
-            array_push($arguments, '--data-source-rename', $old . ':' . $temporary[$old]);
-        }
+        $used = [];
         foreach ($names as $old => $new) {
-            array_push($arguments, '--data-source-rename', $temporary[$old] . ':' . $new);
+            $used[(string) $old] = true;
+            $used[(string) $new] = true;
+            if ((string) $old === (string) $new) {
+                // renaming to itself only checks that the file has the data source
+                array_push($arguments, '--data-source-rename', $old . ':' . $new);
+            }
+        }
+
+        // rrdtool applies each rename in turn, so go through temporary names in case a new name is an old one (a:b b:c)
+        $temporary = [];
+        $counter = 0;
+        foreach ($names as $old => $new) {
+            if ((string) $old !== (string) $new) {
+                do {
+                    $name = 'lnms_rename_' . $counter++;
+                } while (isset($used[$name]));
+                $temporary[$old] = $name;
+                array_push($arguments, '--data-source-rename', $old . ':' . $name);
+            }
+        }
+        foreach ($temporary as $old => $name) {
+            array_push($arguments, '--data-source-rename', $name . ':' . $names[$old]);
         }
 
         return $arguments;

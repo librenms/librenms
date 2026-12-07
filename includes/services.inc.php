@@ -153,14 +153,18 @@ function service_rrd_matches_ds(string $hostname, string $stored, array $rrd_nam
         return false;
     }
 
-    $names = [];
-    foreach ($old_names as $position => $old_name) {
-        if ((string) $old_name !== (string) $new_names[$position]) {
-            $names[(string) $old_name] = (string) $new_names[$position];
-        }
+    $old_names = array_map(strval(...), $old_names);
+    $new_names = array_map(strval(...), $new_names);
+    if ($old_names === $new_names) {
+        return true;
     }
 
-    return $names === [] || Rrd::renameDataSources($rrd, $names);
+    if (Rrd::renameDataSources($rrd, array_combine($old_names, $new_names))) {
+        return true;
+    }
+
+    // a previous poll may have renamed the file but not saved service_ds, then the file has the new names
+    return Rrd::renameDataSources($rrd, array_combine($new_names, $new_names));
 }
 
 function check_service($command, ?callable $parser = null)

@@ -83,6 +83,7 @@ interface RrdBackendInterface
 
     /**
      * Rename data sources in an existing file, keeping their data.
+     * Pass the other data sources of the file mapped to themselves: they are checked to exist and not used as temporary names.
      *
      * @param  array<string, string>  $names  old data source name => new name
      *

@@ -55,7 +55,7 @@ final class ServicePollTest extends DBTestCase
     public function testRrdDataSourcesAreRenamedWithThePerformanceData(): void
     {
         $service = $this->renamedService('OK|new=1s other=2s');
-        $this->fakeRrd($service, exists: true, renameTo: ['old' => 'new']);
+        $this->fakeRrd($service, exists: true, renames: [[['old' => 'new', 'other' => 'other'], true]]);
 
         $this->poll($service);
 
@@ -65,11 +65,28 @@ final class ServicePollTest extends DBTestCase
     public function testDataSourcesAreKeptUntilTheRrdRenameWorks(): void
     {
         $service = $this->renamedService('OK|new=1s other=2s');
-        $this->fakeRrd($service, exists: true, renameTo: ['old' => 'new'], renamed: false);
+        $this->fakeRrd($service, exists: true, renames: [
+            [['old' => 'new', 'other' => 'other'], false],
+            [['new' => 'new', 'other' => 'other'], false],
+        ]);
 
         $this->poll($service);
 
         $this->assertSame(['old', 'other'], $this->graphDataSources($service));
+    }
+
+    public function testDataSourcesAreStoredWhenTheRrdWasAlreadyRenamed(): void
+    {
+        // a previous poll renamed the file, but could not save service_ds
+        $service = $this->renamedService('OK|new=1s other=2s');
+        $this->fakeRrd($service, exists: true, renames: [
+            [['old' => 'new', 'other' => 'other'], false],
+            [['new' => 'new', 'other' => 'other'], true],
+        ]);
+
+        $this->poll($service);
+
+        $this->assertSame(['new', 'other'], $this->graphDataSources($service));
     }
 
     public function testDataSourcesAreKeptWhileTheRrdHasAnotherNumberOfThem(): void
@@ -128,20 +145,21 @@ final class ServicePollTest extends DBTestCase
     }
 
     /**
-     * @param  array<string, string>|null  $renameTo  the expected rename, null when no rename is expected
+     * @param  list<array{array<string, string>, bool}>  $renames  the expected renames in order, with their result
      */
-    private function fakeRrd(Service $service, bool $exists, ?array $renameTo = null, bool $renamed = true): void
+    private function fakeRrd(Service $service, bool $exists, array $renames = []): void
     {
         LibrenmsConfig::set('rrd.enable', true);
         $rrd = (string) Rrd::name($service->device->hostname, ['services', $service->service_id]);
         $mock = Rrd::partialMock();
         $mock->shouldReceive('checkRrdExists')->withArgs(fn ($path) => (string) $path === $rrd)->andReturn($exists);
-        if ($renameTo === null) {
+        if ($renames === []) {
             $mock->shouldNotReceive('renameDataSources');
-        } else {
-            $mock->shouldReceive('renameDataSources')->once()
-                ->withArgs(fn ($path, array $names) => (string) $path === $rrd && $names === $renameTo)
-                ->andReturn($renamed);
+        }
+        foreach ($renames as [$names, $result]) {
+            $mock->shouldReceive('renameDataSources')->once()->ordered()
+                ->withArgs(fn ($path, array $given) => (string) $path === $rrd && $given === $names)
+                ->andReturn($result);
         }
     }
 

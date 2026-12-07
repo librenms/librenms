@@ -226,6 +226,30 @@ abstract class BackendContractTestCase extends TestCase
         $info = $this->info($rrd);
         $this->assertSame('"GAUGE"', $info['ds[d].type']);
         $this->assertSame('"COUNTER"', $info['ds[e].type']);
+
+        // the temporary names avoid the data sources that keep their name
+        $this->backend->renameDataSources($rrd, ['d' => 'lnms_rename_1', 'e' => 'e']);
+        $this->backend->renameDataSources($rrd, ['lnms_rename_1' => 'lnms_rename_1', 'e' => 'f']);
+
+        $info = $this->info($rrd);
+        $this->assertSame('"GAUGE"', $info['ds[lnms_rename_1].type']);
+        $this->assertSame('"COUNTER"', $info['ds[f].type']);
+    }
+
+    #[DataProvider('modes')]
+    public function testRenameUnknownDataSource(string $mode): void
+    {
+        $this->start($mode);
+        $rrd = RrdPath::make('host1', 'test.rrd');
+        $this->create($rrd);
+
+        try {
+            $this->backend->renameDataSources($rrd, ['c' => 'c']);
+            $this->fail('renaming a data source the file does not have must fail');
+        } catch (RrdException $e) {
+            $this->assertNotInstanceOf(RrdNotFoundException::class, $e);
+        }
+        $this->assertSame('"GAUGE"', $this->info($rrd)['ds[a].type']);
     }
 
     #[DataProvider('modes')]
