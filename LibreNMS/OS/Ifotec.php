@@ -122,7 +122,8 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     {
         $transceivers = new Collection;
 
-        foreach ($this->sfpRows() as $sfpIndex => $sfp) {
+        // throws when the device did not answer, so the existing transceivers are kept
+        foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
             if (! $this->isYes($sfp['ifoSFPisPlugged'] ?? null)) {
                 continue;
             }
@@ -271,18 +272,18 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
             foreach ($directions as $prefix => [$label, $valueColumn]) {
                 $value = $sfp['ifoSFP' . $prefix . 'PowerVal'] ?? null;
-                if (! is_numeric($value) || self::isNoData($sfp['ifoSFP' . $prefix . 'PowerStatus'] ?? null)) {
-                    continue;
-                }
-
+                $minusInfinity = is_numeric($value) && (float) $value < self::OPTICAL_POWER_MIN_VALID;
                 // minus infinity is an alarm on the received power, but only "not measured" on the transmit power
-                $minusInfinity = (float) $value < self::OPTICAL_POWER_MIN_VALID;
-                if ($minusInfinity && $prefix === 'tx') {
+                $unknown = ! is_numeric($value) || self::isNoData($sfp['ifoSFP' . $prefix . 'PowerStatus'] ?? null)
+                    || ($minusInfinity && $prefix === 'tx');
+                $sensorIndex = "ifoSFP{$prefix}PowerVal.$sfpIndex";
+
+                // a sensor is created from a measure, an existing sensor is kept while its reading is unknown
+                if ($unknown && $this->powerSensorCustom($sensorIndex) === null) {
                     continue;
                 }
 
                 [$limitLow, $limitLowWarn, $limitWarn, $limitHigh] = $this->sfpThresholds($sfp, $prefix);
-                $sensorIndex = "ifoSFP{$prefix}PowerVal.$sfpIndex";
 
                 // values read through the MIB are in dBm (DISPLAY-HINT d-1), the numeric OID polled is in tenths of dBm
                 $sensor = new Sensor([
@@ -298,7 +299,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                     'sensor_limit_low_warn' => $limitLowWarn,
                     'sensor_limit_warn' => $limitWarn,
                     'sensor_limit' => $limitHigh,
-                    'sensor_current' => $minusInfinity ? self::minusInfinityPower($limitLow) : (float) $value,
+                    'sensor_current' => $unknown ? null : ($minusInfinity ? self::minusInfinityPower($limitLow) : (float) $value),
                     'user_func' => 'ifotecOpticalPower',
                     'entPhysicalIndex' => $ifIndex,
                     'entPhysicalIndex_measured' => 'ports',
@@ -306,8 +307,8 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                 ]);
 
                 // rejected thresholds (e.g. after a module change): drop the limits kept from the previous module,
-                // unless the user set them
-                if ($limitLow === null && $this->powerSensorCustom($sensorIndex) === 'No') {
+                // unless the user set them or the reading is unknown
+                if ($limitLow === null && ! $unknown && $this->powerSensorCustom($sensorIndex) === 'No') {
                     $sensor->sensor_custom = 'Reset';
                 }
 
