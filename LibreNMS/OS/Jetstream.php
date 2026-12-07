@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv6Address;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\Route;
 use App\Models\Vlan;
@@ -37,16 +38,19 @@ use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Discovery\Neighbors\PortFinder;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\RouteDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\Util\IPv6;
 use SnmpQuery;
 
-class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery
+class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery, PoeDiscovery, PoePolling
 {
     private ?PortFinder $portFinder = null;
 
@@ -280,5 +284,73 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         $this->portFinder ??= PortFinder::forDevice($this->getDeviceId());
 
         return ($this->portFinder->byDescr('gigabitEthernet 1/0/' . $bridgePort) ?? $this->portFinder->byName('gigabitEthernet1/0/' . $bridgePort))->port_id ?? 0;
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function discoverPoe(): Collection
+    {
+        $supplies = $this->pollPoe();
+        if ($supplies->isEmpty()) {
+            return new Collection;
+        }
+
+        $poe = new Collection;
+        foreach ($this->getDevice()->ports as $port) {
+            // supplies are indexed by the last number of the port name
+            if (preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)(?: : [a-z]+)?$#i', (string) $port->ifDescr, $matches) && $supplies->has($matches[1])) {
+                $poe->push($supplies->get($matches[1])->replicate()->fill(['port_id' => $port->port_id, 'poe_index' => $matches[1]]));
+            }
+        }
+
+        return $poe;
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($supplies)->filter(fn (array $supply) => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']))->map(fn (array $supply) => new PortPoe([
+            // reported in 0.1W
+            'available' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] / 10 : null,
+            'consumption' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] / 10 : null,
+            'class' => match ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass'] ?? null) {
+                '0' => 0,
+                '1' => 1,
+                '2' => 2,
+                '3' => 3,
+                '4' => 4,
+                default => null, // class-not-defined(7)
+            },
+            'status' => match ((string) ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus'] ?? '')) {
+                '' => null,
+                '0' => PoeStatus::Off,
+                '1' => PoeStatus::Starting,
+                '2' => PoeStatus::On,
+                '3' => PoeStatus::Overload,
+                '4' => PoeStatus::ShortCircuit,
+                '5' => PoeStatus::Nonstandard,
+                '6' => PoeStatus::VoltageHigh,
+                '7' => PoeStatus::VoltageLow,
+                '8' => PoeStatus::HardwareFault,
+                '9' => PoeStatus::OverTemperature,
+                default => PoeStatus::Unknown,
+            },
+            'enabled' => match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
+                '1' => true,
+                '0' => false,
+                default => null,
+            },
+        ]));
     }
 }

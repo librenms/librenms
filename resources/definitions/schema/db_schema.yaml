@@ -407,8 +407,8 @@ cache:
     - { Field: value, Type: mediumtext, 'Null': false, Extra: '' }
     - { Field: expiration, Type: int, 'Null': false, Extra: '' }
   Indexes:
-    cache_key_unique: { Name: cache_key_unique, Columns: [key], Unique: true, Type: BTREE }
     cache_expiration_index: { Name: cache_expiration_index, Columns: [expiration], Unique: false, Type: BTREE }
+    cache_key_unique: { Name: cache_key_unique, Columns: [key], Unique: true, Type: BTREE }
 cache_locks:
   Columns:
     - { Field: key, Type: varchar(255), 'Null': false, Extra: '' }
@@ -1017,6 +1017,10 @@ isis_adjacencies:
     - { Field: isisISAdjIPAddrType, Type: varchar(128), 'Null': true, Extra: '' }
     - { Field: isisISAdjIPAddrAddress, Type: varchar(128), 'Null': true, Extra: '' }
     - { Field: isisCircAdminState, Type: varchar(16), 'Null': false, Extra: '', Default: 'off' }
+    - { Field: isisCircLevelMetricL1, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: isisCircLevelWideMetricL1, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: isisCircLevelMetricL2, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: isisCircLevelWideMetricL2, Type: 'int unsigned', 'Null': true, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
     isis_adjacencies_device_id_index: { Name: isis_adjacencies_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
@@ -1932,6 +1936,21 @@ ports_perms:
     - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
+ports_poe:
+  Columns:
+    - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: poe_index, Type: varchar(32), 'Null': false, Extra: '', Default: '' }
+    - { Field: consumption, Type: double, 'Null': true, Extra: '' }
+    - { Field: available, Type: double, 'Null': true, Extra: '' }
+    - { Field: allocated, Type: double, 'Null': true, Extra: '' }
+    - { Field: peak, Type: double, 'Null': true, Extra: '' }
+    - { Field: class, Type: 'tinyint unsigned', 'Null': true, Extra: '' }
+    - { Field: status, Type: varchar(32), 'Null': true, Extra: '' }
+    - { Field: enabled, Type: tinyint, 'Null': true, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [port_id], Unique: true, Type: BTREE }
+  Constraints:
+    ports_poe_port_id_foreign: { name: ports_poe_port_id_foreign, foreign_key: port_id, table: ports, key: port_id, extra: 'ON DELETE CASCADE' }
 ports_stack:
   Columns:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
@@ -2255,6 +2274,7 @@ sensors:
     - { Field: sensor_oid, Type: varchar(255), 'Null': false, Extra: '' }
     - { Field: sensor_index, Type: varchar(128), 'Null': true, Extra: '' }
     - { Field: sensor_type, Type: varchar(255), 'Null': false, Extra: '' }
+    - { Field: sensor_source, Type: varchar(64), 'Null': true, Extra: '' }
     - { Field: sensor_descr, Type: varchar(255), 'Null': true, Extra: '' }
     - { Field: group, Type: varchar(255), 'Null': true, Extra: '' }
     - { Field: category, Type: varchar(32), 'Null': true, Extra: '' }

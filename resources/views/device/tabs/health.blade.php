@@ -9,7 +9,7 @@
             @foreach($metrics as $name => $title)
                 <x-panel>
                     <x-slot:heading><h3 class="panel-title"><a href="{{ $options[$name]['link'] }}">{{ $title }}</a></h3></x-slot:heading>
-                    <x-graph-row :type="'device_' . $name" :device="$device" columns="responsive" />
+                    <x-graph-row :type="'device_' . $name" :device="$device" columns="responsive" legend="yes" />
                 </x-panel>
             @endforeach
             @break

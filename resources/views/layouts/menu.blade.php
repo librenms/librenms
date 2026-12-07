@@ -769,13 +769,17 @@
                         <li role="presentation" class="divider"></li>
                         <li class="dropdown-submenu">
                             <a href="#"><i class="fa fa-code fa-fw fa-lg" aria-hidden="true"></i> {{ __('API') }}</a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu tw:w-max">
                                 <li><a href="{{ route('api-access.index') }}"><i class="fa fa-cog fa-fw fa-lg"
                                                                          aria-hidden="true"></i> {{ __('API Tokens') }}
                                     </a></li>
                                 <li><a href="https://docs.librenms.org/API/" target="_blank" rel="noopener"><i
-                                            class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> {{ __('API Docs') }}</a>
+                                            class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> {{ __('API v0 Docs') }}</a>
                                 </li>
+                                @config('api.v1.enabled')
+                                    <li><a href="{{ route('api-docs.v1.index') }}"><i class="fa fa-book fa-fw fa-lg"
+                                                aria-hidden="true"></i> {{ __('API v1 Reference') }}</a></li>
+                                @endconfig
                             </ul>
                         </li>
                         @endcan

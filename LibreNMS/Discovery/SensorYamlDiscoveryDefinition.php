@@ -112,6 +112,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
             $sensor->sensor_type = $yaml['state_name'] ?? $yaml['oid'];
             $sensor->withStates($yaml['states'] ?? []);
         } else {
+            $sensor->sensor_type = $yaml['sensor_type'] ?? $sensor->sensor_type;
             $value = $value / $sensor->sensor_divisor * $sensor->sensor_multiplier;
         }
 

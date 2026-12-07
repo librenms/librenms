@@ -183,13 +183,23 @@ return [
     'mempool' => [
         'subtitle' => ' :: Memory Pool :: :descr',
     ],
+    'multiport' => [
+        'title' => 'Multi Port',
+        'subtitle' => 'Multi Port :: :ports on :devices',
+        'ports' => '{1} :count port|[2,*] :count ports',
+        'devices' => '{1} :device|[2,*] :count devices',
+    ],
     'port' => [
+        'atmvp_subtitle' => ' :: ATM VP :: :vp',
+        'cells' => 'Cells',
+        'errors' => 'Errors',
         'packets' => 'Packets',
         'packets_per_second' => 'Packets/sec',
         'errors_in' => 'Errors In',
         'discards_in' => 'Discards In',
         'errors_out' => 'Errors Out',
         'discards_out' => 'Discards Out',
+        'watts' => 'Watts',
     ],
     'sensor' => [
         'subtitle' => ' :: Sensor :: :descr',

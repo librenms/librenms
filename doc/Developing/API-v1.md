@@ -2,7 +2,8 @@
 
 The v1 API follows [JSON:API v1.1](https://jsonapi.org/format/1.1/). This page
 covers the conventions that keep its endpoints consistent and how to add one.
-The user facing reference is [API v1](../API/v1.md).
+See [API v1](../API/v1.md) for how to open the built-in reference and find its
+OpenAPI source.
 
 ## Building blocks
 
@@ -32,7 +33,7 @@ public function index(ResourceRequest $request): ResourceCollection
         sorts: ['hostname' => 'hostname'],
         filters: [
             'hostname' => 'hostname',
-            'isEnabled' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
+            'isMonitored' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
         ],
     ));
 }
@@ -88,6 +89,12 @@ result with `php artisan route:list --path=api/v1`.
 - Actions include a verb, and a noun when acting on another model, in kebab-case
   like every other path segment: `/alerts/{id}/acknowledge`,
   `/devices/{id}/acknowledge-alerts`.
+- Related resources may be grouped under a section prefix with a route group, in
+  kebab-case, such as the routing resources under `/routing`
+  (`/routing/isis-adjacencies`). The resource `type` stays the bare name
+  (`isis-adjacencies`) and route names carry the section
+  (`api.v1.routing.isis-adjacencies.show`), so relationship links built with
+  `route()` resolve.
 
 ## Relationships
 
@@ -141,6 +148,16 @@ Once v1 is final:
 `jsonapi.version` is the JSON:API spec version, not the LibreNMS API version.
 
 ## Testing
+
+Keep `resources/openapi/v1.yaml` in sync when adding or changing an endpoint.
+The in-app reference renders this file and serves it as JSON with the URL of
+the current installation. CI lints the specification and compares its
+operations with the registered v1 routes.
+
+The reference uses Scalar's standalone browser bundle in
+`html/js/scalar-api-reference-1.84.0.min.js`. To update it, use
+`dist/browser/standalone.js` from the pinned `@scalar/api-reference` npm release,
+drop the source map comment, and update the version in the Blade view and its test.
 
 Feature tests live in `tests/Feature/Api/V1/`. Cover the document shape, access
 for a limited user and each supported sort and filter.

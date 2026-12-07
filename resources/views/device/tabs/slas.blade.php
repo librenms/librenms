@@ -20,7 +20,7 @@
                     @endif
                 </h3>
             </x-slot:heading>
-            <x-graph-row type="device_sla" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" />
+            <x-graph-row type="device_sla" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" legend="yes" />
         </x-panel>
     @empty
         <x-panel><em>{{ __('No SLAs found.') }}</em></x-panel>

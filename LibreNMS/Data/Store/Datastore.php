@@ -151,6 +151,8 @@ class Datastore implements WriteInterface, DataStorageInterface
             if ($rrdName = $legacy->rrdNameOf($metric)) {
                 $meta['rrd_name'] = $rrdName;
             }
+        } elseif ($metric instanceof MetricIdentity) {
+            $tags = $this->metricNames->tagsOf($metric);
         }
 
         foreach ($this->stores as $store) {

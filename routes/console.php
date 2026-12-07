@@ -7,6 +7,7 @@ use App\Console\Commands\MaintenanceDiscoverSslCertificates;
 use App\Console\Commands\MaintenanceFetchOuis;
 use App\Console\Commands\MaintenanceFetchRSS;
 use App\Console\Commands\MaintenanceRefreshSslCertificates;
+use App\Console\Commands\MaintenanceSubmitStats;
 use App\Facades\LibrenmsConfig;
 use App\Horizon\Supervisors;
 use App\Jobs\DispatchPollingWork;
@@ -101,6 +102,13 @@ Schedule::command(MaintenanceCachePeeringdb::class)
     ->appendOutputTo($maintenance_log_file)
     ->when(fn () => LibrenmsConfig::get('peeringdb.enabled'))
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cache-peeringdb failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
+
+// spread over the whole day so instances do not all hit the stats server at once
+Schedule::command(MaintenanceSubmitStats::class)
+    ->dailyAt(Time::pseudoRandomBetween('00:00', '23:59'))
+    ->onOneServer()
+    ->appendOutputTo($maintenance_log_file)
+    ->when(fn () => LibrenmsConfig::get('reporting.usage'));
 
 Schedule::command('queue:prune-failed', ['--hours' => 72])
     ->dailyAt(Time::pseudoRandomBetween('07:00', '07:59'))

@@ -30,9 +30,11 @@ use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Plugins\Hooks\DeviceOverviewHook;
@@ -105,8 +107,14 @@ class OverviewController implements DeviceTab
             ->orderBy('ifName')
             ->get();
 
+        $poeSummary = Gate::allows('viewAny', Port::class)
+            ? PortPoe::summarize(PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
+                ->get(['consumption', 'enabled', 'status']))
+            : null;
+
         return [
             'activePorts' => $activePorts,
+            'poeSummary' => $poeSummary,
             'eventlogs' => $eventlogs,
             'eventPorts' => $eventPorts,
             'graylog' => LibrenmsConfig::get('graylog.server') ? [
@@ -170,7 +178,7 @@ class OverviewController implements DeviceTab
         ];
 
         [$categorySensors, $classSensors] = $device->sensors
-            ->where('group', '!=', 'transceiver')
+            ->whereNotIn('group', ['transceiver', 'poe'])
             ->partition(fn (Sensor $sensor): bool => $sensor->category !== null);
         $categorySensors = $categorySensors->groupBy(fn (Sensor $sensor): string => $sensor->category->value);
         $classSensors = $classSensors->groupBy('sensor_class');
@@ -222,7 +230,9 @@ class OverviewController implements DeviceTab
                 $description = $sensor->poller_type === 'ipmi'
                     ? Rewrite::ipmiSensorName($device->hardware, (string) $sensor->sensor_descr)
                     : (string) $sensor->sensor_descr;
-                $description = Rewrite::shortenIfName($description);
+                if ($sensor->sensor_class !== SensorType::State->value) {
+                    $description = Rewrite::shortenIfName($description);
+                }
                 $graphType = $sensor->getGraphType();
 
                 return [
