@@ -190,7 +190,7 @@ class Fortigate extends OS implements
 
         $states = $response->values();
         $sessions = empty($states)
-            ? SnmpQuery::cache()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount')->values()
+            ? $this->wtpStationCounts()
             : array_filter($states, fn ($state) => $state !== 'offLine');
 
         if (empty($states) && empty($sessions)) {
@@ -210,13 +210,26 @@ class Fortigate extends OS implements
     private function countWirelessClients(): ?int
     {
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoStationCount.0');
-        $stations = SnmpQuery::cache()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount')->values();
+        $stations = $this->wtpStationCounts();
 
         if (empty($stations)) {
             return $scalar;
         }
 
         return max((int) array_sum($stations), (int) $scalar);
+    }
+
+    /**
+     * fgWcWtpSessionWtpStationCount per AP session, empty when the walk failed, so a walk cut
+     * short by a timeout never produces a partial count.
+     *
+     * @return array<string, mixed>
+     */
+    private function wtpStationCounts(): array
+    {
+        $response = SnmpQuery::cache()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount');
+
+        return $response->hasConnectionError() ? [] : $response->values();
     }
 
     private function wirelessScalar(string $oid): ?int
