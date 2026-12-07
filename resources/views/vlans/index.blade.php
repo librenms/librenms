@@ -4,16 +4,10 @@
 
 @section('content')
     <div class="container-fluid">
+        <div class="tw:pb-4">
+            <x-filter name="vlans" :fields="$filterFields" :initial="$filter" />
+        </div>
         <x-panel>
-            <x-slot:heading>
-                <h2 class="panel-title">{{ __('VLAN') }}
-                <select id="vlan-select">
-                    @foreach($vlanIds as $vlanId)
-                        <option>{{ $vlanId }}</option>
-                    @endforeach
-                </select>
-                </h2>
-            </x-slot:heading>
             <x-slot:slot class="tw:p-0!">
             <x-tabs>
                 <x-tab name="{{ __('Devices') }}">
@@ -21,6 +15,7 @@
                         <thead>
                         <tr>
                             <th data-column-id="device">{{ __('Device') }}</th>
+                            <th data-column-id="vlan" data-order="asc">{{ __('VLAN') }}</th>
                             <th data-column-id="ports_count">{{ __('Ports') }}</th>
                             <th data-column-id="name">{{ __('Local Name') }}</th>
                             <th data-column-id="domain" data-visible="false">{{ __('Domain') }}</th>
@@ -36,6 +31,7 @@
                         <tr>
                             <th data-column-id="device">{{ __('Device') }}</th>
                             <th data-column-id="port">{{ __('Port') }}</th>
+                            <th data-column-id="vlan" data-order="asc">{{ __('VLAN') }}</th>
                             <th data-column-id="untagged">{{ __('Untagged') }}</th>
                             <th data-column-id="state">{{ __('State') }}</th>
                             <th data-column-id="cost">{{ __('Cost') }}</th>
@@ -51,18 +47,23 @@
 
 @push('scripts')
     <script>
-        var vlan_id = {{ (int) $vlanIds->first() }};
-        var grid = $("#vlan-ports").bootgrid({
-            ajax: true,
-            post: function () {
-                return {vlan: vlan_id}
-            },
-            url: "{{ route('table.vlan-ports') }}"
+        var filter = @js($filter);
+        var portsGrid;
+        window.addEventListener('tab-change', function (event) {
+            if (event.detail === 'image' && !portsGrid) { // only load the ports when needed
+                portsGrid = $("#vlan-ports").bootgrid({
+                    ajax: true,
+                    post: function () {
+                        return {filter: filter}
+                    },
+                    url: "{{ route('table.vlan-ports') }}"
+                });
+            }
         });
         var grid = $("#vlan-devices").bootgrid({
             ajax: true,
             post: function () {
-                return {vlan: vlan_id}
+                return {filter: filter}
             },
             url: "{{ route('table.vlan-devices') }}",
             formatters: {
@@ -77,10 +78,14 @@
             }
         });
 
-        $('#vlan-select').on('change', function () {
-            vlan_id = this.value;
-            $("#vlan-ports").bootgrid('reload');
-            $("#vlan-devices").bootgrid('reload');
+        $(window).on('filter:apply', function (event) {
+            if (event.originalEvent.detail.name === 'vlans') {
+                filter = event.originalEvent.detail.filters;
+                if (portsGrid) {
+                    portsGrid.bootgrid('reload');
+                }
+                $("#vlan-devices").bootgrid('reload');
+            }
         });
     </script>
 @endpush
