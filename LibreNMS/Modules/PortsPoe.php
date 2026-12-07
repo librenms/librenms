@@ -162,6 +162,7 @@ class PortsPoe implements Module
     /** @return HasManyThrough<PortPoe, Port, Device> */
     private function pollablePorts(Device $device): HasManyThrough
     {
-        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0);
+        // rows saved before poe_index existed have no index until discovery runs, polling them would clear their readings
+        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0)->where('ports_poe.poe_index', '!=', '');
     }
 }
