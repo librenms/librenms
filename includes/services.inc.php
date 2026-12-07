@@ -6,6 +6,7 @@ use App\Models\Eventlog;
 use App\Models\Service;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\RrdException;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Clean;
 use LibreNMS\Util\IP;
@@ -52,9 +53,8 @@ function poll_service($service)
         }
         d_echo('Service DS: ' . json_encode($DS, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         $service_ds = json_encode($DS);
-        if ($service['service_ds'] !== $service_ds) {
+        if ($service['service_ds'] !== $service_ds && service_rrd_matches_ds($service, $rrd_name, array_keys($DS))) {
             $update['service_ds'] = $service_ds;
-            rename_service_rrd_ds($service, $rrd_name, array_keys($DS));
         }
 
         // rrd definition
@@ -117,19 +117,38 @@ function poll_service($service)
 }
 
 /**
- * The rrd file keeps the data source names it was created with and values are written to it by position.
- * When a check renames its performance data, rename the data sources too, so the graphs find the new names.
+ * The graphs read the data source names from service_ds, they must match the rrd file.
+ * The rrd file keeps the names it was created with and values are written to it by position,
+ * so when a check renames its performance data, rename the data sources in the file too.
+ * Returns false while the file still has other data sources, service_ds is then kept and the rename retried.
  *
  * @param  array<string, mixed>  $service
  * @param  array<int, string|int>  $rrd_name
  * @param  array<int, string|int>  $new_names
  */
-function rename_service_rrd_ds(array $service, array $rrd_name, array $new_names): void
+function service_rrd_matches_ds(array $service, array $rrd_name, array $new_names): bool
 {
     $stored = (string) $service['service_ds'];
     $old_names = array_keys(json_decode($stored, true) ?? json_decode(htmlspecialchars_decode($stored), true) ?? []);
-    if (count($old_names) !== count($new_names) || ! Rrd::isEnabled()) {
-        return;
+    if ($old_names === [] || ! Rrd::isEnabled()) {
+        return true;
+    }
+
+    $rrd = Rrd::name($service['hostname'], $rrd_name);
+    try {
+        if (! Rrd::checkRrdExists($rrd)) {
+            return true; // created with the new names
+        }
+    } catch (RrdException $e) {
+        d_echo('Could not check the rrd file of the service: ' . $e->getMessage() . "\n");
+
+        return false;
+    }
+
+    if (count($old_names) !== count($new_names)) {
+        d_echo("The rrd file $rrd has other data sources than the performance data, delete it to recreate it\n");
+
+        return false;
     }
 
     $names = [];
@@ -139,7 +158,7 @@ function rename_service_rrd_ds(array $service, array $rrd_name, array $new_names
         }
     }
 
-    Rrd::renameDataSources(Rrd::name($service['hostname'], $rrd_name), $names);
+    return $names === [] || Rrd::renameDataSources($rrd, $names);
 }
 
 function check_service($command, ?callable $parser = null)

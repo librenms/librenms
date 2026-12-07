@@ -7,6 +7,7 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Services;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
 
@@ -53,33 +54,42 @@ final class ServicePollTest extends DBTestCase
 
     public function testRrdDataSourcesAreRenamedWithThePerformanceData(): void
     {
-        LibrenmsConfig::set('rrd.enable', true);
-        $service = $this->service('OK|old=1s other=2s');
-        $service->service_ds = json_encode(['old' => ['uom' => 's', 'full_name' => 'old'], 'other' => ['uom' => 's', 'full_name' => 'other']]);
-        $service->service_param = "'OK|new=1s other=2s'";
-        $service->save();
-        $rrd = Rrd::name($service->device->hostname, ['services', $service->service_id]);
-        Rrd::partialMock()->shouldReceive('renameDataSources')->once()
-            ->withArgs(fn ($path, array $names) => (string) $path === (string) $rrd && $names === ['old' => 'new'])
-            ->andReturnTrue();
+        $service = $this->renamedService('OK|new=1s other=2s');
+        $this->fakeRrd($service, exists: true, renameTo: ['old' => 'new']);
 
         $this->poll($service);
 
-        $this->assertSame(['new', 'other'], array_keys(json_decode($service->refresh()->service_ds, true)));
+        $this->assertSame(['new', 'other'], $this->graphDataSources($service));
     }
 
-    public function testRrdDataSourcesAreNotRenamedWhenTheirNumberChanges(): void
+    public function testDataSourcesAreKeptUntilTheRrdRenameWorks(): void
     {
-        LibrenmsConfig::set('rrd.enable', true);
-        $service = $this->service('OK|old=1s');
-        $service->service_ds = json_encode(['old' => ['uom' => 's', 'full_name' => 'old']]);
-        $service->service_param = "'OK|new=1s other=2s'";
-        $service->save();
-        Rrd::partialMock()->shouldNotReceive('renameDataSources');
+        $service = $this->renamedService('OK|new=1s other=2s');
+        $this->fakeRrd($service, exists: true, renameTo: ['old' => 'new'], renamed: false);
 
         $this->poll($service);
 
-        $this->assertSame(['new', 'other'], array_keys(json_decode($service->refresh()->service_ds, true)));
+        $this->assertSame(['old', 'other'], $this->graphDataSources($service));
+    }
+
+    public function testDataSourcesAreKeptWhileTheRrdHasAnotherNumberOfThem(): void
+    {
+        $service = $this->renamedService('OK|new=1s');
+        $this->fakeRrd($service, exists: true);
+
+        $this->poll($service);
+
+        $this->assertSame(['old', 'other'], $this->graphDataSources($service));
+    }
+
+    public function testDataSourcesOfANewRrdAreStored(): void
+    {
+        $service = $this->renamedService('OK|new=1s');
+        $this->fakeRrd($service, exists: false);
+
+        $this->poll($service);
+
+        $this->assertSame(['new'], $this->graphDataSources($service));
     }
 
     public function testDataSourcesAreKeptWithoutPerformanceData(): void
@@ -92,6 +102,44 @@ final class ServicePollTest extends DBTestCase
         $this->poll($service);
 
         $this->assertSame(['old'], array_keys(json_decode($service->refresh()->service_ds, true)));
+    }
+
+    /**
+     * A service with the data sources old and other, whose check now outputs $output
+     */
+    private function renamedService(string $output): Service
+    {
+        $service = $this->service($output);
+        $service->service_ds = json_encode(['old' => ['uom' => 's', 'full_name' => 'old'], 'other' => ['uom' => 's', 'full_name' => 'other']]);
+        $service->save();
+
+        return $service;
+    }
+
+    /**
+     * @param  array<string, string>|null  $renameTo  the expected rename, null when no rename is expected
+     */
+    private function fakeRrd(Service $service, bool $exists, ?array $renameTo = null, bool $renamed = true): void
+    {
+        LibrenmsConfig::set('rrd.enable', true);
+        $rrd = (string) Rrd::name($service->device->hostname, ['services', $service->service_id]);
+        $mock = Rrd::partialMock();
+        $mock->shouldReceive('checkRrdExists')->withArgs(fn ($path) => (string) $path === $rrd)->andReturn($exists);
+        if ($renameTo === null) {
+            $mock->shouldNotReceive('renameDataSources');
+        } else {
+            $mock->shouldReceive('renameDataSources')->once()
+                ->withArgs(fn ($path, array $names) => (string) $path === $rrd && $names === $renameTo)
+                ->andReturn($renamed);
+        }
+    }
+
+    /**
+     * @return string[]
+     */
+    private function graphDataSources(Service $service): array
+    {
+        return array_keys(Services::graphDefinitions($service->refresh())['sources']);
     }
 
     private function service(string $output): Service
