@@ -3,12 +3,13 @@
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
+use App\Models\JuniAtmVp;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
-use LibreNMS\Util\Url;
 use Spatie\Permission\Models\Role;
 
 final class PortTabTest extends TestCase
@@ -42,6 +43,24 @@ final class PortTabTest extends TestCase
             ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => '../../etc']))
             ->assertOk()
             ->assertSee('<span class="pagemenu-selected">', false);
+    }
+
+    public function testPoeViewFollowsTheStoredReadings(): void
+    {
+        $port = $this->port();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]))
+            ->assertDontSee("port/$port->port_id?view=poe", false);
+
+        PortPoe::factory()->for($port)->create(['consumption' => 4.5]);
+
+        $this->actingAs($admin)
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'poe']))
+            ->assertSeeText('Latest PoE readings')
+            ->assertSeeText('PoE power history')
+            ->assertSee('type=port_poe', false);
     }
 
     public function testNotesViewAndSave(): void
@@ -78,14 +97,18 @@ final class PortTabTest extends TestCase
             ->assertSee('(U)');
     }
 
-    public function testPortUrlUsesPortIdPathAndQueryOptions(): void
+    public function testAtmVpsGraphTheirPortAndVp(): void
     {
         $port = $this->port();
+        JuniAtmVp::factory()->create(['port_id' => $port->port_id, 'vp_id' => 7]);
 
-        $this->assertSame(
-            url("device/$port->device_id/port/$port->port_id") . '?view=realtime&interval=5',
-            Url::portUrl($port, ['view' => 'realtime', 'interval' => '5', 'empty' => ''])
-        );
+        $this->actingAs($this->admin())
+            ->get(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => 'cells']))
+            ->assertOk()
+            ->assertSee('VP7')
+            ->assertSee('type=port_atmvp_cells', false)
+            ->assertSee("id=$port->port_id", false)
+            ->assertSee('vp=7', false);
     }
 
     public function testMenuLinksUseQueryString(): void
@@ -127,7 +150,7 @@ final class PortTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get("/device/$port->device_id/port/port=$port->port_id/")
             ->assertStatus(301)
-            ->assertRedirect(url("device/$port->device_id/port/$port->port_id"));
+            ->assertRedirect(route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]));
     }
 
     public function testLegacyDeviceSegmentRedirects(): void
@@ -154,7 +177,7 @@ final class PortTabTest extends TestCase
         $port = $this->port();
 
         $this->actingAs(User::factory()->create(['enabled' => 1]))
-            ->get(route('device', ['device' => $port->device_id, 'tab' => 'port', 'vars' => "port=$port->port_id/view=notes"]))
+            ->get(route('device.legacy', ['device' => $port->device_id, 'tab' => 'port', 'vars' => "port=$port->port_id/view=notes"]))
             ->assertForbidden();
     }
 
@@ -172,7 +195,7 @@ final class PortTabTest extends TestCase
         $port = $this->port();
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $port->device_id, 'tab' => 'port', 'port' => $port->port_id]))
+            ->get(route('device.legacy', ['device' => $port->device_id, 'tab' => 'port', 'port' => $port->port_id]))
             ->assertNotFound();
     }
 

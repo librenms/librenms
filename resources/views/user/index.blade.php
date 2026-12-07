@@ -69,6 +69,7 @@
         $(document).ready(function(){
             var user_grid = $("#users");
             user_grid.bootgrid({
+                caseSensitive: false,
                 formatters: {
                     enabled: function (column, row) {
                         if (row['enabled'] == 1) {

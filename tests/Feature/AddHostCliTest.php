@@ -26,14 +26,17 @@
 
 namespace LibreNMS\Tests\Feature;
 
+use App\Console\Commands\DeviceAdd;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Secret;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\DBTestCase;
 use PHPUnit\Framework\Attributes\TestDox;
+use Symfony\Component\Console\Tester\CommandTester;
 
 #[TestDox('Add Host CLI')]
 final class AddHostCliTest extends DBTestCase
@@ -101,6 +104,87 @@ final class AddHostCliTest extends DBTestCase
         $this->assertEquals('SecName', $secret->data['authname']);
         $this->assertEquals('AuthPW', $secret->data['authpass']);
         $this->assertEquals('PrivPW', $secret->data['cryptopass']);
+    }
+
+    public function testUsesAnExistingSecretById(): void
+    {
+        $this->setDefaultCredentials('v2c');
+        $secret = Secret::factory()->create([
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => 'shared'],
+        ]);
+        $secretCount = Secret::count();
+
+        $this->artisan('device:add', [
+            'device spec' => $this->hostName,
+            '--force' => true,
+            '--no-interaction' => true,
+            '--v1' => true,
+            '--secret' => (string) $secret->id,
+        ])->assertSuccessful()->execute();
+
+        $method = Device::findByHostname($this->hostName)->pollingMethod(PollingMethodType::Snmp);
+        $this->assertSame($secret->id, $method->secret_id);
+        $this->assertSame('v1', $method->settings['version']);
+        $this->assertSame($secretCount, Secret::count());
+    }
+
+    public function testSelectsAnExistingV3SecretInteractively(): void
+    {
+        $communitySecret = $this->setDefaultCredentials('v2c')['v2c'];
+        $secret = Secret::factory()->create([
+            'secret_type' => SecretType::SnmpV3,
+            'data' => ['authlevel' => 'noAuthNoPriv', 'authname' => 'shared'],
+        ]);
+
+        $command = $this->app->make(DeviceAdd::class);
+        $command->setLaravel($this->app);
+        $tester = new CommandTester($command);
+        $tester->setInputs([(string) $secret->id]);
+        $tester->execute([
+            'device spec' => $this->hostName,
+            '--force' => true,
+            '--v3' => true,
+            '--secret' => null,
+        ]);
+
+        $tester->assertCommandIsSuccessful();
+        $this->assertStringContainsString($secret->description, $tester->getDisplay());
+        $this->assertStringNotContainsString($communitySecret->description, $tester->getDisplay());
+        $method = Device::findByHostname($this->hostName)->pollingMethod(PollingMethodType::Snmp);
+        $this->assertSame($secret->id, $method->secret_id);
+        $this->assertSame('v3', SnmpConfig::version($method->secret->secret_type, $method->settings['version'] ?? null));
+    }
+
+    public function testRejectsAnExistingSecretForTheWrongSnmpVersion(): void
+    {
+        $secret = $this->setDefaultCredentials('v2c')['v2c'];
+
+        $this->artisan('device:add', [
+            'device spec' => $this->hostName,
+            '--force' => true,
+            '--v3' => true,
+            '--secret' => (string) $secret->id,
+        ])->expectsOutput(__('poller.snmp_version_secret_mismatch', ['version' => 'v3', 'type' => SecretType::SnmpV3->label()]))
+            ->assertExitCode(1)
+            ->execute();
+
+        $this->assertNull(Device::findByHostname($this->hostName));
+    }
+
+    public function testRejectsAnExistingSecretForAnotherPollingMethod(): void
+    {
+        $secret = Secret::factory()->create(['secret_type' => SecretType::Ipmi]);
+
+        $this->artisan('device:add', [
+            'device spec' => $this->hostName,
+            '--force' => true,
+            '--secret' => (string) $secret->id,
+        ])->expectsOutput(__('poller.credential_type_mismatch'))
+            ->assertExitCode(1)
+            ->execute();
+
+        $this->assertNull(Device::findByHostname($this->hostName));
     }
 
     public function testPortAssociationMode(): void

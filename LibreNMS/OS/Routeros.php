@@ -38,8 +38,10 @@ use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\QosDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCcqDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
@@ -57,9 +59,11 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessCellPolling;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\MikrotikPowerEthernet;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Number;
 use SnmpQuery;
@@ -83,8 +87,12 @@ class Routeros extends OS implements
     WirelessRsrqDiscovery,
     WirelessRsrpDiscovery,
     WirelessSinrDiscovery,
-    WirelessQualityDiscovery
+    WirelessQualityDiscovery,
+    PoeDiscovery,
+    PoePolling
 {
+    use MikrotikPowerEthernet;
+
     private Collection $qosIdxToParent;
 
     /**
@@ -1103,5 +1111,18 @@ class Routeros extends OS implements
 
             return NeighborParser::fromLldpRemEntry($entry, $this->lldpLocalPorts()->byDescr($ifName)?->port_id);
         })->values();
+    }
+
+    /**
+     * Before 6.47 upsEstimatedMinutesRemaining was in seconds
+     */
+    protected function upsMibDivisor(SensorType $type, string $oid): int
+    {
+        if ($type === SensorType::Runtime && str_starts_with($oid, '.1.3.6.1.2.1.33.1.2.3.')
+            && $this->getDevice()->version && version_compare($this->getDevice()->version, '6.47', '<')) {
+            return 60;
+        }
+
+        return parent::upsMibDivisor($type, $oid);
     }
 }

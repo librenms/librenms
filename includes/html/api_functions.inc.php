@@ -17,7 +17,7 @@ use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\GraphFactory;
-use App\Http\Resources\Device as DeviceResource;
+use App\Http\Resources\Api\V0\DeviceResource as DeviceResource;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
@@ -855,7 +855,7 @@ function get_graph_by_portgroup(Request $request)
     }
 
     return api_get_graph($request, [
-        'type' => 'multiport_bits_separate',
+        'type' => 'multiport_bits',
         'id' => $if_list,
     ]);
 }
@@ -2160,7 +2160,7 @@ function list_oxidized(Illuminate\Http\Request $request)
 {
     $return = [];
     $devices = Device::query()
-        ->with('attribs')
+        ->with(['attribs', 'location'])
         ->where('disabled', 0)
         ->hasAccess($request->user())
         ->when($request->route('hostname'), fn ($query, $hostname) => $query->where('hostname', $hostname))
@@ -2200,7 +2200,7 @@ function list_oxidized(Illuminate\Http\Request $request)
                 if ($field_type == 'sysname') {
                     $value = $device->sysName; // fix typo in previous code forcing users to use sysname instead of sysName
                 } elseif ($field_type == 'location') {
-                    $value = $device->location->location;
+                    $value = $device->location?->location;
                 } else {
                     $value = $device->$field_type;
                 }

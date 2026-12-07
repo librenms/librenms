@@ -12,6 +12,7 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
@@ -188,7 +189,8 @@ class Wireless implements Module, SupportsSubmodules
             $sensor->sensor_type,
             $sensor->sensor_index,
         ];
-        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type);
+        $source = $os instanceof WirelessSensorRrdSource ? $os->wirelessSensorRrdSource($sensor) : null;
+        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type, source_ds: $source ? 'sensor' : null, source_file: $source);
 
         $fields = [
             'sensor' => $sensor->sensor_current,

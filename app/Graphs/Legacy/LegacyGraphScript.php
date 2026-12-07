@@ -198,7 +198,6 @@ final readonly class LegacyGraphScript
             include_once base_path('includes/common.php');
             include_once base_path('includes/html/functions.inc.php');
             include_once base_path('includes/dbFacile.php');
-            include_once base_path('includes/rewrites.php');
 
             return (static function (string $__file, array $__scope): array {
                 extract($__scope, EXTR_SKIP);
@@ -212,12 +211,12 @@ final readonly class LegacyGraphScript
         } catch (GraphException $e) {
             throw $e;
         } catch (RrdNotFoundException $e) {
-            throw new NoGraphData('No Data file', $e);
+            throw new NoGraphData(__('graph.errors.no_data_files'), $e);
         } catch (Throwable $e) {
             // legacy scripts fail with warnings and errors on unexpected input, keep the details out of the image
             report($e);
 
-            throw new GraphException('Graph Error', 'Error', $e);
+            throw new GraphException(__('graph.errors.graph'), __('graph.errors.graph_short'), $e);
         } finally {
             if ($previousCwd !== false) {
                 chdir($previousCwd);
