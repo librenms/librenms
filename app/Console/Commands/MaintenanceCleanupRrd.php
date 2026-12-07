@@ -6,14 +6,14 @@ use App\Console\LnmsCommand;
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Facades\Process;
 
-class MaintenanceRrdPurge extends LnmsCommand
+class MaintenanceCleanupRrd extends LnmsCommand
 {
     /**
      * The name of the console command.
      *
      * @var string
      */
-    protected $name = 'maintenance:rrd-purge';
+    protected $name = 'maintenance:cleanup-rrd';
 
     /**
      * Execute the console command.
@@ -22,14 +22,14 @@ class MaintenanceRrdPurge extends LnmsCommand
     {
         $days = filter_var(LibrenmsConfig::get('rrd_purge'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($days === false) {
-            $this->warn(__('commands.maintenance:rrd-purge.disabled'));
+            $this->warn(__('commands.maintenance:cleanup-rrd.disabled'));
 
             return self::SUCCESS;
         }
 
         $rrd_dir = (string) LibrenmsConfig::get('rrd_dir');
         if (! is_dir($rrd_dir)) {
-            $this->error(__('commands.maintenance:rrd-purge.invalid_dir', ['dir' => $rrd_dir]));
+            $this->error(__('commands.maintenance:cleanup-rrd.invalid_dir', ['dir' => $rrd_dir]));
 
             return self::FAILURE;
         }
@@ -41,14 +41,14 @@ class MaintenanceRrdPurge extends LnmsCommand
         ]);
 
         if (! $process->successful()) {
-            $this->error(__('commands.maintenance:rrd-purge.find_failed', ['error' => trim($process->errorOutput())]));
+            $this->error(__('commands.maintenance:cleanup-rrd.find_failed', ['error' => trim($process->errorOutput())]));
 
             return self::FAILURE;
         }
 
         $purged = trim($process->output());
         if ($purged !== '') {
-            $this->line(__('commands.maintenance:rrd-purge.purged', ['days' => $days]));
+            $this->line(__('commands.maintenance:cleanup-rrd.purged', ['days' => $days]));
             $this->line($purged);
         }
 

@@ -399,7 +399,7 @@ return [
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
     ],
-    'maintenance:rrd-purge' => [
+    'maintenance:cleanup-rrd' => [
         'description' => 'Cleanup RRD files older than a specified number of days',
         'disabled' => 'RRD cleanup is disabled, because rrd_purge is not a positive whole number',
         'invalid_dir' => 'The rrd_dir does not exist: :dir',
