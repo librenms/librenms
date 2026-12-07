@@ -201,5 +201,6 @@ return [
         'EES-POWER-MIB::alarmTrap' => LibreNMS\Snmptrap\Handlers\EesPowerAlarm::class,
         'EES-POWER-MIB::alarmActiveTrap' => LibreNMS\Snmptrap\Handlers\EesPowerAlarm::class,
         'EES-POWER-MIB::alarmCeaseTrap' => LibreNMS\Snmptrap\Handlers\EesPowerAlarm::class,
+        'METASWITCH-MIB::alarmTrap' => LibreNMS\Snmptrap\Handlers\MetaswitchAlarm::class,
     ],
 ];
