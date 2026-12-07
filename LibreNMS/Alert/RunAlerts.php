@@ -47,7 +47,6 @@ use LibreNMS\Enum\MaintenanceStatus;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
-use LibreNMS\Util\StringHelpers;
 use LibreNMS\Util\Time;
 
 class RunAlerts
@@ -850,7 +849,7 @@ class RunAlerts
                     $tmp = $instance->deliverAlert($obj);
                     $this->alertLog($tmp, $obj, $obj['transport']);
                 } catch (AlertTransportDeliveryException $e) {
-                    $message = StringHelpers::redactCredentials($e->getMessage());
+                    $message = $this->redactCredentials($e->getMessage());
                     Log::warning("Alert transport '{$obj['transport']}' delivery failed for device {$obj['device_id']}: $message");
                     $this->alertLog($message, $obj, $obj['transport']);
                 } catch (\Exception $e) {
@@ -866,7 +865,7 @@ class RunAlerts
     public function alertLog($result, $obj, $transport)
     {
         if (is_string($result) || $result instanceof \Throwable) {
-            $result = StringHelpers::redactCredentials((string) $result);
+            $result = $this->redactCredentials((string) $result);
         }
 
         $prefix = [
@@ -895,6 +894,30 @@ class RunAlerts
             echo "ERROR: $result\r\n";
             Eventlog::log('Could not issue ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "' Error: " . $result, $obj['device_id'], 'error', Severity::Error);
         }
+    }
+
+    /**
+     * Redact credentials that can reach log output through transport URLs.
+     *
+     * Alert transports build request URLs containing the credential (Telegram embeds the bot
+     * token in the path, others use basic auth or a query parameter). When a delivery fails,
+     * the client exception quotes that URL, so the secret ends up in the eventlog and in
+     * librenms.log. The exception object is not passed to the logger for the same reason.
+     */
+    private function redactCredentials(string $message): string
+    {
+        // Telegram bot tokens: https://api.telegram.org/bot<id>:<token>/sendMessage
+        $message = preg_replace('/bot\d+:[A-Za-z0-9_-]+/', 'bot<redacted>', $message) ?? $message;
+
+        // Credentials in the userinfo part of a URL: scheme://user:password@host
+        $message = preg_replace('#(\w+://)[^/\s:@]+:[^/\s@]+@#', '$1<redacted>@', $message) ?? $message;
+
+        // Common credential query parameters
+        return preg_replace(
+            '/([?&](?:token|api_?key|access_token|auth_token|key|secret)=)[^&\s]+/i',
+            '$1<redacted>',
+            $message
+        ) ?? $message;
     }
 
     /**
