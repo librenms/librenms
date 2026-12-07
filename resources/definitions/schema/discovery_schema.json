@@ -552,7 +552,7 @@
                             "skip_limit_values": {
                                 "type": "array",
                                 "items": {
-                                    "type": [ "number", "string" ]
+                                    "type": "number"
                                 }
                             },
                             "sensor_type": {
