@@ -16,7 +16,7 @@ use LibreNMS\Util\Url;
 class VlanPortsController extends TableController
 {
     // ports without an entry in ports_vlans only report their VLAN in ifVlan
-    private const VLAN = 'COALESCE(ports_vlans.vlan, ports.ifVlan)';
+    private const string VLAN = 'COALESCE(ports_vlans.vlan, ports.ifVlan)';
 
     protected function rules(): array
     {
