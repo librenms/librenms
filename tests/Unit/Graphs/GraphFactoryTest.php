@@ -5,6 +5,9 @@ namespace LibreNMS\Tests\Unit\Graphs;
 use App\Data\Graphing\GraphParameters;
 use App\Graphs\Bill\HistoricbitsGraph;
 use App\Graphs\Device\NetstatIpGraph;
+use App\Graphs\Device\SlaJitterRttGraph;
+use App\Graphs\Device\SlaLossGraph;
+use App\Graphs\Device\SlaSpreadGraph;
 use App\Graphs\GraphFactory;
 use App\Graphs\Legacy\LegacyGraph;
 use LibreNMS\Exceptions\InvalidGraph;
@@ -18,6 +21,9 @@ class GraphFactoryTest extends TestCase
 
         $this->assertInstanceOf(NetstatIpGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_netstat_ip'])));
         $this->assertInstanceOf(HistoricbitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'bill_historicbits'])));
+        $this->assertInstanceOf(SlaLossGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_loss'])));
+        $this->assertInstanceOf(SlaSpreadGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_spread'])));
+        $this->assertInstanceOf(SlaJitterRttGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_jitter_rtt'])));
     }
 
     public function test_it_falls_back_to_legacy_graphs(): void

@@ -26,6 +26,7 @@
 
 namespace App\Http\Controllers\Device\Tabs;
 
+use App\Facades\Rrd;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\Sla;
@@ -37,12 +38,11 @@ use LibreNMS\Interfaces\UI\DeviceTab;
 class SlasController extends Controller implements DeviceTab
 {
     /**
-     * Extra graphs, by graph type => title, for SLA types that have more than the round trip time.
+     * Extra graphs, by graph type => title, for (Cisco) SLA types that have more than the round trip time.
+     * Juniper RPM probes use JUNOS_GRAPHS instead, as far as their data is stored.
      */
     private const array TYPE_GRAPHS = [
         'icmpAppl' => ['device_sla_icmpAppl' => 'Packet Loss'],
-        'IcmpEcho' => ['device_sla_IcmpEcho' => 'Packet Loss'],
-        'IcmpTimeStamp' => ['device_sla_IcmpTimeStamp' => 'Packet Loss'],
         'icmpjitter' => [
             'device_sla_icmpjitter_latency' => 'Average Latency One Way',
             'device_sla_icmpjitter_jitter' => 'Average Jitter',
@@ -59,6 +59,16 @@ class SlasController extends Controller implements DeviceTab
             'device_sla_jitter-mos' => 'Mean Opinion Score',
             'device_sla_jitter-icpif' => 'Impairment / Calculated Planning Impairment Factor',
         ],
+    ];
+
+    /**
+     * Juniper RPM graphs, by graph type => [title, metric type], the type of the probe when null.
+     * The jitter of every probe type is stored apart from the other values.
+     */
+    private const array JUNOS_GRAPHS = [
+        'device_sla_loss' => ['Packet Loss', null],
+        'device_sla_spread' => ['RTT Spread', null],
+        'device_sla_jitter_rtt' => ['Jitter', 'jitter'],
     ];
 
     public function visible(Device $device): bool
@@ -105,6 +115,7 @@ class SlasController extends Controller implements DeviceTab
         }
 
         $slas = $device->slas()->where('deleted', 0)->orderBy('sla_nr')->get();
+        $slas->each(fn (Sla $sla) => $sla->setRelation('device', $device));
         $types = $slas->pluck('rtt_type')->unique()->mapWithKeys(fn ($type) => [$type => $this->typeName($type)])->sort()->all();
         $type = $request->string('view')->value() ?: 'all';
         $status = $request->string('opstatus')->value() ?: 'all';
@@ -122,7 +133,7 @@ class SlasController extends Controller implements DeviceTab
             'statuses' => collect(['all' => __('All'), 'up' => __('Up'), 'down' => __('Down')])
                 ->map(fn ($text, $option) => ['text' => $text, 'link' => $this->link($device, $type, $option)])->all(),
             'titles' => $slas->mapWithKeys(fn (Sla $sla) => [$sla->sla_id => $this->title($sla)]),
-            'detailTypes' => array_keys(self::TYPE_GRAPHS),
+            'hasDetails' => $slas->mapWithKeys(fn (Sla $sla) => [$sla->sla_id => $this->hasDetails($device, $sla)]),
         ]);
     }
 
@@ -131,13 +142,58 @@ class SlasController extends Controller implements DeviceTab
         $this->authorize('view', $device);
 
         abort_if((bool) $sla->deleted, 404);
+        $sla->setRelation('device', $device);
 
         return view('device.tabs.sla', [
             'device' => $device,
             'sla' => $sla,
             'title' => $this->title($sla),
-            'graphs' => ['device_sla' => __('Round Trip Time')] + (self::TYPE_GRAPHS[$sla->rtt_type] ?? []),
+            'graphs' => ['device_sla' => __('Round Trip Time')] + $this->graphsFor($device, $sla),
         ]);
+    }
+
+    /**
+     * The extra graphs of an SLA, by graph type => title. Juniper RPM probes only have the graphs there is data for.
+     *
+     * @return array<string, string>
+     */
+    private function graphsFor(Device $device, Sla $sla): array
+    {
+        if ($device->os !== 'junos') {
+            return self::TYPE_GRAPHS[$sla->rtt_type] ?? [];
+        }
+
+        $graphs = [];
+        foreach (self::JUNOS_GRAPHS as $graph => [$title, $metric]) {
+            if ($this->rrdExists($sla, $metric)) {
+                $graphs[$graph] = $title; // translated by the view, like TYPE_GRAPHS
+            }
+        }
+
+        return $graphs;
+    }
+
+    /**
+     * Whether an SLA has a detail page, checks only as many files as needed to tell
+     */
+    private function hasDetails(Device $device, Sla $sla): bool
+    {
+        if ($device->os !== 'junos') {
+            return isset(self::TYPE_GRAPHS[$sla->rtt_type]);
+        }
+
+        foreach (self::JUNOS_GRAPHS as [, $metric]) {
+            if ($this->rrdExists($sla, $metric)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function rrdExists(Sla $sla, ?string $metric): bool
+    {
+        return Rrd::checkRrdExists(Rrd::metricName($sla->metricIdentity($metric ?? $sla->rtt_type)));
     }
 
     private function title(Sla $sla): string
