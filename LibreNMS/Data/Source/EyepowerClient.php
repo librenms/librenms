@@ -37,19 +37,23 @@ final class EyepowerClient
 
         $sensors = [
             'temperature' => [
-                'internal' => ['Internal', ord($environment[15])],
+                'internal' => ['Internal', $this->signedByte($environment[15])],
             ],
             'voltage' => [
                 'main_12v' => ['Main 12V', ord($environment[6]) / 10],
                 'input_main' => ['Main Input', $this->word($measurement, 2) / 10],
-                'input_backup' => ['Backup Input', $this->word($measurement, 4) / 10],
             ],
         ];
+
+        $backupVoltage = $this->word($measurement, 4);
+        if ($backupVoltage !== 0xffff) {
+            $sensors['voltage']['input_backup'] = ['Backup Input', $backupVoltage / 10];
+        }
 
         // The 0x81 environment reply uses 0xff for an absent 1-Wire reading.
         foreach (['temperature' => 18, 'humidity' => 21] as $class => $offset) {
             if ($environment[$offset] !== "\xff") {
-                $sensors[$class]['external'] = ['External', ord($environment[$offset])];
+                $sensors[$class]['external'] = ['External', $class === 'temperature' ? $this->signedByte($environment[$offset]) : ord($environment[$offset])];
             }
         }
 
@@ -68,8 +72,7 @@ final class EyepowerClient
     /** @param resource $socket */
     private function exchange($socket, string $command, int $minimumLength, int $deadline): string
     {
-        $checksum = array_sum(unpack('C*', $command)) & 0xff;
-        $packet = self::DLE . self::START . $command . chr($checksum) . self::DLE . self::END;
+        $packet = self::DLE . self::START . $command . chr($this->checksum($command)) . self::DLE . self::END;
         while ($packet !== '') {
             $this->setTimeout($socket, $deadline);
             $written = @fwrite($socket, $packet);
@@ -94,11 +97,16 @@ final class EyepowerClient
                 if (! $started && $byte === self::START) {
                     $started = true;
                 } elseif ($started && $byte === self::END) {
-                    if (strlen($payload) < $minimumLength) {
+                    if (strlen($payload) < $minimumLength + 1) {
                         throw new RuntimeException('EyePower reply is too short for command ' . bin2hex($command));
                     }
 
-                    return $payload;
+                    $body = substr($payload, 0, -1);
+                    if ($this->checksum($body) !== ord($payload[-1])) {
+                        throw new RuntimeException('Invalid EyePower reply checksum for command ' . bin2hex($command));
+                    }
+
+                    return $body;
                 } elseif ($started && $byte === self::DLE) {
                     $payload .= $byte;
                 } else {
@@ -125,6 +133,18 @@ final class EyepowerClient
         stream_set_timeout($socket, intdiv($remaining, 1_000_000), $remaining % 1_000_000);
     }
 
+    private function checksum(string $body): int
+    {
+        return array_sum(unpack('C*', $body)) & 0xff;
+    }
+
+    private function signedByte(string $byte): int
+    {
+        $value = ord($byte);
+
+        return $value < 0x80 ? $value : $value - 0x100;
+    }
+
     private function word(string $reply, int $offset): int
     {
         return (ord($reply[$offset]) << 8) | ord($reply[$offset + 1]);
@@ -134,6 +154,6 @@ final class EyepowerClient
     {
         $value = $this->word($reply, $offset);
 
-        return $value > 0x8000 ? $value & 0x7fff : $value / 10;
+        return ($value & 0x8000) !== 0 ? $value & 0x7fff : $value / 10;
     }
 }

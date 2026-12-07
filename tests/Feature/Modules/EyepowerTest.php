@@ -3,9 +3,12 @@
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Actions\Device\CheckDeviceAvailability;
+use App\Actions\Device\DiscoverDeviceMetadata;
+use App\Actions\Device\DiscoverDevicePollingMethods;
 use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
+use LibreNMS\Data\Source\EyepowerClient;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\Sensors;
@@ -108,27 +111,55 @@ final class EyepowerTest extends InMemoryDbTestCase
         $this->assertSame(0, pcntl_wexitstatus($status));
     }
 
-    public function testEnrollmentIdentifiesTheDeviceAndReadsItsSerial(): void
+    #[TestWith(['generic', 1])]
+    #[TestWith(['eyepower', 1])]
+    #[TestWith(['generic', 0])]
+    public function testEnrollmentUsesTheSuccessfulProbeSerial(string $os, int $expected): void
     {
-        [$port, $pid] = $this->peer();
-        $device = new Device(['os' => 'generic', 'hostname' => '127.0.0.1']);
-        $device->setRelation('pollingMethods', new \Illuminate\Database\Eloquent\Collection([new DevicePollingMethod([
+        [$port, $pid] = $this->peer($expected ? 'success' : 'bad-checksum');
+        $device = new Device(['os' => $os, 'hostname' => '127.0.0.1', 'serial' => 'existing']);
+        $methods = collect([new DevicePollingMethod([
             'method_type' => PollingMethodType::Eyepower,
             'enabled' => true,
             'settings' => ['port' => $port],
-        ])]));
+        ])]);
 
         try {
-            (new \LibreNMS\Polling\Method\Methods\EyepowerPollingMethod)->enrichDeviceMetadata($device);
-            $this->assertSame('eyepower', $device->os);
-            $this->assertSame('power', $device->type);
-            $this->assertSame('10123456', $device->serial);
+            $methods = app(DiscoverDevicePollingMethods::class)->execute($device, $methods, pingFallback: true);
+            $device->setRelation('pollingMethods', $methods);
+            app(DiscoverDeviceMetadata::class)->execute($device, $methods);
+            $this->assertCount($expected, $methods);
+            $this->assertSame($expected ? 'eyepower' : $os, $device->os);
+            $this->assertSame($expected ? '1012349F' : 'existing', $device->serial);
         } finally {
             pcntl_waitpid($pid, $status);
         }
         $this->assertSame(0, pcntl_wexitstatus($status));
     }
 
+    /** @param list<int|float> $expectedBackup */
+    #[TestWith([0xffff, []])]
+    #[TestWith([0, [0]])]
+    #[TestWith([2301, [230.1]])]
+    public function testDecodesSignedTemperaturesAndPowerAndOmitsInvalidBackupVoltage(int $backup, array $expectedBackup): void
+    {
+        [$port, $pid] = $this->peer(temperature: 0xfe, internalTemperature: 0xff, backupVoltage: $backup);
+        try {
+            $sensors = (new EyepowerClient)->read('127.0.0.1', $port, 5)['sensors'];
+            $this->assertSame(['Internal', -1], $sensors['temperature']['internal']);
+            $this->assertSame(['External', -2], $sensors['temperature']['external']);
+            $this->assertSame(['Outlet 1', 25], $sensors['power']['outlet_01']);
+            $this->assertSame(['Outlet 2', 0], $sensors['power']['outlet_02']);
+            $this->assertSame(['Outlet 3', 1.5], $sensors['power']['outlet_03']);
+            $this->assertSame($expectedBackup, array_slice($sensors['voltage']['input_backup'] ?? [], 1));
+        } finally {
+            pcntl_waitpid($pid, $status);
+        }
+        $this->assertSame(0, pcntl_wexitstatus($status));
+    }
+
+    #[TestWith(['bad-checksum', 'Invalid EyePower reply checksum'])]
+    #[TestWith(['missing-checksum', 'too short'])]
     #[TestWith(['eof', 'closed the connection'])]
     #[TestWith(['oversize', 'frame size limit'])]
     #[TestWith(['malformed', 'Invalid EyePower reply framing'])]
@@ -159,7 +190,7 @@ final class EyepowerTest extends InMemoryDbTestCase
     }
 
     /** @return array{int, int} */
-    private function peer(string $mode = 'success', int $temperature = 0, int $humidity = 0): array
+    private function peer(string $mode = 'success', int $temperature = 0, int $humidity = 0, int $internalTemperature = 27, int $backupVoltage = 0): array
     {
         $listener = stream_socket_server('tcp://127.0.0.1:0');
         $this->assertIsResource($listener);
@@ -178,13 +209,13 @@ final class EyepowerTest extends InMemoryDbTestCase
             exit(1);
         }
         stream_set_timeout($socket, 5);
-        $serial = "\xfa\x21\x10\x12\x34\x56";
-        $env = str_repeat("\0", 22);
-        $env[15] = chr(27);
+        $serial = "\xfa\x21\x10\x12\x34\x9f";
+        $env = str_pad("\xfa\x81", 22, "\0");
+        $env[15] = chr($internalTemperature);
         $env[18] = chr($temperature);
         $env[21] = chr($humidity);
-        $measurements = substr_replace(str_repeat("\0", 52), "\x08\xfd", 2, 2);
-        $power = substr_replace(str_repeat("\0", 32), "\x80\x19", 2, 2);
+        $measurements = str_pad("\xfb\x41\x08\xfd" . pack('n', $backupVoltage), 52, "\0");
+        $power = str_pad("\xfb\x42\x80\x19\x80\x00\x00\x0f", 32, "\0");
         foreach ([
             '1002fa211b1003' => $serial,
             '1002fa81017c1003' => $env,
@@ -194,6 +225,10 @@ final class EyepowerTest extends InMemoryDbTestCase
             $packet = hex2bin($expected);
             if (stream_get_contents($socket, strlen($packet)) !== $packet) {
                 exit(2);
+            }
+            $checksum = array_sum(unpack('C*', $body)) & 0xff;
+            if ($mode !== 'missing-checksum') {
+                $body .= chr($mode === 'bad-checksum' ? $checksum ^ 1 : $checksum);
             }
             $reply = "\x10\x02" . str_replace("\x10", "\x10\x10", $body) . "\x10\x03";
             if ($expected === '1002fb423d1003' && $mode === 'short') {
@@ -211,7 +246,7 @@ final class EyepowerTest extends InMemoryDbTestCase
             }
             fwrite($socket, $reply[0]);
             fwrite($socket, substr($reply, 1));
-            if (in_array($mode, ['oversize', 'malformed'], true)) {
+            if (in_array($mode, ['oversize', 'malformed', 'bad-checksum', 'missing-checksum'], true)) {
                 break;
             }
         }

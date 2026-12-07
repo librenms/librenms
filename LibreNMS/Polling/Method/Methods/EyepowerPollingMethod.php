@@ -5,7 +5,6 @@ namespace LibreNMS\Polling\Method\Methods;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use LibreNMS\Data\Source\EyepowerClient;
-use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Polling\Method\Config\EyepowerConfig;
 use LibreNMS\Polling\Method\Config\PollingMethodConfig;
 use LibreNMS\Polling\Method\DataSources\EyepowerDataSource;
@@ -49,12 +48,21 @@ final class EyepowerPollingMethod extends PollingMethod
         }
     }
 
+    public function discover(Device $device, DevicePollingMethod $deviceMethod): ProbeResult
+    {
+        $result = parent::discover($device, $deviceMethod);
+        if ($result->isSuccess() && ! $device->exists && in_array($device->os, ['generic', 'ping', 'eyepower'], true)) {
+            $device->serial = $result->stat('serial');
+        }
+
+        return $result;
+    }
+
     public function enrichDeviceMetadata(Device $device): void
     {
         if (in_array($device->os, ['generic', 'ping'], true)) {
             $device->os = 'eyepower';
             $device->type = 'power';
-            $device->serial = $this->probe($device, $this->config($device, $device->pollingMethod(PollingMethodType::Eyepower)))->stat('serial');
         }
     }
 
