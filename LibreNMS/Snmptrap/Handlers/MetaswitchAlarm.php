@@ -137,7 +137,7 @@ class MetaswitchAlarm implements SnmptrapHandler
         // A dependent alarm points at another object that has its own alarm.
         // Log it, but do not let it outrank the root cause.
         if ($type === 'attendToDependent') {
-            return $level >= 70 ? Severity::Notice : Severity::Info;
+            return $level >= 60 ? Severity::Notice : Severity::Info;
         }
 
         return match (true) {

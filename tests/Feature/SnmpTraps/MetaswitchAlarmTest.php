@@ -129,4 +129,21 @@ TRAP,
             [Severity::Notice],
         );
     }
+
+    public function testDependentOperationalAlarmStaysNotice(): void
+    {
+        $this->assertTrapLogsMessage(<<<'TRAP'
+{{ hostname }}
+UDP: [{{ ip }}]:49152->[192.0.2.10]:162
+DISMAN-EVENT-MIB::sysUpTimeInstance 12:1:00:00.00
+SNMPv2-MIB::snmpTrapOID.0 METASWITCH-MIB::alarmTrap
+METASWITCH-MIB::alarmTrapDisplayName SIP Trunk Carrier A
+METASWITCH-MIB::alarmTrapSeverity 65
+METASWITCH-MIB::alarmTrapAlarmType attendToDependent
+TRAP,
+            'Metaswitch alarm raised: SIP Trunk Carrier A | severity=65 (operational) | caused by a dependent object',
+            'Could not handle METASWITCH-MIB::alarmTrap dependent trap',
+            [Severity::Notice],
+        );
+    }
 }
