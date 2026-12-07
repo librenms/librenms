@@ -15,6 +15,14 @@ use LibreNMS\Util\Url;
  */
 class VlanPortsController extends TableController
 {
+    // ports without an entry in ports_vlans only report their VLAN in ifVlan
+    private const VLAN = 'COALESCE(ports_vlans.vlan, ports.ifVlan)';
+
+    protected function rules(): array
+    {
+        return Vlan::filterValidationRules();
+    }
+
     protected function searchFields(Request $request): array
     {
         return [
@@ -29,28 +37,26 @@ class VlanPortsController extends TableController
         return [
             'device' => 'device_id',
             'port' => 'port_id',
+            'vlan' => DB::raw(self::VLAN),
             'untagged',
             'state' => 'ports_vlans.state',
             'cost' => 'ports_vlans.cost',
         ];
     }
 
-    private int $vlanId;
-
     protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Vlan::class);
 
-        $this->validate($request, ['vlan' => 'integer']);
-        $this->vlanId = $request->input('vlan', 1);
-
         return Port::with(['device', 'device.location'])
             ->hasAccess($request->user())
             ->leftJoin('ports_vlans', 'ports.port_id', 'ports_vlans.port_id')
-            ->where(function ($query): void {
-                $query->where(fn ($q) => $q->where('ifVlan', $this->vlanId)->whereNull('ports_vlans.vlan'))
-                    ->orWhere('ports_vlans.vlan', $this->vlanId);
-            })
+            ->where(fn ($query) => $query->whereNotNull('ports_vlans.vlan')->orWhere('ports.ifVlan', '>', 0))
+            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->whereExists(
+                Vlan::applyFilters($filter)
+                    ->whereColumn('vlans.device_id', 'ports.device_id')
+                    ->whereRaw('vlans.vlan_vlan = ' . self::VLAN)
+            ))
             ->select([
                 'ports.port_id',
                 'ports.device_id',
@@ -64,7 +70,8 @@ class VlanPortsController extends TableController
                 'ports_vlans.untagged',
                 'ports_vlans.state',
                 'ports_vlans.cost',
-                DB::raw("CASE WHEN ports.ifVlan = $this->vlanId or ports_vlans.untagged <> 0 THEN \"yes\" ELSE \"no\" END as untagged"),
+                DB::raw(self::VLAN . ' as vlan'),
+                DB::raw('CASE WHEN ports.ifVlan = ' . self::VLAN . " OR ports_vlans.untagged <> 0 THEN 'yes' ELSE 'no' END as untagged"),
             ]);
     }
 
@@ -87,6 +94,7 @@ class VlanPortsController extends TableController
         return [
             'device' => Url::deviceLink($model->device),
             'port' => Url::portLink($model, $model->getFullLabel()),
+            'vlan' => $model['vlan'],
             // left joined columns
             'untagged' => $model['untagged'],
             'state' => $model['state'],
