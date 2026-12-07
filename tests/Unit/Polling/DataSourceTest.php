@@ -15,6 +15,7 @@ use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Interfaces\Discovery\VminfoDiscovery;
 use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\VminfoPolling;
+use LibreNMS\Polling\Method\DataSources\EyepowerDataSource;
 use LibreNMS\Polling\Method\DataSources\IpmiDataSource;
 use LibreNMS\Polling\Method\DataSources\ProxmoxApiDataSource;
 use LibreNMS\Polling\Method\DataSources\UnixAgentDataSource;
@@ -30,6 +31,7 @@ final class DataSourceTest extends TestCase
         $device = new Device(['hostname' => 'pve.example.com']);
         $registry = new PollingMethodRegistry;
         $expected = [
+            PollingMethodType::Eyepower->value => EyepowerDataSource::class,
             PollingMethodType::Ipmi->value => IpmiDataSource::class,
             PollingMethodType::ProxmoxApi->value => ProxmoxApiDataSource::class,
             PollingMethodType::UnixAgent->value => UnixAgentDataSource::class,
@@ -50,8 +52,8 @@ final class DataSourceTest extends TestCase
         $this->assertSame([PollingMethodType::ProxmoxApi], $registry->providing(VminfoDiscovery::class));
         $this->assertSame([PollingMethodType::ProxmoxApi], $registry->providing(VminfoPolling::class));
         $this->assertSame([PollingMethodType::UnixAgent], $registry->providing(MempoolsDiscovery::class));
-        $this->assertSame([PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsDiscovery::class));
-        $this->assertSame([PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsPolling::class));
+        $this->assertSame([PollingMethodType::Eyepower, PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsDiscovery::class));
+        $this->assertSame([PollingMethodType::Eyepower, PollingMethodType::Ipmi, PollingMethodType::UnixAgent], $registry->providing(SensorsPolling::class));
     }
 
     public function testDataSourcesOfAvailableMethods(): void
