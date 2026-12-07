@@ -69,6 +69,10 @@
             formatters: {
                 state: function(column, row) {
                     console.log(column, row);
+                    if (row[column.id] === null) {
+                        return ''; // VLAN only reported by a port
+                    }
+
                     const isOperational = row[column.id];
                     const statusText = isOperational ? "operational" : "suspended";
                     const cssClass = isOperational ? "text-success" : "text-danger";
