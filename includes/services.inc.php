@@ -44,14 +44,15 @@ function poll_service($service)
         // Yes, We have perf data.
         $rrd_name = ['services', $service_id];
 
-        // Set the DS in the DB if it is blank.
+        // Keep the DS in the DB in step with the performance data, graphs take the DS names from it
         $DS = [];
         foreach ($perf as $k => $v) {
             $DS[$k] = ['uom' => $v['uom'], 'full_name' => $v['full_name']];
         }
         d_echo('Service DS: ' . json_encode($DS, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
-        if (($service['service_ds'] == '{}') || ($service['service_ds'] == '')) {
-            $update['service_ds'] = json_encode($DS);
+        $service_ds = json_encode($DS);
+        if ($service['service_ds'] !== $service_ds) {
+            $update['service_ds'] = $service_ds;
         }
 
         // rrd definition
