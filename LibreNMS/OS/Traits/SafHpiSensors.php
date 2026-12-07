@@ -62,12 +62,16 @@ trait SafHpiSensors
         }
 
         // saHpiRdrTable, for the sensor names and where they are in the shelf
-        $rdrs = $this->walkSafHpiColumns("$base.4.2.1", [4 => 'entity', 10 => 'name'], false);
+        // without it every sensor would be renamed, so a timeout fails discovery
+        $rdrs = $this->walkSafHpiColumns("$base.4.2.1", [4 => 'entity', 10 => 'name']);
         // saHpiCurrentSensorStateTable, indexed by domain, resource and sensor number
         $states = $this->walkSafHpiColumns("$base.4.9.3.1", [3 => 'value', 4 => 'event']);
         // threshold tables, same index as saHpiSensorTable
         // a partial walk would put a fallback limit in place of a missing one, so a timeout fails discovery
+        // the IsReadable column (2) says whether the value column (4) holds a real threshold
         $limits = $this->walkSafHpiColumns("$base.4.9", [
+            '9.1.2' => 'lowCriticalReadable', '10.1.2' => 'lowMajorReadable', '11.1.2' => 'lowMinorReadable',
+            '12.1.2' => 'upCriticalReadable', '13.1.2' => 'upMajorReadable', '14.1.2' => 'upMinorReadable',
             '9.1.4' => 'lowCritical', '10.1.4' => 'lowMajor', '11.1.4' => 'lowMinor',
             '12.1.4' => 'upCritical', '13.1.4' => 'upMajor', '14.1.4' => 'upMinor',
         ]);
@@ -108,6 +112,14 @@ trait SafHpiSensors
                 }
 
                 $limit = $limits[$index] ?? [];
+                $high = $this->safHpiLimit($limit, 'upMajor', 'upCritical');
+                $low = $this->safHpiLimit($limit, 'lowMajor', 'lowCritical');
+                // fans without readable thresholds get wide limits, guessed ones alarm on normal speed changes
+                if ($class === SensorType::Fanspeed && $high === null && $low === null) {
+                    $high = 100000;
+                    $low = 1;
+                }
+
                 $sensors->push(new Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => $class->value,
@@ -118,9 +130,9 @@ trait SafHpiSensors
                     'sensor_divisor' => 1,
                     'sensor_multiplier' => 1,
                     'sensor_current' => (float) $value,
-                    'sensor_limit' => $this->safHpiLimit($limit, 'upMajor', 'upCritical'),
+                    'sensor_limit' => $high,
                     'sensor_limit_warn' => $this->safHpiLimit($limit, 'upMinor'),
-                    'sensor_limit_low' => $this->safHpiLimit($limit, 'lowMajor', 'lowCritical'),
+                    'sensor_limit_low' => $low,
                     'sensor_limit_low_warn' => $this->safHpiLimit($limit, 'lowMinor'),
                     'group' => $location ?: 'Shelf',
                     'rrd_type' => 'GAUGE',
@@ -238,14 +250,14 @@ trait SafHpiSensors
     }
 
     /**
-     * The first readable threshold of the given names.
+     * The first readable threshold of the given names, IsReadable true(1).
      *
      * @param  array<string, string>  $limits
      */
     private function safHpiLimit(array $limits, string ...$names): ?float
     {
         foreach ($names as $name) {
-            if (isset($limits[$name]) && is_numeric($limits[$name])) {
+            if (($limits[$name . 'Readable'] ?? null) === '1' && isset($limits[$name]) && is_numeric($limits[$name])) {
                 return (float) $limits[$name];
             }
         }
