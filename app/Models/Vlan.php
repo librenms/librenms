@@ -70,7 +70,7 @@ class Vlan extends DeviceRelatedModel
      * @param  Builder<Vlan>  $query
      * @param  array<string, array<string, mixed>>  $filter  the filter that is applied to the query afterwards
      */
-    public function scopeIncludingPortVlans(Builder $query, array $filter = []): void
+    protected function scopeIncludingPortVlans(Builder $query, array $filter = []): void
     {
         $columns = ['vlan_id', 'device_id', 'vlan_vlan', 'vlan_domain', 'vlan_name', 'vlan_type', 'vlan_state'];
 
