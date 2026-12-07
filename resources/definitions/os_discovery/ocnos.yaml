@@ -58,6 +58,8 @@ modules:
                 descr: 'Fan Tray {{ $subindex1 }} Fan {{ $subindex2 }}'
                 index: 'cmmFanRpm.{{ $index }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.9.1.2.{{ $index }}'
+                low_limit: 0
+                high_limit: 100000
                 skip_values:
                     - -100001
                     - -100002
@@ -109,7 +111,9 @@ modules:
               high_limit: IPI-CMM-CHASSIS-MIB::cmmSysTempEmergencyThresholdMax
               num_oid: '.1.3.6.1.4.1.36673.100.1.2.10.1.3.{{ $index }}'
               skip_values:
-                  - 0
+                  - -100001
+              skip_limit_values:
+                  - -100001
     voltage:
         data:
             -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
