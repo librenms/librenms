@@ -90,6 +90,29 @@ TRAP,
         );
     }
 
+    public function testWrongTypeSeverityFromMvs(): void
+    {
+        // Real MVS traps: net-snmp flags the Unsigned32 objects as the wrong type.
+        $this->assertTrapLogsMessage(<<<'TRAP'
+{{ hostname }}
+UDP: [{{ ip }}]:49152->[192.0.2.10]:162
+DISMAN-EVENT-MIB::sysUpTimeInstance 481:7:45:53.59
+SNMPv2-MIB::snmpTrapOID.0 METASWITCH-MIB::alarmTrap
+METASWITCH-MIB::alarmTrapElementInstance Wrong Type (should be Gauge32 or Unsigned32): 0
+METASWITCH-MIB::alarmTrapElementType indLine
+METASWITCH-MIB::alarmTrapDisplayName Individual Line 5555550100
+METASWITCH-MIB::alarmTrapGroupDisplay Subscribers / Lines
+METASWITCH-MIB::alarmTrapGroup subscribers
+METASWITCH-MIB::alarmTrapSeverity Wrong Type (should be Gauge32 or Unsigned32): 80
+METASWITCH-MIB::alarmTrapAlarmType attentionRequired
+METASWITCH-MIB::alarmTrapDescription A problem with a subscriber's Access Device, or the media gateway, is
+TRAP,
+            "Metaswitch alarm raised: Individual Line 5555550100 [Subscribers / Lines] | severity=80 (error) | A problem with a subscriber's Access Device, or the media gateway, is",
+            'Could not handle METASWITCH-MIB::alarmTrap wrong type trap',
+            [Severity::Error],
+        );
+    }
+
     public function testDependentAlarmIsDowngraded(): void
     {
         $this->assertTrapLogsMessage(<<<'TRAP'

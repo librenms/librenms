@@ -68,8 +68,15 @@ class MetaswitchAlarm implements SnmptrapHandler
     private function value(Trap $trap, string $name): string
     {
         $oid = $trap->findOid("METASWITCH-MIB::$name");
+        if (! $oid) {
+            return '';
+        }
 
-        return $oid ? trim($trap->getOidData($oid), "\" \t\n\r\0\x0B") : '';
+        // MVS sends some Unsigned32 objects with another type, so net-snmp
+        // prints them as "Wrong Type (should be Gauge32 or Unsigned32): 70".
+        $value = preg_replace('/^Wrong Type \(should be [^)]*\):\s*/', '', $trap->getOidData($oid));
+
+        return trim($value, "\" \t\n\r\0\x0B");
     }
 
     /**
