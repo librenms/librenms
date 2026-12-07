@@ -13,6 +13,9 @@ class VlanController extends SelectController
 {
     protected ?string $idField = 'vlan_vlan';
 
+    /**
+     * @return list<string>
+     */
     protected function searchFields(Request $request): array
     {
         return ['vlan_vlan'];
