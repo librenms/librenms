@@ -72,6 +72,9 @@ final class EyepowerTest extends InMemoryDbTestCase
         $this->assertSame(36, $device->sensors()->count());
     }
 
+    /**
+     * @param  list<string>  $available
+     */
     #[TestWith([255, 255, []])]
     #[TestWith([0, 255, ['temperature']])]
     #[TestWith([255, 0, ['humidity']])]
