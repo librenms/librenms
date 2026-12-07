@@ -2231,10 +2231,11 @@
         }
     },
     "ports-poe": {
-        "poller": {
+        "discovery": {
             "ports_poe": [
                 {
                     "ifIndex": 49153,
+                    "poe_index": "1",
                     "consumption": 4.4,
                     "available": 30,
                     "allocated": null,
@@ -2245,6 +2246,7 @@
                 },
                 {
                     "ifIndex": 49154,
+                    "poe_index": "2",
                     "consumption": 4.2,
                     "available": 30,
                     "allocated": null,
@@ -2255,6 +2257,7 @@
                 },
                 {
                     "ifIndex": 49155,
+                    "poe_index": "3",
                     "consumption": 4.8,
                     "available": 30,
                     "allocated": null,
@@ -2265,6 +2268,7 @@
                 },
                 {
                     "ifIndex": 49156,
+                    "poe_index": "4",
                     "consumption": 0,
                     "available": 30,
                     "allocated": null,
@@ -2275,6 +2279,7 @@
                 },
                 {
                     "ifIndex": 49157,
+                    "poe_index": "5",
                     "consumption": 0,
                     "available": 30,
                     "allocated": null,
@@ -2285,6 +2290,7 @@
                 },
                 {
                     "ifIndex": 49158,
+                    "poe_index": "6",
                     "consumption": 0,
                     "available": 30,
                     "allocated": null,
@@ -2295,6 +2301,7 @@
                 },
                 {
                     "ifIndex": 49159,
+                    "poe_index": "7",
                     "consumption": 0,
                     "available": 30,
                     "allocated": null,
@@ -2305,6 +2312,7 @@
                 },
                 {
                     "ifIndex": 49160,
+                    "poe_index": "8",
                     "consumption": 0,
                     "available": 30,
                     "allocated": null,
@@ -2314,6 +2322,7 @@
                     "status": "off"
                 }
             ]
-        }
+        },
+        "poller": "matches discovery"
     }
 }

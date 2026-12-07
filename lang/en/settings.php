@@ -829,6 +829,9 @@ return [
             'ports-stack' => [
                 'description' => 'Ports Stack',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+            ],
             'processors' => [
                 'description' => 'Processors',
             ],

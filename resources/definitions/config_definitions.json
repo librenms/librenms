@@ -1848,6 +1848,13 @@
             "default": true,
             "type": "boolean"
         },
+        "discovery_modules.ports-poe": {
+            "order": 251,
+            "group": "discovery",
+            "section": "discovery_modules",
+            "default": true,
+            "type": "boolean"
+        },
         "discovery_modules.xdsl": {
             "order": 255,
             "group": "discovery",

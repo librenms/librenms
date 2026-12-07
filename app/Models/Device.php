@@ -1181,6 +1181,12 @@ class Device extends BaseModel
         return $this->hasMany(Port::class, 'device_id', 'device_id');
     }
 
+    /** @return HasManyThrough<PortPoe, Port, $this> */
+    public function portsPoe(): HasManyThrough
+    {
+        return $this->hasManyThrough(PortPoe::class, Port::class, 'device_id', 'port_id');
+    }
+
     /**
      * @return HasManyThrough<PortAdsl, Port, $this>
      */
