@@ -8,6 +8,8 @@ use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Ipv4Address;
 use App\Models\Ipv4Mac;
+use App\Models\Ipv6Address;
+use App\Models\Ipv6Nd;
 use App\Models\Location;
 use App\Models\PollerGroup;
 use App\Models\Port;
@@ -26,9 +28,42 @@ final class LegacyTableEndpointsTest extends TestCase
 
     public function testTableRoutesRequireAuthentication(): void
     {
-        foreach (['arp-search', 'poll-log', 'alertlog-stats'] as $table) {
+        foreach (['arp-search', 'ipv6-nd', 'poll-log', 'alertlog-stats'] as $table) {
             $this->postJson(route("table.$table"))->assertUnauthorized();
         }
+    }
+
+    public function test_ipv6_neighbor_discovery_filters_by_port_and_checks_access(): void
+    {
+        $device = Device::factory()->create();
+        $port = Port::factory()->for($device)->create();
+        $otherPort = Port::factory()->for($device)->create();
+        $remotePort = Port::factory()->for(Device::factory())->create();
+        $expandedIp = '2001:0db8:0000:0000:0000:0000:0000:0001';
+        Ipv6Address::factory()->for($remotePort)->create(['ipv6_address' => $expandedIp, 'context_name' => '']);
+        Ipv6Nd::factory()->for($device)->for($port)->create(['ipv6_address' => $expandedIp, 'mac_address' => '001122334455']);
+        Ipv6Nd::factory()->for($device)->for($otherPort)->create(['ipv6_address' => '2001:db8::2']);
+        $user = $this->limitedUser();
+        $user->portsOwned()->attach($port);
+        $this->actingAs($user);
+        $table = route('table.ipv6-nd');
+        $params = ['device_id' => $device->device_id, 'port_id' => $port->port_id];
+
+        $this->get(route('device.port', ['device' => $device, 'port' => $port, 'view' => 'nd']))
+            ->assertSee($table)
+            ->assertSee('port_id: ' . $port->port_id, false);
+        $this->postJson($table, $params + ['searchPhrase' => '2001:db8::1'])
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('rows.0.ipv6_address', '2001:db8::1')
+            ->assertJsonPath('rows.0.remote_device', '')
+            ->assertJsonPath('rows.0.remote_interface', '');
+        $this->postJson($table, ['device_id' => $device->device_id, 'port_id' => $otherPort->port_id])
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+        $this->postJson($table, $params + ['rowCount' => -1])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rowCount');
     }
 
     public function testArpSearchSupportsPortOnlyAccessAndRemoteLinks(): void

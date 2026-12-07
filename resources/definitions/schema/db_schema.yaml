@@ -1939,6 +1939,7 @@ ports_perms:
 ports_poe:
   Columns:
     - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: poe_index, Type: varchar(32), 'Null': false, Extra: '', Default: '' }
     - { Field: consumption, Type: double, 'Null': true, Extra: '' }
     - { Field: available, Type: double, 'Null': true, Extra: '' }
     - { Field: allocated, Type: double, 'Null': true, Extra: '' }
