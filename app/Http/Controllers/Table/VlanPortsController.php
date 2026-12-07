@@ -52,10 +52,10 @@ class VlanPortsController extends TableController
             ->hasAccess($request->user())
             ->leftJoin('ports_vlans', 'ports.port_id', 'ports_vlans.port_id')
             ->where(fn ($query) => $query->whereNotNull('ports_vlans.vlan')->orWhere('ports.ifVlan', '>', 0))
-            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->whereExists(
-                Vlan::applyFilters($filter)
-                    ->whereColumn('vlans.device_id', 'ports.device_id')
-                    ->whereRaw('vlans.vlan_vlan = ' . self::VLAN)
+            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->joinSub(
+                Vlan::includingPortVlans($filter)->applyFilters($filter)->select(['vlans.device_id', 'vlans.vlan_vlan'])->distinct(),
+                'matching_vlans',
+                fn ($join) => $join->on('matching_vlans.device_id', 'ports.device_id')->whereRaw('matching_vlans.vlan_vlan = ' . self::VLAN)
             ))
             ->select([
                 'ports.port_id',
