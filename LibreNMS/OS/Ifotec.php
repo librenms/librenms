@@ -35,6 +35,8 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
@@ -147,19 +149,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Temperature sensors, and optical power and state sensors of the SFP cages.
-     *
-     * @return Collection<int, Sensor>
-     */
-    protected function discoverOsSensors(): Collection
-    {
-        return parent::discoverOsSensors()
-            ->merge($this->discoverTemperatureSensors())
-            ->merge($this->discoverSfpPowerSensors())
-            ->merge($this->discoverSfpStateSensors());
-    }
-
-    /**
      * A power value that is missing or whose status is noData is not a measure: it is returned empty, so that
      * UserFuncHelper::ifotecOpticalPower() records it as unknown. The statuses are read in one get.
      */
@@ -222,15 +211,16 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    private function discoverTemperatureSensors(): Collection
+    #[DiscoversSensors('ifotec-temperature', SensorType::Temperature)]
+    protected function discoverTemperatureSensors(): Collection
     {
         $sensors = new Collection;
-        $sysIndex = $this->sysProductIndex();
+        $sysIndex = $this->sysProductIndex(throwIfNoAnswer: true);
         if ($sysIndex === null) {
             return $sensors;
         }
 
-        $table = SnmpQuery::hideMib()->walk('IFOTEC-SMI::ifoTemperatureTable')->table(2);
+        $table = SnmpQuery::hideMib()->walk('IFOTEC-SMI::ifoTemperatureTable')->throwIfConnectionError()->table(2);
 
         // values read through the MIB are in degrees (DISPLAY-HINT d-1), the numeric OID polled is in tenths of degrees
         foreach ($table[$sysIndex] ?? [] as $tempIndex => $temp) {
@@ -260,13 +250,14 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    private function discoverSfpPowerSensors(): Collection
+    #[DiscoversSensors('ifotec-sfp-power', SensorType::Dbm)]
+    protected function discoverSfpPowerSensors(): Collection
     {
         $sensors = new Collection;
         $sysIndex = $this->sysProductIndex();
         $directions = ['rx' => ['Receive', 10], 'tx' => ['Transmit', 16]];
 
-        foreach ($this->sfpRows() as $sfpIndex => $sfp) {
+        foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
             if (! $this->isYes($sfp['ifoSFPisPlugged'] ?? null) || ! in_array($this->sfpConnector($sfp), ['SC', 'LC'], true)) {
                 continue;
             }
@@ -347,7 +338,8 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    private function discoverSfpStateSensors(): Collection
+    #[DiscoversSensors('ifotec-sfp-state', SensorType::State)]
+    protected function discoverSfpStateSensors(): Collection
     {
         $stateSensors = new Collection;
         $sysIndex = $this->sysProductIndex();
@@ -359,7 +351,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
             ['ifoSFPtxPowerStatus', 21, 'ifoDataStatus', 'Transmit Power Status', self::DATA_STATUS],
         ];
 
-        foreach ($this->sfpRows() as $sfpIndex => $sfp) {
+        foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
             $ifIndex = $this->sfpIfIndex($sfp);
             if ($ifIndex === null) {
                 continue;
@@ -388,25 +380,35 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
     /**
      * Rows of ifoSFPTable for the device system, indexed by SFP index.
+     * Sensor discovery throws when the device did not answer, so its sensors are kept.
      */
-    private function sfpRows(): array
+    private function sfpRows(bool $throwIfNoAnswer = false): array
     {
-        $sysIndex = $this->sysProductIndex();
+        $sysIndex = $this->sysProductIndex($throwIfNoAnswer);
         if ($sysIndex === null) {
             return [];
         }
 
-        $table = SnmpQuery::cache()->hideMib()->walk('IFOTEC-SMI::ifoSFPTable')->table(2);
+        $response = SnmpQuery::cache()->hideMib()->walk('IFOTEC-SMI::ifoSFPTable');
+        if ($throwIfNoAnswer) {
+            $response->throwIfConnectionError();
+        }
+        $table = $response->table(2);
 
         return $table[$sysIndex] ?? [];
     }
 
     /**
      * First index of the IFOTEC-SMI tables, or null when the device does not report it.
+     * Sensor discovery throws when the device did not answer, so its sensors are kept.
      */
-    private function sysProductIndex(): ?string
+    private function sysProductIndex(bool $throwIfNoAnswer = false): ?string
     {
-        $index = SnmpQuery::cache()->get('IFOTEC-SMI::ifoSysProductIndex.0')->value();
+        $response = SnmpQuery::cache()->get('IFOTEC-SMI::ifoSysProductIndex.0');
+        if ($throwIfNoAnswer) {
+            $response->throwIfConnectionError();
+        }
+        $index = $response->value();
 
         return is_numeric($index) ? (string) $index : null;
     }
