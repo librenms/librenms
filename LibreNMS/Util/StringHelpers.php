@@ -190,7 +190,7 @@ class StringHelpers
         }
 
         $bytes = rtrim($bytes, "\0");
-        if ($charset !== null && ! self::isValidUtf8($bytes) && ($converted = @iconv($charset, 'UTF-8', $bytes)) !== false) {
+        if ($charset !== null && function_exists('iconv') && ! self::isValidUtf8($bytes) && ($converted = @iconv($charset, 'UTF-8', $bytes)) !== false) {
             return $converted;
         }
 
