@@ -64,15 +64,17 @@ class HpIcfEventDescription implements SnmptrapHandler
         $message = preg_replace('/^\S \d{2}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} \d+ /', '', $event) ?? $event;
 
         $reference = null;
+        $type = 'trap';
         if (preg_match('/port (\d+)/i', $event, $matches)) {
             $port = $device->ports()->where('ifName', $matches[1])->first();
             if ($port) {
-                $reference = $port->ifDescr;
+                $type = 'interface';
+                $reference = $port->port_id;
             } else {
                 Log::warning("SnmpTrap HpIcfEventDescription: Could not find port at ifName {$matches[1]} for device: " . $device->hostname);
             }
         }
 
-        $trap->log($message, $severity, 'trap', $reference);
+        $trap->log($message, $severity, $type, $reference);
     }
 }

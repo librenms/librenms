@@ -55,7 +55,7 @@ SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 HP-ICF-OID::hpSwitchJ9576",
             'FFI: port 5-Excessive link state transitions',
             'Could not handle HP-ICF-OID::hpSwitchJ9576.0.2 trap',
-            [Severity::Warning, 'trap', $port->ifDescr],
+            [Severity::Warning, 'interface', $port->port_id],
             $device
         );
     }
