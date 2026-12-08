@@ -364,7 +364,7 @@ class CveMatcher
      */
     private static function releaseOrderKey(string $version, string $update): array
     {
-        $key = array_map('intval', explode('.', $version === '' ? '0' : $version));
+        $key = array_map(intval(...), explode('.', $version === '' ? '0' : $version));
 
         if (preg_match('/r(\d+)(?:-s(\d+))?/', strtolower($update), $m) === 1) {
             $key[] = (int) $m[1];
