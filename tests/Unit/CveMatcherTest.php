@@ -136,6 +136,103 @@ class CveMatcherTest extends TestCase
         );
     }
 
+    public function testExactUpdateMatchDistinguishesJunosServiceReleases(): void
+    {
+        // NVD enumerates an exact CPE "23.4:r2-s4" (version in the CPE version
+        // field, the service release in the update field).
+        $response = $this->response([], 9.8, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r2-s4');
+
+        // A device patched to r2-s6 must NOT be flagged for an r2-s4-only CVE.
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+        // The device actually on r2-s4 is flagged, and a build spin still matches.
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4.1')['cve_count']);
+    }
+
+    public function testRangeBoundOrdersJunosServiceReleases(): void
+    {
+        // Vulnerable up to (excluding) the fixed service release 23.4R2-S6.
+        $response = $this->response(['versionEndExcluding' => '23.4R2-S6'], 7.5, vendor: 'juniper', product: 'junos');
+
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
+        // The fixed release itself and a later one are not vulnerable.
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R3')['cve_count']);
+    }
+
+    public function testWildcardUpdateMatchesAnyRelease(): void
+    {
+        // An exact version with a wildcard update constrains only the version.
+        $response = $this->response([], 9.0, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: '*');
+
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+    }
+
+    public function testEvoSuffixIsTreatedAsRelease(): void
+    {
+        // A Junos Evolved version string ("22.4R1-EVO") resolves to release r1.
+        $response = $this->response([], 8.1, criteriaVersion: '22.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r1');
+
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '22.4R1-EVO')['cve_count']);
+    }
+
+    public function testLookupKeySeparatesServiceReleasesButSharesQuery(): void
+    {
+        // Different service releases are matched separately (own summary cache)...
+        $this->assertNotSame(
+            CveMatcher::lookupKey('o', 'juniper', 'junos', '23.4R2-S4'),
+            CveMatcher::lookupKey('o', 'juniper', 'junos', '23.4R2-S6'),
+        );
+        // ...but share one NVD query (keyed on major.minor only).
+        $this->assertSame(
+            CveMatcher::queryKey('o', 'juniper', 'junos', '23.4R2-S4'),
+            CveMatcher::queryKey('o', 'juniper', 'junos', '23.4R2-S6'),
+        );
+    }
+
+    public function testDifferentServiceReleasesShareOneNvdQuery(): void
+    {
+        $nvd = Mockery::mock(NvdApi::class);
+        // Same major.minor, different service releases: one NVD request, filtered per release.
+        $nvd->shouldReceive('cves')->once()->andReturn($this->response([], 9.8, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r2-s4'));
+        $matcher = new CveMatcher($nvd);
+
+        $this->assertSame(1, $matcher->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
+        $this->assertSame(0, $matcher->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+    }
+
+    public function testPersistsAllApplicableCvesWithoutTruncation(): void
+    {
+        // More than the former 200-record cap: every applicable CVE must be kept
+        // so DeviceVulnerabilityScanner links them all, not just the most severe.
+        $vulnerabilities = [];
+        for ($i = 1; $i <= 250; $i++) {
+            $vulnerabilities[] = [
+                'cve' => [
+                    'id' => sprintf('CVE-0000-%04d', $i),
+                    'published' => '2024-01-02T00:00:00.000',
+                    'descriptions' => [['lang' => 'en', 'value' => 'Test vulnerability']],
+                    'metrics' => ['cvssMetricV31' => [['cvssData' => ['baseScore' => 7.5]]]],
+                    'configurations' => [[
+                        'nodes' => [[
+                            'cpeMatch' => [[
+                                'vulnerable' => true,
+                                'criteria' => 'cpe:2.3:o:cisco:ios:*:*:*:*:*:*:*:*',
+                                'versionEndExcluding' => '16.0',
+                            ]],
+                        ]],
+                    ]],
+                ],
+            ];
+        }
+
+        $result = $this->matcher(['totalResults' => 250, 'vulnerabilities' => $vulnerabilities])
+            ->summarize('o', 'cisco', 'ios', '15.1');
+
+        $this->assertSame(250, $result['cve_count']);
+        $this->assertCount(250, $result['records']);
+    }
+
     /**
      * @param  array<string, mixed>  $response
      */
@@ -153,7 +250,7 @@ class CveMatcherTest extends TestCase
      * @param  array<string, string>  $bounds
      * @return array<string, mixed>
      */
-    private function response(array $bounds, float $score, string $criteriaVersion = '*', string $part = 'o', string $vendor = 'cisco', string $product = 'ios'): array
+    private function response(array $bounds, float $score, string $criteriaVersion = '*', string $part = 'o', string $vendor = 'cisco', string $product = 'ios', string $criteriaUpdate = '*'): array
     {
         return [
             'totalResults' => 1,
@@ -168,7 +265,7 @@ class CveMatcherTest extends TestCase
                             'nodes' => [[
                                 'cpeMatch' => [array_merge([
                                     'vulnerable' => true,
-                                    'criteria' => sprintf('cpe:2.3:%s:%s:%s:%s:*:*:*:*:*:*:*', $part, $vendor, $product, $criteriaVersion),
+                                    'criteria' => sprintf('cpe:2.3:%s:%s:%s:%s:%s:*:*:*:*:*:*', $part, $vendor, $product, $criteriaVersion, $criteriaUpdate),
                                 ], $bounds)],
                             ]],
                         ]],

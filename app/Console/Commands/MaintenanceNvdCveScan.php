@@ -81,14 +81,14 @@ class MaintenanceNvdCveScan extends LnmsCommand
             }
 
             // A version-less device matches nothing and makes no NVD call. Devices
-            // sharing an OS and version resolve to the same CVEs, and the matcher
-            // caches that result, so only the first of each makes a real request.
-            // Pace (and count toward the rate limit) only those fresh requests; a
-            // version-less or already-seen device still scans to refresh its links.
+            // sharing an OS and major.minor version hit NVD once (the matcher caches
+            // the response and filters per release in code), so only the first of
+            // each makes a real request. Pace (and count toward the rate limit) only
+            // those fresh requests, keyed on the query granularity; a version-less or
+            // already-seen device still scans to refresh its links.
             $queriesNvd = trim((string) $device->version) !== '';
-            $key = CveMatcher::lookupKey($cpe['part'], $cpe['vendor'], $cpe['product'], $device->version);
+            $key = CveMatcher::queryKey($cpe['part'], $cpe['vendor'], $cpe['product'], $device->version);
             $freshRequest = $queriesNvd && ! isset($queried[$key]);
-            $queried[$key] = true;
 
             if ($freshRequest && ! $first) {
                 usleep($pace);
@@ -99,6 +99,14 @@ class MaintenanceNvdCveScan extends LnmsCommand
 
             try {
                 $count = $scanner->scan($device);
+
+                // Mark the key seen only after a successful scan: a failed NVD
+                // lookup caches nothing, so a later device sharing the key must
+                // make (and pace) a fresh request instead of skipping the wait.
+                if ($queriesNvd) {
+                    $queried[$key] = true;
+                }
+
                 $scanned++;
 
                 if ($count > 0) {

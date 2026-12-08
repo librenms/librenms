@@ -55,7 +55,7 @@ class Cve extends BaseModel
     ];
 
     /** @var string[] */
-    protected array $filterable = ['severity', 'cvss_score', 'published_at', 'search'];
+    protected array $filterable = ['cve_id', 'severity', 'cvss_score', 'published_at', 'search'];
 
     /**
      * Fields offered by the filter bar on the vulnerabilities page.
@@ -101,6 +101,18 @@ class Cve extends BaseModel
     public function url(): string
     {
         return 'https://nvd.nist.gov/vuln/detail/' . $this->cve_id;
+    }
+
+    /**
+     * Limit to CVEs affecting a device the user can access. Admin and
+     * global-read users see every CVE (Device::hasAccess is unrestricted for them).
+     *
+     * @param  Builder<Cve>  $query
+     * @return Builder<Cve>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('devices', fn ($devices) => $devices->hasAccess($user));
     }
 
     // ---- Define Relationships ----

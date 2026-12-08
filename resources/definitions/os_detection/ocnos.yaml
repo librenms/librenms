@@ -1,5 +1,6 @@
 os: ocnos
 cpe:
+    part: a
     vendor: ipinfusion
     product: ocnos
 text: 'IP Infusion OcNOS'

@@ -38,9 +38,6 @@ class CveMatcher
     /** Version-matched CVEs pulled from NVD in one page before filtering. */
     private const int FETCH_LIMIT = 2000;
 
-    /** Max CVE records retained (most severe first). */
-    private const int STORE_LIMIT = 200;
-
     /** Max characters of a CVE description retained. */
     private const int DESCRIPTION_LIMIT = 500;
 
@@ -52,15 +49,39 @@ class CveMatcher
      */
     private array $cache = [];
 
+    /**
+     * Raw NVD vulnerability lists already fetched this run, keyed by queryKey().
+     * NVD puts the release/service release in the CPE update field, not the query,
+     * so every release of one major.minor is served from a single fetch.
+     *
+     * @var array<string, array<int, mixed>>
+     */
+    private array $responses = [];
+
     public function __construct(private readonly NvdApi $nvd) {}
 
     /**
      * The key a summarize() result is cached under: a given part/vendor/product
-     * at a given (normalised) version resolves to the same CVEs for every device.
+     * at a given release (version + update) resolves to the same CVEs for every
+     * device, so devices on the same release share one result while devices on
+     * different service releases are matched separately.
      */
     public static function lookupKey(string $part, string $vendor, string $product, ?string $version): string
     {
-        return implode(':', [$part, $vendor, $product, self::normalizeVersion(trim((string) $version))]);
+        $release = self::splitRelease((string) $version);
+
+        return implode(':', [$part, $vendor, $product, $release['version'], $release['update']]);
+    }
+
+    /**
+     * The key one NVD request is made under: a part/vendor/product at a given
+     * major.minor version. The release/service release does not change the query
+     * (NVD holds it in the CPE update field), so every release of one major.minor
+     * shares a single fetch.
+     */
+    public static function queryKey(string $part, string $vendor, string $product, ?string $version): string
+    {
+        return implode(':', [$part, $vendor, $product, self::splitRelease((string) $version)['version']]);
     }
 
     /**
@@ -71,7 +92,9 @@ class CveMatcher
      */
     public function summarize(string $part, string $vendor, string $product, ?string $version): array
     {
-        $installed = self::normalizeVersion(trim((string) $version));
+        $release = self::splitRelease((string) $version);
+        $installed = $release['version'];
+        $installedUpdate = $release['update'];
 
         // Without a known version we cannot match a specific vulnerable release.
         // Skip rather than flag every CVE for the product.
@@ -92,17 +115,16 @@ class CveMatcher
 
         $cpeBase = $vendor . ':' . $product;
 
-        $vms = sprintf('cpe:2.3:%s:%s:%s:*:*:*:*:*:*:*', $part, $cpeBase, $installed);
-
-        $response = $this->nvd->cves([
-            'virtualMatchString' => $vms,
-            'resultsPerPage' => self::FETCH_LIMIT,
-        ]);
+        // One NVD request per major.minor: the release/service release lives in
+        // the CPE update field, not the query, so every release of a major.minor
+        // shares this fetch and applicability is filtered per release below.
+        $vulnerabilities = $this->responses[self::queryKey($part, $vendor, $product, $version)]
+            ??= $this->fetch($part, $cpeBase, $installed);
 
         $records = [];
         $critical = $high = $medium = 0;
 
-        foreach ($response['vulnerabilities'] ?? [] as $vulnerability) {
+        foreach ($vulnerabilities as $vulnerability) {
             $cve = $vulnerability['cve'] ?? [];
             $id = $cve['id'] ?? null;
 
@@ -110,7 +132,7 @@ class CveMatcher
                 continue;
             }
 
-            if (! $this->applies($cve, $part, $cpeBase, $installed)) {
+            if (! $this->applies($cve, $part, $cpeBase, $installed, $installedUpdate)) {
                 continue;
             }
 
@@ -133,7 +155,8 @@ class CveMatcher
             ];
         }
 
-        // Most severe, then most recent, first.
+        // Most severe, then most recent, first. Every applicable CVE is kept and
+        // linked to the device; the UI (table / API) applies its own pagination.
         usort($records, fn (array $a, array $b): int => [$b['cvss_score'] ?? 0, $b['published_at'] ?? '']
             <=> [$a['cvss_score'] ?? 0, $a['published_at'] ?? '']);
 
@@ -142,17 +165,36 @@ class CveMatcher
             'critical_count' => $critical,
             'high_count' => $high,
             'medium_count' => $medium,
-            'records' => array_slice($records, 0, self::STORE_LIMIT),
+            'records' => $records,
         ];
     }
 
     /**
+     * Fetch the NVD vulnerabilities for a CPE at a major.minor version. The
+     * result is cached in $responses by queryKey() so each major.minor is
+     * requested once per run regardless of how many releases of it are scanned.
+     *
+     * @return array<int, mixed>
+     */
+    private function fetch(string $part, string $cpeBase, string $installed): array
+    {
+        $vms = sprintf('cpe:2.3:%s:%s:%s:*:*:*:*:*:*:*', $part, $cpeBase, $installed);
+
+        $response = $this->nvd->cves([
+            'virtualMatchString' => $vms,
+            'resultsPerPage' => self::FETCH_LIMIT,
+        ]);
+
+        return array_values((array) ($response['vulnerabilities'] ?? []));
+    }
+
+    /**
      * Whether a CVE has a vulnerable cpeMatch for this exact part/vendor/product
-     * whose version range covers the installed version.
+     * whose version range covers the installed version and release.
      *
      * @param  array<string, mixed>  $cve
      */
-    private function applies(array $cve, string $part, string $cpeBase, string $installed): bool
+    private function applies(array $cve, string $part, string $cpeBase, string $installed, string $installedUpdate): bool
     {
         foreach ($cve['configurations'] ?? [] as $configuration) {
             foreach ($configuration['nodes'] ?? [] as $node) {
@@ -166,12 +208,13 @@ class CveMatcher
                         continue;
                     }
 
-                    // parts[2] = part, parts[3] = vendor, parts[4] = product, parts[5] = version
+                    // parts[2] = part, parts[3] = vendor, parts[4] = product,
+                    // parts[5] = version, parts[6] = update (release / service release)
                     if ($parts[2] !== $part || ($parts[3] . ':' . $parts[4]) !== $cpeBase) {
                         continue;
                     }
 
-                    if ($this->versionMatches($installed, $parts[5], $match)) {
+                    if ($this->versionMatches($installed, $installedUpdate, $parts[5], $parts[6], $match)) {
                         return true;
                     }
                 }
@@ -182,12 +225,15 @@ class CveMatcher
     }
 
     /**
-     * Whether the installed version satisfies a single cpeMatch: an exact
-     * criteria version must equal it, otherwise the range bounds must contain it.
+     * Whether the installed release satisfies a single cpeMatch. An exact
+     * criteria version must equal the install and its update (release / service
+     * release) must be satisfied; otherwise the range bounds must contain the
+     * installed release. Bounds that carry a Junos-style release (e.g.
+     * "23.4R2-S4") are ordered release-aware so service releases compare correctly.
      *
      * @param  array<string, mixed>  $match
      */
-    private function versionMatches(string $installed, string $criteriaVersion, array $match): bool
+    private function versionMatches(string $installed, string $installedUpdate, string $criteriaVersion, string $criteriaUpdate, array $match): bool
     {
         if ($installed === '') {
             return false; // no known version: cannot confirm the installed release is vulnerable
@@ -221,25 +267,111 @@ class CveMatcher
             }
         }
 
-        // Exact version criteria (not a range): must be equal.
+        // Exact version criteria (not a range): version must be equal and the
+        // update (release / service release) must match.
         if ($criteriaVersion !== '*' && $criteriaVersion !== '-') {
-            return $this->compareVersions($installed, $criteriaVersion) === 0;
+            return $this->compareVersions($installed, $criteriaVersion) === 0
+                && $this->updateSatisfies($installedUpdate, $criteriaUpdate);
         }
 
-        if (isset($bounds['versionStartIncluding']) && $this->compareVersions($installed, $bounds['versionStartIncluding']) < 0) {
+        if (isset($bounds['versionStartIncluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionStartIncluding']) < 0) {
             return false;
         }
-        if (isset($bounds['versionStartExcluding']) && $this->compareVersions($installed, $bounds['versionStartExcluding']) <= 0) {
+        if (isset($bounds['versionStartExcluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionStartExcluding']) <= 0) {
             return false;
         }
-        if (isset($bounds['versionEndIncluding']) && $this->compareVersions($installed, $bounds['versionEndIncluding']) > 0) {
+        if (isset($bounds['versionEndIncluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionEndIncluding']) > 0) {
             return false;
         }
-        if (isset($bounds['versionEndExcluding']) && $this->compareVersions($installed, $bounds['versionEndExcluding']) >= 0) {
+        if (isset($bounds['versionEndExcluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionEndExcluding']) >= 0) {
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * Whether the installed update component satisfies an exact cpeMatch's update.
+     * A criteria update of "*", "-" or empty constrains nothing (any release). A
+     * Junos-style R/-S update is compared by its release order key so build spins
+     * ("r2-s6.1") and case do not matter; otherwise a plain string match is used.
+     */
+    private function updateSatisfies(string $installedUpdate, string $criteriaUpdate): bool
+    {
+        $criteriaUpdate = strtolower(trim($criteriaUpdate));
+
+        if ($criteriaUpdate === '' || $criteriaUpdate === '*' || $criteriaUpdate === '-') {
+            return true;
+        }
+
+        if (self::hasReleaseUpdate($installedUpdate) && self::hasReleaseUpdate($criteriaUpdate)) {
+            return self::releaseOrderKey('', $installedUpdate) === self::releaseOrderKey('', $criteriaUpdate);
+        }
+
+        return $installedUpdate === $criteriaUpdate;
+    }
+
+    /**
+     * Compare the installed release against a range bound string, which for Junos
+     * carries its own release (e.g. "23.4R2-S4"). Falls back to plain version
+     * comparison when neither side has a Junos-style release.
+     */
+    private function compareBound(string $installed, string $installedUpdate, string $bound): int
+    {
+        $boundRelease = self::splitRelease($bound);
+
+        return $this->compareReleases($installed, $installedUpdate, $boundRelease['version'], $boundRelease['update']);
+    }
+
+    /**
+     * Order two releases (-1/0/1). When either side has a Junos-style R/-S update,
+     * order by [numeric version..., R number, S number] so 23.4R2-S4 < 23.4R2-S6
+     * < 23.4R3; otherwise fall back to version_compare on the numeric cores so
+     * semver products behave exactly as before.
+     */
+    private function compareReleases(string $versionA, string $updateA, string $versionB, string $updateB): int
+    {
+        if (! self::hasReleaseUpdate($updateA) && ! self::hasReleaseUpdate($updateB)) {
+            return $this->compareVersions($versionA, $versionB);
+        }
+
+        $keyA = self::releaseOrderKey($versionA, $updateA);
+        $keyB = self::releaseOrderKey($versionB, $updateB);
+        $length = max(count($keyA), count($keyB));
+
+        for ($i = 0; $i < $length; $i++) {
+            $cmp = ($keyA[$i] ?? 0) <=> ($keyB[$i] ?? 0);
+            if ($cmp !== 0) {
+                return $cmp;
+            }
+        }
+
+        return 0;
+    }
+
+    /** Whether an update component carries a Junos-style "rN" release. */
+    private static function hasReleaseUpdate(string $update): bool
+    {
+        return preg_match('/r\d+/', strtolower($update)) === 1;
+    }
+
+    /**
+     * Lexicographic order key for a release: the numeric version parts followed by
+     * the R release number and -S service release number parsed from the update
+     * component (each defaulting to 0 when absent).
+     *
+     * @return list<int>
+     */
+    private static function releaseOrderKey(string $version, string $update): array
+    {
+        $key = array_map('intval', explode('.', $version === '' ? '0' : $version));
+
+        if (preg_match('/r(\d+)(?:-s(\d+))?/', strtolower($update), $m) === 1) {
+            $key[] = (int) $m[1];
+            $key[] = isset($m[2]) ? (int) $m[2] : 0;
+        }
+
+        return $key;
     }
 
     /** Compare two version strings after normalising both (-1, 0, 1). */
@@ -248,13 +380,41 @@ class CveMatcher
         return version_compare(self::normalizeVersion($installed), self::normalizeVersion($other));
     }
 
+    /**
+     * Split a raw version into the CPE version core (dotted-numeric major.minor...)
+     * and the CPE update component (release / service release), lowercased to match
+     * NVD, e.g. "23.4R2-S6" -> ['version' => '23.4', 'update' => 'r2-s6']. A pure
+     * semver version yields an empty update.
+     *
+     * @return array{version: string, update: string}
+     */
+    private static function splitRelease(string $raw): array
+    {
+        // Drop parenthetical build text ("15.1(4)M" -> "15.1").
+        $raw = (string) preg_replace('/\([^)]*\)/', '', trim($raw));
+
+        $version = preg_match('/(\d+(?:\.\d+)*)/', $raw, $m) === 1 ? $m[1] : trim($raw);
+
+        $update = '';
+        if ($version !== '' && str_starts_with($raw, $version)) {
+            $tail = strtolower(ltrim(substr($raw, strlen($version)), ' .-_'));
+            // "-EVO" marks the junos_os_evolved product, not part of the release.
+            $tail = (string) preg_replace('/-?evo$/', '', $tail);
+            // Only a Junos-style "rN" / "rN-sN" release is a meaningful CPE update.
+            // Other trailing build text (e.g. a Cisco train "(4)M") is dropped, as
+            // before, so those products keep matching on the numeric core alone.
+            if (preg_match('/^r\d+(?:-s\d+)?/', $tail, $r) === 1) {
+                $update = $r[0];
+            }
+        }
+
+        return ['version' => $version, 'update' => $update];
+    }
+
     /** Reduce a version string to its dotted-numeric core (drops build/hotfix suffixes). */
     private static function normalizeVersion(string $version): string
     {
-        // Drop parenthetical build text ("15.1(4)M" -> "15.1") then keep the dotted-numeric core.
-        $version = (string) preg_replace('/\([^)]*\)/', '', $version);
-
-        return preg_match('/(\d+(?:\.\d+)*)/', $version, $m) === 1 ? $m[1] : trim($version);
+        return self::splitRelease($version)['version'];
     }
 
     /** Map a CVSS base score to an NVD severity band. */
