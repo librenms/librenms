@@ -74,7 +74,7 @@ class AlertRulesTest extends TestCase
         $schedule->devices()->attach($device->device_id);
         $schedule->alertRules()->attach($skipped->id);
 
-        $this->assertTrue((new AlertRules($device))->run());
+        $this->assertTrue(new AlertRules($device)->run());
 
         $this->assertDatabaseMissing('alerts', ['device_id' => $device->device_id, 'rule_id' => $skipped->id]);
         $this->assertDatabaseHas('alerts', [

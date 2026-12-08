@@ -134,7 +134,7 @@ class AlertScheduleController extends Controller
         }
 
         [$devices, $groups, $locations] = $this->parseTargets($validated['maps']);
-        $rules = array_map('intval', $validated['rules'] ?? []);
+        $rules = array_map(intval(...), $validated['rules'] ?? []);
 
         DB::transaction(function () use ($alertSchedule, $devices, $groups, $locations, $rules): void {
             $alertSchedule->save();
