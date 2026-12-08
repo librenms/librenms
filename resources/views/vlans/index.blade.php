@@ -4,9 +4,7 @@
 
 @section('content')
     <div class="container-fluid">
-        <div class="tw:pb-4">
-            <x-filter name="vlans" :fields="$filterFields" :initial="$filter" />
-        </div>
+        <template id="vlan-filter-template"><x-filter name="vlans" :fields="$filterFields" :initial="$filter" /></template>
         <x-panel>
             <x-slot:slot class="tw:p-0!">
             <x-tabs>
@@ -49,19 +47,29 @@
     <script>
         var filter = @js($filter);
         var portsGrid;
+
+        const gridTemplates = {
+            header: "<div id=\"@{{ctx.id}}\" class=\"@{{css.header}}\"><div class=\"actionBar tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2\"><p class=\"@{{css.actions}}\"></p></div></div>",
+            search: ""
+        };
+
         window.addEventListener('tab-change', function (event) {
-            if (event.detail === 'image' && !portsGrid) { // only load the ports when needed
+            const ports = event.detail === 'image';
+            if (ports && !portsGrid) { // only load the ports when needed
                 portsGrid = $("#vlan-ports").bootgrid({
                     ajax: true,
+                    templates: gridTemplates,
                     post: function () {
                         return {filter: filter}
                     },
                     url: "{{ route('table.vlan-ports') }}"
                 });
             }
+            $(ports ? "#vlan-ports-header .actionBar" : "#vlan-devices-header .actionBar").prepend($filterBar);
         });
         var grid = $("#vlan-devices").bootgrid({
             ajax: true,
+            templates: gridTemplates,
             post: function () {
                 return {filter: filter}
             },
@@ -81,6 +89,9 @@
                 }
             }
         });
+
+        const $filterBar = $($('#vlan-filter-template')[0].content.cloneNode(true)).children();
+        $("#vlan-devices-header .actionBar").prepend($filterBar);
 
         $(window).on('filter:apply', function (event) {
             if (event.originalEvent.detail.name === 'vlans') {
