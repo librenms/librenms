@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'pkgs/sec';
 $colours = 'psychedelic';
@@ -9,9 +11,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['sinstance'])) {
-    $tcp__rst_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__rst']);
+    $tcp__rst_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__rst']);
 } else {
-    $tcp__rst_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__rst']);
+    $tcp__rst_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__rst']);
 }
 
 $rrd_list = [];

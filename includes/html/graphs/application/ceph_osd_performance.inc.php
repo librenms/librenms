@@ -1,12 +1,14 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $ds_in = 'apply_ms';
 $ds_out = 'commit_ms';
 
 $in_text = 'Apply';
 $out_text = 'Commit';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'ceph', $app->app_id, 'osd', $vars['osd']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'ceph', $app->app_id, 'osd', $vars['osd']]);
 
 $colour_area_in = 'FF3300';
 $colour_line_in = 'FF0000';

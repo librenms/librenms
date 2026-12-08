@@ -1,11 +1,13 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $scale_min = 0;
 $unit_text = 'Connections';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'routinator', $app->app_id, 'rtr']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'routinator', $app->app_id, 'rtr']);
 
 $array = [
     'current_connections' => ['descr' => 'Connections'],

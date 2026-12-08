@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'mysql', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'mysql', $app->app_id]);
 
 $rrd_options[] = 'DEF:a=' . $rrd_filename . ':IBIRd:AVERAGE';
 $rrd_options[] = 'DEF:b=' . $rrd_filename . ':IBIWr:AVERAGE';

@@ -4,7 +4,10 @@
  * Pure Storage Bandwidth Graph
  * Display read/write bandwidth in bits per second
  */
-$rrd_filename = Rrd::name($device['hostname'], 'purestorage_bandwidth');
+
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'purestorage_bandwidth');
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $graph_params->title = 'Array Bandwidth';

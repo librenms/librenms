@@ -3,7 +3,7 @@
 /**
  * Datastore.php
  *
- * Interface for datastores. Will be used to send them data through the put() method
+ * Common contract for individual metric datastores.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

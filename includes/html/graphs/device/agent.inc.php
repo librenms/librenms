@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = 0;
 
 require 'includes/html/graphs/common.inc.php';
 
-$agent_rrd = Rrd::name($device['hostname'], 'agent');
+$agent_rrd = RrdNaming::name($device['hostname'], 'agent');
 
 if (Rrd::checkRrdExists($agent_rrd)) {
     $rrd_filename = $agent_rrd;

@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'ipSystemStats-ipv4');
+$rrd_filename = RrdNaming::name($device['hostname'], 'ipSystemStats-ipv4');
 
 $rrd_options[] = "DEF:InForwDatagrams=$rrd_filename:InForwDatagrams:AVERAGE";
 $rrd_options[] = "DEF:InDelivers=$rrd_filename:InDelivers:AVERAGE";

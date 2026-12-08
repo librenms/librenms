@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrdfilename = Rrd::name($device['hostname'], 'siklu-interface');
+$rrdfilename = RrdNaming::name($device['hostname'], 'siklu-interface');
 
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:bps      Now       Ave      Max     \\n';

@@ -27,7 +27,6 @@
 namespace LibreNMS\RRD;
 
 use App\Facades\LibrenmsConfig;
-use LibreNMS\Data\Store\Rrd;
 
 final readonly class RrdPath implements \Stringable
 {
@@ -50,7 +49,7 @@ final readonly class RrdPath implements \Stringable
     {
         $parts = array_filter($parts, fn (string $part): bool => $part !== '');
 
-        return new RrdPath(implode(DIRECTORY_SEPARATOR, array_map(Rrd::safeName(...), $parts)));
+        return new RrdPath(implode(DIRECTORY_SEPARATOR, array_map(RrdNaming::safeName(...), $parts)));
     }
 
     public function relativePath(): string

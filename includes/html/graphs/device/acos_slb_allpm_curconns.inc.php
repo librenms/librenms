@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $components = $component->getComponents($device['device_id']);
 $components = $components[$device['device_id']] ?? [];
@@ -36,7 +38,7 @@ if (isset($components[$vars['id']]) && $components[$vars['id']]['type'] == 'acos
 
         $label = $comp['label'];
         $hash = $comp['hash'];
-        $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash]);
+        $rrd_filename = RrdNaming::name($device['hostname'], [$comp['type'], $label, $hash]);
         if (Rrd::checkRrdExists($rrd_filename)) {
             $colour = $colours[$count] ?? $colours[0];
 

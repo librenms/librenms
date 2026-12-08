@@ -12,7 +12,9 @@
  * the source code distribution for details.
  */
 
-$filename = Rrd::name($device['hostname'], 'poller-perf');
+use LibreNMS\RRD\RrdNaming;
+
+$filename = RrdNaming::name($device['hostname'], 'poller-perf');
 
 $descr = 'Seconds';
 $ds = 'poller';

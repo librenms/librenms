@@ -2,6 +2,9 @@
 
 // Attempt to draw a graph out of DSes we've collected from Munin plugins.
 // Reverse engineering ftw!
+
+use LibreNMS\RRD\RrdNaming;
+
 $scale_min = 0;
 
 require 'includes/html/graphs/common.inc.php';
@@ -23,7 +26,7 @@ if ($width > '500') {
 $c_i = 0;
 $dbq = dbFetchRows('SELECT * FROM `munin_plugins_ds` WHERE `mplug_id` = ?', [$mplug['mplug_id']]);
 foreach ($dbq as $ds) {
-    $ds_filename = Rrd::name($device['hostname'], 'munin/' . $mplug['mplug_type'] . '_' . $ds['ds_name']);
+    $ds_filename = RrdNaming::name($device['hostname'], 'munin/' . $mplug['mplug_type'] . '_' . $ds['ds_name']);
     $ds_name = $ds['ds_name'];
 
     $rrd_options[] = 'DEF:' . $ds['ds_name'] . '=' . $ds_filename . ':val:AVERAGE';
@@ -42,7 +45,7 @@ foreach ($dbq as $ds) {
             $colour = $ds['colour'];
         }
 
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($ds['ds_label'], $descr_len);
+        $descr = RrdNaming::fixedSafeDescr($ds['ds_label'], $descr_len);
 
         $rrd_options[] = $ds['ds_draw'] . ':' . $ds_name . '#' . $colour . ':' . $descr;
         $rrd_options[] = 'GPRINT:' . $ds_name . ':LAST:%6.2lf%s';

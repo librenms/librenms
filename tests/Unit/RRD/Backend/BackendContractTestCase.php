@@ -4,13 +4,13 @@ namespace LibreNMS\Tests\Unit\RRD\Backend;
 
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Facades\File;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\RrdCachedConnectionException;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Exceptions\RrdGraphException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdOperations;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Binaries;
@@ -97,7 +97,7 @@ abstract class BackendContractTestCase extends TestCase
         $this->create(RrdPath::make('host1', 'test.rrd'));
         LibrenmsConfig::set('rrd_dir', "$this->directory/no-local-rrd");
         $this->app->instance(RrdBackendInterface::class, $this->makeBackend(LibrenmsConfig::get('rrdcached')));
-        $store = new Rrd;
+        $store = new RrdOperations;
 
         $this->assertTrue($store->checkRrdExists(RrdPath::make('host1', 'test.rrd')));
         $this->assertFalse($store->checkRrdExists(RrdPath::make('host1', 'missing.rrd')));
@@ -112,7 +112,7 @@ abstract class BackendContractTestCase extends TestCase
 
         $this->expectException(RrdCachedConnectionException::class);
 
-        (new Rrd)->checkRrdExists(RrdPath::make('host1', 'test.rrd'));
+        (new RrdOperations)->checkRrdExists(RrdPath::make('host1', 'test.rrd'));
     }
 
     #[DataProvider('modes')]

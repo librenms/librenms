@@ -4,7 +4,6 @@ namespace LibreNMS\Tests\Feature\Graphs\Application;
 
 use App\Data\Graphing\GraphParameters;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Graphs\Application\NtpClientFreqGraph;
 use App\Graphs\Application\NtpClientOffsetGraph;
 use App\Graphs\Application\NtpClientStabilityGraph;
@@ -14,6 +13,7 @@ use App\Graphs\Rrd\RrdFileResolver;
 use App\Models\Application;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -45,7 +45,7 @@ final class NtpClientGraphTest extends TestCase
         $series = new NtpClientStatsGraph($this->params('application_ntp_client_stats'))->getSeries();
 
         $this->assertSame(['jitter', 'noise'], array_keys($series));
-        $this->assertSame("ntp.example.com/app-ntp-client-{$this->application->app_id}.rrd", Rrd::metricName($series['jitter']->metric)->relativePath());
+        $this->assertSame("ntp.example.com/app-ntp-client-{$this->application->app_id}.rrd", RrdNaming::metricName($series['jitter']->metric)->relativePath());
         $this->assertSame(0.001, $series['noise']->scale);
         $this->assertSame('s', $series['noise']->unit);
         $this->assertStringNotContainsString('PERCENTNAN', $this->command('application_ntp_client_stats'));

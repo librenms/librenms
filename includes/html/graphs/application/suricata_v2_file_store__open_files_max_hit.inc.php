@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'Max Hit';
 $colours = 'psychedelic';
@@ -10,9 +12,9 @@ $transparency = 15;
 $descr_len = 19;
 
 if (isset($vars['sinstance'])) {
-    $file_store__open_files_max_hit_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__open_files_max_hit']);
+    $file_store__open_files_max_hit_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___file_store__open_files_max_hit']);
 } else {
-    $file_store__open_files_max_hit_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__open_files_max_hit']);
+    $file_store__open_files_max_hit_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___file_store__open_files_max_hit']);
 }
 
 $rrd_list = [];

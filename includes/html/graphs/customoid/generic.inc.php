@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], [$type, $subtype]);
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], [$type, $subtype]);
 
 require 'includes/html/graphs/common.inc.php';
 

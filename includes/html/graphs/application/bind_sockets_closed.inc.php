@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'bind';
 $unit_text = 'closed / sec.';
 $colours = 'psychedelic';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'bind', $app->app_id, 'sockets']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'bind', $app->app_id, 'sockets']);
 
 $rrd_list = [
     [

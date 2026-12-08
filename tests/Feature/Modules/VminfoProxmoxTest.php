@@ -4,7 +4,6 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Secret;
@@ -20,6 +19,7 @@ use LibreNMS\Enum\SecretType;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\Vminfo;
 use LibreNMS\OS;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\ModuleList;
 use Mockery;
@@ -298,15 +298,15 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $files = [];
         $datastore = Mockery::mock(WriteInterface::class);
         $datastore->shouldReceive('write')->andReturnUsing(function (string $measurement, array $fields, array $tags, array $meta) use (&$files): void {
-            $files[$measurement] = Rrd::metricName($meta['metric'])->relativePath();
+            $files[$measurement] = RrdNaming::metricName($meta['metric'])->relativePath();
         });
 
         (new Vminfo)->poll($this->os(), $datastore);
 
         $this->assertCount(6, $files);
         foreach ($files as $measurement => $file) {
-            $this->assertSame(Rrd::name(self::CLUSTER, "$measurement-proxmox-100")->relativePath(), $file);
-            $this->assertSame($file, Rrd::metricName($vm->metricIdentity($measurement))->relativePath());
+            $this->assertSame(RrdNaming::name(self::CLUSTER, "$measurement-proxmox-100")->relativePath(), $file);
+            $this->assertSame($file, RrdNaming::metricName($vm->metricIdentity($measurement))->relativePath());
         }
     }
 

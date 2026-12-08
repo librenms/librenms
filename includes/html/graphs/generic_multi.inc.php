@@ -14,6 +14,8 @@
  * @author     LibreNMS Contributors
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $stacked = generate_stacked_graphs();
@@ -60,7 +62,7 @@ foreach ($rrd_list as $rrd) {
     $ds = $rrd['ds'];
     $filename = $rrd['filename'];
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = RrdNaming::fixedSafeDescr($rrd['descr'], $descr_len);
 
     $ids[] = ($id = 'ds' . $i);
 
@@ -101,7 +103,7 @@ if ($print_total) {
     }
 
     $rrd_options[] = 'CDEF:tot=' . implode(',', $tot);
-    $rrd_options[] = 'COMMENT:  ' . \LibreNMS\Data\Store\Rrd::fixedSafeDescr('Total', $descr_len);
+    $rrd_options[] = 'COMMENT:  ' . RrdNaming::fixedSafeDescr('Total', $descr_len);
     $rrd_options[] = 'GPRINT:tot:LAST:%5.1lf%s';
     $rrd_options[] = 'GPRINT:tot:MIN:%5.1lf%s';
     $rrd_options[] = 'GPRINT:tot:MAX:%5.1lf%s';

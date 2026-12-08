@@ -3,8 +3,6 @@
 /**
  * Rrd.php
  *
- * -Description-
- *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -27,11 +25,15 @@
 namespace App\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use LibreNMS\RRD\RrdOperations;
 
+/**
+ * @mixin RrdOperations
+ */
 class Rrd extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
-        return \LibreNMS\Data\Store\Rrd::class;
+        return RrdOperations::class;
     }
 }

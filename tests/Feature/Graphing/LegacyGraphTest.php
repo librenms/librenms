@@ -123,7 +123,7 @@ class LegacyGraphTest extends TestCase
 
     public function test_multi_bits_aggregate_requires_two_series(): void
     {
-        Rrd::partialMock()->shouldReceive('checkRrdExists')->andReturn(true);
+        Rrd::shouldReceive('checkRrdExists')->andReturn(true);
         $customer = ['port_descr_type' => 'cust', 'port_descr_descr' => 'Example'];
         Port::factory()->for(Device::factory())->create($customer);
         $onePort = $this->aggregateOptions();

@@ -16,6 +16,9 @@
 // With ~1000s of Virtual Servers, one line per VS is unreadable and burns
 // through the colour palette many times over, so this sums every VS's
 // curconns into a single total line instead of plotting each separately.
+
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options = [];
 $options['filter']['type'] = ['=', 'acos-slb-vs'];
@@ -32,7 +35,7 @@ $i = 0;
 foreach ($components as $comp) {
     $label = $comp['label'];
     $hash = $comp['hash'];
-    $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash]);
+    $rrd_filename = RrdNaming::name($device['hostname'], [$comp['type'], $label, $hash]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = 'DEF:DS' . $i . '=' . $rrd_filename . ':curconns:AVERAGE';
         $defs[] = 'DS' . $i;

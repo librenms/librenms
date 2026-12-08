@@ -27,7 +27,6 @@
 namespace LibreNMS\Modules;
 
 use App\Facades\PortCache;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\PortAdsl;
 use App\Models\PortVdsl;
@@ -41,6 +40,7 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
 
@@ -285,7 +285,7 @@ class Xdsl implements Module
 
         $datastore->put($os->getDeviceArray(), 'adsl', [
             'ifName' => (string) PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()),
-            'rrd_name' => Rrd::portName($port->port_id, 'adsl'),
+            'rrd_name' => RrdNaming::portName($port->port_id, 'adsl'),
             'rrd_def' => $rrd_def,
         ], $fields);
     }
@@ -295,7 +295,7 @@ class Xdsl implements Module
         // Attainable
         $datastore->put($os->getDeviceArray(), 'xdsl2LineStatusAttainableRate', [
             'ifName' => (string) PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()),
-            'rrd_name' => Rrd::portName($port->port_id, 'xdsl2LineStatusAttainableRate'),
+            'rrd_name' => RrdNaming::portName($port->port_id, 'xdsl2LineStatusAttainableRate'),
             'rrd_def' => RrdDefinition::make()
                 ->addDataset('ds', 'GAUGE', 0)
                 ->addDataset('us', 'GAUGE', 0),
@@ -307,7 +307,7 @@ class Xdsl implements Module
         // actual data rates
         $datastore->put($os->getDeviceArray(), 'xdsl2ChStatusActDataRate', [
             'ifName' => (string) PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()),
-            'rrd_name' => Rrd::portName($port->port_id, 'xdsl2ChStatusActDataRate'),
+            'rrd_name' => RrdNaming::portName($port->port_id, 'xdsl2ChStatusActDataRate'),
             'rrd_def' => RrdDefinition::make()
                 ->addDataset('xtuc', 'GAUGE', 0)
                 ->addDataset('xtur', 'GAUGE', 0),
@@ -319,7 +319,7 @@ class Xdsl implements Module
         // power levels
         $datastore->put($os->getDeviceArray(), 'xdsl2LineStatusActAtp', [
             'ifName' => (string) PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()),
-            'rrd_name' => Rrd::portName($port->port_id, 'xdsl2LineStatusActAtp'),
+            'rrd_name' => RrdNaming::portName($port->port_id, 'xdsl2LineStatusActAtp'),
             'rrd_def' => RrdDefinition::make()
                 ->addDataset('ds', 'GAUGE', -100)
                 ->addDataset('us', 'GAUGE', -100),

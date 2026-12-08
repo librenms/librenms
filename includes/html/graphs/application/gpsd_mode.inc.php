@@ -21,6 +21,8 @@
 *
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
@@ -31,7 +33,7 @@ $colour_area_max = 'FFCCCC';
 $graph_max = 0;
 $unit_text = 'Mode';
 
-$gpsd = Rrd::name($device['hostname'], ['app', 'gpsd', $app->app_id]);
+$gpsd = RrdNaming::name($device['hostname'], ['app', 'gpsd', $app->app_id]);
 $rrd_filename = $gpsd;
 
 require 'includes/html/graphs/generic_simplex.inc.php';
