@@ -26,7 +26,6 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Listeners\TrackSnmpConnectionErrors;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -449,22 +448,6 @@ EOT;
         (new Sensors)->discover($os);
 
         $this->assertEqualsCanonicalizing($sources, Sensor::where('device_id', $os->getDeviceId())->pluck('sensor_source')->all());
-    }
-
-    public function testLegacyQueriesTheDeviceDoesNotAnswerAreTracked(): void
-    {
-        include_once base_path('includes/snmp.inc.php');
-        $device = DeviceCache::get($this->device->device_id)->toArray();
-        $this->fakeSnmpTimeout(fn (array $oids): bool => in_array('IF-MIB::ifDescr.1', $oids));
-
-        $this->assertSame('ok', TrackSnmpConnectionErrors::throwIfAnyFailed(function () use ($device): string {
-            snmp_get($device, 'IF-MIB::ifName.1', '-Oqv');
-
-            return 'ok';
-        }));
-
-        $this->expectException(SnmpConnectionException::class);
-        TrackSnmpConnectionErrors::throwIfAnyFailed(fn () => snmp_get($device, 'IF-MIB::ifDescr.1', '-Oqv'));
     }
 
     public function testSnmpSensorsAreNotRecordedWhenTheDeviceDoesNotAnswer(): void

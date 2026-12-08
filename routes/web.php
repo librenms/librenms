@@ -601,6 +601,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::post('graylog', Table\GraylogController::class)->name('table.graylog');
             Route::post('inventory', Table\InventoryController::class)->name('table.inventory');
             Route::get('inventory/export', [Table\InventoryController::class, 'export'])->name('table.inventory.export');
+            Route::post('ipv6-nd', Table\Ipv6NdTableController::class)->name('table.ipv6-nd');
             Route::post('location', Table\LocationController::class)->name('table.location');
             Route::get('location/export', [Table\LocationController::class, 'export'])->name('table.location.export');
             Route::post('mempools', Table\MempoolsController::class)->name('table.mempools');
