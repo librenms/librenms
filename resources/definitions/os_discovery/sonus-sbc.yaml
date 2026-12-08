@@ -11,7 +11,7 @@ modules:
                     multiplier: 8
                     descr: '{{ $index_string:s }}/{{ $index_string:ss }} - peak Bandwidth Rx'
                     group: Ports
-                    index: 'pktRx.{{ $index_string:s }}.{{ $index_string:ss }}'
+                    index: 'sonusEthernetPortPacketPortStatusPeakRxActualBW.{{ $index }}'
                 -
                     oid: SONUS-PORT::sonusEthernetPortPacketPortStatusPeakTxActualBW
                     value: SONUS-PORT::sonusEthernetPortPacketPortStatusPeakTxActualBW
@@ -19,14 +19,14 @@ modules:
                     multiplier: 8
                     descr: '{{ $index_string:s }}/{{ $index_string:ss }} - peak Bandwidth Tx'
                     group: Ports
-                    index: 'pktTx.{{ $index_string:s }}.{{ $index_string:ss }}'
+                    index: 'sonusEthernetPortPacketPortStatusPeakTxActualBW.{{ $index }}'
         state:
             data:
                 -
                     oid: SONUS-SYSTEM-MIB::sonusSystemServerStatusMgmtRedundancyRole
                     value: SONUS-SYSTEM-MIB::sonusSystemServerStatusMgmtRedundancyRole
                     num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.12.1.8.{{ $index }}'
-                    index: 'srvrStatus.{{ $index_string }}'
+                    index: 'sonusSystemServerStatusMgmtRedundancyRole.{{ $index }}'
                     descr: '{{ $index_string }} redundancy role'
                     group: Server redundancy
                     state_name: sonusSystemServerStatusMgmtRedundancyRole
@@ -43,4 +43,4 @@ modules:
                     num_oid: '.1.3.6.1.4.1.2879.2.10.4.1.1.41.{{ $index }}'
                     descr: '{{ $index_string:s }}/{{ $index_string:ss }} - Bandwidth alarm passed'
                     group: Bandwidth alarm
-                    index: 'BwAlarmCount.{{ $index_string:s }}.{{ $index_string:ss }}'
+                    index: 'sonusEthernetPortPacketPortStatusBwAlarmThreshExceeded.{{ $index }}'
