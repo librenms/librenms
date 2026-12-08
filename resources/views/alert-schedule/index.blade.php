@@ -225,7 +225,8 @@
                         $maps.select2({
                             width: '100%',
                             placeholder: @js(__('Devices, Groups or Locations')),
-                            dropdownParent: $(this.$el),
+                            // keep the dropdown inside the dialog so clicks in it don't close the dialog
+                            dropdownParent: $maps.parent(),
                             ajax: {url: @js(route('ajax.select.devices-groups-locations')), delay: 150},
                         });
                     }
@@ -239,7 +240,7 @@
                         $rules.select2({
                             width: '100%',
                             placeholder: @js(__('All alert rules')),
-                            dropdownParent: $(this.$el),
+                            dropdownParent: $rules.parent(),
                             ajax: {url: @js(route('ajax.select.alert-rule', ['all' => 1])), delay: 150},
                         });
                     }
