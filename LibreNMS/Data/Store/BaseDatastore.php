@@ -49,8 +49,6 @@ abstract class BaseDatastore implements DatastoreContract
 
     /**
      * Record statistics for operation
-     *
-     * @param  Measurement  $stat
      */
     protected function recordStatistic(Measurement $stat): void
     {

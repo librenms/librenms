@@ -118,8 +118,6 @@ class GraphController extends Controller
 
     /**
      * @param  Collection<string, string>  $graphs
-     * @param  string  $type
-     * @param  string  $search
      * @return Collection<string, string>
      */
     private function filterTypeGraphs(Collection $graphs, string $type, string $search): Collection

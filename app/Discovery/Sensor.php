@@ -78,7 +78,6 @@ class Sensor
     }
 
     /**
-     * @param  string  $stateName
      * @param  StateTranslation[]|Collection<int, StateTranslation>  $states
      * @return $this
      */

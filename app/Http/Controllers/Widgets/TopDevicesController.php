@@ -100,7 +100,6 @@ class TopDevicesController extends WidgetController
     }
 
     /**
-     * @param  Builder  $query
      * @param  string  $left_table
      * @return Builder
      */

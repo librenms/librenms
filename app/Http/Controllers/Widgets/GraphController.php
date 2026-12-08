@@ -194,7 +194,6 @@ class GraphController extends WidgetController
     }
 
     /**
-     * @param  Request  $request
      * @return View
      */
     public function getView(Request $request): string|View

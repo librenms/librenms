@@ -11,9 +11,6 @@ class LoadUserPreferences
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  Request  $request
-     * @param  Closure  $next
      */
     public function handle(Request $request, Closure $next): Response
     {

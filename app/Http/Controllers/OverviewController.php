@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 class OverviewController extends Controller
 {
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View|\Illuminate\Http\RedirectResponse
      */
     public function index(Request $request)
@@ -38,7 +37,6 @@ class OverviewController extends Controller
     }
 
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View
      */
     public function simple(Request $request)

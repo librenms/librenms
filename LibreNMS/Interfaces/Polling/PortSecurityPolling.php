@@ -35,7 +35,6 @@ interface PortSecurityPolling
     /**
      * Poll the ports for port-security data
      *
-     * @param  OS  $os
      * @return Collection<PortSecurity>
      */
     public function pollPortSecurity(OS $os): Collection;

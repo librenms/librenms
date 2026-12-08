@@ -85,7 +85,6 @@ trait Filterable
     }
 
     /**
-     * @param  array  $columns
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
@@ -129,7 +128,6 @@ trait Filterable
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
@@ -165,7 +163,6 @@ trait Filterable
 
     /**
      * @param  Builder<static>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean

@@ -91,7 +91,6 @@ interface Authorizer
     public function getExternalUsername();
 
     /**
-     * @param  string  $username
      * @return string[]|false get a list of roles for the user, they need not exist ahead of time.  Return false to skip roles update.
      */
     public function getRoles(string $username): array|false;

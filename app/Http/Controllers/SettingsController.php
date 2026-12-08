@@ -18,7 +18,6 @@ class SettingsController
      *
      * The setting can be given on its own (settings/snmp.timeout) or after the tab and section
      *
-     * @param  DynamicConfig  $dynamicConfig
      * @param  string  $tab
      * @param  string  $section
      * @param  string  $setting
@@ -58,8 +57,6 @@ class SettingsController
     /**
      * Update the specified resource in storage.
      *
-     * @param  DynamicConfig  $config
-     * @param  Request  $request
      * @param  string  $id
      * @return JsonResponse
      */
@@ -90,7 +87,6 @@ class SettingsController
     /**
      * Remove the specified resource from storage.
      *
-     * @param  DynamicConfig  $config
      * @param  string  $id
      * @return JsonResponse
      */

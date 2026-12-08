@@ -57,7 +57,6 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View
      */
     public function index(Request $request)
@@ -105,8 +104,6 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  Request  $request
-     * @param  Dashboard  $dashboard
      * @return \Illuminate\Contracts\View\View
      */
     public function show(Request $request, Dashboard $dashboard)
@@ -275,7 +272,6 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  User  $user
      * @return \Illuminate\Support\Collection<int, \App\Models\Dashboard>
      */
     private function getAvailableDashboards(User $user): Collection

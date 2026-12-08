@@ -57,7 +57,6 @@ class Clean
      * Clean a string for display in an html page.
      * For use in non-blade pages
      *
-     * @param  string|null  $value
      * @param  array<string, mixed>  $purifier_config
      */
     public static function html(?string $value, array $purifier_config = []): string

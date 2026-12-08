@@ -125,7 +125,6 @@ final class TestConfigCommands extends InMemoryDbTestCase
     }
 
     /**
-     * @param  string  $setting
      * @param  mixed  $expected
      */
     private function assertCliSets(string $setting, $expected): void
@@ -140,7 +139,6 @@ final class TestConfigCommands extends InMemoryDbTestCase
     }
 
     /**
-     * @param  string  $setting
      * @param  mixed  $expected
      */
     private function assertCliGets(string $setting, $expected): void
