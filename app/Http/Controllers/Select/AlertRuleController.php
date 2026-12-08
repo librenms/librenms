@@ -42,7 +42,7 @@ class AlertRuleController extends SelectController
         $this->authorize('viewAny', Alert::class);
 
         if ($request->boolean('all')) {
-            return AlertRule::query()->orderBy('name');
+            return AlertRule::hasAccess($request->user())->orderBy('name');
         }
 
         $faults = AlertFault::hasAccess($request->user())
