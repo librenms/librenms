@@ -4,6 +4,7 @@ namespace App\Graphs\Device;
 
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
+use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
 
 class NetstatSnmpPktGraph extends DeviceGraph
@@ -18,8 +19,8 @@ class NetstatSnmpPktGraph extends DeviceGraph
         $metric = $this->metric('netstats-snmp');
 
         return [
-            'snmpInPkts' => new DataSeries($metric, 'snmpInPkts', __('graph.device.netstat_snmp_pkt.in_pkts')),
-            'snmpOutPkts' => new DataSeries($metric, 'snmpOutPkts', __('graph.device.netstat_snmp_pkt.out_pkts'), style: new SeriesStyle(invert: true)),
+            'snmpInPkts' => new DataSeries($metric, 'snmpInPkts', __('graph.device.netstat_snmp_pkt.in_pkts'), style: new SeriesStyle(SeriesRole::PacketsIn, fill: true, maxFill: true)),
+            'snmpOutPkts' => new DataSeries($metric, 'snmpOutPkts', __('graph.device.netstat_snmp_pkt.out_pkts'), style: new SeriesStyle(SeriesRole::PacketsOut, fill: true, maxFill: true, invert: true)),
         ];
     }
 
