@@ -5964,6 +5964,17 @@
             "default": true,
             "type": "boolean"
         },
+        "tsdb.primary": {
+            "default": "rrd",
+            "type": "select",
+            "options": {
+                "rrd": "RRDTool",
+                "influxdbv2": "InfluxDBv2"
+            },
+            "group": "poller",
+            "section": "rrdtool",
+            "order": 20
+        },
         "snmptraps.eventlog": {
             "default": "unhandled",
             "group": "external",
@@ -7630,6 +7641,17 @@
             "section": "search",
             "order": 5,
             "type": "boolean"
+        },
+        "webui.graph_tsdb": {
+            "default": "rrdcached",
+            "group": "webui",
+            "section": "graph",
+            "order": 3,
+            "type": "select",
+            "options": {
+                "rrdcached": "RRDcached",
+                "influxdbv2": "InfluxDB V2"
+            }
         },
         "webui.graph_stacked": {
             "default": false,

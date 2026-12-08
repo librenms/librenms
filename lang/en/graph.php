@@ -27,6 +27,7 @@ return [
         'legend' => 'Legend',
         'previous' => 'Previous period',
         'command' => 'RRDTool command',
+        'influxdb_command' => 'InfluxDB Query',
         'port_speed' => 'Zoom to port speed',
         'line_style' => 'Lines',
         'line_style_stepped' => 'Stepped',
@@ -93,6 +94,7 @@ return [
         'draw' => 'Error: :message',
         'draw_short' => 'Draw Error',
         'no_data_files' => 'No Data files',
+        'no_data' => 'No data',
     ],
     'legend' => [
         'now' => 'Now',

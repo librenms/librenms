@@ -2107,6 +2107,12 @@ return [
                 'help' => 'Warning! Changing this without fixing rrd files and changing your polling schedule will break graphs. See docs for more info.',
             ],
         ],
+        'tsdb' => [
+            'primary' => [
+                'description' => 'Primary time series database',
+                'help' => 'The time series database device graphs are generated from. RRDTool reads graphs from rrd files. InfluxDBv2 requires the InfluxDBv2 datastore to be enabled and the data to have been written to it.',
+            ],
+        ],
         'rrd_dir' => [
             'description' => 'RRD Location',
             'help' => 'Location of rrd files. The default is rrd inside the LibreNMS directory. A change to this setting does not move the rrd files.',
@@ -2584,6 +2590,14 @@ return [
             'graph_stacked' => [
                 'description' => 'Use stacked graphs',
                 'help' => 'Display stacked graphs instead of inverted graphs',
+            ],
+            'graph_tsdb' => [
+                'description' => 'Graph data source',
+                'help' => 'The time series database the web server reads graph data from. InfluxDB V2 requires the InfluxDBv2 datastore to be enabled and only graphs defined by graph classes are supported, other graphs keep using RRDcached.',
+                'options' => [
+                    'rrdcached' => 'RRDcached',
+                    'influxdbv2' => 'InfluxDB V2',
+                ],
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

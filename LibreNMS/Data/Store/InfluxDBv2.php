@@ -39,55 +39,79 @@ class InfluxDBv2 extends BaseDatastore
 {
     private $client;
 
+    /** The query API, created on first use so graph requests do not pay for a write batch setup */
+    private ?\InfluxDB2\QueryApi $queryApi = null;
+
     public function __construct()
     {
         parent::__construct();
 
         try {
-            $host = LibrenmsConfig::get('influxdbv2.host', 'localhost');
-            $transport = LibrenmsConfig::get('influxdbv2.transport', 'http');
-            $port = LibrenmsConfig::get('influxdbv2.port', 8086);
-            $bucket = LibrenmsConfig::get('influxdbv2.bucket', 'librenms');
-            $organization = LibrenmsConfig::get('influxdbv2.organization', '');
-            $allow_redirects = LibrenmsConfig::get('influxdbv2.allow_redirects', true);
-            $token = LibrenmsConfig::get('influxdbv2.token', '');
-            $debug = LibrenmsConfig::get('influxdbv2.debug', false);
-            $log_file = LibrenmsConfig::get('influxdbv2.log_file', LibrenmsConfig::get('log_file'));
-            $timeout = LibrenmsConfig::get('influxdbv2.timeout', 1);
-            $verify = LibrenmsConfig::get('influxdbv2.verify', false);
-            $batch_size = LibrenmsConfig::get('influxdbv2.batch_size', 1000);
-            $max_retry = LibrenmsConfig::get('influxdbv2.max_retry', 3);
-
-            // The "connection: close" is to avoid a high quantity of TIME_WAIT
-            $guzzleOptions = [
-                'timeout' => $timeout,
-                'verify' => $verify,
-                'headers' => [
-                    'Connection' => 'close',
-                ],
-            ];
-            $guzzleClient = new \GuzzleHttp\Client($guzzleOptions);
-
             $client = new Client([
-                'url' => $transport . '://' . $host . ':' . $port,
-                'token' => $token,
-                'bucket' => $bucket,
-                'org' => $organization,
+                'url' => $this->url(),
+                'token' => LibrenmsConfig::get('influxdbv2.token', ''),
+                'bucket' => LibrenmsConfig::get('influxdbv2.bucket', 'librenms'),
+                'org' => LibrenmsConfig::get('influxdbv2.organization', ''),
                 'precision' => WritePrecision::S,
-                'allow_redirects' => $allow_redirects,
-                'debug' => $debug,
-                'logFile' => $log_file,
-                'httpClient' => $guzzleClient,
+                'allow_redirects' => LibrenmsConfig::get('influxdbv2.allow_redirects', true),
+                'debug' => LibrenmsConfig::get('influxdbv2.debug', false),
+                'logFile' => LibrenmsConfig::get('influxdbv2.log_file', LibrenmsConfig::get('log_file')),
+                'httpClient' => $this->httpClient(),
             ]);
 
             $this->client = $client->createWriteApi([
                 'writeType' => WriteType::BATCHING,
-                'batchSize' => $batch_size,
-                'maxRetries' => $max_retry,
+                'batchSize' => LibrenmsConfig::get('influxdbv2.batch_size', 1000),
+                'maxRetries' => LibrenmsConfig::get('influxdbv2.max_retry', 3),
             ]);
         } catch (\InfluxDB2\ApiException $e) {
             Log::error('InfluxDBv2 (__construct) API Exception: ' . $e->getMessage());
         }
+    }
+
+    private function url(): string
+    {
+        return LibrenmsConfig::get('influxdbv2.transport', 'http') . '://' . LibrenmsConfig::get('influxdbv2.host', 'localhost') . ':' . LibrenmsConfig::get('influxdbv2.port', 8086);
+    }
+
+    private function httpClient(): \GuzzleHttp\Client
+    {
+        // The "connection: close" is to avoid a high quantity of TIME_WAIT
+        return new \GuzzleHttp\Client([
+            'timeout' => LibrenmsConfig::get('influxdbv2.timeout', 1),
+            'verify' => LibrenmsConfig::get('influxdbv2.verify', false),
+            'headers' => [
+                'Connection' => 'close',
+            ],
+        ]);
+    }
+
+    /**
+     * Run a Flux query against the configured organization and return the parsed result tables.
+     *
+     * @param  string  $query  Flux query
+     * @return list<\InfluxDB2\FluxTable>
+     *
+     * @throws \InfluxDB2\ApiException
+     */
+    public function query(string $query): array
+    {
+        if ($this->queryApi === null) {
+            $client = new Client([
+                'url' => $this->url(),
+                'token' => LibrenmsConfig::get('influxdbv2.token', ''),
+                'bucket' => LibrenmsConfig::get('influxdbv2.bucket', 'librenms'),
+                'org' => LibrenmsConfig::get('influxdbv2.organization', ''),
+                'allow_redirects' => LibrenmsConfig::get('influxdbv2.allow_redirects', true),
+                'debug' => LibrenmsConfig::get('influxdbv2.debug', false),
+                'logFile' => LibrenmsConfig::get('influxdbv2.log_file', LibrenmsConfig::get('log_file')),
+                'httpClient' => $this->httpClient(),
+            ]);
+
+            $this->queryApi = $client->createQueryApi();
+        }
+
+        return $this->queryApi->query($query) ?? [];
     }
 
     public function terminate(): void

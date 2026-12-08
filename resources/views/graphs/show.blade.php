@@ -85,7 +85,7 @@
 
 @if ($showCommand && $rrdCommand)
 <div class="infobox tw:text-gray-900 tw:dark:text-gray-900">
-    <p class="tw:text-lg tw:font-bold">{{ __('RRDTool Command') }}</p>
+    <p class="tw:text-lg tw:font-bold">{{ $commandLabel }}</p>
     <pre class="rrd-pre">{{ $rrdCommand }}</pre>
 </div>
 @endif

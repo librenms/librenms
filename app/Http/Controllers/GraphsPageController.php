@@ -7,6 +7,7 @@ use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\AbstractSeriesGraph;
 use App\Graphs\GraphFactory;
+use App\Graphs\SeriesReaderFactory;
 use App\Http\Requests\GraphRequest;
 use App\Models\Device;
 use App\Models\Port;
@@ -40,6 +41,10 @@ class GraphsPageController extends Controller
         $drawInBrowser = $canDrawInBrowser && UserPref::getPref($request->user(), self::RENDERER_PREFERENCE) === 'js';
         $showCommand = ! $drawInBrowser && $request->input('showcommand') === 'yes';
         $isDynamicGraph = ! $drawInBrowser && LibrenmsConfig::get('webui.dynamic_graphs', false) === true;
+        // the command shows the queries of the datastore the graphs are drawn from
+        $commandLabel = SeriesReaderFactory::prefersInfluxdb()
+            ? __('graph.options.influxdb_command')
+            : __('graph.options.command');
 
         $this->handleWidescreenPreference($request);
 
@@ -62,7 +67,7 @@ class GraphsPageController extends Controller
             'subtypeOptions' => $subtypeOptions,
             'subtypeSelected' => $subtypeSelected,
             'periodThumbs' => $this->periodThumbnails($request, $thumbWidth),
-            'imageOptions' => $drawInBrowser ? [] : $this->imageOptions($request, $fullType, $showCommand),
+            'imageOptions' => $drawInBrowser ? [] : $this->imageOptions($request, $fullType, $showCommand, $commandLabel),
             'trendHint' => ! $drawInBrowser && ($fullType === 'port_bits' || str_contains($fullType, 'sensor_')),
             'canDrawInBrowser' => $canDrawInBrowser,
             'drawInBrowser' => $drawInBrowser,
@@ -89,6 +94,7 @@ class GraphsPageController extends Controller
             'mainGraphVars' => $mainGraphVars,
             'graphDescr' => LibrenmsConfig::get("graph_descr.$fullType"),
             'showCommand' => $showCommand,
+            'commandLabel' => $commandLabel,
             'rrdCommand' => $showCommand ? $this->renderRrdCommand($mainGraphVars) : null,
             'isDynamicGraph' => $isDynamicGraph,
             'dynamicGraphSrcTemplate' => $isDynamicGraph ? $this->dynamicGraphSrcTemplate($mainGraphVars) : null,
@@ -170,14 +176,14 @@ class GraphsPageController extends Controller
      *
      * @return array<int, array{label: string, checked: bool, link: string}>
      */
-    private function imageOptions(GraphRequest $request, string $fullType, bool $showCommand): array
+    private function imageOptions(GraphRequest $request, string $fullType, bool $showCommand, string $commandLabel): array
     {
         $legend = $request->input('legend') !== 'no';
         $previous = $request->input('previous') === 'yes';
         $options = [
             ['label' => __('graph.options.legend'), 'checked' => $legend, 'link' => $this->graphUrl($request, ['legend' => $legend ? 'no' : null])],
             ['label' => __('graph.options.previous'), 'checked' => $previous, 'link' => $this->graphUrl($request, ['previous' => $previous ? null : 'yes'])],
-            ['label' => __('graph.options.command'), 'checked' => $showCommand, 'link' => $this->graphUrl($request, ['showcommand' => $showCommand ? null : 'yes'])],
+            ['label' => $commandLabel, 'checked' => $showCommand, 'link' => $this->graphUrl($request, ['showcommand' => $showCommand ? null : 'yes'])],
         ];
 
         if ($fullType === 'port_bits') {

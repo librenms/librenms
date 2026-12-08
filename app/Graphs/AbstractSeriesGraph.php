@@ -7,12 +7,14 @@ use App\Data\Graphing\GraphData;
 use App\Data\Graphing\GraphDataSeries;
 use App\Data\Graphing\GraphImage;
 use App\Data\Graphing\GraphOptions;
+use App\Data\Graphing\SeriesReaderInterface;
 use App\Data\Graphing\SeriesSum;
 use App\Data\Graphing\Threshold;
 use App\Facades\LibrenmsConfig;
+use App\Graphs\Influxdb\InfluxSeriesReader;
+use App\Graphs\Influxdb\InfluxSvgRenderer;
 use App\Graphs\Rrd\GraphTheme;
 use App\Graphs\Rrd\RrdGraphRenderer;
-use App\Graphs\Rrd\RrdSeriesReader;
 use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Exceptions\NoGraphData;
 
@@ -35,22 +37,39 @@ abstract class AbstractSeriesGraph extends AbstractGraph
     abstract public function getSeries(): array;
 
     /**
-     * Draws the series from the datastore, override to draw them with another backend
+     * Draws the series from the datastore.
+     * The InfluxDB backend reads the series with Flux, it does not draw images.
      */
     protected function renderer(): RrdGraphRenderer
     {
         return app(RrdGraphRenderer::class, ['params' => $this->params]);
     }
 
+    protected function seriesReader(): SeriesReaderInterface
+    {
+        return SeriesReaderFactory::make();
+    }
+
     public function getDebugCommand(): ?string
     {
         $this->checkRenderable();
+
+        $reader = $this->seriesReader();
+        if ($reader instanceof InfluxSeriesReader) {
+            // the InfluxDB backend reads with Flux, show the queries instead of an rrdtool command
+            return $reader->debugQueries($this->series(), $this->params->from, $this->params->to, $this->params->width);
+        }
 
         return $this->renderer()->seriesDebugCommand($this->getTitle(), $this->series(), $this->options());
     }
 
     protected function draw(): GraphImage
     {
+        if (SeriesReaderFactory::prefersInfluxdb()) {
+            return app(InfluxSvgRenderer::class, ['params' => $this->params])
+                ->render($this->getTitle(), $this->series(), $this->options(), $this->seriesReader());
+        }
+
         return $this->renderer()->render($this->getTitle(), $this->series(), $this->options());
     }
 
@@ -63,7 +82,7 @@ abstract class AbstractSeriesGraph extends AbstractGraph
     {
         return $this->attempt(function (): GraphData {
             $series = $this->series();
-            $data = app(RrdSeriesReader::class)->read($series, $this->params->from, $this->params->to, $this->params->width);
+            $data = $this->seriesReader()->read($series, $this->params->from, $this->params->to, $this->params->width);
 
             if ($data->series === []) {
                 throw new NoGraphData(__('graph.errors.no_data_files'));

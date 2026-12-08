@@ -48,3 +48,18 @@ information that you need.
 
 Note: the polling becomes slower when the poller cannot reach
 InfluxDBv2 or cannot write data to it.
+
+## Drawing graphs from InfluxDB
+
+By default the web server draws graphs from RRDcached. Set the graph
+data source to InfluxDB V2 to draw them from InfluxDB instead:
+
+!!! setting "webui/graph_tsdb"
+    ```bash
+    lnms config:set webui.graph_tsdb influxdbv2
+    ```
+
+This requires the InfluxDBv2 datastore to be enabled (above). Only
+graphs defined by graph classes are drawn from InfluxDB, other graphs
+keep using RRDcached. Charts are drawn as SVG images, and the browser
+charts read their values from InfluxDB as well.
