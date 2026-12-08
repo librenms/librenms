@@ -464,4 +464,25 @@ final class AlertScheduleControllerTest extends TestCase
             ->assertJsonPath('rows.0.title', 'Muted window')
             ->assertJsonPath('rows.0.behavior', MaintenanceBehavior::MuteAlerts->descr());
     }
+
+    public function testTableShowsRuleCountForLimitedSchedules(): void
+    {
+        $schedule = AlertSchedule::factory()->create([
+            'title' => 'Cellular works',
+            'behavior' => MaintenanceBehavior::MuteAlerts,
+        ]);
+        $schedule->alertRules()->attach([
+            AlertRule::factory()->create(['name' => 'Cellular BGP down'])->id,
+            AlertRule::factory()->create(['name' => 'Cellular <signal>'])->id,
+        ]);
+
+        $behavior = $this->actingAs($this->admin())
+            ->postJson('/ajax/table/alert-schedule', ['searchPhrase' => 'Cellular works'])
+            ->assertOk()
+            ->json('rows.0.behavior');
+
+        $this->assertStringStartsWith(MaintenanceBehavior::MuteAlerts->descr(), $behavior);
+        $this->assertStringContainsString('(2 rules)', $behavior);
+        $this->assertStringContainsString('Cellular BGP down, Cellular &lt;signal&gt;', $behavior);
+    }
 }
