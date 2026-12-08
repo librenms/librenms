@@ -472,8 +472,8 @@ final class AlertScheduleControllerTest extends TestCase
             'behavior' => MaintenanceBehavior::MuteAlerts,
         ]);
         $schedule->alertRules()->attach([
-            AlertRule::factory()->create(['name' => 'Cellular BGP down'])->id,
-            AlertRule::factory()->create(['name' => 'Cellular <signal>'])->id,
+            AlertRule::factory()->create(['name' => 'BGP down'])->id,
+            AlertRule::factory()->create(['name' => 'Signal <low>'])->id,
         ]);
 
         $behavior = $this->actingAs($this->admin())
@@ -483,6 +483,6 @@ final class AlertScheduleControllerTest extends TestCase
 
         $this->assertStringStartsWith(MaintenanceBehavior::MuteAlerts->descr(), $behavior);
         $this->assertStringContainsString('(2 rules)', $behavior);
-        $this->assertStringContainsString('Cellular BGP down, Cellular &lt;signal&gt;', $behavior);
+        $this->assertStringContainsString('BGP down, Signal &lt;low&gt;', $behavior);
     }
 }
