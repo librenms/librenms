@@ -574,7 +574,7 @@ function api_maintenance_rule_ids(array $data): ?array
     $rules = is_array($data['rules']) ? $data['rules'] : explode(',', (string) $data['rules']);
     $rule_ids = [];
     foreach ($rules as $rule) {
-        if (! is_int($rule) && ! ctype_digit(trim((string) $rule))) {
+        if (! is_int($rule) && ! (is_string($rule) && ctype_digit(trim($rule)))) {
             return null;
         }
         $rule_ids[] = (int) $rule;

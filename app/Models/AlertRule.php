@@ -222,9 +222,6 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
-     */
-    /**
      * Maintenance schedules limited to this rule
      *
      * @return MorphToMany<\App\Models\AlertSchedule, $this>
@@ -234,6 +231,9 @@ class AlertRule extends BaseModel
         return $this->morphToMany(AlertSchedule::class, 'alert_schedulable', 'alert_schedulables', 'alert_schedulable_id', 'schedule_id');
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     */
     public function devices(): BelongsToMany
     {
         return $this->belongsToMany(Device::class, 'alert_device_map', 'rule_id', 'device_id');
