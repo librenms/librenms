@@ -121,6 +121,16 @@ final class AvailabilityTest extends InMemoryDbTestCase
         $this->assertSame(4, AvailabilityModel::where('device_id', $os->getDeviceId())->count());
     }
 
+    public function testDurationsConfiguredTwiceAreStoredOnce(): void
+    {
+        $os = $this->pollableOs();
+        LibrenmsConfig::set('graphing.availability', [86400, 86400, 604800]);
+
+        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([86400 => 100.0, 604800 => 100.0], $this->storedAvailability($os));
+    }
+
     /**
      * A device that is up, added two years ago, polled for the default durations without the MTU test
      */

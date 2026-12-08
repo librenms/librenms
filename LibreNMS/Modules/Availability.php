@@ -93,11 +93,11 @@ class Availability implements Module
         $percentages = \LibreNMS\Device\Availability::availabilities($device, $durations);
         $existing = $device->availability()->get()->keyBy('duration');
 
-        foreach ($durations as $duration) {
+        foreach ($percentages as $duration => $percentage) {
             // update database with current calculation, only write rows that changed
             $avail = $existing->pull($duration) ?? new \App\Models\Availability(['device_id' => $device->device_id, 'duration' => $duration]);
-            if (! $avail->exists || (float) $avail->availability_perc !== (float) $percentages[$duration]) {
-                $avail->availability_perc = $percentages[$duration];
+            if (! $avail->exists || (float) $avail->availability_perc !== (float) $percentage) {
+                $avail->availability_perc = $percentage;
                 $avail->save();
             }
 
@@ -107,12 +107,12 @@ class Availability implements Module
                 'rrd_def' => RrdDefinition::make()->addDataset('availability', 'GAUGE', 0, 100),
                 'rrd_name' => ['availability', $duration],
             ], [
-                'availability' => $percentages[$duration],
+                'availability' => $percentage,
             ]);
 
             // output info
             $human_duration = Time::formatInterval($duration, parts: 1);
-            \Log::info(str_pad($human_duration, 7) . ' : ' . $percentages[$duration] . '%');
+            \Log::info(str_pad($human_duration, 7) . ' : ' . $percentage . '%');
         }
 
         // cleanup durations no longer graphed
