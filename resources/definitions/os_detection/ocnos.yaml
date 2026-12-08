@@ -1,4 +1,7 @@
 os: ocnos
+cpe:
+    vendor: ipinfusion
+    product: ocnos
 text: 'IP Infusion OcNOS'
 type: network
 icon: ipinfusion

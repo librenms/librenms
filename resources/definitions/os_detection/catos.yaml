@@ -1,4 +1,7 @@
 os: catos
+cpe:
+    vendor: cisco
+    product: catos
 group: cisco
 text: 'Cisco CatOS'
 ifname: true
