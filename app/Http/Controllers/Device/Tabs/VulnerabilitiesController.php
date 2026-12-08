@@ -61,6 +61,9 @@ class VulnerabilitiesController implements DeviceTab
         return __('Vulnerabilities');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function data(Device $device, Request $request): array
     {
         // Device access is enforced by the device page; also require the vulnerability permission.

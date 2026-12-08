@@ -136,6 +136,9 @@ class CveMatcherTest extends TestCase
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $response
+     */
     private function matcher(array $response): CveMatcher
     {
         $nvd = Mockery::mock(NvdApi::class);
@@ -148,6 +151,7 @@ class CveMatcherTest extends TestCase
      * Build a one-CVE NVD response with a single cpeMatch.
      *
      * @param  array<string, string>  $bounds
+     * @return array<string, mixed>
      */
     private function response(array $bounds, float $score, string $criteriaVersion = '*', string $part = 'o', string $vendor = 'cisco', string $product = 'ios'): array
     {

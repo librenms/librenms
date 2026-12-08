@@ -53,6 +53,9 @@ class CveController extends TableController
         'unscored' => 'label-default',
     ];
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -62,11 +65,17 @@ class CveController extends TableController
         ];
     }
 
+    /**
+     * @return list<string>
+     */
     protected function searchFields(Request $request): array
     {
         return ['cve_id', 'summary'];
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function sortFields(Request $request): array
     {
         return [

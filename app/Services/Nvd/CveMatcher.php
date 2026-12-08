@@ -36,13 +36,13 @@ use Illuminate\Support\Str;
 class CveMatcher
 {
     /** Version-matched CVEs pulled from NVD in one page before filtering. */
-    private const FETCH_LIMIT = 2000;
+    private const int FETCH_LIMIT = 2000;
 
     /** Max CVE records retained (most severe first). */
-    private const STORE_LIMIT = 200;
+    private const int STORE_LIMIT = 200;
 
     /** Max characters of a CVE description retained. */
-    private const DESCRIPTION_LIMIT = 500;
+    private const int DESCRIPTION_LIMIT = 500;
 
     /**
      * Summaries already computed this run, keyed by lookupKey(). Many devices
@@ -292,7 +292,11 @@ class CveMatcher
         return $scores === [] ? null : max($scores);
     }
 
-    /** The English description of a CVE, trimmed. */
+    /**
+     * The English description of a CVE, trimmed.
+     *
+     * @param  array<string, mixed>  $cve
+     */
     private function englishDescription(array $cve): string
     {
         foreach ($cve['descriptions'] ?? [] as $entry) {

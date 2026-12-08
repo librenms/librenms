@@ -41,8 +41,8 @@ class MaintenanceNvdCveScan extends LnmsCommand
     protected $name = 'maintenance:nvd-cve-scan';
 
     /** Microseconds to wait between NVD requests, keyed by whether an API key is set. */
-    private const PACE_WITH_KEY = 800000;      // ~1.25 req/s (NVD allows 50 / 30s)
-    private const PACE_WITHOUT_KEY = 6500000;  // ~1 req / 6.5s (NVD allows 5 / 30s)
+    private const int PACE_WITH_KEY = 800000;      // ~1.25 req/s (NVD allows 50 / 30s)
+    private const int PACE_WITHOUT_KEY = 6500000;  // ~1 req / 6.5s (NVD allows 5 / 30s)
 
     public function __construct()
     {
@@ -106,11 +106,11 @@ class MaintenanceNvdCveScan extends LnmsCommand
                 }
 
                 if ($this->output->isVerbose()) {
-                    $this->line(sprintf('  %s (%s %s): %d CVE(s)', $device->displayName(), $device->os, $device->version ?: '?', (int) $count));
+                    $this->line(sprintf('  %s (%s %s): %d CVE(s)', (string) $device->display, $device->os, $device->version ?: '?', (int) $count));
                 }
             } catch (\Throwable $e) {
                 Eventlog::log('NVD CVE scan failed: ' . $e->getMessage(), $device, 'nvd', Severity::Error);
-                $this->error(sprintf('  %s: %s', $device->displayName(), $e->getMessage()));
+                $this->error(sprintf('  %s: %s', (string) $device->display, $e->getMessage()));
             }
         }
 
