@@ -74,7 +74,6 @@ class LegacyUserProvider implements UserProvider
      *
      * @param  mixed  $identifier
      * @param  string  $token
-     * @return Authenticatable|null
      */
     public function retrieveByToken($identifier, $token): ?Authenticatable
     {
@@ -104,7 +103,6 @@ class LegacyUserProvider implements UserProvider
      *
      * @param  Authenticatable  $user
      * @param  string  $token
-     * @return void
      */
     public function updateRememberToken(Authenticatable $user, $token): void
     {

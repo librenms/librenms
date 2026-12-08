@@ -106,7 +106,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      *
      * @param  string  $context  Version 2/3 context name
      * @param  string|null  $v3_prefix  Optional context prefix to prepend for Version 3 queries
-     * @return SnmpQueryInterface
      */
     public function context(string $context, ?string $v3_prefix = null): SnmpQueryInterface
     {
@@ -243,7 +242,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse
     {
@@ -255,7 +253,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse
     {
@@ -280,7 +277,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse
     {

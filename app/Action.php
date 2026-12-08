@@ -35,7 +35,6 @@ class Action
      *
      * @param  string  $action
      * @param  mixed  ...$parameters
-     * @return mixed
      */
     public static function execute(string $action, ...$parameters): mixed
     {

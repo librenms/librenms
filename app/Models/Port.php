@@ -132,8 +132,6 @@ class Port extends DeviceRelatedModel
 
     /**
      * Returns a human readable label for this port
-     *
-     * @return string
      */
     public function getLabel(): string
     {

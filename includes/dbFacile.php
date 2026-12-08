@@ -29,7 +29,6 @@ use LibreNMS\Util\Laravel;
 /**
  * @param  array  $data
  * @param  string  $table
- * @return null|int
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent#inserting-and-updating-models
  * @see https://laravel.com/docs/eloquent#inserting-and-updating-models

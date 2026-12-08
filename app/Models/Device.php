@@ -299,7 +299,6 @@ class Device extends BaseModel
      * Length is always overridden by shorthost_target_length.
      *
      * @param  int  $length  length to shorten to, will not break up words so may be longer
-     * @return string
      */
     public function shortDisplayName(int $length = 12): string
     {

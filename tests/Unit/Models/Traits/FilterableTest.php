@@ -42,7 +42,6 @@ class FilterableTest extends TestCase
      * @param  array<string, string|int|null>  $deviceAttrs
      * @param  string|null  $location
      * @param  string|null  $region
-     * @return void
      */
     private function device(array $deviceAttrs, ?string $location = null, ?string $region = null): void
     {
@@ -549,7 +548,6 @@ class FilterableDevice extends Model
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
-     * @return void
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {

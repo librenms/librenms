@@ -11,7 +11,6 @@ class UserObserver
      * Handle the user "deleted" event.
      *
      * @param  User  $user
-     * @return void
      */
     public function deleted(User $user): void
     {

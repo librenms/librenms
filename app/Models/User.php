@@ -96,8 +96,6 @@ class User extends Authenticatable
 
     /**
      * Checks if this user has a browser push notification transport configured.
-     *
-     * @return bool
      */
     public function hasBrowserPushTransport(): bool
     {

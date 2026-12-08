@@ -218,7 +218,6 @@ class Mempools implements Module, RemovesMethodData
      * Calculate available memory.  This is free + buffers + cached.
      *
      * @param  Collection  $mempools
-     * @return Collection
      */
     private function calculateAvailable(Collection $mempools): Collection
     {
