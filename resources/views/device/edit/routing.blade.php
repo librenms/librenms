@@ -25,7 +25,7 @@
                             <tr>
                                 <td>
                                     <template x-if="vrf.context !== null">
-                                        <x-toggle ::checked="vrf.enabled" ::aria-label="'{{ __('Poll VRF') }} ' + vrf.name" x-on:change="setEnabled(vrf, $event.target)" />
+                                        <x-toggle ::checked="vrf.enabled" ::disabled="isPending('vrfs')" ::aria-label="'{{ __('Poll VRF') }} ' + vrf.name" x-on:change="setEnabled(vrf, $event.target)" />
                                     </template>
                                 </td>
                                 <td>
@@ -36,7 +36,7 @@
                                             <button type="button"
                                                     class="btn btn-xs btn-default"
                                                     x-on:click="removeVrf(vrf)"
-                                                    :disabled="isPending(vrf.destroy_url)"
+                                                    :disabled="isPending('vrfs')"
                                                     :title="'{{ __('Remove VRF') }} ' + vrf.name"
                                                     :aria-label="'{{ __('Remove VRF') }} ' + vrf.name">
                                                 <i class="fa fa-times" aria-hidden="true"></i>
@@ -52,6 +52,7 @@
                                                maxlength="128"
                                                placeholder="{{ __('Not set') }}"
                                                :value="vrf.context ?? ''"
+                                               :disabled="isPending('vrfs')"
                                                :aria-label="'{{ __('SNMP context of VRF') }} ' + vrf.name"
                                                x-on:blur="setContext(vrf, $el)"
                                                x-on:keyup.enter="setContext(vrf, $el)">
@@ -88,7 +89,7 @@
                         <label for="manual-context">{{ __('Add VRF by SNMP context') }}</label>
                         <input type="text" id="manual-context" class="form-control" x-model="newContext" maxlength="128" placeholder="{{ __('SNMP context') }}">
                     </div>
-                    <button type="submit" class="btn btn-default" :disabled="newContext.trim() === '' || isPending('add')"><i class="fa fa-plus"></i> {{ __('Add') }}</button>
+                    <button type="submit" class="btn btn-default" :disabled="newContext.trim() === '' || isPending('vrfs')"><i class="fa fa-plus"></i> {{ __('Add') }}</button>
                 </form>
             </x-panel>
 
@@ -209,12 +210,12 @@
 
                 setEnabled(vrf, input) {
                     const enabled = input.checked;
-                    if (this.isPending(vrf.update_url)) {
+                    if (this.isPending('vrfs')) {
                         input.checked = ! enabled;
                         return;
                     }
 
-                    this.request(vrf.update_url, 'PATCH', vrf.update_url, {context_enabled: enabled})
+                    this.request('vrfs', 'PATCH', vrf.update_url, {context_enabled: enabled})
                         .then((updated) => {
                             this.dataContexts = updated.data_contexts;
                             this.cleanupContexts = updated.cleanup_contexts;
@@ -227,9 +228,9 @@
 
                 addContext() {
                     const context = this.newContext.trim();
-                    if (context === '' || this.isPending('add')) return;
+                    if (context === '' || this.isPending('vrfs')) return;
 
-                    this.request('add', 'POST', config.storeUrl, {context: context})
+                    this.request('vrfs', 'POST', config.storeUrl, {context: context})
                         .then((response) => {
                             this.vrfs = response.vrfs;
                             this.dataContexts = response.data_contexts;
@@ -241,9 +242,9 @@
                 },
 
                 removeVrf(vrf) {
-                    if (this.isPending(vrf.destroy_url)) return;
+                    if (this.isPending('vrfs')) return;
 
-                    this.request(vrf.destroy_url, 'DELETE', vrf.destroy_url)
+                    this.request('vrfs', 'DELETE', vrf.destroy_url)
                         .then((response) => {
                             this.vrfs = response.vrfs;
                             this.dataContexts = response.data_contexts;
@@ -254,9 +255,13 @@
 
                 setContext(vrf, input) {
                     const context = input.value.trim();
-                    if (context === (vrf.context ?? '') || this.isPending(vrf.update_url)) return;
+                    if (context === (vrf.context ?? '')) return;
+                    if (this.isPending('vrfs')) {
+                        input.value = vrf.context ?? '';
+                        return;
+                    }
 
-                    this.request(vrf.update_url, 'PATCH', vrf.update_url, {context_name: context})
+                    this.request('vrfs', 'PATCH', vrf.update_url, {context_name: context})
                         .then((updated) => {
                             this.dataContexts = updated.data_contexts;
                             this.cleanupContexts = updated.cleanup_contexts;
