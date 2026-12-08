@@ -1,7 +1,6 @@
 modules:
     os:
-        version: SONUS-TC::SonusSoftwareVersion
-        hardware: SONUS-TC::SonusName
+        sysDescr_regex: '/^Sonus (?<hardware>SBC \d+) version sbc[_-]V?(?<version>\d[\w.]*-R\d+)/'
     sensors:
         bitrate:
             data:
