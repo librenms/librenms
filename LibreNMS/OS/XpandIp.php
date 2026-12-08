@@ -35,13 +35,13 @@ use SnmpQuery;
 
 class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
 {
-    private const POWER_MEASUREMENTS = [
+    private const array POWER_MEASUREMENTS = [
         'RF INPUT LEVEL' => 'RX Main',
         'RF INPUT LEVEL SPACE' => 'RX Diversity',
         'RF OUTPUT LEVEL' => 'TX',
     ];
 
-    private const SNR_MEASUREMENTS = [
+    private const array SNR_MEASUREMENTS = [
         'SNR' => 'SNR',
     ];
 
