@@ -50,9 +50,7 @@ class NvdApi extends BaseApi
             ->timeout($this->timeout)
             ->acceptJson()
             // Transport/5xx hiccups retry; 429 does not (the caller paces requests).
-            ->retry(3, 2000, when: function (\Throwable $e): bool {
-                return ! ($e instanceof RequestException && $e->response->status() === 429);
-            }, throw: false);
+            ->retry(3, 2000, when: fn(\Throwable $e): bool => ! ($e instanceof RequestException && $e->response->status() === 429), throw: false);
 
         $key = (string) LibrenmsConfig::get('nvd.api_key', '');
         if ($key !== '') {
