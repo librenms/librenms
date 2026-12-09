@@ -25,7 +25,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
     {
         $this->connect();
 
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             // bind with sAMAccountName instead of full LDAP DN
             if (! empty($credentials['username']) && ! empty($credentials['password']) && ldap_bind($this->ldap_connection, $credentials['username'] . '@' . LibrenmsConfig::get('auth_ad_domain'), $credentials['password'])) {
                 $this->is_bound = true;
@@ -194,7 +194,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
      */
     protected function init()
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return;
         }
 
@@ -204,7 +204,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 
     protected function connect()
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             // no need to re-connect
             return;
         }
@@ -242,7 +242,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 
     public function bind($credentials = [])
     {
-        if (! $this->ldap_connection) {
+        if (! $this->ldap_connection instanceof Connection) {
             $this->connect();
         }
 

@@ -95,7 +95,7 @@ class CiHelper
 
     public function enableSnmpsim(): void
     {
-        if ($this->snmpsim === null) {
+        if (! $this->snmpsim instanceof Snmpsim) {
             $this->snmpsim = new Snmpsim('127.1.6.2', 1162);
             $this->snmpsim->setupVenv();
             $this->snmpsim->start();

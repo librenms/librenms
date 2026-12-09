@@ -306,7 +306,7 @@ class HostListQuery
 
     private function devices(): ?QueryBuilder
     {
-        if ($this->filteredPorts() !== null || $this->hasFilter('vlan')) {
+        if ($this->filteredPorts() instanceof Builder || $this->hasFilter('vlan')) {
             return null;
         }
 
@@ -512,7 +512,7 @@ class HostListQuery
     {
         $ports = $this->filteredPorts();
 
-        return $ports ? $query->whereIn("$table.port_id", $ports) : $query;
+        return $ports instanceof Builder ? $query->whereIn("$table.port_id", $ports) : $query;
     }
 
     /**
@@ -525,7 +525,7 @@ class HostListQuery
     {
         $ports = $this->filteredPorts();
 
-        return $ports ? $query->where(fn (Builder $q) => $q->whereIn("$table.port_id", $ports)
+        return $ports instanceof Builder ? $query->where(fn (Builder $q) => $q->whereIn("$table.port_id", $ports)
             ->orWhereIn("$table.mac_address", PortsFdb::hasAccess($this->user)->whereIn('ports_fdb.port_id', $ports)->select('ports_fdb.mac_address'))) : $query;
     }
 

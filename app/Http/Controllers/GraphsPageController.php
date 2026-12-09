@@ -252,7 +252,7 @@ class GraphsPageController extends Controller
      */
     private function entityTitle(?Device $device, ?Port $port): string
     {
-        if ($port !== null) {
+        if ($port instanceof Port) {
             return $device?->display . ' :: Port ' . $port->getFullLabel();
         }
 

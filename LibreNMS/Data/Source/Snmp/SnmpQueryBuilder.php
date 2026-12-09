@@ -56,7 +56,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
     ) {
         $this->backend = $backend ?? resolve(SnmpBackendInterface::class);
 
-        if ($translateBackend !== null) {
+        if ($translateBackend instanceof SnmpTranslatorInterface) {
             $this->translateBackend = $translateBackend;
         } elseif ($this->backend instanceof SnmpTranslatorInterface) {
             $this->translateBackend = $this->backend;
@@ -64,7 +64,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             $this->translateBackend = resolve(SnmpTranslatorInterface::class);
         }
 
-        if ($options) {
+        if ($options instanceof SnmpQueryOptions) {
             $this->options = $options;
         } else {
             $this->options = SnmpQueryOptions::quickPrint();

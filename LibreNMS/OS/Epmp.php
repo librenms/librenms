@@ -259,7 +259,7 @@ class Epmp extends OS implements
 
     private function persistAntennaGainAttrib(?Device $device, $antenna_gain): void
     {
-        if (! $device) {
+        if (! $device instanceof Device) {
             return;
         }
 

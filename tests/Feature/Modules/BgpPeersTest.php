@@ -356,7 +356,7 @@ final class BgpPeersTest extends DBTestCase
         $os->shouldReceive('getDevice')->andReturn($this->device);
         $os->shouldReceive('getDeviceArray')->andReturn($this->device->toArray());
         $os->shouldReceive('discoverBgpLocalAs')->andReturn(65000);
-        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception ? throw $exception : collect($peers)->map(fn (array $peer): BgpPeer => new BgpPeer($peer)));
+        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception instanceof SnmpException ? throw $exception : collect($peers)->map(fn (array $peer): BgpPeer => new BgpPeer($peer)));
         if ($families !== null) {
             $os->shouldReceive('discoverBgpAddressFamilies')->andReturnUsing(fn () => collect($families)->map(fn (array $family): BgpPeerCbgp => new BgpPeerCbgp($family)));
         }

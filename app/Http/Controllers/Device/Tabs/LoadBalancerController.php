@@ -116,7 +116,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'graphVars' => [],
         ];
 
-        if ($source === null || ! $section) {
+        if (! $source instanceof LoadBalancerSource || ! $section) {
             return view('device.tabs.loadbalancer', $data);
         }
 

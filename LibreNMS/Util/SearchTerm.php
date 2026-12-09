@@ -142,7 +142,7 @@ class SearchTerm
 
     public function isExactIp(): bool
     {
-        return $this->ip !== null && ! $this->isNetwork;
+        return $this->ip instanceof IP && ! $this->isNetwork;
     }
 
     /**
@@ -203,7 +203,7 @@ class SearchTerm
      */
     public function networkRange(): ?array
     {
-        if ($this->ip === null || ! $this->isNetwork) {
+        if (! $this->ip instanceof IP || ! $this->isNetwork) {
             return null;
         }
 

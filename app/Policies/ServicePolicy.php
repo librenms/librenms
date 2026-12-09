@@ -60,7 +60,7 @@ class ServicePolicy
     public function update(User $user, ?Service $service = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($service === null || Permissions::canAccessDevice($service->device_id, $user));
+            && (! $service instanceof Service || Permissions::canAccessDevice($service->device_id, $user));
     }
 
     /**
@@ -70,6 +70,6 @@ class ServicePolicy
     public function delete(User $user, ?Service $service = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($service === null || Permissions::canAccessDevice($service->device_id, $user));
+            && (! $service instanceof Service || Permissions::canAccessDevice($service->device_id, $user));
     }
 }

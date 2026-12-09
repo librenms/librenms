@@ -116,6 +116,6 @@ final class ApplicationPage
 
     public function hasContent(): bool
     {
-        return $this->graphs || $this->tables || $this->content || $this->details || $this->text;
+        return $this->graphs || $this->tables || $this->content instanceof Htmlable || $this->details || $this->text;
     }
 }

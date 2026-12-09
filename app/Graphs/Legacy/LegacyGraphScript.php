@@ -75,7 +75,7 @@ final readonly class LegacyGraphScript
      */
     public function runAuth(?Device $device, ?Port $port, array $vars): LegacyAuthResult
     {
-        if ($device) {
+        if ($device instanceof Device) {
             DeviceCache::setPrimary($device->device_id);
         }
 
@@ -86,10 +86,10 @@ final readonly class LegacyGraphScript
             'auth' => app(GraphAccess::class)->guestAllowed(),
         ]);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $device = $this->deviceFromScope($scope);
 
-            if ($device) {
+            if ($device instanceof Device) {
                 DeviceCache::setPrimary($device->device_id);
             }
         }

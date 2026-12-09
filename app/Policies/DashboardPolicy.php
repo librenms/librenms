@@ -60,6 +60,6 @@ class DashboardPolicy
     public function copy(User $user, ?Dashboard $dashboard = null, int $target_user_id = 0): bool
     {
         return $this->hasGlobalPermission($user, 'copy')
-            || ($dashboard && $target_user_id && $user->user_id == $target_user_id && $this->view($user, $dashboard));
+            || ($dashboard instanceof Dashboard && $target_user_id && $user->user_id == $target_user_id && $this->view($user, $dashboard));
     }
 }

@@ -62,7 +62,7 @@ class DevicePolicy
     public function update(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($device === null || $this->view($user, $device));
+            && (! $device instanceof Device || $this->view($user, $device));
     }
 
     /**
@@ -72,7 +72,7 @@ class DevicePolicy
     public function delete(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($device === null || $this->view($user, $device));
+            && (! $device instanceof Device || $this->view($user, $device));
     }
 
     /**

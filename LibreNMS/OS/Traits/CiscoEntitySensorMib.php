@@ -101,7 +101,7 @@ trait CiscoEntitySensorMib
             $value = $entry['CISCO-ENTITY-SENSOR-MIB::entSensorValue'] ?? null;
             $class = $this->ciscoEntitySensorClass($entry['CISCO-ENTITY-SENSOR-MIB::entSensorType'] ?? null);
 
-            if ($class === null || ! is_numeric($value) || ! is_numeric($index)) {
+            if (! $class instanceof SensorType || ! is_numeric($value) || ! is_numeric($index)) {
                 continue;
             }
 

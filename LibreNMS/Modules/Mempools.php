@@ -65,7 +65,7 @@ class Mempools implements Module, RemovesMethodData
 
     public function shouldDiscover(OS $os): bool
     {
-        return $this->preferredMethod($os) !== null;
+        return $this->preferredMethod($os) instanceof PollingMethodType;
     }
 
     /**

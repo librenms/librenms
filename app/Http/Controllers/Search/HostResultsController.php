@@ -58,7 +58,7 @@ class HostResultsController extends Controller
         // filters narrow a list, opening a host from that list asks for it directly
         if (count($terms) == 1 && ($request->filters() === [] || $request->validated('view') !== null)) {
             $response = $this->hostResponse($request, $terms[0], $dns);
-            if ($response !== null) {
+            if ($response instanceof JsonResponse) {
                 return $response;
             }
         }

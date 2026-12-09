@@ -191,7 +191,7 @@ class Vrf implements Module
         }
 
         $enabled = $existing->context_enabled ?? true;
-        $changed = $existing === null || $existing->context_name !== $vrf->context_name;
+        $changed = ! $existing instanceof VrfModel || $existing->context_name !== $vrf->context_name;
 
         if (! $checkContexts || ! $enabled) {
             if ($changed) {

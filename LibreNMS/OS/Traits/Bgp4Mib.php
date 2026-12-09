@@ -225,7 +225,7 @@ trait Bgp4Mib
      */
     private function bgpPeerIdentifier(?IP $address, int|string|null $iface): ?string
     {
-        if ($iface !== null && ($address === null || $address->isLinkLocal())) {
+        if ($iface !== null && (! $address instanceof IP || $address->isLinkLocal())) {
             return is_numeric($iface) ? PortCache::getNameFromIfIndex((int) $iface, $this->getDevice()) ?? (string) $iface : (string) $iface;
         }
 

@@ -123,7 +123,7 @@ class AlertRuleController extends Controller
 
     private function rulesUrl(?Device $device): string
     {
-        return $device ? route('device.edit.alert-rules', $device) : route('alert-rules.index');
+        return $device instanceof Device ? route('device.edit.alert-rules', $device) : route('alert-rules.index');
     }
 
     /**

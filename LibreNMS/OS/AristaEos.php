@@ -170,7 +170,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $sensor->group = 'SFPs';
             if (preg_match('/for\s+([^\s:]+)/i', $descr, $m)) {
                 $port = $this->findPort($m[1]);
-                if ($port) {
+                if ($port instanceof Port) {
                     $sensor->entPhysicalIndex = (string) $port->ifIndex;
                     $sensor->group = 'transceiver';
                 }

@@ -114,7 +114,7 @@ class AutoDiscoverDevice
 
         if ($result->added()) {
             Log::info("+[$device->hostname($device->device_id)]");
-            $via = $port ? ' (port ' . $port->getLabel() . ')' : '';
+            $via = $port instanceof Port ? ' (port ' . $port->getLabel() . ')' : '';
             Eventlog::log("Device $device->hostname ($ip)$via autodiscovered through $method on $source->hostname", $source, 'discovery', Severity::Ok);
 
             return $device;
