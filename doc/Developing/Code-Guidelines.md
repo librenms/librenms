@@ -56,7 +56,16 @@ without agreement may be closed.
   `__()` translations, escaped output.
 - Never add entries to `phpstan-baseline*.neon`; fix the code instead.
 - Keep comments few and short. Do not narrate the code or the change.
-- Tests assert behaviour that can regress.
+
+## Tests
+
+A test must fail when the behaviour it covers breaks. Do not add tests that:
+
+- compute the expected value with the code under test or a copy of its logic
+- assert what the test itself set up, such as a mock's return value
+- only exercise PHP, Laravel or a library, not LibreNMS code
+- check that a class, method, constant or setting exists, or that removed code
+  stays removed
 
 ## AI tools
 
