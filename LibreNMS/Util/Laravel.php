@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Log;
 
 class Laravel
 {
-    public static function bootCli()
+    public static function bootCli(): void
     {
         // make sure Laravel isn't already booted
         if (self::isBooted()) {

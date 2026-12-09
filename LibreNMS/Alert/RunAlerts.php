@@ -264,7 +264,7 @@ class RunAlerts
         return $obj;
     }
 
-    public function clearStaleAlerts()
+    public function clearStaleAlerts(): void
     {
         $sql = 'SELECT `alerts`.`id` AS `alert_id`, `devices`.`hostname` AS `hostname` FROM `alerts` LEFT JOIN `devices` ON `alerts`.`device_id`=`devices`.`device_id`  RIGHT JOIN `alert_rules` ON `alerts`.`rule_id`=`alert_rules`.`id` WHERE `alerts`.`state`!=' . AlertState::CLEAR . ' AND `devices`.`hostname` IS NULL';
         foreach (dbFetchRows($sql) as $alert) {
@@ -867,7 +867,7 @@ class RunAlerts
     }
 
     // Log alert event
-    public function alertLog($result, $obj, $transport)
+    public function alertLog($result, $obj, $transport): void
     {
         $prefix = [
             AlertState::RECOVERED => 'recovery',
