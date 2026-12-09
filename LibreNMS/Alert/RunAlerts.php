@@ -402,7 +402,7 @@ class RunAlerts
             if ($problemState) {
                 $notifiedIds = $perEntity
                     ? array_values(array_filter(array_map(
-                        static fn ($unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
+                        static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
                         $units
                     )))
                     : $faults->filter(fn (AlertFault $fault): bool => (int) $fault->state !== AlertState::ACKNOWLEDGED)
@@ -417,7 +417,7 @@ class RunAlerts
                 ? $faults->where('state', AlertState::ACKNOWLEDGED)
                     ->where('alerted', '!=', AlertState::ACKNOWLEDGED)->pluck('id')->all()
                 : array_values(array_filter(array_map(
-                    static fn ($unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
+                    static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
                     $units
                 )));
             if ($ackIds !== []) {
