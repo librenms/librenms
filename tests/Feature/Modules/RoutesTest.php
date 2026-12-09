@@ -144,7 +144,7 @@ final class RoutesTest extends DBTestCase
 
     public function testPersistenceDoesNotDispatchEloquentEvents(): void
     {
-        $events = array_map(fn ($event): string => "eloquent.$event: " . Route::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
+        $events = array_map(fn (string $event): string => "eloquent.$event: " . Route::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
         Event::fake($events);
 
         $this->discover([$this->route()]);

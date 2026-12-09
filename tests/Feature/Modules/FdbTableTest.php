@@ -206,7 +206,7 @@ final class FdbTableTest extends DBTestCase
 
     public function testPersistenceDoesNotDispatchEloquentEvents(): void
     {
-        $events = array_map(fn ($event): string => "eloquent.$event: " . PortsFdb::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
+        $events = array_map(fn (string $event): string => "eloquent.$event: " . PortsFdb::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
         Event::fake($events);
 
         $this->discover(fn (): array => [$this->fdb(self::MAC_A, 0)]);
