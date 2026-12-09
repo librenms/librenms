@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
-class PersistDeviceWithPollingMethods
+readonly class PersistDeviceWithPollingMethods
 {
     public function __construct(
-        private readonly PollingMethodRegistry $registry,
+        private PollingMethodRegistry $registry,
     ) {
     }
 

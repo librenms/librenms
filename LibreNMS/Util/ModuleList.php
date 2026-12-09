@@ -33,13 +33,13 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Polling\ModuleStatus;
 
-class ModuleList
+readonly class ModuleList
 {
     /**
      * @param  array<string, bool|array<string>>  $overrides
      */
     public function __construct(
-        public readonly array $overrides = [],
+        public array $overrides = [],
     ) {
     }
 

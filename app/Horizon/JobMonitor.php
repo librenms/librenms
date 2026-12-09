@@ -15,12 +15,12 @@ use Laravel\Horizon\Jobs\StopMonitoringTag;
 /**
  * Record every job of a device with Horizon's tag monitoring, for troubleshooting
  */
-class JobMonitor
+readonly class JobMonitor
 {
     public function __construct(
-        private readonly JobRepository $jobs,
-        private readonly TagRepository $tags,
-        private readonly MasterSupervisorRepository $masters,
+        private JobRepository $jobs,
+        private TagRepository $tags,
+        private MasterSupervisorRepository $masters,
     ) {
     }
 

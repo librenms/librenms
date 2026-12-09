@@ -44,7 +44,7 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv6;
 use LibreNMS\Util\SearchTerm;
 
-class HostListQuery
+readonly class HostListQuery
 {
     public const SOURCES = ['neighbor', 'fdb', 'interface', 'device'];
 
@@ -57,7 +57,7 @@ class HostListQuery
      * @param  list<SearchTerm>  $terms  empty lists every host
      * @param  array<string, array<string, mixed>>  $filters
      */
-    public function __construct(private readonly array $terms, private readonly array $filters, private readonly User $user)
+    public function __construct(private array $terms, private array $filters, private User $user)
     {
     }
 

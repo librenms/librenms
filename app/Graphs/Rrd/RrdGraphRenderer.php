@@ -17,11 +17,11 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 /**
  * Draws rrdtool graph definitions: adds the common options, runs rrdtool graph and builds the debug command
  */
-class RrdGraphRenderer
+readonly class RrdGraphRenderer
 {
     public function __construct(
-        private readonly GraphParameters $params,
-        private readonly RrdFileResolver $rrdFiles,
+        private GraphParameters $params,
+        private RrdFileResolver $rrdFiles,
     ) {
     }
 

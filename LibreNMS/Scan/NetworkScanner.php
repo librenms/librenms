@@ -35,13 +35,13 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\DeviceAddOutcome;
 use LibreNMS\Util\IP;
 
-class NetworkScanner
+readonly class NetworkScanner
 {
     /** the addresses that are checked for known devices and pinged together */
     private const int BATCH_SIZE = 256;
 
     public function __construct(
-        private readonly KnownAddresses $knownAddresses,
+        private KnownAddresses $knownAddresses,
     ) {
     }
 

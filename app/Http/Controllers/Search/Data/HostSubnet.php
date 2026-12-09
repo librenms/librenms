@@ -28,7 +28,7 @@ namespace App\Http\Controllers\Search\Data;
 
 use Illuminate\Support\Collection;
 
-class HostSubnet
+readonly class HostSubnet
 {
     /**
      * @param  Collection<int, Gateway>  $gateways
@@ -36,9 +36,9 @@ class HostSubnet
      * @param  string|null  $network  the host's network in cidr format
      */
     public function __construct(
-        public readonly Collection $gateways,
-        public readonly Collection $peers,
-        public readonly ?string $network,
+        public Collection $gateways,
+        public Collection $peers,
+        public ?string $network,
     ) {
     }
 

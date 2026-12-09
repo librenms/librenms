@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\Queue;
 /**
  * Queues and the workers working them, for the queue pages and validations
  */
-class QueueStatus
+readonly class QueueStatus
 {
     /** when DispatchPollingWork last completed a run, kept for an hour */
     private const string DISPATCHED_KEY = 'queue-dispatched';
 
     public function __construct(
-        private readonly RetryTracker $retries,
-        private readonly WorkedQueues $worked,
+        private RetryTracker $retries,
+        private WorkedQueues $worked,
     ) {
     }
 

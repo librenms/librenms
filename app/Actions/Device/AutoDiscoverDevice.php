@@ -36,10 +36,10 @@ use LibreNMS\Enum\Severity;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Validate;
 
-class AutoDiscoverDevice
+readonly class AutoDiscoverDevice
 {
     public function __construct(
-        private readonly AddFoundDevice $addFoundDevice,
+        private AddFoundDevice $addFoundDevice,
     ) {
     }
 
