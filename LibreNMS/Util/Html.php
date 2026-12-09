@@ -56,7 +56,7 @@ class Html
      * @param  bool  $print
      * @return array
      */
-    public static function graphRow($graph_array, $print = false)
+    public static function graphRow($graph_array, $print = false): array
     {
         if (session('widescreen')) {
             if (! array_key_exists('height', $graph_array)) {

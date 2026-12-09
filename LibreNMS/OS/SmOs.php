@@ -33,7 +33,7 @@ class SmOs extends OS implements
         return true;
     }
 
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $oids = snmpwalk_group($this->getDeviceArray(), 'linkTxETHCapacity', 'SIAE-RADIO-SYSTEM-MIB', 2);
         $oids = snmpwalk_group($this->getDeviceArray(), 'linkRxETHCapacity', 'SIAE-RADIO-SYSTEM-MIB', 2, $oids);
@@ -143,7 +143,7 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioPrx', [], 'SIAE-RADIO-SYSTEM-MIB');
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioPtx', $oids, 'SIAE-RADIO-SYSTEM-MIB');
@@ -177,7 +177,7 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioTxFrequency', [], 'SIAE-RADIO-SYSTEM-MIB');
         $sensors = [];
@@ -211,7 +211,7 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessMse()
+    public function discoverWirelessMse(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioNormalizedMse', [], 'SIAE-RADIO-SYSTEM-MIB');
         $sensors = [];
@@ -237,7 +237,7 @@ class SmOs extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $radioStatusTable = SnmpQuery::hideMib()->walk('SIAE-RADIO-SYSTEM-MIB::radioStatusTable')->table(1);
         $sensors = [];

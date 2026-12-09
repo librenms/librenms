@@ -12,7 +12,7 @@ use LibreNMS\OS;
 
 class HarmonyEnhanced extends OS implements WirelessRssiDiscovery, WirelessSnrDiscovery, WirelessPowerDiscovery, WirelessErrorsDiscovery
 {
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'mwrEmcRadioRSL', [], 'MWR-RADIO-MC-MIB', null, '-Ob');
         $sensors = [];
@@ -31,7 +31,7 @@ class HarmonyEnhanced extends OS implements WirelessRssiDiscovery, WirelessSnrDi
         return $sensors;
     }
 
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'mwrEmcRadioSNR', [], 'MWR-RADIO-MC-MIB', null, '-Ob');
         $sensors = [];
@@ -50,7 +50,7 @@ class HarmonyEnhanced extends OS implements WirelessRssiDiscovery, WirelessSnrDi
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'mwrEmcRadioActualTxPower', [], 'MWR-RADIO-MC-MIB', null, '-Ob');
         $sensors = [];
@@ -69,7 +69,7 @@ class HarmonyEnhanced extends OS implements WirelessRssiDiscovery, WirelessSnrDi
         return $sensors;
     }
 
-    public function discoverWirelessErrors()
+    public function discoverWirelessErrors(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'mwrEmcRadioRxErrsFrames', [], 'MWR-RADIO-MC-MIB', null, '-Ob');
         $sensors = [];

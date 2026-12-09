@@ -510,7 +510,7 @@ class RunAlerts
         }
     }
 
-    public function loadAlerts($where)
+    public function loadAlerts($where): array
     {
         $this->rulescache = []; // rule mappings may change between passes
         $alerts = [];

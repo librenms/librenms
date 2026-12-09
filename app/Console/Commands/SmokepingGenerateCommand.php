@@ -192,7 +192,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  int  $probeCount  Number of processes to create
      * @return array
      */
-    public function buildProbes($module, $defaultProbe, $probe, $binary, $probeCount)
+    public function buildProbes($module, $defaultProbe, $probe, $binary, $probeCount): array
     {
         $lines = [];
 

@@ -268,7 +268,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         return $membername;
     }
 
-    public function getGroupList()
+    public function getGroupList(): array
     {
         $ldap_groups = [];
         $default_group = 'cn=groupname,ou=groups,dc=example,dc=com';

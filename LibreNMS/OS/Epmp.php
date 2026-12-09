@@ -270,7 +270,7 @@ class Epmp extends OS implements
         }
     }
 
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -297,7 +297,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -332,7 +332,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -391,7 +391,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -487,7 +487,7 @@ class Epmp extends OS implements
         ];
     }
 
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -514,7 +514,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessMcs()
+    public function discoverWirelessMcs(): array
     {
         if (! $this->isAp()) {
             return [];

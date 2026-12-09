@@ -51,7 +51,7 @@ class AviatWtm extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -79,7 +79,7 @@ class AviatWtm extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -121,7 +121,7 @@ class AviatWtm extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -150,7 +150,7 @@ class AviatWtm extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -179,7 +179,7 @@ class AviatWtm extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();

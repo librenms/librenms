@@ -191,7 +191,7 @@ class DynamicConfigItem implements \ArrayAccess
         return __($this->helpTranslationKey());
     }
 
-    public function only($fields = [])
+    public function only($fields = []): array
     {
         $array = [];
 
