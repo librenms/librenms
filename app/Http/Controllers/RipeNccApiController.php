@@ -30,7 +30,7 @@ class RipeNccApiController extends Controller
             } catch (ApiClientException $e) {
                 $error = $e->getMessage();
                 // RIPE returns messages as [level, text] pairs
-                $messages = array_column(array_filter((array) ($e->getOutput()['messages'] ?? []), fn ($message): bool => ($message[0] ?? null) === 'error'), 1);
+                $messages = array_column(array_filter((array) ($e->getOutput()['messages'] ?? []), fn (array $message): bool => ($message[0] ?? null) === 'error'), 1);
                 if ($messages) {
                     $error .= ': ' . implode(', ', $messages);
                 }

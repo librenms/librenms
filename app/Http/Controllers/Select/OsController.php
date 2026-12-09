@@ -23,7 +23,7 @@ class OsController
         ]);
 
         $results = array_map(
-            fn ($os): array => ['id' => $os['os'], 'text' => $os['text']],
+            fn (array $os): array => ['id' => $os['os'], 'text' => $os['text']],
             LibrenmsConfig::get('os', [])
         );
 
@@ -55,7 +55,7 @@ class OsController
             ];
         }, $items);
 
-        usort($scored, fn ($a, $b) => ($b['hasPrefix'] <=> $a['hasPrefix'])
+        usort($scored, fn (array $a, array $b) => ($b['hasPrefix'] <=> $a['hasPrefix'])
             ?: ($a['distance'] <=> $b['distance']));
 
         return array_column($scored, 'item');
