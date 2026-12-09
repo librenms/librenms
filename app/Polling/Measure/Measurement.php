@@ -49,8 +49,6 @@ class Measurement
 
     /**
      * Start the timer for a new operation
-     *
-     * @param  string  $type
      */
     public static function start(string $type): Measurement
     {

@@ -147,7 +147,6 @@ class PortNacController extends TableController
     }
 
     /**
-     * @param  string  $ifAlias
      * @return Collection<int, int>
      */
     protected function findPorts(string $ifAlias): Collection
@@ -163,8 +162,6 @@ class PortNacController extends TableController
 
     /**
      * Get the OUI list for a specific vendor
-     *
-     * @param  string  $vendor
      */
     protected function ouisFromVendor(string $vendor): array
     {

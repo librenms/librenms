@@ -144,7 +144,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $args
-     * @param  string|null  $type
      * @return string[]
      */
     private function createCommand(array $args = [], ?string $type = null): array
@@ -193,7 +192,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @param  string|null  $ipmi_type
      */
     private function runCommand(array $commands, ?string $ipmi_type = null): ProcessResult
     {

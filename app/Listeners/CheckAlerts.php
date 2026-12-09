@@ -21,8 +21,6 @@ class CheckAlerts
 
     /**
      * Handle the event.
-     *
-     * @param  DevicePolled  $event
      */
     public function handle(DevicePolled $event): void
     {

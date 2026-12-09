@@ -11,8 +11,6 @@ class PackageObserver
 {
     /**
      * Handle the Package "created" event.
-     *
-     * @param  Package  $package
      */
     public function created(Package $package): void
     {
@@ -22,8 +20,6 @@ class PackageObserver
 
     /**
      * Handle the Package "updated" event.
-     *
-     * @param  Package  $package
      */
     public function updated(Package $package): void
     {
@@ -36,8 +32,6 @@ class PackageObserver
 
     /**
      * Handle the Package "deleted" event.
-     *
-     * @param  Package  $package
      */
     public function deleted(Package $package): void
     {
@@ -47,8 +41,6 @@ class PackageObserver
 
     /**
      * Handle the Package "restored" event.
-     *
-     * @param  Package  $package
      */
     public function restored(Package $package): void
     {
@@ -57,8 +49,6 @@ class PackageObserver
 
     /**
      * Handle the Package "force deleted" event.
-     *
-     * @param  Package  $package
      */
     public function forceDeleted(Package $package): void
     {

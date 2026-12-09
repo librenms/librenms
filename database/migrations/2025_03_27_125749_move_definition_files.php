@@ -26,10 +26,6 @@ return new class extends Migration
         $this->deleteIfEmpty($old_definition_dir);
     }
 
-    /**
-     * @param  string  $old_discovery_dir
-     * @param  string  $new_discovery_dir
-     */
     private function moveFiles(string $old_discovery_dir, string $new_discovery_dir): void
     {
         if (! is_dir($old_discovery_dir)) {
