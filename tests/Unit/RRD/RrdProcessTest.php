@@ -66,7 +66,7 @@ class RrdProcessTest extends TestCase
         $this->process->shouldReceive('isRunning')->andReturn(true);
 
         $started = 0;
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started) {
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started): MockInterface&Process {
             $started++;
 
             return $this->process;
