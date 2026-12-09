@@ -112,7 +112,7 @@ function is_port_valid($port, $device)
  * @param  array  $port
  * @param  array  $device
  */
-function port_fill_missing_and_trim(&$port, $device)
+function port_fill_missing_and_trim(&$port, $device): void
 {
     $port['ifDescr'] = isset($port['ifDescr']) ? trim($port['ifDescr']) : null;
     $port['ifAlias'] = isset($port['ifAlias']) ? trim($port['ifAlias']) : null;

@@ -50,7 +50,7 @@ function device_by_id_cache($device_id)
  * @param  string  $string  the string to print with console color
  * @param  bool  $enabled  if set to false, this function does nothing
  */
-function c_echo($string, $enabled = true)
+function c_echo($string, $enabled = true): void
 {
     if (! $enabled) {
         return;
