@@ -63,21 +63,21 @@ class Component extends DeviceRelatedModel
     protected function error(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
     protected function label(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
     protected function type(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 50),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 50),
         );
     }
 

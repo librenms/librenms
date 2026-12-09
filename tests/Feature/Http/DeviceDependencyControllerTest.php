@@ -98,7 +98,7 @@ final class DeviceDependencyControllerTest extends TestCase
         $childOfB->parents()->attach($parentB);
         $childOfA->parents()->attach($parentA);
 
-        $sorted = fn (string $direction) => array_column($this->actingAs($this->admin())
+        $sorted = fn (string $direction): array => array_column($this->actingAs($this->admin())
             ->postJson(route('table.device-dependencies'), ['searchPhrase' => 'sortdep-', 'rowCount' => -1, 'sort' => ['parents' => $direction]])
             ->assertOk()
             ->json('rows'), 'device_id');

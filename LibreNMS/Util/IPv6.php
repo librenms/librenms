@@ -214,7 +214,7 @@ class IPv6 extends IP
         // mapped ipv4 to hex
         if (str_contains((string) $ip, '.') && str_contains((string) $ip, ':')) {
             $split = strrpos((string) $ip, ':');
-            $parts = array_map(fn (string $part) => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
+            $parts = array_map(fn (string $part): string => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
             $ip = substr((string) $ip, 0, $split); // extract prefix
 
             foreach ($parts as $pos => $part) {

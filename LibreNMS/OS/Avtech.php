@@ -260,7 +260,7 @@ class Avtech extends OS
         $walked = SnmpQuery::numericIndex()->walk('ROOMALERT-MAX-BASE-STATION-MIB::sensorsName')->valuesByIndex();
 
         foreach ($walked as $macAddress => $row) {
-            $mac = array_map(fn (string $byte) => sprintf('%02X', (int) $byte), explode('.', (string) $macAddress));
+            $mac = array_map(fn (string $byte): string => sprintf('%02X', (int) $byte), explode('.', (string) $macAddress));
             $names[implode(':', $mac)] = $row['ROOMALERT-MAX-BASE-STATION-MIB::sensorsName'];
         }
 
@@ -278,7 +278,7 @@ class Avtech extends OS
         foreach ($walked as $groupKey => $row) {
             $parts = explode('.', (string) $groupKey);
             $length = (int) array_shift($parts);
-            $reference = implode('', array_map(fn (string $char) => chr((int) $char), array_slice($parts, 0, $length)));
+            $reference = implode('', array_map(fn (string $char): string => chr((int) $char), array_slice($parts, 0, $length)));
             $labels[$reference] = $row['ROOMALERT-MAX-BASE-STATION-MIB::channelGroupLabel'];
         }
 

@@ -127,7 +127,7 @@ class NetSnmpTest extends TestCase
 
     public function testBuildCliIpv6Transport(): void
     {
-        $build = fn (string $transport, string $target) => $this->optionsParser->buildCli('snmpget', $target, ['sysDescr.0'], SnmpConfig::make(
+        $build = fn (string $transport, string $target): array => $this->optionsParser->buildCli('snmpget', $target, ['sysDescr.0'], SnmpConfig::make(
             ['transport' => $transport, 'port' => 161] + (new SnmpPollingMethod)->defaults(),
             new SnmpCommunitySecretData(community: 'public'),
         ), new SnmpQueryOptions());

@@ -114,8 +114,8 @@ class Mac implements \Stringable
         $octets = preg_split('/[-:]/', $mac) ?: [];
 
         // only six separated octets can be padded, anything shorter may be cut off anywhere
-        if (count($octets) === 6 && ! array_filter($octets, fn (string $octet) => ! preg_match('/^[0-9a-f]{1,2}$/', $octet))) {
-            return implode('', array_map(fn (string $octet) => str_pad($octet, 2, '0', STR_PAD_LEFT), $octets));
+        if (count($octets) === 6 && ! array_filter($octets, fn (string $octet): bool => ! preg_match('/^[0-9a-f]{1,2}$/', $octet))) {
+            return implode('', array_map(fn (string $octet): string => str_pad($octet, 2, '0', STR_PAD_LEFT), $octets));
         }
 
         return str_replace([':', '-', '.', ' '], '', $mac);

@@ -232,7 +232,7 @@ class SearchTerm
                 ? DB::table('vendor_ouis')->whereLike('vendor', $this->like())->limit(5000)->pluck('oui')
                 : collect();
 
-            [$short, $long] = $ouis->map(fn ($oui) => strtolower((string) $oui))
+            [$short, $long] = $ouis->map(fn ($oui): string => strtolower((string) $oui))
                 ->partition(fn ($oui): bool => strlen($oui) == 6);
 
             $this->vendorOuis = ['short' => $short->values()->all(), 'long' => $long->take(200)->values()->all()];

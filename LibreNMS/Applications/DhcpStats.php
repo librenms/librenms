@@ -80,7 +80,7 @@ class DhcpStats extends ApplicationDefinition
             }
         }
         $ports = $macs === [] ? collect() : Port::with('device')->whereIn('ifPhysAddress', array_unique($macs))->orderBy('port_id')->get()
-            ->groupBy(fn (Port $port) => strtolower(str_replace(':', '', (string) $port->ifPhysAddress)))->map->first();
+            ->groupBy(fn (Port $port): string => strtolower(str_replace(':', '', (string) $port->ifPhysAddress)))->map->first();
 
         $rows = [];
         foreach ($leases as $lease) {

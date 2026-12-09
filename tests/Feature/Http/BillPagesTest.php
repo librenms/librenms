@@ -306,14 +306,14 @@ class BillPagesTest extends TestCase
         $duplicate->update(['bill_type' => 'cdr', 'rate_95th' => 250]);
         $this->createHistory($second, Carbon::parse($from), Carbon::parse($to))->update(['rate_95th' => 9999]);
 
-        $expected = array_map(fn (Bill $bill) => $bill->formatUsage(Billing::getPredictedCdrUsage($bill)), [$first, $second, $empty]);
+        $expected = array_map(fn (Bill $bill): string => $bill->formatUsage(Billing::getPredictedCdrUsage($bill)), [$first, $second, $empty]);
         DB::flushQueryLog();
         DB::enableQueryLog();
         $response = $this->actingAs($admin)->postJson(route('table.bills'), ['rowCount' => 4])
             ->assertOk()
             ->assertJsonPath('total', 5)
             ->assertJsonCount(4, 'rows');
-        $historyQueries = array_filter(DB::getQueryLog(), fn (array $query) => str_contains(strtolower($query['query']), 'from `bill_history`'));
+        $historyQueries = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains(strtolower($query['query']), 'from `bill_history`'));
         DB::disableQueryLog();
 
         $this->assertCount(1, $historyQueries);

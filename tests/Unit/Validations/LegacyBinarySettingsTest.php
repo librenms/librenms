@@ -94,7 +94,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         LibrenmsConfig::persist('snmpget', $setting);
 
         $validator = $this->validator('snmpget');
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => str_contains($fix, 'then remove the setting with: lnms config:set snmpget.'));
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => str_contains($fix, 'then remove the setting with: lnms config:set snmpget.'));
 
         (new Programs)->checkLegacySettings($validator);
     }

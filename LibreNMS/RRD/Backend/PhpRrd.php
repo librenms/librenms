@@ -191,7 +191,7 @@ class PhpRrd extends Rrdtool
         }
 
         return array_map(
-            fn (array $values) => array_map(fn (float $value): ?float => is_finite($value) ? $value : null, $values),
+            fn (array $values): array => array_map(fn (float $value): ?float => is_finite($value) ? $value : null, $values),
             array_column($export['data'], 'data', 'legend'),
         );
     }

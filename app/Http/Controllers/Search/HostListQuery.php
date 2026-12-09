@@ -165,13 +165,13 @@ class HostListQuery
     {
         return array_values(array_filter(match ($source) {
             'neighbor' => [
-                $this->neighborTable(Ipv4Mac::hasAccess($this->user), 'ipv4_mac', 'ipv4_address', fn (SearchTerm $term) => $term->isIpv4()),
-                $this->neighborTable(Ipv6Nd::hasAccess($this->user), 'ipv6_nd', 'ipv6_address', fn (SearchTerm $term) => $term->isIpv6()),
+                $this->neighborTable(Ipv4Mac::hasAccess($this->user), 'ipv4_mac', 'ipv4_address', fn (SearchTerm $term): bool => $term->isIpv4()),
+                $this->neighborTable(Ipv6Nd::hasAccess($this->user), 'ipv6_nd', 'ipv6_address', fn (SearchTerm $term): bool => $term->isIpv6()),
             ],
             'fdb' => [$this->fdb()],
             'interface' => [
-                $this->interfaceIps(Ipv4Address::hasAccess($this->user), 'ipv4_addresses', 'ipv4_address', fn (SearchTerm $term) => $term->isIpv4()),
-                $this->interfaceIps(Ipv6Address::hasAccess($this->user), 'ipv6_addresses', 'ipv6_address', fn (SearchTerm $term) => $term->isIpv6(), 'ipv6_addresses.ipv6_compressed'),
+                $this->interfaceIps(Ipv4Address::hasAccess($this->user), 'ipv4_addresses', 'ipv4_address', fn (SearchTerm $term): bool => $term->isIpv4()),
+                $this->interfaceIps(Ipv6Address::hasAccess($this->user), 'ipv6_addresses', 'ipv6_address', fn (SearchTerm $term): bool => $term->isIpv6(), 'ipv6_addresses.ipv6_compressed'),
                 $this->interfaceMacs(),
             ],
             'device' => [$this->devices()],
@@ -272,7 +272,7 @@ class HostListQuery
             return null;
         }
 
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term) => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
 
         $query->join('ports', 'ports.port_id', '=', "$table.port_id");
 
@@ -285,13 +285,13 @@ class HostListQuery
      */
     private function interfaceMacs(): ?QueryBuilder
     {
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $term->isAddressLike());
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $term->isAddressLike());
         if ($this->cannotMatch($terms) || $this->hasFilter('vlan')) {
             return null;
         }
 
         $query = Port::hasAccess($this->user)->isNotDeleted()->whereNotNull('ports.ifPhysAddress')->where('ports.ifPhysAddress', '!=', '');
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term) => $this->whereMac($q, 'ports.ifPhysAddress', $term));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
         if ($this->isSourceSelected('neighbor')) {
             $this->exceptMacsWithIp($query, 'ports.ifPhysAddress');
         }
@@ -350,7 +350,7 @@ class HostListQuery
         }
 
         // a MAC the neighbor tables know is already listed by its IP
-        $macs = array_values(array_filter(array_map(fn (SearchTerm $term) => $term->isFullMac() ? $term->macHex : null, $this->terms)));
+        $macs = array_values(array_filter(array_map(fn (SearchTerm $term): ?string => $term->isFullMac() ? $term->macHex : null, $this->terms)));
         $withIp = Ipv4Mac::hasAccess($this->user)->whereIn('ipv4_mac.mac_address', $macs)->pluck('mac_address')
             ->merge(Ipv6Nd::hasAccess($this->user)->whereIn('ipv6_nd.mac_address', $macs)->pluck('mac_address'));
 
@@ -455,7 +455,7 @@ class HostListQuery
     private function orWhereMac(Builder $query, string $column, SearchTerm $term): void
     {
         if ($term->isAddressLike()) {
-            $query->orWhere(fn (Builder $mac) => $this->whereMac($mac, $column, $term));
+            $query->orWhere(fn (Builder $mac): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($mac, $column, $term));
         }
     }
 

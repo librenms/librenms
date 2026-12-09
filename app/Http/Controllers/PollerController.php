@@ -112,8 +112,8 @@ class PollerController extends Controller
     {
         $groups = PollerGroup::list();
 
-        return $pollers->map(fn (PollerCluster $poller) => array_map(
-            fn (array $setting) => SettingPresenter::present($setting, 'poller.settings'),
+        return $pollers->map(fn (PollerCluster $poller): array => array_map(
+            fn (array $setting): array => SettingPresenter::present($setting, 'poller.settings'),
             $poller->configDefinition($groups)
         ));
     }

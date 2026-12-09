@@ -89,7 +89,7 @@ class RrdSeriesDefinition
         $theme = new GraphTheme($params->isDark(), $this->options->palette, $overlaid && $inverted);
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
         $traffic = $this->options->traffic === null ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme,
-            $legend, fn (string $id, float $factor, string $color) => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
+            $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
         $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
@@ -170,7 +170,7 @@ class RrdSeriesDefinition
                 array_push($drawing, ...$this->percentileLines($id, $factor, $color ?? $theme->percentile()));
             }
             if ($summarized) {
-                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift) => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
+                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift): array => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
             }
             if ($extraLines && ! $style->legendOnly) {
                 $averages = RollingAverage::forStyle($style, $theme, $params->to - $params->from);

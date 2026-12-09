@@ -149,7 +149,7 @@ class BillController extends Controller
             ->get()
             ->map(function (BillHistory $entry) use ($detail): array {
                 $isCdr = strtolower((string) $entry->bill_type) === 'cdr';
-                $format = fn ($value) => $isCdr ? Number::formatSi($value, 2, 0, 'bps') : Billing::formatBytes($value);
+                $format = fn ($value): string => $isCdr ? Number::formatSi($value, 2, 0, 'bps') : Billing::formatBytes($value);
 
                 return [
                     'id' => $entry->bill_hist_id,

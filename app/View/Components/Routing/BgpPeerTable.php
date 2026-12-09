@@ -93,7 +93,7 @@ class BgpPeerTable extends Component
         $linkedPorts = $this->resolveLinkedPorts($peers);
         $macAccountingIds = str_starts_with((string) $graph, 'macaccounting_') ? self::macAccountingIds($peers) : [];
 
-        $this->rows = $peers->map(fn (BgpPeer $peer) => $this->formatPeer(
+        $this->rows = $peers->map(fn (BgpPeer $peer): array => $this->formatPeer(
             $peer,
             $cbgp->get("$peer->device_id|$peer->bgpPeerIdentifier", collect()),
             $linkedPorts[$peer->device_id . '|' . $peer->bgpPeerIdentifier] ?? null,
@@ -116,8 +116,8 @@ class BgpPeerTable extends Component
     public static function filterForGraph(EloquentCollection $peers, ?string $graph): EloquentCollection
     {
         return match ($graph) {
-            'prefixes_ipv4unicast' => $peers->reject(fn (BgpPeer $p) => str_contains($p->bgpPeerIdentifier, ':')),
-            'prefixes_ipv6unicast' => $peers->filter(fn (BgpPeer $p) => str_contains($p->bgpPeerIdentifier, ':')),
+            'prefixes_ipv4unicast' => $peers->reject(fn (BgpPeer $p): bool => str_contains($p->bgpPeerIdentifier, ':')),
+            'prefixes_ipv6unicast' => $peers->filter(fn (BgpPeer $p): bool => str_contains($p->bgpPeerIdentifier, ':')),
             default => $peers,
         };
     }
@@ -130,7 +130,7 @@ class BgpPeerTable extends Component
      */
     public static function macAccountingIds(Collection $peers): array
     {
-        $ipv4Peers = $peers->reject(fn (BgpPeer $p) => str_contains($p->bgpPeerIdentifier, ':'));
+        $ipv4Peers = $peers->reject(fn (BgpPeer $p): bool => str_contains($p->bgpPeerIdentifier, ':'));
 
         if ($ipv4Peers->isEmpty()) {
             return [];

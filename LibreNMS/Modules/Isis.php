@@ -175,7 +175,7 @@ class Isis implements Module
             return ! isset($data[$circuit][$index]['ISIS-MIB::isisISAdjState']);
         });
 
-        if (collect($data)->sum(fn (array $rows) => count($rows)) !== $realAdjacencies->count() || $missingAdjacency) {
+        if (collect($data)->sum(fn (array $rows): int => count($rows)) !== $realAdjacencies->count() || $missingAdjacency) {
             Log::info('New Adjacencies, running discovery');
 
             $discovered = $this->discoverIsIsMib($os);

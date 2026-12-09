@@ -74,7 +74,7 @@ class Schema
     private static function getMigrationFiles()
     {
         return collect(glob(base_path('database/migrations/') . '*.php'))
-            ->map(fn ($migration_file) => basename($migration_file, '.php'));
+            ->map(fn ($migration_file): string => basename($migration_file, '.php'));
     }
 
     /**
@@ -231,7 +231,7 @@ class Schema
                     }
                 }
             } else {
-                $relations = array_keys(array_filter($relationships, fn ($related) => in_array($table, $related)));
+                $relations = array_keys(array_filter($relationships, fn ($related): bool => in_array($table, $related)));
 
                 d_echo("Dead end at $table, searching for relationships " . json_encode($relations) . PHP_EOL);
                 $recurse = $this->findPathRecursive($relations, $target, array_merge($history, $tables));

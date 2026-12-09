@@ -156,7 +156,7 @@ final class BgpPeersTest extends DBTestCase
         LibrenmsConfig::set('autodiscovery.bgp', true);
         $this->device->bgppeers()->create($this->peerAttributes('10.0.0.1'));
         $this->app->instance(AutoDiscoverDevice::class, Mockery::mock(AutoDiscoverDevice::class, function ($mock): void {
-            $mock->shouldReceive('execute')->once()->withArgs(fn ($hostname) => in_array($hostname, ['10.0.0.2', gethostbyaddr('10.0.0.2')]));
+            $mock->shouldReceive('execute')->once()->withArgs(fn ($hostname): bool => in_array($hostname, ['10.0.0.2', gethostbyaddr('10.0.0.2')]));
         }));
         $os = $this->os([
             $this->peer('10.0.0.1'),

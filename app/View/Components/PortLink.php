@@ -82,7 +82,7 @@ class PortLink extends Component
 
     public function fillDefaultVars(array $vars): array
     {
-        return array_map(fn ($graph_vars) => array_merge([
+        return array_map(fn ($graph_vars): array => array_merge([
             'from' => '-1d',
             'legend' => 'yes',
             'text' => '',

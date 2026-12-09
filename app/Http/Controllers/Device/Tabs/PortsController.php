@@ -150,7 +150,7 @@ class PortsController implements DeviceTab
 
         $data = [
             'ports' => $ports,
-            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port) => $this->findPortNeighbors($port)),
+            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port): array => $this->findPortNeighbors($port)),
             'graphs' => [
                 'bits' => [['type' => 'port_bits', 'title' => trans('Traffic'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
                 'upkts' => [['type' => 'port_upkts', 'title' => trans('Packets (Unicast)'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
@@ -162,7 +162,7 @@ class PortsController implements DeviceTab
         if ($this->detail) {
             $data['neighbor_ports'] = Port::with('device')
                 ->hasAccess($request->user())
-                ->whereIn('port_id', $data['neighbors']->map(fn ($a) => array_keys($a))->flatten())
+                ->whereIn('port_id', $data['neighbors']->map(fn ($a): array => array_keys($a))->flatten())
                 ->get()->keyBy('port_id');
         }
 

@@ -31,7 +31,7 @@ class RrdSeriesStatsTest extends TestCase
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         // the fourth color of the palette is 000003, so the tests show which color each line takes
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()
-            ->andReturn(array_map(fn (int $index) => sprintf('%06d', $index), range(0, 9)));
+            ->andReturn(array_map(fn (int $index): string => sprintf('%06d', $index), range(0, 9)));
     }
 
     public function test_percentiles_are_legend_columns_and_dashed_lines(): void

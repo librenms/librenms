@@ -302,7 +302,7 @@ final class VrfTest extends DBTestCase
         // VrfPolling gets the saved VRFs, including the ones only known through their context
         $os = Mockery::mock(OS::class, VrfPolling::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('pollVrfs')->andReturnUsing(fn (Collection $vrfs) => $vrfs);
+        $os->shouldReceive('pollVrfs')->andReturnUsing(fn (Collection $vrfs): Collection => $vrfs);
         $os->shouldReceive('discoverVrfPorts')->andReturn(new Collection);
         /** @var OS $os */
         new TestVrfModule([])->poll($os, Mockery::mock(DataStorageInterface::class));

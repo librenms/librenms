@@ -89,7 +89,7 @@ abstract class SelectController extends PaginatedAjaxController
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
         $results = ($paginator instanceof Paginator ? collect($paginator->items()) : $paginator)
-            ->map(fn ($model) => $this->formatItem($model));
+            ->map(fn ($model): array => $this->formatItem($model));
 
         if ($this->canPrependFirstItem(request())) {
             $results->prepend($this->prependItem());

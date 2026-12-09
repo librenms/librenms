@@ -96,7 +96,7 @@ class CiscoCef implements Module
 
         $existing = $device->cefSwitching()
             ->get()
-            ->keyBy(fn (CefSwitching $cef) => $cef->getCompositeKey());
+            ->keyBy(fn (CefSwitching $cef): string => $cef->getCompositeKey());
 
         $models = collect();
         foreach ($cefs as $entity => $afis) {

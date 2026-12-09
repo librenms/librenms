@@ -139,7 +139,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
 
         (new Vminfo)->discover($this->os());
 
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
         $vm->refresh();
         $this->assertSame('Arch Linux', $vm->vmwVmGuestOS);
         $this->assertSame('web', $vm->vmwVmDisplayName);
@@ -159,7 +159,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
 
         (new Vminfo)->poll($this->os(), $datastore);
 
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
         $this->assertSame(['usage' => 25.0], $written['vm.cpu'][100]);
         $this->assertSame(['used' => 1073741824, 'total' => 4294967296], $written['vm.memory'][100]);
         $this->assertSame(['used' => 0, 'total' => 34359738368], $written['vm.disk'][100]);
@@ -263,8 +263,8 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         (new Vminfo)->poll($this->os(), $datastore);
 
         Http::assertSentCount(6); // the check and cluster, the VM and container lists, the agent of the running VM and the cluster CPU usage
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/status/current'));
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'qemu/101/agent'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/status/current'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'qemu/101/agent'));
     }
 
     public function testAgentRequestsUseTheClientOptions(): void
@@ -371,7 +371,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $this->assertEquals(['in' => 218508, 'out' => 866], $written['vm.net'][126]);
         $this->assertArrayNotHasKey('vm.diskops', $written);
         $this->assertSame(PowerState::OFF, $this->device->vminfo()->where('vmwVmVMID', 127)->first()->vmwVmState);
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
     }
 
     public function testKeepsTheGuestOsWhenItCanNotBeRead(): void
@@ -406,7 +406,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $module->poll($this->os(), $datastore);
 
         $this->assertSame(PowerState::SUSPENDED, $this->device->vminfo()->first()->vmwVmState);
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
     }
 
     public function testTemplatesAreNotDiscovered(): void

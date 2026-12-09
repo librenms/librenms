@@ -71,7 +71,7 @@ class Validator
      */
     public function getValidationGroups(): array
     {
-        return array_map(fn (ValidationGroup $validator) => $validator->isDefault(), $this->validation_groups);
+        return array_map(fn (ValidationGroup $validator): bool => $validator->isDefault(), $this->validation_groups);
     }
 
     /**
@@ -304,7 +304,7 @@ class Validator
                 'name' => ucfirst($group),
                 'status' => $groupStatus,
                 'statusText' => $this->getStatusText($groupStatus),
-                'results' => array_map(fn (ValidationResult $result) => $result->toArray(), $results),
+                'results' => array_map(fn (ValidationResult $result): array => $result->toArray(), $results),
             ];
         }, $this->getAllResults(), array_keys($this->getAllResults()));
     }

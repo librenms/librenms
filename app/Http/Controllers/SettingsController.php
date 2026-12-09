@@ -48,7 +48,7 @@ class SettingsController
             'active_section' => $section,
             'active_setting' => $setting,
             'groups' => $this->buildGroups($items),
-            'settings' => $items->map(fn (DynamicConfigItem $item) => SettingPresenter::present($item->toArray())),
+            'settings' => $items->map(fn (DynamicConfigItem $item): array => SettingPresenter::present($item->toArray())),
         ];
 
         return view('settings.index', $data);

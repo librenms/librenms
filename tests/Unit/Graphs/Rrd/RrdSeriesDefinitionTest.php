@@ -374,7 +374,7 @@ class RrdSeriesDefinitionTest extends TestCase
             'in_c' => new DataSeries($this->metric, 'e', 'C In', style: new SeriesStyle(SeriesRole::In, stacked: true)),
         ]);
 
-        $areas = array_map(fn ($area) => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
+        $areas = array_map(fn ($area): string => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
         $this->assertSame(['AREA:ds0#00AA00', 'AREA:ds1drawn#AA00AA', 'AREA:ds2#00BB00', 'AREA:ds3drawn#BB00BB', 'AREA:ds4#00AA00'], $areas);
     }
 

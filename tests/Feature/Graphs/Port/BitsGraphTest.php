@@ -212,7 +212,7 @@ class BitsGraphTest extends TestCase
         LibrenmsConfig::set('allow_unauth_graphs', false);
 
         $this->assertFalse($this->graph()->authorize());
-        $this->assertTrue(app(GraphAccess::class)->trusted(fn () => $this->graph()->authorize()));
+        $this->assertTrue(app(GraphAccess::class)->trusted(fn (): bool => $this->graph()->authorize()));
     }
 
     public function test_missing_ports_are_not_authorized(): void

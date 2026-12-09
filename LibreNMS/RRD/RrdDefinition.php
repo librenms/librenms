@@ -151,7 +151,7 @@ class RrdDefinition implements \Stringable
      */
     public function hasSources(): bool
     {
-        return array_any($this->dataSets, fn ($ds) => $ds['source_ds'] && $ds['source_file']);
+        return array_any($this->dataSets, fn ($ds): bool => $ds['source_ds'] && $ds['source_file']);
     }
 
     /**

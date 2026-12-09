@@ -84,7 +84,7 @@ class AlertRuleController extends Controller
 
         if ($request->session()->hasOldInput()) {
             $labels = array_column($maps, 'text', 'id');
-            $maps = collect($request->old('maps', []))->filter(fn ($id) => is_string($id))
+            $maps = collect($request->old('maps', []))->filter(fn ($id): bool => is_string($id))
                 ->map(fn ($id): array => ['id' => $id, 'text' => $labels[$id] ?? $id])->values()->all();
 
             $oldOperation = filter_var($request->old('alert_operation_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;

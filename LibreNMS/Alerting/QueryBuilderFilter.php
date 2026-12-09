@@ -138,7 +138,7 @@ class QueryBuilderFilter implements \JsonSerializable
                     ];
                 } elseif ($type == 'enum') {// format enums as radios
                     $values = explode(',', substr((string) $column_type, 4));
-                    $values = array_map(fn ($val) => trim($val, "()' "), $values);
+                    $values = array_map(fn ($val): string => trim($val, "()' "), $values);
 
                     $this->filter[$field] = [
                         'id' => $field,

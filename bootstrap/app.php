@@ -89,7 +89,7 @@ return Application::configure(basePath: dirname(__DIR__))
         new \App\Exceptions\ErrorReporting($exceptions);
 
         // unmatched v1 routes, such as unknown endpoints, never reach the api.v1 middleware
-        $exceptions->respond(fn (Symfony\Component\HttpFoundation\Response $response, Throwable $e, Request $request) => $request->route() === null && $request->is('api/v1', 'api/v1/*')
+        $exceptions->respond(fn (Symfony\Component\HttpFoundation\Response $response, Throwable $e, Request $request): \Symfony\Component\HttpFoundation\Response => $request->route() === null && $request->is('api/v1', 'api/v1/*')
             ? (new \App\Http\Middleware\FormatJsonApiError)->handle($request, fn () => $response)
             : $response);
     })

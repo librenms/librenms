@@ -226,7 +226,7 @@ trait HostResources
             }
 
             return ! in_array($storage['hrStorageType'], $this->storageIgnoreTypes);
-        })->map(fn ($storage) => new Storage([
+        })->map(fn ($storage): Storage => new Storage([
             'type' => 'hrstorage',
             'storage_index' => $storage['hrStorageIndex'],
             'storage_type' => $storage['hrStorageType'],

@@ -164,7 +164,7 @@ class EditRoutingController
      */
     private function vrfs(Device $device): array
     {
-        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf) => $this->vrfData($device, $vrf))->all();
+        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf): array => $this->vrfData($device, $vrf))->all();
     }
 
     /**
