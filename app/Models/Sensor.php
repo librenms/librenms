@@ -268,7 +268,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
      */
     public function metricIdentity(string $measurement): MetricIdentity
     {
-        $byDescr = $this->poller_type == 'ipmi' || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
+        $byDescr = $this->isDescrBased() || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
 
         return new MetricIdentity($measurement, [
             'hostname' => (string) $this->device?->hostname,
@@ -280,7 +280,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
 
     public function labels(): array
     {
-        if ($this->poller_type == 'ipmi') {
+        if ($this->isDescrBased()) {
             return [
                 'class' => $this->sensor_class,
                 'type' => $this->sensor_type,
@@ -293,6 +293,15 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
             'type' => $this->sensor_type,
             'index' => $this->sensor_index,
         ];
+    }
+
+    /**
+     * The ipmi poller type is stable, its index is only the position in the sdr.
+     * The renamed method value is accepted so a leftover poller_type keeps the description identity.
+     */
+    private function isDescrBased(): bool
+    {
+        return in_array($this->poller_type, ['ipmi', 'bmc_ipmi'], true);
     }
 
     public function icon(): string

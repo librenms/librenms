@@ -46,6 +46,11 @@ class GenericGraphTest extends TestCase
 
         $sensor->poller_type = 'ipmi';
         $this->assertSame(['hostname' => $hostname, 'class' => 'voltage', 'type' => 'rfc', 'descr' => 'PSU 1'], $sensor->metricIdentity('sensor')->tags);
+
+        // a leftover poller_type of the renamed method keeps the description identity
+        $sensor->poller_type = 'bmc_ipmi';
+        $this->assertSame(['hostname' => $hostname, 'class' => 'voltage', 'type' => 'rfc', 'descr' => 'PSU 1'], $sensor->metricIdentity('sensor')->tags);
+        $this->assertSame(['class' => 'voltage', 'type' => 'rfc', 'descr' => 'PSU 1'], $sensor->labels());
     }
 
     public function test_it_draws_the_range_and_thresholds(): void
