@@ -45,8 +45,6 @@ class Discord extends Transport
     /**
      * Composes a Discord JSON message and delivers it using HTTP POST
      * https://discord.com/developers/docs/resources/message#create-message
-     *
-     * @param  array  $alert_data
      */
     public function deliverAlert(array $alert_data): bool
     {

@@ -62,9 +62,6 @@ abstract class WidgetController extends Controller
         return view("widgets.$this->name", $this->getSettings());
     }
 
-    /**
-     * @param  Request  $request
-     */
     public function getSettingsView(Request $request): View
     {
         if (view()->exists("widgets.settings.$this->name")) {

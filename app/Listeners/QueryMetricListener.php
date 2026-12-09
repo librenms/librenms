@@ -20,8 +20,6 @@ class QueryMetricListener
 
     /**
      * Handle the event.
-     *
-     * @param  QueryExecuted  $event
      */
     public function handle(QueryExecuted $event): void
     {

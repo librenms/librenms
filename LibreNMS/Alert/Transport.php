@@ -59,7 +59,6 @@ abstract class Transport implements TransportInterface
     /**
      * Helper function to parse free form text box defined in ini style to key value pairs
      *
-     * @param  string  $input
      * @param  array  $replacements  for SimpleTemplate if desired
      */
     protected function parseUserOptions(string $input, array $replacements = []): array
@@ -129,8 +128,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Get the alert transport class from transport type.
-     *
-     * @param  string  $type
      */
     public static function getClass(string $type): string
     {

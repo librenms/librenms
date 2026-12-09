@@ -20,8 +20,6 @@ class QueryDebugListener
 
     /**
      * Handle the event.
-     *
-     * @param  QueryExecuted  $query
      */
     public function handle(QueryExecuted $query): void
     {

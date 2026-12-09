@@ -40,8 +40,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 {
     /**
      * Legacy factory method to initialize and create the Datastore(s)
-     *
-     * @param  array  $options
      */
     public static function init(array $options = []): Datastore
     {
@@ -80,8 +78,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Disable a datastore for the rest of this run
-     *
-     * @param  string  $name
      */
     public function disable(string $name): void
     {

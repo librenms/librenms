@@ -104,8 +104,6 @@ class Trap
 
     /**
      * Render the Trap for debugging purpose
-     *
-     * @param  bool  $detailed
      */
     public function toString(bool $detailed = false): string
     {

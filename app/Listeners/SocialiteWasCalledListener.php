@@ -19,8 +19,6 @@ class SocialiteWasCalledListener
 
     /**
      * Handle the event.
-     *
-     * @param  \SocialiteProviders\Manager\SocialiteWasCalled  $event
      */
     public function handle(\SocialiteProviders\Manager\SocialiteWasCalled $event): void
     {
