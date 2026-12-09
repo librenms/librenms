@@ -70,7 +70,7 @@ class BillingCdrPredictionTest extends TestCase
         $this->history($bill, 3, 100);
         $this->history($bill, 2, 200);
         $earlier = $this->history($bill, 1, 999);
-        $earlier->bill_dateto = Carbon::parse($earlier->bill_dateto)->subDay();
+        $earlier->bill_dateto = Carbon::parse($earlier->bill_dateto)->subDay()->toDateTimeString();
         $earlier->save();
         $this->history($bill, 1, 300);
         $this->history($bill, 0, 10000);
@@ -93,10 +93,10 @@ class BillingCdrPredictionTest extends TestCase
         $bill = Bill::factory()->create(['bill_type' => 'cdr', 'bill_day' => 31, 'rate_95th' => 75]);
         $future = $this->history($bill, 1, 1000);
         $clock = now();
-        $future->bill_dateto = $clock->copy()->addHours(6);
+        $future->bill_dateto = $clock->copy()->addHours(6)->toDateTimeString();
         $future->save();
         $past = $this->history($bill, 2, 200);
-        $past->bill_dateto = $clock->copy()->subDay();
+        $past->bill_dateto = $clock->copy()->subDay()->toDateTimeString();
         $past->save();
         $this->assertSame(200.0, Billing::getPredictedCdrUsage($bill));
     }
@@ -106,7 +106,7 @@ class BillingCdrPredictionTest extends TestCase
         $bill = $this->cdrBill();
         $overlap = $this->history($bill, 1, 1000);
         $currentStart = Carbon::parse(Billing::getDates($bill->bill_day)[0]);
-        $overlap->bill_dateto = $currentStart;
+        $overlap->bill_dateto = $currentStart->toDateTimeString();
         $overlap->save();
         $this->history($bill, 2, 200);
         Carbon::setTestNow($currentStart->copy()->addDays(10));
