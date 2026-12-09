@@ -319,7 +319,7 @@ class IRCBot
 
     //end alertData()
 
-    private function sendAlert($sendto, $severity, $alert)
+    private function sendAlert($sendto, $severity, array $alert)
     {
         $sendto = explode(' ', (string) $sendto)[0];
         $this->ircRaw('PRIVMSG ' . $sendto . ' :' . $severity . trim((string) $alert['title']));

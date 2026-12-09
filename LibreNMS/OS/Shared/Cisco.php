@@ -468,7 +468,7 @@ class Cisco extends OS implements
         return $slas;
     }
 
-    private function getSlaTag($data): string
+    private function getSlaTag(array $data): string
     {
         if (! empty($data['rttMonCtrlAdminTag'])) {
             return $data['rttMonCtrlAdminTag'];
