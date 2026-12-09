@@ -1,8 +1,9 @@
 modules:
     os:
-        sysDescr_regex: '/RouterOS (?<hardware>\S+)/'
+        sysDescr_regex: '/RouterOS (?<hardware>.*)/'
         features: MIKROTIK-MIB::mtxrLicLevel.0
         features_template: 'Level {{ MIKROTIK-MIB::mtxrLicLevel.0 }}'
+        hardware: MIKROTIK-MIB::mtxrBoardName.0
         serial: MIKROTIK-MIB::mtxrSerialNumber.0
         version: MIKROTIK-MIB::mtxrLicVersion.0
     sensors:
