@@ -183,6 +183,8 @@ class OS implements
     /**
      * Get the device array that owns this OS instance
      *
+     * @deprecated Use getDevice(). The device array will be removed.
+     *
      * @return array
      */
     public function &getDeviceArray()
