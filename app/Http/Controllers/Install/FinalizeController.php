@@ -120,7 +120,7 @@ class FinalizeController extends InstallationController implements InstallerStep
         return $env;
     }
 
-    private function envVars()
+    private function envVars(): array
     {
         $this->configureDatabase();
         $connection = config('database.default', $this->connection);

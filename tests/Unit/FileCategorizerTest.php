@@ -216,7 +216,7 @@ final class FileCategorizerTest extends TestCase
         $this->assertEquals($expected, new FileCategorizer($files)->categorize(), $message);
     }
 
-    private function getCategorySkeleton()
+    private function getCategorySkeleton(): array
     {
         return [
             'php' => [],
