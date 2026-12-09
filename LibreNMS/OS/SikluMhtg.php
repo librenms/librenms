@@ -116,7 +116,7 @@ class SikluMhtg extends OS implements
     /**
      * @return array<int, string>
      */
-    private function getRemoteLinks()
+    private function getRemoteLinks(): array
     {
         $oids = SnmpQuery::walk('RADIO-BRIDGE-MH-TG-MIB::rbTgRcLinksActiveRemoteName')->table(1);
         $links = [];

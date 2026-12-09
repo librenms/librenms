@@ -330,7 +330,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  array  $devices  A list of devices to create a a config block for
      * @return array
      */
-    private function buildDevices($devices, $probeCount, $singleProcess)
+    private function buildDevices($devices, $probeCount, $singleProcess): array
     {
         $lines = [];
 
