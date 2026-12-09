@@ -236,8 +236,10 @@ final class CommonFunctionsTest extends TestCase
         // empty alias: matched on ifDescr, not on another port's real alias
         $this->assertSame(1, get_port_id($ports_mapped, ['ifIndex' => 1, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => ''], 'ifAlias'));
         $this->assertSame(2, get_port_id($ports_mapped, ['ifIndex' => 2, 'ifName' => 'eth1', 'ifDescr' => 'eth1', 'ifAlias' => 'eth0'], 'ifAlias'));
-        // alias equal to the port's own ifDescr
-        $this->assertSame(1, get_port_id($ports_mapped, ['ifIndex' => 1, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => 'eth0'], 'ifAlias'));
+        // explicit alias still matched after the port's ifDescr changed to the same value
+        $this->assertSame(2, get_port_id($ports_mapped, ['ifIndex' => 2, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => 'eth0'], 'ifAlias'));
+        // alias equal to the port's own ifDescr, no explicit alias with that value
+        $this->assertSame(4, get_port_id($ports_mapped, ['ifIndex' => 4, 'ifName' => 'wg0', 'ifDescr' => 'wg0', 'ifAlias' => 'wg0'], 'ifAlias'));
         // same alias on another ifIndex (e.g. a PPP session that reconnected), surrounding spaces ignored
         $this->assertSame(3, get_port_id($ports_mapped, ['ifIndex' => 9, 'ifName' => 'Vi3.7', 'ifDescr' => 'Virtual-Access3.7', 'ifAlias' => 'customer@example.net '], 'ifAlias'));
         // empty ifDescr falls back to ifName, as port_fill_missing_and_trim() does
