@@ -250,17 +250,17 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->name;
     }
 
-    private function descriptionTranslationKey()
+    private function descriptionTranslationKey(): string
     {
         return "settings.settings.$this->name.description";
     }
 
-    private function helpTranslationKey()
+    private function helpTranslationKey(): string
     {
         return "settings.settings.$this->name.help";
     }
 
-    private function optionTranslationKey($option)
+    private function optionTranslationKey($option): string
     {
         return "settings.settings.$this->name.options.$option";
     }
