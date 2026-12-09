@@ -682,7 +682,7 @@ class IRCBot
     private function _auth($params)
     {
         $params = explode(' ', (string) $params, 2);
-        if (strlen($params[0]) == 64) {
+        if (strlen($params[0]) === 64) {
             $stored = $this->tokens[$this->getUser($this->data)] ?? '';
             if (is_string($stored) && hash_equals($stored, $params[0])) {
                 $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));

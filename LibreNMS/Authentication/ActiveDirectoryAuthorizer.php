@@ -87,7 +87,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
             if (LibrenmsConfig::get('auth_ad_debug', false)) {
                 if ($result == false) {
                     throw new AuthenticationException("LDAP query failed for group '$groupname' using filter '$search_filter', last LDAP error: " . ldap_error($connection));
-                } elseif ((int) $result['count'] == 0) {
+                } elseif ((int) $result['count'] === 0) {
                     throw new AuthenticationException("Failed to find group matching '$groupname' using filter '$search_filter'");
                 } elseif ((int) $result['count'] > 1) {
                     throw new AuthenticationException("Multiple groups returned for '$groupname' using filter '$search_filter'");

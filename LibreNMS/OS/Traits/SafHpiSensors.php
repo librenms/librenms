@@ -86,7 +86,7 @@ trait SafHpiSensors
 
         foreach ($table as $index => $row) {
             $parts = explode('.', (string) $index);
-            if (count($parts) != 4) {
+            if (count($parts) !== 4) {
                 continue;
             }
 
@@ -107,7 +107,7 @@ trait SafHpiSensors
 
                 $class = $numeric[$type][0];
                 // empty memory slots read 0 degrees
-                if ($class === SensorType::Temperature && (float) $value == 0.0) {
+                if ($class === SensorType::Temperature && (float) $value === 0.0) {
                     continue;
                 }
 

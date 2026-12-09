@@ -135,7 +135,7 @@ class Component
             $add++;
         }
 
-        if ($add == 0) {
+        if ($add === 0) {
             // No filters, remove " WHERE" -6
             $sql_query = substr($sql_query, 0, strlen($sql_query) - 6);
         }

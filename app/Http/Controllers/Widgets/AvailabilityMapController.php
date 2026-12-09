@@ -198,7 +198,7 @@ class AvailabilityMapController extends WidgetController
     {
         $choice = (int) ($this->getSettings()['color_only_select'] ?? 0);
 
-        if ($choice == 1) {
+        if ($choice === 1) {
             return '';
         }
 
@@ -216,7 +216,7 @@ class AvailabilityMapController extends WidgetController
         }
 
         if ($time) {
-            $tooltip .= ' - ' . ($state_name == 'down' ? 'downtime ' : '') . $time;
+            $tooltip .= ' - ' . ($state_name === 'down' ? 'downtime ' : '') . $time;
         }
 
         return $tooltip;

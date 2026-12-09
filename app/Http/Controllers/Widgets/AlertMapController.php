@@ -173,9 +173,9 @@ class AlertMapController extends WidgetController
             return ['ignored-ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
         }
 
-        if ($severity == 'ok') {
+        if ($severity === 'ok') {
             return ['ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
-        } elseif ($severity == 'warning') {
+        } elseif ($severity === 'warning') {
             return ['warning', $compact ? 'alert-map-compact-warning' : 'label-warning'];
         }
 

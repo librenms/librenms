@@ -69,7 +69,7 @@ class HostListQuery
      */
     public function build(string $sort = 'ip', string $direction = 'asc'): QueryBuilder
     {
-        $direction = $direction == 'desc' ? 'desc' : 'asc';
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
         // ends in what makes a row unique, pages and export chunks are separate queries that must agree on the order
         $byIp = "MIN(ip) IS NULL, LENGTH(INET6_ATON(MIN(ip))) $direction, INET6_ATON(MIN(ip)) $direction, {$this->groupKey()}";
 

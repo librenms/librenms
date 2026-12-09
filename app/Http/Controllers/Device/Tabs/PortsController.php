@@ -95,7 +95,7 @@ class PortsController implements DeviceTab
 
         $this->loadSettings($request);
         $tab = $this->parseTab($request);
-        $this->detail = $tab == 'detail';
+        $this->detail = $tab === 'detail';
         $data = match ($tab) {
             'nd' => [],
             'links' => $this->linksData($device),

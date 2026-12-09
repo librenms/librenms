@@ -174,7 +174,7 @@ class Ipv4Addresses implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 

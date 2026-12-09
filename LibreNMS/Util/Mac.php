@@ -79,7 +79,7 @@ class Mac implements \Stringable
         $value = trim((string) $value);
         $mac = static::parse(str_replace(' ', ':', $value));
 
-        return $mac->isValid() || strlen($value) != 6 ? $mac : static::parse(bin2hex($value));
+        return $mac->isValid() || strlen($value) !== 6 ? $mac : static::parse(bin2hex($value));
     }
 
     public static function parsePartial(string $vendor): static
@@ -87,7 +87,7 @@ class Mac implements \Stringable
         $parts = preg_split('/[-:.]/', $vendor);
 
         // no delimiters, just pad to 12
-        if (! $parts || count($parts) == 1) {
+        if (! $parts || count($parts) === 1) {
             return new static(str_pad($vendor, 12, '0'));
         }
 
@@ -173,7 +173,7 @@ class Mac implements \Stringable
             ->pluck('vendor', 'oui')
             ->all());
 
-        if (count($results) == 1) {
+        if (count($results) === 1) {
             return Arr::first($results);
         }
 

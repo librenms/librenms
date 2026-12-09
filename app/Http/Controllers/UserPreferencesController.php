@@ -146,7 +146,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
             'filters' => ['array'],
         ]);
 
-        if ($preference == 'filters') {
+        if ($preference === 'filters') {
             $name = 'filters.' . $request->string('name');
             $filters = $request->array('filters');
             $this->updatePreference($name, $filters ? json_encode($filters) : 'default');

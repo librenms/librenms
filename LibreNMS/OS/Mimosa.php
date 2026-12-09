@@ -97,7 +97,7 @@ class Mimosa extends OS implements
         $bfiveFreq = SnmpQuery::walk('MIMOSA-NETWORKS-BFIVE-MIB::mimosaCenterFreq')->pluck();
 
         // both chains should be the same frequency, make sure
-        if (count($bfiveFreq) == 1) {
+        if (count($bfiveFreq) === 1) {
             $descr = 'Frequency';
         } else {
             $descr = 'Frequency: %s Chain';

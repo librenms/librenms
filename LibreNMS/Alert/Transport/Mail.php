@@ -46,7 +46,7 @@ class Mail extends Transport
             default => $this->config['email'] ?? $alert_data['contacts'] ?? [], // contacts is only used by legacy synthetic transport
         };
 
-        if (is_array($emails) && count($emails) == 0) {
+        if (is_array($emails) && count($emails) === 0) {
             $device = DeviceCache::get($alert_data['device_id']);
             Eventlog::log('No e-mail recipients found for transport ' . $alert_data['transport_name'], $device, 'alert', Severity::Notice);
 

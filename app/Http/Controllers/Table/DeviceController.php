@@ -133,11 +133,11 @@ class DeviceController extends TableController
 
     protected function adjustFilterValue(string $field, mixed $value): mixed
     {
-        if ($field == 'location' && ! is_numeric($value)) {
+        if ($field === 'location' && ! is_numeric($value)) {
             return Location::query()->where('location', $value)->value('id');
         }
 
-        if ($field == 'state' && ! is_numeric($value)) {
+        if ($field === 'state' && ! is_numeric($value)) {
             return str_replace(['up', 'down'], ['1', '0'], $value);
         }
 
@@ -234,7 +234,7 @@ class DeviceController extends TableController
         }
 
         $glue = $this->isDetailed() ? '<br />' : ' ';
-        $metrics_content = implode(count($metrics) == 2 ? $glue : '', $metrics);
+        $metrics_content = implode(count($metrics) === 2 ? $glue : '', $metrics);
 
         return '<div class="device-table-metrics">' . $metrics_content . '</div>';
     }

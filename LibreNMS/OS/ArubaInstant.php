@@ -311,7 +311,7 @@ class ArubaInstant extends OS implements
                 }
             } else {
                 // version is lower than 8.4.0.0
-                if (count($sensors) == 1) {
+                if (count($sensors) === 1) {
                     $client_data = SnmpQuery::walk('AI-AP-MIB::aiClientMACAddress')->values();
                     $data[$sensors[0]['sensor_id']] = count($client_data);
                 }
@@ -331,7 +331,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessApCount(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors) && count($sensors) == 1) {
+        if (! empty($sensors) && count($sensors) === 1) {
             $ap_data = SnmpQuery::walk('AI-AP-MIB::aiAPSerialNum')->values();
             $data[$sensors[0]['sensor_id']] = count($ap_data);
         }

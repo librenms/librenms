@@ -94,7 +94,7 @@ class DynamicConfigItem implements \ArrayAccess
                 }
 
                 // check keys not empty
-                if (is_string($key) && strlen(trim($key)) == 0) {
+                if (is_string($key) && strlen(trim($key)) === 0) {
                     return false;
                 }
             }

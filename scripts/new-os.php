@@ -95,7 +95,7 @@ discovery:
         }
         preg_match('/(.* DEFINITIONS ::)/', $mib_data, $matches);
         [$mib_name] = explode(' ', $matches[0], 2);
-        if (file_exists(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/") == false) {
+        if (file_exists(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/") === false) {
             mkdir(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/");
         }
         rename(LibrenmsConfig::get('temp_dir') . "/{$options['o']}.mib", LibrenmsConfig::get('install_dir') . "/mibs/$vendor/$mib_name");

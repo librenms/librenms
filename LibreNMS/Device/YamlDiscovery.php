@@ -104,7 +104,7 @@ class YamlDiscovery
                     // snmp_no_Ih_flag: ''
                     if (str_starts_with((string) $matches[1], 'InetAddress_')) {
                         $inetaddr = explode('_', (string) $matches[1]);
-                        if (count($inetaddr) == 2) {
+                        if (count($inetaddr) === 2) {
                             return IP::fromHexString(static::getValueFromData($inetaddr[1], $index, $def, $pre_cache), true);
                         }
                     }

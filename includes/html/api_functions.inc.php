@@ -314,7 +314,7 @@ function list_locations()
 {
     $locations = Location::hasAccess(Auth::user())->whereNotNull('location')->toBase()->get()->all();
     $total_locations = count($locations);
-    if ($total_locations == 0) {
+    if ($total_locations === 0) {
         return api_error(404, 'Locations do not exist');
     }
 
@@ -1197,7 +1197,7 @@ function get_device_ip_addresses(Illuminate\Http\Request $request)
         $ipv4 = dbFetchRows('SELECT `ipv4_addresses`.* FROM `ipv4_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv4_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ipv6 = dbFetchRows('SELECT `ipv6_addresses`.* FROM `ipv6_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv6_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-        if ($ip_addresses_count == 0) {
+        if ($ip_addresses_count === 0) {
             return api_error(404, "Device $device_id does not have any IP addresses");
         }
 
@@ -1213,7 +1213,7 @@ function get_port_ip_addresses(Illuminate\Http\Request $request)
         $ipv4 = dbFetchRows('SELECT * FROM `ipv4_addresses` WHERE `port_id` = ?', [$port_id]);
         $ipv6 = dbFetchRows('SELECT * FROM `ipv6_addresses` WHERE `port_id` = ?', [$port_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-        if ($ip_addresses_count == 0) {
+        if ($ip_addresses_count === 0) {
             return api_error(404, "Port $port_id does not have any IP addresses");
         }
 
@@ -1242,7 +1242,7 @@ function get_network_ip_addresses(Illuminate\Http\Request $request)
     $ipv4 = Ipv4Address::hasAccess($request->user())->where('ipv4_network_id', $network_id)->get()->toArray();
     $ipv6 = Ipv6Address::hasAccess($request->user())->where('ipv6_network_id', $network_id)->get()->toArray();
     $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-    if ($ip_addresses_count == 0) {
+    if ($ip_addresses_count === 0) {
         return api_error(404, "IP network $network_id does not exist or is empty");
     }
 
@@ -1543,7 +1543,7 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
         }
     }
 
-    if ($status == 'ok') {
+    if ($status === 'ok') {
         $alertRulesOk = true;
         $alertTemplatemap = AlertTemplateMap::where('alert_templates_id', $template_id)->delete();
         foreach ($rules as $rule_id) {
@@ -1564,7 +1564,7 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
     }
 
     $response = ['status' => $status, 'message' => htmlentities((string) $message), 'id' => $template_id ?? null];
-    if ($status == 'error') {
+    if ($status === 'error') {
         return api_error(400, $message);
     }
     if ($create) {
@@ -2509,7 +2509,7 @@ function create_edit_bill(Illuminate\Http\Request $request)
     $bills = dbFetchRows("SELECT * FROM `bills` WHERE `bill_id` = $bill_id LIMIT 1");
 
     // update existing bill
-    if (is_array($bills) && count($bills) == 1) {
+    if (is_array($bills) && count($bills) === 1) {
         if ($request->user()->cannot('update', \App\Models\Bill::find($bill_id))) {
             return api_error(403, 'Insufficient permissions to update this bill');
         }
