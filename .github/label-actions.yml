@@ -5,3 +5,38 @@ support-request:
     For help please use our [Discord server](https://discord.gg/librenms) or the [community site](https://community.librenms.org/c/help): https://docs.librenms.org/Support
     
   close: true
+
+use-yaml:
+  comment: >
+    @{issue-author} this can be done in YAML (`resources/definitions/os_discovery`). We only use PHP for logic YAML cannot express.
+    Please convert it, or explain in the description why YAML is not enough: https://docs.librenms.org/Developing/os/Health-Information/
+
+use-snmpquery:
+  comment: >
+    @{issue-author} the legacy `snmp_*` and `db*` helpers are deprecated and new calls cannot be added (including to `phpstan-baseline-deprecated.neon`).
+    Please use SnmpQuery and Eloquent: https://docs.librenms.org/Developing/Using-SnmpQuery/
+
+regen-test-data:
+  comment: >
+    @{issue-author} test data must be generated, not edited by hand, on an up-to-date master.
+    Reset and regenerate only your fixtures:
+    `git checkout upstream/master -- tests/data && git clean -fd tests/data && ./lnms dev:generate-test-data <your_os>`.
+    For a new model, add a new snmprec variant instead of changing existing files: https://docs.librenms.org/Developing/os/Test-Units/
+
+too-big:
+  comment: >
+    @{issue-author} this PR is too large to review well. Please split it by concern (one feature or fix per PR) and drop unrelated changes.
+
+ai-cleanup:
+  comment: >
+    @{issue-author} please review this as if you wrote every line: remove comments that narrate the code, unrelated changes and unused code,
+    and describe the change in your own words. PRs that look like unreviewed LLM output may be closed: https://docs.librenms.org/Developing/Code-Guidelines/
+
+discuss-first:
+  comment: >
+    @{issue-author} this needs maintainer agreement on the approach before code review. Please open an issue or ask on
+    [Discord](https://discord.gg/librenms) and link it here. See https://docs.librenms.org/Developing/Code-Guidelines/
+
+awaiting-author:
+  comment: >
+    @{issue-author} this is waiting on changes from you. PRs labelled awaiting-author with no activity for 30 days are marked stale and closed 14 days later; you can reopen at any time.
