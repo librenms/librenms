@@ -130,6 +130,9 @@ class BashCompletionCommand extends Command
         return false;
     }
 
+    /**
+     * @return string[]
+     */
     private function parseOption(InputOption $def): array
     {
         $opts = [];

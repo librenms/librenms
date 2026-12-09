@@ -202,6 +202,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         return $ports;
     }
 
+    /**
+     * @return string[]
+     */
     private function jetstreamExpand($var): array
     {
         $result = [];
