@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'PIDs (count)';
 $rrdVar = 'pids';
 
