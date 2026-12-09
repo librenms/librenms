@@ -1,6 +1,5 @@
 modules:
     os:
-        serial: ENTITY-MIB::entPhysicalSerialNum.1
         hardware: ENTITY-MIB::entPhysicalName.1
         sysDescr_regex: '/SLX.*Version (?<version>\S+)\./'
     mempools:

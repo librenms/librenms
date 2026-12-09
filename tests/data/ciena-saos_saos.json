@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "ciena-saos",
                     "type": "network",
-                    "serial": null,
+                    "serial": "NNTMRT0J1X6P",
                     "icon": "ciena.svg"
                 }
             ]

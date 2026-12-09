@@ -69,7 +69,8 @@ trait YamlOSDiscovery
             }
         }
 
-        $oids = Arr::only($os_yaml, $this->osFields);
+        // a field set to null has no oids, it stays empty
+        $oids = Arr::whereNotNull(Arr::only($os_yaml, $this->osFields));
         $fetch_oids = array_unique(Arr::flatten($oids));
         $numeric = Oid::hasNumeric($fetch_oids);
         $data = $this->fetch($fetch_oids, $numeric);

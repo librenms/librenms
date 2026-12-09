@@ -1,0 +1,6 @@
+modules:
+    os:
+        # the ENTITY-MIB chassis entry is null filled
+        version: null
+        hardware: null
+        serial: null
