@@ -62,7 +62,7 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 2. **Add or Update Definitions**:
    - Add new sensors, processors, or memory pools in YAML, and any missing vendor MIBs.
 3. **Update Test Fixtures**:
-   - To update existing module test data: `./lnms dev:generate-test-data <os>_ -m <module>`. The argument is a file name prefix; `<os>` without the `_` also matches other OSes that start with the same name.
+   - To update existing module test data: `./lnms dev:generate-test-data <os> -m <module>`. The argument is a fixture name prefix; see [Unit Tests](os/Test-Units.md).
    - To add a new hardware model: run `./lnms dev:collect-snmprec <device> -M <model>` and `./lnms dev:generate-test-data <os>_<model>`.
 4. **Verify**:
    - Run module verification: `./lnms dev:check unit -o <os> --os-modules-only`.
@@ -102,8 +102,8 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 ### Testing & Verification
 - **Real Device Data Only**: Every OS has fixtures named after a model (`tests/snmpsim/<os>_<model>.snmprec` and `tests/data/<os>_<model>.json`, for example `ios_2960x`). Capture `snmprec` files from a real device or convert real `snmpwalk` output; never fabricate them.
 - **New Models**: Add a new snmprec variant instead of changing an existing one. Do not change fixtures of other OSes.
-- **Sanitization**: Remove private IPs, passwords, and community strings without breaking SNMP data types or OID structures.
-- **Fixture Generation**: Generate JSON with `./lnms dev:generate-test-data` on an up-to-date master; never edit it by hand.
+- **Sanitization**: `dev:collect-snmprec` masks only sysName, sysContact and sysLocation. Check every other OID for private names, IPs, passwords and community strings, and replace them without breaking SNMP data types or OID structures.
+- **Fixture Generation**: Rebase your branch on current master, then generate JSON with `./lnms dev:generate-test-data`; never edit it by hand.
 - **Run Tests**: `./lnms dev:check unit -o <os>` must pass.
 
 ---

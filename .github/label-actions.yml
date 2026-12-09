@@ -18,9 +18,8 @@ use-snmpquery:
 
 regen-test-data:
   comment: >
-    @{issue-author} test data must be generated, not edited by hand, on an up-to-date master.
-    Reset and regenerate only your fixtures:
-    `git checkout upstream/master -- tests/data && git clean -fd tests/data && ./lnms dev:generate-test-data <your_os>`.
+    @{issue-author} test data must be generated, not edited by hand. Rebase on current master, run
+    `./lnms dev:generate-test-data <your_os>`, then restore fixtures of other OSes with `git checkout upstream/master -- <file>`.
     For a new model, add a new snmprec variant instead of changing existing files: https://docs.librenms.org/Developing/os/Test-Units/
 
 too-big:
