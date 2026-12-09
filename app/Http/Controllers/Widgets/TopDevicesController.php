@@ -131,7 +131,6 @@ class TopDevicesController extends WidgetController
 
     /**
      * @param  Device  $device
-     * @param  string  $graph_type
      * @param  string|null  $url  graph link, defaults to the device overview
      * @return array
      */

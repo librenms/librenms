@@ -76,9 +76,6 @@ class Notification extends Model
         return $this->setAttrib('sticky', $enabled);
     }
 
-    /**
-     * @param  string  $name
-     */
     private function setAttrib(string $name, bool $enabled): bool
     {
         if ($enabled === true) {
