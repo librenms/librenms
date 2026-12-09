@@ -40,11 +40,11 @@ class IRCBot
 
     private $user;
 
-    private $last_activity = 0;
+    private int $last_activity = 0;
 
     private $data = '';
 
-    private $authd = [];
+    private array $authd = [];
 
     private $debug = false;
 
@@ -52,7 +52,7 @@ class IRCBot
 
     private $port = '';
 
-    private $ssl = false;
+    private bool $ssl = false;
 
     private $pass = '';
 
@@ -62,7 +62,7 @@ class IRCBot
 
     private $chan = [];
 
-    private $commands = [
+    private array $commands = [
         'auth',
         'quit',
         'listdevices',
@@ -79,13 +79,13 @@ class IRCBot
 
     private $command = '';
 
-    private $external = [];
+    private array $external = [];
 
-    private $tick = 62500;
+    private int $tick = 62500;
 
-    private $j = 0;
+    private int $j = 0;
 
-    private $socket = [];
+    private array $socket = [];
 
     private $floodcount = 0;
 

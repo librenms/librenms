@@ -41,9 +41,9 @@ class SmokepingGenerateCommand extends LnmsCommand
     protected $name = 'smokeping:generate';
     protected $dnsLookup = true;
 
-    private $ip4count = 0;
-    private $ip6count = 0;
-    private $warnings = [];
+    private int $ip4count = 0;
+    private int $ip6count = 0;
+    private array $warnings = [];
 
     const IP4PROBE = 'lnmsFPing-';
     const IP6PROBE = 'lnmsFPing6-';

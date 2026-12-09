@@ -38,12 +38,11 @@ use Log;
 class PluginManager implements PluginManagerInterface
 {
     /** @var Collection<string, Collection<int, array{plugin_name: string, instance: object}>> */
-    private $hooks;
+    private ?Collection $hooks = null;
     /** @var Collection<string, \App\Models\Plugin> */
     private $plugins;
 
-    /** @var array */
-    private $validPlugins = [];
+    private array $validPlugins = [];
 
     public function __construct()
     {

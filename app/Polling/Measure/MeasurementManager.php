@@ -41,7 +41,7 @@ class MeasurementManager
     /**
      * @var \Illuminate\Support\Collection<string, MeasurementCollection>
      */
-    private static $categories;
+    private static ?Collection $categories = null;
 
     public function __construct()
     {

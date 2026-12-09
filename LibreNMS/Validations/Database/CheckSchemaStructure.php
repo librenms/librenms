@@ -37,10 +37,8 @@ use Symfony\Component\Yaml\Yaml;
 
 class CheckSchemaStructure implements Validation, ValidationFixer
 {
-    /** @var array */
-    private $descriptions = [];
-    /** @var array */
-    private $schema_update = [];
+    private array $descriptions = [];
+    private array $schema_update = [];
     /** @var string */
     private $schema_file;
 

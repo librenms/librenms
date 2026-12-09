@@ -36,7 +36,7 @@ use Log;
 
 class InfluxDB extends BaseDatastore
 {
-    private $batchPoints = []; // Store points before writing
+    private array $batchPoints = []; // Store points before writing
     private $batchSize = 0; // Number of points to write at once
     private $measurements = []; // List of measurements to write
 

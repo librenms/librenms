@@ -35,7 +35,7 @@ class Telegram extends Transport
 {
     private  const string BASE_URL = 'https://api.telegram.org/bot';
 
-    private $message = [];
+    private array $message = [];
 
     public function deliverAlert(array $alert_data): bool
     {

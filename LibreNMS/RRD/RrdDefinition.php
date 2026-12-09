@@ -31,9 +31,9 @@ use LibreNMS\Exceptions\InvalidRrdTypeException;
 
 class RrdDefinition implements \Stringable
 {
-    private static $types = ['GAUGE', 'DERIVE', 'COUNTER', 'ABSOLUTE', 'DCOUNTER', 'DDERIVE'];
-    private $dataSets = [];
-    private $skipNameCheck = false;
+    private static array $types = ['GAUGE', 'DERIVE', 'COUNTER', 'ABSOLUTE', 'DCOUNTER', 'DDERIVE'];
+    private array $dataSets = [];
+    private bool $skipNameCheck = false;
     private ?int $step = null;
     /** @var string[]|null */
     private ?array $rras = null;
