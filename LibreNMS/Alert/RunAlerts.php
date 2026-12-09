@@ -357,7 +357,6 @@ class RunAlerts
                 $unit = $alert;
                 $unit['state'] = $faultState;
                 $unit['fault_id'] = $fault->id;
-                // Don't inherit the aggregate alert's note; use only this fault's own note.
                 $unit['note'] = ($fault->note !== null && $fault->note !== '') ? $fault->note : null;
                 $unit['details']['rule'] = $fault->details['rule'] ?? [];
                 $unit['details']['contacts'] = $fault->details['contacts'] ?? ($alert['details']['contacts'] ?? []);
