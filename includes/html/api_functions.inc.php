@@ -1499,8 +1499,6 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
 
         return api_error(400, $message);
     }
-
-    $template_newid = 0;
     $create = true;
 
     $name = strip_tags((string) $vars['name']);
