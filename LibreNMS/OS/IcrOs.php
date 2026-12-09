@@ -40,6 +40,9 @@ class IcrOs extends OS implements
     WirelessRsrqDiscovery,
     WirelessSinrDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     private function runWirelessSensor(string $miboid, WirelessSensorType $type, array $nums): array
     {
         $sensors = [];

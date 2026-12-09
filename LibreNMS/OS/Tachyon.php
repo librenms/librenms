@@ -68,6 +68,8 @@ class Tachyon extends OS implements
 
     /**
      * Discover wireless frequency.
+     *
+     * @return WirelessSensor[]
      */
     public function discoverWirelessFrequency(): array
     {
@@ -97,7 +99,7 @@ class Tachyon extends OS implements
      * Discover wireless TX power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -127,7 +129,7 @@ class Tachyon extends OS implements
      * Discover wireless RX RSSI.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessRssi(): array
     {
@@ -158,7 +160,7 @@ class Tachyon extends OS implements
      * Discover wireless TX/RX rates.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessRate(): array
     {
@@ -203,7 +205,7 @@ class Tachyon extends OS implements
      * Discover wireless link distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessDistance(): array
     {
@@ -234,7 +236,7 @@ class Tachyon extends OS implements
      * Discover wireless SNR.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessSnr(): array
     {
