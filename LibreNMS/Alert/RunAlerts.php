@@ -282,7 +282,7 @@ class RunAlerts
      * @param  int  $rule  Rule-ID
      * @return bool
      */
-    public function isRuleValid($device_id, $rule)
+    public function isRuleValid($device_id, $rule): bool
     {
         if (empty($this->rulescache[$device_id])) {
             foreach (AlertRule::enabled()->forDevice(DeviceCache::get($device_id))->get() as $chk) {
@@ -302,7 +302,7 @@ class RunAlerts
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
      * @return bool
      */
-    public function issueAlert($alert, ?array $transportOverride = null)
+    public function issueAlert($alert, ?array $transportOverride = null): bool
     {
         $rule = AlertRule::query()->find($alert['rule_id']);
 
@@ -904,7 +904,7 @@ class RunAlerts
      * @param  int  $device  Device-ID
      * @return bool
      */
-    public function isParentDown($device)
+    public function isParentDown($device): bool
     {
         $parent_count = dbFetchCell('SELECT count(*) from `device_relationships` WHERE `child_device_id` = ?', [$device]);
         if (! $parent_count) {

@@ -60,7 +60,7 @@ class Plugins
      *
      * @return bool
      */
-    public static function start()
+    public static function start(): bool
     {
         if (! is_null(self::$plugins)) {
             return false;

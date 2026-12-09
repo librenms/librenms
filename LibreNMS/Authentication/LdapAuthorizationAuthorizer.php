@@ -83,7 +83,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         }
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         if (isset($credentials['username']) && $this->userExists($credentials['username'])) {
             return true;
@@ -97,7 +97,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         throw new AuthenticationException();
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         if ($this->authLdapSessionCacheGet('user_exists')) {
             return true;

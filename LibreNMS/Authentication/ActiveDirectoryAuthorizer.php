@@ -21,7 +21,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
     protected ?Connection $ldap_connection = null;
     protected $is_bound = false; // this variable tracks if bind has been called so we don't call it multiple times
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $this->connect();
 
@@ -113,7 +113,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         return (int) $entries['count'] > 0;
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         $connection = $this->getConnection();
 

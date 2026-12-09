@@ -14,7 +14,7 @@ class LdapAuthorizer extends AuthorizerBase
     protected ?Connection $ldap_connection = null;
     private $userloginname = '';
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $connection = $this->getLdapConnection(true);
 
@@ -75,7 +75,7 @@ class LdapAuthorizer extends AuthorizerBase
         throw new AuthenticationException();
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         try {
             $connection = $this->getLdapConnection();

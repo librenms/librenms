@@ -70,7 +70,7 @@ class InstallationController extends Controller
      *
      * @return bool if all previous steps have been completed
      */
-    final protected function initInstallStep()
+    final protected function initInstallStep(): bool
     {
         $this->filterActiveSteps();
         $this->configureDatabase();
