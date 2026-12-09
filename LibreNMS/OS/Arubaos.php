@@ -169,7 +169,7 @@ class Arubaos extends OS implements
         return Number::cast($channel) & 255; // mask off the channel width information
     }
 
-    private function discoverInstantRadio(WirelessSensorType $type, $oid, $desc = 'Radio %s')
+    private function discoverInstantRadio(WirelessSensorType $type, string $oid, string $desc = 'Radio %s')
     {
         $data = SnmpQuery::numeric()->walk("AI-AP-MIB::$oid")->groupByIndex(1); // group by radio index
 

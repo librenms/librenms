@@ -74,7 +74,7 @@ class QueryBuilderFilter implements \JsonSerializable
         $this->generateTableFilter();
     }
 
-    private function generateMacroFilter($config_location)
+    private function generateMacroFilter(string $config_location)
     {
         $macros = LibrenmsConfig::get($config_location, []);
         krsort($macros);

@@ -135,7 +135,7 @@ class TopDevicesController extends WidgetController
      * @param  string|null  $url  graph link, defaults to the device overview
      * @return array
      */
-    private function standardRow($device, $graph_type, ?string $url = null)
+    private function standardRow($device, string $graph_type, ?string $url = null)
     {
         return [
             Url::deviceLink($device, $device->shortDisplayName()),

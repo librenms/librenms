@@ -82,7 +82,7 @@ class Notification extends Model
      * @param  string  $name
      * @param  bool  $enabled
      */
-    private function setAttrib($name, bool $enabled): bool
+    private function setAttrib(string $name, bool $enabled): bool
     {
         if ($enabled === true) {
             $this->attribs()->firstOrCreate([

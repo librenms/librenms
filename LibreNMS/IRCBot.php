@@ -250,7 +250,7 @@ class IRCBot
 
     //end connect_alert()
 
-    private function read($buff)
+    private function read(string $buff)
     {
         $r = fread($this->socket[$buff], 8192);
         $this->buff[$buff] .= $r;

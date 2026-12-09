@@ -337,7 +337,7 @@ class GraphController extends WidgetController
         return $this->settings;
     }
 
-    private function convertLegacySettingId($setting, $key)
+    private function convertLegacySettingId($setting, string $key)
     {
         if ($setting && ! is_numeric($setting)) {
             $data = json_decode((string) $setting, true);

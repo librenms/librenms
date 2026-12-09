@@ -63,7 +63,7 @@ class LoadUserPreferences
      * @param  string  $pref
      * @param  callable  $callable
      */
-    private function setPreference($request, $pref, $callable)
+    private function setPreference($request, string $pref, $callable)
     {
         $value = $request->session()->get("preferences.$pref");
         if ($value !== null) {
