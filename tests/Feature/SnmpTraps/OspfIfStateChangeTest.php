@@ -68,7 +68,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'down');
+        $this->assertEquals('down', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state DesignatedRouter
@@ -98,7 +98,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'designatedRouter');
+        $this->assertEquals('designatedRouter', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state backupDesignatedRouter
@@ -127,7 +127,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'backupDesignatedRouter');
+        $this->assertEquals('backupDesignatedRouter', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state otherDesignatedRouter
@@ -156,7 +156,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'otherDesignatedRouter');
+        $this->assertEquals('otherDesignatedRouter', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state pointToPoint
@@ -185,7 +185,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'pointToPoint');
+        $this->assertEquals('pointToPoint', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state waiting
@@ -214,7 +214,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'waiting');
+        $this->assertEquals('waiting', $ospfIf->ospfIfState);
     }
 
     //Test OSPF interface state loopback
@@ -243,6 +243,6 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfIf = $ospfIf->fresh();
-        $this->assertEquals($ospfIf->ospfIfState, 'loopback');
+        $this->assertEquals('loopback', $ospfIf->ospfIfState);
     }
 }
