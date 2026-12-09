@@ -206,7 +206,7 @@ class TwoFactor
      * @param  bool  $counter  if type is counter (false for time based)
      * @return string
      */
-    public static function generateUri($username, $key, $counter = false)
+    public static function generateUri($username, $key, $counter = false): string
     {
         $title = 'LibreNMS:' . urlencode($username);
 
