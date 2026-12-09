@@ -212,8 +212,8 @@ final class RancidProviderTest extends TestCase
 
         $groups = $provider->diff($this->makeDevice(), $old, $new);
 
-        $deleted = array_values(array_filter($groups, fn ($g): bool => $g['type'] === 'DELETED'));
-        $inserted = array_values(array_filter($groups, fn ($g): bool => $g['type'] === 'INSERTED'));
+        $deleted = array_values(array_filter($groups, fn (array $g): bool => $g['type'] === 'DELETED'));
+        $inserted = array_values(array_filter($groups, fn (array $g): bool => $g['type'] === 'INSERTED'));
 
         $this->assertNotEmpty($deleted);
         $this->assertNotEmpty($inserted);
@@ -470,7 +470,7 @@ final class RancidProviderTest extends TestCase
         $this->assertSame([], $provider->diff($this->makeDevice(), $ids[1], $ids[0]));
 
         $groups = $provider->diff($this->makeDevice(), $ids[2], $ids[1]);
-        $texts = array_map(fn ($g): string => $g['type'] . ' ' . ($g['original'][0]['line'] ?? $g['revised'][0]['line']) . ' ' . ($g['original'][0]['text'] ?? $g['revised'][0]['text']), $groups);
+        $texts = array_map(fn (array $g): string => $g['type'] . ' ' . ($g['original'][0]['line'] ?? $g['revised'][0]['line']) . ' ' . ($g['original'][0]['text'] ?? $g['revised'][0]['text']), $groups);
         $this->assertSame([
             'COMMON 6 e',
             'COMMON 7 f',

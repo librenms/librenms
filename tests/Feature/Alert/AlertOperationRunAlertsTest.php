@@ -69,7 +69,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Segment should fire once, then be held off by its timer');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'The due segment\'s transport should be notified'
         );
 
@@ -100,7 +100,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertSame(
             ['mail'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'Only the segment whose timer is due should be notified'
         );
     }
@@ -118,7 +118,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertEqualsCanonicalizing(
             ['mail', 'slack'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'Both due segments should be notified in a single cycle'
         );
     }
@@ -208,7 +208,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
         $runAlerts->runAcks();
 
-        $acks = array_values(array_filter($objs, static fn ($obj): bool => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
+        $acks = array_values(array_filter($objs, static fn (array $obj): bool => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
         $this->assertNotEmpty($acks, 'An acknowledgement notification must be sent');
         $this->assertStringContainsString('Planned maintenance', $acks[0]['alert_notes']);
     }
@@ -772,7 +772,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
 
         $this->assertEmpty(
-            array_filter($objs, fn ($obj): bool => (int) $obj['state'] === AlertState::RECOVERED),
+            array_filter($objs, fn (array $obj): bool => (int) $obj['state'] === AlertState::RECOVERED),
             'A recovered entity must not get a recovery notification when its problem was never sent'
         );
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The unnotified recovered fault must still be closed');
@@ -1062,7 +1062,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Alert must fire as soon as parent recovers with child still down');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'The correct transport should be notified on the first unsuppressed cycle'
         );
 
@@ -1161,7 +1161,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
-        $this->assertSame(['api'], array_map(static fn ($t) => $t['transport_type'], $captured[0]));
+        $this->assertSame(['api'], array_map(static fn (array $t) => $t['transport_type'], $captured[0]));
 
         $captured = $this->runAlertsCapturing(2);
         $this->assertCount(0, $captured, 'The catch-up must only fire once');
@@ -1227,7 +1227,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured);
-        $types = array_map(static fn ($t) => $t['transport_type'], $captured[0]);
+        $types = array_map(static fn (array $t) => $t['transport_type'], $captured[0]);
         sort($types);
         $this->assertSame(['api', 'mail'], $types, 'The missed step goes out together with the step that is due after the window');
     }
