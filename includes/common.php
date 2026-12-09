@@ -209,16 +209,18 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
         }
         $alias = trim((string) ($port['ifAlias'] ?? ''));
 
-        // An explicit alias wins, even when it now equals the port's ifDescr
-        if ($alias !== '' && isset($maps['ifAlias'][$alias])) {
-            return $maps['ifAlias'][$alias];
+        if ($alias === '') {
+            return $maps['ifAliasFallback'][$descr] ?? null;
         }
 
-        if ($alias !== '' && $alias !== $descr) {
-            return null;
+        if ($alias !== $descr) {
+            return $maps['ifAlias'][$alias] ?? null;
         }
 
-        return $maps['ifAliasFallback'][$descr] ?? null;
+        // The alias equals ifDescr: it may be a stored fallback restored by an OS hook or a device that copies
+        // ifDescr into ifAlias. The port stored under that ifDescr wins; otherwise an explicit alias with the
+        // same value (e.g. the port's ifDescr was renamed to its alias).
+        return $maps['ifAliasFallback'][$descr] ?? $maps['ifAlias'][$alias] ?? null;
     }
 
     // get the port association key
