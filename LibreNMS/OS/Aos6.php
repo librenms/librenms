@@ -312,6 +312,8 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
 
     /**
      * AOS6 exposes configured RADIUS servers, not the server used by each session.
+     *
+     * @param  string[]  $serverOids
      */
     private function getNacRadiusServers(string $tableOid, array $serverOids): string
     {

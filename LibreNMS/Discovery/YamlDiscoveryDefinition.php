@@ -345,6 +345,9 @@ class YamlDiscoveryDefinition
         return YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml, $fetchedData);
     }
 
+    /**
+     * @param  array<string, mixed>  $yaml
+     */
     private function preFetch(array $yaml): array
     {
         $data = $yaml['additional_oids'] ?? $yaml['pre-cache'] ?? [];

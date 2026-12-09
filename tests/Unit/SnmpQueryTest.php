@@ -32,6 +32,11 @@ class SnmpQueryTest extends TestCase
         $this->device = $this->makeDeviceWithSnmpConfig();
     }
 
+    /**
+     * @param  array<string, string|null>  $secretData
+     * @param  array<string, int>  $settings
+     * @param  array<string, int>  $deviceAttrs
+     */
     private function makeDeviceWithSnmpConfig(array $secretData = [], array $settings = [], array $deviceAttrs = [], \LibreNMS\Enum\SecretType $secretType = \LibreNMS\Enum\SecretType::SnmpCommunity): Device
     {
         $device = new Device(array_merge(['hostname' => '10.1.2.3'], $deviceAttrs));

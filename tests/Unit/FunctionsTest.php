@@ -166,6 +166,9 @@ final class FunctionsTest extends TestCase
         $this->assertArrayNotHasKey('ifAlias', $port);
     }
 
+    /**
+     * @param  array<string, int>  $attribs
+     */
     private function fakeDeviceWithAttribs(array $attribs): array
     {
         $device = new Device(['hostname' => 'test.example.com']);
