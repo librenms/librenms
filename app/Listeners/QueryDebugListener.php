@@ -22,7 +22,6 @@ class QueryDebugListener
      * Handle the event.
      *
      * @param  QueryExecuted  $query
-     * @return void
      */
     public function handle(QueryExecuted $query): void
     {

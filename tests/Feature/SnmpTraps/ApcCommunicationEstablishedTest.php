@@ -29,8 +29,6 @@ final class ApcCommunicationEstablishedTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcCommunicationEstablished handle
-     *
-     * @return void
      */
     public function testApcCommunicationEstablished(): void
     {

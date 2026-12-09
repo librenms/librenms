@@ -64,7 +64,6 @@ abstract class WidgetController extends Controller
 
     /**
      * @param  Request  $request
-     * @return View
      */
     public function getSettingsView(Request $request): View
     {
@@ -115,7 +114,6 @@ abstract class WidgetController extends Controller
      * Get the settings (with defaults applied)
      *
      * @param  bool  $settingsView
-     * @return array
      */
     public function getSettings($settingsView = false): array
     {
@@ -146,7 +144,6 @@ abstract class WidgetController extends Controller
      * @param  string  $title
      * @param  array  $settings
      * @param  string  $status
-     * @return JsonResponse
      */
     private function formatResponse($view, $title, $settings, $status = 'ok'): JsonResponse
     {

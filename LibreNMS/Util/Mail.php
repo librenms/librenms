@@ -73,7 +73,6 @@ class Mail
      * @param  bool  $html
      * @param  bool  $bcc
      * @param  bool|null  $embedGraphs
-     * @return bool
      *
      * @throws \PHPMailer\PHPMailer\Exception if delivery fails
      */

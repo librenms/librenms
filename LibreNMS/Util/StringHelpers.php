@@ -154,7 +154,6 @@ class StringHelpers
      * Check if variable can be cast to a string
      *
      * @param  mixed  $var
-     * @return bool
      */
     public static function isStringable($var): bool
     {

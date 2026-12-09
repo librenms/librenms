@@ -55,7 +55,6 @@ class Scheduler extends BaseValidation
 
     /**
      * @param  Validator  $validator
-     * @return array
      */
     private function generateCommands(Validator $validator): array
     {

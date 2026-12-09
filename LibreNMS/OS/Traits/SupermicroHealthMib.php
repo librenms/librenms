@@ -48,7 +48,7 @@ trait SupermicroHealthMib
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorHighLimit',
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorLowLimit',
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorMonitor',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         foreach ($data as $index => $monitor) {
             if (($monitor['SUPERMICRO-HEALTH-MIB::smHealthMonitorMonitor'] ?? null) !== 'true') {

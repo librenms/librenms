@@ -327,6 +327,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function convertSnmpToSnmprec(SnmpResponse $snmpData): array
     {
         $result = [];
+        $hexString = false;
 
         foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
             if ($line === '') {
@@ -335,9 +336,13 @@ class DevCollectSnmprec extends LnmsCommand
 
             if (preg_match('/^\.[.\d]+ =/', $line)) {
                 $parsed = $this->parseOidLine($line);
+                $hexString = $parsed !== null && preg_match('/^\.[.\d]+ = (Wrong Type \(should be [^)]+\): )?Hex-STRING:/', $line);
                 if ($parsed !== null) {
                     $result[] = $parsed;
                 }
+            } elseif ($hexString && preg_match('/^([\dA-Fa-f]{2} ?)+$/', $line)) {
+                // net-snmp wraps a Hex-STRING every 16 bytes, the next lines are more bytes, not text
+                $result[array_key_last($result)] .= str_replace(' ', '', $line);
             } else {
                 $this->appendContinuationLine($result, $line);
             }

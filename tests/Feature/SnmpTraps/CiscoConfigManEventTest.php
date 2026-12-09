@@ -32,8 +32,6 @@ final class CiscoConfigManEventTest extends SnmpTrapTestCase
 {
     /**
      * Test CiscoConfigManEvent trap handles
-     *
-     * @return void
      */
     #[TestDox('Cisco Config Man Event')]
     public function testCiscoConfigManEvent(): void

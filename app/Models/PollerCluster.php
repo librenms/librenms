@@ -57,7 +57,6 @@ class PollerCluster extends Model
 
     /**
      * @param  array|string  $groups
-     * @return void
      */
     public function setPollerGroupsAttribute($groups): void
     {

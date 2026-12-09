@@ -78,7 +78,6 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
 
     /**
      * @param  string  $log_file
-     * @return array
      */
     private function generateCommands($log_file): array
     {

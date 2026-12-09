@@ -52,6 +52,14 @@ final class SensorDiscoveryMethodsTest extends TestCase
         $this->assertSame([], $os->called);
     }
 
+    public function testSensorsAreTaggedWithTheirSource(): void
+    {
+        $os = $this->makeOs();
+
+        $this->assertSame(['state-states', 'humidity-anything'], $os->discoverSensors([SensorType::State])
+            ->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_source")->values()->all());
+    }
+
     /**
      * @param  list<SensorType>  $types
      * @return list<string>
@@ -87,7 +95,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors(SensorType::State)]
+            #[DiscoversSensors('states', SensorType::State)]
             protected function discoverStates(): Collection
             {
                 $this->called[] = 'states';
@@ -98,7 +106,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors(SensorType::Temperature)]
+            #[DiscoversSensors('mislabeled', SensorType::Temperature)]
             protected function discoverMislabeled(): Collection
             {
                 $this->called[] = 'mislabeled';
@@ -109,7 +117,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors]
+            #[DiscoversSensors('anything')]
             protected function discoverAnything(): Collection
             {
                 $this->called[] = 'anything';

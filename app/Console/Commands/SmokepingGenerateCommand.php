@@ -74,8 +74,6 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(Binaries $binaries): int
     {
@@ -127,7 +125,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Build and output the target configuration
      *
      * @param  Collection<Device>  $devices
-     * @return int
      */
     public function buildTargetsConfiguration(Collection $devices): int
     {
