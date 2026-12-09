@@ -367,7 +367,7 @@ class RancidProvider implements ConfigBackupProvider
             return $content;
         }
 
-        return implode("\n", array_filter(explode("\n", $content), fn ($line): bool => ! $this->isComment($line)));
+        return implode("\n", array_filter(explode("\n", $content), fn (string $line): bool => ! $this->isComment($line)));
     }
 
     /**
