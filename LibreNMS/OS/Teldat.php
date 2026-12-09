@@ -92,8 +92,7 @@ class Teldat extends OS implements
                         40,
                         null,
                         30,
-                        $index,
-                        null
+                        $index
                     );
                 }
             }

@@ -292,8 +292,7 @@ class Pmp extends OS implements
                 $rssi_oid,
                 'pmp',
                 0,
-                'Cambium RSSI',
-                null
+                'Cambium RSSI'
             ),
         ];
     }
@@ -316,8 +315,7 @@ class Pmp extends OS implements
                 '.1.3.6.1.4.1.161.19.3.2.2.21.0', // WHISP-SM-MIB::radioDbmInt.0
                 'pmp-rx',
                 0,
-                'Cambium Receive Power',
-                null
+                'Cambium Receive Power'
             ),
         ];
     }
@@ -358,8 +356,7 @@ class Pmp extends OS implements
                 $snr_horizontal,
                 'pmp-h',
                 0,
-                'Cambium SNR Horizontal',
-                null
+                'Cambium SNR Horizontal'
             ),
             new WirelessSensor(
                 WirelessSensorType::Snr,
@@ -367,8 +364,7 @@ class Pmp extends OS implements
                 $snr_vertical,
                 'pmp-v',
                 0,
-                'Cambium SNR Vertical',
-                null
+                'Cambium SNR Vertical'
             ),
         ];
     }
@@ -425,8 +421,7 @@ class Pmp extends OS implements
                 $lowdownlink,
                 'pmp-downlink',
                 0,
-                '1m Downlink Utilization',
-                null
+                '1m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -434,8 +429,7 @@ class Pmp extends OS implements
                 $lowuplink,
                 'pmp-uplink',
                 0,
-                '1m Uplink Utilization',
-                null
+                '1m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -443,8 +437,7 @@ class Pmp extends OS implements
                 $meddownlink,
                 'pmp-downlink',
                 1,
-                '5m Downlink Utilization',
-                null
+                '5m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -452,8 +445,7 @@ class Pmp extends OS implements
                 $meduplink,
                 'pmp-uplink',
                 1,
-                '5m Uplink Utilization',
-                null
+                '5m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -461,8 +453,7 @@ class Pmp extends OS implements
                 $highdownlink,
                 'pmp-downlink',
                 2,
-                '15m Downlink Utilization',
-                null
+                '15m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -470,8 +461,7 @@ class Pmp extends OS implements
                 $highuplink,
                 'pmp-uplink',
                 2,
-                '15m Uplink Utilization',
-                null
+                '15m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -479,8 +469,7 @@ class Pmp extends OS implements
                 $muSectorDownlink,
                 'pmp-450m-sector-downlink',
                 0,
-                'MU-MIMO Downlink Sector utilization',
-                null
+                'MU-MIMO Downlink Sector utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -488,8 +477,7 @@ class Pmp extends OS implements
                 $muDownlink,
                 'pmp-450m-downlink',
                 0,
-                'MU-MIMO Downlink Utilization',
-                null
+                'MU-MIMO Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -497,8 +485,7 @@ class Pmp extends OS implements
                 $suDownlink,
                 'pmp-450m-su-downlink',
                 0,
-                'SU-MIMO Downlink Utilization',
-                null
+                'SU-MIMO Downlink Utilization'
             ),
         ];
     }
@@ -524,8 +511,7 @@ class Pmp extends OS implements
                 $ssr,
                 'pmp',
                 0,
-                'Cambium Signal Strength Ratio',
-                null
+                'Cambium Signal Strength Ratio'
             ),
         ];
     }
@@ -590,8 +576,7 @@ class Pmp extends OS implements
                 $registeredSM,
                 'pmp',
                 0,
-                'Client Count',
-                null
+                'Client Count'
             ),
         ];
     }
@@ -615,8 +600,7 @@ class Pmp extends OS implements
                 $fecCRCError,
                 'pmp-fecCRCError',
                 0,
-                'CRC Errors',
-                null
+                'CRC Errors'
             ),
             new WirelessSensor(
                 WirelessSensorType::Errors,
@@ -624,8 +608,7 @@ class Pmp extends OS implements
                 $fecOutErrorsCount,
                 'pmp-fecOutErrorsCount',
                 0,
-                'Out Error Count',
-                null
+                'Out Error Count'
             ),
             new WirelessSensor(
                 WirelessSensorType::Errors,
@@ -633,8 +616,7 @@ class Pmp extends OS implements
                 $fecInErrorsCount,
                 'pmp-fecInErrorsCount',
                 0,
-                'In Error Count',
-                null
+                'In Error Count'
             ),
         ];
     }

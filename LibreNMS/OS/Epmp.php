@@ -379,8 +379,7 @@ class Epmp extends OS implements
                 $rssi_oid,
                 'epmp',
                 0,
-                'Cambium ePMP RSSI',
-                null
+                'Cambium ePMP RSSI'
             ),
         ];
     }
@@ -439,8 +438,7 @@ class Epmp extends OS implements
                 $snr,
                 'epmp',
                 0,
-                'Cambium ePMP SNR',
-                null
+                'Cambium ePMP SNR'
             ),
         ];
     }
@@ -462,8 +460,7 @@ class Epmp extends OS implements
                 $frequency,
                 'epmp',
                 0,
-                'Cambium ePMP Frequency',
-                null
+                'Cambium ePMP Frequency'
             ),
         ];
     }
@@ -485,8 +482,7 @@ class Epmp extends OS implements
                 $registeredSM,
                 'epmp',
                 0,
-                'Client Count',
-                null
+                'Client Count'
             ),
         ];
     }
