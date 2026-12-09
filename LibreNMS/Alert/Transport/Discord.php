@@ -36,6 +36,9 @@ use LibreNMS\Util\Http;
 
 class Discord extends Transport
 {
+    /**
+     * @var array<string, string>
+     */
     private array $embedFieldTranslations = [
         'name' => 'Rule Name',
     ];

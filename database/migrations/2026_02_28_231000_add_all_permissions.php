@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
+    /**
+     * @var string[]
+     */
     private array $permissions = [
         'alert.delete',
         'alert.detail',

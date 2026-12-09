@@ -43,6 +43,9 @@ use Session;
 
 class UserPreferencesController extends Controller implements HasMiddleware
 {
+    /**
+     * @var string[]
+     */
     private array $cachedPreferences = ['locale', 'site_style', 'timezone'];
 
     public static function middleware(): array

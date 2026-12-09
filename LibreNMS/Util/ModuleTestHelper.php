@@ -55,6 +55,9 @@ class ModuleTestHelper
 
     // Definitions
     // ignore these when dumping all modules
+    /**
+     * @var string[]
+     */
     private array $exclude_from_all = ['arp-table', 'availability', 'fdb-table'];
 
     /**

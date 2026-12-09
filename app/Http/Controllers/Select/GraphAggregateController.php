@@ -34,6 +34,9 @@ use Illuminate\Support\Str;
 
 class GraphAggregateController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
     private array $rules = [
         'limit' => 'int',
         'page' => 'int',

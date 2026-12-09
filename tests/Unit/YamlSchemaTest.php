@@ -43,6 +43,9 @@ use Symfony\Component\Yaml\Yaml;
 #[Group('yaml')]
 final class YamlSchemaTest extends TestCase
 {
+    /**
+     * @var string[]
+     */
     private array $excluded = [
         '/os_detection/default.yaml',
         '/os_detection/generic.yaml',

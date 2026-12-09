@@ -34,16 +34,25 @@ class CiHelper
     private ?array $changed = null;
     private ?array $os = null;
     private array $unitEnv = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $duskEnv = ['APP_ENV' => 'testing'];
     private ?array $excludedPhpunitGroups = null;
     private ?Snmpsim $snmpsim = null;
 
+    /**
+     * @var array<string, bool>
+     */
     private array $completedChecks = [
         'lint' => false,
         'style' => false,
         'unit' => false,
         'web' => false,
     ];
+    /**
+     * @var array<string, array<string, bool>>
+     */
     private array $ciDefaults = [
         'quiet' => [
             'lint' => true,
@@ -52,6 +61,9 @@ class CiHelper
             'web' => false,
         ],
     ];
+    /**
+     * @var array<string, bool>
+     */
     private array $flags = [
         'lint_enable' => true,
         'style_enable' => true,

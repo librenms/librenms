@@ -62,6 +62,9 @@ class IRCBot
 
     private $chan = [];
 
+    /**
+     * @var string[]
+     */
     private array $commands = [
         'auth',
         'quit',
