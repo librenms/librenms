@@ -62,6 +62,6 @@ class DeviceRelatedModel extends BaseModel
      */
     public function device(): BelongsTo
     {
-        return new BelongsToCachedDevice(Device::query(), $this, 'device_id', 'device_id', 'device');
+        return new BelongsToCachedDevice($this->newRelatedInstance(Device::class)->newQuery(), $this, 'device_id', 'device_id', 'device');
     }
 }
