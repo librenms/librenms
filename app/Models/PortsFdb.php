@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LibreNMS\Interfaces\Models\Keyable;
+use LibreNMS\Util\Mac;
 
 /**
  * @property-read int|null $mac_count
@@ -15,8 +17,19 @@ class PortsFdb extends PortRelatedModel implements Keyable
 {
     use HasFactory, Filterable;
 
-    /** @var list<string> */
-    protected array $filterable = ['vlan'];
+    /**
+     * Columns that may be filtered on, see App\Http\Controllers\Api\V1\FdbEntryController for the v1 API.
+     *
+     * @var list<string>
+     */
+    protected array $filterable = [
+        'ports_fdb_id',
+        'device_id',
+        'port_id',
+        'mac_address',
+        'vlan',
+        'search',
+    ];
     protected $table = 'ports_fdb';
     protected $primaryKey = 'ports_fdb_id';
     public $timestamps = true;
@@ -55,5 +68,16 @@ class PortsFdb extends PortRelatedModel implements Keyable
     public function ipv6Addresses(): HasMany
     {
         return $this->hasMany(Ipv6Nd::class, 'mac_address', 'mac_address');
+    }
+
+    /**
+     * The v1 API search filter: MAC address in any common notation.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $normalize = fn (mixed $mac): mixed => is_string($mac) ? Mac::searchHex($mac) : $mac;
+        $mac = is_array($value) ? array_map($normalize, $value) : $normalize($value);
+
+        $this->applyFilterSearch(['mac_address'], $query, $mac, $config);
     }
 }

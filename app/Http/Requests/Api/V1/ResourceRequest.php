@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Illuminate\Validation\ValidationException;
+use LibreNMS\Util\Mac;
 
 /**
  * JSON:API query parameters for a v1 resource: include, fields, sort, filter and page.
@@ -135,6 +136,35 @@ class ResourceRequest extends FormRequest
         return function (mixed $value, string $operator) use ($convert): int|array|null {
             if (! in_array($operator, ['eq', 'neq', 'in', 'not_in'], true)) {
                 return null;
+            }
+
+            if (! is_array($value)) {
+                return $convert($value);
+            }
+
+            $values = array_map($convert, array_values($value));
+
+            return in_array(null, $values, true) ? null : $values;
+        };
+    }
+
+    /**
+     * Converts MAC addresses in any common notation to the stored 12 digit hex form.
+     * Partial addresses are allowed for the pattern operators.
+     *
+     * @return Closure(mixed, string): (string|list<string>|null)
+     */
+    public static function macAddressFilter(): Closure
+    {
+        $convert = function (mixed $value): ?string {
+            $mac = Mac::searchHex((string) $value);
+
+            return ctype_xdigit($mac) && strlen($mac) <= 12 ? $mac : null;
+        };
+
+        return function (mixed $value, string $operator) use ($convert): string|array|null {
+            if (in_array($operator, ['is_empty', 'is_not_empty'], true)) {
+                return '';
             }
 
             if (! is_array($value)) {
