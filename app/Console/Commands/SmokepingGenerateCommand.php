@@ -315,7 +315,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  array  ...$blocks  Blocks of smokeping configuration arranged in arrays of strings
      * @return int
      */
-    private function render(...$blocks)
+    private function render(...$blocks): int
     {
         foreach (array_merge(...$blocks) as $line) {
             $this->line($line);
