@@ -67,7 +67,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @return string
      *
      * @throws IpmiConnectionFailed
      */
@@ -145,7 +144,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $args
-     * @param  string|null  $type
      * @return string[]
      */
     private function createCommand(array $args = [], ?string $type = null): array
@@ -194,8 +192,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @param  string|null  $ipmi_type
-     * @return ProcessResult
      */
     private function runCommand(array $commands, ?string $ipmi_type = null): ProcessResult
     {

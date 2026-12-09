@@ -30,7 +30,7 @@ final class RoutesTest extends DBTestCase
         $this->app->bind(SnmpQueryBuilder::class, function () {
             $query = Mockery::mock(SnmpQueryBuilder::class);
             $query->shouldReceive('hideMib')->andReturnSelf();
-            $query->shouldReceive('walk', 'get')->andReturnUsing(fn () => new SnmpResponse([]));
+            $query->shouldReceive('walk', 'get')->andReturnUsing(fn (): SnmpResponse => new SnmpResponse([]));
 
             return $query;
         });
@@ -144,7 +144,7 @@ final class RoutesTest extends DBTestCase
 
     public function testPersistenceDoesNotDispatchEloquentEvents(): void
     {
-        $events = array_map(fn ($event) => "eloquent.$event: " . Route::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
+        $events = array_map(fn (string $event): string => "eloquent.$event: " . Route::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
         Event::fake($events);
 
         $this->discover([$this->route()]);

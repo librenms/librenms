@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -163,15 +161,13 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
         //
     }
 
-    private function renameIndex($table, $old, $new, array $fields, $unique = false)
+    private function renameIndex(string $table, string $old, string $new, array $fields, bool $unique = false)
     {
         // skip pre-existing new index
         if (! Schema::hasIndex($table, $new)) {

@@ -194,7 +194,7 @@ class BitsGraphTest extends TestCase
     public function test_it_checks_port_permissions_even_when_an_unrelated_device_is_requested(): void
     {
         $this->actingAs(User::factory()->create());
-        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($port) => $port instanceof Port && $port->port_id === $this->port->port_id))->once()->andReturn(false);
+        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($port): bool => $port instanceof Port && $port->port_id === $this->port->port_id))->once()->andReturn(false);
 
         $this->assertFalse($this->graph(['device' => Device::factory()->create()->device_id])->authorize());
     }

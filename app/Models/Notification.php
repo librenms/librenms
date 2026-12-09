@@ -62,9 +62,6 @@ class Notification extends Model
 
     /**
      * Mark this notification as read or unread
-     *
-     * @param  bool  $enabled
-     * @return bool
      */
     public function markRead(bool $enabled = true): bool
     {
@@ -81,10 +78,8 @@ class Notification extends Model
 
     /**
      * @param  string  $name
-     * @param  bool  $enabled
-     * @return bool
      */
-    private function setAttrib($name, bool $enabled): bool
+    private function setAttrib(string $name, bool $enabled): bool
     {
         if ($enabled === true) {
             $this->attribs()->firstOrCreate([
@@ -104,7 +99,6 @@ class Notification extends Model
 
     /**
      * @param  Builder<Notification>  $query
-     * @param  User  $user
      * @return mixed
      */
     protected function scopeIsUnread(Builder $query, User $user)

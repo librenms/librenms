@@ -105,7 +105,6 @@ function inet6_ntop($ip)
  * If hostname is an ip, use return sysName
  *
  * @param  array  $device  (uses hostname and sysName fields)
- * @return string
  */
 function format_hostname($device): string
 {
@@ -294,9 +293,6 @@ function mw_to_dbm($value)
 }
 
 /**
- * @param  mixed  $value
- * @param  mixed  $default
- * @param  int|null  $min
  * @return mixed
  */
 function set_null(mixed $value, mixed $default = null, ?int $min = null)
@@ -346,9 +342,8 @@ function ieee754_to_decimal($value)
             $mantissa_value += 2 ** -($i + 1);
         }
     }
-    $value = (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 
-    return $value;
+    return (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 }
 
 /**

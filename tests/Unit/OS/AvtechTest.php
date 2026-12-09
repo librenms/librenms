@@ -87,7 +87,7 @@ final class AvtechTest extends InMemoryDbTestCase
      */
     private function otherProducts(?string $mib): array
     {
-        return array_values(array_filter($this->walked, fn (string $oid) => (str_contains($oid, 'ROOMALERT') || str_contains($oid, 'TEMPAGER') || str_starts_with($oid, '.1.3.6.1.4.1.20916.'))
+        return array_values(array_filter($this->walked, fn (string $oid): bool => (str_contains($oid, 'ROOMALERT') || str_contains($oid, 'TEMPAGER') || str_starts_with($oid, '.1.3.6.1.4.1.20916.'))
             && ($mib === null || ! str_starts_with($oid, $mib))));
     }
 

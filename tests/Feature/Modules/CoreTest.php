@@ -54,7 +54,7 @@ final class CoreTest extends InMemoryDbTestCase
         $this->app->instance(Fping::class, $fping);
 
         $datastore = Mockery::mock(DataStorageInterface::class);
-        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields) => $measurement == 'icmp-perf' && $fields['avg'] == 2.5);
+        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields): bool => $measurement == 'icmp-perf' && $fields['avg'] == 2.5);
         $this->app->instance('Datastore', $datastore);
 
         $os = $this->os($device);

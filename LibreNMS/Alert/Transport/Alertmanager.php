@@ -67,7 +67,7 @@ class Alertmanager extends Transport
                 // Dynamic label: try to resolve value from alert data, faults, or fall back to literal
                 $resolved = $alert_data[$value] ?? current(array_filter(
                     array_column($alert_data['faults'] ?? [], $value),
-                    fn ($v) => ! empty($v)
+                    fn ($v): bool => ! empty($v)
                 )) ?: $value;
 
                 $data[0]['labels'][$label] = strip_tags((string) $resolved);

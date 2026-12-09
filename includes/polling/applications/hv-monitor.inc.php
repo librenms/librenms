@@ -262,6 +262,6 @@ $app->data = $app_data;
 unset($return_data['hv']);
 $metrics = collect(Arr::dot($return_data))
     ->reject(fn ($value) => is_array($value))
-    ->mapWithKeys(fn ($value, $key) => [str_replace('.', '_', $key) => $value])
+    ->mapWithKeys(fn ($value, $key): array => [str_replace('.', '_', $key) => $value])
     ->all();
 update_application($app, 'OK', $metrics);

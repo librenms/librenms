@@ -61,7 +61,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_rrdtool_converts_values_to_the_units_of_the_series(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, 6) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, 6) === [
             'DEF:ds0avgraw=localhost/traffic.rrd:bytes:AVERAGE', 'CDEF:ds0avg=ds0avgraw,8,*', 'XPORT:ds0avg:ds0avg',
             'DEF:ds0minraw=localhost/traffic.rrd:low:MIN', 'CDEF:ds0min=ds0minraw,8,*', 'XPORT:ds0min:ds0min',
             'DEF:ds0maxraw=localhost/traffic.rrd:bytes:MAX', 'CDEF:ds0max=ds0maxraw,8,*', 'XPORT:ds0max:ds0max',
@@ -85,7 +85,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_a_formula_has_only_its_average(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, 6) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, 6) === [
             'DEF:ds0avg0f=localhost/traffic.rrd:xmt:AVERAGE', 'DEF:ds0avg1f=localhost/traffic.rrd:rcv:AVERAGE',
             'CDEF:ds0avg=ds0avg0f,ds0avg1f,-', 'XPORT:ds0avg:ds0avg',
         ]))->andReturn(['ds0avg' => [1200 => 1.0]]);
@@ -97,7 +97,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_a_sum_adds_up_the_averages_of_its_series_that_have_data(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, -2) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, -2) === [
             'CDEF:ds2avg=ds1avg,ds0avg,ds1avg,ADDNAN,ADDNAN', 'XPORT:ds2avg:ds2avg',
         ]))->andReturn([
             'ds0avg' => [1200 => 1.0], 'ds0min' => [1200 => 1.0], 'ds0max' => [1200 => 1.0],
@@ -120,7 +120,7 @@ class RrdSeriesReaderTest extends TestCase
     public function test_rrdtool_is_asked_for_at_least_its_minimum_of_rows(): void
     {
         $this->backend->shouldReceive('xport')->once()
-            ->with(Mockery::on(fn (array $options) => array_slice($options, 4, 2) === ['--maxrows', '10']))
+            ->with(Mockery::on(fn (array $options): bool => array_slice($options, 4, 2) === ['--maxrows', '10']))
             ->andReturn([]);
 
         $data = $this->reader()->read(['in' => new DataSeries($this->metric, 'in', 'In')], 1000, 1900, 1);

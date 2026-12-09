@@ -21,9 +21,6 @@ class MarkNotificationsRead
 
     /**
      * Handle the event.
-     *
-     * @param  UserCreated  $event
-     * @return void
      */
     public function handle(UserCreated $event): void
     {
@@ -32,7 +29,7 @@ class MarkNotificationsRead
         NotificationAttrib::query()->insert(Notification::whereNotExists(fn ($query) => $query->select(DB::raw(1))
             ->from('notifications_attribs')
             ->whereRaw('notifications.notifications_id = notifications_attribs.notifications_id')
-            ->where('notifications_attribs.user_id', $user->user_id))->get()->map(fn ($notif) => [
+            ->where('notifications_attribs.user_id', $user->user_id))->get()->map(fn ($notif): array => [
                 'notifications_id' => $notif->notifications_id,
                 'user_id' => $user->user_id,
                 'key' => 'read',

@@ -40,7 +40,7 @@ abstract class AggregateSelectController extends SelectController
 
     public function __invoke(Request $request): JsonResponse
     {
-        $groups = collect($this->groups)->map(fn (array $group) => [
+        $groups = collect($this->groups)->map(fn (array $group): array => [
             ...$group,
             'controller' => new $group['controller'](),
         ]);
@@ -78,8 +78,6 @@ abstract class AggregateSelectController extends SelectController
 
     /**
      * @param  Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}>  $paginator
-     * @param  bool  $hasMore
-     * @return JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {

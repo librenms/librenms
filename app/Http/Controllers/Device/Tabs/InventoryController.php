@@ -103,7 +103,7 @@ class InventoryController implements DeviceTab
         $grouped = $entities->groupBy('entPhysicalContainedIn');
 
         $allIndices = $entities->pluck('entPhysicalIndex')->flip();
-        $roots = $entities->filter(fn (EntPhysical $ent) => $ent->entPhysicalContainedIn == 0 || ! $allIndices->has($ent->entPhysicalContainedIn));
+        $roots = $entities->filter(fn (EntPhysical $ent): bool => $ent->entPhysicalContainedIn == 0 || ! $allIndices->has($ent->entPhysicalContainedIn));
 
         return $roots->map(fn (EntPhysical $root) => $this->buildNode($root, $grouped, $entityStates, $ports, $sensors, $device))->values()->all();
     }
@@ -123,7 +123,7 @@ class InventoryController implements DeviceTab
         \Illuminate\Database\Eloquent\Collection $sensors,
         Device $device
     ): array {
-        $entSensors = $sensors->filter(fn (Sensor $s) => $s->entPhysicalIndex == $ent->entPhysicalIndex || $s->sensor_index == $ent->entPhysicalIndex);
+        $entSensors = $sensors->filter(fn (Sensor $s): bool => $s->entPhysicalIndex == $ent->entPhysicalIndex || $s->sensor_index == $ent->entPhysicalIndex);
         $entState = $entityStates->get($ent->entPhysical_id);
         $port = $ent->ifIndex ? $ports->get($ent->ifIndex) : null;
 
@@ -223,7 +223,7 @@ class InventoryController implements DeviceTab
         $processors = $device->processors()->get()->keyBy('hrDeviceIndex');
         $ports = $device->ports()->get();
 
-        return $hrDevices->map(function ($hr) use ($processors, $ports) {
+        return $hrDevices->map(function ($hr) use ($processors, $ports): array {
             $processor = null;
             $port = null;
             $interfaceText = null;
@@ -232,7 +232,7 @@ class InventoryController implements DeviceTab
                 $processor = $processors->get($hr->hrDeviceIndex);
             } elseif ($hr->hrDeviceType === 'hrDeviceNetwork') {
                 $int = str_replace('network interface ', '', (string) $hr->hrDeviceDescr);
-                $port = $ports->first(fn (Port $p) => $p->ifDescr === $int || $p->ifName === $int);
+                $port = $ports->first(fn (Port $p): bool => $p->ifDescr === $int || $p->ifName === $int);
                 if ($port) {
                     $interfaceText = $port->port_descr_type ? $port->port_descr_type . ' (' . $int . ')' : $int;
                 }

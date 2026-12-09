@@ -97,6 +97,7 @@ class PortsController implements DeviceTab
         $tab = $this->parseTab($request);
         $this->detail = $tab == 'detail';
         $data = match ($tab) {
+            'nd' => [],
             'links' => $this->linksData($device),
             'transceivers' => $this->transceiversData($device),
             'xdsl' => $this->xdslData($device),
@@ -550,17 +551,17 @@ class PortsController implements DeviceTab
                 'key' => 'poe.status',
                 'label' => __('port.poe.filter.status'),
                 'type' => 'select',
-                'options' => $statuses->mapWithKeys(fn (PoeStatus $status) => [$status->value => $status->label()])->all(),
+                'options' => $statuses->mapWithKeys(fn (PoeStatus $status): array => [$status->value => $status->label()])->all(),
             ];
         }
 
-        $classes = $readings->pluck('class')->filter(fn (?int $class) => $class !== null)->unique()->sort();
+        $classes = $readings->pluck('class')->filter(fn (?int $class): bool => $class !== null)->unique()->sort();
         if ($classes->isNotEmpty()) {
             $fields[] = [
                 'key' => 'poe.class',
                 'label' => __('port.poe.filter.class'),
                 'type' => 'select',
-                'options' => $classes->mapWithKeys(fn (int $class) => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
+                'options' => $classes->mapWithKeys(fn (int $class): array => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
             ];
         }
 

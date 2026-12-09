@@ -24,7 +24,7 @@ class DevSimulate extends LnmsCommand
     /**
      * @var Snmpsim
      */
-    protected $snmpsim = null;
+    protected $snmpsim;
     /**
      * @var int[] devices saved by this run, removed on exit with --remove
      */
@@ -53,8 +53,6 @@ class DevSimulate extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(): int
     {
@@ -191,7 +189,7 @@ class DevSimulate extends LnmsCommand
     public function completeArgument($name, $value)
     {
         if ($name == 'file') {
-            return collect(glob(base_path('tests/snmpsim/*.snmprec')))->map(fn ($file) => basename($file, '.snmprec'))->filter(fn ($snmprec) => ! $value || Str::startsWith($snmprec, $value))->all();
+            return collect(glob(base_path('tests/snmpsim/*.snmprec')))->map(fn ($file) => basename($file, '.snmprec'))->filter(fn ($snmprec): bool => ! $value || Str::startsWith($snmprec, $value))->all();
         }
 
         return false;

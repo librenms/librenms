@@ -108,10 +108,14 @@ class ResourceRequest extends FormRequest
         }
         $query->orderBy($query->getModel()->getQualifiedKeyName());
 
-        return $query->paginate(
+        $paginator = $query->paginate(
             perPage: $this->integer('page.size', self::DEFAULT_PAGE_SIZE),
             page: $this->integer('page.number', 1),
         );
+
+        $paginator->getCollection()->withRelationshipAutoloading();
+
+        return $paginator;
     }
 
     /**

@@ -41,7 +41,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         $found = $this->makeBinary('snmpwalk');
 
         $validator = $this->validator('snmpwalk');
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => $message === "snmpwalk is set to $setting in the LibreNMS config. Support for this setting will be removed, then $found will be used."
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => $message === "snmpwalk is set to $setting in the LibreNMS config. Support for this setting will be removed, then $found will be used."
             && str_contains($fix, "add SNMPWALK_PATH=$setting to .env, then remove \$config['snmpwalk'] from config.php.")
             && str_contains($fix, "To use $found, remove"));
 
@@ -57,7 +57,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         LibrenmsConfig::set('nfdump', $this->makeBinary('nfdump-custom'));
 
         $validator = $this->validator('nfdump');
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => str_ends_with($message, 'then nfdump will not be found.')
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => str_ends_with($message, 'then nfdump will not be found.')
             && ! str_contains($fix, 'To use'));
 
         (new Programs)->checkLegacySettings($validator);
@@ -69,7 +69,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         $this->makeBinary('fping6');
 
         $validator = $this->validator('fping6');
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => ! str_contains($fix, '.env') && str_starts_with($fix, 'To use'));
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => ! str_contains($fix, '.env') && str_starts_with($fix, 'To use'));
 
         (new Programs)->checkLegacySettings($validator);
     }
@@ -81,8 +81,8 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         $this->makeBinary('sendmail');
 
         $validator = Mockery::mock(Validator::class);
-        $validator->shouldReceive('fail')->withArgs(fn (string $message) => ! str_starts_with($message, 'email_sendmail_path is set to '))->zeroOrMoreTimes();
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => str_starts_with($message, "email_sendmail_path is set to $setting ")
+        $validator->shouldReceive('fail')->withArgs(fn (string $message): bool => ! str_starts_with($message, 'email_sendmail_path is set to '))->zeroOrMoreTimes();
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => str_starts_with($message, "email_sendmail_path is set to $setting ")
             && str_contains($fix, "add SENDMAIL_PATH=$setting to .env, then remove \$config['email_sendmail_path'] from config.php."));
 
         (new Programs)->checkLegacySettings($validator);
@@ -106,7 +106,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
         LibrenmsConfig::set('snmpget', $setting); // as config.php would
 
         $validator = $this->validator('snmpget');
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => str_starts_with($message, "snmpget is set to $setting ")
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => str_starts_with($message, "snmpget is set to $setting ")
             && str_contains($fix, "then remove \$config['snmpget'] from config.php.")
             && ! str_contains($fix, 'lnms config:set'));
 
@@ -142,7 +142,7 @@ final class LegacyBinarySettingsTest extends InMemoryDbTestCase
     private function validator(string $binary): Validator&MockInterface
     {
         $validator = Mockery::mock(Validator::class);
-        $validator->shouldReceive('fail')->withArgs(fn (string $message) => ! str_starts_with($message, "$binary is set to "))->zeroOrMoreTimes();
+        $validator->shouldReceive('fail')->withArgs(fn (string $message): bool => ! str_starts_with($message, "$binary is set to "))->zeroOrMoreTimes();
 
         return $validator;
     }

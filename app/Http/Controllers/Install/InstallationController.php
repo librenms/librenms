@@ -159,7 +159,7 @@ class InstallationController extends Controller
     {
         $this->hydrateControllers();
 
-        return array_map(fn (InstallerStep $controller) => [
+        return array_map(fn (InstallerStep $controller): array => [
             'enabled' => $controller->enabled(),
             'complete' => $controller->complete(),
         ], $this->steps);

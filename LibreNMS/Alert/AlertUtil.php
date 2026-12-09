@@ -86,7 +86,7 @@ class AlertUtil
      */
     public static function extractIdFieldsForFault(array $element): array
     {
-        return array_filter(array_keys($element), fn ($key) =>
+        return array_filter(array_keys($element), fn (string $key): bool =>
             // Exclude location_id as it is not relevant for the comparison
             ($key === 'id' || strpos((string) $key, '_id')) !== false && $key !== 'location_id');
     }
@@ -470,7 +470,7 @@ class AlertUtil
             $details['op_seg'] = [];
         }
 
-        $segmentData = $segments->map(static fn (AlertOperationSegment $segment) => [
+        $segmentData = $segments->map(static fn (AlertOperationSegment $segment): array => [
             'id' => (int) $segment->id,
             'escalation_step_from' => (int) $segment->escalation_step_from,
             'escalation_step_to' => $segment->escalation_step_to === null ? null : (int) $segment->escalation_step_to,
@@ -584,7 +584,7 @@ class AlertUtil
             ->concat($group)
             ->unique('transport_id')
             ->values()
-            ->map(static fn ($row) => [
+            ->map(static fn ($row): array => [
                 'transport_id' => (int) $row->transport_id,
                 'transport_type' => (string) $row->transport_type,
                 'transport_name' => (string) $row->transport_name,
@@ -676,7 +676,7 @@ class AlertUtil
             // Keep result stable and prevent duplicates when the same transport appears via both mappings.
             ->unique('transport_id')
             ->values()
-            ->map(static fn ($row) => [
+            ->map(static fn ($row): array => [
                 'transport_id' => (int) $row->transport_id,
                 'transport_type' => (string) $row->transport_type,
                 'transport_name' => (string) $row->transport_name,

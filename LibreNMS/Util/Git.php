@@ -60,7 +60,7 @@ class Git
 
     public function isAvailable(): bool
     {
-        return $this->cacheGet('isAvailable', fn () => $this->repoPresent() && $this->binaryExists());
+        return $this->cacheGet('isAvailable', fn (): bool => $this->repoPresent() && $this->binaryExists());
     }
 
     public function repoPresent(): bool
@@ -118,7 +118,7 @@ class Git
      */
     public function hasChanges(): bool
     {
-        return $this->cacheGet('hasChanges', fn () => $this->isAvailable() && ! $this->run('diff-index', ['--quiet', 'HEAD'])->isSuccessful());
+        return $this->cacheGet('hasChanges', fn (): bool => $this->isAvailable() && ! $this->run('diff-index', ['--quiet', 'HEAD'])->isSuccessful());
     }
 
     /**
@@ -174,7 +174,7 @@ class Git
      */
     private function remoteCommit(): array
     {
-        return $this->cacheGet('remoteCommit', function () {
+        return $this->cacheGet('remoteCommit', function (): array {
             if ($this->isAvailable()) {
                 try {
                     return (array) Http::client()->get(LibrenmsConfig::get('github_api') . 'commits/master')->json();

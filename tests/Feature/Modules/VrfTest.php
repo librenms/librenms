@@ -397,7 +397,7 @@ final class VrfTest extends DBTestCase
     private function manualFlags(): array
     {
         return $this->device->vrfs()->get()->sortBy('vrf_name', SORT_STRING)
-            ->mapWithKeys(fn (VrfModel $vrf) => [$vrf->vrf_name => [$vrf->context_manual, $vrf->vrf_manual]])->all();
+            ->mapWithKeys(fn (VrfModel $vrf): array => [$vrf->vrf_name => [$vrf->context_manual, $vrf->vrf_manual]])->all();
     }
 
     /**
@@ -406,7 +406,7 @@ final class VrfTest extends DBTestCase
     private function contexts(): array
     {
         return $this->device->vrfs()->get()->sortBy('vrf_name', SORT_STRING)
-            ->mapWithKeys(fn (VrfModel $vrf) => [$vrf->vrf_name => [$vrf->context_name, $vrf->context_verified]])->all();
+            ->mapWithKeys(fn (VrfModel $vrf): array => [$vrf->vrf_name => [$vrf->context_name, $vrf->context_verified]])->all();
     }
 
     /**
@@ -423,7 +423,7 @@ final class VrfTest extends DBTestCase
                 throw new SnmpConnectionException('Timeout: No Response from udp:192.0.2.1:161');
             }
 
-            return collect($vrfs)->map(fn (array $vrf) => new VrfModel([
+            return collect($vrfs)->map(fn (array $vrf): VrfModel => new VrfModel([
                 'vrf_oid' => $vrf['vrf_oid'],
                 'vrf_name' => $vrf['name'],
                 'context_name' => $vrf['context'],

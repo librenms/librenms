@@ -154,7 +154,7 @@ final class DeviceApiTest extends DBTestCase
             ->assertJsonPath('data.0.type', 'ports')
             ->assertJsonPath('meta.page.total', 2);
 
-        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id) => (string) $id)->all(), array_column($response->json('data'), 'id'));
+        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id): string => (string) $id)->all(), array_column($response->json('data'), 'id'));
     }
 
     public function testPortsRelationshipRequiresAccessToTheDevice(): void

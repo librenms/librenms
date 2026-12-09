@@ -54,7 +54,7 @@ final class OSDiscoveryTest extends TestCase
 
         self::$unchecked_files = array_flip(array_filter(
             array_map(fn ($file) => basename($file, '.snmprec'), glob($glob)),
-            fn ($file) => ! Str::contains($file, '@') && ! in_array($file, ['snmpquerymock_regression', 'snmprec_regression'], true)
+            fn ($file): bool => ! Str::contains($file, '@') && ! in_array($file, ['snmpquerymock_regression', 'snmprec_regression'], true)
         ));
     }
 
@@ -241,7 +241,7 @@ final class OSDiscoveryTest extends TestCase
         $filtered_os = array_diff($config_os, $excluded_os);
 
         $snmprecFiles = array_map(fn ($f) => basename($f, '.snmprec'), glob(self::basePath('tests/snmpsim/*.snmprec')));
-        $snmprecFiles = array_filter($snmprecFiles, fn ($f) => ! str_contains($f, '@'));
+        $snmprecFiles = array_filter($snmprecFiles, fn ($f): bool => ! str_contains($f, '@'));
 
         $all_os = [];
         foreach ($filtered_os as $os) {

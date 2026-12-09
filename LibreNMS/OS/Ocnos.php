@@ -195,7 +195,7 @@ class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::enumStrings()->walk('IPI-CMM-CHASSIS-MIB::cmmTransEEPROMTable')->mapTable(function ($data, $cmmStackUnitIndex, $cmmTransIndex) {
+        return SnmpQuery::enumStrings()->walk('IPI-CMM-CHASSIS-MIB::cmmTransEEPROMTable')->mapTable(function ($data, $cmmStackUnitIndex, $cmmTransIndex): Transceiver {
             $distance = 0;
             if (! empty($data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs']) && $data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs'] !== '-100002') {
                 $distance = (int) $data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs'];

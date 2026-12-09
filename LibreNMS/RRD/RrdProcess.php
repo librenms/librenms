@@ -91,7 +91,7 @@ class RrdProcess
     {
         $this->runAsync($command);
 
-        $this->process->waitUntil(function ($type, $buffer) use ($waitFor) {
+        $this->process->waitUntil(function ($type, $buffer) use ($waitFor): bool {
             if ($type === Process::ERR) {
                 if (str_contains($buffer, 'rrdtool: not found')) {
                     throw new RrdExecutableNotFoundException(trim($buffer));

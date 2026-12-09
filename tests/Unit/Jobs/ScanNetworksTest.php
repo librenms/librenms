@@ -43,7 +43,7 @@ final class ScanNetworksTest extends TestCase
         Bus::dispatchSync(new ScanNetworks('scan-1', pollerGroup: 3, pingFallback: true));
 
         Event::assertDispatchedTimes(NetworkAddressScanned::class, 2);
-        Event::assertDispatched(NetworkAddressScanned::class, fn (NetworkAddressScanned $event) => $event->scanId === 'scan-1'
+        Event::assertDispatched(NetworkAddressScanned::class, fn (NetworkAddressScanned $event): bool => $event->scanId === 'scan-1'
             && $event->ip === '192.0.2.2'
             && $event->result->outcome === DeviceAddOutcome::Known);
     }

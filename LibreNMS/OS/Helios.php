@@ -68,7 +68,7 @@ class Helios extends OS implements WirelessFrequencyDiscovery, WirelessPowerDisc
         return $this->discoverOid(WirelessSensorType::Rssi, 'mlRadioInfoRSSILocal', '.1.3.6.1.4.1.47307.1.4.2.1.10.');
     }
 
-    private function discoverOid(WirelessSensorType $type, $oid, $oid_prefix)
+    private function discoverOid(WirelessSensorType $type, string $oid, string $oid_prefix)
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), $oid, [], 'IGNITENET-MIB');
 

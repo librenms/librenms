@@ -146,11 +146,10 @@ function port_fill_missing_and_trim(&$port, $device)
  *
  * @param  string  $state_name  the unique name for this state translation
  * @param  array  $states  array of states, each must contain keys: descr, graph, value, generic
- * @return void
  */
 function create_state_index($state_name, $states = []): void
 {
-    app('sensor-discovery')->withStateTranslations($state_name, array_map(fn ($state) => new StateTranslation([
+    app('sensor-discovery')->withStateTranslations($state_name, array_map(fn (array $state): StateTranslation => new StateTranslation([
         'state_descr' => $state['descr'],
         'state_value' => $state['value'],
         'state_generic_value' => $state['generic'],
@@ -166,7 +165,6 @@ function hytera_h2f($number, $nd)
  * The number of OIDs to request at once from the device's SNMP polling method settings.
  *
  * @param  array  $device
- * @return int
  */
 function get_device_oid_limit($device): int
 {

@@ -61,7 +61,6 @@ class StringHelpers
      * Sometimes devices store strings as non-unicode strings and return them directly.
      * NetSnmp parses those as UTF-8, try to convert the string if it contains non-printable ascii characters.
      *
-     * @param  string|null  $string
      * @return string
      */
     public static function inferEncoding(?string $string): ?string
@@ -122,7 +121,7 @@ class StringHelpers
     {
         $pre_format = str_replace(['-', '_'], ' ', $name);
         $class = str_replace(' ', '', ucwords(strtolower($pre_format)));
-        $class = preg_replace_callback('/^(\d)(.)/', function ($matches) {
+        $class = preg_replace_callback('/^(\d)(.)/', function ($matches): string {
             $numbers = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
             return $numbers[$matches[1]] . strtoupper($matches[2]);
@@ -135,7 +134,6 @@ class StringHelpers
      * Check if variable can be cast to a string
      *
      * @param  mixed  $var
-     * @return bool
      */
     public static function isStringable($var): bool
     {

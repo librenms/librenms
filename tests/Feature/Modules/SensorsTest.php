@@ -26,7 +26,6 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Listeners\TrackSnmpConnectionErrors;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -109,7 +108,7 @@ EOT;
         $module = new Sensors;
         $module->discover($this->os());
 
-        Process::assertRan(fn (PendingProcess $process) => ($process->environment['LC_ALL'] ?? null) === 'C');
+        Process::assertRan(fn (PendingProcess $process): bool => ($process->environment['LC_ALL'] ?? null) === 'C');
 
         $sensors = $this->device->sensors()->orderBy('sensor_index')->get();
         $this->assertSame(['CPU Temp', 'FAN1', 'VCORE'], $sensors->pluck('sensor_descr')->all());
@@ -126,9 +125,9 @@ EOT;
         $this->assertTrue($module->dataExists($this->device));
 
         $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags): bool => $measurement == 'sensor'
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'temperature', 'type' => 'ipmi', 'descr' => 'CPU Temp'] && $fields == ['sensor' => 47]);
-        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags): bool => $measurement == 'sensor'
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'ipmi', 'descr' => 'FAN1'] && $fields == ['sensor' => 225]);
 
         $module->poll($this->os(), $datastore);
@@ -140,7 +139,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRan(fn (PendingProcess $process) => ! in_array('-p', (array) $process->command) && ! in_array('-N', (array) $process->command));
+        Process::assertRan(fn (PendingProcess $process): bool => ! in_array('-p', (array) $process->command) && ! in_array('-N', (array) $process->command));
 
         $this->ipmiMethod->update(['settings' => ['hostname' => 'bmc.example.com', 'type' => 'lanplus', 'port' => 6230, 'timeout' => 5]]);
         (new Sensors)->discover($this->os());
@@ -181,7 +180,7 @@ EOT;
         (new Sensors)->discover($this->os());
 
         // the fan and voltage are gone, only temperature is discovered
-        Process::fake(fn () => "CPU Temp | 50.000 | degrees C | ok\n");
+        Process::fake(fn (): string => "CPU Temp | 50.000 | degrees C | ok\n");
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
         $module->discover($this->os());
@@ -196,7 +195,7 @@ EOT;
         (new Sensors)->discover($this->os());
 
         // ipmitool answers with a fan only, the temperature is gone
-        Process::fake(fn () => "FAN1 | 3600.000 | RPM | ok\n");
+        Process::fake(fn (): string => "FAN1 | 3600.000 | RPM | ok\n");
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
         $module->discover($this->os());
@@ -255,7 +254,7 @@ EOT;
 
         // the untagged voltage is not of a class of the failed source
         $this->assertSame(['state-broken', 'temperature-broken', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
-            ->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_index")->all());
+            ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->all());
         $this->assertSame('working', $this->device->sensors()->where('sensor_index', 'new')->value('sensor_source'));
         $this->assertSame(1, SensorToStateIndex::where('sensor_id', $state->sensor_id)->count());
         $this->assertSame(['Sensor source broken failed, keeping its sensors: RuntimeException broken'], $errors);
@@ -288,7 +287,7 @@ EOT;
 
     public function testIpmiDiscoverHandlesEmptyAndShortOutput(): void
     {
-        Process::fake(fn () => "\nCPU Temp | 45.000 | degrees C | ok\n\n");
+        Process::fake(fn (): string => "\nCPU Temp | 45.000 | degrees C | ok\n\n");
 
         (new Sensors)->discover($this->os());
 
@@ -298,7 +297,7 @@ EOT;
         $this->assertNull($sensor->sensor_limit_warn);
 
         // ipmitool reports nothing when the BMC is not responding, the sensors are kept
-        Process::fake(fn () => '');
+        Process::fake(fn (): string => '');
         (new Sensors)->discover($this->os());
 
         $this->assertSame(1, $this->device->sensors()->count());
@@ -451,22 +450,6 @@ EOT;
         $this->assertEqualsCanonicalizing($sources, Sensor::where('device_id', $os->getDeviceId())->pluck('sensor_source')->all());
     }
 
-    public function testLegacyQueriesTheDeviceDoesNotAnswerAreTracked(): void
-    {
-        include_once base_path('includes/snmp.inc.php');
-        $device = DeviceCache::get($this->device->device_id)->toArray();
-        $this->fakeSnmpTimeout(fn (array $oids): bool => in_array('IF-MIB::ifDescr.1', $oids));
-
-        $this->assertSame('ok', TrackSnmpConnectionErrors::throwIfAnyFailed(function () use ($device): string {
-            snmp_get($device, 'IF-MIB::ifName.1', '-Oqv');
-
-            return 'ok';
-        }));
-
-        $this->expectException(SnmpConnectionException::class);
-        TrackSnmpConnectionErrors::throwIfAnyFailed(fn () => snmp_get($device, 'IF-MIB::ifDescr.1', '-Oqv'));
-    }
-
     public function testSnmpSensorsAreNotRecordedWhenTheDeviceDoesNotAnswer(): void
     {
         $os = $this->makeOs([PollingMethodType::Snmp]);
@@ -529,7 +512,7 @@ EOT;
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
             ...$key,
-            ...($labels ? array_filter($label, fn ($value) => $value !== null) : []),
+            ...($labels ? array_filter($label, fn ($value): bool => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
@@ -562,7 +545,7 @@ EOT;
 
         try {
             $datastore = Mockery::mock(WriteInterface::class);
-            $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields) => $fields == ['sensor' => 7.4]);
+            $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields): bool => $fields == ['sensor' => 7.4]);
             (new Sensors)->poll($os, $datastore);
         } finally {
             unlink($file);

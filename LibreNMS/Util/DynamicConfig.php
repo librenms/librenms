@@ -41,7 +41,7 @@ class DynamicConfig
         $config = [];
         @include base_path('config.php');
 
-        $this->definitions = collect(LibrenmsConfig::getDefinitions())->map(function ($item, $key) use ($config) {
+        $this->definitions = collect(LibrenmsConfig::getDefinitions())->map(function ($item, $key) use ($config): DynamicConfigItem {
             $item['overridden'] = Arr::has($config, $key);
 
             return new DynamicConfigItem($key, $item);
@@ -74,7 +74,7 @@ class DynamicConfig
         return $this->getWildcardDefinition($name);
     }
 
-    private function getWildcardDefinition($name): ?DynamicConfigItem
+    private function getWildcardDefinition(string $name): ?DynamicConfigItem
     {
         foreach ($this->definitions as $key => $item) {
             if (str_contains((string) $key, '*') && Str::is($key, $name)) {

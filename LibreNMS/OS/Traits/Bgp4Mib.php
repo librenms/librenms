@@ -120,7 +120,7 @@ trait Bgp4Mib
      */
     protected function walkBgpTable(string $context, string $mib, array $columns): array
     {
-        $oids = array_map(fn (string $column) => "$mib::$column", array_values(array_unique($columns)));
+        $oids = array_map(fn (string $column): string => "$mib::$column", array_values(array_unique($columns)));
         $first = SnmpQuery::context($context)->hideMib()->enumStrings()->numericIndex()->walk(array_shift($oids))->throwIfConnectionError();
         if (! $first->isValid()) {
             return [];
@@ -174,7 +174,7 @@ trait Bgp4Mib
             };
         }
 
-        $peer = new BgpPeer(array_filter($columns, fn ($value) => $value !== null));
+        $peer = new BgpPeer(array_filter($columns, fn ($value): bool => $value !== null));
         if ($peer->bgpPeerRemoteAs === null) {
             return null;
         }
@@ -199,7 +199,7 @@ trait Bgp4Mib
             return null;
         }
 
-        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn ($value) => $value !== null));
+        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn ($value): bool => $value !== null));
         $family->bgpPeerIdentifier = $identifier;
         $family->context_name = $context;
         $family->afi = Bgp::afi($afi);

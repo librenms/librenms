@@ -71,7 +71,7 @@ class RrdSeriesDefinition
                 }
 
                 $this->files[$key] = $filename;
-            } elseif (! array_any($series->series, fn ($member) => isset($drawable[$member]))) {
+            } elseif (! array_any($series->series, fn ($member): bool => isset($drawable[$member]))) {
                 continue;
             }
 

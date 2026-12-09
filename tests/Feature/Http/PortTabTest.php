@@ -131,7 +131,7 @@ final class PortTabTest extends TestCase
             ->assertOk()
             ->assertSee('view=realtime&amp;interval=60', false)
             ->assertViewHas('view', 'realtime')
-            ->assertViewHas('viewData', fn ($viewData) => $viewData['interval'] == '60');
+            ->assertViewHas('viewData', fn ($viewData): bool => $viewData['interval'] == '60');
     }
 
     public function testLegacyPathOptionsRedirectToQueryKeepingPortId(): void

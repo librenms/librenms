@@ -46,7 +46,7 @@ use LibreNMS\Enum\SensorType;
 
 class ObjectCache
 {
-    private static $cache_time = 300;
+    private static int $cache_time = 300;
 
     public static function applications()
     {
@@ -68,7 +68,7 @@ class ObjectCache
 
     public static function routing()
     {
-        return Cache::remember('ObjectCache:routing_counts:' . auth()->id(), self::$cache_time, function () {
+        return Cache::remember('ObjectCache:routing_counts:' . auth()->id(), self::$cache_time, function (): array {
             $user = auth()->user(); /** @var \App\Models\User $user */
 
             return [

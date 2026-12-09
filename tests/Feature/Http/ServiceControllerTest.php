@@ -104,7 +104,7 @@ final class ServiceControllerTest extends TestCase
     {
         Device::factory()->count(25)->has(Service::factory()->state([
             'service_disabled' => 1,
-        ]))->sequence(fn ($sequence) => ['hostname' => sprintf('a-service-%02d.example.com', $sequence->index)])->create();
+        ]))->sequence(fn ($sequence): array => ['hostname' => sprintf('a-service-%02d.example.com', $sequence->index)])->create();
         $device = Device::factory()->create(['hostname' => 'z-service.example.com']);
         Service::factory()->for($device)->create(['service_disabled' => 1, 'service_name' => 'First check on last device']);
         Service::factory()->for($device)->create(['service_disabled' => 1, 'service_name' => 'Second check on last device']);

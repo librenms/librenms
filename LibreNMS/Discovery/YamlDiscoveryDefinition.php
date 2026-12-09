@@ -49,7 +49,7 @@ class YamlDiscoveryDefinition
     /**
      * @var callable|null
      */
-    private $afterEachCallback = null;
+    private $afterEachCallback;
 
     public function __construct(
         private readonly string $model,

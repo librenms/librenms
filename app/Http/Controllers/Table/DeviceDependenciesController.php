@@ -59,7 +59,7 @@ class DeviceDependenciesController extends TableController
             'parents' => $parents->isEmpty()
                 ? __('None')
                 : $parents->map(fn (Device $parent) => Url::modernDeviceLink($parent))->implode(', '),
-            'parents_json' => (string) json_encode($parents->map(fn (Device $parent) => [
+            'parents_json' => (string) json_encode($parents->map(fn (Device $parent): array => [
                 'id' => $parent->device_id,
                 'text' => $parent->display,
             ])->values()),

@@ -126,7 +126,6 @@ class Voss extends Shared\Extreme implements IsIsDiscovery, IsIsPolling
      * Converts SNMP time to int in seconds
      *
      * @param  string|int  $uptime
-     * @return int
      */
     protected function parseAdjacencyTime($uptime): int
     {

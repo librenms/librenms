@@ -41,9 +41,9 @@ class SmokepingGenerateCommand extends LnmsCommand
     protected $name = 'smokeping:generate';
     protected $dnsLookup = true;
 
-    private $ip4count = 0;
-    private $ip6count = 0;
-    private $warnings = [];
+    private int $ip4count = 0;
+    private int $ip6count = 0;
+    private array $warnings = [];
 
     const IP4PROBE = 'lnmsFPing-';
     const IP6PROBE = 'lnmsFPing6-';
@@ -74,8 +74,6 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(Binaries $binaries): int
     {
@@ -127,7 +125,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Build and output the target configuration
      *
      * @param  Collection<Device>  $devices
-     * @return int
      */
     public function buildTargetsConfiguration(Collection $devices): int
     {
@@ -171,7 +168,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Bring together the probe lists
      *
      * @param  int  $probeCount  Number of processes to create
-     * @param  Binaries  $binaries
      * @return array
      */
     public function assembleProbes($probeCount, Binaries $binaries)

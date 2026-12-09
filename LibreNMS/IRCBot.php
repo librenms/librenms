@@ -40,11 +40,11 @@ class IRCBot
 
     private $user;
 
-    private $last_activity = 0;
+    private int $last_activity = 0;
 
     private $data = '';
 
-    private $authd = [];
+    private array $authd = [];
 
     private $debug = false;
 
@@ -52,17 +52,17 @@ class IRCBot
 
     private $port = '';
 
-    private $ssl = false;
+    private bool $ssl = false;
 
     private $pass = '';
 
     private $nick = 'LibreNMS';
 
-    private $tempnick = null;
+    private $tempnick;
 
     private $chan = [];
 
-    private $commands = [
+    private array $commands = [
         'auth',
         'quit',
         'listdevices',
@@ -79,13 +79,13 @@ class IRCBot
 
     private $command = '';
 
-    private $external = [];
+    private array $external = [];
 
-    private $tick = 62500;
+    private int $tick = 62500;
 
-    private $j = 0;
+    private int $j = 0;
 
-    private $socket = [];
+    private array $socket = [];
 
     private $floodcount = 0;
 
@@ -250,7 +250,7 @@ class IRCBot
 
     //end connect_alert()
 
-    private function read($buff)
+    private function read(string $buff)
     {
         $r = fread($this->socket[$buff], 8192);
         $this->buff[$buff] .= $r;
@@ -319,7 +319,7 @@ class IRCBot
 
     //end alertData()
 
-    private function sendAlert($sendto, $severity, $alert)
+    private function sendAlert($sendto, $severity, array $alert)
     {
         $sendto = explode(' ', (string) $sendto)[0];
         $this->ircRaw('PRIVMSG ' . $sendto . ' :' . $severity . trim((string) $alert['title']));
@@ -471,7 +471,7 @@ class IRCBot
 
     //end handleCommand()
 
-    private function proceedCommand($command, $params)
+    private function proceedCommand($command, string $params)
     {
         $command = strtolower((string) $command);
         if (in_array($command, $this->commands)) {
@@ -672,7 +672,7 @@ class IRCBot
 
     //end hostAuth
 
-    private function ircRaw($params)
+    private function ircRaw(string $params)
     {
         return fwrite($this->socket['irc'], $params . "\r\n");
     }

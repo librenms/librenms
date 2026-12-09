@@ -30,8 +30,6 @@ final class AxisVideoTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test Axis Video trap handlers
-     *
-     * @return void
      */
     public function testAxisAlarmNew(): void
     {

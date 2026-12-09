@@ -72,8 +72,6 @@ class Isis implements Module
     /**
      * Discover this module. Heavier processes can be run here
      * Run infrequently (default 4 times a day)
-     *
-     * @param  OS  $os
      */
     public function discover(OS $os): void
     {
@@ -89,8 +87,6 @@ class Isis implements Module
      * Poll data for this module and update the DB / RRD.
      * Try to keep this efficient and only run if discovery has indicated there is a reason to run.
      * Run frequently (default every 5 minutes)
-     *
-     * @param  OS  $os
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
@@ -167,7 +163,7 @@ class Isis implements Module
     {
         $data = SnmpQuery::enumStrings()->walk('ISIS-MIB::isisISAdjState')->table(2);
 
-        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency) => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
+        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency): bool => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
 
         $missingAdjacency = $realAdjacencies->contains(function (IsisAdjacency $adjacency) use ($data): bool {
             if ($adjacency->index === null) {
@@ -255,7 +251,6 @@ class Isis implements Module
      *
      * @param  array  $circuit_levels  Level rows for a single circuit, keyed by level
      * @param  array  $level_keys  Acceptable keys for the wanted level
-     * @return array
      */
     protected function circuitLevelRow(array $circuit_levels, array $level_keys): array
     {

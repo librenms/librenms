@@ -64,7 +64,7 @@ class ConfigRepository
 
         // load config settings that can be cached
         $cache_ttl = config('librenms.config_cache_ttl');
-        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function () {
+        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function (): array {
             $this->config = [];
             // merge all config sources together config_definitions.json & os defs > db config > config.php
             $this->loadPreUserConfigDefaults();
@@ -109,7 +109,6 @@ class ConfigRepository
      *
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function get($key, $default = null): mixed
     {
@@ -144,7 +143,6 @@ class ConfigRepository
      * @param  string  $key  Name of setting to fetch
      * @param  string  $global_prefix  specify where the global setting lives in the global config
      * @param  mixed  $default  will be returned if the setting is not set on the device or globally
-     * @return mixed
      */
     public function getDeviceSetting($device, $key, $global_prefix = null, $default = null): mixed
     {
@@ -165,7 +163,6 @@ class ConfigRepository
      * @param  string|null  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function getOsSetting($os, $key, $default = null): mixed
     {
@@ -290,7 +287,6 @@ class ConfigRepository
      * Check if a setting is set
      *
      * @param  string  $key  period separated config variable name
-     * @return bool
      */
     public function has($key): bool
     {
@@ -307,8 +303,6 @@ class ConfigRepository
 
     /**
      * Serialise the whole configuration to json for use in external processes.
-     *
-     * @return string
      */
     public function toJson(): string
     {
@@ -499,7 +493,7 @@ class ConfigRepository
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault($key, $value, $format_values = []): void
+    private function setDefault(string $key, $value, $format_values = []): void
     {
         if (! $this->has($key)) {
             if (is_string($value)) {
@@ -528,7 +522,7 @@ class ConfigRepository
      * @param  string  $old
      * @param  string  $new
      */
-    private function deprecatedVariable($old, $new): void
+    private function deprecatedVariable(string $old, string $new): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {
@@ -542,7 +536,6 @@ class ConfigRepository
      * Locate the actual path of a binary
      *
      * @param  string  $binary
-     * @return mixed
      *
      * @deprecated use LibreNMS\Util\Binaries
      */

@@ -84,7 +84,7 @@ final class PerDeviceMethodResults
      */
     public function anyAvailable(array $types): bool
     {
-        return array_any($types, fn ($type) => $this->isAvailable($type));
+        return array_any($types, fn (PollingMethodType $type) => $this->isAvailable($type));
     }
 
     /**

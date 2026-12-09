@@ -110,7 +110,6 @@ final class YamlSchemaTest extends TestCase
     }
 
     /**
-     * @param  string  $filePath
      * @param  string  $schema_file  full path
      * @param  Validator  $validator  reuse a validator to avoid reloading the schema
      */

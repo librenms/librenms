@@ -21,7 +21,7 @@ class LogsSearchController extends GroupedSearchController
                 ->orWhere('type', 'like', $like)
                 ->orWhere('username', 'like', $like))
             ->orderBy('event_id', 'desc')->limit($limit)->get()
-            ->map(fn (Eventlog $eventlog) => [
+            ->map(fn (Eventlog $eventlog): array => [
                 'name' => $eventlog->message,
                 'subtitle' => implode(' · ', array_filter([$eventlog->device?->display, $eventlog->datetime])),
                 'icon' => 'fa fa-bookmark',

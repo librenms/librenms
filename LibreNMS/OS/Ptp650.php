@@ -129,8 +129,7 @@ class Ptp650 extends OS implements
                 $txModulation,
                 'ptp650-tx-mod',
                 0,
-                'PTP650 Transmit Modulation Rate',
-                null
+                'PTP650 Transmit Modulation Rate'
             ),
             new WirelessSensor(
                 WirelessSensorType::Rate,
@@ -138,8 +137,7 @@ class Ptp650 extends OS implements
                 $rxModulation,
                 'ptp650-rx-mod',
                 0,
-                'PTP650 Receive Modulation Rate',
-                null
+                'PTP650 Receive Modulation Rate'
             ),
         ];
     }

@@ -69,7 +69,7 @@ class HostListTest extends SearchTestCase
         $this->results(['q' => '192.0.2.71', 'filter' => ['source' => ['eq' => 'neighbor']]])->assertJson(['mode' => 'list', 'total' => 1]);
         $this->results(['q' => '192.0.2.71', 'filter' => ['source' => ['eq' => 'fdb']]])
             ->assertJson(['mode' => 'not_found', 'total' => 0])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, __('search.not_found.without_filters')) && str_contains($html, __('search.not_found.filtered')) && ! str_contains($html, __('search.not_found.title')));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, __('search.not_found.without_filters')) && str_contains($html, __('search.not_found.filtered')) && ! str_contains($html, __('search.not_found.title')));
         $this->results(['q' => '192.0.2.71', 'view' => 'host', 'filter' => ['source' => ['eq' => 'fdb']]])->assertJsonPath('mode', 'host');
     }
 
@@ -120,7 +120,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListSaysWhatWasNotSearched(): void
     {
-        $list = implode(' ', array_map(fn ($last) => "192.0.2.$last", range(1, 60)));
+        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 60)));
 
         $response = $this->results(['q' => $list])->assertJson(['total' => 50]);
 
@@ -235,7 +235,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListIsAccepted(): void
     {
-        $list = implode(' ', array_map(fn ($last) => "192.0.2.$last", range(1, 40)));
+        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 40)));
         $this->assertGreaterThan(255, strlen($list));
 
         $this->results(['q' => $list])->assertJson(['mode' => 'list', 'total' => 40]);

@@ -120,9 +120,6 @@ class PollerController extends Controller
 
     /**
      * Remove the specified poller from storage.
-     *
-     * @param  Poller  $poller
-     * @return JsonResponse
      */
     public function destroy(Poller $poller): JsonResponse
     {
@@ -146,9 +143,6 @@ class PollerController extends Controller
 
     /**
      * Remove the specified poller cluster node from storage.
-     *
-     * @param  PollerCluster  $pollerCluster
-     * @return JsonResponse
      */
     public function destroyCluster(PollerCluster $pollerCluster): JsonResponse
     {

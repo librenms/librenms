@@ -30,8 +30,7 @@ class PortController extends Controller
         return PortResource::collection($request->paginate(
             Port::query()
                 ->hasAccess($request->user())
-                ->when($device, fn ($query) => $query->where('ports.device_id', $device->device_id))
-                ->with('device'), // the display name depends on the device os
+                ->when($device, fn ($query) => $query->where('ports.device_id', $device->device_id)),
             sorts: [
                 'name' => 'ifName',
                 'description' => 'ifAlias',

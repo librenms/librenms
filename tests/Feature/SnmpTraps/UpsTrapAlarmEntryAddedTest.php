@@ -30,8 +30,6 @@ final class UpsTrapAlarmEntryAddedTest extends SnmpTrapTestCase
     /**
      * Test UpsTrapAlarmEntryAdded handle for an untranslated OID, as seen from
      * some APC NMC firmware that encodes the trap OID as enterprise.0.specific.
-     *
-     * @return void
      */
     public function testUpsTrapAlarmEntryAddedUntranslated(): void
     {
@@ -54,8 +52,6 @@ TRAP,
 
     /**
      * Test UpsTrapAlarmEntryAdded handle when the agent's OID is fully translated.
-     *
-     * @return void
      */
     public function testUpsTrapAlarmEntryAddedTranslated(): void
     {

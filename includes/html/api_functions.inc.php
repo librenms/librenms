@@ -1026,7 +1026,7 @@ function list_available_health_graphs(Illuminate\Http\Request $request)
                 ->where('sensor_deleted', 0)
                 ->distinct()
                 ->pluck('sensor_class')
-                ->map(fn ($sensor_class) => ['desc' => ucfirst((string) $sensor_class), 'name' => 'device_' . $sensor_class])
+                ->map(fn ($sensor_class): array => ['desc' => ucfirst((string) $sensor_class), 'name' => 'device_' . $sensor_class])
                 ->all();
 
             $extraTypes = [
@@ -1052,7 +1052,7 @@ function list_available_health_graphs(Illuminate\Http\Request $request)
 
         $graphs = $sensor_id
             ? $query->where($id_field, $sensor_id)->get()->toArray()
-            : $query->get()->map(fn ($graph) => ['sensor_id' => $graph->{$id_field}, 'desc' => $graph->{$descr_field}])->all();
+            : $query->get()->map(fn ($graph): array => ['sensor_id' => $graph->{$id_field}, 'desc' => $graph->{$descr_field}])->all();
 
         return api_success($graphs, 'graphs');
     });
@@ -1499,8 +1499,6 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
 
         return api_error(400, $message);
     }
-
-    $template_newid = 0;
     $create = true;
 
     $name = strip_tags((string) $vars['name']);
@@ -1651,7 +1649,7 @@ function api_default_transport_targets(): array
 {
     $single = \App\Models\AlertTransport::where('is_default', true)
         ->pluck('transport_id')
-        ->map(static fn ($id) => (int) $id)
+        ->map(static fn ($id): int => (int) $id)
         ->all();
 
     return [$single, []];
@@ -1849,7 +1847,7 @@ function add_edit_rule(Illuminate\Http\Request $request)
         $legacyIntervalSec = Time::durationToSeconds((string) ($data['interval'] ?? 0));
         $legacyMute = filter_var($data['mute'] ?? false, FILTER_VALIDATE_BOOLEAN);
         [$defaultSingles, $defaultGroups] = api_default_transport_targets();
-        $legacyTransports = array_map(static fn ($id) => (string) $id, $defaultSingles);
+        $legacyTransports = array_map(static fn ($id): string => (string) $id, $defaultSingles);
         foreach ($defaultGroups as $gid) {
             $legacyTransports[] = 'g' . $gid;
         }

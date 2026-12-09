@@ -16,7 +16,7 @@ $mempool_classes = [
     'swap' => 5,
     'virtual' => 6,
 ];
-$mempools = DeviceCache::get($device['device_id'])->mempools->sort(function (Mempool $a_weight, Mempool $b_weight) use ($mempool_classes) {
+$mempools = DeviceCache::get($device['device_id'])->mempools->sort(function (Mempool $a_weight, Mempool $b_weight) use ($mempool_classes): int {
     $a_weight = $mempool_classes[$a_weight->mempool_class] ?? 99;
     $b_weight = $mempool_classes[$b_weight->mempool_class] ?? 99;
 

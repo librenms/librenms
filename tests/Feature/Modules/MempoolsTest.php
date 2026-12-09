@@ -32,7 +32,7 @@ final class MempoolsTest extends InMemoryDbTestCase
         $this->assertEquals(65717444 * 1024, $mempools['system']->mempool_total);
 
         $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->times(4)->withArgs(fn ($measurement) => $measurement == 'mempool');
+        $datastore->shouldReceive('write')->times(4)->withArgs(fn ($measurement): bool => $measurement == 'mempool');
 
         $os->getDevice()->unsetRelation('mempools');
         $this->assertTrue($module->shouldPoll($os));
@@ -112,7 +112,7 @@ final class MempoolsTest extends InMemoryDbTestCase
         $this->fakeMethod(UnixAgentPollingMethod::class, true, ['output' => $this->agentMemOutput(100, 40)]);
 
         $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $tags['type'] == 'unix-agent');
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags): bool => $tags['type'] == 'unix-agent');
 
         (new Mempools)->poll($os, $datastore);
 

@@ -34,8 +34,6 @@ class Scheduler extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -53,10 +51,6 @@ class Scheduler extends BaseValidation
         }
     }
 
-    /**
-     * @param  Validator  $validator
-     * @return array
-     */
     private function generateCommands(Validator $validator): array
     {
         $commands = [];

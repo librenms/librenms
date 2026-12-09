@@ -40,7 +40,7 @@ class Component
      * so that they can be modified but they can not be set as user attributes. We
      * also set their default values.
      */
-    private $reserved = [
+    private array $reserved = [
         'type' => '',
         'label' => '',
         'status' => 0,
@@ -238,7 +238,7 @@ class Component
                 if ($component->isDirty()) {
                     // Log the update to the Eventlog.
                     $message = "Component $component->id has been modified: ";
-                    $message .= collect($component->getDirty())->map(fn ($value, $key) => "$key => $value")->implode(',');
+                    $message .= collect($component->getDirty())->map(fn ($value, $key): string => "$key => $value")->implode(',');
 
                     // If the Status has changed we need to add a log entry
                     if ($component->isDirty('status')) {
@@ -253,7 +253,7 @@ class Component
                 }
 
                 // update preferences
-                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr) => ! array_key_exists($attr, $this->reserved));
+                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr): bool => ! array_key_exists($attr, $this->reserved));
 
                 $invalid = $component->prefs->keyBy('id');
 

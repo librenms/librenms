@@ -66,7 +66,7 @@ class CefTable extends Component
         $entities = EntPhysical::query()
             ->whereIn('device_id', $cefs->pluck('device_id')->unique())
             ->get(['device_id', 'entPhysicalIndex', 'entPhysicalName', 'entPhysicalModelName', 'entPhysicalContainedIn'])
-            ->keyBy(fn (EntPhysical $entity) => "$entity->device_id|$entity->entPhysicalIndex");
+            ->keyBy(fn (EntPhysical $entity): string => "$entity->device_id|$entity->entPhysicalIndex");
 
         $this->rows = $cefs->map(fn (CefSwitching $cef) => $this->formatRow($cef, $entities))->values()->all();
     }

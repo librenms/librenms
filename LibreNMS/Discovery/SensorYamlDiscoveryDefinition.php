@@ -66,7 +66,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
             ->addField(new YamlDiscoveryField('group', 'group', callback: fn ($value) => trim((string) $value) ?: null))
             ->addField(new YamlDiscoveryField('category', 'category', callback: fn ($value) => SensorCategory::tryFrom(trim((string) $value))))
             ->addField(new YamlDiscoveryField('divisor', 'sensor_divisor', $options['divisor'] ?? 1, fn ($value) => (int) $value ?: 1))
-            ->addField(new YamlDiscoveryField('multiplier', 'sensor_multiplier', $options['multiplier'] ?? 1, fn ($value) => is_numeric($value) ? (int) $value : 1))
+            ->addField(new YamlDiscoveryField('multiplier', 'sensor_multiplier', $options['multiplier'] ?? 1, fn ($value): int => is_numeric($value) ? (int) $value : 1))
             ->addField(new YamlDiscoveryField('entPhysicalIndex', 'entPhysicalIndex', callback: fn ($value) => $value ?: null))
             ->addField(new LiteralField('entPhysicalIndex_measured', 'entPhysicalIndex_measured'))
             ->addField(new LiteralField('user_func', 'user_func'))

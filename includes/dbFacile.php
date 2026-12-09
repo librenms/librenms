@@ -29,7 +29,6 @@ use LibreNMS\Util\Laravel;
 /**
  * @param  array  $data
  * @param  string  $table
- * @return null|int
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent#inserting-and-updating-models
  * @see https://laravel.com/docs/eloquent#inserting-and-updating-models
@@ -101,9 +100,7 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        $result = Eloquent::DB()->update($sql, (array) $data);
-
-        return $result;
+        return Eloquent::DB()->update($sql, (array) $data);
     } catch (PDOException $pdoe) {
         dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
     }
@@ -281,7 +278,6 @@ function dbRawSqlExpression(array $value): ?string
  * Generate a string of placeholders to pass to fill in a list
  * result will look like this: (?, ?, ?, ?)
  *
- * @param  $count
  * @return string placholder list
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent

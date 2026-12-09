@@ -202,7 +202,7 @@ class Device extends BaseModel
     public function getSkippedVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
             ->pluck('context_name')
             ->diff($this->getVrfContexts())
             ->unique()
@@ -299,7 +299,6 @@ class Device extends BaseModel
      * Length is always overridden by shorthost_target_length.
      *
      * @param  int  $length  length to shorten to, will not break up words so may be longer
-     * @return string
      */
     public function shortDisplayName(int $length = 12): string
     {
@@ -443,7 +442,7 @@ class Device extends BaseModel
 
     public function setAttrib($name, $value): bool
     {
-        $attrib = $this->attribs->first(fn ($item) => $item->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($item): bool => $item->attrib_type === $name);
 
         if (! $attrib) {
             $attrib = new DeviceAttrib(['attrib_type' => $name]);
@@ -457,7 +456,7 @@ class Device extends BaseModel
 
     public function forgetAttrib($name)
     {
-        $attrib = $this->attribs->first(fn ($attrib) => $attrib->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name);
 
         if ($attrib !== null) {
             $deleted = (bool) $attrib->delete();
@@ -1179,6 +1178,12 @@ class Device extends BaseModel
     public function ports(): HasMany
     {
         return $this->hasMany(Port::class, 'device_id', 'device_id');
+    }
+
+    /** @return HasManyThrough<PortPoe, Port, $this> */
+    public function portsPoe(): HasManyThrough
+    {
+        return $this->hasManyThrough(PortPoe::class, Port::class, 'device_id', 'port_id');
     }
 
     /**

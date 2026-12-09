@@ -61,7 +61,7 @@ class Processor extends DeviceRelatedModel implements HasMetrics, Keyable
     protected function hrDeviceIndex(): Attribute
     {
         return Attribute::make(
-            set: fn ($value) => (int) $value,
+            set: fn ($value): int => (int) $value,
         );
     }
 
@@ -79,7 +79,7 @@ class Processor extends DeviceRelatedModel implements HasMetrics, Keyable
     protected function processorOid(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => $value === null ? null : '.' . ltrim($value, '.'),
+            set: fn (?string $value): ?string => $value === null ? null : '.' . ltrim($value, '.'),
         );
     }
 

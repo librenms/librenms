@@ -80,7 +80,7 @@ class RittalCmcIiiPu extends OS
     public function discoverCmcIiiSensors(): Collection
     {
         $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')->throwIfConnectionError()
-            ->mapTable(function (array $entry, string $unit, string $var) {
+            ->mapTable(function (array $entry, string $unit, string $var): array {
                 $name = str_replace('.', ' ', Str::beforeLast((string) ($entry['RITTAL-CMC-III-MIB::cmcIIIVarName'] ?? ''), '.'));
 
                 return [
@@ -116,7 +116,7 @@ class RittalCmcIiiPu extends OS
         // skip sensors without a value or with an unsupported unit (s, GB, ...),
         // filter keeps the keys, so skipped groups still count towards the index
         return $groups
-            ->filter(fn (Collection $variables) => isset($variables['value'], self::UNIT_TYPES[$variables['value']['unit']])
+            ->filter(fn (Collection $variables): bool => isset($variables['value'], self::UNIT_TYPES[$variables['value']['unit']])
                 && ! in_array($variables->first()['name'], ['System V24 Port', 'Memory USB-Stick', 'Memory SD-Card', 'Login'])
                 && ! preg_match('/(Power Factor)|(Runtime)/', $variables->first()['name']))
             ->map(fn (Collection $variables, int $id) => $this->makeCmcIiiSensor($variables, $id + 1, $descriptions[$id], $serial))

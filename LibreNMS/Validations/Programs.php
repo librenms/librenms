@@ -43,8 +43,6 @@ class Programs extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -166,7 +164,7 @@ class Programs extends BaseValidation
         $this->failFping($validator, $cmd, $output);
     }
 
-    private function failFping($validator, $cmd, $output)
+    private function failFping(Validator $validator, $cmd, string $output)
     {
         $validator->info('fping FAILURES can be ignored if running LibreNMS in a jail without ::1. You may want to test it manually: fping ::1');
         $validator->fail(

@@ -23,8 +23,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Returns a list of all available transports
-     *
-     * @return array
      */
     public static function list(): array
     {
@@ -61,9 +59,7 @@ abstract class Transport implements TransportInterface
     /**
      * Helper function to parse free form text box defined in ini style to key value pairs
      *
-     * @param  string  $input
      * @param  array  $replacements  for SimpleTemplate if desired
-     * @return array
      */
     protected function parseUserOptions(string $input, array $replacements = []): array
     {
@@ -100,8 +96,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Display the configuration details of this alert transport
-     *
-     * @return string
      */
     public function displayDetails(): string
     {
@@ -134,9 +128,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Get the alert transport class from transport type.
-     *
-     * @param  string  $type
-     * @return string
      */
     public static function getClass(string $type): string
     {

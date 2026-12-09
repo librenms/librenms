@@ -44,7 +44,6 @@ trait SyncsModels
      * @param  \Illuminate\Database\Eloquent\Model  $parentModel
      * @param  string  $relationship
      * @param  \Illuminate\Support\Collection<Keyable>  $models  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
      */
     protected function syncModels($parentModel, $relationship, $models, $existing = null): Collection
     {
@@ -137,7 +136,6 @@ trait SyncsModels
      *
      * @param  Collection  $existing  \LibreNMS\Interfaces\Models\Keyable
      * @param  Collection  $discovered  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
      */
     protected function fillNew(Collection $existing, Collection $discovered): Collection
     {

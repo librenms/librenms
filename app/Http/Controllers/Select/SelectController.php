@@ -85,8 +85,6 @@ abstract class SelectController extends PaginatedAjaxController
 
     /**
      * @param  Paginator|Collection<int, mixed>  $paginator
-     * @param  bool  $hasMore
-     * @return JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {

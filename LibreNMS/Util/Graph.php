@@ -95,10 +95,6 @@ class Graph
 
     /**
      * Get an array of all graph subtypes for the given type
-     *
-     * @param  string  $type
-     * @param  ?Device  $device
-     * @return array
      */
     public static function getSubtypes(string $type, ?Device $device = null): array
     {

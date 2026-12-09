@@ -198,7 +198,7 @@ GRAPHQL;
      */
     private function parseLabels($labels)
     {
-        return array_map(function ($label) {
+        return array_map(function (array $label) {
             $name = preg_replace('/ :[\S]+:/', '', strtolower((string) $label['name']));
 
             return str_replace('-', ' ', $name);
@@ -255,7 +255,7 @@ GRAPHQL;
      * @param  array  $user
      * @param  string  $type
      */
-    private function recordUserInfo($user, $type = 'changelog_users')
+    private function recordUserInfo(array $user, string $type = 'changelog_users')
     {
         $user_count = &$this->$type;
 

@@ -104,7 +104,7 @@ final class AlertRulesPageTest extends TestCase
 
         $this->actingAs($user)->get(route('alert-rules.index'))
             ->assertOk()
-            ->assertViewHas('rules', fn ($rules) => $rules->pluck('id')->all() === [$deviceRule->id, $groupRule->id, $locationRule->id])
+            ->assertViewHas('rules', fn ($rules): bool => $rules->pluck('id')->all() === [$deviceRule->id, $groupRule->id, $locationRule->id])
             ->assertSee('Mapped via device')
             ->assertSee('Mapped via group')
             ->assertSee('Mapped via location')
@@ -119,7 +119,7 @@ final class AlertRulesPageTest extends TestCase
         $this->get(route('alert-rule.create', ['copy' => $deviceRule->id]))
             ->assertOk()
             ->assertSee('Mapped via device - Copy')
-            ->assertViewHas('copyableRules', fn ($rules) => $rules->pluck('id')->all() === [$deviceRule->id, $groupRule->id, $locationRule->id]);
+            ->assertViewHas('copyableRules', fn ($rules): bool => $rules->pluck('id')->all() === [$deviceRule->id, $groupRule->id, $locationRule->id]);
 
         $user->givePermissionTo(Permission::findOrCreate('alert-rule.viewAll'));
         $this->get(route('alert-rules.index'))->assertOk()->assertSee('Unmapped rule')->assertSee('Inaccessible rule');

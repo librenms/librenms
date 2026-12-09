@@ -17,9 +17,7 @@ class IsisAdjacencyController extends Controller
 
         return IsisAdjacencyResource::collection($request->paginate(
             IsisAdjacency::query()
-                ->hasAccess($request->user())
-                // eager loaded so includes don't N+1; the port display name also needs its device os
-                ->with(['device', 'port', 'port.device']),
+                ->hasAccess($request->user()),
             sorts: [
                 'ifIndex' => 'ifIndex',
                 'state' => 'isisISAdjState',

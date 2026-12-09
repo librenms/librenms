@@ -61,7 +61,7 @@ class Avtech extends OS
         foreach ($yaml as $class => $section) {
             $yaml[$class]['data'] = array_values(array_filter(
                 $section['data'] ?? [],
-                fn (array $item) => ! preg_match(self::PRODUCT_OID, $item['num_oid'] ?? '', $matches) || $this->isProduct((int) $matches[1]),
+                fn (array $item): bool => ! preg_match(self::PRODUCT_OID, $item['num_oid'] ?? '', $matches) || $this->isProduct((int) $matches[1]),
             ));
         }
 

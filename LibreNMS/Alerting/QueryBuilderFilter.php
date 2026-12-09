@@ -32,7 +32,7 @@ use LibreNMS\DB\Schema;
 
 class QueryBuilderFilter implements \JsonSerializable
 {
-    private static $table_blacklist = [
+    private static array $table_blacklist = [
         'alert_device_map',
         'alert_faults',
         'alert_location_map',
@@ -53,8 +53,8 @@ class QueryBuilderFilter implements \JsonSerializable
         'users_widgets',
     ];
 
-    private $filter = [];
-    private $schema;
+    private array $filter = [];
+    private ?Schema $schema = null;
 
     /**
      * QueryBuilderFilter constructor.
@@ -74,7 +74,7 @@ class QueryBuilderFilter implements \JsonSerializable
         $this->generateTableFilter();
     }
 
-    private function generateMacroFilter($config_location)
+    private function generateMacroFilter(string $config_location)
     {
         $macros = LibrenmsConfig::get($config_location, []);
         krsort($macros);

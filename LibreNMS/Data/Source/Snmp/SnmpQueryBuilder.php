@@ -106,7 +106,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      *
      * @param  string  $context  Version 2/3 context name
      * @param  string|null  $v3_prefix  Optional context prefix to prepend for Version 3 queries
-     * @return SnmpQueryInterface
      */
     public function context(string $context, ?string $v3_prefix = null): SnmpQueryInterface
     {
@@ -243,7 +242,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse
     {
@@ -255,7 +253,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse
     {
@@ -271,7 +268,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
                 return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn () => $this->backend->walk($target, $singleOid, $config, $options));
             },
-            fn ($singleOid) => "SNMP failed walking $singleOid of " . implode(',', $oids) . ' aborting.'
+            fn ($singleOid): string => "SNMP failed walking $singleOid of " . implode(',', $oids) . ' aborting.'
         );
     }
 
@@ -280,7 +277,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse
     {
@@ -322,7 +318,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
         return $this->runWithAbort(
             $chunks,
             fn ($chunk) => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
-            fn ($chunk) => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group) => implode(',', $group), $chunks)) . ' aborting.'
+            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group) => implode(',', $group), $chunks)) . ' aborting.'
         );
     }
 

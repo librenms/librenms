@@ -43,7 +43,7 @@ use Session;
 
 class UserPreferencesController extends Controller implements HasMiddleware
 {
-    private $cachedPreferences = ['locale', 'site_style', 'timezone'];
+    private array $cachedPreferences = ['locale', 'site_style', 'timezone'];
 
     public static function middleware(): array
     {
@@ -55,7 +55,6 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Display a listing of the resource.
      *
-     * @param  Request  $request
      * @return \Illuminate\View\View
      */
     public function index(Request $request)
@@ -102,7 +101,6 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)

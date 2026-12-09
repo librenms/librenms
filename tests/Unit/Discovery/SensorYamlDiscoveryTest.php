@@ -85,7 +85,7 @@ final class SensorYamlDiscoveryTest extends TestCase
         $result = [];
 
         foreach ($types as $type) {
-            $items = array_values(array_filter($yaml[$type->value]['data'], fn (array $item) => isset($item['sensor_type'])));
+            $items = array_values(array_filter($yaml[$type->value]['data'], fn (array $item): bool => isset($item['sensor_type'])));
             foreach ($this->discover($type, $items, $walked) as $sensor) {
                 $key = $sensor->sensor_type === 'apcUPS' ? '' : "$sensor->sensor_type ";
                 $result["$sensor->sensor_class $key$sensor->sensor_index $sensor->sensor_descr"] = $sensor->sensor_current;

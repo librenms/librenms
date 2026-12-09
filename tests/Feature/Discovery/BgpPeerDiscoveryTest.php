@@ -65,7 +65,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
         $this->assertSame([
             ['192.0.2.1', '', null, 65001],
             ['192.0.2.1', 'vrf-blue', $vrf->vrf_id, 65002],
-        ], $peers->map(fn (BgpPeer $peer) => [$peer->bgpPeerIdentifier, $peer->context_name, $peer->vrf_id, $peer->bgpPeerRemoteAs])->all());
+        ], $peers->map(fn (BgpPeer $peer): array => [$peer->bgpPeerIdentifier, $peer->context_name, $peer->vrf_id, $peer->bgpPeerRemoteAs])->all());
     }
 
     public function testValuesAreDecoded(): void
@@ -108,7 +108,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
             ['swp28', 'fe80:0000:0000:0000:0000:0000:0000:0001', 28, $vrf->vrf_id],
             ['192.0.2.1', '192.0.2.1', null, $vrf->vrf_id],
             ['192.0.2.1', '192.0.2.1', null, null],
-        ], $peers->map(fn (BgpPeer $peer) => [$peer->bgpPeerIdentifier, $peer->bgpPeerRemoteAddr, $peer->bgpPeerIface, $peer->vrf_id])->all());
+        ], $peers->map(fn (BgpPeer $peer): array => [$peer->bgpPeerIdentifier, $peer->bgpPeerRemoteAddr, $peer->bgpPeerIface, $peer->vrf_id])->all());
     }
 
     public function testInterfaceNamesAreResolved(): void
@@ -156,7 +156,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
 
         $peers = $os->discoverBgpPeers();
 
-        $this->assertSame([['192.0.2.9', 'peer nine']], $peers->map(fn (BgpPeer $peer) => [$peer->bgpPeerIdentifier, $peer->bgpPeerDescr])->all());
+        $this->assertSame([['192.0.2.9', 'peer nine']], $peers->map(fn (BgpPeer $peer): array => [$peer->bgpPeerIdentifier, $peer->bgpPeerDescr])->all());
     }
 
     /**
@@ -178,7 +178,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
         $this->assertSame([
             ['192.0.2.1', null, 65001, 'established', 10, 'public peer'],
             ['192.0.2.1', $vrf->vrf_id, 65002, 'active', 20, null],
-        ], $peers->map(fn (BgpPeer $peer) => [$peer->bgpPeerIdentifier, $peer->vrf_id, $peer->bgpPeerRemoteAs, $peer->bgpPeerState, $peer->bgpPeerInUpdates, $peer->bgpPeerDescr])->all());
+        ], $peers->map(fn (BgpPeer $peer): array => [$peer->bgpPeerIdentifier, $peer->vrf_id, $peer->bgpPeerRemoteAs, $peer->bgpPeerState, $peer->bgpPeerInUpdates, $peer->bgpPeerDescr])->all());
     }
 
     public function testJuniperAddressFamiliesAreIndexedByPeerIndex(): void
@@ -193,7 +193,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
 
         $this->assertSame(
             ['192.0.2.1 ipv4 unicast 20', '192.0.2.1 l2vpn vpls 5', '192.0.2.2 ipv6 vpn 7'],
-            $families->map(fn (BgpPeerCbgp $family) => "$family->bgpPeerIdentifier $family->afi $family->safi $family->AcceptedPrefixes")->all(),
+            $families->map(fn (BgpPeerCbgp $family): string => "$family->bgpPeerIdentifier $family->afi $family->safi $family->AcceptedPrefixes")->all(),
         );
     }
 
@@ -214,7 +214,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
         $this->assertSame(['stop', 'start'], $peers->pluck('bgpPeerAdminStatus')->all());
         $this->assertSame(
             ['192.0.2.1 ipv4 10', '2001:db8::1 ipv6 20'],
-            $families->map(fn (BgpPeerCbgp $family) => "$family->bgpPeerIdentifier $family->afi $family->AcceptedPrefixes")->all(),
+            $families->map(fn (BgpPeerCbgp $family): string => "$family->bgpPeerIdentifier $family->afi $family->AcceptedPrefixes")->all(),
         );
     }
 

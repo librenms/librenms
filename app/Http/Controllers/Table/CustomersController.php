@@ -69,7 +69,6 @@ class CustomersController extends TableController
 
     /**
      * @param  LengthAwarePaginator&Countable  $paginator
-     * @return JsonResponse
      */
     protected function formatResponse($paginator): JsonResponse
     {
