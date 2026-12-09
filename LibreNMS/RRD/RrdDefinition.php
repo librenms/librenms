@@ -41,7 +41,7 @@ class RrdDefinition implements \Stringable
     /**
      * Make a new empty RrdDefinition
      */
-    public static function make()
+    public static function make(): self
     {
         return new self();
     }
@@ -92,9 +92,9 @@ class RrdDefinition implements \Stringable
      * @param  int  $heartbeat  Heartbeat for this dataset. Uses the global setting if null.
      * @param  string  $source_ds  Dataset to copy data from an existing rrd file
      * @param  RrdPath|null  $source_file  File to copy data from (may be ommitted copy from the current file)
-     * @return RrdDefinition
+     * @return static
      */
-    public function addDataset($name, $type, $min = null, $max = null, $heartbeat = null, $source_ds = null, $source_file = null)
+    public function addDataset($name, $type, $min = null, $max = null, $heartbeat = null, $source_ds = null, $source_file = null): static
     {
         if (empty($name)) {
             d_echo('DS must be set to a non-empty string.');
@@ -202,7 +202,7 @@ class RrdDefinition implements \Stringable
      *
      * @return $this
      */
-    public function disableNameChecking()
+    public function disableNameChecking(): static
     {
         $this->skipNameCheck = true;
 
