@@ -105,7 +105,9 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
     private function measurements(): array
     {
         if ($this->measurements === null) {
-            $table = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1');  // measurement entry
+            // throw on timeout so a failed walk does not look like an empty table and delete existing sensors
+            $table = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1')  // measurement entry
+                ->throwIfConnectionError();
             $names = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.3');    // measurement name
             $entities = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.2'); // entity path, e.g. /ne/frame-1/slot-4/xcvr
             $values = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5');   // value, already scaled (dBm / dB)
