@@ -75,7 +75,7 @@ class Smokeping
         return $this->getFiles();
     }
 
-    public function generateFileName($file = '')
+    public function generateFileName($file = ''): string
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             return LibrenmsConfig::get('smokeping.dir') . '/' . ($this->device->type ?: 'Ungrouped') . '/' . $file;

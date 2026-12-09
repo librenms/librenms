@@ -157,7 +157,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * @param  int  $cidr  If not given will use the cidr stored with this IP
      * @return string
      */
-    public function getNetwork($cidr = null)
+    public function getNetwork($cidr = null): string
     {
         $cidr ??= $this->cidr;
 
