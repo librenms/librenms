@@ -63,7 +63,7 @@ final class BasicApiTest extends DBTestCase
             ->assertJsonPath('nodes', $nodes)
             ->assertJsonPath('count', 1);
 
-        Http::assertSent(fn ($request) => $request->method() === 'POST'
+        Http::assertSent(fn ($request): bool => $request->method() === 'POST'
             && $request['search_in_conf_textbox'] === 'hostname');
     }
 

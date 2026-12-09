@@ -28,7 +28,7 @@ final class RrdCircuitBreakerTest extends TestCase
         LibrenmsConfig::set('rrd_dir', '/tmp');
 
         $process = Mockery::mock(RrdProcess::class);
-        $process->shouldReceive('run')->andReturnUsing(function () {
+        $process->shouldReceive('run')->andReturnUsing(function (): string {
             $this->runs++;
             if ($this->failing) {
                 throw new RrdCachedConnectionException('connection refused');

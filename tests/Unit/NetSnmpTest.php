@@ -571,7 +571,7 @@ class NetSnmpTest extends TestCase
 
         $contexts = [];
         $backend = \Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->twice()->andReturnUsing(function ($target, $oids, $config, SnmpQueryOptions $options) use (&$contexts) {
+        $backend->shouldReceive('get')->twice()->andReturnUsing(function ($target, $oids, $config, SnmpQueryOptions $options) use (&$contexts): RawSnmpResponse {
             $contexts[] = $options->context;
 
             return new RawSnmpResponse('SNMPv2-MIB::sysName.0 = STRING: router1', '', 0);

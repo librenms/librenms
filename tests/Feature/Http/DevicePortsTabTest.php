@@ -29,7 +29,7 @@ final class DevicePortsTabTest extends TestCase
             'context_name' => '',
         ]);
         Ipv6Nd::factory()->for($device)->for($port)->count(51)
-            ->sequence(fn (Sequence $entry) => ['ipv6_address' => '2001:db8::' . dechex($entry->index + 1)])
+            ->sequence(fn (Sequence $entry): array => ['ipv6_address' => '2001:db8::' . dechex($entry->index + 1)])
             ->create();
         $this->actingAs(User::factory()->admin()->create(['enabled' => true]));
         $table = route('table.ipv6-nd');

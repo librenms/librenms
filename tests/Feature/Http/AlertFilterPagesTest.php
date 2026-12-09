@@ -55,7 +55,7 @@ final class AlertFilterPagesTest extends InMemoryDbTestCase
 
         $this->actingAs($admin)->get(route('device.faults', $device->device_id))
             ->assertOk()
-            ->assertViewHas('filterFields', fn ($fields) => ! in_array('device_id', array_column($fields, 'key')))
+            ->assertViewHas('filterFields', fn ($fields): bool => ! in_array('device_id', array_column($fields, 'key')))
             ->assertViewHas('filterFields', fn ($fields) => in_array(route('ajax.select.alert-rule', ['device' => $device->device_id]), array_column($fields, 'endpoint')))
             ->assertSee("'device.faults'", false)
             ->assertSee('fa-bar-chart', false)
@@ -64,7 +64,7 @@ final class AlertFilterPagesTest extends InMemoryDbTestCase
 
         $this->actingAs($admin)->get(route('device.faults.history', $device->device_id))
             ->assertOk()
-            ->assertViewHas('filterFields', fn ($fields) => ! in_array('device.location_id', array_column($fields, 'key')))
+            ->assertViewHas('filterFields', fn ($fields): bool => ! in_array('device.location_id', array_column($fields, 'key')))
             ->assertViewHas('filterFields', fn ($fields) => in_array(route('ajax.select.alert-log-rule', ['device' => $device->device_id]), array_column($fields, 'endpoint')))
             ->assertSee("'device.alert-log'", false)
             ->assertSee("device_id: $device->device_id", false);

@@ -125,7 +125,7 @@ final class MibTest extends TestCase
         $mib_base = self::basePath('mibs');
         $install_dir = self::basePath();
 
-        return DataProviderCache::remember('mib_files', $mib_base, function () use ($mib_base, $install_dir) {
+        return DataProviderCache::remember('mib_files', $mib_base, function () use ($mib_base, $install_dir): array {
             $file_list = [];
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($mib_base)) as $file) {
                 /** @var SplFileInfo $file */
@@ -151,7 +151,7 @@ final class MibTest extends TestCase
     {
         $mib_base = self::basePath('mibs');
 
-        return DataProviderCache::remember('mib_directories', $mib_base, function () use ($mib_base) {
+        return DataProviderCache::remember('mib_directories', $mib_base, function () use ($mib_base): array {
             $dirs = glob($mib_base . '/*', GLOB_ONLYDIR);
             array_unshift($dirs, $mib_base);
 

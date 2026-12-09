@@ -126,7 +126,7 @@ final class ScanNetworkTest extends DBTestCase
         $configs = ScanOptions::defaultSnmpConfigs();
 
         // a community is tried as v1 after the other credentials, like a new device is added
-        $this->assertSame([[$v2c->id, 'v2c'], [$v3->id, 'v3'], [$v2c->id, 'v1']], array_map(fn (array $c) => [$c[0], $c[1]->version], $configs));
+        $this->assertSame([[$v2c->id, 'v2c'], [$v3->id, 'v3'], [$v2c->id, 'v1']], array_map(fn (array $c): array => [$c[0], $c[1]->version], $configs));
         $this->assertSame('scan-community', $configs[0][1]->community);
         $this->assertSame('scan-community', $configs[2][1]->community);
         $this->assertSame('scanner', $configs[1][1]->authname);

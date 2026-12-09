@@ -38,7 +38,7 @@ final class FdbTableTest extends DBTestCase
     {
         $port = $this->port(10);
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id, 100)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id, 100)]);
 
         $entry = $this->device->portsFdb()->sole();
         $this->assertSame(self::MAC_A, $entry->mac_address);
@@ -80,11 +80,11 @@ final class FdbTableTest extends DBTestCase
         $unknown = new PortsFdb(['mac_address' => self::MAC_A, 'port_id' => $port->port_id]);
         $this->assertNull($unknown->vlan);
 
-        $this->discover(fn () => [$unknown, $this->fdb(self::MAC_A, $port->port_id, 100)]);
+        $this->discover(fn (): array => [$unknown, $this->fdb(self::MAC_A, $port->port_id, 100)]);
         $entry = $this->device->portsFdb()->whereNull('vlan')->sole();
         $this->assertNull($entry->toArray()['vlan']);
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
         $this->assertSame(2, $this->device->portsFdb()->count());
         $this->assertSame($entry->ports_fdb_id, $this->device->portsFdb()->whereNull('vlan')->sole()->ports_fdb_id);
@@ -94,10 +94,10 @@ final class FdbTableTest extends DBTestCase
     {
         $port = $this->port(10);
         $this->travelTo(Carbon::parse('2026-01-01 00:00:00'));
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id), $this->fdb(self::MAC_B, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id), $this->fdb(self::MAC_B, $port->port_id)]);
 
         $this->travelTo(Carbon::parse('2026-01-02 00:00:00'));
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
         $entries = $this->device->portsFdb()->get()->keyBy('mac_address');
         $this->assertCount(2, $entries, 'ports_fdb_purge is responsible for removing old entries');
@@ -109,9 +109,9 @@ final class FdbTableTest extends DBTestCase
     public function testNothingChangesWhenTheDeviceReturnsNoEntries(): void
     {
         $port = $this->port(10);
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
-        $this->discover(fn () => []);
+        $this->discover(fn (): array => []);
 
         $this->assertSame(1, $this->device->portsFdb()->count());
     }
@@ -120,10 +120,10 @@ final class FdbTableTest extends DBTestCase
     {
         $from = $this->port(10);
         $to = $this->port(11);
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $from->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $from->port_id)]);
         $id = $this->device->portsFdb()->sole()->ports_fdb_id;
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $to->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $to->port_id)]);
 
         $entry = $this->device->portsFdb()->sole();
         $this->assertSame($id, $entry->ports_fdb_id);
@@ -133,16 +133,16 @@ final class FdbTableTest extends DBTestCase
     public function testUnknownPortDoesNotOverwriteKnownPort(): void
     {
         $port = $this->port(10);
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, 0)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, 0)]);
 
         $this->assertSame($port->port_id, $this->device->portsFdb()->sole()->port_id);
     }
 
     public function testUnknownPortIsStoredForNewEntries(): void
     {
-        $this->discover(fn () => [$this->fdb(self::MAC_A, 0)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, 0)]);
 
         $this->assertSame(0, $this->device->portsFdb()->sole()->port_id);
     }
@@ -151,7 +151,7 @@ final class FdbTableTest extends DBTestCase
     {
         $port = $this->port(10);
 
-        $this->discover(fn () => [
+        $this->discover(fn (): array => [
             $this->fdb(self::MAC_A, $port->port_id, 100),
             $this->fdb(self::MAC_A, $port->port_id, 200),
         ]);
@@ -163,7 +163,7 @@ final class FdbTableTest extends DBTestCase
     {
         $port = $this->port(10);
 
-        $this->discover(fn () => [$this->fdb('', $port->port_id), $this->fdb('0011', $port->port_id), $this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb('', $port->port_id), $this->fdb('0011', $port->port_id), $this->fdb(self::MAC_A, $port->port_id)]);
 
         $this->assertSame(self::MAC_A, $this->device->portsFdb()->sole()->mac_address);
     }
@@ -175,7 +175,7 @@ final class FdbTableTest extends DBTestCase
             PortsFdb::factory()->create(['device_id' => $this->device->device_id, 'port_id' => $port->port_id, 'mac_address' => self::MAC_A, 'vlan' => null]);
         }
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
         $this->assertSame(1, $this->device->portsFdb()->count());
     }
@@ -186,7 +186,7 @@ final class FdbTableTest extends DBTestCase
         PortsFdb::factory()->create(['device_id' => $other->device_id, 'port_id' => 1, 'mac_address' => self::MAC_A, 'vlan' => null]);
         $port = $this->port(10);
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
 
         $this->assertSame(1, $other->portsFdb()->count());
         $this->assertSame(1, $this->device->portsFdb()->count());
@@ -206,11 +206,11 @@ final class FdbTableTest extends DBTestCase
 
     public function testPersistenceDoesNotDispatchEloquentEvents(): void
     {
-        $events = array_map(fn ($event) => "eloquent.$event: " . PortsFdb::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
+        $events = array_map(fn (string $event): string => "eloquent.$event: " . PortsFdb::class, ['saving', 'saved', 'creating', 'created', 'updating', 'updated', 'deleting', 'deleted']);
         Event::fake($events);
 
-        $this->discover(fn () => [$this->fdb(self::MAC_A, 0)]);
-        $this->discover(fn () => [$this->fdb(self::MAC_A, 1)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, 0)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, 1)]);
 
         foreach ($events as $event) {
             Event::assertNotDispatched($event);
@@ -221,7 +221,7 @@ final class FdbTableTest extends DBTestCase
     public function testDumpMatchesTestDataFormat(): void
     {
         $port = $this->port(10);
-        $this->discover(fn () => [$this->fdb(self::MAC_B, $port->port_id, 100), $this->fdb(self::MAC_A, $port->port_id, 100), $this->fdb('00112233aa03', 0)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_B, $port->port_id, 100), $this->fdb(self::MAC_A, $port->port_id, 100), $this->fdb('00112233aa03', 0)]);
 
         $module = new FdbTable;
 
@@ -239,7 +239,7 @@ final class FdbTableTest extends DBTestCase
         $this->assertFalse($module->dataExists($this->device));
 
         $port = $this->port(10);
-        $this->discover(fn () => [$this->fdb(self::MAC_A, $port->port_id)]);
+        $this->discover(fn (): array => [$this->fdb(self::MAC_A, $port->port_id)]);
         $this->assertTrue($module->dataExists($this->device));
 
         $this->assertSame(1, $module->cleanup($this->device));
@@ -675,7 +675,7 @@ final class FdbTableTest extends DBTestCase
     {
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('discoverFdbTable')->andReturnUsing(fn () => new Collection($entries()));
+        $os->shouldReceive('discoverFdbTable')->andReturnUsing(fn (): Collection => new Collection($entries()));
 
         /** @var OS $os */
         (new FdbTable)->discover($os);
@@ -697,7 +697,7 @@ final class FdbTableTest extends DBTestCase
         $deviceArray = $this->device->toArray();
 
         return OS::make($deviceArray)->discoverFdbTable()
-            ->map(fn (PortsFdb $fdb) => [$fdb->mac_address, $fdb->port_id, $fdb->vlan])
+            ->map(fn (PortsFdb $fdb): array => [$fdb->mac_address, $fdb->port_id, $fdb->vlan])
             ->all();
     }
 
@@ -716,7 +716,7 @@ final class FdbTableTest extends DBTestCase
 
             return $query;
         });
-        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use (&$context, $walks) {
+        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use (&$context, $walks): SnmpResponse {
             $values = [];
             foreach ((array) $oids as $oid) {
                 $values += $walks["$context|$oid"] ?? [];

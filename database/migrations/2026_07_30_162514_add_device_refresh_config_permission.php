@@ -57,7 +57,7 @@ return new class extends Migration
         $rows = DB::table('role_has_permissions')
             ->where('permission_id', $fromId)
             ->pluck('role_id')
-            ->map(fn ($roleId) => ['permission_id' => $toId, 'role_id' => $roleId])
+            ->map(fn ($roleId): array => ['permission_id' => $toId, 'role_id' => $roleId])
             ->all();
 
         if ($rows !== []) {

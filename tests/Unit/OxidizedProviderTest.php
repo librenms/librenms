@@ -220,7 +220,7 @@ final class OxidizedProviderTest extends TestCase
 
         $this->assertTrue($this->makeProvider()->refresh($this->makeDevice(), 'admin'));
 
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/next/router.example.com')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/next/router.example.com')
             && $request->method() === 'PUT');
     }
 
@@ -246,11 +246,11 @@ final class OxidizedProviderTest extends TestCase
         $device = $this->makeDevice();
 
         $provider->content($device, 'aaaa1111');
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/version/view')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version/view')
             && str_contains((string) $request->url(), 'group=core'));
 
         $provider->diff($device, 'bbbb2222', 'aaaa1111');
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/version/diffs')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version/diffs')
             && str_contains((string) $request->url(), 'group=core'));
     }
 
@@ -323,7 +323,7 @@ final class OxidizedProviderTest extends TestCase
         // orig (older) = bbbb2222, rev (newer) = aaaa1111
         $this->makeProvider()->diff($this->makeDevice(), 'bbbb2222', 'aaaa1111');
 
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), 'oid=aaaa1111')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), 'oid=aaaa1111')
             && str_contains((string) $request->url(), 'oid2=bbbb2222'));
     }
 

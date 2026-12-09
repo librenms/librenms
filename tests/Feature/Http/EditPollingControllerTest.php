@@ -184,7 +184,7 @@ final class EditPollingControllerTest extends DBTestCase
         $response->assertSee('SNMP Secret 123');
         $response->assertSee('Use localhost');
         $response->assertSee('name="settings[use_localhost]"', false);
-        $response->assertViewHas('allMethods', function ($allMethods) use ($secret) {
+        $response->assertViewHas('allMethods', function ($allMethods) use ($secret): bool {
             $snmp = $allMethods->firstWhere('type', 'snmp');
             $this->assertSame(['id' => $secret->id, 'description' => 'SNMP Secret 123', 'secret_type' => 'snmp-community'], $snmp['secret']);
 

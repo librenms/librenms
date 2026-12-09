@@ -84,7 +84,7 @@ class ProcessorGraphTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($d) => $d instanceof Device && $d->device_id === $device->device_id))
+            ->with('view', Mockery::on(fn ($d): bool => $d instanceof Device && $d->device_id === $device->device_id))
             ->once()
             ->andReturn(true);
 

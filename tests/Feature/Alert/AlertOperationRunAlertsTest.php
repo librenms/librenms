@@ -69,7 +69,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Segment should fire once, then be held off by its timer');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'The due segment\'s transport should be notified'
         );
 
@@ -100,7 +100,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertSame(
             ['mail'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'Only the segment whose timer is due should be notified'
         );
     }
@@ -118,7 +118,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertEqualsCanonicalizing(
             ['mail', 'slack'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'Both due segments should be notified in a single cycle'
         );
     }
@@ -208,7 +208,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
         $runAlerts->runAcks();
 
-        $acks = array_values(array_filter($objs, static fn ($obj) => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
+        $acks = array_values(array_filter($objs, static fn (array $obj): bool => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
         $this->assertNotEmpty($acks, 'An acknowledgement notification must be sent');
         $this->assertStringContainsString('Planned maintenance', $acks[0]['alert_notes']);
     }
@@ -697,7 +697,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         });
         $runAlerts->runAlerts();
 
-        $recovery = collect($objs)->first(fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED);
+        $recovery = collect($objs)->first(fn ($obj): bool => (int) $obj['state'] === AlertState::RECOVERED);
         $this->assertNotNull($recovery, 'Per-entity rules send a recovery as each entity clears');
         $this->assertSame($recoveredLog->id, $recovery['uid'], 'Recovery must use the fault RECOVERED log, not a later BETTER log');
         $this->assertSame($recoveredActiveLog->id, $recovery['id'], 'elapsed/previousLog must be the recovered fault\'s prior incident');
@@ -772,7 +772,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
 
         $this->assertEmpty(
-            array_filter($objs, fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED),
+            array_filter($objs, fn (array $obj): bool => (int) $obj['state'] === AlertState::RECOVERED),
             'A recovered entity must not get a recovery notification when its problem was never sent'
         );
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The unnotified recovered fault must still be closed');
@@ -1062,7 +1062,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Alert must fire as soon as parent recovers with child still down');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
             'The correct transport should be notified on the first unsuppressed cycle'
         );
 
@@ -1161,7 +1161,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
-        $this->assertSame(['api'], array_map(static fn ($t) => $t['transport_type'], $captured[0]));
+        $this->assertSame(['api'], array_map(static fn (array $t) => $t['transport_type'], $captured[0]));
 
         $captured = $this->runAlertsCapturing(2);
         $this->assertCount(0, $captured, 'The catch-up must only fire once');
@@ -1227,7 +1227,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured);
-        $types = array_map(static fn ($t) => $t['transport_type'], $captured[0]);
+        $types = array_map(static fn (array $t) => $t['transport_type'], $captured[0]);
         sort($types);
         $this->assertSame(['api', 'mail'], $types, 'The missed step goes out together with the step that is due after the window');
     }
@@ -1300,7 +1300,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
             'A grouped rule must send exactly one recovery when the fault recovers after the alerts snapshot was loaded'
         );
         $this->assertDatabaseHas('alerts', [
@@ -1325,7 +1325,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
             'A per-entity rule must still send exactly one recovery'
         );
     }
@@ -1458,7 +1458,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
-        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured) {
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
             $captured[] = $transports ?? [];
 
             return true;
@@ -1546,7 +1546,7 @@ final class AlertOperationRunAlertsTest extends TestCase
      */
     private function issuedStates(array $objs): array
     {
-        return array_map(static fn ($state) => (int) $state, array_column($objs, 'state'));
+        return array_map(static fn ($state): int => (int) $state, array_column($objs, 'state'));
     }
 
     /**

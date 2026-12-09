@@ -170,7 +170,7 @@ final class FunctionsTest extends TestCase
     {
         $device = new Device(['hostname' => 'test.example.com']);
         $device->device_id = 1;
-        $device->setRelation('attribs', collect($attribs)->map(fn ($value, $type) => new DeviceAttrib([
+        $device->setRelation('attribs', collect($attribs)->map(fn ($value, $type): DeviceAttrib => new DeviceAttrib([
             'attrib_type' => $type,
             'attrib_value' => $value,
         ]))->values());
