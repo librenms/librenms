@@ -148,6 +148,9 @@ final class SocialiteControllerTest extends TestCase
                 return 'http://schemas.microsoft.com/ws/2008/06/identity/claims/groups';
             }
 
+            /**
+             * @return array<int, string>
+             */
             public function getAllAttributeValues(): array
             {
                 return ['G_librenms_admins'];
@@ -176,6 +179,9 @@ final class SocialiteControllerTest extends TestCase
                 return 'http://schemas.microsoft.com/ws/2008/06/identity/claims/groups';
             }
 
+            /**
+             * @return array<int, string>
+             */
             public function getAllAttributeValues(): array
             {
                 return ['G_librenms_users'];
