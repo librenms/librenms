@@ -92,10 +92,10 @@ final class AuthHTTPTest extends TestCase
                     $new_username = $a->getExternalUsername();
                 }
 
-                $this->assertFalse($old_username === null);
-                $this->assertFalse($new_username === null);
+                $this->assertNotSame(null, $old_username);
+                $this->assertNotSame(null, $new_username);
 
-                $this->assertTrue($old_username === $new_username);
+                $this->assertSame($new_username, $old_username);
             }
 
             unset($_SERVER[$v]);
