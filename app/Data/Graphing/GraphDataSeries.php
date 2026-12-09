@@ -50,7 +50,7 @@ readonly class GraphDataSeries
     public static function fromReadings(array $series, SeriesData $data, GraphTheme $theme, bool $invert, int $range): array
     {
         $styles = ResolvedStyle::resolve(array_intersect_key($series, $data->series), $theme, $invert);
-        $css = fn (?string $hex) => $hex === null ? null : "#$hex";
+        $css = fn (?string $hex): ?string => $hex === null ? null : "#$hex";
 
         $drawn = [];
         foreach ($styles as $key => $style) {

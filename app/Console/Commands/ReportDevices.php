@@ -89,7 +89,7 @@ class ReportDevices extends LnmsCommand
         }
 
         // fetch data and call the toString method for each field.
-        return $query->get()->map(function (Device $device) use ($fields) {
+        return $query->get()->map(function (Device $device) use ($fields): array {
             $data = [];
             foreach ($fields as $field) {
                 $data[$field->name] = $field->toString($device);

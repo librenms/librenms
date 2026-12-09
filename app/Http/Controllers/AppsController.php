@@ -33,7 +33,7 @@ class AppsController extends Controller
                 ->when($type !== null, fn ($query) => $query->where('app_type', $type))
                 ->when($instance !== null, fn ($query) => $query->where('app_instance', $instance))
                 ->get(['app_id', 'device_id', 'app_type', 'app_instance', 'app_status', 'app_state'])
-                ->filter(fn (Application $application) => $application->device !== null)
+                ->filter(fn (Application $application): bool => $application->device !== null)
                 ->sortBy(fn (Application $application) => $application->device->hostname, SORT_NATURAL | SORT_FLAG_CASE);
         }
 
@@ -44,13 +44,13 @@ class AppsController extends Controller
         $instances = $names->isEmpty() ? [] : ['' => [
             'text' => __('All'),
             'link' => route('apps.index', ['app' => $type]),
-        ]] + $names->mapWithKeys(fn ($name) => [$name => [
+        ]] + $names->mapWithKeys(fn ($name): array => [$name => [
             'text' => $name,
             'link' => route('apps.index', ['app' => $type, 'instance' => $name]),
         ]])->all();
 
         $appOptions = ['' => ['text' => __('Overview'), 'link' => route('apps.index')]]
-            + $apps->mapWithKeys(fn ($group, $appType) => [$appType => $this->appOption($group->first())])->all();
+            + $apps->mapWithKeys(fn ($group, $appType): array => [$appType => $this->appOption($group->first())])->all();
 
         return view('apps.index', [
             'groups' => $groups,

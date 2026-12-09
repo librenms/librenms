@@ -580,7 +580,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function askModel(string $os): string
     {
         $fixtures = $this->fixtureNames()
-            ->filter(fn ($name) => ModuleTestHelper::extractVariant($name)[0] === $os)
+            ->filter(fn ($name): bool => ModuleTestHelper::extractVariant($name)[0] === $os)
             ->values()
             ->all();
 
@@ -639,7 +639,7 @@ class DevCollectSnmprec extends LnmsCommand
     {
         return $this->fixtureNames()
             ->map(fn ($name) => ModuleTestHelper::extractVariant($name)[1])
-            ->filter(fn ($model) => $model !== '')
+            ->filter(fn ($model): bool => $model !== '')
             ->unique()
             ->values()
             ->all();
@@ -660,8 +660,8 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         return collect($values)
-            ->filter(fn ($value) => stripos((string) $value, $partial) === 0)
-            ->map(fn ($value) => $prefix . $value)
+            ->filter(fn ($value): bool => stripos((string) $value, $partial) === 0)
+            ->map(fn ($value): string => $prefix . $value)
             ->sort()
             ->values();
     }

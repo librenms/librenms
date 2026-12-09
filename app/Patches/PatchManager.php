@@ -424,7 +424,7 @@ class PatchManager
      */
     private function unwindSteps(Patch $patch, array $later): array
     {
-        $steps = array_map(fn (Patch $other) => [$other, true], array_reverse($later));
+        $steps = array_map(fn (Patch $other): array => [$other, true], array_reverse($later));
         $steps[] = [$patch, true];
 
         return $steps;

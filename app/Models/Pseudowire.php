@@ -96,7 +96,7 @@ class Pseudowire extends PortRelatedModel
                 ->whereIntegerInRaw('device_id', $peerDeviceIds)
                 ->whereIntegerInRaw('cpwVcID', $pseudowires->pluck('cpwVcID')->unique())
                 ->get()
-                ->keyBy(fn (self $peer) => "$peer->device_id:$peer->peer_device_id:$peer->cpwVcID");
+                ->keyBy(fn (self $peer): string => "$peer->device_id:$peer->peer_device_id:$peer->cpwVcID");
 
         $circuits = [];
         $paired = [];

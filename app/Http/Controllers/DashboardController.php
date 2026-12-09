@@ -118,7 +118,7 @@ class DashboardController extends Controller implements HasMiddleware
 
         // Split dashboards into user owned or shared
         $dashboards = $this->getAvailableDashboards($user);
-        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard) => $dashboard->user_id == $user->user_id);
+        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard): bool => $dashboard->user_id == $user->user_id);
 
         $data = $dashboard->widgets;
 
@@ -252,13 +252,13 @@ class DashboardController extends Controller implements HasMiddleware
      */
     public static function listWidgets(): Collection
     {
-        return collect(Route::getRoutes())->filter(function (\Illuminate\Routing\Route $route) {
+        return collect(Route::getRoutes())->filter(function (\Illuminate\Routing\Route $route): bool {
             if (str_ends_with($route->uri, 'placeholder')) {
                 return false;
             }
 
             return $route->getPrefix() === 'ajax/dash';
-        })->mapWithKeys(function (\Illuminate\Routing\Route $route) {
+        })->mapWithKeys(function (\Illuminate\Routing\Route $route): array {
             $widget = Str::afterLast($route->uri, '/');
             $title = $widget; // default to path for title
 

@@ -261,7 +261,7 @@ class TopDevicesController extends WidgetController
             ->orderBy('storage_perc', $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($storage) {
+        $results = $query->get()->map(function ($storage): array {
             $device = $storage->device;
 
             $graph_array = [

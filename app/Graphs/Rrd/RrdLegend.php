@@ -133,7 +133,7 @@ class RrdLegend
         $format = str_repeat(' ', self::COLUMN_GAP) . $this->valueFormat($unit);
         $last = array_key_last($values);
 
-        return array_map(fn (string $value, int $index) => "GPRINT:$value:$format" . ($index === $last ? '\\n' : '\\g'), $values, array_keys($values));
+        return array_map(fn (string $value, int $index): string => "GPRINT:$value:$format" . ($index === $last ? '\\n' : '\\g'), $values, array_keys($values));
     }
 
     /**

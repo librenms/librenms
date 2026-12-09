@@ -50,7 +50,7 @@ class PackagesController extends Controller
             ->orderBy('name')->orderBy('version')->orderBy('build')
             ->get()
             ->groupBy('name')
-            ->map(fn (Collection $rows) => [
+            ->map(fn (Collection $rows): array => [
                 'arch' => $rows->pluck('arch')->filter()->unique()->sort()->values(),
                 'managers' => $rows->pluck('manager')->filter()->unique()->values(),
                 'device_count' => $rows->pluck('device_id')->unique()->count(),

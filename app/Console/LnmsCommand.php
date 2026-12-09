@@ -182,7 +182,7 @@ abstract class LnmsCommand extends Command
         $trimmed = array_map(trim(...), $items);
 
         if ($filterEmpty) {
-            $trimmed = array_filter($trimmed, fn (string $item) => $item !== '');
+            $trimmed = array_filter($trimmed, fn (string $item): bool => $item !== '');
         }
 
         if ($unique) {

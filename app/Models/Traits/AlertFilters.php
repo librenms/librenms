@@ -45,7 +45,7 @@ trait AlertFilters
                 'key' => 'state',
                 'label' => __('State'),
                 'type' => 'select',
-                'options' => array_map(fn ($state) => $state[1], static::filterStates()),
+                'options' => array_map(fn (array $state) => $state[1], static::filterStates()),
             ],
             [
                 'key' => 'rule.severity',

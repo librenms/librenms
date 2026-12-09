@@ -28,7 +28,7 @@ class SettingsController
         $this->authorize('settings.view');
 
         $items = $dynamicConfig->all()
-            ->filter(fn (DynamicConfigItem $item) => $item->isValid() && $item->getGroup() && $item->getSection());
+            ->filter(fn (DynamicConfigItem $item): bool => $item->isValid() && $item->getGroup() && $item->getSection());
 
         if ($section === '' && $items->has($tab)) {
             $setting = $tab;
@@ -117,11 +117,11 @@ class SettingsController
     private function buildGroups($items): array
     {
         return $items->groupBy(fn (DynamicConfigItem $item) => $item->getGroup())
-            ->map(fn ($groupItems, $group) => [
+            ->map(fn ($groupItems, $group): array => [
                 'name' => (string) $group,
                 'text' => SettingPresenter::translateOrNull("settings.groups.$group") ?? (string) $group,
                 'sections' => $groupItems->groupBy(fn (DynamicConfigItem $item) => $item->getSection())
-                    ->map(fn ($sectionItems, $section) => [
+                    ->map(fn ($sectionItems, $section): array => [
                         'name' => (string) $section,
                         'text' => SettingPresenter::translateOrNull("settings.sections.$group.$section.name") ?? (string) $section,
                         'description' => SettingPresenter::translateOrNull("settings.sections.$group.$section.description"),

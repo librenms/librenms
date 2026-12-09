@@ -178,7 +178,7 @@ final readonly class LegacyGraphScript
             $files = [$scope['rrd_filename'] ?? $scope['filename'] ?? null];
         }
 
-        return array_values(array_filter($files, fn ($file) => $file instanceof RrdPath));
+        return array_values(array_filter($files, fn ($file): bool => $file instanceof RrdPath));
     }
 
     /**

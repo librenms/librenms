@@ -202,7 +202,7 @@ class Device extends BaseModel
     public function getSkippedVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
             ->pluck('context_name')
             ->diff($this->getVrfContexts())
             ->unique()
@@ -442,7 +442,7 @@ class Device extends BaseModel
 
     public function setAttrib($name, $value): bool
     {
-        $attrib = $this->attribs->first(fn ($item) => $item->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($item): bool => $item->attrib_type === $name);
 
         if (! $attrib) {
             $attrib = new DeviceAttrib(['attrib_type' => $name]);
@@ -456,7 +456,7 @@ class Device extends BaseModel
 
     public function forgetAttrib($name)
     {
-        $attrib = $this->attribs->first(fn ($attrib) => $attrib->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name);
 
         if ($attrib !== null) {
             $deleted = (bool) $attrib->delete();

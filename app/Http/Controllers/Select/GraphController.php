@@ -75,7 +75,7 @@ class GraphController extends Controller
         if ($aggregators->isNotEmpty()) {
             $data[] = [
                 'text' => 'Aggregators',
-                'children' => $aggregators->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $aggregators->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 
@@ -85,7 +85,7 @@ class GraphController extends Controller
         if ($billing->isNotEmpty()) {
             $data[] = [
                 'text' => 'Bill',
-                'children' => $billing->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $billing->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 
@@ -95,7 +95,7 @@ class GraphController extends Controller
         if ($customoid->isNotEmpty()) {
             $data[] = [
                 'text' => 'CustomOID',
-                'children' => $customoid->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $customoid->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 

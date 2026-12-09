@@ -230,7 +230,7 @@ trait Filterable
                 function ($attribute, $value, $fail): void {
                     // only set operators take a list, and only a flat list of scalars
                     $isSet = static::$operatorMap[Str::afterLast($attribute, '.')]['set'] ?? false;
-                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v) => ! is_scalar($v)))) : ! is_scalar($value)) {
+                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v): bool => ! is_scalar($v)))) : ! is_scalar($value)) {
                         $fail("The $attribute value is invalid.");
                     }
                 },
