@@ -50,7 +50,7 @@ class LoadUserPreferences
      * @param  Request  $request
      * @param  array  $preferences
      */
-    private function loadPreferences($request, $preferences)
+    private function loadPreferences($request, array $preferences)
     {
         if (! $request->session()->has('preferences') && ! is_null($request->user())) {
             $loaded = $request->user()->preferences()->whereIn('pref', $preferences)->pluck('value', 'pref');
