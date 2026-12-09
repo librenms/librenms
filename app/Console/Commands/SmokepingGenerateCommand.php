@@ -269,7 +269,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      *
      * @return bool
      */
-    private function validateOptions(Binaries $binaries)
+    private function validateOptions(Binaries $binaries): bool
     {
         if (! LibrenmsConfig::has('smokeping.probes')) {
             $this->error(__('commands.smokeping:generate.config-insufficient'));
@@ -358,7 +358,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  string  $hostname  Hostname to be checked
      * @return bool
      */
-    private function deviceIsResolvable($hostname)
+    private function deviceIsResolvable($hostname): bool
     {
         if (empty($hostname)) {
             return false;

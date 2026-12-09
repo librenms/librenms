@@ -222,7 +222,7 @@ class IRCBot
 
     //end init()
 
-    private function connectAlert()
+    private function connectAlert(): bool
     {
         $container_dir = '/data';
         if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
@@ -435,7 +435,7 @@ class IRCBot
 
     //end getData()
 
-    private function joinChan($chan = false)
+    private function joinChan($chan = false): bool
     {
         if ($chan) {
             $this->chan[] = $chan;
@@ -450,7 +450,7 @@ class IRCBot
 
     //end joinChan()
 
-    private function handleCommand()
+    private function handleCommand(): bool
     {
         $this->command = str_replace(':.', '', $this->command);
         $tmp = explode(':.' . $this->command . ' ', (string) $this->data);
@@ -575,7 +575,7 @@ class IRCBot
 
     //end connect()
 
-    private function doAuth()
+    private function doAuth(): bool
     {
         if ($this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick)) {
             return true;
@@ -597,7 +597,7 @@ class IRCBot
 
     //end sendMessage()
 
-    private function log($msg)
+    private function log($msg): bool
     {
         $log = '[' . date('r') . '] IRCbot ' . trim((string) $msg) . "\n";
         echo $log;
@@ -625,7 +625,7 @@ class IRCBot
 
     //end chkdb()
 
-    private function isAuthd()
+    private function isAuthd(): bool
     {
         if ($this->user['expire'] >= time()) {
             $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
@@ -645,7 +645,7 @@ class IRCBot
 
     //end getAuthUser()
 
-    private function hostAuth()
+    private function hostAuth(): bool
     {
         $this->log('HostAuth');
         foreach ($this->config['irc_auth'] as $nms_user => $hosts) {
@@ -785,7 +785,7 @@ class IRCBot
 
     //end _version()
 
-    private function _log($params)
+    private function _log($params): bool
     {
         $num = 1;
         $hostname = '';
