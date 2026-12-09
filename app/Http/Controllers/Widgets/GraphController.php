@@ -278,7 +278,7 @@ class GraphController extends WidgetController
         return view('widgets.graph', $data);
     }
 
-    private function getGraphType($summarize = true)
+    private function getGraphType(bool $summarize = true)
     {
         $graph_type = $this->getSettings()['graph_type'];
 

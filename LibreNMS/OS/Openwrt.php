@@ -82,7 +82,7 @@ class Openwrt extends OS implements
      *
      * @return array Sensors
      */
-    private function getSensorData(WirelessSensorType $type, string $query = '', $system = false, $stats = false)
+    private function getSensorData(WirelessSensorType $type, string $query = '', bool $system = false, bool $stats = false)
     {
         // Initialize needed variables, and get interfaces (actual network name, and LibreNMS name)
         $sensors = [];
