@@ -219,7 +219,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         $containers = SnmpQuery::hideMib()
             ->mibs(['JUNIPER-CHASSIS-DEFINES-MIB'])
             ->walk('JUNIPER-MIB::jnxContainersTable')
-            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial) {
+            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial): EntPhysical {
                 $modelName = $this->parseType($entry['jnxContainersType'] ?? null, $chassisName);
                 $chassisName ??= $modelName;
                 $descr = $entry['jnxContainersDescr'] ?? null;

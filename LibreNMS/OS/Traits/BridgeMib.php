@@ -131,7 +131,7 @@ trait BridgeMib
                     'designatedBridge' => Mac::parseBridge($data['BRIDGE-MIB::dot1dStpPortDesignatedBridge'] ?? '')->hex(),
                     'designatedPort' => $this->designatedPort($data['BRIDGE-MIB::dot1dStpPortDesignatedPort'] ?? ''),
                     'forwardTransitions' => $data['BRIDGE-MIB::dot1dStpPortForwardTransitions'] ?? 0,
-                ]))->filter(function (PortStp $port) {
+                ]))->filter(function (PortStp $port): bool {
                     if ($port->enable === 'disabled') {
                         d_echo("$port->port_index ($port->vlan) disabled skipping\n");
 

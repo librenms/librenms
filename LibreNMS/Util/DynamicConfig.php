@@ -41,7 +41,7 @@ class DynamicConfig
         $config = [];
         @include base_path('config.php');
 
-        $this->definitions = collect(LibrenmsConfig::getDefinitions())->map(function ($item, $key) use ($config) {
+        $this->definitions = collect(LibrenmsConfig::getDefinitions())->map(function ($item, $key) use ($config): DynamicConfigItem {
             $item['overridden'] = Arr::has($config, $key);
 
             return new DynamicConfigItem($key, $item);

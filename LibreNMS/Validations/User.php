@@ -112,7 +112,7 @@ class User extends BaseValidation
                         $ignore_files[] = $smokeping_dir;
                     }
 
-                    $files = array_filter(explode(PHP_EOL, $find_result), function ($file) use ($ignore_files) {
+                    $files = array_filter(explode(PHP_EOL, $find_result), function ($file) use ($ignore_files): bool {
                         if (Str::startsWith($file, $ignore_files)) {
                             return false;
                         }

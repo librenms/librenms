@@ -663,7 +663,7 @@ class Routeros extends OS implements
         $inventory = parent::discoverEntityPhysical();
         $chassis = $inventory->firstWhere('entPhysicalClass', 'chassis')->entPhysicalIndex ?? 0;
 
-        return $inventory->concat(SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($chassis) {
+        return $inventory->concat(SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($chassis): array {
             $modemIndex = self::lteEntityIndex($ifIndex);
             $simIndex = self::lteEntityIndex($ifIndex, true);
             // interfaces that are not LTE modems only have a name
@@ -1106,7 +1106,7 @@ class Routeros extends OS implements
         $interfaceIds = SnmpQuery::hideMib()->walk('MIKROTIK-MIB::mtxrNeighborInterfaceID')->pluck();
         $interfaceNames = SnmpQuery::hideMib()->walk('MIKROTIK-MIB::mtxrInterfaceStatsName')->pluck();
 
-        return new Collection($entries)->filter(fn ($entry) => is_array($entry))->map(function (array $entry, $index) use ($interfaceIds, $interfaceNames) {
+        return new Collection($entries)->filter(fn ($entry) => is_array($entry))->map(function (array $entry, $index) use ($interfaceIds, $interfaceNames): Neighbor {
             $ifName = isset($interfaceIds[$index]) ? $interfaceNames[hexdec((string) $interfaceIds[$index])] ?? null : null;
 
             return NeighborParser::fromLldpRemEntry($entry, $this->lldpLocalPorts()->byDescr($ifName)?->port_id);

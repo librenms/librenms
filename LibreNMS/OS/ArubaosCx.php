@@ -75,7 +75,7 @@ class ArubaosCx extends \LibreNMS\OS implements NacPolling, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('ARUBAWIRED-PM-MIB::arubaWiredPmXcvrTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk('ARUBAWIRED-PM-MIB::arubaWiredPmXcvrTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $type = ! empty($data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDescription']) ?
                     $data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDescription'] :
                     ($data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrCableType'] . ' (' . $data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrConnectorType'] . ')');

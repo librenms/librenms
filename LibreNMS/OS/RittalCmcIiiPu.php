@@ -80,7 +80,7 @@ class RittalCmcIiiPu extends OS
     public function discoverCmcIiiSensors(): Collection
     {
         $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')->throwIfConnectionError()
-            ->mapTable(function (array $entry, string $unit, string $var) {
+            ->mapTable(function (array $entry, string $unit, string $var): array {
                 $name = str_replace('.', ' ', Str::beforeLast((string) ($entry['RITTAL-CMC-III-MIB::cmcIIIVarName'] ?? ''), '.'));
 
                 return [

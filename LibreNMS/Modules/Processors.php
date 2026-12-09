@@ -40,7 +40,7 @@ class Processors implements Module
      */
     public function discover(OS $os): void
     {
-        $processors = $os->discoverProcessors()->filter(function (Processor $processor) {
+        $processors = $os->discoverProcessors()->filter(function (Processor $processor): bool {
             if ($processor->processor_usage !== null) {
                 return true;
             }

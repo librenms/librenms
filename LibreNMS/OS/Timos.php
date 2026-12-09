@@ -434,7 +434,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
 
         return SnmpQuery::hideMib()
             ->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids): MplsTunnelCHop {
                 $lsp_path_id = $lsp_ids->get($mplsTunnelCHopListIndex);
 
                 return new MplsTunnelCHop([
@@ -770,7 +770,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         $path_ids = $paths->pluck('lsp_path_id', 'mplsLspPathTunnelCHopListIndex');
 
         return SnmpQuery::hideMib()->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids): MplsTunnelCHop {
                 $lsp_path_id = $path_ids[$mplsTunnelCHopListIndex] ?? null;
 
                 return new MplsTunnelCHop([

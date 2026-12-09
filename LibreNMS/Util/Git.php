@@ -174,7 +174,7 @@ class Git
      */
     private function remoteCommit(): array
     {
-        return $this->cacheGet('remoteCommit', function () {
+        return $this->cacheGet('remoteCommit', function (): array {
             if ($this->isAvailable()) {
                 try {
                     return (array) Http::client()->get(LibrenmsConfig::get('github_api') . 'commits/master')->json();

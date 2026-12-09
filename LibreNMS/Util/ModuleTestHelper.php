@@ -114,7 +114,7 @@ class ModuleTestHelper
         $cacheKey = 'os_modules_' . md5(implode(',', $modules) . '|' . ($os_filter ?? '') . '|' . $base_path);
         $dataPath = $base_path . '/tests/data';
 
-        return DataProviderCache::remember($cacheKey, $dataPath, function () use ($modules, $os_filter, $base_path) {
+        return DataProviderCache::remember($cacheKey, $dataPath, function () use ($modules, $os_filter, $base_path): array {
             $os_list = [];
 
             foreach (glob($base_path . '/tests/data/*.json') as $file) {

@@ -249,7 +249,7 @@ class Schema
         if (! isset($this->relationships)) {
             $schema = $this->getSchema();
 
-            $relations = array_column(array_map(function ($table, $data) {
+            $relations = array_column(array_map(function ($table, $data): array {
                 $columns = array_column($data['Columns'], 'Field');
 
                 $related = array_filter(array_map(function ($column) use ($table) {
