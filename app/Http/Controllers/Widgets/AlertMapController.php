@@ -123,6 +123,9 @@ class AlertMapController extends WidgetController
         return [$data, $totals];
     }
 
+    /**
+     * @param  mixed[][]  $data
+     */
     private function sort(array &$data, string $order_by): void
     {
         match ($order_by) {
