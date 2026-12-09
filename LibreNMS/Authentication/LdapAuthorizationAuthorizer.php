@@ -203,7 +203,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         return $user_id;
     }
 
-    public function getUser($user_id)
+    public function getUser($user_id): array|false
     {
         $uid_attr = strtolower(LibrenmsConfig::get('auth_ldap_uid_attribute', 'uidnumber'));
         $escaped_user_id = function_exists('ldap_escape') ? ldap_escape((string) $user_id, '', LDAP_ESCAPE_FILTER) : addcslashes((string) $user_id, ',=+<>#;\\*()');
