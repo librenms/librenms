@@ -97,7 +97,7 @@ final class SmokepingCliTest extends DBTestCase
         ],
     ];
 
-    private $instance = null;
+    private $instance;
 
     protected function setUp(): void
     {

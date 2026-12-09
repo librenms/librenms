@@ -24,7 +24,7 @@ class DevSimulate extends LnmsCommand
     /**
      * @var Snmpsim
      */
-    protected $snmpsim = null;
+    protected $snmpsim;
     /**
      * @var int[] devices saved by this run, removed on exit with --remove
      */
