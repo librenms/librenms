@@ -46,6 +46,7 @@ use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\RemovesMethodData;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
@@ -73,7 +74,12 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
 
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
+        return app(PollingMethodRegistry::class)->ordered([
+            PollingMethodType::Snmp,
+            PollingMethodType::BmcSnmp,
+            PollingMethodType::BmcIpmi,
+            PollingMethodType::UnixAgent,
+        ]);
     }
 
     public function setSubmodules(?array $submodules): void
@@ -237,10 +243,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
      */
     private static function pollerType(PollingMethodType $method): string
     {
-        return match ($method) {
-            PollingMethodType::UnixAgent => 'agent',
-            default => $method->value,
-        };
+        return app(PollingMethodRegistry::class)->pollerType($method);
     }
 
     private function recordValue(WriteInterface $datastore, Sensor $sensor, int|float|string|null $value): void

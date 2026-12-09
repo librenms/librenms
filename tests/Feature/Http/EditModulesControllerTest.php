@@ -122,7 +122,7 @@ final class EditModulesControllerTest extends TestCase
 
     public function testIpmiMethodEnablesTheSensorsModule(): void
     {
-        $device = $this->deviceWithMethods([], PollingMethodType::Icmp, PollingMethodType::Ipmi);
+        $device = $this->deviceWithMethods([], PollingMethodType::Icmp, PollingMethodType::BmcIpmi);
 
         $modules = $this->modulesFrom($this->actingAs($this->admin())->get(route('device.edit.modules', $device)));
         $this->assertTrue($modules['sensors']['discovery']['method']);

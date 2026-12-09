@@ -29,7 +29,7 @@ final class DeviceAvailabilityTest extends TestCase
     {
         $snmp = $this->method(PollingMethodType::Snmp, lastCheck: false);
         $icmp = $this->method(PollingMethodType::Icmp, lastCheck: false);
-        $ipmi = $this->method(PollingMethodType::Ipmi, lastCheck: false, affectsAvailability: false);
+        $ipmi = $this->method(PollingMethodType::BmcIpmi, lastCheck: false, affectsAvailability: false);
         $device = $this->device([$snmp, $icmp, $ipmi]);
         $setAvailability = new SetDeviceAvailability;
 

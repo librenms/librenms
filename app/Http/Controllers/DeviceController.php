@@ -140,7 +140,8 @@ class DeviceController
 
         $tab = $options['tab'] ?? null;
         $params = match ($section) {
-            'snmp', 'ipmi' => ['tab' => $section],
+            'snmp' => ['tab' => 'snmp'],
+            'ipmi' => ['tab' => 'bmc_ipmi'],
             'polling' => ['tab' => is_string($tab) ? $tab : null],
             'ports' => array_key_exists('filter', $options) ? ['filter' => $options['filter'] ?? ''] : [],
             'alert-rules' => Arr::only($options, ['page', 'per_page']),

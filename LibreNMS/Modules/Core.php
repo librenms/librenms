@@ -38,6 +38,7 @@ use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Compare;
 use LibreNMS\Util\Number;
@@ -60,7 +61,7 @@ class Core implements Module
      */
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Icmp];
+        return app(PollingMethodRegistry::class)->ordered([PollingMethodType::Snmp, PollingMethodType::Icmp]);
     }
 
     public function shouldDiscover(OS $os): bool

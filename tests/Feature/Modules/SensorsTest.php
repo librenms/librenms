@@ -91,7 +91,7 @@ EOT;
         $this->device = Device::factory()->create(['os' => 'linux']);
         $this->ipmiMethod = DevicePollingMethod::factory()->create([
             'device_id' => $this->device->device_id,
-            'method_type' => PollingMethodType::Ipmi,
+            'method_type' => PollingMethodType::BmcIpmi,
             'affects_availability' => false,
             'last_check_successful' => true,
             'settings' => ['hostname' => 'bmc.example.com', 'type' => 'lanplus'],
@@ -133,6 +133,92 @@ EOT;
         $module->poll($this->os(), $datastore);
 
         $this->assertEquals([47, 225, 1.31], $this->device->sensors()->orderBy('sensor_index')->pluck('sensor_current')->all());
+    }
+
+    /**
+     * The walk data of the iDRAC cooling table and system status, as net-snmp reports them in tree format.
+     */
+    private const string BMC_COOLING_TABLE = <<<'EOT'
+    IDRAC-MIB-SMIv2::coolingDeviceTable[1] = 1
+    IDRAC-MIB-SMIv2::coolingDeviceReading[1] = 3600
+    IDRAC-MIB-SMIv2::coolingDeviceLocationName[1] = "Fan 1"
+    IDRAC-MIB-SMIv2::coolingDeviceUpperCriticalThreshold[1] = 10000
+    IDRAC-MIB-SMIv2::coolingDeviceLowerCriticalThreshold[1] = 500
+    IDRAC-MIB-SMIv2::coolingDeviceTable[2] = 2
+    IDRAC-MIB-SMIv2::coolingDeviceReading[2] = 7200
+    IDRAC-MIB-SMIv2::coolingDeviceLocationName[2] = "Fan 2"
+    IDRAC-MIB-SMIv2::coolingDeviceUpperCriticalThreshold[2] = 10000
+    IDRAC-MIB-SMIv2::coolingDeviceLowerCriticalThreshold[2] = 500
+    EOT;
+
+    public function testBmcDiscoverAndPoll(): void
+    {
+        DevicePollingMethod::factory()->create([
+            'device_id' => $this->device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'affects_availability' => false,
+            'last_check_successful' => true,
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $this->device->device_id,
+            'method_type' => PollingMethodType::BmcSnmp,
+            'affects_availability' => false,
+            'last_check_successful' => true,
+            'settings' => ['hostname' => 'idrac.example.com'],
+        ]);
+        $this->device->pollingMethod(PollingMethodType::BmcIpmi)->update(['enabled' => false]);
+
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('get')
+            ->withArgs(fn (string $target, array $oids) => $target === 'idrac.example.com' && $oids === ['SNMPv2-MIB::sysDescr.0'])
+            ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysDescr.0 = Dell Out-of-band SNMP Agent for Remote Access Controller', '', 0));
+        $backend->shouldReceive('get')
+            ->withArgs(fn (string $target, array $oids) => $target === 'idrac.example.com' && $oids === ['SNMPv2-MIB::sysObjectID.0'])
+            ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.674.10892.5.1.1.1', '', 0));
+        $backend->shouldReceive('get')
+            ->withArgs(fn (string $target, array $oids) => $target === 'idrac.example.com')
+            ->andReturnUsing(fn (string $target, array $oids): RawSnmpResponse => new RawSnmpResponse(implode("\n", array_map(fn (string $oid): string => match ($oid) {
+                '.1.3.6.1.4.1.674.10892.5.4.700.12.1.6.1' => "$oid = 3600",
+                '.1.3.6.1.4.1.674.10892.5.4.700.12.1.6.2' => "$oid = 7200",
+                default => "$oid = 3",
+            }, $oids)), '', 0));
+        $backend->shouldReceive('get')
+            ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.1.1.1', '', 0));
+        $backend->shouldReceive('walk')
+            ->withArgs(fn (string $target, string $oid) => $target === 'idrac.example.com' && str_starts_with($oid, 'IDRAC-MIB-SMIv2::coolingDeviceTable'))
+            ->andReturn(new RawSnmpResponse(self::BMC_COOLING_TABLE, '', 0));
+        $backend->shouldReceive('walk')
+            ->withArgs(fn (string $target, string $oid) => $target === 'idrac.example.com' && str_starts_with($oid, 'IDRAC-MIB-SMIv2::globalSystemStatus'))
+            ->andReturn(new RawSnmpResponse('IDRAC-MIB-SMIv2::globalSystemStatus[0] = 3', '', 0));
+        $backend->shouldReceive('walk')
+            ->andReturn(new RawSnmpResponse('', '', 0));
+        $this->app->instance(SnmpBackendInterface::class, $backend);
+        $this->app->instance(SnmpPollingMethod::class, new SnmpPollingMethod($backend));
+
+        $os = $this->os();
+        (new Sensors)->discover($os);
+
+        $sensors = $this->device->sensors()->where('poller_type', 'bmc')->orderBy('sensor_index')->get();
+        $this->assertSame(['Fan 1', 'Fan 2', 'Global System'], $sensors->pluck('sensor_descr')->all());
+        $this->assertSame(['fanspeed', 'fanspeed', 'state'], $sensors->pluck('sensor_class')->all());
+        $this->assertEquals([3600, 7200, 3], $sensors->pluck('sensor_current')->all());
+        $this->assertSame(['bmc', 'bmc', 'bmc'], $sensors->pluck('poller_type')->all());
+
+        // the host's own sensors are not touched
+        $this->assertSame(3, $this->device->sensors()->count());
+
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'drac', 'index' => '1'] && $fields == ['sensor' => 3600]);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'drac', 'index' => '2'] && $fields == ['sensor' => 7200]);
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+            && $tags == ['hostname' => $this->device->hostname, 'class' => 'state', 'type' => 'drsGlobalSystemStatus', 'index' => 'drsGlobalSystemStatus.0'] && $fields == ['sensor' => 3]);
+
+        $os = $this->os();
+        (new Sensors)->poll($os, $datastore);
+
+        $this->assertEquals([3600, 7200, 3], $this->device->sensors()->where('poller_type', 'bmc')->orderBy('sensor_index')->pluck('sensor_current')->all());
     }
 
     public function testIpmiPortAndTimeoutAreLeftToIpmitoolUnlessSet(): void

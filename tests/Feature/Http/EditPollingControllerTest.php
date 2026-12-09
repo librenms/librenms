@@ -289,8 +289,8 @@ final class EditPollingControllerTest extends DBTestCase
             $this->assertSame('snmp', $config['initialTab']);
             $this->assertEqualsCanonicalizing(['snmp', 'icmp'], $config['activeMethods']);
             $this->assertSame(['configured' => true, 'enabled' => true, 'affectsAvailability' => true, 'lastCheckSuccessful' => false, 'lastCheckMessage' => 'Timeout: No Response', 'lastCheckSince' => 'Since 2 hours ago'], $config['methods']['snmp']);
-            $this->assertFalse($config['methods']['ipmi']['configured']);
-            $this->assertContains(['type' => 'ipmi', 'label' => PollingMethodType::Ipmi->label()], $config['allTypes']);
+            $this->assertFalse($config['methods']['bmc_ipmi']['configured']);
+            $this->assertContains(['type' => 'bmc_ipmi', 'label' => PollingMethodType::BmcIpmi->label()], $config['allTypes']);
 
             return true;
         });
@@ -332,13 +332,13 @@ final class EditPollingControllerTest extends DBTestCase
             'enabled' => true,
         ]);
 
-        $response = $this->actingAs($admin)->get(route('device.edit.polling', ['device' => $device, 'tab' => 'ipmi']));
+        $response = $this->actingAs($admin)->get(route('device.edit.polling', ['device' => $device, 'tab' => 'bmc_ipmi']));
 
         $response->assertOk();
         $response->assertViewHas('tabsConfig', function (array $config): bool {
-            $this->assertSame('ipmi', $config['initialTab']);
-            $this->assertSame(['icmp', 'ipmi'], $config['activeMethods']);
-            $this->assertFalse($config['methods']['ipmi']['configured']);
+            $this->assertSame('bmc_ipmi', $config['initialTab']);
+            $this->assertSame(['icmp', 'bmc_ipmi'], $config['activeMethods']);
+            $this->assertFalse($config['methods']['bmc_ipmi']['configured']);
 
             return true;
         });
