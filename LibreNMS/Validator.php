@@ -296,7 +296,7 @@ class Validator
 
     public function toArray(): array
     {
-        return array_map(function (array $results, string $group) {
+        return array_map(function (array $results, string $group): array {
             $groupStatus = $this->getGroupStatus($group);
 
             return [

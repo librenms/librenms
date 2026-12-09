@@ -257,7 +257,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
 
         // Numeric indexes contain the ifIndex, six MAC octets, and the VLAN.
         $octets = array_slice($parts, 1, 6);
-        if (! array_all($octets, fn (string $octet) => ctype_digit($octet) && (int) $octet <= 255)) {
+        if (! array_all($octets, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
             return null;
         }
 
@@ -288,7 +288,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription')
-            ->mapTable(fn ($vlans, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlans, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlans['ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription'] ?? null,
                 'vlan_domain' => 1,
@@ -480,7 +480,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->map(function (array $supply) {
+        return collect($supplies)->map(function (array $supply): PortPoe {
             $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
             $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
             $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;

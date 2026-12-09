@@ -206,7 +206,7 @@ trait HostResources
             }
 
             return $storage;
-        })->filter(function ($storage, $index) {
+        })->filter(function ($storage, $index): bool {
             if (empty($storage['hrStorageType'])) {
                 Log::debug("Host Resources: skipped storage ($index) due to missing hrStorageType");
 

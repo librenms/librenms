@@ -112,7 +112,7 @@ class Telegram extends Transport
     {
         $regex = '#<img class="librenms-graph" src="(.*?)"\s*/>#';
 
-        $this->message['text'] = preg_replace_callback($regex, function ($match) {
+        $this->message['text'] = preg_replace_callback($regex, function ($match): string {
             $this->message['images'][] = Graph::getImage($match[1])->data;
 
             return '';

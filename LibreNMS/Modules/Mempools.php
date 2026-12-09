@@ -152,7 +152,7 @@ class Mempools implements Module, RemovesMethodData
      */
     private function discoverValid(OS $os, PollingMethodType $type): Collection
     {
-        return ($os->dataSource($type, MempoolsDiscovery::class)?->discoverMempools() ?? new Collection)->filter(function (Mempool $mempool) {
+        return ($os->dataSource($type, MempoolsDiscovery::class)?->discoverMempools() ?? new Collection)->filter(function (Mempool $mempool): bool {
             if ($mempool->isValid()) {
                 return true;
             }

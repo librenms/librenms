@@ -220,7 +220,7 @@ class Kafka extends BaseDatastore
             $stat = Measurement::start('write');
 
             // remove tags with empty values
-            $tags = array_filter($this->seriesTags($tags, $meta), fn ($value) => $value !== '' && $value !== null);
+            $tags = array_filter($this->seriesTags($tags, $meta), fn ($value): bool => $value !== '' && $value !== null);
 
             if (empty($fields)) {
                 Log::warning('KAFKA: All fields empty, skipping update', [

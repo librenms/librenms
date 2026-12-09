@@ -34,7 +34,7 @@ class Categorizer
 
     public function __construct(protected $items = [])
     {
-        $this->skippable = (fn ($item) => false);
+        $this->skippable = (fn ($item): bool => false);
     }
 
     public function addCategory(string $category, callable $function)

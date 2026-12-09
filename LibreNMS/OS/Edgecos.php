@@ -178,7 +178,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     {
         $mib = $this->findMib();
 
-        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $distance = Number::cast($data['portMediaInfoLinklength'] ?? null);
             $wavelength = Number::cast($data['portMediaInfoWavelength'] ?? null);
 

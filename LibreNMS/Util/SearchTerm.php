@@ -62,9 +62,9 @@ class SearchTerm
     public static function parseMany(string $search): array
     {
         $tokens = preg_split('/[\s,;]+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $terms = array_values(array_filter(array_map(self::parse(...), $tokens), fn (self $term) => $term->value !== ''));
+        $terms = array_values(array_filter(array_map(self::parse(...), $tokens), fn (self $term): bool => $term->value !== ''));
 
-        if (count($terms) > 1 && array_all($terms, fn (self $term) => $term->ip !== null || $term->isFullMac() || $term->isHostname())) {
+        if (count($terms) > 1 && array_all($terms, fn (self $term): bool => $term->ip !== null || $term->isFullMac() || $term->isHostname())) {
             return $terms;
         }
 
@@ -233,7 +233,7 @@ class SearchTerm
                 : collect();
 
             [$short, $long] = $ouis->map(fn ($oui) => strtolower((string) $oui))
-                ->partition(fn ($oui) => strlen($oui) == 6);
+                ->partition(fn ($oui): bool => strlen($oui) == 6);
 
             $this->vendorOuis = ['short' => $short->values()->all(), 'long' => $long->take(200)->values()->all()];
         }

@@ -249,7 +249,7 @@ class Schema
         if (! isset($this->relationships)) {
             $schema = $this->getSchema();
 
-            $relations = array_column(array_map(function ($table, $data) {
+            $relations = array_column(array_map(function ($table, $data): array {
                 $columns = array_column($data['Columns'], 'Field');
 
                 $related = array_filter(array_map(function ($column) use ($table) {
@@ -347,7 +347,7 @@ class Schema
             }
 
             $keys = DB::connection($connection)->select(DB::raw("SHOW INDEX FROM `$table`")->getValue(DB::connection($connection)->getQueryGrammar()));
-            usort($keys, fn ($a, $b) => $a->Key_name <=> $b->Key_name);
+            usort($keys, fn ($a, $b): int => $a->Key_name <=> $b->Key_name);
             foreach ($keys as $key) {
                 $key_name = $key->Key_name;
                 if (isset($output[$table]['Indexes'][$key_name])) {

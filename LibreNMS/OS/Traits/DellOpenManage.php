@@ -61,8 +61,8 @@ trait DellOpenManage
         $probes = [
             // table, class, reading oid, column prefix, divisor, filter
             ['coolingDeviceTable', SensorType::Fanspeed, '.1.3.6.1.4.1.674.10892.1.700.12.1.6', 'coolingDevice', 1, null],
-            ['amperageProbeTable', SensorType::Power, '.1.3.6.1.4.1.674.10892.1.600.30.1.6', 'amperageProbe', 1, fn ($entry) => ($entry['MIB-Dell-10892::amperageProbeType'] ?? null) == 26], // amperageProbeTypeIsSystemWatts
-            ['voltageProbeTable', SensorType::Voltage, '.1.3.6.1.4.1.674.10892.1.600.20.1.6', 'voltageProbe', 1000, fn ($entry) => ($entry['MIB-Dell-10892::voltageProbeType'] ?? null) != 16], // voltageProbeTypeIsDiscrete
+            ['amperageProbeTable', SensorType::Power, '.1.3.6.1.4.1.674.10892.1.600.30.1.6', 'amperageProbe', 1, fn ($entry): bool => ($entry['MIB-Dell-10892::amperageProbeType'] ?? null) == 26], // amperageProbeTypeIsSystemWatts
+            ['voltageProbeTable', SensorType::Voltage, '.1.3.6.1.4.1.674.10892.1.600.20.1.6', 'voltageProbe', 1000, fn ($entry): bool => ($entry['MIB-Dell-10892::voltageProbeType'] ?? null) != 16], // voltageProbeTypeIsDiscrete
             ['temperatureProbeTable', SensorType::Temperature, '.1.3.6.1.4.1.674.10892.1.700.20.1.6', 'temperatureProbe', 10, null],
         ];
 
