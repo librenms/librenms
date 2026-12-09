@@ -820,7 +820,7 @@ function debug($string): void
     }
 }
 
-function standard_deviation($samples)
+function standard_deviation($samples): float
 {
     $sample_count = count($samples);
     $sample_square = [];

@@ -253,7 +253,7 @@ function kelvin_to_celsius($value, $scale = 'celsius')
 /**
  * Converts string to float
  */
-function string_to_float($value)
+function string_to_float($value): string
 {
     return sprintf('%.02f', $value);
 }

@@ -156,7 +156,7 @@ function create_state_index($state_name, $states = []): void
     ]), $states));
 }
 
-function hytera_h2f($number, $nd)
+function hytera_h2f($number, $nd): ?string
 {
     return \LibreNMS\OS\Hytera::hexToFloat((string) $number, (int) $nd);
 }
