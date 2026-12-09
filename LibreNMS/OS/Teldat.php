@@ -55,9 +55,7 @@ class Teldat extends OS implements
      */
     public function shortIfName($ifName, $ifIndex)
     {
-        $device = ($ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName));
-
-        return $device;
+        return $ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName);
     }
 
     /**
