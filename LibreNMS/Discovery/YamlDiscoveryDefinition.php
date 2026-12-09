@@ -68,6 +68,9 @@ class YamlDiscoveryDefinition
         return $this;
     }
 
+    /**
+     * @return YamlDiscoveryField[]
+     */
     public function getFields(): array
     {
         return $this->fields;
