@@ -31,7 +31,6 @@ use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertRule;
 use App\Models\BgpPeer;
-use App\Models\BillPort;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\Service;
@@ -169,9 +168,30 @@ final class ApiResourceWriteAuthorizationTest extends DBTestCase
         ];
 
         $this->json('POST', '/api/v0/bills', $bill + ['ports' => [$ownPort->port_id, $foreignPort->port_id]], $headers)->assertStatus(403);
-        $this->assertFalse(BillPort::where('port_id', $foreignPort->port_id)->exists());
+        $this->assertDatabaseMissing('bill_counters', ['source_type' => 'interface', 'source_id' => $foreignPort->port_id]);
 
         $this->json('POST', '/api/v0/bills', $bill + ['ports' => [$ownPort->port_id]], $headers)->assertStatus(200);
-        $this->assertTrue(BillPort::where('port_id', $ownPort->port_id)->exists());
+        $this->assertDatabaseHas('bill_counters', ['source_type' => 'interface', 'source_id' => $ownPort->port_id]);
+    }
+
+    public function testBillSourceListMustBeAnArray(): void
+    {
+        $headers = $this->limitedUserHeaders(['bill.create']);
+        $port = Port::factory()->for($this->accessible)->create();
+        $bill = [
+            'bill_name' => 'test',
+            'bill_type' => 'cdr',
+            'bill_cdr' => 1000,
+            'bill_day' => 1,
+            'bill_custid' => '',
+            'bill_ref' => '',
+            'bill_notes' => '',
+            'dir_95th' => 'in',
+        ];
+
+        $bill_id = $this->json('POST', '/api/v0/bills', $bill + ['ports' => [$port->port_id]], $headers)->assertStatus(200)->json('bill_id');
+
+        $this->json('POST', '/api/v0/bills', ['bill_id' => $bill_id, 'ports' => null], $headers)->assertStatus(400);
+        $this->assertDatabaseHas('bill_counters', ['bill_id' => $bill_id, 'source_type' => 'interface', 'source_id' => $port->port_id]);
     }
 }

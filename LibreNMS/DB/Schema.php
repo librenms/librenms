@@ -42,6 +42,7 @@ class Schema
     ];
 
     private $relationships;
+    private $morph_pivots;
     private $schema;
 
     /**
@@ -267,11 +268,39 @@ class Schema
                 return [$table, $related];
             }, array_keys($schema), $schema), 1, 0);
 
+            foreach ($this->getMorphPivots() as $pivot => $parents) {
+                if (isset($relations[$pivot])) {
+                    $relations[$pivot] = array_merge($relations[$pivot], array_keys($parents));
+                }
+            }
+
             // filter out blacklisted tables
             $this->relationships = array_diff_key($relations, array_flip(self::$relationship_blacklist));
         }
 
         return $this->relationships;
+    }
+
+    /**
+     * @return array<string, array<string, array{parent_key: string, pivot_key: string, type_column: string, type: string}>> pivot table => parent table => join keys
+     */
+    public function getMorphPivots(): array
+    {
+        if (! isset($this->morph_pivots)) {
+            $this->morph_pivots = [];
+
+            foreach (\App\Models\Bill::sourceTypes() as $class) {
+                $relation = (new $class)->bills();
+                $this->morph_pivots[$relation->getTable()][$relation->getParent()->getTable()] = [
+                    'parent_key' => $relation->getParentKeyName(),
+                    'pivot_key' => $relation->getForeignPivotKeyName(),
+                    'type_column' => $relation->getMorphType(),
+                    'type' => $relation->getMorphClass(),
+                ];
+            }
+        }
+
+        return $this->morph_pivots;
     }
 
     public function getTableFromKey($key)
