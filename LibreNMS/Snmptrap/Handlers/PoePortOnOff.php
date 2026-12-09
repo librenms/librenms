@@ -9,7 +9,9 @@
  * whenever the PoE state of a port changes, for example when a powered
  * device starts or stops receiving power. The state is carried in the
  * POWER-ETHERNET-MIB::pethPsePortDetectionStatus variable, whose instance
- * suffix is the ifIndex of the affected port.
+ * is the group and port index of the affected PSE port. The port is
+ * resolved through the device's PoE mapping, with the port index serving
+ * as the ifIndex as a fallback for devices without such a mapping.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,6 +32,7 @@
 namespace LibreNMS\Snmptrap\Handlers;
 
 use App\Models\Device;
+use Illuminate\Support\Str;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\SnmptrapHandler;
 use LibreNMS\Snmptrap\Trap;
@@ -70,16 +73,19 @@ class PoePortOnOff implements SnmptrapHandler
         $reference = null;
         $type = 'trap';
         $port_label = null;
-        if (preg_match('/\.(\d+)$/', $oid, $matches)) {
-            $ifIndex = $matches[1];
-            $port = $device->ports()->where('ifIndex', $ifIndex)->first();
+        if (preg_match('/pethPsePortDetectionStatus\.([\d.]+)$/', $oid, $matches)) {
+            $instance = $matches[1];
+            $port = $device->portsPoe()->where('poe_index', $instance)->first()?->port;
+            if (! $port) {
+                $port = $device->ports()->where('ifIndex', Str::afterLast($instance, '.'))->first();
+            }
             if ($port) {
                 $type = 'interface';
                 $reference = $port->port_id;
                 $port_label = $port->ifName;
             } else {
-                Log::warning("SnmpTrap PoePortOnOff: Could not find port at ifIndex {$ifIndex} for device: " . $device->hostname);
-                $port_label = $ifIndex;
+                Log::warning("SnmpTrap PoePortOnOff: Could not find port for PoE instance {$instance} for device: " . $device->hostname);
+                $port_label = $instance;
             }
         }
 

@@ -25,6 +25,7 @@ namespace LibreNMS\Tests\Feature\SnmpTraps;
 
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\PortPoe;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Tests\Traits\RequiresDatabase;
@@ -35,13 +36,14 @@ final class PoePortOnOffTest extends SnmpTrapTestCase
     use DatabaseTransactions;
 
     /**
-     * Test PoePortOnOff.php handler with a fault status and a matching port
+     * Test PoePortOnOff.php handler with a fault status, resolved through the portsPoe mapping
      */
-    public function testFaultWithPort(): void
+    public function testFaultWithPoeMapping(): void
     {
         $device = Device::factory()->create();
-        $port = Port::factory()->make(['ifIndex' => 19, 'ifName' => '19']);
+        $port = Port::factory()->make(['ifIndex' => 105, 'ifName' => 'Te1/0/5']);
         $device->ports()->save($port);
+        PortPoe::factory()->for($port)->create(['poe_index' => '1.19']);
 
         $this->assertTrapLogsMessage("$device->hostname
 UDP: [$device->ip]:44298->[192.168.5.5]:162
@@ -51,7 +53,7 @@ POWER-ETHERNET-MIB::pethPsePortDetectionStatus.1.19 fault
 SNMP-COMMUNITY-MIB::snmpTrapAddress.0 $device->ip
 SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 POWER-ETHERNET-MIB::powerEthernetMIB",
-            'PoE port 19: fault',
+            'PoE port Te1/0/5: fault',
             'Could not handle POWER-ETHERNET-MIB::pethPsePortOnOffNotification trap',
             [Severity::Warning, 'interface', $port->port_id],
             $device
@@ -59,9 +61,9 @@ SNMPv2-MIB::snmpTrapEnterprise.0 POWER-ETHERNET-MIB::powerEthernetMIB",
     }
 
     /**
-     * Test PoePortOnOff.php handler with a delivering power status and a matching port
+     * Test PoePortOnOff.php handler with a delivering power status, resolved through the ifIndex fallback
      */
-    public function testDeliveringPowerWithPort(): void
+    public function testDeliveringPowerWithIfIndexFallback(): void
     {
         $device = Device::factory()->create();
         $port = Port::factory()->make(['ifIndex' => 4, 'ifName' => '4']);
@@ -89,7 +91,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 POWER-ETHERNET-MIB::powerEthernetMIB",
     {
         $device = Device::factory()->create();
 
-        \Log::shouldReceive('warning')->once()->with("SnmpTrap PoePortOnOff: Could not find port at ifIndex 42 for device: $device->hostname");
+        \Log::shouldReceive('warning')->once()->with("SnmpTrap PoePortOnOff: Could not find port for PoE instance 1.42 for device: $device->hostname");
 
         $this->assertTrapLogsMessage("$device->hostname
 UDP: [$device->ip]:44298->[192.168.5.5]:162
@@ -99,7 +101,7 @@ POWER-ETHERNET-MIB::pethPsePortDetectionStatus.1.42 deliveringPower
 SNMP-COMMUNITY-MIB::snmpTrapAddress.0 $device->ip
 SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 POWER-ETHERNET-MIB::powerEthernetMIB",
-            'PoE port 42: delivering power',
+            'PoE port 1.42: delivering power',
             'Could not handle POWER-ETHERNET-MIB::pethPsePortOnOffNotification trap',
             [Severity::Info, 'trap', null],
             $device
