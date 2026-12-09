@@ -80,8 +80,8 @@ final class IsisAdjacencyApiTest extends DBTestCase
             ->assertJsonMissingPath('data.attributes.deviceId')
             ->assertJsonMissingPath('data.attributes.portId')
             ->assertJsonMissingPath('data.attributes.isisISAdjState')
-            ->assertJsonPath('data.relationships.device.links.related', route('api.v1.routing.isis-adjacencies.device', $adjacency->id))
-            ->assertJsonPath('data.relationships.port.links.related', route('api.v1.routing.isis-adjacencies.port', $adjacency->id))
+            ->assertJsonPath('data.relationships.device.links.related', url(self::URI . "/$adjacency->id/device"))
+            ->assertJsonPath('data.relationships.port.links.related', url(self::URI . "/$adjacency->id/port"))
             ->assertJsonMissingPath('data.relationships.device.data')
             ->assertJsonMissingPath('included');
     }

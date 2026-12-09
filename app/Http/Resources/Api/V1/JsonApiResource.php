@@ -3,15 +3,21 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Http\Middleware\EnforceJsonApi;
+use App\Http\Resources\Api\V1\Fields\Field;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\JsonApi\JsonApiRequest;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource as BaseJsonApiResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * Base for v1 resources.
  *
+ * Attributes, sorts and filters come from fields(), includes and related links from
+ * toRelationships(), and links from the route names, see the jsonApiResource route macro.
  * Every relationship gets a related link, its data is only present when it is included.
  * Included resources are authorized with their own policy's view ability, so a
  * relationship never reveals more than its own endpoint would.
@@ -19,13 +25,131 @@ use Illuminate\Support\Collection;
 abstract class JsonApiResource extends BaseJsonApiResource
 {
     /**
-     * Related resource links, keyed by relationship name.
+     * The resource's attributes, in output order.
+     *
+     * @return list<Field>
+     */
+    abstract public function fields(): array;
+
+    /**
+     * Values are resolved lazily, so fields left out by a sparse fieldset are never computed.
+     *
+     * @return array<string, \Closure(): mixed>
+     */
+    public function toAttributes(Request $request): array
+    {
+        $attributes = [];
+        foreach ($this->fields() as $field) {
+            $attributes[$field->name] = fn (): mixed => $field->value($this->model());
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Sortable fields by name.
+     *
+     * @return array<string, Field>
+     */
+    public function sorts(): array
+    {
+        $sorts = [];
+        foreach ($this->fields() as $field) {
+            if ($field->sortable) {
+                $sorts[$field->name] = $field;
+            }
+        }
+
+        return $sorts;
+    }
+
+    /**
+     * Filterable fields by name. Every resource can also be filtered by id, search
+     * and the key of each to-one relationship, such as filter[device]=1.
+     *
+     * @return array<string, Field>
+     */
+    public function filters(Request $request): array
+    {
+        $model = $this->model();
+        $filters = [
+            'id' => Field::attribute('id', $model->getKeyName()),
+            'search' => Field::attribute('search', 'search'),
+        ];
+
+        foreach ($this->includes($request) as $relation) {
+            $relationship = $model->$relation();
+            if ($relationship instanceof BelongsTo) {
+                $filters[$relation] = Field::attribute($relation, $relationship->getForeignKeyName());
+            }
+        }
+
+        foreach ($this->fields() as $field) {
+            if ($field->filterable) {
+                $filters[$field->name] = $field;
+            }
+        }
+
+        return $filters;
+    }
+
+    /**
+     * Relationship names that may be included.
+     *
+     * @return list<string>
+     */
+    public function includes(Request $request): array
+    {
+        return array_keys((array) $this->toRelationships($request));
+    }
+
+    protected function model(): Model
+    {
+        assert($this->resource instanceof Model);
+
+        return $this->resource;
+    }
+
+    /**
+     * The jsonApiResource route macro names the routes after the type, such as arp-entries.show.
+     *
+     * @return array<string, string>
+     */
+    public function toLinks(Request $request): array
+    {
+        return [
+            'self' => route('api.v1.' . $this->toType($request) . '.show', $this->model()->getKey()),
+        ];
+    }
+
+    /**
+     * Related resource links, keyed by relationship name. Every relationship has a
+     * related route, such as arp-entries.port.
      *
      * @return array<string, string>
      */
     protected function toRelationshipLinks(Request $request): array
     {
-        return [];
+        $links = [];
+        foreach ($this->includes($request) as $relationship) {
+            $links[$relationship] = route('api.v1.' . $this->toType($request) . ".$relationship", $this->model()->getKey());
+        }
+
+        return $links;
+    }
+
+    /**
+     * @return class-string<JsonApiResource>
+     */
+    public function relatedResource(Request $request, string $relationship): string
+    {
+        $resource = ((array) $this->toRelationships($request))[$relationship] ?? null;
+
+        if (! is_string($resource) || ! is_a($resource, self::class, true)) {
+            throw new LogicException(static::class . " has no $relationship relationship");
+        }
+
+        return $resource;
     }
 
     /**

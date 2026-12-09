@@ -294,6 +294,16 @@ final class ArpEntryApiTest extends DBTestCase
         $this->getJson(self::URI . '/999999999/port')->assertNotFound();
     }
 
+    public function testPortRelationshipWithAMissingPortIsNotFound(): void
+    {
+        $device = Device::factory()->create();
+        $entry = Ipv4Mac::factory()->create(['device_id' => $device->device_id, 'port_id' => 999999999]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        // a key without a port is a dangling reference, not an empty relationship
+        $this->getJson(self::URI . '/' . $entry->getKey() . '/port')->assertNotFound();
+    }
+
     public function testWritesAreNotAllowed(): void
     {
         $entry = $this->entryOnDevice(Device::factory()->create());

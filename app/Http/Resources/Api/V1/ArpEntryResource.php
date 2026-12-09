@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Http\Resources\Api\V1\Fields\Field;
 use Illuminate\Http\Request;
 
 /**
@@ -15,14 +16,14 @@ class ArpEntryResource extends JsonApiResource
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<Field>
      */
-    public function toAttributes(Request $request): array
+    public function fields(): array
     {
         return [
-            'ipAddress' => $this->ipv4_address,
-            'macAddress' => $this->mac_address,
-            'vrfName' => $this->context_name,
+            Field::attribute('ipAddress', 'ipv4_address')->sortable()->filterable(),
+            Field::mac('macAddress', 'mac_address')->sortable()->filterable(),
+            Field::attribute('vrfName', 'context_name')->sortable()->filterable(),
         ];
     }
 
@@ -34,27 +35,6 @@ class ArpEntryResource extends JsonApiResource
         return [
             'device' => DeviceResource::class,
             'port' => PortResource::class,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            'device' => route('api.v1.arp-entries.device', $this->id),
-            'port' => route('api.v1.arp-entries.port', $this->id),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function toLinks(Request $request): array
-    {
-        return [
-            'self' => route('api.v1.arp-entries.show', $this->id),
         ];
     }
 }
