@@ -54,7 +54,7 @@ HP-USER-AUTH::hpicfUsrAuthWMAFailMAC.0 0:0:50:0:10:ab
 SNMP-COMMUNITY-MIB::snmpTrapAddress.0 $device->ip
 SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 HP-ICF-OID::hpicfUsrAuthMIB",
-            'Port security authentication failure for MAC 0:0:50:0:10:ab on port 48 in VLAN 1',
+            'ports: port 48 is Blocked by AAA (MAC 0:0:50:0:10:ab)',
             'Could not handle HP-USER-AUTH::hpicfPortSecAuthFailure trap',
             [Severity::Warning, 'interface', $port->port_id],
             $device
@@ -81,7 +81,7 @@ HP-USER-AUTH::hpicfUsrAuthWMAFailMAC.0 0:be:0:1b:21:63
 SNMP-COMMUNITY-MIB::snmpTrapAddress.0 $device->ip
 SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 HP-ICF-OID::hpicfUsrAuthMIB",
-            'Port security authentication failure for MAC 0:be:0:1b:21:63 on port 99 in VLAN 1',
+            'ports: port 99 is Blocked by AAA (MAC 0:be:0:1b:21:63)',
             'Could not handle HP-USER-AUTH::hpicfPortSecAuthFailure trap',
             [Severity::Warning, 'trap', null],
             $device

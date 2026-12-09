@@ -46,12 +46,6 @@ class HpicfPortSecAuthFailure implements SnmptrapHandler
     {
         $mac = $trap->getOidData($trap->findOid('HP-USER-AUTH::hpicfUsrAuthWMAFailMAC'));
         $port_index = $trap->getOidData($trap->findOid('HP-USER-AUTH::hpicfUsrAuthWMAFailPort'));
-        $vlan = $trap->getOidData($trap->findOid('HP-USER-AUTH::hpicfUsrAuthWMAFailVlan'));
-
-        $message = 'Port security authentication failure';
-        if ($mac !== '') {
-            $message .= " for MAC $mac";
-        }
 
         $reference = null;
         $type = 'trap';
@@ -67,11 +61,10 @@ class HpicfPortSecAuthFailure implements SnmptrapHandler
                 $port_label = $port_index;
             }
         }
-        if ($port_label !== null) {
-            $message .= " on port $port_label";
-        }
-        if ($vlan !== '') {
-            $message .= " in VLAN $vlan";
+
+        $message = 'ports: port ' . ($port_label ?? 'unknown') . ' is Blocked by AAA';
+        if ($mac !== '') {
+            $message .= " (MAC $mac)";
         }
 
         $trap->log($message, Severity::Warning, $type, $reference);
