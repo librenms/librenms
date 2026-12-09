@@ -488,6 +488,9 @@ class ModuleTestHelper
         return $this->poller_output;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTestData(): array
     {
         return json_decode(file_get_contents($this->json_file), true);
