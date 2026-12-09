@@ -241,7 +241,8 @@ class Device extends BaseModel
 
         if (! Str::contains($display, $this->hostname)) {
             return (string) $this->hostname;
-        } elseif (! Str::contains($display, $this->sysName)) {
+        }
+        if (! Str::contains($display, $this->sysName)) {
             return (string) $this->sysName;
         }
 
@@ -733,17 +734,23 @@ class Device extends BaseModel
     {
         if (empty($deviceSpec)) {
             return $query;
-        } elseif ($deviceSpec == 'all') {
+        }
+        if ($deviceSpec == 'all') {
             return $query;
-        } elseif ($deviceSpec == 'new') {
+        }
+        if ($deviceSpec == 'new') {
             return $query->whereNull('last_discovered');
-        } elseif ($deviceSpec == 'even') {
+        }
+        if ($deviceSpec == 'even') {
             return $query->whereRaw('device_id % 2 = 0');
-        } elseif ($deviceSpec == 'odd') {
+        }
+        if ($deviceSpec == 'odd') {
             return $query->whereRaw('device_id % 2 = 1');
-        } elseif (is_numeric($deviceSpec)) {
+        }
+        if (is_numeric($deviceSpec)) {
             return $query->where('device_id', $deviceSpec);
-        } elseif (str_contains($deviceSpec, '*')) {
+        }
+        if (str_contains($deviceSpec, '*')) {
             return $query->where('hostname', 'like', str_replace('*', '%', $deviceSpec));
         }
 

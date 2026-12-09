@@ -173,13 +173,13 @@ class ModuleTestHelper
 
         if (! str_contains($full_name, '_')) {
             return [$full_name, ''];
-        } elseif (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
-            return [$full_name, ''];
-        } else {
-            [$rvar, $ros] = explode('_', strrev($full_name), 2);
-
-            return [strrev($ros), strrev($rvar)];
         }
+        if (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
+            return [$full_name, ''];
+        }
+        [$rvar, $ros] = explode('_', strrev($full_name), 2);
+
+        return [strrev($ros), strrev($rvar)];
     }
 
     /**
@@ -475,11 +475,7 @@ class ModuleTestHelper
     public function getPollerOutput(?string $module = null): string
     {
         if ($module) {
-            if (isset($this->poller_module_output[$module])) {
-                return $this->poller_module_output[$module];
-            } else {
-                return "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
-            }
+            return $this->poller_module_output[$module] ?? "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
         }
 
         return $this->poller_output;

@@ -211,7 +211,8 @@ class Url
 
         if (! $overlib) {
             return $content;
-        } elseif (Gate::allows('view', $port)) {
+        }
+        if (Gate::allows('view', $port)) {
             return self::overlibLink($url ?? route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]), $text, $content, self::portLinkDisplayClass($port));
         }
 

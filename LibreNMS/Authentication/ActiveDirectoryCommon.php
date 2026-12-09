@@ -75,9 +75,9 @@ trait ActiveDirectoryCommon
         $entries = ldap_get_entries($link_identifier, $result);
         if ((int) $entries['count'] > 0) {
             return $entries[0]['dn'];
-        } else {
-            return '';
         }
+
+        return '';
     }
 
     protected function userFilter($username)

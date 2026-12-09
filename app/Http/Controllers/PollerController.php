@@ -98,7 +98,8 @@ class PollerController extends Controller
     {
         if ($seconds >= $this->rrdstep) {
             return 'danger';
-        } elseif ($seconds >= ($this->rrdstep * 0.95)) {
+        }
+        if ($seconds >= ($this->rrdstep * 0.95)) {
             return 'warning';
         }
 

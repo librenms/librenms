@@ -386,13 +386,16 @@ class CustomMapDataController extends Controller
         if ($pct <= 0) {
             // Black if we can't determine the percentage or link speed strictly 0
             return '#000000';
-        } elseif ($pct < 50) {
+        }
+        if ($pct < 50) {
             // 100% green and slowly increase the red until we get to yellow
             return sprintf('#%02XFF00', (int) (5.1 * $pct));
-        } elseif ($pct < 100) {
+        }
+        if ($pct < 100) {
             // 100% red and slowly remove green to go from yellow to red
             return sprintf('#FF%02X00', (int) (5.1 * (100.0 - $pct)));
-        } elseif ($pct < 150) {
+        }
+        if ($pct < 150) {
             // 100% red and slowly increase blue to go purple
             return sprintf('#FF00%02X', (int) (5.1 * ($pct - 100.0)));
         }

@@ -69,10 +69,10 @@ class Component
         if (! isset($row)) {
             // We didn't find any component types
             return false;
-        } else {
-            // We found some..
-            return $row;
         }
+
+        // We found some..
+        return $row;
     }
 
     /**

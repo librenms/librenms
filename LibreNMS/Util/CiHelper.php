@@ -141,9 +141,8 @@ class CiHelper
 
             if ($this->flags['fail-fast'] && $ret !== 0 && $ret !== 250) {
                 return $ret;
-            } else {
-                $return += $ret;
             }
+            $return += $ret;
         }
 
         return $return;

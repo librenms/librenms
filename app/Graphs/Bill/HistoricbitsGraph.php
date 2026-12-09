@@ -52,7 +52,8 @@ class HistoricbitsGraph extends BillGraph
         $graph->xaxis->SetLabelFormatCallback(function ($aVal) use ($dur) {
             if ($dur < 172800) {
                 return date('H:i', $aVal);
-            } elseif ($dur < 604800) {
+            }
+            if ($dur < 604800) {
                 return date('D', $aVal);
             }
 

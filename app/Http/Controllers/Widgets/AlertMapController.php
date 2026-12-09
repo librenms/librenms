@@ -169,13 +169,15 @@ class AlertMapController extends WidgetController
     {
         if ($device->disabled) {
             return ['disabled', 'blackbg'];
-        } elseif ($device->ignore) {
+        }
+        if ($device->ignore) {
             return ['ignored-ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
         }
 
         if ($severity === 'ok') {
             return ['ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
-        } elseif ($severity === 'warning') {
+        }
+        if ($severity === 'warning') {
             return ['warning', $compact ? 'alert-map-compact-warning' : 'label-warning'];
         }
 

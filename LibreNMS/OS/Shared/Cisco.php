@@ -718,9 +718,11 @@ class Cisco extends OS implements
 
         if (! empty($serial_output[1]['entPhysicalSerialNum'])) {
             return $serial_output[1]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
             return $serial_output[1000]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
             return $serial_output[1001]['entPhysicalSerialNum'];
         }
 

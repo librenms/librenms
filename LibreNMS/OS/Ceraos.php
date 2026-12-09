@@ -298,29 +298,41 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
 
         if (Str::contains($sysObjectID, '.2281.1.10')) {
             return 'IP10 Family';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.1.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.1.2')) {
             return 'IP-20A 1RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.1.4')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.1.4')) {
             return 'IP-20 Evolution LH 1RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.1')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.1')) {
             return 'IP-20N 1RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.2.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.2.2')) {
             return 'IP-20A 2RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.2.4')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.2.4')) {
             return 'IP-20 Evolution 2RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.2')) {
             return 'IP-20N 2RU';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.3.1')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.3.1')) {
             return 'IP-20G';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.1.3.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.1.3.2')) {
             return 'IP-20GX';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.2.2.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.2.2.2')) {
             return 'IP-20S';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.2.2.3')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.2.2.3')) {
             return 'IP-20E (hardware release 1)';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.2.2.4')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.2.2.4')) {
             return 'IP-20E (hardware release 2)';
-        } elseif (Str::contains($sysObjectID, '.2281.1.20.2.2')) {
+        }
+        if (Str::contains($sysObjectID, '.2281.1.20.2.2')) {
             return 'IP-20C';
         }
 

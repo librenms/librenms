@@ -116,9 +116,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     'inetCidrRoutePolicy' => 'zeroDotZero.' . $ifIndex,
                     'inetCidrRoutePfxLen' => $data['tpStaticRouteItemMask'] ?? '',
                 ]);
-            } else {
-                return null;
             }
+
+            return null;
         }));
 
         $routes = $routes->merge(\SnmpQuery::hideMib()->walk(['TPLINK-IPV6STATICROUTE-MIB::tpIPv6StaticRouteConfigTable'])
@@ -148,9 +148,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     'inetCidrRoutePolicy' => 'zeroDotZero.' . $ifIndex,
                     'inetCidrRoutePfxLen' => $data['tpIPv6StaticRouteItemPrefixLen'] ?? '',
                 ]);
-            } else {
-                return null;
             }
+
+            return null;
         }));
 
         return $routes->filter();

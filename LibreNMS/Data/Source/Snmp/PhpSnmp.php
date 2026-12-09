@@ -158,7 +158,8 @@ class PhpSnmp implements SnmpBackendInterface
 
         if ($authlevel === 'authpriv') {
             return (bool) $snmp->setSecurity('authPriv', $authalgo, $config->authpass, $cryptoalgo, $config->cryptopass, $context ?: '');
-        } elseif ($authlevel === 'authnopriv') {
+        }
+        if ($authlevel === 'authnopriv') {
             return (bool) $snmp->setSecurity('authNoPriv', $authalgo, $config->authpass, '', '', $context ?: ''); /** @phpstan-ignore argument.type */
         }
 

@@ -208,10 +208,10 @@ class User extends Authenticatable
     {
         if (Gate::allows('viewAll', Port::class)) {
             return Port::query();
-        } else {
-            //FIXME we should return all ports for a device if the user has been given access to the whole device.
-            return $this->portsOwned();
         }
+
+        //FIXME we should return all ports for a device if the user has been given access to the whole device.
+        return $this->portsOwned();
     }
 
     /**

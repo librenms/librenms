@@ -165,9 +165,9 @@ class Plugins
         self::start();
         if (! empty(self::$plugins[$hook])) {
             return count(self::$plugins[$hook]);
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     /**
