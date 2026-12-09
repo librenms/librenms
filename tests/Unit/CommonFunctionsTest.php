@@ -229,15 +229,17 @@ final class CommonFunctionsTest extends TestCase
     {
         // As built by get_ports_mapped(): ports without an alias of their own store ifDescr as ifAlias
         $ports_mapped = ['maps' => [
-            'ifAlias' => ['eth0' => 2, 'customer@example.net' => 3],
+            'ifAlias' => ['eth0' => 2, 'customer@example.net' => 3, 'uplink' => 5],
             'ifAliasFallback' => ['eth0' => 1, 'wg0' => 4],
         ]];
 
         // empty alias: matched on ifDescr, not on another port's real alias
         $this->assertSame(1, get_port_id($ports_mapped, ['ifIndex' => 1, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => ''], 'ifAlias'));
         $this->assertSame(2, get_port_id($ports_mapped, ['ifIndex' => 2, 'ifName' => 'eth1', 'ifDescr' => 'eth1', 'ifAlias' => 'eth0'], 'ifAlias'));
+        // alias equal to ifDescr (restored stored fallback or copied by the device): the port stored under that ifDescr wins
+        $this->assertSame(1, get_port_id($ports_mapped, ['ifIndex' => 1, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => 'eth0'], 'ifAlias'));
         // explicit alias still matched after the port's ifDescr changed to the same value
-        $this->assertSame(2, get_port_id($ports_mapped, ['ifIndex' => 2, 'ifName' => 'eth0', 'ifDescr' => 'eth0', 'ifAlias' => 'eth0'], 'ifAlias'));
+        $this->assertSame(5, get_port_id($ports_mapped, ['ifIndex' => 5, 'ifName' => 'uplink', 'ifDescr' => 'uplink', 'ifAlias' => 'uplink'], 'ifAlias'));
         // alias equal to the port's own ifDescr, no explicit alias with that value
         $this->assertSame(4, get_port_id($ports_mapped, ['ifIndex' => 4, 'ifName' => 'wg0', 'ifDescr' => 'wg0', 'ifAlias' => 'wg0'], 'ifAlias'));
         // same alias on another ifIndex (e.g. a PPP session that reconnected), surrounding spaces ignored
