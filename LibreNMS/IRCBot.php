@@ -471,7 +471,7 @@ class IRCBot
 
     //end handleCommand()
 
-    private function proceedCommand($command, $params)
+    private function proceedCommand($command, string $params)
     {
         $command = strtolower((string) $command);
         if (in_array($command, $this->commands)) {
@@ -672,7 +672,7 @@ class IRCBot
 
     //end hostAuth
 
-    private function ircRaw($params)
+    private function ircRaw(string $params)
     {
         return fwrite($this->socket['irc'], $params . "\r\n");
     }

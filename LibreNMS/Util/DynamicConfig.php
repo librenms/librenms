@@ -74,7 +74,7 @@ class DynamicConfig
         return $this->getWildcardDefinition($name);
     }
 
-    private function getWildcardDefinition($name): ?DynamicConfigItem
+    private function getWildcardDefinition(string $name): ?DynamicConfigItem
     {
         foreach ($this->definitions as $key => $item) {
             if (str_contains((string) $key, '*') && Str::is($key, $name)) {

@@ -189,7 +189,7 @@ class InfluxDBv2 extends BaseDatastore
         }
     }
 
-    private function forceType($data)
+    private function forceType(string $data)
     {
         /*
          * It is not trivial to detect if something is a float or an integer, and
