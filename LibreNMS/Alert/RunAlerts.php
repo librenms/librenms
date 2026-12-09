@@ -336,14 +336,12 @@ class RunAlerts
                 if (LibrenmsConfig::get('alert.fixed-contacts') == false) {
                     $alert['details']['contacts'] = AlertUtil::getContacts($rows);
                 }
-                // Ack notes are stored on the faults, not the aggregate alerts row.
                 $notes = $faults->where('state', AlertState::ACKNOWLEDGED)
                     ->pluck('note')->filter(fn ($note) => trim((string) $note) !== '')->uniqueStrict()->all();
                 if ($notes !== []) {
                     $ackNote = implode(PHP_EOL, $notes);
                 }
             }
-            // Only the ack unit carries the joined notes; $alert is reused for later recovery units.
             $units[] = $ackNote !== null ? ['note' => $ackNote] + $alert : $alert;
         } elseif ($faults->isEmpty()) {
             if ($recovering) {
