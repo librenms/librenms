@@ -87,6 +87,37 @@ class CveController extends TableController
         ];
     }
 
+    /**
+     * Sort severity by rank so ascending/descending follow NVD severity
+     * seriousness rather than the alphabetical order of the stored text.
+     * Every other column (including the default CVSS sort) is left to the parent.
+     *
+     * @param  Builder<Cve>  $query
+     * @return Builder<Cve>
+     */
+    protected function sort(Request $request, Builder $query): Builder
+    {
+        $sort = $request->input('sort', $this->default_sort);
+
+        if (is_array($sort) && isset($sort['severity'])) {
+            $direction = $sort['severity'] === 'desc' ? 'desc' : 'asc';
+
+            $cases = str_repeat('WHEN ? THEN ? ', count(Cve::SEVERITY_RANK));
+            $bindings = [];
+            foreach (Cve::SEVERITY_RANK as $severity => $rank) {
+                $bindings[] = $severity;
+                $bindings[] = $rank;
+            }
+
+            $query->orderByRaw("CASE severity {$cases}ELSE -1 END $direction", $bindings);
+
+            unset($sort['severity']);
+            $request->merge(['sort' => $sort]);
+        }
+
+        return parent::sort($request, $query);
+    }
+
     public function baseQuery(Request $request): Builder
     {
         abort_if(Gate::denies('vulnerability.view'), 403);

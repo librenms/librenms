@@ -58,21 +58,35 @@ class Cve extends BaseModel
     protected array $filterable = ['cve_id', 'severity', 'cvss_score', 'published_at', 'search'];
 
     /**
+     * NVD severity bands, ordered most to least severe, each mapped to an
+     * explicit rank (higher = more severe) so severity can be sorted by rank
+     * rather than by the alphabetical order of the stored text.
+     *
+     * @var array<string, int>
+     */
+    public const SEVERITY_RANK = [
+        'critical' => 4,
+        'high' => 3,
+        'medium' => 2,
+        'low' => 1,
+        'unscored' => 0,
+    ];
+
+    /**
      * Fields offered by the filter bar on the vulnerabilities page.
      *
      * @return array<array{key: string, label: string, type: string, search?: bool, options?: array<string, string>}>
      */
     public static function filterFieldDefinitions(): array
     {
+        $severityOptions = [];
+        foreach (array_keys(self::SEVERITY_RANK) as $severity) {
+            $severityOptions[$severity] = __(ucfirst($severity));
+        }
+
         return [
             ['key' => 'search', 'label' => __('CVE or summary'), 'type' => 'text', 'search' => true],
-            ['key' => 'severity', 'label' => __('Severity'), 'type' => 'select', 'options' => [
-                'critical' => __('Critical'),
-                'high' => __('High'),
-                'medium' => __('Medium'),
-                'low' => __('Low'),
-                'unscored' => __('Unscored'),
-            ]],
+            ['key' => 'severity', 'label' => __('Severity'), 'type' => 'select', 'options' => $severityOptions],
             ['key' => 'cvss_score', 'label' => __('CVSS score'), 'type' => 'number'],
             ['key' => 'published_at', 'label' => __('Published'), 'type' => 'date'],
         ];

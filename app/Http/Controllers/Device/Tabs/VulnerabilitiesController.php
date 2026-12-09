@@ -69,6 +69,8 @@ class VulnerabilitiesController implements DeviceTab
         // Device access is enforced by the device page; also require the vulnerability permission.
         abort_if(Gate::denies('vulnerability.view'), 403);
 
+        $request->validate(Cve::filterValidationRules());
+
         return [
             'filterFields' => Cve::filterFieldDefinitions(),
             'filter' => $request->array('filter'),

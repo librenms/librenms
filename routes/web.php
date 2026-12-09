@@ -342,6 +342,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('ports/portsecurity', [DeviceController::class, 'index'])
             ->whereNumber('device')->defaults('tab', 'ports')->defaults('view', 'portsecurity')
             ->middleware('saved-filter:device.port-security')->name('ports.security');
+        Route::get('vulnerabilities', [DeviceController::class, 'index'])
+            ->whereNumber('device')->defaults('tab', 'vulnerabilities')
+            ->middleware('saved-filter:device.cves')->name('vulnerabilities');
 
         Route::get('faults', [Device\Tabs\FaultsController::class, 'index'])
             ->middleware('saved-filter:device.faults')->name('faults');

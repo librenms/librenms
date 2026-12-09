@@ -5,8 +5,9 @@
 ])
 
 @php($showDeviceCount = $device === null)
+@php($filterName = $device === null ? 'cves' : 'device.cves')
 
-<template id="cves-filter-template"><x-filter name="cves" :fields="$filterFields" :initial="$filter" /></template>
+<template id="cves-filter-template"><x-filter :name="$filterName" :fields="$filterFields" :initial="$filter" /></template>
 <x-panel>
     <x-slot:heading class="tw:flex tw:justify-between">
         <h3 class="panel-title">{{ __('Vulnerabilities') }}</h3>
@@ -59,7 +60,7 @@
         $('#cves-header .cves-actionbar').prepend($('#cves-filter-template')[0].content.cloneNode(true));
 
         window.addEventListener('filter:apply', function (event) {
-            if (event.detail.name === 'cves') {
+            if (event.detail.name === @js($filterName)) {
                 filter = event.detail.filters;
                 grid.bootgrid('reload');
             }
