@@ -336,7 +336,7 @@ readonly class AlertRules
                 }
                 $alertRow->timestamp = Carbon::now();
             }
-            if ($newState === AlertState::RECOVERED) {
+            if ($newState === AlertState::RECOVERED || ($newState === AlertState::ACTIVE && $prevState === AlertState::ACKNOWLEDGED)) {
                 $alertRow->note = '';
             }
             $alertRow->save();
