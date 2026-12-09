@@ -159,7 +159,7 @@ class Plugins
      * @param  string  $hook  Name of the hook to get count for
      * @return int|bool
      */
-    public static function countHooks($hook)
+    public static function countHooks($hook): int|bool
     {
         // count all plugins implementing a specific hook
         self::start();
