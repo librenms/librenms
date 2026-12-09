@@ -138,7 +138,7 @@ class ValidationResult
     /**
      * @return string|array|null
      */
-    public function getFix()
+    public function getFix(): string|array|null
     {
         return $this->fix;
     }

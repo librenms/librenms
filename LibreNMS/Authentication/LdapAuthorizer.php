@@ -307,7 +307,7 @@ class LdapAuthorizer extends AuthorizerBase
      *
      * @throws AuthenticationException
      */
-    protected function getLdapConnection($skip_bind = false)
+    protected function getLdapConnection($skip_bind = false): ?Connection
     {
         if ($this->ldap_connection) {
             return $this->ldap_connection; // bind already attempted
