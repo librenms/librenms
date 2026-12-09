@@ -36,7 +36,6 @@ interface OSDetection
      * Please avoid additional snmp queries if possible
      *
      * @param  Device  $device
-     * @return bool
      */
     public static function detectOS(Device $device): bool;
 }

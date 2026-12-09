@@ -83,8 +83,6 @@ class Laravel
     /**
      * Check if running in the command line.
      * Safe for code without Laravel running and in Laravel console application.
-     *
-     * @return bool
      */
     public static function isCli(): bool
     {

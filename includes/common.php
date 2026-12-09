@@ -105,7 +105,6 @@ function inet6_ntop($ip)
  * If hostname is an ip, use return sysName
  *
  * @param  array  $device  (uses hostname and sysName fields)
- * @return string
  */
 function format_hostname($device): string
 {

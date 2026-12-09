@@ -471,7 +471,6 @@ class Rrd extends BaseDatastore
      * Remove invalid characters from the rrd description
      *
      * @param  string  $descr
-     * @return string
      */
     public static function safeDescr($descr): string
     {
@@ -483,7 +482,6 @@ class Rrd extends BaseDatastore
      *
      * @param  string  $descr  the string to escape
      * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
-     * @return string
      */
     public static function fixedSafeDescr($descr, $length): string
     {

@@ -106,7 +106,6 @@ class WirelessSensor
      * Legacy compat, use \LibreNMS\Modules\Wireless::channelToFrequency()
      *
      * @param  int  $channel
-     * @return int
      */
     public static function channelToFrequency($channel): int
     {

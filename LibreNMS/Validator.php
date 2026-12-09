@@ -115,7 +115,6 @@ class Validator
      * Get the overall status of a validation group.
      *
      * @param  string  $validation_group
-     * @return int
      */
     public function getGroupStatus(string $validation_group): int
     {

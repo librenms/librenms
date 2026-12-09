@@ -116,8 +116,6 @@ class RrdDefinition implements \Stringable
 
     /**
      * Get the RRD Definition as it would be passed to rrdtool
-     *
-     * @return string
      */
     public function __toString(): string
     {

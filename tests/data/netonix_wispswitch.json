@@ -26,6 +26,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.7.0",
                     "sensor_index": "0",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "DC Input Current",
                     "group": null,
                     "category": null,
@@ -52,6 +53,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.2.1.2.1",
                     "sensor_index": "1",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan 1",
                     "group": null,
                     "category": null,
@@ -78,6 +80,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.6.0",
                     "sensor_index": "0",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Total Consumption",
                     "group": null,
                     "category": null,
@@ -104,6 +107,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.3.1.3.1",
                     "sensor_index": "1",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Board Temp",
                     "group": null,
                     "category": null,
@@ -130,6 +134,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.3.1.3.2",
                     "sensor_index": "2",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CPU Temp",
                     "group": null,
                     "category": null,
@@ -156,6 +161,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.3.1.3.3",
                     "sensor_index": "3",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "PHY Temp",
                     "group": null,
                     "category": null,
@@ -182,6 +188,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.4.1.3.1",
                     "sensor_index": "1",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Board 48V",
                     "group": null,
                     "category": null,
@@ -208,6 +215,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.4.1.3.2",
                     "sensor_index": "2",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Board 24V",
                     "group": null,
                     "category": null,
@@ -234,6 +242,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.46242.4.1.3.3",
                     "sensor_index": "3",
                     "sensor_type": "netonix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Board 3V",
                     "group": null,
                     "category": null,
@@ -3332,10 +3341,11 @@
         "poller": "matches discovery"
     },
     "ports-poe": {
-        "poller": {
+        "discovery": {
             "ports_poe": [
                 {
                     "ifIndex": 1,
+                    "poe_index": "1",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3346,6 +3356,7 @@
                 },
                 {
                     "ifIndex": 2,
+                    "poe_index": "2",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3356,6 +3367,7 @@
                 },
                 {
                     "ifIndex": 3,
+                    "poe_index": "3",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3366,6 +3378,7 @@
                 },
                 {
                     "ifIndex": 4,
+                    "poe_index": "4",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3376,6 +3389,7 @@
                 },
                 {
                     "ifIndex": 5,
+                    "poe_index": "5",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3386,6 +3400,7 @@
                 },
                 {
                     "ifIndex": 6,
+                    "poe_index": "6",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3396,6 +3411,7 @@
                 },
                 {
                     "ifIndex": 7,
+                    "poe_index": "7",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3406,6 +3422,7 @@
                 },
                 {
                     "ifIndex": 8,
+                    "poe_index": "8",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3416,6 +3433,7 @@
                 },
                 {
                     "ifIndex": 9,
+                    "poe_index": "9",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3426,6 +3444,7 @@
                 },
                 {
                     "ifIndex": 10,
+                    "poe_index": "10",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3436,6 +3455,7 @@
                 },
                 {
                     "ifIndex": 11,
+                    "poe_index": "11",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3446,6 +3466,7 @@
                 },
                 {
                     "ifIndex": 12,
+                    "poe_index": "12",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3456,6 +3477,7 @@
                 },
                 {
                     "ifIndex": 13,
+                    "poe_index": "13",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3466,6 +3488,7 @@
                 },
                 {
                     "ifIndex": 14,
+                    "poe_index": "14",
                     "consumption": null,
                     "available": null,
                     "allocated": null,
@@ -3475,6 +3498,7 @@
                     "status": "off"
                 }
             ]
-        }
+        },
+        "poller": "matches discovery"
     }
 }

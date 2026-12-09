@@ -36,8 +36,6 @@ final class HpicfBridgeLoopProtectLoopDetectedNotificationTest extends SnmpTrapT
 
     /**
      * Test HpicfBridgeLoopProtectLoopDetectedNotification.php handler
-     *
-     * @return void
      */
     public function testHpicfBridgeLoopProtectLoopDetectedNotification(): void
     {

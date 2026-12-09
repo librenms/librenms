@@ -29,8 +29,6 @@ final class ApcLowBatteryTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcLowBattery handle
-     *
-     * @return void
      */
     public function testApcLowBattery(): void
     {

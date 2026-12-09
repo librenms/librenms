@@ -92,7 +92,7 @@ class ArpSearchTest extends TestCase
         $this->assertSame('view=nd', parse_url($url, PHP_URL_QUERY));
 
         $this->get($url . '&perPage=32')
-            ->assertSee($ipv6);
+            ->assertSee(route('table.ipv6-nd'));
     }
 
     public function test_search_arp_subtitle_shows_device_and_port(): void

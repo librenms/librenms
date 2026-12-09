@@ -42,7 +42,6 @@ class Datastore implements WriteInterface, DataStorageInterface
      * Legacy factory method to initialize and create the Datastore(s)
      *
      * @param  array  $options
-     * @return Datastore
      */
     public static function init(array $options = []): Datastore
     {
@@ -151,6 +150,8 @@ class Datastore implements WriteInterface, DataStorageInterface
             if ($rrdName = $legacy->rrdNameOf($metric)) {
                 $meta['rrd_name'] = $rrdName;
             }
+        } elseif ($metric instanceof MetricIdentity) {
+            $tags = $this->metricNames->tagsOf($metric);
         }
 
         foreach ($this->stores as $store) {
@@ -185,8 +186,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Get the measurements for all datastores, keyed by datastore name
-     *
-     * @return Collection
      */
     public function getStats(): Collection
     {

@@ -350,8 +350,6 @@ class QueryBuilderParser implements \JsonSerializable
 
     /**
      * Get an array of this rule ready for jQuery QueryBuilder
-     *
-     * @return array
      */
     public function toArray(): array
     {

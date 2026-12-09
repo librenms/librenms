@@ -202,7 +202,8 @@ class Billing
             ->toBase()
             ->get();
 
-        $measurement = max(0, (int) round($buckets->count() / 100 * $percentile) - 2);
+        // Select the nearest-rank percentile and convert its one-based rank to a zero-based index.
+        $measurement = max(0, (int) ceil($buckets->count() * $percentile / 100) - 1);
         $rate_at = fn (string $rate): float => round($buckets->pluck($rate)->map(fn ($value) => (float) $value)->sort()->values()[$measurement] ?? 0, 2);
 
         return [

@@ -14,7 +14,6 @@ class PollerGroupController extends Controller
      * Remove the specified poller group from storage.
      *
      * @param  PollerGroup  $pollergroup
-     * @return JsonResponse
      */
     public function destroy(PollerGroup $pollergroup): JsonResponse
     {
@@ -31,7 +30,6 @@ class PollerGroupController extends Controller
      * Display the specified poller group.
      *
      * @param  PollerGroup  $pollergroup
-     * @return JsonResponse
      */
     public function show(PollerGroup $pollergroup): JsonResponse
     {
@@ -69,7 +67,6 @@ class PollerGroupController extends Controller
      *
      * @param  Request  $request
      * @param  PollerGroup  $pollergroup
-     * @return Response
      */
     public function update(Request $request, PollerGroup $pollergroup): Response
     {

@@ -165,7 +165,6 @@ class PortNacController extends TableController
      * Get the OUI list for a specific vendor
      *
      * @param  string  $vendor
-     * @return array
      */
     protected function ouisFromVendor(string $vendor): array
     {

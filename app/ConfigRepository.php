@@ -109,7 +109,6 @@ class ConfigRepository
      *
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function get($key, $default = null): mixed
     {
@@ -144,7 +143,6 @@ class ConfigRepository
      * @param  string  $key  Name of setting to fetch
      * @param  string  $global_prefix  specify where the global setting lives in the global config
      * @param  mixed  $default  will be returned if the setting is not set on the device or globally
-     * @return mixed
      */
     public function getDeviceSetting($device, $key, $global_prefix = null, $default = null): mixed
     {
@@ -165,7 +163,6 @@ class ConfigRepository
      * @param  string|null  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function getOsSetting($os, $key, $default = null): mixed
     {
@@ -290,7 +287,6 @@ class ConfigRepository
      * Check if a setting is set
      *
      * @param  string  $key  period separated config variable name
-     * @return bool
      */
     public function has($key): bool
     {
@@ -307,8 +303,6 @@ class ConfigRepository
 
     /**
      * Serialise the whole configuration to json for use in external processes.
-     *
-     * @return string
      */
     public function toJson(): string
     {
@@ -542,7 +536,6 @@ class ConfigRepository
      * Locate the actual path of a binary
      *
      * @param  string  $binary
-     * @return mixed
      *
      * @deprecated use LibreNMS\Util\Binaries
      */

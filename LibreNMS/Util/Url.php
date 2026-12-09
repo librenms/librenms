@@ -275,7 +275,6 @@ class Url
 
     /**
      * @param  array<string, mixed>  $args
-     * @return string
      */
     public static function graphTag($args): string
     {
@@ -372,7 +371,6 @@ class Url
      * @param  int  $height
      * @param  string  $class
      * @param  int  $absolute_size
-     * @return string
      */
     public static function minigraphImage($device, $start, $end, $type, $legend = 'no', $width = 275, $height = 100, $class = 'minigraph-image', $absolute_size = 0): string
     {

@@ -89,7 +89,6 @@ trait Filterable
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
-     * @return void
      */
     protected function applyFilterSearch(array $columns, Builder $query, mixed $value, array $config): void
     {
@@ -134,7 +133,6 @@ trait Filterable
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyQueryLogic(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -171,7 +169,6 @@ trait Filterable
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyRelationFilter(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {

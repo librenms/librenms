@@ -41,7 +41,6 @@ class YamlDiscovery
      * @param  int  $count  The count of where we are in the discovery data
      * @param  array  $pre_cache  Data that has been previously fetched (should contain all snmp data)
      * @param  int|string|null  $value  The current value of the data that we might need to transform (or return as is)
-     * @return mixed
      */
     public static function fillValues($name, $index, $discovery_data, $count, $pre_cache, $value): mixed
     {
@@ -222,7 +221,6 @@ class YamlDiscovery
      * @param  array  $yaml_item_data  The data key from this item
      * @param  array  $group_options  The options key from this group of items
      * @param  array  $pre_fetched  The pre-fetched data array
-     * @return bool
      */
     public static function canSkipItem($value, $index, array $yaml_item_data, array $group_options, array $pre_fetched = []): bool
     {

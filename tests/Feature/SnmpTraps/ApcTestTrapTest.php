@@ -29,8 +29,6 @@ final class ApcTestTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcTestTrap handle
-     *
-     * @return void
      */
     public function testApcTestTrap(): void
     {

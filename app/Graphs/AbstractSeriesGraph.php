@@ -21,6 +21,14 @@ use LibreNMS\Exceptions\NoGraphData;
  */
 abstract class AbstractSeriesGraph extends AbstractGraph
 {
+    /** @return list<int> */
+    public function getAnnotationDeviceIds(): array
+    {
+        $device = $this->getPageContext()->device;
+
+        return $device === null ? [] : [$device->device_id];
+    }
+
     protected function options(): GraphOptions
     {
         return new GraphOptions;

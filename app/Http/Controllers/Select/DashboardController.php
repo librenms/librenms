@@ -78,7 +78,6 @@ class DashboardController extends SelectController
 
     /**
      * @param  Dashboard  $dashboard
-     * @return string
      */
     private function describe(Dashboard $dashboard): string
     {

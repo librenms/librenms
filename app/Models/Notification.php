@@ -64,7 +64,6 @@ class Notification extends Model
      * Mark this notification as read or unread
      *
      * @param  bool  $enabled
-     * @return bool
      */
     public function markRead(bool $enabled = true): bool
     {
@@ -82,7 +81,6 @@ class Notification extends Model
     /**
      * @param  string  $name
      * @param  bool  $enabled
-     * @return bool
      */
     private function setAttrib($name, bool $enabled): bool
     {

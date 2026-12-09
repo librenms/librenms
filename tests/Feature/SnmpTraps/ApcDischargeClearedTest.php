@@ -29,8 +29,6 @@ final class ApcDischargeClearedTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcDischargeCleared handle
-     *
-     * @return void
      */
     public function testApcDischargeCleared(): void
     {

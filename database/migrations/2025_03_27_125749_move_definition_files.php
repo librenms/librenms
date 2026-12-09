@@ -29,7 +29,6 @@ return new class extends Migration
     /**
      * @param  string  $old_discovery_dir
      * @param  string  $new_discovery_dir
-     * @return void
      */
     private function moveFiles(string $old_discovery_dir, string $new_discovery_dir): void
     {

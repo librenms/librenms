@@ -32,8 +32,6 @@ final class CiscoCCMCLIRunningConfigChangedTest extends SnmpTrapTestCase
 {
     /**
      * Test CiscoCCMCLIRunningConfigChanged trap handler
-     *
-     * @return void
      */
     #[TestDox('Cisco CCM CLI Running Config Changed')]
     public function testCiscoCCMCLIRunningConfigChanged(): void

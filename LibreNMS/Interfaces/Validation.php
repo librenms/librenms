@@ -37,8 +37,6 @@ interface Validation
 
     /**
      * If this validation is enabled or not.
-     *
-     * @return bool
      */
     public function enabled(): bool;
 }

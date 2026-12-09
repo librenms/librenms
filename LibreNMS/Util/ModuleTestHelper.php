@@ -390,7 +390,6 @@ class ModuleTestHelper
     /**
      * @param  string  $output  poller or discovery output
      * @param  string  $type  poller|disco identified by "#### Load disco module" string
-     * @return array
      */
     private function extractModuleOutput(string $output, string $type): array
     {

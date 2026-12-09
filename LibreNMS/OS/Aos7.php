@@ -43,6 +43,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
@@ -57,7 +58,7 @@ use LibreNMS\Util\Mac;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling, PoePolling
+class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling, PoeDiscovery, PoePolling
 {
     use AlcatelMacAddressMib;
 
@@ -454,6 +455,23 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     /**
      * @return Collection<int, PortPoe>
      */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(function (PortPoe $poe, string $index) {
+            // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
+            [$group, $portNumber] = explode('.', $index);
+            $ifName = (intdiv((int) $group, 1000) + 1) . '/' . ((int) $group % 1000) . '/' . $portNumber;
+
+            return $poe->fill([
+                'port_id' => PortCache::getIdFromIfName($ifName, $this->getDevice()),
+                'poe_index' => $index,
+            ]);
+        })->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
     public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
@@ -462,31 +480,20 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $power = new Collection;
-        foreach ($supplies as $index => $supply) {
-            // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
-            [$group, $portNumber] = explode('.', (string) $index);
-            $ifName = (intdiv((int) $group, 1000) + 1) . '/' . ((int) $group % 1000) . '/' . $portNumber;
-            $port_id = PortCache::getIdFromIfName($ifName, $this->getDevice());
-
+        return collect($supplies)->map(function (array $supply) {
             $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
             $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
-            $enabled = match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
-                '1' => true,
-                '2' => false,
-                default => null,
-            };
             $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
-            if ($port_id && ($hasPower || $enabled !== null)) {
-                $power->push(new PortPoe([
-                    'port_id' => $port_id,
-                    'available' => $hasPower ? $maximum / 1000 : null,
-                    'consumption' => $hasPower ? $actual / 1000 : null,
-                    'enabled' => $enabled,
-                ]));
-            }
-        }
 
-        return $power;
+            return new PortPoe([
+                'available' => $hasPower ? $maximum / 1000 : null,
+                'consumption' => $hasPower ? $actual / 1000 : null,
+                'enabled' => match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                    '1' => true,
+                    '2' => false,
+                    default => null,
+                },
+            ]);
+        })->filter(fn (PortPoe $poe) => $poe->hasReadings());
     }
 }

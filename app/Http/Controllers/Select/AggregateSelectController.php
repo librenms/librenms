@@ -79,7 +79,6 @@ abstract class AggregateSelectController extends SelectController
     /**
      * @param  Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}>  $paginator
      * @param  bool  $hasMore
-     * @return JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {

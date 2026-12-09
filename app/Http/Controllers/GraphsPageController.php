@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\Graphing\GraphAnnotationSource;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
@@ -12,6 +13,7 @@ use App\Models\Device;
 use App\Models\Port;
 use App\Models\UserPref;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\Applications\ApplicationDefinition;
@@ -32,11 +34,12 @@ class GraphsPageController extends Controller
     public function __invoke(GraphRequest $request): View
     {
         $params = $request->graphParams();
-        $context = $request->graph()->getPageContext();
+        $graph = $request->graph();
+        $context = $graph->getPageContext();
         $device = $context->device;
         $port = $context->port;
         $fullType = "{$params->type}_$params->subtype";
-        $canDrawInBrowser = $request->graph() instanceof AbstractSeriesGraph;
+        $canDrawInBrowser = $graph instanceof AbstractSeriesGraph;
         $drawInBrowser = $canDrawInBrowser && UserPref::getPref($request->user(), self::RENDERER_PREFERENCE) === 'js';
         $showCommand = ! $drawInBrowser && $request->input('showcommand') === 'yes';
         $isDynamicGraph = ! $drawInBrowser && LibrenmsConfig::get('webui.dynamic_graphs', false) === true;
@@ -50,9 +53,15 @@ class GraphsPageController extends Controller
         ['width' => $width, 'height' => $height, 'thumbWidth' => $thumbWidth] = $this->graphDimensions($request);
         $mainGraphVars = $request->toVars(['height' => $height, 'width' => $width]);
         $entityTitle = $this->entityTitle($device, $port);
-        $dataUrl = $canDrawInBrowser
-            ? route('graph.data', $request->toVars(array_fill_keys(['width', 'height', 'from', 'to', ...self::VIEW_PARAMETERS], null)))
-            : null;
+        $dataVars = $request->toVars(array_fill_keys(['width', 'height', 'from', 'to', ...self::VIEW_PARAMETERS], null));
+        $annotationSources = [];
+        if ($drawInBrowser && $graph->getAnnotationDeviceIds() !== []) {
+            foreach (GraphAnnotationSource::cases() as $source) {
+                if (Gate::allows('viewAny', $source->model())) {
+                    $annotationSources[$source->value] = __("graph.annotations.$source->value");
+                }
+            }
+        }
 
         return view('graphs.show', [
             'device' => $device,
@@ -76,7 +85,7 @@ class GraphsPageController extends Controller
                     'percentile_lines' => $request->boolean('percentile_lines', true),
                 ],
                 'fileName' => Str::slug(str_replace('.', ' ', "$entityTitle $fullType")) ?: 'graph',
-                'dataUrl' => $dataUrl,
+                'dataUrl' => $canDrawInBrowser ? route('graph.data', $dataVars) : null,
                 'preferencesUrl' => route('preferences.store'),
                 'rendererPreference' => self::RENDERER_PREFERENCE,
                 'optionsPreference' => self::OPTIONS_PREFERENCE,
@@ -84,6 +93,13 @@ class GraphsPageController extends Controller
                 'preferenceDefaults' => GraphViewOptions::preferenceDefaults(),
                 'lang' => ['copied' => __('graph.link_copied'), 'failed' => __('graph.link_not_copied')],
             ],
+            'annotationSources' => $annotationSources,
+            'annotationColors' => [
+                GraphAnnotationSource::Eventlog->value => 'tw:text-cyan-600 tw:dark:text-cyan-400',
+                GraphAnnotationSource::Syslog->value => 'tw:text-amber-600 tw:dark:text-amber-400',
+                GraphAnnotationSource::AlertLog->value => 'tw:text-rose-600 tw:dark:text-rose-400',
+            ],
+            'annotationsUrl' => $annotationSources === [] ? null : route('graph.annotations', $dataVars),
             'graphFrom' => $request->input('from') ?? '-1d',
             'graphTo' => $request->input('to'),
             'mainGraphVars' => $mainGraphVars,

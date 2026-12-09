@@ -32,8 +32,6 @@ class DevicePing extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(IcmpPollingMethod $icmpMethod): int
     {

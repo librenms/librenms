@@ -42,7 +42,7 @@ class Aos7PoeTest extends TestCase
             74 => '1/2/1',
             75 => 'Loopback0',
         ]);
-        $power = $this->pollPoe();
+        $power = $this->discoverPoe();
 
         $this->assertEqualsCanonicalizing([$ports[71], $ports[72], $ports[73]], $power->keys()->all());
         $this->assertSame(10.0, $power[$ports[71]]->consumption);
@@ -60,7 +60,7 @@ class Aos7PoeTest extends TestCase
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
         $ports = $this->ports([71 => '1/1/1']);
-        $power = $this->pollPoe();
+        $power = $this->discoverPoe();
 
         $this->assertSame([
             'allocated' => null,
@@ -85,12 +85,12 @@ class Aos7PoeTest extends TestCase
     /**
      * @return Collection<int, PortPoe> by port_id
      */
-    private function pollPoe(): Collection
+    private function discoverPoe(): Collection
     {
         $attributes = DeviceCache::refresh($this->device->device_id)->toArray();
         $os = OS::make($attributes);
         $this->assertInstanceOf(OS\Aos7::class, $os);
 
-        return $os->pollPoe()->keyBy('port_id');
+        return $os->discoverPoe()->whereNotNull('port_id')->keyBy('port_id');
     }
 }

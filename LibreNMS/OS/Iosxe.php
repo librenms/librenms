@@ -34,6 +34,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Interfaces\Discovery\IsIsDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessChannelDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRsrpDiscovery;
@@ -61,6 +62,7 @@ class Iosxe extends Ciscowlc implements
     WirelessRsrpDiscovery,
     WirelessSnrDiscovery,
     PortSecurityPolling,
+    PoeDiscovery,
     PoePolling
 {
     use SyncsModels;
@@ -144,7 +146,6 @@ class Iosxe extends Ciscowlc implements
      * Converts SNMP time to int in seconds
      *
      * @param  string|int  $uptime
-     * @return int
      */
     protected function parseAdjacencyTime($uptime): int
     {

@@ -236,6 +236,7 @@ class GraphsPageControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee(__('graph.interactive'));
         $response->assertDontSee('x-data="timeSeriesGraph', false);
+        $response->assertDontSee('graph-annotation-sources');
         $response->assertSee('graph?device=' . $device->device_id, false);
 
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
@@ -250,6 +251,8 @@ class GraphsPageControllerTest extends TestCase
         $this->assertSame(route('graph.data', ['device' => $device->device_id, 'type' => 'device_netstat_ip', 'showcommand' => 'yes']), $page['dataUrl']);
         $response->assertSee('x-data="graphsPage(' . Js::from($page) . ')"', false);
         $response->assertSee('x-data="timeSeriesGraph(', false);
+        $response->assertSee('graph-annotation-sources');
+        $response->assertSee(__('graph.annotations.eventlog'));
         $response->assertSee(__('graph.legend.p95'));
         $response->assertSee('data-reload="false"', false);
         $response->assertSee(__('graph.help.title'));

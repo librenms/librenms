@@ -59,7 +59,6 @@ class Clean
      *
      * @param  string|null  $value
      * @param  array<string, mixed>  $purifier_config
-     * @return string
      */
     public static function html(?string $value, array $purifier_config = []): string
     {

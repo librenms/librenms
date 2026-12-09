@@ -127,7 +127,6 @@ trait SensorTrait
      * Format a row for CSV export
      *
      * @param  TModel  $sensor
-     * @return array
      */
     protected function formatExportRow(Model $sensor): array
     {

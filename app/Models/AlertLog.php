@@ -51,15 +51,15 @@ class AlertLog extends DeviceRelatedModel
      */
     protected static function filterStates(): array
     {
-        return [
-            'ok' => [AlertLogState::Clear->value, __('Ok (recovered)')],
-            'alerted' => [AlertLogState::Active->value, __('Alert')],
-            'acknowledged' => [AlertLogState::Acknowledged->value, __('Acknowledged')],
-            'worse' => [AlertLogState::Worse->value, __('Worse')],
-            'better' => [AlertLogState::Better->value, __('Better')],
-            'changed' => [AlertLogState::Changed->value, __('Changed')],
-            'recovered' => [AlertLogState::Recovered->value, __('Recovered')],
-        ];
+        return array_map(fn (AlertLogState $state) => [$state->value, $state->label()], [
+            'ok' => AlertLogState::Clear,
+            'alerted' => AlertLogState::Active,
+            'acknowledged' => AlertLogState::Acknowledged,
+            'worse' => AlertLogState::Worse,
+            'better' => AlertLogState::Better,
+            'changed' => AlertLogState::Changed,
+            'recovered' => AlertLogState::Recovered,
+        ]);
     }
 
     /**

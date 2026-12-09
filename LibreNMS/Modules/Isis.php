@@ -255,7 +255,6 @@ class Isis implements Module
      *
      * @param  array  $circuit_levels  Level rows for a single circuit, keyed by level
      * @param  array  $level_keys  Acceptable keys for the wanted level
-     * @return array
      */
     protected function circuitLevelRow(array $circuit_levels, array $level_keys): array
     {
