@@ -111,7 +111,7 @@ final class SchemaTest extends TestCase
     /**
      * @return Schema
      */
-    private function getSchemaMock()
+    private function getSchemaMock(): object
     {
         // override getSchema so we don't have to rely on the schema being stable.
         return new class($this->mock_schema) extends Schema
