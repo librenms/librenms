@@ -70,7 +70,7 @@ class IPv4 extends IP
      * @param  string  $netmask
      * @return int
      */
-    public static function netmask2cidr($netmask)
+    public static function netmask2cidr($netmask): int
     {
         $long = ip2long($netmask);
         $base = ip2long('255.255.255.255');
@@ -154,7 +154,7 @@ class IPv4 extends IP
      *
      * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         return (string) $this->ip;
     }
@@ -164,7 +164,7 @@ class IPv4 extends IP
      *
      * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return (string) $this->ip;
     }
