@@ -53,7 +53,7 @@ class EditDeviceController
 
         $alertSchedules = $device->alertSchedules()->isActive()->get();
         $isUnderMaintenance = $alertSchedules->isNotEmpty();
-        $exclusiveSchedules = $alertSchedules->filter(function ($schedule) {
+        $exclusiveSchedules = $alertSchedules->filter(function ($schedule): bool {
             $totalMappings = DB::table('alert_schedulables')
                 ->where('schedule_id', $schedule->schedule_id)
                 ->count();

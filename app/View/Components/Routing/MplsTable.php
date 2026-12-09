@@ -119,7 +119,7 @@ class MplsTable extends Component
         $this->loadAddressDevices($lsps->pluck('mplsLspToAddr'));
         $this->loadVrfNames($lsps->pluck('device_id'));
 
-        return $lsps->map(function (MplsLsp $lsp) {
+        return $lsps->map(function (MplsLsp $lsp): array {
             $configured = $lsp->mplsLspConfiguredPaths + $lsp->mplsLspStandbyPaths;
             if ($configured == $lsp->mplsLspOperationalPaths) {
                 $pathColor = 'success';
@@ -244,7 +244,7 @@ class MplsTable extends Component
     {
         $this->loadVrfNames($services->pluck('device_id'));
 
-        return $services->map(function (MplsService $svc) {
+        return $services->map(function (MplsService $svc): array {
             $fdbUsage = Number::calculatePercent($svc->svcTlsFdbNumEntries, $svc->svcTlsFdbTableSize);
             if ($fdbUsage > 95) {
                 $fdbColor = 'danger';

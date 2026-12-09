@@ -27,7 +27,7 @@ class EditApplicationsController
         return view('device.edit.apps', [
             'device' => $device,
             'canUpdate' => auth()->user()->can('update', Application::class),
-            'applications' => collect($this->types())->map(function (string $type) use ($flags, $autoDiscovery) {
+            'applications' => collect($this->types())->map(function (string $type) use ($flags, $autoDiscovery): array {
                 $definition = ApplicationDefinition::forType($type);
                 $enabled = $flags->has($type);
                 $discovered = (bool) $flags->get($type);

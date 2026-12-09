@@ -223,7 +223,7 @@ class InventoryController implements DeviceTab
         $processors = $device->processors()->get()->keyBy('hrDeviceIndex');
         $ports = $device->ports()->get();
 
-        return $hrDevices->map(function ($hr) use ($processors, $ports) {
+        return $hrDevices->map(function ($hr) use ($processors, $ports): array {
             $processor = null;
             $port = null;
             $interfaceText = null;

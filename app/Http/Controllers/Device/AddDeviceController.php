@@ -108,7 +108,7 @@ class AddDeviceController
             'os' => old('os', ''),
             'active_tab' => old('active_tab', in_array(PollingMethodType::Snmp->value, $oldActiveMethods, true) ? PollingMethodType::Snmp->value : ($oldActiveMethods[0] ?? '')),
             'active_methods' => $oldActiveMethods,
-            'methods' => collect($availableMethods)->mapWithKeys(function (array $method) {
+            'methods' => collect($availableMethods)->mapWithKeys(function (array $method): array {
                 $type = $method['type'];
 
                 return [$type => [

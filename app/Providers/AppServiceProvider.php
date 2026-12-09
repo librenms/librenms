@@ -298,7 +298,7 @@ class AppServiceProvider extends ServiceProvider
             return $request->bearerToken();
         });
 
-        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid) {
+        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid): bool {
             if (! $isValid) {
                 return false;
             }

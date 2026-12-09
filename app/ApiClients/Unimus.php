@@ -256,7 +256,7 @@ class Unimus extends BaseApi
      */
     private function normalizeDiffLines(array $lines): array
     {
-        return array_values(array_map(function ($line) {
+        return array_values(array_map(function ($line): array {
             if (is_array($line)) {
                 return [
                     'line' => isset($line['number']) ? (int) $line['number'] : null,

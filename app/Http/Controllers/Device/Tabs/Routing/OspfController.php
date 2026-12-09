@@ -79,7 +79,7 @@ class OspfController extends Controller
     {
         return $device->ospfNbrs()
             ->get()
-            ->map(function (OspfNbr $nbr) {
+            ->map(function (OspfNbr $nbr): array {
                 $host = Ipv4Address::where('ipv4_address', $nbr->ospfNbrRtrId)
                     ->with('port.device')
                     ->first()

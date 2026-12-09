@@ -235,7 +235,7 @@ class SetConfigCommand extends LnmsCommand
 
         $code = 0;
 
-        $errors = collect($validator->getErrors())->filter(function ($error) use ($value, &$code) {
+        $errors = collect($validator->getErrors())->filter(function ($error) use ($value, &$code): bool {
             if ($error['constraint']['name'] == 'additionalProp') {
                 $code = 1;
 

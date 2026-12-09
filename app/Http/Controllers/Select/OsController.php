@@ -41,7 +41,7 @@ class OsController
     {
         $term = strtolower($term);
 
-        $scored = array_map(function ($item) use ($term) {
+        $scored = array_map(function ($item) use ($term): array {
             $id = strtolower((string) $item['id']);
             $text = strtolower((string) $item['text']);
 

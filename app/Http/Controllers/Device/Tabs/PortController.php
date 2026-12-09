@@ -301,7 +301,7 @@ class PortController extends Controller implements DeviceTab
         $names = $device->vlans()->pluck('vlan_name', 'vlan_vlan');
         $members = $device->portsVlan()->with('port')->get()->groupBy('vlan');
 
-        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members) {
+        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members): array {
             $ports = collect($members[$vlan->vlan] ?? [])
                 ->filter(fn (PortVlan $member): bool => $member->port !== null)
                 ->map(fn (PortVlan $member): array => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
@@ -348,7 +348,7 @@ class PortController extends Controller implements DeviceTab
             'macs' => $port->macAccounting()
                 ->orderByRaw('bps_in + bps_out DESC')
                 ->get()
-                ->map(function (MacAccounting $mac) use ($peers) {
+                ->map(function (MacAccounting $mac) use ($peers): array {
                     $ip = Ipv4Mac::where('mac_address', $mac->mac)->value('ipv4_address');
                     $peer = $ip ? $peers->get($ip) : null;
 
