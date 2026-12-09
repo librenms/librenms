@@ -155,7 +155,7 @@ class InstallationController extends Controller
         return $this->steps;
     }
 
-    private function stepStatus()
+    private function stepStatus(): array
     {
         $this->hydrateControllers();
 

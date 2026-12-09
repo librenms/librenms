@@ -52,7 +52,7 @@ class StringHelpers
      * @param  string  $string
      * @return string
      */
-    public static function camelToTitle($string)
+    public static function camelToTitle($string): string
     {
         return ucwords(implode(' ', preg_split('/(?=[A-Z])/', $string)));
     }

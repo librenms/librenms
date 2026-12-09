@@ -196,7 +196,7 @@ GRAPHQL;
      * @param  array  $labels
      * @return array
      */
-    private function parseLabels($labels)
+    private function parseLabels($labels): array
     {
         return array_map(function (array $label) {
             $name = preg_replace('/ :[\S]+:/', '', strtolower((string) $label['name']));

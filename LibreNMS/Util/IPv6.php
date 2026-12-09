@@ -240,7 +240,7 @@ class IPv6 extends IP
      *
      * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         $ipv6_split = str_split(str_replace(':', '', $this->uncompressed()), 2);
 
@@ -252,7 +252,7 @@ class IPv6 extends IP
      *
      * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return implode(':', str_split(str_replace(':', '', $this->uncompressed()), 2));
     }

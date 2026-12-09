@@ -215,7 +215,7 @@ class Plugins
      *
      * @return int
      */
-    public static function count()
+    public static function count(): int
     {
         self::start();
 

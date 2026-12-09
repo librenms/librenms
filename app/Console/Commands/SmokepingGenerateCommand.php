@@ -399,7 +399,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  string  $transport  The transport (udp or udp6) as per the device database entry
      * @return string
      */
-    private function balanceProbes($transport, $probeCount)
+    private function balanceProbes($transport, $probeCount): string
     {
         if ($transport === 'udp' || $transport === 'tcp') {
             if ($probeCount === $this->ip4count) {

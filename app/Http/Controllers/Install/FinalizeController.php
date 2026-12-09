@@ -153,7 +153,7 @@ class FinalizeController extends InstallationController implements InstallerStep
         }
     }
 
-    private function getConfigFileContents()
+    private function getConfigFileContents(): string|false
     {
         return file_get_contents(base_path('config.php.default'));
     }

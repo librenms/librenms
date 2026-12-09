@@ -169,7 +169,7 @@ class TwoFactor
      * @param  int|bool  $counter  Optional Counter, Defaults to Timestamp
      * @return string
      */
-    private static function oathHOTP($key, $counter = false)
+    private static function oathHOTP($key, $counter = false): string
     {
         if ($counter === false) {
             $counter = floor(microtime(true) / self::KEY_INTERVAL);

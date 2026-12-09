@@ -159,7 +159,7 @@ class EnvHelper
      * @param  string  $dotenv
      * @return string
      */
-    private static function fixComments($dotenv)
+    private static function fixComments($dotenv): string
     {
         return implode(PHP_EOL, array_map(function (string $line) {
             $parts = explode('=', $line, 2);

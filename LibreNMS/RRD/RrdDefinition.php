@@ -252,7 +252,7 @@ class RrdDefinition implements \Stringable
      * @param  string  $name
      * @return string
      */
-    private function escapeName($name)
+    private function escapeName($name): string
     {
         $name = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
 
