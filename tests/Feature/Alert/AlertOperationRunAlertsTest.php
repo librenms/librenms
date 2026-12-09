@@ -1458,7 +1458,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
-        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured) {
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
             $captured[] = $transports ?? [];
 
             return true;

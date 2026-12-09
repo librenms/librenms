@@ -90,7 +90,7 @@ final class InfluxDBStoreTest extends TestCase
         $meta = ['device' => $device];
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device) {
+            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device): bool {
                 if (! is_array($points) || count($points) !== 1) {
                     return false;
                 }

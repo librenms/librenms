@@ -270,7 +270,7 @@ final class BgpPeersTest extends DBTestCase
         $walked = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')
-            ->andReturnUsing(function (string $target, string $oid) use ($values, $index, &$walked) {
+            ->andReturnUsing(function (string $target, string $oid) use ($values, $index, &$walked): RawSnmpResponse {
                 $walked[] = $oid;
                 $column = explode('::', $oid)[1];
 
@@ -292,7 +292,7 @@ final class BgpPeersTest extends DBTestCase
             $peer->update(['bgpPeerInTotalMessages' => 11, 'bgpPeerOutTotalMessages' => 22]);
 
             $datastore = Mockery::mock(DataStorageInterface::class);
-            $datastore->shouldReceive('put')->once()->withArgs(function ($device, $measurement, $tags, $fields) use ($expectedReceived, $expectedSent) {
+            $datastore->shouldReceive('put')->once()->withArgs(function ($device, $measurement, $tags, $fields) use ($expectedReceived, $expectedSent): bool {
                 $this->assertSame('bgp', $measurement);
                 $this->assertSame($expectedReceived ?? 11, $fields['bgpPeerInTotal']);
                 $this->assertSame($expectedSent ?? 22, $fields['bgpPeerOutTotal']);

@@ -36,7 +36,7 @@ class DeviceOutageFactory extends Factory
      */
     public function closed(): self
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             $start = $attributes['going_down'] ?? $this->faker->unique()->numberBetween(strtotime('-30 days'), time());
 
             return [

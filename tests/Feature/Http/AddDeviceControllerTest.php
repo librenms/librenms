@@ -163,7 +163,7 @@ final class AddDeviceControllerTest extends DBTestCase
         ]);
 
         $tried = [];
-        $this->snmpBackend()->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried) {
+        $this->snmpBackend()->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried): RawSnmpResponse {
             $tried[] = "$config->version $config->community";
 
             return new RawSnmpResponse('', 'Timeout', 1);

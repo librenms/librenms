@@ -61,7 +61,7 @@ final class MsteamsTest extends TestCase
 
         $this->deliver(self::WORKFLOW_URL, null, ['msg' => "封包遺失\u{0085}連線中斷"]);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
 
             return $text === "封包遺失\n\n連線中斷";
@@ -74,7 +74,7 @@ final class MsteamsTest extends TestCase
 
         $this->deliver(self::WORKFLOW_URL, null, ['msg' => str_repeat('é', 20000)]);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
 
             return $text === str_repeat('é', 10000);
@@ -87,7 +87,7 @@ final class MsteamsTest extends TestCase
 
         $this->deliver(self::WORKFLOW_URL, null, ['msg' => '<p>Device: router1</p><p>State: <b>down</b><br>Port: eth0</p>']);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
 
             return $text === "Device: router1\n\nState: down\n\nPort: eth0";

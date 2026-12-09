@@ -142,7 +142,7 @@ OUT;
         $process->shouldReceive('setTimeout')->with(LibrenmsConfig::get('rrd.step', 300) * 2);
         $process->shouldReceive('setInput')->with(implode("\n", $hosts) . "\n");
         $process->shouldReceive('getCommandLine');
-        $process->shouldReceive('run')->withArgs(function ($callback) {
+        $process->shouldReceive('run')->withArgs(function ($callback): bool {
             // simulate incremental output (not always one full line per callback)
             call_user_func($callback, Process::ERR, "ICMP unreachable\n"); // this line should be ignored
             call_user_func($callback, Process::ERR, "192.168.1.4 is alive\nhostname is unreachable\n");

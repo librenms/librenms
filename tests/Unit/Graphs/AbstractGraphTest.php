@@ -68,7 +68,7 @@ class AbstractGraphTest extends TestCase
     public function test_authorization_is_checked_once(): void
     {
         $checks = 0;
-        $graph = $this->graph(isAuthorized: function () use (&$checks) {
+        $graph = $this->graph(isAuthorized: function () use (&$checks): bool {
             $checks++;
 
             return true;

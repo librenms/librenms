@@ -716,7 +716,7 @@ final class FdbTableTest extends DBTestCase
 
             return $query;
         });
-        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use (&$context, $walks) {
+        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use (&$context, $walks): SnmpResponse {
             $values = [];
             foreach ((array) $oids as $oid) {
                 $values += $walks["$context|$oid"] ?? [];
