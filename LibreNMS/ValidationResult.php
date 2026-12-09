@@ -150,7 +150,7 @@ class ValidationResult
      * @param  string|array  $fix
      * @return ValidationResult $this
      */
-    public function setFix($fix): ValidationResult
+    public function setFix(string|array|null $fix): ValidationResult
     {
         $this->fix = $fix;
 
