@@ -29,6 +29,8 @@ namespace LibreNMS\Alerting;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Util\IP;
 use Log;
 
 class QueryBuilderFluentParser extends QueryBuilderParser
@@ -112,11 +114,54 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
                 Log::error('Could not parse in values, use comma or space delimiters');
                 break;
+            case 'in_cidr':
+            case 'not_in_cidr':
+                if (! is_string($field) || ! preg_match('/^\w+\.\w+$/', $field)) {
+                    Log::error('Invalid field for CIDR operation: ' . (is_string($field) ? $field : gettype($field)));
+
+                    break;
+                }
+
+                try {
+                    [$first, $last, $bytes] = $this->cidrRange((string) $value);
+                } catch (InvalidIpException) {
+                    Log::error('Invalid CIDR value in rule: ' . $value);
+
+                    return $query->whereRaw('1 = 0', [], $condition);
+                }
+
+                $sql = 'OCTET_LENGTH(' . $field . ') = ? AND ' . $field . ' BETWEEN ? AND ?';
+                if ($op == 'not_in_cidr') {
+                    $sql = 'NOT (' . $sql . ')';
+                }
+
+                return $query->whereRaw($sql, [$bytes, $first, $last], $condition);
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }
 
         return $query;
+    }
+
+    /**
+     * Calculate the packed address range of a CIDR network
+     *
+     * @return array{0: string, 1: string, 2: int} [first, last, byte length]
+     *
+     * @throws InvalidIpException when the value is not a valid CIDR network
+     */
+    private function cidrRange(string $cidr): array
+    {
+        $ip = IP::parse($cidr);
+
+        $first = (string) inet_pton($ip->getNetworkAddress());
+        $last = $first;
+        for ($bit = $ip->cidr; $bit < $ip->host_bits; $bit++) {
+            $byte = intdiv($bit, 8);
+            $last[$byte] = chr(ord($last[$byte]) | (1 << (7 - $bit % 8)));
+        }
+
+        return [$first, $last, strlen($first)];
     }
 
     /**

@@ -84,12 +84,16 @@
             {type: 'greater', nb_inputs: 1, multiple: false, apply_to: ['string', 'number', 'datetime']},
             {type: 'greater_or_equal', nb_inputs: 1, multiple: false, apply_to: ['string', 'number', 'datetime']},
             {type: 'regex', nb_inputs: 1, multiple: false, apply_to: ['string', 'number']},
-            {type: 'not_regex', nb_inputs: 1, multiple: false, apply_to: ['string', 'number']}
+            {type: 'not_regex', nb_inputs: 1, multiple: false, apply_to: ['string', 'number']},
+            {type: 'in_cidr', nb_inputs: 1, multiple: false, apply_to: ['string']},
+            {type: 'not_in_cidr', nb_inputs: 1, multiple: false, apply_to: ['string']}
         ],
         lang: {
             operators: {
                 regexp: 'regex',
-                not_regex: 'not regex'
+                not_regex: 'not regex',
+                in_cidr: 'in CIDR',
+                not_in_cidr: 'not in CIDR'
             }
         },
         sqlOperators: {

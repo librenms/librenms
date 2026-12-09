@@ -79,6 +79,72 @@ final class QueryBuilderTest extends TestCase
         $this->assertEquals($query[1], $qbq->getBindings(), 'Fluent bindings do not match');
     }
 
+    public function testCidrFieldOnlyInGroupContext(): void
+    {
+        $this->assertContains('devices.ip', array_column(new QueryBuilderFilter('group')->jsonSerialize(), 'id'));
+        $this->assertNotContains('devices.ip', array_column(new QueryBuilderFilter('alert')->jsonSerialize(), 'id'));
+    }
+
+    public function testInCidrQueryConversion(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/24'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?', $query->toSql());
+        $this->assertSame([4, (string) inet_pton('149.217.128.0'), (string) inet_pton('149.217.128.255')], $query->getBindings());
+    }
+
+    public function testInCidrQueryConversionIpv6(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '2001:db8::/32'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?', $query->toSql());
+        $this->assertSame(
+            [16, (string) inet_pton('2001:db8::'), (string) inet_pton('2001:db8:ffff:ffff:ffff:ffff:ffff:ffff')],
+            $query->getBindings()
+        );
+    }
+
+    public function testNotInCidrQueryConversion(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'not_in_cidr', 'value' => '10.0.0.0/8'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringContainsString('NOT (OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?)', $query->toSql());
+    }
+
+    public function testInvalidCidrDoesNotBreakQuery(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => 'not-a-network'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringContainsString('1 = 0', $query->toSql());
+    }
+
+    public function testCidrRejectsNonTableField(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip; drop', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringNotContainsString('OCTET_LENGTH', $query->toSql());
+    }
+
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

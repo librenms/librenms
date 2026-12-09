@@ -59,15 +59,15 @@ class QueryBuilderFilter implements \JsonSerializable
     /**
      * QueryBuilderFilter constructor.
      *
-     * @param  string  $type  alert|group
+     * @param  string  $context  alert|group
      */
-    public function __construct($type = 'alert')
+    public function __construct(private readonly string $context = 'alert')
     {
         $this->schema = new Schema();
 
-        if ($type == 'alert') {
+        if ($this->context == 'alert') {
             $this->generateMacroFilter('alert.macros.rule');
-        } elseif ($type == 'group') {
+        } elseif ($this->context == 'group') {
             $this->generateMacroFilter('alert.macros.group');
         }
 
@@ -154,6 +154,15 @@ class QueryBuilderFilter implements \JsonSerializable
                     ];
                 }
             }
+        }
+
+        if ($this->context == 'group') {
+            // devices.ip is stored binary and skipped above, but it can be matched against CIDR networks
+            $this->filter['devices.ip'] = [
+                'id' => 'devices.ip',
+                'type' => 'string',
+                'operators' => ['in_cidr', 'not_in_cidr', 'is_null', 'is_not_null'],
+            ];
         }
     }
 
