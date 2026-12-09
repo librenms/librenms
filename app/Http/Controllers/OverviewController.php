@@ -45,7 +45,6 @@ class OverviewController extends Controller
 
         //TODO: All below missing D.ignore = '0' check
         $ports_down = [];
-        $bgp_down = [];
         $devices_uptime = [];
         $syslog = [];
 

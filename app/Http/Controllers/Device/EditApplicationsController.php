@@ -22,7 +22,7 @@ class EditApplicationsController
         $this->authorize('update', $device);
 
         $flags = $device->applications()->pluck('discovered', 'app_type');
-        $autoDiscovery = (bool) ($device->getAttrib('poll_applications') || LibrenmsConfig::getOsSetting($device->os, 'poller_modules.applications'));
+        $autoDiscovery = $device->getAttrib('poll_applications') || LibrenmsConfig::getOsSetting($device->os, 'poller_modules.applications');
 
         return view('device.edit.apps', [
             'device' => $device,

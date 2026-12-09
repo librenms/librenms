@@ -100,9 +100,7 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        $result = Eloquent::DB()->update($sql, (array) $data);
-
-        return $result;
+        return Eloquent::DB()->update($sql, (array) $data);
     } catch (PDOException $pdoe) {
         dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
     }

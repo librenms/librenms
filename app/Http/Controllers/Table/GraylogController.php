@@ -110,7 +110,7 @@ class GraylogController extends SimpleTableController
             $graylogTime = new DateTime($message['message']['timestamp']);
             $offset = $this->timezone->getOffset($graylogTime);
 
-            $timeInterval = DateInterval::createFromDateString((string) $offset . 'seconds');
+            $timeInterval = DateInterval::createFromDateString($offset . 'seconds');
             $graylogTime->add($timeInterval);
             $displayTime = $graylogTime->format('Y-m-d H:i:s');
         } else {

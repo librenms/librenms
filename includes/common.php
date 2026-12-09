@@ -342,9 +342,8 @@ function ieee754_to_decimal($value)
             $mantissa_value += 2 ** -($i + 1);
         }
     }
-    $value = (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 
-    return $value;
+    return (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 }
 
 /**

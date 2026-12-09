@@ -13,7 +13,7 @@ use RdKafka\Producer;
 
 class Kafka extends BaseDatastore
 {
-    private $topicName = null;
+    private $topicName;
     private $kafkaFlushTimeout = 100;
     private $excluded_groups = [];
     private $excluded_measurement = [];

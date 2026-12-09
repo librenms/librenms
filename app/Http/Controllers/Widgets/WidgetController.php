@@ -43,7 +43,7 @@ abstract class WidgetController extends Controller
     protected $defaults = [];
 
     private $show_settings = false;
-    protected $settings = null;
+    protected $settings;
 
     /**
      * Get the displayable (translated) title of this widget

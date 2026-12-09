@@ -94,8 +94,7 @@ class Ptp250 extends OS implements
                 $noise_floor,
                 'ptp250',
                 0,
-                'PTP250 Noise Floor',
-                null
+                'PTP250 Noise Floor'
             ),
         ];
     }
@@ -154,8 +153,7 @@ class Ptp250 extends OS implements
                 $txModulation,
                 'ptp250-tx-mod',
                 0,
-                'PTP250 Transmit Modulation Rate',
-                null
+                'PTP250 Transmit Modulation Rate'
             ),
             new WirelessSensor(
                 WirelessSensorType::Rate,
@@ -163,8 +161,7 @@ class Ptp250 extends OS implements
                 $rxModulation,
                 'ptp250-rx-mod',
                 0,
-                'PTP250 Receive Modulation Rate',
-                null
+                'PTP250 Receive Modulation Rate'
             ),
         ];
     }

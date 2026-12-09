@@ -73,10 +73,8 @@ class Schema
      */
     private static function getMigrationFiles()
     {
-        $migrations = collect(glob(base_path('database/migrations/') . '*.php'))
+        return collect(glob(base_path('database/migrations/') . '*.php'))
             ->map(fn ($migration_file) => basename($migration_file, '.php'));
-
-        return $migrations;
     }
 
     /**

@@ -37,7 +37,7 @@ final class AuthSSOTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    private $original_auth_mech = null;
+    private $original_auth_mech;
     private $server;
 
     protected function setUp(): void

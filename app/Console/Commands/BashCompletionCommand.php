@@ -90,7 +90,7 @@ class BashCompletionCommand extends Command
                 } else {
                     $completions = new Collection();
                     if (! Str::startsWith($previous, '-')) {
-                        $completions = $this->completeArguments($command_name, $current, end($words));
+                        $completions = $this->completeArguments($command_name, end($words));
                     }
                     $completions = $completions->merge($this->completeOption($command_def, $current, $this->getPreviousOptions($words)));
                 }
@@ -242,11 +242,10 @@ class BashCompletionCommand extends Command
      * Complete commands with arguments
      *
      * @param  string  $command  Name of the current command
-     * @param  string  $partial
      * @param  string  $current_word
      * @return Collection<int, string>
      */
-    private function completeArguments($command, $partial, $current_word)
+    private function completeArguments($command, $current_word)
     {
         return match ($command) {
             'help' => $this->completeCommand($current_word),

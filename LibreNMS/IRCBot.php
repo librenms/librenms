@@ -58,7 +58,7 @@ class IRCBot
 
     private $nick = 'LibreNMS';
 
-    private $tempnick = null;
+    private $tempnick;
 
     private $chan = [];
 

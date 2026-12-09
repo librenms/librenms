@@ -117,9 +117,9 @@ final class CommonFunctionsTest extends TestCase
     public function testStringToClass(): void
     {
         $this->assertSame('LibreNMS\OS\Os', StringHelpers::toClass('OS', 'LibreNMS\\OS\\'));
-        $this->assertSame('SpacesName', StringHelpers::toClass('spaces name', null));
-        $this->assertSame('DashName', StringHelpers::toClass('dash-name', null));
-        $this->assertSame('UnderscoreName', StringHelpers::toClass('underscore_name', null));
+        $this->assertSame('SpacesName', StringHelpers::toClass('spaces name'));
+        $this->assertSame('DashName', StringHelpers::toClass('dash-name'));
+        $this->assertSame('UnderscoreName', StringHelpers::toClass('underscore_name'));
         $this->assertSame('LibreNMS\\AllOfThemName', StringHelpers::toClass('all OF-thEm_NaMe', 'LibreNMS\\'));
     }
 
