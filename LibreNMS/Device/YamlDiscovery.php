@@ -218,8 +218,8 @@ class YamlDiscovery
      *
      * @param  mixed  $value
      * @param  int|string  $index
-     * @param  array  $yaml_item_data  The data key from this item
-     * @param  array  $group_options  The options key from this group of items
+     * @param  array<string, mixed>  $yaml_item_data  The data key from this item
+     * @param  array<string, mixed>  $group_options  The options key from this group of items
      * @param  array  $pre_fetched  The pre-fetched data array
      */
     public static function canSkipItem($value, $index, array $yaml_item_data, array $group_options, array $pre_fetched = []): bool

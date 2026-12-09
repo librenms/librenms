@@ -204,6 +204,9 @@ class YamlDiscoveryDefinition
      */
     /**
      * @throws SnmpConnectionException
+     *
+     * @param  array<string, mixed>  $walked
+     * @param  array<string, mixed>  $item
      */
     private static function walkOid(array &$walked, string $oid, array $item): void
     {

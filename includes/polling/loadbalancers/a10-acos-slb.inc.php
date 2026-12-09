@@ -43,6 +43,9 @@ if (! empty($components)) {
     // identifiable message alongside it, including the same Component ID so
     // the two can be correlated (or ours read alone, without needing the DB).
     if (! function_exists('acos_slb_log_status_change')) {
+        /**
+         * @param  array<string, mixed>  $array
+         */
         function acos_slb_log_status_change($device, $id, array $array, $oldStatus): void
         {
             if ($oldStatus === $array['status']) {
