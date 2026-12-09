@@ -24,7 +24,7 @@ class AirosAfLtu extends OS implements
      * Discover wireless frequency.  This is in Hz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessFrequency(): array
     {

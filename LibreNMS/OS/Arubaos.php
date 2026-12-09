@@ -69,7 +69,7 @@ class Arubaos extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {

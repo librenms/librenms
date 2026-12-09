@@ -12,6 +12,9 @@ use LibreNMS\Util\Number;
 
 class BitsGraph extends PortGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->port()->metricIdentity('port');

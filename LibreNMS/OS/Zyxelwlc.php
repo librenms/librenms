@@ -43,6 +43,9 @@ class Zyxelwlc extends Zyxel implements WirelessApCountDiscovery, WirelessClient
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount(): array
     {
         $oid = '.1.3.6.1.4.1.890.1.15.3.3.1.1.0'; //  ZYXEL-ES-CAPWAP::capwapOnlineAP

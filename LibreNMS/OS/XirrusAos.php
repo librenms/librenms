@@ -88,7 +88,7 @@ class XirrusAos extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {

@@ -45,6 +45,9 @@ class DashboardController extends Controller implements HasMiddleware
     /** @var \Illuminate\Support\Collection<int, \App\Models\Dashboard>|null */
     private $dashboards;
 
+    /**
+     * @return Middleware[]
+     */
     public static function middleware(): array
     {
         return [

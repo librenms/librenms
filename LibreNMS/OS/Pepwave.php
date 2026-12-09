@@ -44,6 +44,9 @@ class Pepwave extends OS implements
     WirelessRssiDiscovery,
     WirelessSinrDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.27662.4.1.1.7.0';

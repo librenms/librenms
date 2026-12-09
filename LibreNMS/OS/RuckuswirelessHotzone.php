@@ -16,6 +16,9 @@ class RuckuswirelessHotzone extends OS implements
     WirelessNoiseFloorDiscovery,
     WirelessErrorsDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         $clients_2 = '.1.3.6.1.4.1.25053.1.1.12.1.1.1.3.1.2.1'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumSta.0
@@ -27,6 +30,9 @@ class RuckuswirelessHotzone extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessUtilization(): array
     {
         $utilization_2 = '.1.3.6.1.4.1.25053.1.1.12.1.1.1.3.1.50.1'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumSta.0
@@ -38,6 +44,9 @@ class RuckuswirelessHotzone extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessNoiseFloor(): array
     {
         $noise_floor_2 = '.1.3.6.1.4.1.25053.1.1.12.1.1.1.2.1.8.1'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumSta.0
@@ -49,6 +58,9 @@ class RuckuswirelessHotzone extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessErrors(): array
     {
         $errors_2 = '.1.3.6.1.4.1.25053.1.1.12.1.1.1.3.1.21.1'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumSta.0

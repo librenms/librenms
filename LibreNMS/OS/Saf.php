@@ -93,7 +93,7 @@ class Saf extends OS implements
      * Discover wireless MSE. Mean square error value *10 in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessMse(): array
     {
@@ -157,7 +157,7 @@ class Saf extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessRate(): array
     {

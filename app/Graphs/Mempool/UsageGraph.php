@@ -44,6 +44,9 @@ class UsageGraph extends AbstractSeriesGraph
         return $mempool->device?->shortDisplayName() . '::' . $mempool->mempool_descr;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $mempool = $this->mempool();

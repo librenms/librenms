@@ -140,6 +140,9 @@ class ReportDevices extends LnmsCommand
         return $relationships;
     }
 
+    /**
+     * @return array<string, SyntheticDeviceField>
+     */
     protected function getSyntheticFields(): array
     {
         return [

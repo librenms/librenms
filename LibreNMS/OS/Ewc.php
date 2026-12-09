@@ -53,7 +53,7 @@ class Ewc extends OS implements
      * Discover wireless AP count.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessApCount(): array
     {
