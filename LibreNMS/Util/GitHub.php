@@ -394,7 +394,7 @@ GRAPHQL;
         }
     }
 
-    private function pushVersionBump()
+    private function pushVersionBump(): string
     {
         $version_file = 'LibreNMS/Util/Version.php';
         $contents = file_get_contents(base_path($version_file));
