@@ -80,7 +80,7 @@ final class EditRoutingControllerTest extends TestCase
             ['mgmt', null, false, false, true, 'none'],
             ['red', 'vrf-red', true, false, false, 'answering'],
             ['vrf-pending', 'vrf-pending', false, true, false, 'waiting'],
-        ], array_map(fn ($vrf) => [$vrf['name'], $vrf['context'], $vrf['device_context'], $vrf['context_only'], $vrf['editable'], $vrf['status']], $vrfs));
+        ], array_map(fn ($vrf): array => [$vrf['name'], $vrf['context'], $vrf['device_context'], $vrf['context_only'], $vrf['editable'], $vrf['status']], $vrfs));
     }
 
     public function testBgpPeersPanelIsOnlyShownWithPeers(): void

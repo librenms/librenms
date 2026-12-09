@@ -233,7 +233,7 @@ final class ValidateDeviceAndCreateTest extends DBTestCase
     private function mockSnmpSysName(string $sysName): void
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(fn ($target, $oids) => in_array('SNMPv2-MIB::sysName.0', $oids)
+        $backend->shouldReceive('get')->andReturnUsing(fn ($target, $oids): RawSnmpResponse => in_array('SNMPv2-MIB::sysName.0', $oids)
             ? new RawSnmpResponse("SNMPv2-MIB::sysName.0 = $sysName", '', 0)
             : new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.8072.3.2.10', '', 0));
         $backend->shouldIgnoreMissing(new RawSnmpResponse('', '', 0));

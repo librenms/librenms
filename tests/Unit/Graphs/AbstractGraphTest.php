@@ -55,7 +55,7 @@ class AbstractGraphTest extends TestCase
 
     public function test_unauthorized_graphs_do_not_resolve_the_title(): void
     {
-        $graph = $this->graph(params: ['title' => 'yes'], isAuthorized: fn () => false);
+        $graph = $this->graph(params: ['title' => 'yes'], isAuthorized: fn (): bool => false);
 
         try {
             $graph->render();
@@ -85,8 +85,8 @@ class AbstractGraphTest extends TestCase
      */
     private function graph(?\Closure $draw = null, array $params = [], ?\Closure $isAuthorized = null): AbstractGraph
     {
-        $draw ??= fn () => new GraphImage(ImageFormat::Png, 'Drawn', 'image-data');
-        $isAuthorized ??= fn () => true;
+        $draw ??= fn (): GraphImage => new GraphImage(ImageFormat::Png, 'Drawn', 'image-data');
+        $isAuthorized ??= fn (): bool => true;
 
         return new class(new GraphParameters(['type' => 'device_test', ...$params]), $draw, $isAuthorized) extends AbstractGraph
         {

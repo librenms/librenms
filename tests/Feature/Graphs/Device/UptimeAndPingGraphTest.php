@@ -24,7 +24,7 @@ class UptimeAndPingGraphTest extends TestCase
         parent::setUp();
         LibrenmsConfig::set('allow_unauth_graphs', true);
         $this->device = Device::factory()->create();
-        $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturnUsing(fn ($metric) => "host/$metric->measurement.rrd");
+        $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturnUsing(fn ($metric): string => "host/$metric->measurement.rrd");
     }
 
     public function test_uptime_is_shown_in_days_without_prefixes(): void

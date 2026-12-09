@@ -33,7 +33,7 @@ class GraphDataControllerTest extends TestCase
         $device = Device::factory()->create();
         $backend = $this->fakeRrdFiles('localhost/netstats-ip.rrd');
         $backend->shouldReceive('xport')->once()
-            ->with(Mockery::on(fn (array $options) => array_slice($options, 0, 6) === ['--start', '1700000000', '--end', '1700003600', '--maxrows', '800']))
+            ->with(Mockery::on(fn (array $options): bool => array_slice($options, 0, 6) === ['--start', '1700000000', '--end', '1700003600', '--maxrows', '800']))
             ->andReturnUsing(fn (array $options) => $this->export($options, [1.5, null]));
 
         $response = $this->actingAs($this->adminUser())

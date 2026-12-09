@@ -76,7 +76,7 @@ final class VminfoGraphTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($model) => $model instanceof Vminfo && $model->id === $vm->id))
+            ->with('view', Mockery::on(fn ($model): bool => $model instanceof Vminfo && $model->id === $vm->id))
             ->once()
             ->andReturn(false);
 

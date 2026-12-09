@@ -249,7 +249,7 @@ OUT;
     public function testOutputBufferChunks(): void
     {
         $buffer = new FpingOutputBuffer;
-        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response) => [$response->host, $response->isAlive()], $responses);
+        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response): array => [$response->host, $response->isAlive()], $responses);
 
         $this->assertSame([], $buffer->push(Process::OUT, '192.0.2.1 is al'));
         $this->assertSame([], $buffer->push(Process::ERR, "ICMP Host Unreachable from 192.0.2.254\n"), 'unrelated lines are ignored');

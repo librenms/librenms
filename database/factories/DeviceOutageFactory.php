@@ -26,7 +26,7 @@ class DeviceOutageFactory extends Factory
      */
     public function open(): self
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'up_again' => null,
         ]);
     }

@@ -22,7 +22,7 @@ final class MsteamsTest extends TestCase
             'msg' => "<b>Device</b> is down\nPort: eth0\r\n\r\n<br />Rule: Test-Rule\n",
         ]);
 
-        Http::assertSent(fn (Request $request) => $request->url() == self::WORKFLOW_URL &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == self::WORKFLOW_URL &&
             $request->method() == 'POST' &&
             $request->hasHeader('Content-Type', 'application/json') &&
             $request->data() == [
@@ -101,7 +101,7 @@ final class MsteamsTest extends TestCase
         $template = '{"type": "message", "attachments": []}';
         $this->deliver(self::WORKFLOW_URL, 'on', ['msg' => $template, 'uid' => '1']);
 
-        Http::assertSent(fn (Request $request) => $request->url() == self::WORKFLOW_URL &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == self::WORKFLOW_URL &&
             $request->method() == 'POST' &&
             $request->hasHeader('Content-Type', 'application/json') &&
             $request->body() === $template);

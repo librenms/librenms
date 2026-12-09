@@ -52,8 +52,8 @@ final class CiHelperTest extends TestCase
     public function testSetFlags(): void
     {
         $helper = new CiHelper();
-        $allFalse = array_map(fn ($flag) => false, $this->getDefaultFlags());
-        $allTrue = array_map(fn ($flag) => true, $this->getDefaultFlags());
+        $allFalse = array_map(fn ($flag): bool => false, $this->getDefaultFlags());
+        $allTrue = array_map(fn ($flag): bool => true, $this->getDefaultFlags());
 
         $helper->setFlags($allFalse);
         $this->assertEquals($allFalse, $helper->getFlags());

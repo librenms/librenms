@@ -25,7 +25,7 @@ class RrdFileResolverTest extends TestCase
 
     private function pathMatcher(string $relative): Mockery\Matcher\Closure
     {
-        return Mockery::on(fn ($path) => $path instanceof RrdPath && $path->relativePath() === $relative);
+        return Mockery::on(fn ($path): bool => $path instanceof RrdPath && $path->relativePath() === $relative);
     }
 
     private function renamed(): MetricIdentity

@@ -113,7 +113,7 @@ final class InfluxDBStoreTest extends TestCase
         $metric = new MetricIdentity('vm.cpu', ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => 100]);
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(fn ($points) => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
             ->once();
         $influx->write($metric->measurement, ['usage' => 5.0], $metric->tags, ['device' => new Device(['hostname' => 'pve1']), 'metric' => $metric]);
         $influx->terminate();

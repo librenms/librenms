@@ -208,7 +208,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
         $runAlerts->runAcks();
 
-        $acks = array_values(array_filter($objs, static fn ($obj) => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
+        $acks = array_values(array_filter($objs, static fn ($obj): bool => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
         $this->assertNotEmpty($acks, 'An acknowledgement notification must be sent');
         $this->assertStringContainsString('Planned maintenance', $acks[0]['alert_notes']);
     }
@@ -697,7 +697,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         });
         $runAlerts->runAlerts();
 
-        $recovery = collect($objs)->first(fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED);
+        $recovery = collect($objs)->first(fn ($obj): bool => (int) $obj['state'] === AlertState::RECOVERED);
         $this->assertNotNull($recovery, 'Per-entity rules send a recovery as each entity clears');
         $this->assertSame($recoveredLog->id, $recovery['uid'], 'Recovery must use the fault RECOVERED log, not a later BETTER log');
         $this->assertSame($recoveredActiveLog->id, $recovery['id'], 'elapsed/previousLog must be the recovered fault\'s prior incident');
@@ -772,7 +772,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
 
         $this->assertEmpty(
-            array_filter($objs, fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED),
+            array_filter($objs, fn ($obj): bool => (int) $obj['state'] === AlertState::RECOVERED),
             'A recovered entity must not get a recovery notification when its problem was never sent'
         );
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The unnotified recovered fault must still be closed');
@@ -1300,7 +1300,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
             'A grouped rule must send exactly one recovery when the fault recovers after the alerts snapshot was loaded'
         );
         $this->assertDatabaseHas('alerts', [
@@ -1325,7 +1325,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
             'A per-entity rule must still send exactly one recovery'
         );
     }
@@ -1546,7 +1546,7 @@ final class AlertOperationRunAlertsTest extends TestCase
      */
     private function issuedStates(array $objs): array
     {
-        return array_map(static fn ($state) => (int) $state, array_column($objs, 'state'));
+        return array_map(static fn ($state): int => (int) $state, array_column($objs, 'state'));
     }
 
     /**

@@ -450,7 +450,7 @@ final class AddDeviceControllerTest extends DBTestCase
         return $this->actingAs($this->admin)->postJson(route('device.add.store'), [
             'hostname' => $hostname,
             'poller_group' => 0,
-            'polling_methods' => array_map(fn (array $data) => ['active' => '1', 'secret_mode' => 'default', ...$data], $methods),
+            'polling_methods' => array_map(fn (array $data): array => ['active' => '1', 'secret_mode' => 'default', ...$data], $methods),
             ...$extra,
         ]);
     }

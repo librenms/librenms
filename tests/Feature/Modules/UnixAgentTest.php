@@ -152,7 +152,7 @@ final class UnixAgentTest extends InMemoryDbTestCase
         $this->app->instance(UnixAgentPollingMethod::class, $agent);
 
         $datastore = Mockery::mock(DataStorageInterface::class);
-        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields) => $measurement == 'agent' && $fields == ['time' => 15]);
+        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields): bool => $measurement == 'agent' && $fields == ['time' => 15]);
 
         $module = new UnixAgent;
         $this->assertTrue($module->shouldPoll($os));

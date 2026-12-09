@@ -46,7 +46,7 @@ final class OxidizedPageTest extends TestCase
             ->assertSee('visible.example.com')
             ->assertDontSee('hidden.example.com')
             ->assertDontSee('unknown.example.com')
-            ->assertViewHas('nodes', fn ($nodes) => $nodes->count() === 1 && $nodes[0]['device']->is($visible));
+            ->assertViewHas('nodes', fn ($nodes): bool => $nodes->count() === 1 && $nodes[0]['device']->is($visible));
     }
 
     public function testPageShowsUnreachableOxidized(): void
@@ -83,7 +83,7 @@ final class OxidizedPageTest extends TestCase
                 ['name' => 'core/other', 'url' => null],
             ]]);
 
-        Http::assertSent(fn ($request) => $request['search_in_conf_textbox'] === 'password');
+        Http::assertSent(fn ($request): bool => $request['search_in_conf_textbox'] === 'password');
     }
 
     public function testSearchRequiresPermission(): void
@@ -156,7 +156,7 @@ final class OxidizedPageTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('oxidized'))
             ->assertOk()
-            ->assertViewHas('nodes', fn ($nodes) => $nodes->pluck('time')->all() === ['', '', '2026-11-01 04:00:00 CST', 'never']);
+            ->assertViewHas('nodes', fn ($nodes): bool => $nodes->pluck('time')->all() === ['', '', '2026-11-01 04:00:00 CST', 'never']);
 
         Http::assertSentCount(1);
     }

@@ -15,7 +15,7 @@ final class NetSnmpVersionTest extends TestCase
     {
         $validator = Mockery::mock(Validator::class);
         if ($warns) {
-            $validator->shouldReceive('warn')->once()->withArgs(fn (string $message, string $fix) => str_starts_with($message, "net-snmp $version is older than 5.8.")
+            $validator->shouldReceive('warn')->once()->withArgs(fn (string $message, string $fix): bool => str_starts_with($message, "net-snmp $version is older than 5.8.")
                 && $fix === 'Update net-snmp to version 5.8 or newer.');
         } else {
             $validator->shouldNotReceive('warn');

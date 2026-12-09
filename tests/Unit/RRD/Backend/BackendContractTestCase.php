@@ -264,7 +264,7 @@ abstract class BackendContractTestCase extends TestCase
         $this->assertSame(['first', 'second'], array_keys($export));
         $this->assertSame(array_keys($export['first']), array_keys($export['second']));
         // rows are at the end of their interval
-        $this->assertSame([$start + 300 => 10.0, $start + 600 => 20.0, $start + 900 => 30.0], array_filter($export['first'], fn (?float $value) => $value !== null));
+        $this->assertSame([$start + 300 => 10.0, $start + 600 => 20.0, $start + 900 => 30.0], array_filter($export['first'], fn (?float $value): bool => $value !== null));
         $this->assertContains(null, $export['second'], 'unknown values are null');
     }
 
