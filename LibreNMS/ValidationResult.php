@@ -34,8 +34,7 @@ class ValidationResult
     public const WARNING = 1;
     public const SUCCESS = 2;
     public const INFO = 3;
-    /** @var string */
-    private $list_description = '';
+    private string $list_description = '';
     /** @var array */
     private $list;
     /** @var string|null */

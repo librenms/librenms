@@ -37,7 +37,7 @@ class ConfigSeeder extends Seeder
     /**
      * @var string[]
      */
-    private $directories;
+    private ?array $directories = null;
 
     public function __construct()
     {

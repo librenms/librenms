@@ -493,7 +493,7 @@ class ConfigRepository
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault($key, $value, $format_values = []): void
+    private function setDefault(string $key, $value, $format_values = []): void
     {
         if (! $this->has($key)) {
             if (is_string($value)) {
@@ -522,7 +522,7 @@ class ConfigRepository
      * @param  string  $old
      * @param  string  $new
      */
-    private function deprecatedVariable($old, $new): void
+    private function deprecatedVariable(string $old, string $new): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {

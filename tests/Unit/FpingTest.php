@@ -116,7 +116,7 @@ OUT;
         $this->assertEquals(1, $actual->getExitCode()->value);
     }
 
-    private function mockFpingProcess($output, $exitCode)
+    private function mockFpingProcess($output, int $exitCode)
     {
         $process = \Mockery::mock(Process::class);
         $process->shouldReceive('getCommandLine', 'run');

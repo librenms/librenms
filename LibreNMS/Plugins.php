@@ -52,10 +52,8 @@ class Plugins
 {
     /**
      * Array of plugin hooks
-     *
-     * @var array|null
      */
-    private static $plugins;
+    private static ?array $plugins = null;
 
     /**
      * Start loading active plugins

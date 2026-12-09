@@ -36,7 +36,7 @@ use Log;
 
 class InfluxDB extends BaseDatastore
 {
-    private $batchPoints = []; // Store points before writing
+    private array $batchPoints = []; // Store points before writing
     private $batchSize = 0; // Number of points to write at once
     private $measurements = []; // List of measurements to write
 
@@ -176,7 +176,7 @@ class InfluxDB extends BaseDatastore
         return @$client->selectDB($db);
     }
 
-    private function forceType($data)
+    private function forceType(string $data)
     {
         /*
          * It is not trivial to detect if something is a float or an integer, and

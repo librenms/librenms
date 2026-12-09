@@ -46,7 +46,7 @@ use LibreNMS\Enum\SensorType;
 
 class ObjectCache
 {
-    private static $cache_time = 300;
+    private static int $cache_time = 300;
 
     public static function applications()
     {

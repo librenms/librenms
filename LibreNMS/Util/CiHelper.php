@@ -382,7 +382,7 @@ class CiHelper
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
      */
-    private function execute(string $name, $command, $silence = false, $env = null): int
+    private function execute(string $name, $command, bool $silence = false, $env = null): int
     {
         $start = microtime(true);
         $proc = new Process($command, base_path(), $env);

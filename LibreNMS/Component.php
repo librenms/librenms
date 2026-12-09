@@ -40,7 +40,7 @@ class Component
      * so that they can be modified but they can not be set as user attributes. We
      * also set their default values.
      */
-    private $reserved = [
+    private array $reserved = [
         'type' => '',
         'label' => '',
         'status' => 0,

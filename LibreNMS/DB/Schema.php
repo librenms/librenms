@@ -35,13 +35,13 @@ use Symfony\Component\Yaml\Yaml;
 
 class Schema
 {
-    private static $relationship_blacklist = [
+    private static array $relationship_blacklist = [
         'devices_perms',
         'bill_perms',
         'ports_perms',
     ];
 
-    private $relationships;
+    private ?array $relationships = null;
     private $schema;
 
     /**

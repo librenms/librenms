@@ -110,7 +110,7 @@ class BashCompletionCommand extends Command
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */
-    private function optionExpectsValue($current, $previous, $command_def)
+    private function optionExpectsValue($current, string $previous, $command_def)
     {
         // handle long option =
         if (Str::startsWith($current, '--') && Str::contains($current, '=')) {

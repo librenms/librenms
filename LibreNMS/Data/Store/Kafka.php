@@ -15,8 +15,8 @@ class Kafka extends BaseDatastore
 {
     private $topicName;
     private $kafkaFlushTimeout = 100;
-    private $excluded_groups = [];
-    private $excluded_measurement = [];
+    private array $excluded_groups = [];
+    private array $excluded_measurement = [];
 
     public function __construct(private ?Producer $client)
     {

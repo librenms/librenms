@@ -278,7 +278,7 @@ class GraphController extends WidgetController
         return view('widgets.graph', $data);
     }
 
-    private function getGraphType($summarize = true)
+    private function getGraphType(bool $summarize = true)
     {
         $graph_type = $this->getSettings()['graph_type'];
 
@@ -337,7 +337,7 @@ class GraphController extends WidgetController
         return $this->settings;
     }
 
-    private function convertLegacySettingId($setting, $key)
+    private function convertLegacySettingId($setting, string $key)
     {
         if ($setting && ! is_numeric($setting)) {
             $data = json_decode((string) $setting, true);

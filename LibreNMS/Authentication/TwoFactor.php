@@ -52,7 +52,7 @@ class TwoFactor
     /**
      * Base32 Decoding dictionary
      */
-    private static $base32 = [
+    private static array $base32 = [
         'A' => 0,
         'B' => 1,
         'C' => 2,
@@ -90,7 +90,7 @@ class TwoFactor
     /**
      * Base32 Encoding dictionary
      */
-    private static $base32_enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    private static string $base32_enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
     /**
      * Generate Secret Key

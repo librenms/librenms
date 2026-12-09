@@ -255,7 +255,7 @@ GRAPHQL;
      * @param  array  $user
      * @param  string  $type
      */
-    private function recordUserInfo($user, $type = 'changelog_users')
+    private function recordUserInfo(array $user, string $type = 'changelog_users')
     {
         $user_count = &$this->$type;
 

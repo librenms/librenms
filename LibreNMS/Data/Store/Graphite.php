@@ -119,7 +119,7 @@ class Graphite extends BaseDatastore
      * @param  mixed  $value
      * @param  mixed  $timestamp
      */
-    private function writeData($metric, $value, $timestamp)
+    private function writeData(string $metric, $value, $timestamp)
     {
         try {
             $stat = Measurement::start('write');
