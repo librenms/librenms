@@ -88,7 +88,7 @@ class AlertUtil
     {
         return array_filter(array_keys($element), fn (string $key): bool =>
             // Exclude location_id as it is not relevant for the comparison
-            ($key === 'id' || strpos((string) $key, '_id')) !== false && $key !== 'location_id');
+            ($key === 'id' || strpos((string) $key, '_id')) && $key !== 'location_id');
     }
 
     /**

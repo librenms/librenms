@@ -78,7 +78,7 @@ class Notification extends Model
 
     private function setAttrib(string $name, bool $enabled): bool
     {
-        if ($enabled === true) {
+        if ($enabled) {
             $this->attribs()->firstOrCreate([
                 'user_id' => Auth::id(),
                 'key' => $name,
