@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Http\Search;
 
 use App\Http\Controllers\Search\Data\HostLocation;
