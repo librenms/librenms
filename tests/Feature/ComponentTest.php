@@ -185,8 +185,8 @@ final class ComponentTest extends DBTestCase
         $this->assertEquals($type, $fromDb->type);
 
         $log = $fromDb->logs->first();
-        $this->assertEquals($log->status, 0);
-        $this->assertEquals($log->message, 'Component Created');
+        $this->assertEquals(0, $log->status);
+        $this->assertEquals('Component Created', $log->message);
     }
 
     public function testGetComponentStatusLog(): void

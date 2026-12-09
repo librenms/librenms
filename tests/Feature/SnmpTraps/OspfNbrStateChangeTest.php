@@ -66,7 +66,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfNbr = $ospfNbr->fresh();
-        $this->assertEquals($ospfNbr->ospfNbrState, 'down');
+        $this->assertEquals('down', $ospfNbr->ospfNbrState);
     }
 
     //Test OSPF neighbor state full trap
@@ -94,7 +94,7 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfNbr = $ospfNbr->fresh();
-        $this->assertEquals($ospfNbr->ospfNbrState, 'full');
+        $this->assertEquals('full', $ospfNbr->ospfNbrState);
     }
 
     //Test OSPF neighbor state trap any other state
@@ -122,6 +122,6 @@ SNMPv2-MIB::snmpTrapEnterprise.0 JUNIPER-CHASSIS-DEFINES-MIB::jnxProductNameSRX2
         );
 
         $ospfNbr = $ospfNbr->fresh();
-        $this->assertEquals($ospfNbr->ospfNbrState, 'exstart');
+        $this->assertEquals('exstart', $ospfNbr->ospfNbrState);
     }
 }
