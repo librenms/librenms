@@ -136,6 +136,7 @@ function get_ports_mapped($device_id, $with_statistics = false)
         'ifIndex' => [],
         'ifName' => [],
         'ifDescr' => [],
+        'ifAlias' => [],
     ];
 
     if ($with_statistics) {
@@ -152,10 +153,11 @@ function get_ports_mapped($device_id, $with_statistics = false)
         // Store port information by ports port_id from DB
         $ports[$port['port_id']] = $port;
 
-        // Build maps from ifIndex, ifName, ifDescr to port_id
+        // Build maps from ifIndex, ifName, ifDescr, ifAlias to port_id
         $maps['ifIndex'][$port['ifIndex']] = $port['port_id'];
         $maps['ifName'][$port['ifName']] = $port['port_id'];
         $maps['ifDescr'][$port['ifDescr']] = $port['port_id'];
+        $maps['ifAlias'][$port['ifAlias']] = $port['port_id'];
     }
 
     return [
@@ -194,6 +196,14 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
         $key = $port[$port_association_mode];
     } elseif ($port_association_mode == 'ifName' && isset($port['ifDescr'])) {
         $key = $port['ifDescr']; // port does not have ifName, try ifDescr otherwise ports will break
+    }
+
+    // An empty ifAlias is stored as ifDescr (see port_fill_missing_and_trim()), map it the same way
+    if ($port_association_mode == 'ifAlias') {
+        $key = trim((string) $key);
+        if ($key === '' && isset($port['ifDescr'])) {
+            $key = trim($port['ifDescr']);
+        }
     }
 
     return $maps[$port_association_mode][$key] ?? null;
