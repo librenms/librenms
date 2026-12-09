@@ -104,6 +104,7 @@ return [
         'IF-MIB::linkUp' => LibreNMS\Snmptrap\Handlers\LinkUp::class,
         'HP-ICF-BRIDGE::hpicfBridgeLoopProtectLoopDetectedNotification' => LibreNMS\Snmptrap\Handlers\HpicfBridgeLoopProtectLoopDetectedNotification::class,
         'HP-ICF-OID::hpSwitchJ9576.0.2' => LibreNMS\Snmptrap\Handlers\HpIcfEventDescription::class,
+        'HP-USER-AUTH::hpicfPortSecAuthFailure' => LibreNMS\Snmptrap\Handlers\HpicfPortSecAuthFailure::class,
         'HUAWEI-LDT-MIB::hwLdtPortLoopDetect' => LibreNMS\Snmptrap\Handlers\HuaweiLdtPortLoopDetect::class,
         'HUAWEI-LDT-MIB::hwLdtPortLoopDetectRecovery' => LibreNMS\Snmptrap\Handlers\HuaweiLdtPortLoopDetectRecovery::class,
         'JUNIPER-CFGMGMT-MIB::jnxCmCfgChange' => LibreNMS\Snmptrap\Handlers\JnxCmCfgChange::class,
