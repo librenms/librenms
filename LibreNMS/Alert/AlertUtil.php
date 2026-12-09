@@ -86,7 +86,7 @@ class AlertUtil
      */
     public static function extractIdFieldsForFault(array $element): array
     {
-        return array_filter(array_keys($element), fn ($key): bool =>
+        return array_filter(array_keys($element), fn (string $key): bool =>
             // Exclude location_id as it is not relevant for the comparison
             ($key === 'id' || strpos((string) $key, '_id')) !== false && $key !== 'location_id');
     }

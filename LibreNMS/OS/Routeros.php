@@ -634,7 +634,7 @@ class Routeros extends OS implements
      */
     public function pollWirelessCell(array $sensors): array
     {
-        $values = SnmpQuery::numeric()->get(array_map(fn ($sensor) => $sensor->sensor_oids[0], $sensors))->values();
+        $values = SnmpQuery::numeric()->get(array_map(fn (\App\Models\WirelessSensor $sensor) => $sensor->sensor_oids[0], $sensors))->values();
 
         $cellIds = [];
         foreach ($sensors as $sensor) {
