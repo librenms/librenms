@@ -40,8 +40,6 @@ class FilterableTest extends TestCase
 
     /**
      * @param  array<string, string|int|null>  $deviceAttrs
-     * @param  string|null  $location
-     * @param  string|null  $region
      */
     private function device(array $deviceAttrs, ?string $location = null, ?string $region = null): void
     {
