@@ -274,7 +274,7 @@ final class CiHelperTest extends TestCase
         ]);
     }
 
-    private function assertFlagsSet(CiHelper $helper, $flags = [])
+    private function assertFlagsSet(CiHelper $helper, $flags = []): void
     {
         $full = $this->getDefaultFlags();
         foreach ($flags as $name => $value) {

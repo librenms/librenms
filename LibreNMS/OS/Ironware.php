@@ -76,7 +76,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
         $this->rewriteHardware();
     }
 
-    private function rewriteHardware()
+    private function rewriteHardware(): void
     {
         $rewrite_ironware_hardware = [
             'snFIWGSwitch' => 'Stackable FastIron workgroup',

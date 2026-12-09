@@ -141,7 +141,7 @@ class FinalizeController extends InstallationController implements InstallerStep
     /**
      * @throws FileWriteFailedException
      */
-    private function writeConfigFile()
+    private function writeConfigFile(): void
     {
         $config_file = base_path('config.php');
         if (file_exists($config_file)) {

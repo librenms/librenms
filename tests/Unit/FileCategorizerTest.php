@@ -208,7 +208,7 @@ final class FileCategorizerTest extends TestCase
         ]);
     }
 
-    private function assertCategorized(array $expected, $input = null, $message = '')
+    private function assertCategorized(array $expected, $input = null, $message = ''): void
     {
         $files = $input ?? array_unique(Arr::flatten(Arr::except($expected, ['os']))); // os is a virtual category
         $expected = array_merge($this->getCategorySkeleton(), $expected);

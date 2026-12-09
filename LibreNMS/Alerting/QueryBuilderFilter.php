@@ -74,7 +74,7 @@ class QueryBuilderFilter implements \JsonSerializable
         $this->generateTableFilter();
     }
 
-    private function generateMacroFilter(string $config_location)
+    private function generateMacroFilter(string $config_location): void
     {
         $macros = LibrenmsConfig::get($config_location, []);
         krsort($macros);
@@ -103,7 +103,7 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function generateTableFilter()
+    private function generateTableFilter(): void
     {
         $db_schema = $this->schema->getSchema();
         $valid_tables = array_diff(array_keys($this->schema->getAllRelationshipPaths()), self::$table_blacklist);
