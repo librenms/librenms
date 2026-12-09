@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use LibreNMS\Interfaces\Models\Keyable;
+use LibreNMS\Util\Mac;
 
 class Ipv4Mac extends PortRelatedModel implements Keyable
 {
@@ -91,12 +92,15 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {
-        $mac = is_string($value) ? str_replace([':', '-', '.', ' '], '', $value) : $value;
+        $normalize = fn (mixed $mac): mixed => is_string($mac) ? Mac::searchHex($mac) : $mac;
+        $mac = is_array($value) ? array_map($normalize, $value) : $normalize($value);
+        // dotted decimal is (part of) an IP address, without its dots it would match unrelated MAC addresses
+        $isIp = is_string($value) && preg_match('/^\.?\d{1,3}(\.\d{1,3}){0,3}\.?$/', $value) && str_contains($value, '.');
         $boolean = ($config['not'] ?? false) ? 'and' : 'or';
 
-        $query->where(function (Builder $q) use ($value, $mac, $config, $boolean): void {
+        $query->where(function (Builder $q) use ($value, $mac, $isIp, $config, $boolean): void {
             $this->applyQueryLogic($q, $this->qualifyColumn('ipv4_address'), $value, $config, $boolean);
-            if ($mac !== '') {
+            if ($mac !== '' && ! $isIp) {
                 $this->applyQueryLogic($q, $this->qualifyColumn('mac_address'), $mac, $config, $boolean);
             }
         });

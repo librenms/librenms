@@ -355,7 +355,7 @@ paths:
       description: |
         Returns the IPv4 ARP table entries visible to the token's user. Supported filter
         fields are `id`, `search`, `device`, `port`, `ipAddress`, `macAddress`, and
-        `contextName`. The `search` filter matches the IP or MAC address. MAC address
+        `vrfName`. The `search` filter matches the IP or MAC address. MAC address
         filters accept any common notation, such as `00:0a:1f:a3:cc:14` or `000a.1fa3.cc14`.
 
         Users with `port.viewAll` can list all entries. Users with `port.view` can list
@@ -705,11 +705,11 @@ components:
       in: query
       description: |
         Comma-separated sort fields, with a leading minus for descending order.
-        Supported fields are `ipAddress`, `macAddress`, and `contextName`. The IP address
+        Supported fields are `ipAddress`, `macAddress`, and `vrfName`. The IP address
         sorts as text. The entry ID breaks ties.
       schema: { type: string }
       examples:
-        default: { value: 'contextName,ipAddress', x-disabled: true }
+        default: { value: 'vrfName,ipAddress', x-disabled: true }
     IsisAdjacencyId:
       name: isisAdjacency
       in: path
@@ -1046,7 +1046,7 @@ components:
           properties:
             ipAddress: { type: string, description: IPv4 address. }
             macAddress: { type: string, description: 'MAC address as 12 hex digits without separators, such as 000a1fa3cc14.' }
-            contextName: { type: [string, 'null'], description: 'SNMP context the entry was read from, such as a VRF. Null or empty for the default context.' }
+            vrfName: { type: [string, 'null'], description: 'VRF the entry belongs to, as the name of the SNMP context it was read from. Null or empty for the default VRF.' }
         relationships:
           type: object
           properties:

@@ -81,7 +81,8 @@ final class ArpEntryApiTest extends DBTestCase
             ->assertJsonPath('data.type', 'arp-entries')
             ->assertJsonPath('data.attributes.ipAddress', '192.0.2.10')
             ->assertJsonPath('data.attributes.macAddress', '000a1fa3cc14')
-            ->assertJsonPath('data.attributes.contextName', 'vrf-blue')
+            ->assertJsonPath('data.attributes.vrfName', 'vrf-blue')
+            ->assertJsonMissingPath('data.attributes.contextName')
             ->assertJsonPath('data.links.self', route('api.v1.arp-entries.show', $entry->id))
             ->assertJsonMissingPath('data.attributes.deviceId')
             ->assertJsonMissingPath('data.attributes.portId')
@@ -92,7 +93,7 @@ final class ArpEntryApiTest extends DBTestCase
             ->assertJsonMissingPath('included');
     }
 
-    public function testFilterAndSortByIpAddressAndContextName(): void
+    public function testFilterAndSortByIpAddressAndVrfName(): void
     {
         $device = Device::factory()->create();
         $b = $this->entryOnDevice($device, ['ipv4_address' => '192.0.2.20', 'context_name' => 'a', 'mac_address' => '00000000000a']);
@@ -101,12 +102,37 @@ final class ArpEntryApiTest extends DBTestCase
 
         $this->assertSame([(string) $a->id], $this->listIds('filter[ipAddress]=192.0.2.10'));
         $this->assertSame([(string) $b->id, (string) $a->id], $this->listIds('filter[ipAddress][starts_with]=192.0.2.'));
-        $this->assertSame([(string) $a->id], $this->listIds('filter[contextName]=b'));
+        $this->assertSame([(string) $a->id], $this->listIds('filter[vrfName]=b'));
         $this->assertSame([(string) $a->id], $this->listIds('filter[search][contains]=2.10'));
         $this->assertSame([(string) $a->id, (string) $b->id], $this->listIds('sort=ipAddress'));
-        $this->assertSame([(string) $b->id, (string) $a->id], $this->listIds('sort=contextName'));
+        $this->assertSame([(string) $b->id, (string) $a->id], $this->listIds('sort=vrfName'));
         $this->assertSame([(string) $a->id, (string) $b->id], $this->listIds('sort=-macAddress'));
         $this->getJson(self::URI . '?sort=bogus')->assertStatus(400);
+    }
+
+    public function testSearchForAnIpAddressDoesNotMatchMacAddresses(): void
+    {
+        $device = Device::factory()->create();
+        $wanted = $this->entryOnDevice($device, ['ipv4_address' => '10.0.0.1', 'mac_address' => '00000000000a']);
+        // 10.0.0 without its dots is part of this MAC address
+        $this->entryOnDevice($device, ['ipv4_address' => '192.0.2.1', 'mac_address' => 'aa1000bbccdd']);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->assertSame([(string) $wanted->id], $this->listIds('filter[search][contains]=10.0.0'));
+    }
+
+    public function testDeviceAccessSeesEntriesWithoutAPort(): void
+    {
+        // the list is scoped on the entry's device, so show and its relationships have to agree
+        $device = Device::factory()->create();
+        $entry = Ipv4Mac::factory()->create(['device_id' => $device->device_id, 'port_id' => 0]);
+        $user = $this->userWithPermissions(['port.view']);
+        $user->devicesOwned()->attach($device->device_id);
+        Sanctum::actingAs($user);
+
+        $this->assertSame([(string) $entry->id], $this->listIds(''));
+        $this->getJson(self::URI . '/' . $entry->id)->assertOk();
+        $this->getJson(self::URI . '/' . $entry->id . '/port')->assertOk()->assertJsonPath('data', null);
     }
 
     public function testIncludeDeviceAndPort(): void
@@ -153,6 +179,10 @@ final class ArpEntryApiTest extends DBTestCase
         $this->assertSame($id, $this->listIds('filter[macAddress][in]=00-0a-1f-a3-cc-14,00:00:00:00:00:01'));
         $this->assertCount(2, $this->listIds('filter[macAddress][starts_with]=00:0a:1f'));
         $this->assertSame($id, $this->listIds('filter[search][contains]=a3:cc:14&filter[device]=' . $device->device_id . '&filter[macAddress][starts_with]=00'));
+        // single digit octets are padded, set operators are normalized as well
+        $this->assertSame($id, $this->listIds('filter[macAddress]=0:a:1f:a3:cc:14'));
+        $this->assertSame($id, $this->listIds('filter[search][in][]=00:0a:1f:a3:cc:14'));
+        $this->assertNotContains($id[0], $this->listIds('filter[search][not_in][]=00:0A:1F:A3:CC:14'));
         $this->getJson(self::URI . '?filter[macAddress]=not-a-mac')->assertStatus(400);
         $this->getJson(self::URI . '?filter[bogus]=1')->assertStatus(400);
     }
@@ -307,7 +337,7 @@ final class ArpEntryApiTest extends DBTestCase
         $data = $this->getJson(self::URI . '/' . $entry->getKey())->assertOk()->json('data');
 
         $this->assertSame(['id', 'type', 'attributes', 'relationships', 'links'], array_keys($data));
-        $this->assertSame(['ipAddress', 'macAddress', 'contextName'], array_keys($data['attributes']));
+        $this->assertSame(['ipAddress', 'macAddress', 'vrfName'], array_keys($data['attributes']));
         $this->assertSame(['device', 'port'], array_keys($data['relationships']));
     }
 }

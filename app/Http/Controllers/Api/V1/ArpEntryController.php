@@ -16,14 +16,11 @@ class ArpEntryController extends Controller
         $request->allowIncludes(['device', 'port']);
 
         return ArpEntryResource::collection($request->paginate(
-            Ipv4Mac::query()
-                ->hasAccess($request->user())
-                // eager loaded so includes don't N+1; the port display name also needs its device os
-                ->with(['device', 'port', 'port.device']),
+            Ipv4Mac::query()->hasAccess($request->user()),
             sorts: [
                 'ipAddress' => 'ipv4_address',
                 'macAddress' => 'mac_address',
-                'contextName' => 'context_name',
+                'vrfName' => 'context_name',
             ],
             filters: [
                 'id' => 'id',
@@ -32,7 +29,7 @@ class ArpEntryController extends Controller
                 'port' => 'port_id',
                 'ipAddress' => 'ipv4_address',
                 'macAddress' => ['mac_address', ResourceRequest::macAddressFilter()],
-                'contextName' => 'context_name',
+                'vrfName' => 'context_name',
             ],
         ));
     }

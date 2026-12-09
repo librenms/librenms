@@ -16,10 +16,7 @@ class FdbEntryController extends Controller
         $request->allowIncludes(['device', 'port']);
 
         return FdbEntryResource::collection($request->paginate(
-            PortsFdb::query()
-                ->hasAccess($request->user())
-                // eager loaded so includes don't N+1; the port display name also needs its device os
-                ->with(['device', 'port', 'port.device']),
+            PortsFdb::query()->hasAccess($request->user()),
             sorts: [
                 'macAddress' => 'mac_address',
                 'vlan' => 'vlan',

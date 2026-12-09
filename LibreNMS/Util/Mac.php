@@ -105,6 +105,23 @@ class Mac implements \Stringable
     }
 
     /**
+     * Hex digits of a full or partial MAC address in any common notation, to match stored addresses with.
+     * A full address is padded to 12 digits, a partial one only loses its separators.
+     */
+    public static function searchHex(string $mac): string
+    {
+        $mac = strtolower(trim($mac));
+        $octets = preg_split('/[-:]/', $mac) ?: [];
+
+        // only six separated octets can be padded, anything shorter may be cut off anywhere
+        if (count($octets) === 6 && ! array_filter($octets, fn (string $octet) => ! preg_match('/^[0-9a-f]{1,2}$/', $octet))) {
+            return implode('', array_map(fn (string $octet) => str_pad($octet, 2, '0', STR_PAD_LEFT), $octets));
+        }
+
+        return str_replace([':', '-', '.', ' '], '', $mac);
+    }
+
+    /**
      * Remove prefix from STP bridge addresses to parse MAC
      * Examples: 80 00 3C 2C 99 7A 5D 80
      *           0-1C.2C.99.7A.5D.80

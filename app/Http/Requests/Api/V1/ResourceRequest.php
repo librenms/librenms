@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Illuminate\Validation\ValidationException;
+use LibreNMS\Util\Mac;
 
 /**
  * JSON:API query parameters for a v1 resource: include, fields, sort, filter and page.
@@ -152,7 +153,7 @@ class ResourceRequest extends FormRequest
     public static function macAddressFilter(): Closure
     {
         $convert = function (mixed $value): ?string {
-            $mac = strtolower(str_replace([':', '-', '.', ' '], '', (string) $value));
+            $mac = Mac::searchHex((string) $value);
 
             return ctype_xdigit($mac) && strlen($mac) <= 12 ? $mac : null;
         };

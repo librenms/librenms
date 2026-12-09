@@ -159,6 +159,10 @@ final class FdbEntryApiTest extends DBTestCase
         $this->assertSame($id, $this->listIds('filter[macAddress][in]=00-0a-1f-a3-cc-14,00:00:00:00:00:01'));
         $this->assertCount(2, $this->listIds('filter[macAddress][starts_with]=00:0a:1f'));
         $this->assertSame($id, $this->listIds('filter[search][contains]=a3:cc:14&filter[device]=' . $device->device_id . '&filter[macAddress][starts_with]=00'));
+        // single digit octets are padded, set operators are normalized as well
+        $this->assertSame($id, $this->listIds('filter[macAddress]=0:a:1f:a3:cc:14'));
+        $this->assertSame($id, $this->listIds('filter[search][in][]=00:0a:1f:a3:cc:14'));
+        $this->assertNotContains($id[0], $this->listIds('filter[search][not_in][]=00:0A:1F:A3:CC:14'));
         $this->getJson(self::URI . '?filter[macAddress]=not-a-mac')->assertStatus(400);
         $this->getJson(self::URI . '?filter[bogus]=1')->assertStatus(400);
     }

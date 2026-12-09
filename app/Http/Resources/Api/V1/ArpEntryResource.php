@@ -22,7 +22,7 @@ class ArpEntryResource extends JsonApiResource
         return [
             'ipAddress' => $this->ipv4_address,
             'macAddress' => $this->mac_address,
-            'contextName' => $this->context_name,
+            'vrfName' => $this->context_name,
         ];
     }
 

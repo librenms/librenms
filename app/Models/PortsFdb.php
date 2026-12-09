@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LibreNMS\Interfaces\Models\Keyable;
+use LibreNMS\Util\Mac;
 
 /**
  * @property-read int|null $mac_count
@@ -74,7 +75,8 @@ class PortsFdb extends PortRelatedModel implements Keyable
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {
-        $mac = is_string($value) ? str_replace([':', '-', '.', ' '], '', $value) : $value;
+        $normalize = fn (mixed $mac): mixed => is_string($mac) ? Mac::searchHex($mac) : $mac;
+        $mac = is_array($value) ? array_map($normalize, $value) : $normalize($value);
 
         $this->applyFilterSearch(['mac_address'], $query, $mac, $config);
     }
