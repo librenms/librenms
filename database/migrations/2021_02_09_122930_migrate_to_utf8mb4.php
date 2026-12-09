@@ -21,7 +21,7 @@ return new class extends Migration
         $this->migrateCharsetTo('utf8', 'utf8_unicode_ci');
     }
 
-    protected function migrateCharsetTo($charset, $collation)
+    protected function migrateCharsetTo($charset, $collation): void
     {
         if (LibreNMS\DB\Eloquent::getDriver() != 'mysql') {
             return;

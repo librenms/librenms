@@ -192,7 +192,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
     /**
      * Bind to AD with the bind user if available, otherwise anonymous bind
      */
-    protected function init()
+    protected function init(): void
     {
         if ($this->ldap_connection) {
             return;
@@ -202,7 +202,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         $this->bind();
     }
 
-    protected function connect()
+    protected function connect(): void
     {
         if ($this->ldap_connection) {
             // no need to re-connect

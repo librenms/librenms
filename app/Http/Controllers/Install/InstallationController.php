@@ -88,7 +88,7 @@ class InstallationController extends Controller
         return false;
     }
 
-    final protected function markStepComplete()
+    final protected function markStepComplete(): void
     {
         if (! $this->stepCompleted($this->step)) {
             session(["install.$this->step" => true]);
@@ -122,7 +122,7 @@ class InstallationController extends Controller
         return null;
     }
 
-    protected function configureDatabase()
+    protected function configureDatabase(): void
     {
         $db = session('db');
         if (! empty($db)) {
