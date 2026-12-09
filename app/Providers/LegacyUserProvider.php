@@ -219,7 +219,7 @@ class LegacyUserProvider implements UserProvider
         unset($new_user['user_id']);
 
         // remove null fields
-        $new_user = array_filter($new_user, fn ($var) => ! is_null($var));
+        $new_user = array_filter($new_user, fn ($var): bool => ! is_null($var));
 
         // always create an entry in the users table, but separate by type
         // look up the username the authorizer resolved, it can differ from the login (http_auth_guest)

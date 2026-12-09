@@ -442,7 +442,7 @@ class EditPortsController
             'ifAlias_override' => isset($attribs['ifName:' . $port->ifName]),
             'rrd_tune' => isset($attribs['ifName_tune:' . $port->ifName]) ? $attribs['ifName_tune:' . $port->ifName] === 'true' : $rrdTune,
             'rrd_tune_override' => isset($attribs['ifName_tune:' . $port->ifName]),
-            'groups' => $port->groups->map(fn (PortGroup $group) => ['id' => $group->id, 'text' => $group->name])->values(),
+            'groups' => $port->groups->map(fn (PortGroup $group): array => ['id' => $group->id, 'text' => $group->name])->values(),
         ];
     }
 

@@ -85,7 +85,7 @@ class BashCompletionCommand extends Command
 
                     $completions = $command_completions ?? $this->completeOptionValue($option, $optionCurrent);
                     if ($optionPrefix !== '') {
-                        $completions = $completions->map(fn ($completion) => $optionPrefix . $completion);
+                        $completions = $completions->map(fn ($completion): string => $optionPrefix . $completion);
                     }
                 } else {
                     $completions = new Collection();
@@ -154,9 +154,9 @@ class BashCompletionCommand extends Command
      */
     private function completeCommand($partial)
     {
-        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd) => $cmd != 'list:bash-completion');
+        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd): bool => $cmd != 'list:bash-completion');
 
-        $completions = $all_commands->filter(fn ($cmd) => empty($partial) || Str::startsWith($cmd, $partial));
+        $completions = $all_commands->filter(fn ($cmd): bool => empty($partial) || Str::startsWith($cmd, $partial));
 
         // handle : silliness
         if (Str::contains($partial, ':')) {
@@ -205,7 +205,7 @@ class BashCompletionCommand extends Command
                 })->merge($options);
         }
 
-        return $options->filter(fn ($option) => empty($partial) || Str::startsWith($option, $partial));
+        return $options->filter(fn ($option): bool => empty($partial) || Str::startsWith($option, $partial));
     }
 
     private function getPreviousOptions($words)
@@ -232,7 +232,7 @@ class BashCompletionCommand extends Command
         if ($option && preg_match('/\[(.+)\]/', $option->getDescription(), $values)) {
             return collect(explode(',', $values[1]))
                 ->map(fn ($value) => trim($value))
-                ->filter(fn ($value) => empty($partial) || Str::startsWith($value, $partial));
+                ->filter(fn ($value): bool => empty($partial) || Str::startsWith($value, $partial));
         }
 
         return new Collection();

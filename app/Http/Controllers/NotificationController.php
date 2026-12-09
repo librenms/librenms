@@ -100,7 +100,7 @@ class NotificationController extends Controller
     public function readAll(): JsonResponse
     {
         $unread = Notification::isUnread(Auth::user())->pluck('notifications.notifications_id');
-        $attribs = $unread->map(fn ($id) => [
+        $attribs = $unread->map(fn ($id): array => [
             'notifications_id' => $id,
             'user_id' => Auth::id(),
             'key' => 'read',
@@ -153,8 +153,8 @@ class NotificationController extends Controller
      */
     private function resolveUsernames(Collection $notifications): void
     {
-        $numericSources = $notifications->pluck('source')->filter(fn ($s) => is_numeric($s))->map(fn ($s) => (int) $s);
-        $userIds = $notifications->pluck('user_id')->filter()->map(fn ($id) => (int) $id)->merge($numericSources)->unique();
+        $numericSources = $notifications->pluck('source')->filter(fn ($s) => is_numeric($s))->map(fn ($s): int => (int) $s);
+        $userIds = $notifications->pluck('user_id')->filter()->map(fn ($id): int => (int) $id)->merge($numericSources)->unique();
         $users = User::whereIn('user_id', $userIds)->pluck('username', 'user_id');
 
         foreach ($notifications as $notif) {

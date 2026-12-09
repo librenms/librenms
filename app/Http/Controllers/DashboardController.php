@@ -118,7 +118,7 @@ class DashboardController extends Controller implements HasMiddleware
 
         // Split dashboards into user owned or shared
         $dashboards = $this->getAvailableDashboards($user);
-        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard) => $dashboard->user_id == $user->user_id);
+        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard): bool => $dashboard->user_id == $user->user_id);
 
         $data = $dashboard->widgets;
 

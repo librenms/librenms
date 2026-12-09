@@ -124,7 +124,7 @@ class PluginManager implements PluginManagerInterface
 
                     return 'HOOK FAILED';
                 }
-            })->filter(fn ($hook) => $hook !== 'HOOK FAILED')->values()->all();
+            })->filter(fn ($hook): bool => $hook !== 'HOOK FAILED')->values()->all();
     }
 
     /**

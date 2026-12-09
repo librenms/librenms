@@ -257,7 +257,7 @@ class OxidizedProvider implements ConfigBackupProvider, RefreshableConfigBackupP
             ]];
         }
 
-        return array_map(fn ($version) => [
+        return array_map(fn ($version): array => [
             'id' => (string) ($version['oid'] ?? ''),
             'date' => strtotime((string) ($version['date'] ?? '')) ?: strtotime((string) ($version['time'] ?? '')) ?: null,
             'until' => null,

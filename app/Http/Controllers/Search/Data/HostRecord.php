@@ -138,7 +138,7 @@ class HostRecord
     {
         $best = $this->bestLocation();
 
-        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location) => $location->portId !== $best?->portId));
+        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location): bool => $location->portId !== $best?->portId));
     }
 
     /**

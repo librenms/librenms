@@ -38,9 +38,9 @@ class BitsGraph extends DeviceGraph
         $asaTypes = $port->device?->os === 'asa' ? ['/virtual/', '/l2vlan/'] : [];
 
         $ignoredType = array_any((array) LibrenmsConfig::get('device_traffic_iftype', []),
-            fn ($type) => ! in_array($type, $asaTypes) && preg_match($type . 'i', (string) $port->ifType));
+            fn ($type): bool => ! in_array($type, $asaTypes) && preg_match($type . 'i', (string) $port->ifType));
         $ignoredDescr = array_any((array) LibrenmsConfig::get('device_traffic_descr', []),
-            fn ($descr) => preg_match($descr . 'i', (string) $port->ifDescr) || preg_match($descr . 'i', (string) $port->ifName));
+            fn ($descr): bool => preg_match($descr . 'i', (string) $port->ifDescr) || preg_match($descr . 'i', (string) $port->ifName));
 
         return ! $ignoredType && ! $ignoredDescr;
     }

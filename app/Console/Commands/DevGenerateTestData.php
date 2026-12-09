@@ -286,7 +286,7 @@ class DevGenerateTestData extends LnmsCommand
 
         return collect($values)
             ->filter(fn ($value) => str_starts_with((string) $value, $partial))
-            ->map(fn ($value) => $prefix . $value)
+            ->map(fn ($value): string => $prefix . $value)
             ->sort()
             ->values();
     }

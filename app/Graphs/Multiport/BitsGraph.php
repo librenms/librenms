@@ -31,7 +31,7 @@ class BitsGraph extends AbstractSeriesGraph
         $ports = $this->ports();
 
         return $ports->count() === count($this->portIds())
-            && $ports->every(fn (Port $port) => $port->device !== null && $this->canView($port));
+            && $ports->every(fn (Port $port): bool => $port->device !== null && $this->canView($port));
     }
 
     public function getPageContext(): GraphPageContext
@@ -62,7 +62,7 @@ class BitsGraph extends AbstractSeriesGraph
 
     public function getSeries(): array
     {
-        return $this->portTrafficSeries($this->ports(), fn (Port $port) => $port->device?->shortDisplayName() . ' ' . $port->getShortLabel());
+        return $this->portTrafficSeries($this->ports(), fn (Port $port): string => $port->device?->shortDisplayName() . ' ' . $port->getShortLabel());
     }
 
     /**

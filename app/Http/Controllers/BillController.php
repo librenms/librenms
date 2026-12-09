@@ -105,7 +105,7 @@ class BillController extends Controller
         $quota = (float) $bill->bill_quota;
         $allowed = $bill->isCdr() ? '-' : Billing::formatBytes($quota);
 
-        $makeRow = fn (string $label, float $used, float $percent) => [
+        $makeRow = fn (string $label, float $used, float $percent): array => [
             'label' => $label,
             'used' => Billing::formatBytes($used),
             'allowed' => $allowed,

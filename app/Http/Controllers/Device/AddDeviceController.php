@@ -122,7 +122,7 @@ class AddDeviceController
                     'settingsData' => old("polling_methods.{$type}.settings", array_fill_keys($method['settings_keys'], '')),
                 ]];
             })->all(),
-            'all_types' => collect($availableMethods)->map(fn ($m) => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
+            'all_types' => collect($availableMethods)->map(fn ($m): array => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
             'store_url' => route('device.add.store'),
         ];
 

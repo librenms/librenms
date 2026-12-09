@@ -48,7 +48,7 @@ class OspfController extends Controller
         return view('routing.ospf', [
             'tab' => 'ospf',
             'title' => __('OSPF'),
-            'instances' => $instances->map(fn (OspfInstance $instance) => [
+            'instances' => $instances->map(fn (OspfInstance $instance): array => [
                 'device' => $instance->device,
                 'router_id' => $instance->ospfRouterId,
                 'admin_status' => $instance->ospfAdminStat,

@@ -142,7 +142,7 @@ class BgpPeerTable extends Component
             ->whereIn('ports.device_id', $ipv4Peers->pluck('device_id')->unique())
             ->whereIn('ipv4_mac.ipv4_address', $ipv4Peers->pluck('bgpPeerIdentifier')->unique())
             ->get(['ports.device_id', 'ipv4_mac.ipv4_address', 'mac_accounting.ma_id'])
-            ->mapWithKeys(fn ($row) => [$row->device_id . '|' . $row->ipv4_address => (int) $row->ma_id])
+            ->mapWithKeys(fn ($row): array => [$row->device_id . '|' . $row->ipv4_address => (int) $row->ma_id])
             ->all();
     }
 
@@ -153,7 +153,7 @@ class BgpPeerTable extends Component
     private function formatPeer(BgpPeer $peer, Collection $cbgp, ?Port $linkedPort, ?int $macAccountingId): array
     {
         [$peerType, $peerTypeClass] = $this->determinePeerType($peer->bgpPeerRemoteAs, $peer->device?->bgpLocalAs);
-        $afiSafis = $cbgp->map(fn (BgpPeerCbgp $c) => $c->afi . $c->safi)->all();
+        $afiSafis = $cbgp->map(fn (BgpPeerCbgp $c): string => $c->afi . $c->safi)->all();
         [$graphType, $graphId] = $this->resolveGraph($peer, $afiSafis, $macAccountingId);
 
         return [
@@ -163,7 +163,7 @@ class BgpPeerTable extends Component
             'linked_port' => $linkedPort,
             'peer_type' => $peerType,
             'peer_type_class' => $peerTypeClass,
-            'afi_list' => $cbgp->map(fn (BgpPeerCbgp $c) => "$c->afi.$c->safi")->implode(', '),
+            'afi_list' => $cbgp->map(fn (BgpPeerCbgp $c): string => "$c->afi.$c->safi")->implode(', '),
             'admin_color' => in_array($peer->bgpPeerAdminStatus, ['start', 'running'], true) ? 'success' : 'default',
             'state_color' => $peer->bgpPeerState === 'established' ? 'success' : 'danger',
             'last_error' => $this->formatLastError($peer),
@@ -188,7 +188,7 @@ class BgpPeerTable extends Component
         return BgpPeerCbgp::query()
             ->whereIn('device_id', $peers->pluck('device_id')->unique())
             ->get()
-            ->groupBy(fn (BgpPeerCbgp $c) => "$c->device_id|$c->bgpPeerIdentifier")
+            ->groupBy(fn (BgpPeerCbgp $c): string => "$c->device_id|$c->bgpPeerIdentifier")
             ->toBase();
     }
 
@@ -201,7 +201,7 @@ class BgpPeerTable extends Component
     private function resolveLinkedPorts(Collection $peers): array
     {
         // unnumbered peers use the interface name as identifier
-        $addresses = $peers->mapWithKeys(fn (BgpPeer $peer) => [
+        $addresses = $peers->mapWithKeys(fn (BgpPeer $peer): array => [
             "$peer->device_id|$peer->bgpPeerIdentifier" => (IP::parse($peer->bgpPeerIdentifier, true) ?? IP::parse($peer->bgpPeerRemoteAddr ?? '', true))?->uncompressed(),
         ])->filter();
 

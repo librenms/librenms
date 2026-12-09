@@ -216,7 +216,7 @@ class HostListQuery
      */
     private function neighborTable(Builder $query, string $table, string $ipColumn, \Closure $isSameFamily): ?QueryBuilder
     {
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $isSameFamily($term) || $term->isAddressLike());
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $isSameFamily($term) || $term->isAddressLike());
         if ($this->cannotMatch($terms)) {
             return null;
         }
@@ -240,7 +240,7 @@ class HostListQuery
     private function fdb(): ?QueryBuilder
     {
         $withNeighbors = $this->isSourceSelected('neighbor');
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $term->isAddressLike() || (! $withNeighbors && $term->isIp()));
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $term->isAddressLike() || (! $withNeighbors && $term->isIp()));
         if ($this->cannotMatch($terms)) {
             return null;
         }

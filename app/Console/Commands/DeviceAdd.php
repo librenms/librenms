@@ -166,7 +166,7 @@ class DeviceAdd extends LnmsCommand
         }
 
         $credentials = ['community', 'security-name', 'auth-password', 'auth-protocol', 'privacy-password', 'privacy-protocol'];
-        if (collect($this->options())->only($credentials)->contains(fn ($value) => $value !== null)) {
+        if (collect($this->options())->only($credentials)->contains(fn ($value): bool => $value !== null)) {
             throw ValidationException::withMessages(['secret' => __('commands.device:add.validation-errors.secret_credentials')]);
         }
 
@@ -188,7 +188,7 @@ class DeviceAdd extends LnmsCommand
         $choices = Secret::whereIn('secret_type', $types)
             ->orderBy('description')
             ->get(['id', 'description', 'secret_type'])
-            ->mapWithKeys(fn (Secret $secret) => [$secret->id => $secret->description . ' (' . $secret->secret_type->label() . ')'])
+            ->mapWithKeys(fn (Secret $secret): array => [$secret->id => $secret->description . ' (' . $secret->secret_type->label() . ')'])
             ->all();
 
         if ($choices === []) {

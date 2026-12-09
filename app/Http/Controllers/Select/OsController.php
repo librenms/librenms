@@ -23,7 +23,7 @@ class OsController
         ]);
 
         $results = array_map(
-            fn ($os) => ['id' => $os['os'], 'text' => $os['text']],
+            fn ($os): array => ['id' => $os['os'], 'text' => $os['text']],
             LibrenmsConfig::get('os', [])
         );
 

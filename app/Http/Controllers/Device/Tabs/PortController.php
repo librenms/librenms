@@ -219,7 +219,7 @@ class PortController extends Controller implements DeviceTab
      */
     private function menus(Port $port, array $views, string $view, Request $request): array
     {
-        $options = collect($views)->map(fn ($text, $view) => ['text' => $text, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => $view])])->all();
+        $options = collect($views)->map(fn ($text, $view): array => ['text' => $text, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => $view])])->all();
         $options['eventlog'] = ['text' => __('Eventlog'), 'link' => route('device.eventlog', ['device' => $port->device_id, 'port' => $port->port_id])];
         $menus = [['name' => '', 'options' => $options, 'selected' => $view]];
 
@@ -241,7 +241,7 @@ class PortController extends Controller implements DeviceTab
         if (JuniAtmVp::where('port_id', $port->port_id)->exists()) {
             $menus[] = [
                 'name' => __('ATM VPs'),
-                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph) => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
+                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph): array => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
                 'selected' => $view == 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
             ];
         }
@@ -303,12 +303,12 @@ class PortController extends Controller implements DeviceTab
 
         return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members) {
             $ports = collect($members[$vlan->vlan] ?? [])
-                ->filter(fn (PortVlan $member) => $member->port !== null)
-                ->map(fn (PortVlan $member) => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
+                ->filter(fn (PortVlan $member): bool => $member->port !== null)
+                ->map(fn (PortVlan $member): array => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
 
             // devices that do not report untagged membership have it in ifVlan
             if (! $ports->contains('untagged', true)) {
-                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member) => ['port' => $member, 'untagged' => true]));
+                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member): array => ['port' => $member, 'untagged' => true]));
             }
 
             return [

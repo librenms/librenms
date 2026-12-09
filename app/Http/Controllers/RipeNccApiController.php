@@ -25,12 +25,12 @@ class RipeNccApiController extends Controller
         if ($query !== '') {
             try {
                 $results = $type === 'whois'
-                    ? array_map(fn (array $record) => [$record['key'], $record['value']], $api->getWhois($query)['data']['records'][0] ?? [])
-                    : array_map(fn (string $email) => [__('Email'), $email], $api->getAbuseContact($query)['data']['abuse_contacts'] ?? []);
+                    ? array_map(fn (array $record): array => [$record['key'], $record['value']], $api->getWhois($query)['data']['records'][0] ?? [])
+                    : array_map(fn (string $email): array => [__('Email'), $email], $api->getAbuseContact($query)['data']['abuse_contacts'] ?? []);
             } catch (ApiClientException $e) {
                 $error = $e->getMessage();
                 // RIPE returns messages as [level, text] pairs
-                $messages = array_column(array_filter((array) ($e->getOutput()['messages'] ?? []), fn ($message) => ($message[0] ?? null) === 'error'), 1);
+                $messages = array_column(array_filter((array) ($e->getOutput()['messages'] ?? []), fn ($message): bool => ($message[0] ?? null) === 'error'), 1);
                 if ($messages) {
                     $error .= ': ' . implode(', ', $messages);
                 }
