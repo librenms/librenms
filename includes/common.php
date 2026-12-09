@@ -137,6 +137,7 @@ function get_ports_mapped($device_id, $with_statistics = false)
         'ifName' => [],
         'ifDescr' => [],
         'ifAlias' => [],
+        'ifAliasFallback' => [],
     ];
 
     if ($with_statistics) {
@@ -157,7 +158,13 @@ function get_ports_mapped($device_id, $with_statistics = false)
         $maps['ifIndex'][$port['ifIndex']] = $port['port_id'];
         $maps['ifName'][$port['ifName']] = $port['port_id'];
         $maps['ifDescr'][$port['ifDescr']] = $port['port_id'];
-        $maps['ifAlias'][$port['ifAlias']] = $port['port_id'];
+        // A port without an alias of its own stores its ifDescr as ifAlias (see port_fill_missing_and_trim()).
+        // Keep those in a separate map so they cannot collide with another port's real alias.
+        if ($port['ifAlias'] === $port['ifDescr']) {
+            $maps['ifAliasFallback'][$port['ifDescr']] = $port['port_id'];
+        } else {
+            $maps['ifAlias'][$port['ifAlias']] = $port['port_id'];
+        }
     }
 
     return [
@@ -190,20 +197,28 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
     */
     $maps = $ports_mapped['maps'];
 
+    if ($port_association_mode == 'ifAlias') {
+        // Same fallbacks as port_fill_missing_and_trim(), which runs after this lookup:
+        // ifDescr defaults to ifName, ifAlias defaults to ifDescr.
+        $descr = trim((string) ($port['ifDescr'] ?? ''));
+        if ($descr === '') {
+            $descr = trim((string) ($port['ifName'] ?? ''));
+        }
+        $alias = trim((string) ($port['ifAlias'] ?? ''));
+
+        if ($alias === '' || $alias === $descr) {
+            return $maps['ifAliasFallback'][$descr] ?? null;
+        }
+
+        return $maps['ifAlias'][$alias] ?? null;
+    }
+
     // get the port association key
     $key = null;
     if (isset($port[$port_association_mode])) {
         $key = $port[$port_association_mode];
     } elseif ($port_association_mode == 'ifName' && isset($port['ifDescr'])) {
         $key = $port['ifDescr']; // port does not have ifName, try ifDescr otherwise ports will break
-    }
-
-    // An empty ifAlias is stored as ifDescr (see port_fill_missing_and_trim()), map it the same way
-    if ($port_association_mode == 'ifAlias') {
-        $key = trim((string) $key);
-        if ($key === '' && isset($port['ifDescr'])) {
-            $key = trim($port['ifDescr']);
-        }
     }
 
     return $maps[$port_association_mode][$key] ?? null;
