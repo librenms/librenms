@@ -189,7 +189,7 @@ class Component
         return $return;
     }
 
-    public function createComponent($device_id, $type)
+    public function createComponent($device_id, $type): array
     {
         $component = \App\Models\Component::create(['device_id' => $device_id, 'type' => $type]);
 

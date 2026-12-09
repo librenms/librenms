@@ -31,7 +31,7 @@ class LoginPage extends Page
      *
      * @return array
      */
-    public function elements()
+    public function elements(): array
     {
         return [
             '@login' => '#login',

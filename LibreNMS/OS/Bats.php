@@ -56,7 +56,7 @@ class Bats extends OS implements
         ]);
     }
 
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.37069.1.2.5.3.0';
 
@@ -65,7 +65,7 @@ class Bats extends OS implements
         ];
     }
 
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.37069.1.2.4.3.0';
 
