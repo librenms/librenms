@@ -37,8 +37,6 @@ class PortLink extends Component
 
     /**
      * Create a new component instance.
-     *
-     * @return void
      */
     public function __construct(Port $port, ?array $graphs = null, public bool $basic = false, array $vars = [])
     {

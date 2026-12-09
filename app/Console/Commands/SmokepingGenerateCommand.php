@@ -55,8 +55,6 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
