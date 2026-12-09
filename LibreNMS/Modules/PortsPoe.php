@@ -162,6 +162,6 @@ class PortsPoe implements Module
     /** @return HasManyThrough<PortPoe, Port, Device> */
     private function pollablePorts(Device $device): HasManyThrough
     {
-        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0);
+        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0)->where('ports_poe.poe_index', '!=', '');
     }
 }

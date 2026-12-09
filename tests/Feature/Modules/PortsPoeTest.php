@@ -538,6 +538,29 @@ final class PortsPoeTest extends DBTestCase
         $this->assertFalse((new PortsPoe)->shouldPoll($os));
     }
 
+    public function testRowsSavedBeforeThePoeIndexExistedKeepTheirReadingsUntilDiscovery(): void
+    {
+        $os = $this->os('routeros', 'routeros_rb5009upr+s+');
+        $indexed = Port::factory()->for($os->getDevice())->create(['ifIndex' => 2]);
+        $upgraded = Port::factory()->for($os->getDevice())->create(['ifIndex' => 3]);
+        PortPoe::factory()->for($indexed)->create(['poe_index' => '2']);
+        // the migration that added poe_index left existing rows empty, discovery fills it in
+        PortPoe::factory()->for($upgraded)->create(['poe_index' => '', 'consumption' => 3.0, 'enabled' => true]);
+        $power = 'MIKROTIK-MIB::mtxrPOEPower';
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('displayHints')->andReturnSelf();
+        $query->shouldReceive('walk')->once()->andReturn(new SnmpResponse(["$power.2" => '45', "$power.3" => '60']));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once();
+
+        (new PortsPoe)->poll($os, $datastore);
+
+        $this->assertSame(4.5, $indexed->poe->consumption);
+        $this->assertSame(3.0, $upgraded->poe->consumption);
+        $this->assertTrue($upgraded->poe->enabled);
+    }
+
     private function os(string $osName, string $snmprec, bool $snmp = false): OS
     {
         $device = Device::factory()->create(['hostname' => $snmprec, 'os' => $osName]);
