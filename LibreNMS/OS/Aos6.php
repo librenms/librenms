@@ -59,7 +59,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription')
-            ->mapTable(fn ($vlans, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlans, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlans['ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription'] ?? null,
                 'vlan_domain' => 1,
@@ -77,7 +77,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         $vendorPorts = SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
-            ->mapTable(fn ($data, $vpaVlanNumber, $vpaIfIndex = null) => new PortVlan([
+            ->mapTable(fn ($data, $vpaVlanNumber, $vpaIfIndex = null): PortVlan => new PortVlan([
                 'vlan' => $vpaVlanNumber,
                 'baseport' => $this->bridgePortFromIfIndex($vpaIfIndex),
                 'untagged' => ($data['ALCATEL-IND1-VLAN-MGR-MIB::vpaType'] == 1 ? 1 : 0),
@@ -245,7 +245,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         $entitiesByIfIndex = [];
-        $hasPortMapping = collect($entities)->contains(fn ($entity) => (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysNiNum'] ?? 0) > 0 &&
+        $hasPortMapping = collect($entities)->contains(fn ($entity): bool => (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysNiNum'] ?? 0) > 0 &&
             (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysGbicNum'] ?? 0) > 0
         );
 

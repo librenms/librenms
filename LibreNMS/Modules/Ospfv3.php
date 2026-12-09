@@ -328,7 +328,7 @@ class Ospfv3 implements Module
         }
 
         $ospf_port->ospfv3_area_id = $ospf_areas
-            ->firstWhere(fn (Ospfv3Area $area) => $area->context_name == $ospf_port->context_name
+            ->firstWhere(fn (Ospfv3Area $area): bool => $area->context_name == $ospf_port->context_name
                 && $area->ospfv3AreaId == $ospf_port->ospfv3IfAreaId)?->id;
 
         return $ospf_port;

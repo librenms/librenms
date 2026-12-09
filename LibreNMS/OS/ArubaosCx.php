@@ -121,6 +121,6 @@ class ArubaosCx extends \LibreNMS\OS implements NacPolling, TransceiverDiscovery
             $values[$sensor->sensor_id] = $states[$values[$sensor->sensor_id] ?? ''] ?? $values[$sensor->sensor_id] ?? null;
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
     }
 }

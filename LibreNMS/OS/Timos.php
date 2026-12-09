@@ -172,7 +172,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -232,7 +232,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function discoverMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'] ?? null,
@@ -461,7 +461,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
             'TIMETRA-MPLS-MIB::vRtrMplsLspStatTable',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -534,7 +534,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function pollMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'],
@@ -1028,7 +1028,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                     'vlan' => $vlanNumber,
                     'state' => 'tagged',
                 ]);
-            })->filter()->unique(fn ($item) => $item->port_id . '-' . $item->vlan)->values();
+            })->filter()->unique(fn ($item): string => $item->port_id . '-' . $item->vlan)->values();
     }
 
     /**
@@ -1265,13 +1265,13 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-VRTR-MIB::vRtrDescription',
             'TIMETRA-VRTR-MIB::vRtrAS4Byte',
             'TIMETRA-VRTR-MIB::vRtrRouteDistinguisher',
-        ])->throwIfConnectionError()->mapTable(fn ($data, $vRtrID) => new Vrf([
+        ])->throwIfConnectionError()->mapTable(fn ($data, $vRtrID): Vrf => new Vrf([
             'vrf_oid' => (string) $vRtrID,
             'vrf_name' => $data['vRtrName'] ?? '',
             'bgpLocalAs' => ($data['vRtrAS4Byte'] ?? 0) ?: null,
             'mplsVpnVrfRouteDistinguisher' => RouteDistinguisher::parse($data['vRtrRouteDistinguisher'] ?? null),
             'mplsVpnVrfDescription' => $data['vRtrDescription'] ?? '',
-        ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '')->values();
+        ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '')->values();
     }
 
     /**

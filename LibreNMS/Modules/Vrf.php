@@ -143,7 +143,7 @@ class Vrf implements Module
             return;
         }
 
-        $vrfs = $vrfs->filter(fn (VrfModel $vrf) => $vrf->vrf_oid !== null && $vrf->vrf_oid !== '' && $vrf->vrf_name && ! $vrf->vrf_manual)
+        $vrfs = $vrfs->filter(fn (VrfModel $vrf): bool => $vrf->vrf_oid !== null && $vrf->vrf_oid !== '' && $vrf->vrf_name && ! $vrf->vrf_manual)
             ->map(function (VrfModel $vrf): VrfModel {
                 if ($vrf->context_manual) {
                     $vrf->context_name = null; // VrfPolling hands back the saved VRFs, contexts users set are added below
@@ -230,15 +230,15 @@ class Vrf implements Module
     {
         foreach ($manual as $existing) {
             $context = (string) $existing->context_name;
-            if ($vrfs->contains(fn (VrfModel $vrf) => $vrf->context_name === $context)) {
+            if ($vrfs->contains(fn (VrfModel $vrf): bool => $vrf->context_name === $context)) {
                 Log::debug("Ignoring context $context, the device maps it");
                 continue;
             }
 
-            $sameName = fn (VrfModel $vrf) => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) == 0;
+            $sameName = fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) == 0;
             $vrf = $existing->vrf_manual
                 ? $vrfs->first($sameName)
-                : ($vrfs->first(fn (VrfModel $vrf) => $vrf->vrf_oid === $existing->vrf_oid && $sameName($vrf))
+                : ($vrfs->first(fn (VrfModel $vrf): bool => $vrf->vrf_oid === $existing->vrf_oid && $sameName($vrf))
                     ?? $vrfs->first($sameName)
                     ?? $vrfs->firstWhere('vrf_oid', $existing->vrf_oid));
 
@@ -288,7 +288,7 @@ class Vrf implements Module
      */
     private function syncPorts(Device $device, Collection $members): void
     {
-        $members->each(fn (Port $port) => $port->isDirty('ifVrf') && $port->save());
+        $members->each(fn (Port $port): bool => $port->isDirty('ifVrf') && $port->save());
 
         $device->ports()->where('ifVrf', '!=', 0)->whereNotIn('port_id', $members->pluck('port_id'))->get()
             ->each(function (Port $port): void {

@@ -677,7 +677,7 @@ class Vrp extends OS implements
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
-        ])->mapTable(fn ($vlanArray, $vlanId) => new Vlan([
+        ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
             'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
@@ -910,7 +910,7 @@ class Vrp extends OS implements
             'HUAWEI-POE-MIB::hwPoePortPdClass',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->filter(fn (array $supply) => isset($supply['HUAWEI-POE-MIB::hwPoePortEnable']))->map(fn (array $supply) => new PortPoe([
+        return collect($supplies)->filter(fn (array $supply): bool => isset($supply['HUAWEI-POE-MIB::hwPoePortEnable']))->map(fn (array $supply): PortPoe => new PortPoe([
             'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
             'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
             'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,

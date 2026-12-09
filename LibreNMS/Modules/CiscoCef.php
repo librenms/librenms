@@ -194,7 +194,7 @@ class CiscoCef implements Module
         return [
             'cef_switching' => $device->cefSwitching()
                 ->get()
-                ->sort(fn (CefSwitching $a, CefSwitching $b) => $a->entPhysicalIndex <=> $b->entPhysicalIndex)
+                ->sort(fn (CefSwitching $a, CefSwitching $b): int => $a->entPhysicalIndex <=> $b->entPhysicalIndex)
                 ->values()
                 ->makeHidden(['cef_switching_id']),
         ];

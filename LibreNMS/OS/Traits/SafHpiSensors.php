@@ -170,7 +170,7 @@ trait SafHpiSensors
                 default => [null, []],
             };
 
-            $current = collect($translations)->first(fn (StateTranslation $translation) => $translation->state_descr === ($state['event'] ?? null));
+            $current = collect($translations)->first(fn (StateTranslation $translation): bool => $translation->state_descr === ($state['event'] ?? null));
             if ($stateName === null || $current === null) {
                 continue;
             }
@@ -198,7 +198,7 @@ trait SafHpiSensors
      */
     private function walkSafHpiColumns(string $entry, array $columns, bool $required = true): array
     {
-        $response = SnmpQuery::allowUnordered()->numeric()->walk(array_map(fn ($column) => "$entry.$column", array_keys($columns)));
+        $response = SnmpQuery::allowUnordered()->numeric()->walk(array_map(fn ($column): string => "$entry.$column", array_keys($columns)));
         if ($required) {
             $response->throwIfConnectionError();
         }

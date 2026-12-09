@@ -56,7 +56,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
     private function discoverFdpNeighbors(): Collection
     {
         return SnmpQuery::hideMib()->walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snFdpCacheTable')
-            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null) => $deviceIndex === null ? null : new Neighbor(
+            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null): ?Neighbor => $deviceIndex === null ? null : new Neighbor(
                 protocol: ($entry['snFdpCacheVendorId'] ?? 1) == 2 ? 'cdp' : 'fdp',
                 localPortId: PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()),
                 sysName: NeighborParser::parseName($entry['snFdpCacheDeviceId'] ?? ''),
@@ -65,7 +65,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
                 managementIp: IP::fromHexString($entry['snFdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['snFdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor) => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor !== null && $neighbor->sysName !== '')
             ->values();
     }
 
@@ -709,7 +709,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
             'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->map(fn (array $supply) => new PortPoe([
+        return collect($supplies)->map(fn (array $supply): PortPoe => new PortPoe([
             'available' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'] / 1000 : null,
             'consumption' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] / 1000 : null,
             'enabled' => match ((string) ($supply['FOUNDRY-POE-MIB::snAgentPoePortControl'] ?? '')) {

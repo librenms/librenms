@@ -844,7 +844,7 @@ class Routeros extends OS implements
         $this->qosIdxToParent = new Collection();
         $qos = new Collection();
 
-        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex) => new Qos([
+        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex): Qos => new Qos([
             'device_id' => $this->getDeviceId(),
             'type' => 'routeros_simple',
             'title' => $data['MIKROTIK-MIB::mtxrQueueSimpleName'],

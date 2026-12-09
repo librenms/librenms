@@ -189,6 +189,6 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     public function getStats(): Collection
     {
-        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store) => [$store->getName() => $store->getStats()]);
+        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store): array => [$store->getName() => $store->getStats()]);
     }
 }

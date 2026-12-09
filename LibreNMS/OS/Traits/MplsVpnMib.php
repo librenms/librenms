@@ -118,7 +118,7 @@ trait MplsVpnMib
 
         $descriptions = SnmpQuery::hideMib()->numericIndex()->walk($descriptionOid)->pluck(Str::after($descriptionOid, '::'));
 
-        return collect($rds->pluck(Str::after($rdOid, '::')))->map(fn ($rd, $index) => new Vrf([
+        return collect($rds->pluck(Str::after($rdOid, '::')))->map(fn ($rd, $index): Vrf => new Vrf([
             'vrf_oid' => (string) $index,
             'vrf_name' => Oid::stringFromOid((string) $index),
             'mplsVpnVrfRouteDistinguisher' => RouteDistinguisher::parse($rd),

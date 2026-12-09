@@ -118,7 +118,7 @@ trait BridgeMib
                 ->enumStrings()
                 ->cache()
                 ->walk('BRIDGE-MIB::dot1dStpPortTable')
-                ->mapTable(fn ($data, $port) => new PortStp([
+                ->mapTable(fn ($data, $port): PortStp => new PortStp([
                     'vlan' => $instance->vlan,
                     'port_id' => $basePortIdMap[$port] ?? 0,
                     'port_index' => $port,

@@ -59,7 +59,7 @@ final class ApplicationPage
         $this->graphs[] = [
             'title' => $title,
             'type' => $type,
-            'vars' => array_filter($vars, fn ($value) => $value !== null),
+            'vars' => array_filter($vars, fn ($value): bool => $value !== null),
             'anchor' => $anchor,
         ];
     }

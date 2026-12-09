@@ -121,7 +121,7 @@ class Apc extends OS implements OSDiscovery
             'PowerNet-MIB::rPDULoadStatusBankNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $phaseRows = array_filter($rows, fn (array $row) => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
+        $phaseRows = array_filter($rows, fn (array $row): bool => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
         if (empty($phaseRows)) {
             return $sensors;
         }

@@ -171,7 +171,7 @@ final readonly class BulkTableSync
     {
         $lookup = array_values(array_unique(array_column($rows, $this->lookupColumn), SORT_STRING));
 
-        return array_map(fn (object $record) => (array) $record, $this->query()->reorder()
+        return array_map(fn (object $record): array => (array) $record, $this->query()->reorder()
             ->whereIn($this->lookupColumn, $lookup)
             ->orderBy($this->primaryKey)
             ->get()->all());

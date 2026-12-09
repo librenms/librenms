@@ -163,7 +163,7 @@ class Isis implements Module
     {
         $data = SnmpQuery::enumStrings()->walk('ISIS-MIB::isisISAdjState')->table(2);
 
-        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency) => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
+        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency): bool => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
 
         $missingAdjacency = $realAdjacencies->contains(function (IsisAdjacency $adjacency) use ($data): bool {
             if ($adjacency->index === null) {

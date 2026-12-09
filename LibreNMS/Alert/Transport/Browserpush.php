@@ -51,7 +51,7 @@ class Browserpush extends Transport
     public static function configTemplate(): array
     {
         $users = User::get(['user_id', 'username', 'realname']);
-        $nameCounts = $users->countBy(fn ($user) => (string) ($user->realname ?: $user->username));
+        $nameCounts = $users->countBy(fn ($user): string => (string) ($user->realname ?: $user->username));
         $options = $users->mapWithKeys(function ($user) use ($nameCounts) {
             $label = (string) ($user->realname ?: $user->username);
             if ($nameCounts[$label] > 1) {
