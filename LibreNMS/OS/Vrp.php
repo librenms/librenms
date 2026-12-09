@@ -222,7 +222,7 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
@@ -437,7 +437,7 @@ class Vrp extends OS implements
     /**
      * Discover the Network Access Control informations (dot1X etc etc)
      */
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
         // We collect the first table

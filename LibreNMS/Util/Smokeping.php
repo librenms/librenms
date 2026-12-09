@@ -39,7 +39,7 @@ class Smokeping
     {
     }
 
-    public static function make(Device $device)
+    public static function make(Device $device): static
     {
         return new static($device);
     }

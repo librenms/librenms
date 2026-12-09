@@ -530,7 +530,7 @@ class Cisco extends OS implements
             });
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 

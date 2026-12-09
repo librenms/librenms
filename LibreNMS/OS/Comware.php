@@ -48,7 +48,7 @@ class Comware extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         $this->getDevice()->serial = $serial_nums[0]; // use the first s/n
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $data = snmpwalk_group($this->getDeviceArray(), 'hh3cEntityExtMemUsage', 'HH3C-ENTITY-EXT-MIB');

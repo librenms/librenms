@@ -146,7 +146,7 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
         return $res;
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 

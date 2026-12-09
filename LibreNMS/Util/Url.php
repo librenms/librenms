@@ -488,7 +488,7 @@ class Url
      * @param  string  $path
      * @return ParameterBag
      */
-    public static function parseLegacyPath($path)
+    public static function parseLegacyPath($path): ParameterBag
     {
         $parts = array_filter(explode('/', $path), fn (string $part) => Str::contains($part, '='));
 
