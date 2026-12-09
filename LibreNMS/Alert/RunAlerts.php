@@ -335,6 +335,11 @@ class RunAlerts
                 if (LibrenmsConfig::get('alert.fixed-contacts') == false) {
                     $alert['details']['contacts'] = AlertUtil::getContacts($rows);
                 }
+                $notes = $faults->where('state', AlertState::ACKNOWLEDGED)
+                    ->pluck('note')->filter(fn ($note) => trim((string) $note) !== '')->uniqueStrict()->all();
+                if ($notes !== []) {
+                    $alert['note'] = implode(PHP_EOL, $notes);
+                }
             }
             $units[] = $alert;
         } elseif ($faults->isEmpty()) {
@@ -352,6 +357,7 @@ class RunAlerts
                 $unit = $alert;
                 $unit['state'] = $faultState;
                 $unit['fault_id'] = $fault->id;
+                $unit['note'] = ($fault->note !== null && $fault->note !== '') ? $fault->note : null;
                 $unit['details']['rule'] = $fault->details['rule'] ?? [];
                 $unit['details']['contacts'] = $fault->details['contacts'] ?? ($alert['details']['contacts'] ?? []);
                 $latestLogId = AlertLog::query()->where('fault_id', $fault->id)->max('id');
