@@ -10,6 +10,9 @@
 
 return [
 
+    // development only (APP_ENV=local): username to log in automatically in the web ui
+    'test_user' => env('AUTH_TEST_USER'),
+
     'guards' => [
         'web' => [
             'driver' => 'session',
@@ -19,12 +22,6 @@ return [
         'api' => [
             'driver' => 'token',
             'provider' => 'users',
-            'hash' => false,
-        ],
-
-        'token' => [
-            'driver' => 'token_driver',
-            'provider' => 'token_provider',
             'hash' => false,
         ],
     ],

@@ -23,8 +23,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Returns a list of all available transports
-     *
-     * @return array
      */
     public static function list(): array
     {
@@ -63,7 +61,6 @@ abstract class Transport implements TransportInterface
      *
      * @param  string  $input
      * @param  array  $replacements  for SimpleTemplate if desired
-     * @return array
      */
     protected function parseUserOptions(string $input, array $replacements = []): array
     {
@@ -100,8 +97,6 @@ abstract class Transport implements TransportInterface
 
     /**
      * Display the configuration details of this alert transport
-     *
-     * @return string
      */
     public function displayDetails(): string
     {
@@ -115,7 +110,11 @@ abstract class Transport implements TransportInterface
             }
 
             $val = $this->config[$item['name']] ?? '';
-            if ($item['type'] == 'password') {
+            if ($item['type'] == 'checkbox') {
+                $val = in_array($val, [true, 'on'], true) ? __('Yes') : __('No');
+            } elseif ($val === '') {
+                continue; // skip unset fields
+            } elseif ($item['type'] == 'password') {
                 $val = '********';
             } elseif ($item['type'] == 'select') {
                 // Match value to key name for select inputs
@@ -132,7 +131,6 @@ abstract class Transport implements TransportInterface
      * Get the alert transport class from transport type.
      *
      * @param  string  $type
-     * @return string
      */
     public static function getClass(string $type): string
     {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,6 +34,7 @@ class Port extends DeviceRelatedModel
     protected $guarded = [];
     protected array $filterable = [
         'device_id',
+        'port_id',
         'ifName',
         'ifDescr',
         'portName',
@@ -55,12 +57,23 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'poe',
+        'poe.status',
+        'poe.class',
+        'poe.consumption',
+        'poe.available',
+        'poe.allocated',
+        'poe.peak',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
         'device.hostname',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -112,10 +125,13 @@ class Port extends DeviceRelatedModel
 
     // ---- Helper Functions ----
 
+    public function metricIdentity(string $measurement): MetricIdentity
+    {
+        return new MetricIdentity($measurement, ['hostname' => (string) $this->device?->hostname, 'id' => $this->port_id]);
+    }
+
     /**
      * Returns a human readable label for this port
-     *
-     * @return string
      */
     public function getLabel(): string
     {
@@ -187,20 +203,25 @@ class Port extends DeviceRelatedModel
      */
     public function getSpeeds(): array
     {
-        $egress = $ingress = (int) $this->ifSpeed;
+        return $this->circuitSpeeds() ?? [(int) $this->ifSpeed, (int) $this->ifSpeed];
+    }
 
-        if (! empty($this->port_descr_speed)) {
-            $speed_parts = explode('/', (string) $this->port_descr_speed, 2);
-            $parsed_egress = Number::toBytes($speed_parts[0]);
-            $parsed_ingress = isset($speed_parts[1]) ? Number::toBytes($speed_parts[1]) : $parsed_egress;
-
-            if ($parsed_egress > 0 && $parsed_ingress > 0) {
-                $egress = $parsed_egress;
-                $ingress = $parsed_ingress;
-            }
+    /**
+     * Circuit speeds from port_descr_speed, which may be asymmetric: "egress/ingress" for example 100M/20M
+     *
+     * @return array{int, int}|null [egress bps, ingress bps]
+     */
+    public function circuitSpeeds(): ?array
+    {
+        if (empty($this->port_descr_speed)) {
+            return null;
         }
 
-        return [$egress, $ingress];
+        $speed_parts = explode('/', (string) $this->port_descr_speed, 2);
+        $egress = Number::toBytes($speed_parts[0]);
+        $ingress = isset($speed_parts[1]) ? Number::toBytes($speed_parts[1]) : $egress;
+
+        return $egress > 0 && $ingress > 0 ? [(int) $egress, (int) $ingress] : null;
     }
 
     // ---- Accessors/Mutators ----
@@ -348,6 +369,15 @@ class Port extends DeviceRelatedModel
         });
     }
 
+    public function scopeNotInPortGroup($query, $portGroup)
+    {
+        return $query->whereNotIn($query->qualifyColumn('port_id'), function ($query) use ($portGroup): void {
+            $query->select('port_id')
+                ->from('port_group_port')
+                ->where('port_group_id', $portGroup);
+        });
+    }
+
     public function filterErrors(Builder $query, mixed $value, array $config): void
     {
         $query->where(function (Builder $query) use ($value): void {
@@ -357,6 +387,13 @@ class Port extends DeviceRelatedModel
             $query->where($this->qualifyColumn('ifInErrors_delta'), $operator, 0, $boolean)
                 ->where($this->qualifyColumn('ifOutErrors_delta'), $operator, 0, $boolean);
         });
+    }
+
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
     }
 
     /**
@@ -375,12 +412,29 @@ class Port extends DeviceRelatedModel
         });
     }
 
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
+    }
+
     /**
      * Handle a global text search across multiple port fields
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {
         $this->applyFilterSearch(['ifName', 'ifAlias', 'ifDescr'], $query, $value, $config);
+    }
+
+    /**
+     * Custom filter for Hostname to also include sysname and displayname.
+     */
+    public function filterDeviceHostname(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['device.hostname', 'device.sysName', 'device.display'], $query, $value, $config);
     }
 
     /**
@@ -407,6 +461,14 @@ class Port extends DeviceRelatedModel
     public function adsl(): HasOne
     {
         return $this->hasOne(PortAdsl::class, 'port_id');
+    }
+
+    /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
     }
 
     /**

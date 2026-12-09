@@ -65,6 +65,11 @@ class Sensor
         }
         $sensor->device_id ??= \DeviceCache::getPrimary()->device_id;
         $this->models->push($sensor);
+
+        // an empty set would replace the translations of other sensors of this state
+        if ($sensor->sensor_class == 'state' && $sensor->relationLoaded('translations') && $sensor->translations->isNotEmpty()) {
+            $this->withStateTranslations($sensor->sensor_type, $sensor->translations);
+        }
         $this->discovered[$sensor->syncGroup()] = false;
 
         Log::debug("Discovered Sensor: $sensor");
@@ -73,7 +78,6 @@ class Sensor
     }
 
     /**
-     * @param  string  $stateName
      * @param  StateTranslation[]|Collection<int, StateTranslation>  $states
      * @return $this
      */
@@ -82,6 +86,14 @@ class Sensor
         $this->states[$stateName] = new Collection($states);
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, StateTranslation>|null
+     */
+    public function getStateTranslations(string $stateName): ?Collection
+    {
+        return $this->states[$stateName] ?? null;
     }
 
     public function isDiscovered(string $type): bool

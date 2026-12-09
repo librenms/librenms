@@ -36,6 +36,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRsrqDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSinrDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Teldat extends OS implements
     WirelessCellDiscovery,
@@ -54,9 +55,7 @@ class Teldat extends OS implements
      */
     public function shortIfName($ifName, $ifIndex)
     {
-        $device = ($ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName));
-
-        return $device;
+        return $ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName);
     }
 
     /**
@@ -70,11 +69,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'telProdNpMonInterfWlanBSSCurrent', [], 'TELDAT-MON-INTERF-WLAN-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'wlan') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'wlan') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Clients,
                         $this->getDeviceId(),
@@ -91,8 +90,7 @@ class Teldat extends OS implements
                         40,
                         null,
                         30,
-                        $index,
-                        null
+                        $index
                     );
                 }
             }
@@ -116,11 +114,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'teldatCellularStateMobileSignalQuality', [], 'TELDAT-MON-INTERF-CELLULAR-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Rssi,
                         $this->getDeviceId(),
@@ -152,11 +150,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'teldatCellularStateMobileRxSINR', [], 'TELDAT-MON-INTERF-CELLULAR-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Sinr,
                         $this->getDeviceId(),
@@ -188,11 +186,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'teldatCellularStateMobileRxRSRQ', [], 'TELDAT-MON-INTERF-CELLULAR-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Rsrq,
                         $this->getDeviceId(),
@@ -224,11 +222,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'teldatCellularStateMobileRxRSRP', [], 'TELDAT-MON-INTERF-CELLULAR-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Rsrp,
                         $this->getDeviceId(),
@@ -263,11 +261,11 @@ class Teldat extends OS implements
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'teldatCellularStateMobileCellId', [], 'TELDAT-MON-INTERF-CELLULAR-MIB');
 
         if (! empty($data)) {
-            $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
-            $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+            $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+            $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Cell,
                         $this->getDeviceId(),
@@ -285,14 +283,14 @@ class Teldat extends OS implements
 
         if (! empty($data)) {
             if (empty($ifNames)) {
-                $ifNames = $this->getCacheByIndex('ifName', 'IF-MIB');
+                $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
             }
             if (empty($ifOperStatuses)) {
-                $ifOperStatuses = $this->getCacheByIndex('ifOperStatus', 'IF-MIB');
+                $ifOperStatuses = SnmpQuery::cache()->enumStrings()->walk('IF-MIB::ifOperStatus')->pluck();
             }
 
             foreach ($data as $index => $entry) {
-                if (Str::startsWith($ifNames[$index], 'cellular') && $ifOperStatuses[$index] == 'up') {
+                if (Str::startsWith($ifNames[$index] ?? '', 'cellular') && ($ifOperStatuses[$index] ?? null) == 'up') {
                     $sensors[] = new WirelessSensor(
                         WirelessSensorType::Cell,
                         $this->getDeviceId(),

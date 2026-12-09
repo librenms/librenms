@@ -6,6 +6,7 @@ use App\Console\Commands\DevCollectSnmprec;
 use App\Console\DynamicInputOption;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Tests\TestCase;
 
 final class DevCollectSnmprecTest extends TestCase
@@ -18,28 +19,75 @@ final class DevCollectSnmprecTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function testDeviceRequiredWithoutInteraction(): void
+    {
+        $this->artisan('dev:collect-snmprec', ['--model' => 'test', '--no-interaction' => true])
+            ->expectsOutput('Specify the device, for example lnms dev:collect-snmprec 42.')
+            ->assertExitCode(1);
+    }
+
+    public function testAsksForDevice(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+
+        $this->artisan('dev:collect-snmprec', ['--model' => 'test'])
+            ->expectsQuestion('Which device do you want to collect data from?', (string) $device->device_id)
+            ->expectsOutput('The device is detected as generic. Add detection for its OS first, then collect the test data. To get a full walk to work from, use --full --output=<file>.')
+            ->assertExitCode(1);
+    }
+
     public function testMissingDevice(): void
     {
-        $this->artisan('dev:collect-snmprec', ['device' => 'non_existent_device_99999', '--variant' => 'test'])
+        $this->artisan('dev:collect-snmprec', ['device' => 'non_existent_device_99999', '--model' => 'test'])
             ->expectsOutput("Device 'non_existent_device_99999' not found.")
             ->assertExitCode(1);
     }
 
-    public function testMissingVariantOption(): void
+    public function testMissingModelOption(): void
     {
         $device = Device::factory()->create();
 
-        $this->artisan('dev:collect-snmprec', ['device' => (string) $device->device_id])
-            ->expectsOutput('The --variant (-r) option is required to avoid accidentally updating the base fixture; use --variant= to select it explicitly.')
+        $this->artisan('dev:collect-snmprec', ['device' => (string) $device->device_id, '--no-interaction' => true])
+            ->expectsOutput('Specify the device model, for example -M wrt54g.')
             ->assertExitCode(1);
     }
 
-    public function testInvalidVariantWithUnderscore(): void
+    public function testInvalidModelWithUnderscore(): void
     {
         $device = Device::factory()->create();
 
-        $this->artisan('dev:collect-snmprec', ['device' => (string) $device->device_id, '--variant' => 'invalid_variant'])
-            ->expectsOutput('Variant name cannot contain an underscore (_).')
+        $this->artisan('dev:collect-snmprec', ['device' => (string) $device->device_id, '--model' => 'invalid_model'])
+            ->expectsOutput('Model name can only contain letters, numbers, dots (.), plus (+), and dashes (-).')
+            ->assertExitCode(1);
+    }
+
+    public function testInvalidModelCharacters(): void
+    {
+        $this->artisan('dev:collect-snmprec', ['device' => 'unused', '--model' => '../foo'])
+            ->expectsOutput('Model name can only contain letters, numbers, dots (.), plus (+), and dashes (-).')
+            ->assertExitCode(1);
+    }
+
+    public function testInvalidModule(): void
+    {
+        $this->artisan('dev:collect-snmprec', ['device' => 'unused', '--model' => 'test', '--modules' => 'nope'])
+            ->expectsOutput('Invalid module name: nope')
+            ->assertExitCode(1);
+    }
+
+    public function testGenericDeviceIsRejected(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+
+        $this->artisan('dev:collect-snmprec', ['device' => (string) $device->device_id, '--model' => 'wrt54g'])
+            ->expectsOutput('The device is detected as generic. Add detection for its OS first, then collect the test data. To get a full walk to work from, use --full --output=<file>.')
+            ->assertExitCode(1);
+    }
+
+    public function testFullWalkRequiresOutput(): void
+    {
+        $this->artisan('dev:collect-snmprec', ['device' => 'unused', '--full' => true])
+            ->expectsOutput('--full requires --output, because a full walk is not saved as a test fixture.')
             ->assertExitCode(1);
     }
 
@@ -47,11 +95,26 @@ final class DevCollectSnmprecTest extends TestCase
     {
         $this->artisan('dev:collect-snmprec', [
             'device' => 'unused',
-            '--variant' => 'test',
+            '--model' => 'test',
             '--full' => true,
             '--modules' => 'ports',
         ])->expectsOutput('--full and --modules cannot be used together because a full walk does not run modules.')
             ->assertExitCode(1);
+    }
+
+    public function testWrappedHexStringsAreJoined(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
+
+        // net-snmp wraps a Hex-STRING every 16 bytes
+        $this->assertSame([
+            '1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0|4x|630104000000011101040000021F410104000025803101040000000132FF',
+            '1.3.6.1.2.1.1.5.0|4|printer',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.4.1.2435.2.3.9.4.2.1.5.5.8.0' => "Hex-STRING: 63 01 04 00 00 00 01 11 01 04 00 00 02 1F 41 01 \n04 00 00 25 80 31 01 04 00 00 00 01 32 FF ",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
     }
 
     public function testCompletion(): void
@@ -73,9 +136,9 @@ final class DevCollectSnmprecTest extends TestCase
         $moduleCompletions = $cmd->completeOptionValue($modulesOption, 'ports,sen');
         $this->assertContains('ports,sensors', $moduleCompletions);
 
-        $variantOption = $cmd->getDefinition()->getOption('variant');
-        $this->assertInstanceOf(DynamicInputOption::class, $variantOption);
-        $variantCompletions = $cmd->completeOptionValue($variantOption, 'wi');
-        $this->assertContains('wifi', $variantCompletions);
+        $modelOption = $cmd->getDefinition()->getOption('model');
+        $this->assertInstanceOf(DynamicInputOption::class, $modelOption);
+        $modelCompletions = $cmd->completeOptionValue($modelOption, 'wi');
+        $this->assertContains('wifi', $modelCompletions);
     }
 }

@@ -2,7 +2,7 @@
 
 return [
     'alpha_space' => ':attribute 只能包含字母、數字、底線與空格。',
-    'ip_or_hostname' => ':attribute 必須是有效的 IP 位址／網路或主機名稱。',
+    'ip_or_hostname' => ':attribute 必須是有效的 IP 位址/網路或主機名稱。',
     'is_regex' => ':attribute 不是有效的正規表示式',
     'array_keys_not_empty' => ':attribute 含有空白的陣列鍵。',
     'custom' => [
@@ -39,12 +39,14 @@ return [
             'programs' => '程式',
             'python' => 'Python',
             'rrd' => 'RRD',
-            'rrdcheck' => 'RRD 檢查',
             'scheduler' => '排程器',
+            'smokeping' => 'SmokePing',
+            'snmp' => 'SNMP',
             'system' => '系統',
             'updates' => '更新',
             'user' => '使用者',
             'webserver' => 'Web 伺服器',
+            'rrdcheck' => 'RRD 檢查',
         ],
         'rrd' => [
             'CheckRrdVersion' => [
@@ -53,8 +55,15 @@ return [
                 'fix' => '請在 config.php 檔案中註解掉或刪除 $config[\'rrdtool_version\'] = \':version\';',
                 'ok' => 'rrdtool 版本正常',
             ],
+            'CheckRrdBackend' => [
+                'fail_extension' => 'rrd.backend 設定為 php-rrd，但未載入 php-rrd 擴充。',
+                'fix_backend' => 'lnms config:set rrd.backend rrdtool',
+                'ok' => 'RRD 後端組態正常',
+            ],
             'CheckRrdcachedConnectivity' => [
                 'fail_socket' => ':socket 似乎不存在，rrdcached 連線測試失敗',
+                'fail_socket_connect' => '無法以使用者 :user 連線到 rrdcached socket :socket：:error',
+                'fix_socket_connect' => '請確認 rrdcached 正在執行，且群組 :group 可讀寫該 socket：rrdcached 選項 "-s :group -m 0660" 須放在 -l 之前（Debian 與 Ubuntu 為 SOCKGROUP 與 SOCKMODE）',
                 'fail_port' => '無法連線到 rrdcached 伺服器 :server 的連接埠 :port',
                 'ok' => '已連線到 rrdcached',
             ],
@@ -72,6 +81,16 @@ return [
                 'ok' => '全部 :total 個 RRD 檔案的 step 皆正確。',
                 'timeout' => '檢查 RRD 檔案耗時過久，已略過檢查。您可執行 :command 檢查並修正所有 rrd 檔案。',
             ],
+        ],
+        'smokeping' => [
+            'smokepingdir_absolutepath_rrdcached' => '使用 rrdcached 時，Smokeping 資料目錄必須位於 LibreNMS 的 rrd_dir 之內。修正方式請參閱 https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms 。',
+        ],
+        'snmp' => [
+            'backend_ok' => 'SNMP 後端組態正常',
+            'fail_extension' => 'snmp.backend 設定為 phpsnmp，但未載入 php-snmp 擴充，或執行的不是 PHP >= 8.6。',
+            'fix_backend' => 'lnms config:set snmp.backend netsnmp',
+            'fix_netsnmp' => '請將 net-snmp 更新至 :required 或更新版本。',
+            'netsnmp_old' => 'net-snmp :version 比 :required 舊。文字值可能讀取錯誤，且 LibreNMS 未來版本將要求 net-snmp :required 或更新版本。',
         ],
         'database' => [
             'CheckDatabaseConnected' => [
@@ -141,6 +160,10 @@ return [
                 'not_detected' => '未偵測到 Dispatcher Service',
                 'warn' => '曾使用 Dispatcher Service，但近期未使用',
             ],
+            'CheckLegacySensorIncludes' => [
+                'warn' => '舊式感測器 include 檔案已淘汰，未來將移除支援。',
+                'fix' => '請將其轉換為 YAML 感測器探索；無法使用 YAML 時，改寫為該作業系統 PHP 類別中的感測器程式碼，然後刪除舊檔。請參閱 https://docs.librenms.org/Developing/os/Health-Information/',
+            ],
             'CheckLocking' => [
                 'fail' => '快取伺服器問題：:message',
                 'ok' => '鎖定功能正常',
@@ -153,10 +176,31 @@ return [
                 'nodes_down' => '部分輪詢器節點近期未回報',
                 'not_detected' => '找不到 Python wrapper 的 cron 項目',
             ],
+            'CheckQueuePolling' => [
+                'dispatch_stopped' => '輪詢工作上次派送於 :time，請確認排程器與佇列工作程序正在執行',
+                'not_dispatched' => '過去一小時內沒有派送輪詢工作，請確認排程器與佇列工作程序正在執行',
+                'ok' => '輪詢工作正派送給佇列工作程序',
+                'overdue' => '部分裝置超過兩倍輪詢間隔未被輪詢',
+                'overdue_fix' => '請查看「輪詢器 > 佇列」頁面中的逾期裝置，可看出每台裝置是否被某個輪詢作業卡住',
+            ],
+            'CheckQueueWorkers' => [
+                'behind' => '部分佇列處理速度跟不上，請為其增加工作程序或工作程序節點',
+                'nodes_down' => '部分佇列工作程序節點最近未回報',
+                'not_running' => '所有節點都沒有執行佇列工作程序，輪詢工作未被處理',
+                'ok' => '所有輪詢佇列都有佇列工作程序在處理',
+                'queue_driver' => '佇列工作程序需要佇列，:driver 佇列驅動程式會立即執行作業',
+                'unavailable' => '無法讀取佇列工作程序狀態：:message',
+                'unworked' => '部分佇列沒有佇列工作程序，請檢查各工作程序節點的輪詢器群組',
+            ],
             'CheckRedis' => [
                 'bad_driver' => '目前使用 :driver 進行鎖定，您應設定 CACHE_STORE=redis',
                 'ok' => 'Redis 功能正常',
                 'unavailable' => 'Redis 無法使用',
+            ],
+            'CheckSchedules' => [
+                'dispatcher_poll_fast' => 'Dispatcher Service 設定的輪詢頻率比 RRD 間距快。若您沒有儲存到其他時間序列資料庫，這會對伺服器造成不必要的負載，因為 RRD 檔案無法以輪詢的精細度儲存資料。',
+                'dispatcher_poll_slow' => 'Dispatcher Service 設定的輪詢頻率比 RRD 間距慢。這可能造成圖表錯誤，因為 RRD 檔案預期更頻繁地收到資料。建議將 service_poller_frequency 設為 null，讓輪詢頻率與 RRD 間距一致。',
+                'no_errors' => '輪詢頻率未發現錯誤。',
             ],
         ],
     ],

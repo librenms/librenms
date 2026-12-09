@@ -34,12 +34,10 @@ class ColdBoot implements SnmptrapHandler
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
      *
-     * @param  Device  $device
-     * @param  Trap  $trap
      * @return void
      */
     public function handle(Device $device, Trap $trap)
     {
-        $trap->log('SNMP Trap: Device ' . $device->displayName() . ' cold booted', Severity::Warning, 'reboot');
+        $trap->log('SNMP Trap: Device ' . $device->hostname . ' cold booted', Severity::Warning, 'reboot');
     }
 }

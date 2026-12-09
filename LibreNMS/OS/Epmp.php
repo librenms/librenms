@@ -379,8 +379,7 @@ class Epmp extends OS implements
                 $rssi_oid,
                 'epmp',
                 0,
-                'Cambium ePMP RSSI',
-                null
+                'Cambium ePMP RSSI'
             ),
         ];
     }
@@ -439,8 +438,7 @@ class Epmp extends OS implements
                 $snr,
                 'epmp',
                 0,
-                'Cambium ePMP SNR',
-                null
+                'Cambium ePMP SNR'
             ),
         ];
     }
@@ -462,8 +460,7 @@ class Epmp extends OS implements
                 $frequency,
                 'epmp',
                 0,
-                'Cambium ePMP Frequency',
-                null
+                'Cambium ePMP Frequency'
             ),
         ];
     }
@@ -485,8 +482,7 @@ class Epmp extends OS implements
                 $registeredSM,
                 'epmp',
                 0,
-                'Client Count',
-                null
+                'Client Count'
             ),
         ];
     }
@@ -616,9 +612,7 @@ class Epmp extends OS implements
 
     private function isAp(): bool
     {
-        if ($this->isAp === null) {
-            $this->isAp = \SnmpQuery::get('CAMBIUM-PMP80211-MIB::wirelessInterfaceMode.0')->value() == 1;
-        }
+        $this->isAp ??= \SnmpQuery::get('CAMBIUM-PMP80211-MIB::wirelessInterfaceMode.0')->value() == 1;
 
         return $this->isAp;
     }

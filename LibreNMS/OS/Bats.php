@@ -50,7 +50,7 @@ class Bats extends OS implements
         $pointing = $response->value('AATS-MIB::status.0');
 
         return new Location([
-            'location' => 'At ' . (string) $lat . ', ' . (string) $lng . '. ' . $pointing,
+            'location' => 'At ' . $lat . ', ' . $lng . '. ' . $pointing,
             'lat' => $lat,
             'lng' => $lng,
         ]);

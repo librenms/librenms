@@ -31,21 +31,22 @@ use App\Facades\LibrenmsConfig;
 use App\Jobs\DiscoverDevice;
 use App\Jobs\PollDevice;
 use App\Models\Device;
+use App\Models\DevicePollingMethod;
+use App\Models\Secret;
 use DeviceCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Exceptions\FileNotFoundException;
 use LibreNMS\Exceptions\InvalidModuleException;
 
 class ModuleTestHelper
 {
     private bool $quiet = false;
-    private readonly string $variant;
     private readonly string $snmprec_file;
     private readonly string $json_file;
-    private readonly string $snmprec_dir;
-    private readonly string $json_dir;
     private readonly string $file_name;
     private array $discovery_module_output = [];
     private array $poller_module_output = [];
@@ -58,25 +59,13 @@ class ModuleTestHelper
 
     /**
      * ModuleTester constructor.
-     *
-     * @param  ModuleList  $modules
-     * @param  string  $os
-     * @param  string  $variant
      */
     public function __construct(private readonly ModuleList $modules, string $os, string $variant = '')
     {
-        $this->variant = strtolower($variant);
-
         // preset the file names
-        if ($variant) {
-            $variant = '_' . $this->variant;
-        }
-        $install_dir = LibrenmsConfig::get('install_dir');
-        $this->file_name = $os . $variant;
-        $this->snmprec_dir = "$install_dir/tests/snmpsim/";
-        $this->snmprec_file = $this->snmprec_dir . $this->file_name . '.snmprec';
-        $this->json_dir = "$install_dir/tests/data/";
-        $this->json_file = $this->json_dir . $this->file_name . '.json';
+        $this->file_name = self::fixtureName($os, $variant);
+        $this->snmprec_file = self::snmprecFilepath($this->file_name);
+        $this->json_file = base_path("tests/data/$this->file_name.json");
 
         // never store time series data
         LibrenmsConfig::set('rrd.enable', false);
@@ -86,6 +75,20 @@ class ModuleTestHelper
         LibrenmsConfig::set('graphite.enable', false);
         LibrenmsConfig::set('prometheus.enable', false);
         LibrenmsConfig::set('kafka.enable', false);
+    }
+
+    /**
+     * The fixture base name: <os> for the base fixture, <os>_<variant> for a variant
+     */
+    public static function fixtureName(string $os, string $variant = ''): string
+    {
+        return $variant === '' ? $os : $os . '_' . strtolower($variant);
+    }
+
+    public static function snmprecFilepath(string $fixture): string
+    {
+        // same directory Snmpsim serves
+        return base_path("tests/snmpsim/$fixture.snmprec");
     }
 
     public function setQuiet(bool $quiet = true): void
@@ -183,7 +186,6 @@ class ModuleTestHelper
      * Generate a module list.  Try to take dependencies into account.
      * Probably needs to be more robust
      *
-     * @param  array  $modules
      * @return array<string, bool|string[]>
      *
      * @throws InvalidModuleException
@@ -230,25 +232,26 @@ class ModuleTestHelper
      */
     public function generateTestData(string $snmpSimIp, int $snmpSimPort): ?array
     {
-        global $device;
         LibrenmsConfig::set('rrd.enable', false); // disable rrd
         LibrenmsConfig::set('rrdtool_version', '1.7.2'); // don't detect rrdtool version, rrdtool is not install on ci
 
         // don't allow external DNS queries that could fail
-        try {
-            app()->bind(AutonomousSystem::class, function ($app, $parameters) {
-                $asn = $parameters['asn'] ?? '?';
-                $mock = \Mockery::mock(AutonomousSystem::class);
-                $mock->shouldReceive('name')->withAnyArgs()->zeroOrMoreTimes()->andReturnUsing(fn (
-                ) => "AS$asn-MOCK-TEXT");
+        app()->bind(AutonomousSystem::class, function ($app, $parameters) {
+            $asn = $parameters['asn'] ?? 0;
 
-                return $mock;
-            });
-        } catch (\ReflectionException) {
-            Log::error('Failed to mock AutonomousSystem');
+            return new class((int) $asn) extends AutonomousSystem
+            {
+                public function __construct(private readonly int $mockAsn)
+                {
+                    parent::__construct($mockAsn);
+                }
 
-            return null;
-        }
+                public function name(): string
+                {
+                    return "AS$this->mockAsn-MOCK-TEXT";
+                }
+            };
+        });
 
         if (! is_file($this->snmprec_file)) {
             throw new FileNotFoundException("$this->snmprec_file does not exist!");
@@ -264,13 +267,17 @@ class ModuleTestHelper
         try {
             $new_device = new Device([
                 'hostname' => $snmpSimIp,
-                'snmpver' => 'v2c',
-                'transport' => 'udp',
-                'community' => $this->file_name,
-                'port' => $snmpSimPort,
                 'disabled' => 1, // disable to block normal pollers
             ]);
-            (new ValidateDeviceAndCreate($new_device, true))->execute();
+            $method = new DevicePollingMethod([
+                'method_type' => PollingMethodType::Snmp,
+                'settings' => ['transport' => 'udp', 'port' => $snmpSimPort, 'max_repeaters' => 25],
+                'affects_availability' => true,
+                'last_check_successful' => true,
+            ]);
+            $method->setRelation('secret', $this->snmpSecret());
+
+            resolve(ValidateDeviceAndCreate::class)->execute($new_device, collect([$method]), force: true);
             $device_id = $new_device->device_id;
 
             $this->qPrint("Added device: $device_id\n");
@@ -299,7 +306,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new DiscoverDevice($device_id, $this->modules))->handle();
+        new DiscoverDevice($device_id, $this->modules)->handle();
 
         $this->discovery_output = ob_get_contents();
         if ($this->quiet) {
@@ -331,7 +338,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new PollDevice($device_id, $this->modules))->handle();
+        new PollDevice($device_id, $this->modules)->handle();
 
         $this->poller_output = ob_get_contents();
         if ($this->quiet) {
@@ -355,16 +362,29 @@ class ModuleTestHelper
         if (! getenv('CI') && $device['hostname'] == $snmpSimIp) {
             // we don't need the debug from this
             Debug::set(false);
-            delete_device($device_id);
+            $device->delete();
         }
 
         return $data;
     }
 
     /**
+     * The test secret, its community selects the snmprec file served by snmpsim.
+     * Shared by all runs, so update it for the current file.
+     */
+    private function snmpSecret(): Secret
+    {
+        return Secret::updateOrCreate([
+            'description' => 'LibreNMS Test Secret',
+            'secret_type' => SecretType::SnmpCommunity,
+        ], [
+            'data' => ['community' => $this->file_name],
+        ]);
+    }
+
+    /**
      * @param  string  $output  poller or discovery output
      * @param  string  $type  poller|disco identified by "#### Load disco module" string
-     * @return array
      */
     private function extractModuleOutput(string $output, string $type): array
     {
@@ -473,7 +493,7 @@ class ModuleTestHelper
     public function getJsonFilepath(bool $short = false): string
     {
         if ($short) {
-            return ltrim(str_replace(LibrenmsConfig::get('install_dir'), '', $this->json_file), '/');
+            return ltrim(str_replace(base_path(), '', $this->json_file), '/');
         }
 
         return $this->json_file;

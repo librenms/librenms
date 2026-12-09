@@ -67,7 +67,10 @@ class VlansController implements DeviceTab
         $searchVlanNumber = $request->query->get('searchVlanNumber');
         $searchVlanName = $request->query->get('searchVlanName');
 
+        $view = $request->query('view', '');
+
         return [
+            'view' => in_array($view, ['bits', 'upkts', 'nupkts', 'errors'], true) ? $view : '',
             'vlans' => self::getVlans(
                 $device,
                 $searchVlanNumber,
@@ -134,8 +137,6 @@ class VlansController implements DeviceTab
             ->get()
             ->sortBy(['vlan', 'port']);
 
-        $data = $portVlan->groupBy('vlan');
-
-        return $data;
+        return $portVlan->groupBy('vlan');
     }
 }

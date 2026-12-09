@@ -31,6 +31,40 @@ use App\Models\Device;
 
 class Rewrite
 {
+    /**
+     * Shorten ENTITY-MIB descriptions used for sensor descriptions
+     */
+    public static function entityDescr(?string $descr): string
+    {
+        $descr = preg_replace([
+            '/7600 Series SPA Interface Processor-/',
+            '/Rev\. [0-9.]+ /',
+            '/12000 Series Performance Route Processor/',
+            '/^12000/',
+            '/Gigabit Ethernet/',
+            '/^ASR1000 /',
+        ], ['7600 SIP-', '', '12000 PRP', '', 'GigE', ''], str_replace('Distributed Forwarding Card', 'DFC', (string) $descr));
+
+        $descr = str_replace(
+            ['Routing Processor', 'Route Processor', 'Switching Processor', 'Sub-Module', 'DFC Card', 'Centralized Forwarding Card', 'Power Supply Module', 'Sensor', 'PMOD'],
+            ['RP', 'RP', 'SP', 'Module ', 'DFC', 'CFC', 'PSU ', '', 'PSU'],
+            $descr
+        );
+
+        return trim(str_replace('PowerSupply', 'PSU ', preg_replace(['/^temperatures /', '/^voltages /'], '', $descr)));
+    }
+
+    /**
+     * Shorten processor descriptions for display by removing vendor and trademark noise
+     * such as "GenuineIntel:", "Intel(R)", "(TM)" and a standalone "CPU".
+     */
+    public static function processorDescr(?string $descr): string
+    {
+        $descr = str_ireplace(['GenuineIntel:', 'AuthenticAMD:', 'Intel(R)', '(R)', '(TM)'], '', (string) $descr);
+
+        return trim(preg_replace(['/\bCPU\b/', '/\s+/'], ['', ' '], $descr));
+    }
+
     public static function ipmiSensorName(?string $hardware, string $sensor): string
     {
         $names = [
@@ -86,29 +120,6 @@ class Rewrite
         ];
 
         return $rewrite_iftype[$type] ?? $type;
-    }
-
-    public static function shortenIfType($type)
-    {
-        return str_ireplace(
-            [
-                'FastEthernet',
-                'TenGigabitEthernet',
-                'GigabitEthernet',
-                'Port-Channel',
-                'Ethernet',
-                'Bundle-Ether',
-            ],
-            [
-                'Fa',
-                'Te',
-                'Gi',
-                'Po',
-                'Eth',
-                'BE',
-            ],
-            $type
-        );
     }
 
     public static function normalizeIfName($name)
@@ -172,7 +183,6 @@ class Rewrite
      *
      * @param  Device  $device
      * @param  bool  $short
-     * @return string
      */
     public static function ciscoHardware(&$device, bool $short = false): string
     {
@@ -427,7 +437,6 @@ class Rewrite
      * If given input is an IPv6 address, wrap it in [] for use in applications that require it
      *
      * @param  string  $ip
-     * @return string|null
      */
     public static function addIpv6Brackets($ip): ?string
     {
@@ -437,5 +446,24 @@ class Rewrite
     public static function celsiusToFahrenheit(float $celsius): float
     {
         return round($celsius * 1.8 + 32, 2);
+    }
+
+    /**
+     * Take a BGP error code and subcode to return a string representation of it
+     * https://www.iana.org/assignments/bgp-parameters/bgp-parameters.xhtml#bgp-parameters-3
+     */
+    public static function bgpErrorCode(int|string $code, int|string $subcode): string
+    {
+        $codeKey = "bgp.error_codes.$code";
+        $subcodeKey = "bgp.error_subcodes.$code.$subcode";
+
+        $codeMessage = __($codeKey);
+        $subcodeMessage = __($subcodeKey);
+
+        if ($subcodeMessage !== $subcodeKey) {
+            return "$codeMessage - $subcodeMessage";
+        }
+
+        return $codeMessage !== $codeKey ? $codeMessage : 'Unknown';
     }
 }

@@ -37,12 +37,10 @@ class AuthenticationFailure implements SnmptrapHandler
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
      *
-     * @param  Device  $device
-     * @param  Trap  $trap
      * @return void
      */
     public function handle(Device $device, Trap $trap)
     {
-        $trap->log('SNMP Trap: Authentication Failure: ' . $device->displayName(), Severity::Notice, 'auth');
+        $trap->log('SNMP Trap: Authentication Failure: ' . $device->hostname, Severity::Notice, 'auth');
     }
 }

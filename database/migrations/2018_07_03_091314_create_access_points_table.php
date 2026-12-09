@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('access_points', function (Blueprint $table) {
+        Schema::create('access_points', function (Blueprint $table): void {
             $table->increments('accesspoint_id');
             $table->unsignedInteger('device_id');
             $table->string('name');
@@ -34,8 +32,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

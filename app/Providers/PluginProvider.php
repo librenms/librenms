@@ -86,7 +86,6 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
      * Check if a hook is extended by the given class.
      *
      * @param  string  $class
-     * @return string
      *
      * @throws PluginDoesNotImplementHookException
      */

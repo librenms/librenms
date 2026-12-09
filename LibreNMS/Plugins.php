@@ -55,7 +55,7 @@ class Plugins
      *
      * @var array|null
      */
-    private static $plugins = null;
+    private static $plugins;
 
     /**
      * Start loading active plugins

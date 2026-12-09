@@ -12,7 +12,7 @@
                     "features": null,
                     "location": "<private>",
                     "os": "hikvision-nvr",
-                    "type": "network",
+                    "type": "surveillance",
                     "serial": "HIK-TEST-SERIAL",
                     "icon": "hikvision.png"
                 }
@@ -53,8 +53,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.50001.1.241.1.3.1.0",
                     "sensor_index": "hikDiskStatus.1.0",
                     "sensor_type": "hikDiskStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Disk 1",
                     "group": "Disk Status",
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 0,

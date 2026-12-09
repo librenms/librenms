@@ -34,12 +34,10 @@ class BridgeNewRoot implements SnmptrapHandler
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
      *
-     * @param  Device  $device
-     * @param  Trap  $trap
      * @return void
      */
     public function handle(Device $device, Trap $trap)
     {
-        $trap->log('SNMP Trap: Device ' . $device->displayName() . ' was elected as new root on one of its Spanning Tree Instances', Severity::Notice, 'stp');
+        $trap->log('SNMP Trap: Device ' . $device->hostname . ' was elected as new root on one of its Spanning Tree Instances', Severity::Notice, 'stp');
     }
 }

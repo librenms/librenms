@@ -217,10 +217,30 @@ class Airos extends OS implements
         $tx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.9.1'; //UBNT-AirMAX-MIB::ubntWlStatTxRate.1
         $rx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.10.1'; //UBNT-AirMAX-MIB::ubntWlStatRxRate.1
 
-        return [
+        $sensors = [
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $tx_oid, 'airos-tx', 1, 'Tx Rate'),
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $rx_oid, 'airos-rx', 1, 'Rx Rate'),
         ];
+
+        if (\SnmpQuery::get('UBNT-AirMAX-MIB::ubntRadioMode.1')->value() != 1) { // sta(1)
+            return $sensors;
+        }
+
+        // Discovery does not apply the multiplier to the current value, so pass it already in bps.
+        $link = \SnmpQuery::numericIndex()->walk([
+            'UBNT-AirMAX-MIB::ubntStaTxCapacity',
+            'UBNT-AirMAX-MIB::ubntStaRxCapacity',
+        ])->valuesByIndex();
+        $index = array_key_first($link);
+
+        if (isset($link[$index]['UBNT-AirMAX-MIB::ubntStaTxCapacity'])) {
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.17.' . $index, 'airos-tx-capacity', 1, 'Tx Capacity', $link[$index]['UBNT-AirMAX-MIB::ubntStaTxCapacity'] * 1000, 1000);
+        }
+        if (isset($link[$index]['UBNT-AirMAX-MIB::ubntStaRxCapacity'])) {
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.18.' . $index, 'airos-rx-capacity', 1, 'Rx Capacity', $link[$index]['UBNT-AirMAX-MIB::ubntStaRxCapacity'] * 1000, 1000);
+        }
+
+        return $sensors;
     }
 
     /**

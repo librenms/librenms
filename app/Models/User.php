@@ -33,19 +33,20 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $primaryKey = 'user_id';
-    protected $fillable = ['realname', 'username', 'email', 'descr', 'can_modify_passwd', 'auth_type', 'auth_id', 'enabled'];
+    protected $fillable = ['realname', 'username', 'email', 'phone', 'descr', 'can_modify_passwd', 'auth_type', 'auth_id', 'enabled'];
     protected $hidden = ['password', 'remember_token', 'pivot'];
     protected $attributes = [ // default values
         'descr' => '',
         'realname' => '',
         'email' => '',
+        'phone' => '',
     ];
     protected $dispatchesEvents = [
         'created' => UserCreated::class,
     ];
 
     /**
-     * @return array{realname: 'string', descr: 'string', email: 'string', can_modify_passwd: 'integer'}
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -53,13 +54,9 @@ class User extends Authenticatable
             'realname' => 'string',
             'descr' => 'string',
             'email' => 'string',
+            'phone' => 'string',
             'can_modify_passwd' => 'integer',
         ];
-    }
-
-    public function toFlare(): array
-    {
-        return $this->only(['auth_type', 'enabled']);
     }
 
     // ---- Helper Functions ----
@@ -75,24 +72,30 @@ class User extends Authenticatable
     }
 
     /**
+     * External auth users have no local password, Laravel expects a string
+     */
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password;
+    }
+
+    /**
      * @return int|Collection<int, \App\Models\Notification>
      */
     public function getNotifications(?string $type = null): int|Collection
     {
         return match ($type) {
             'total' => $this->notifications()->count(),
-            'read' => $this->notifications()->wherePivot('key', $type)->wherePivot('value', 1)->get(),
-            'unread' => Notification::whereNotIn('notifications_id', fn ($q) => $q->select('notifications_id')->from('notifications_attribs')->where('user_id', $this->user_id)->where('key', 'read')->where('value', 1))->get(),
-            'sticky' => Notification::leftJoin('notifications_attribs', 'notifications_attribs.notifications_id', '=', 'notifications.notifications_id')->where('key', 'sticky')->where('value', 1)->get(),
+            'read' => $this->notifications()->wherePivot('key', $type)->wherePivot('value', 1)->orderByDesc('datetime')->orderByDesc('notifications.notifications_id')->get(),
+            'unread' => Notification::whereNotIn('notifications_id', fn ($q) => $q->select('notifications_id')->from('notifications_attribs')->where('user_id', $this->user_id)->where('key', 'read')->where('value', 1))->orderByDesc('datetime')->orderByDesc('notifications_id')->get(),
+            'sticky' => Notification::leftJoin('notifications_attribs', 'notifications_attribs.notifications_id', '=', 'notifications.notifications_id')->where('key', 'sticky')->where('value', 1)->orderByDesc('datetime')->orderByDesc('notifications.notifications_id')->get(),
             'sticky_count' => Notification::whereIn('notifications_id', fn ($q) => $q->select('notifications_id')->from('notifications_attribs')->where('key', 'sticky')->where('value', 1)->select('notifications_id'))->count(),
-            default => $this->notifications,
+            default => $this->notifications()->orderByDesc('datetime')->orderByDesc('notifications.notifications_id')->get(),
         };
     }
 
     /**
      * Checks if this user has a browser push notification transport configured.
-     *
-     * @return bool
      */
     public function hasBrowserPushTransport(): bool
     {
@@ -171,14 +174,6 @@ class User extends Authenticatable
     }
 
     // ---- Define Relationships ----
-    /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ApiToken, $this>
-     */
-    public function apiTokens(): HasMany
-    {
-        return $this->hasMany(ApiToken::class, 'user_id', 'user_id');
-    }
-
     /**
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Bill, $this>
      */

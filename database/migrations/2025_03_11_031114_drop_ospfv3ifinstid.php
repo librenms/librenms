@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('ospfv3_ports', function (Blueprint $table) {
+        Schema::table('ospfv3_ports', function (Blueprint $table): void {
             $table->dropColumn('ospfv3IfInstId');
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('ospfv3_ports', function (Blueprint $table) {
+        Schema::table('ospfv3_ports', function (Blueprint $table): void {
             $table->integer('ospfv3IfInstId')->after('ospfv3IfIndex');
         });
     }

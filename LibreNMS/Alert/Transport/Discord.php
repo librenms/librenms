@@ -47,7 +47,6 @@ class Discord extends Transport
      * https://discord.com/developers/docs/resources/message#create-message
      *
      * @param  array  $alert_data
-     * @return bool
      */
     public function deliverAlert(array $alert_data): bool
     {
@@ -110,7 +109,7 @@ class Discord extends Transport
 
     private function includeINIFields(): array
     {
-        $ini_fileds = $this->parseUserOptions($this->config['options']);
+        $ini_fileds = $this->parseUserOptions($this->config['options'] ?? '');
 
         if (! empty($ini_fileds)) {
             $this->discord_message = array_merge($this->discord_message, $ini_fileds);
@@ -122,8 +121,6 @@ class Discord extends Transport
     /**
      * Convert an html <img src=""> tag to a json Discord message Embed Image Structure
      * https://discord.com/developers/docs/resources/message#embed-object-embed-image-structure
-     *
-     * @return array
      */
     private function embedGraphs(): array
     {

@@ -3,6 +3,7 @@
 namespace App\Models\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -42,7 +43,7 @@ trait Filterable
      * @param  array<string, array<string, mixed>>  $filters
      * @return Builder<static>
      */
-    public function scopeApplyFilters(Builder $query, array $filters): Builder
+    protected function scopeApplyFilters(Builder $query, array $filters): Builder
     {
         foreach ($filters as $field => $operators) {
             if (! in_array($field, $this->filterable)) {
@@ -84,11 +85,9 @@ trait Filterable
     }
 
     /**
-     * @param  array  $columns
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
-     * @return void
      */
     protected function applyFilterSearch(array $columns, Builder $query, mixed $value, array $config): void
     {
@@ -126,12 +125,12 @@ trait Filterable
     }
 
     /**
-     * @param  Builder<static>  $query
-     * @param  string  $field
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyQueryLogic(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -164,11 +163,9 @@ trait Filterable
 
     /**
      * @param  Builder<static>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyRelationFilter(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -209,7 +206,7 @@ trait Filterable
      * @return array{
      * filter: list<string>,
      * 'filter.*': array{0: string, 1: string, 2: \Closure(string, mixed, \Closure(string): void): void},
-     * 'filter.*.*': list<string>
+     * 'filter.*.*': array{0: string, 1: string, 2: \Closure(string, mixed, \Closure(string): void): void}
      * }
      */
     public static function filterValidationRules(): array
@@ -220,13 +217,24 @@ trait Filterable
                 'bail',
                 'array',
                 function ($attribute, $value, $fail): void {
-                    $operator = array_key_first($value);
-                    if (! isset(static::$operatorMap[$operator])) {
-                        $fail("The operator '$operator' is not supported.");
+                    foreach (array_keys($value) as $operator) {
+                        if (! isset(static::$operatorMap[$operator])) {
+                            $fail("The operator '$operator' is not supported.");
+                        }
                     }
                 },
             ],
-            'filter.*.*' => ['nullable', 'max:255'],
+            'filter.*.*' => [
+                'nullable',
+                'max:255',
+                function ($attribute, $value, $fail): void {
+                    // only set operators take a list, and only a flat list of scalars
+                    $isSet = static::$operatorMap[Str::afterLast($attribute, '.')]['set'] ?? false;
+                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v) => ! is_scalar($v)))) : ! is_scalar($value)) {
+                        $fail("The $attribute value is invalid.");
+                    }
+                },
+            ],
         ];
     }
 }

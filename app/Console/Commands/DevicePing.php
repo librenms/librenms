@@ -2,17 +2,20 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\Device\DeviceIsPingable;
+use App\Console\Commands\Traits\CompletesDeviceArgument;
 use App\Console\LnmsCommand;
-use App\Facades\LibrenmsConfig;
 use App\Jobs\PingCheck;
 use App\Models\Device;
 use Illuminate\Support\Arr;
+use LibreNMS\Data\Source\Icmp\FpingResponse;
+use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
 class DevicePing extends LnmsCommand
 {
+    use CompletesDeviceArgument;
+
     protected $name = 'device:ping';
 
     /**
@@ -29,10 +32,8 @@ class DevicePing extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
-    public function handle(DeviceIsPingable $deviceIsPingable): int
+    public function handle(IcmpPollingMethod $icmpMethod): int
     {
         $spec = $this->argument('device spec');
 
@@ -61,13 +62,14 @@ class DevicePing extends LnmsCommand
             $devices = [new Device(['hostname' => $spec])];
         }
 
-        LibrenmsConfig::set('icmp_check', true); // ignore icmp disabled, this is an explicit user action
-
         /** @var Device $device */
         foreach ($devices as $device) {
-            $response = $deviceIsPingable->execute($device);
+            // ping even if icmp is disabled, this is an explicit user action
+            $result = $icmpMethod->probe($device, $device->polling()->icmp());
 
-            $this->line($device->displayName() . ' : ' . ($response->wasSkipped() ? 'skipped' : $response));
+            /** @var FpingResponse $response */
+            $response = $result->stat('fping_status');
+            $this->line($device->display . ' : ' . ($response->wasSkipped() ? 'skipped' : $response));
         }
 
         return 0;

@@ -42,8 +42,6 @@ class LocationController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  Request  $request
-     * @param  Location  $location
      * @return \Illuminate\Http\JsonResponse
      *
      * @throws \Illuminate\Auth\Access\AuthorizationException
@@ -67,7 +65,6 @@ class LocationController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  Location  $location
      * @return \Illuminate\Http\JsonResponse
      *
      * @throws \Exception
