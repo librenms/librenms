@@ -461,38 +461,32 @@ class OS implements
             return;
         }
 
-        // find the chassis, it is not always at index 1
-        $response = \SnmpQuery::enumStrings()->abortOnFailure()->walk([
-            'ENTITY-MIB::entPhysicalClass',
-            'ENTITY-MIB::entPhysicalContainedIn',
-        ]);
+        // the walk is cached and reused by the entity-physical module, which runs after this one
+        $response = $this->entPhysicalTable();
 
         // without the containment data a nested chassis could be picked, skip on a timeout
         if ($response->hasConnectionError()) {
             return;
         }
 
+        // find the chassis, it is not always at index 1
         $entities = $response->table(1);
 
-        $chassis = array_filter($entities, fn ($entity) => ($entity['ENTITY-MIB::entPhysicalClass'] ?? null) === 'chassis');
+        $chassis = array_filter($entities, fn ($entity) => ($entity['entPhysicalClass'] ?? null) === 'chassis');
 
         // prefer a top level chassis, then the lowest index stack member
         // other chassis entries are often line cards in a slot, not the device
         // some agents do not return entPhysicalContainedIn, treat a missing value as top level
-        $topLevel = array_filter($chassis, fn ($entity) => ! isset($entity['ENTITY-MIB::entPhysicalContainedIn']) || $entity['ENTITY-MIB::entPhysicalContainedIn'] == 0);
-        $stackMembers = array_filter($chassis, fn ($entity) => ($entities[$entity['ENTITY-MIB::entPhysicalContainedIn'] ?? 0]['ENTITY-MIB::entPhysicalClass'] ?? null) === 'stack');
-        $candidates = $topLevel ?: $stackMembers;
+        $candidates = array_filter($chassis, fn ($entity) => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
+            ?: array_filter($chassis, fn ($entity) => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
         if (empty($candidates)) {
             return;
         }
 
         $index = min(array_keys($candidates));
 
-        $response = \SnmpQuery::get(array_map(fn ($column) => "ENTITY-MIB::$column.$index", array_values($missing)));
-
         foreach ($missing as $field => $column) {
-            // value() also matches the table index format of the output (ENTITY-MIB::entPhysicalSerialNum[1])
-            $value = trim($response->value("ENTITY-MIB::$column.$index"));
+            $value = trim((string) ($entities[$index][$column] ?? ''));
             if ($value !== '') {
                 $device->$field = $value;
             }
