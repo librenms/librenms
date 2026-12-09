@@ -94,7 +94,6 @@ class PollerCluster extends Model
     /**
      * Get the value of a setting (falls back to the global value if not set on this node)
      *
-     * @param  string  $name
      * @return mixed
      *
      * @throws InvalidNameException

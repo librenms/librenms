@@ -137,7 +137,6 @@ class AlertRule extends BaseModel
 
     /**
      * @param  Builder<AlertRule>  $query
-     * @param  Device  $device
      * @return Builder<AlertRule>
      */
     protected function scopeForDevice(Builder $query, Device $device): Builder

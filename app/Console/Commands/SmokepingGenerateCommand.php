@@ -168,7 +168,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Bring together the probe lists
      *
      * @param  int  $probeCount  Number of processes to create
-     * @param  Binaries  $binaries
      * @return array
      */
     public function assembleProbes($probeCount, Binaries $binaries)

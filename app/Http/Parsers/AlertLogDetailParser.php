@@ -19,7 +19,6 @@ class AlertLogDetailParser
     /**
      * Parse alert details into structured array
      *
-     * @param  array  $alert_details
      * @return array{sections: array<int, array{title?: string, items: array<int, array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}>}>}
      */
     public function parse(array $alert_details): array
@@ -61,9 +60,6 @@ class AlertLogDetailParser
     /**
      * Parse a single item using available parsers or fallback
      *
-     * @param  int  $row
-     * @param  array  $alert_detail
-     * @param  string|null  $type
      * @return array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}
      */
     private function parseItem(int $row, array $alert_detail, ?string $type = null): array

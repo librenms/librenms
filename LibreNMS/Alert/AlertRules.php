@@ -96,8 +96,6 @@ readonly class AlertRules
 
     /**
      * Process a single alert rule for a device.
-     *
-     * @param  AlertRule  $rule
      */
     private function processRule(AlertRule $rule): void
     {

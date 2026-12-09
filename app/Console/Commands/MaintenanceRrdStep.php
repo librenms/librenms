@@ -116,8 +116,6 @@ class MaintenanceRrdStep extends LnmsCommand
     }
 
     /**
-     * @param  string  $hostname
-     * @param  RrdProcess  $rrdProcess
      * @return string[]
      *
      * @throws RrdException

@@ -202,8 +202,6 @@ class SetConfigCommand extends LnmsCommand
     }
 
     /**
-     * @param  string  $os
-     * @param  string  $setting
      * @param  mixed  $value
      *
      * @throws ValidationException

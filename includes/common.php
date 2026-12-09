@@ -293,9 +293,6 @@ function mw_to_dbm($value)
 }
 
 /**
- * @param  mixed  $value
- * @param  mixed  $default
- * @param  int|null  $min
  * @return mixed
  */
 function set_null(mixed $value, mixed $default = null, ?int $min = null)

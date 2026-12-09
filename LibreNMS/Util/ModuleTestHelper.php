@@ -59,10 +59,6 @@ class ModuleTestHelper
 
     /**
      * ModuleTester constructor.
-     *
-     * @param  ModuleList  $modules
-     * @param  string  $os
-     * @param  string  $variant
      */
     public function __construct(private readonly ModuleList $modules, string $os, string $variant = '')
     {
@@ -190,7 +186,6 @@ class ModuleTestHelper
      * Generate a module list.  Try to take dependencies into account.
      * Probably needs to be more robust
      *
-     * @param  array  $modules
      * @return array<string, bool|string[]>
      *
      * @throws InvalidModuleException
