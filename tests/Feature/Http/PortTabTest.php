@@ -85,7 +85,7 @@ final class PortTabTest extends TestCase
     {
         $port = $this->port(['ifIndex' => 1]);
         $device = $port->device;
-        $other = Port::factory()->create(['device_id' => $device->device_id, 'ifIndex' => 2, 'ifDescr' => 'eth2', 'ifVlan' => 10]);
+        Port::factory()->create(['device_id' => $device->device_id, 'ifIndex' => 2, 'ifDescr' => 'eth2', 'ifVlan' => 10]);
         $device->vlans()->create(['vlan_vlan' => 10, 'vlan_name' => 'Users <10>', 'vlan_domain' => 1]);
         PortVlan::create(['device_id' => $device->device_id, 'port_id' => $port->port_id, 'vlan' => 10, 'state' => 'forwarding', 'untagged' => 0, 'baseport' => 1, 'priority' => 0, 'cost' => 4]);
 

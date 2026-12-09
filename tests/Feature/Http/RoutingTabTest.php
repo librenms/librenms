@@ -274,7 +274,7 @@ class RoutingTabTest extends TestCase
     public function testAuthorizedUserCanSeeBgpAfiPrefixesMenuWhenAvailable(): void
     {
         $device = Device::factory()->create(['bgpLocalAs' => 65000]);
-        $peer = \App\Models\BgpPeer::factory()->for($device)->create([
+        \App\Models\BgpPeer::factory()->for($device)->create([
             'bgpPeerIdentifier' => '192.0.2.1',
             'bgpPeerRemoteAs' => 65001,
         ]);
@@ -343,7 +343,7 @@ class RoutingTabTest extends TestCase
     public function testAuthorizedUserCanSeeBgpMacAccountingTrafficMenuWhenAvailable(): void
     {
         $device = Device::factory()->create(['bgpLocalAs' => 65000]);
-        $peer = \App\Models\BgpPeer::factory()->for($device)->create([
+        \App\Models\BgpPeer::factory()->for($device)->create([
             'bgpPeerIdentifier' => '192.0.2.1',
             'bgpPeerRemoteAs' => 65001,
         ]);
@@ -377,7 +377,7 @@ class RoutingTabTest extends TestCase
     public function testAuthorizedUserCanRenderRoutingMplsTab(): void
     {
         $device = Device::factory()->create();
-        $vrf = \App\Models\Vrf::factory()->for($device)->create([
+        \App\Models\Vrf::factory()->for($device)->create([
             'vrf_name' => 'VRF_MPLS_TEST',
             'vrf_oid' => '100',
         ]);
@@ -651,11 +651,11 @@ class RoutingTabTest extends TestCase
             'ipv4_address' => '10.255.255.99',
         ]);
 
-        $instance = \App\Models\OspfInstance::factory()->for($device)->create([
+        \App\Models\OspfInstance::factory()->for($device)->create([
             'ospfRouterId' => '10.255.255.10',
             'ospfAdminStat' => 'enabled',
         ]);
-        $area = \App\Models\OspfArea::factory()->for($device)->create([
+        \App\Models\OspfArea::factory()->for($device)->create([
             'ospfAreaId' => '0.0.0.1',
         ]);
         $port1 = \App\Models\Port::factory()->for($device)->create(['ifDescr' => 'eth1']);

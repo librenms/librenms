@@ -1057,7 +1057,7 @@ class AlertRulesTest extends TestCase
     public function testRunRulesHandlesQueryError(): void
     {
         $device = Device::factory()->create();
-        $rule = AlertRule::factory()->create([
+        AlertRule::factory()->create([
             'query' => 'SELECT invalid_column FROM devices WHERE device_id = ?',
         ]);
 
