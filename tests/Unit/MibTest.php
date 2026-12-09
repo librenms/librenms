@@ -146,8 +146,6 @@ final class MibTest extends TestCase
 
     /**
      * Data provider: returns all MIB directories (main dir + subdirectories)
-     *
-     * @return array
      */
     public static function mibDirs(): array
     {

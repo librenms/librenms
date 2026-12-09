@@ -98,7 +98,6 @@ class Graph
      *
      * @param  string  $type
      * @param  ?Device  $device
-     * @return array
      */
     public static function getSubtypes(string $type, ?Device $device = null): array
     {

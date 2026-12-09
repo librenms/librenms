@@ -60,8 +60,6 @@ readonly class AlertRules
 
     /**
      * Run all alert rules for the given device.
-     *
-     * @return bool
      */
     public function run(): bool
     {

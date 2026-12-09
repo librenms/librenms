@@ -41,7 +41,6 @@ class AdvaNetThresholdCrossingAlert implements SnmptrapHandler
      *
      * @param  Device  $device
      * @param  Trap  $trap
-     * @return void
      */
     public function handle(Device $device, Trap $trap): void
     {

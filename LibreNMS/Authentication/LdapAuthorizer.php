@@ -257,8 +257,6 @@ class LdapAuthorizer extends AuthorizerBase
      * Get the full dn with auth_ldap_prefix and auth_ldap_suffix
      *
      * @internal
-     *
-     * @return string
      */
     protected function getFullDn($username): string
     {
@@ -326,7 +324,6 @@ class LdapAuthorizer extends AuthorizerBase
 
     /**
      * @param  array  $entry  ldap entry array
-     * @return array
      */
     private function ldapToUser(array $entry): array
     {

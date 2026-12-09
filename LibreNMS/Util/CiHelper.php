@@ -151,8 +151,6 @@ class CiHelper
 
     /**
      * Confirm that all possible checks have been completed
-     *
-     * @return bool
      */
     public function allChecksComplete(): bool
     {
@@ -383,7 +381,6 @@ class CiHelper
      * @param  array  $command
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
-     * @return int
      */
     private function execute(string $name, $command, $silence = false, $env = null): int
     {

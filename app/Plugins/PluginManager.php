@@ -58,7 +58,6 @@ class PluginManager implements PluginManagerInterface
      * @param  string  $pluginName
      * @param  string  $hookType
      * @param  string  $implementationClass
-     * @return bool
      */
     public function publishHook(string $pluginName, string $hookType, string $implementationClass): bool
     {
@@ -91,7 +90,6 @@ class PluginManager implements PluginManagerInterface
      * @param  string  $hookType
      * @param  array  $args
      * @param  string|null  $plugin  only for this plugin if set
-     * @return bool
      */
     public function hasHooks(string $hookType, array $args = [], ?string $plugin = null): bool
     {
@@ -106,7 +104,6 @@ class PluginManager implements PluginManagerInterface
      * @param  string  $hookType
      * @param  array  $args
      * @param  string|null  $plugin  only for this plugin if set
-     * @return array
      */
     public function call(string $hookType, array $args = [], ?string $plugin = null): array
     {
@@ -135,7 +132,6 @@ class PluginManager implements PluginManagerInterface
      * One plugin shares the settings across all hooks
      *
      * @param  string  $pluginName
-     * @return array
      */
     public function getSettings(string $pluginName): array
     {
@@ -147,7 +143,6 @@ class PluginManager implements PluginManagerInterface
      *
      * @param  string  $pluginName
      * @param  array  $settings
-     * @return bool
      */
     public function setSettings(string $pluginName, array $settings): bool
     {
@@ -162,7 +157,6 @@ class PluginManager implements PluginManagerInterface
      * Does not create a DB entry if it does not exist.
      *
      * @param  string  $pluginName
-     * @return bool
      */
     public function pluginExists(string $pluginName): bool
     {
@@ -174,7 +168,6 @@ class PluginManager implements PluginManagerInterface
      * Creates DB entry if one does not exist yet.
      *
      * @param  string  $pluginName
-     * @return bool
      */
     public function pluginEnabled(string $pluginName): bool
     {
