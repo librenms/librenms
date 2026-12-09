@@ -82,10 +82,22 @@ class Rrd extends BaseDatastore
             return;
         }
 
+        $metric = $meta['metric'] ?? null;
+
+        // a metric spread over several files is written a file at a time, in the directory of the device
+        $layout = $metric instanceof MetricIdentity ? app(MetricNames::class)->rrdLayoutOf($metric) : null;
+        if ($layout !== null) {
+            unset($meta['metric']);
+            foreach ($layout->writesOf($metric, $fields) as $write) {
+                $this->write($measurement, $write['values'], $tags, ['rrd_name' => $write['rrd_name'], 'rrd_def' => $write['definition']] + $meta);
+            }
+
+            return;
+        }
+
         $device_model = $this->getDevice($meta);
 
         $rrd_name = $meta['rrd_name'] ?? $measurement;
-        $metric = $meta['metric'] ?? null;
         if ($metric instanceof MetricIdentity) {
             self::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
             $rrd = $this->metricName($metric);

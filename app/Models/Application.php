@@ -54,10 +54,13 @@ class Application extends DeviceRelatedModel
 
     /**
      * The metric of the application poller, kept in app-<app_type>-<app_id>.rrd by rrd
+     * unless the application spreads it over several files, see ApplicationDefinition::rrdLayout()
+     *
+     * @param  array<string, scalar>  $tags  what tells the series of the application apart, such as ['oslvm' => 'www1']
      */
-    public function metricIdentity(): MetricIdentity
+    public function metricIdentity(array $tags = []): MetricIdentity
     {
-        return new MetricIdentity('app', ['hostname' => (string) $this->device?->hostname, 'name' => $this->app_type, 'app_id' => $this->app_id]);
+        return new MetricIdentity('app', ['hostname' => (string) $this->device?->hostname, 'name' => $this->app_type, 'app_id' => $this->app_id, ...$tags]);
     }
 
     public function definition(): ApplicationDefinition

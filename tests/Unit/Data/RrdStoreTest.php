@@ -2,9 +2,13 @@
 
 namespace LibreNMS\Tests\Unit\Data;
 
+use App\Data\TimeSeries\MetricIdentity;
+use App\Data\TimeSeries\RrdFile;
+use App\Data\TimeSeries\RrdLayout;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Eventlog;
+use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\RrdCachedConnectionException;
 use LibreNMS\Exceptions\RrdException;
@@ -78,6 +82,38 @@ final class RrdStoreTest extends TestCase
         $this->backend->shouldReceive('create')->never();
 
         (new Rrd)->write('test', ['a' => 5], [], ['device' => $this->device, 'rrd_def' => $definition]);
+    }
+
+    public function testCanonicalOslvMonitorKeepsAFilePerStat(): void
+    {
+        LibrenmsConfig::set('datastore.canonical_metrics', true);
+        $metric = new MetricIdentity('app', ['hostname' => 'rrd-store-test', 'name' => 'oslv_monitor', 'app_id' => 5]);
+        $this->backend->shouldReceive('update')->once()->ordered()
+            ->with(Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/app-oslv_monitor-5-totals_rss.rrd'), [100], null);
+        $this->backend->shouldReceive('update')->once()->ordered()
+            ->with(Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/app-oslv_monitor-5-totals_vsz.rrd'), [200], null);
+
+        (new Rrd)->write('app', ['rss' => 100, 'vsz' => 200], $metric->tags, ['device' => $this->device, 'metric' => $metric]);
+    }
+
+    public function testCanonicalMetricsKeepFilesHoldingSeveralFields(): void
+    {
+        LibrenmsConfig::set('datastore.canonical_metrics', true);
+        $metric = new MetricIdentity('app', ['hostname' => 'rrd-store-test', 'name' => 'example', 'app_id' => 5]);
+        $names = Mockery::mock(MetricNames::class)->makePartial();
+        $names->shouldReceive('rrdLayoutOf')->andReturn(new RrdLayout([
+            RrdFile::of(['app', '{name}', '{app_id}', 'mem'], ['rss' => 'rss', 'copy-on-write-faults' => 'cow_faults'],
+                RrdDefinition::make()->addDataset('rss', 'GAUGE', 0)->addDataset('cow_faults', 'DERIVE', 0)),
+            RrdFile::of(['app', '{name}', '{app_id}', 'io'], ['read' => 'read'], RrdDefinition::make()->addDataset('read', 'DERIVE', 0)),
+        ]));
+        $this->app->instance(MetricNames::class, $names);
+        // values follow the order of the datasets of each file
+        $this->backend->shouldReceive('update')->once()->ordered()
+            ->with(Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/app-example-5-mem.rrd'), [1, 3], null);
+        $this->backend->shouldReceive('update')->once()->ordered()
+            ->with(Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/app-example-5-io.rrd'), [2], null);
+
+        (new Rrd)->write('app', ['copy-on-write-faults' => 3, 'read' => 2, 'rss' => 1], $metric->tags, ['device' => $this->device, 'metric' => $metric]);
     }
 
     /** @return array<string, array{bool}> */

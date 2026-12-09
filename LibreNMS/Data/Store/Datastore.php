@@ -150,6 +150,18 @@ class Datastore implements WriteInterface, DataStorageInterface
             if ($rrdName = $legacy->rrdNameOf($metric)) {
                 $meta['rrd_name'] = $rrdName;
             }
+
+            // a metric spread over several rrd files was written a file at a time, its fields named after their datasets
+            $layout = $this->metricNames->rrdLayoutOf($metric);
+            if ($layout !== null) {
+                foreach ($layout->writesOf($metric, $fields) as $write) {
+                    foreach ($this->stores as $store) {
+                        $store->write($measurement, $write['values'], $tags, ['rrd_name' => $write['rrd_name'], 'rrd_def' => $write['definition']] + $meta);
+                    }
+                }
+
+                return;
+            }
         } elseif ($metric instanceof MetricIdentity) {
             $tags = $this->metricNames->tagsOf($metric);
         }

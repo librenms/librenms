@@ -29,7 +29,7 @@ class RrdSeriesDefinitionTest extends TestCase
         parent::setUp();
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
         $this->rrdFiles = Mockery::mock(RrdFileResolver::class);
-        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn('host/test.rrd')->byDefault();
+        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric, Mockery::any())->andReturn('host/test.rrd')->byDefault();
         LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()->andReturn(['FF0000']);
@@ -234,7 +234,7 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_sums_add_up_series_listed_before_them(): void
     {
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
-        $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($missing, Mockery::any())->andReturn(null);
 
         $definition = $this->build([
             'a' => new DataSeries($this->metric, 'a', 'A', scale: 8),
@@ -360,7 +360,7 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_colors_go_only_to_drawn_series_and_vary_per_role(): void
     {
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
-        $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($missing, Mockery::any())->andReturn(null);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.greens')->andReturn(['00AA00', '00BB00']);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.purples')->andReturn(['AA00AA', 'BB00BB']);
 
@@ -415,7 +415,7 @@ class RrdSeriesDefinitionTest extends TestCase
     {
         LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
-        $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($missing, Mockery::any())->andReturn(null);
         $legendOnly = new SeriesStyle(invert: true, legendOnly: true);
 
         $definition = $this->build([
@@ -490,7 +490,7 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_it_skips_series_without_an_rrd_file(): void
     {
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
-        $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($missing, Mockery::any())->andReturn(null);
 
         $definition = $this->build([
             'gone' => new DataSeries($missing, 'a', 'Gone'),
@@ -501,10 +501,46 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertEmpty(preg_grep('/Gone/', $definition));
     }
 
+    public function test_metrics_in_a_file_per_field_read_each_field_from_its_file(): void
+    {
+        $oslv = $this->oslvMonitorTotals();
+
+        $definition = $this->build(['rss' => new DataSeries($oslv, 'rss', 'RSS')]);
+
+        $this->assertContains('DEF:ds0=host/app-oslv_monitor-5-totals_rss.rrd:data:AVERAGE', $definition);
+        $this->assertContains('DEF:ds0max=host/app-oslv_monitor-5-totals_rss.rrd:data:MAX', $definition);
+    }
+
+    public function test_formulas_read_fields_kept_in_different_files(): void
+    {
+        $oslv = $this->oslvMonitorTotals();
+
+        $definition = $this->build(['time' => new DataSeries($oslv, new Formula('user-time', 'system-time', '+'), 'Time')]);
+
+        $this->assertSame([
+            'DEF:ds00f=host/app-oslv_monitor-5-totals_user-time.rrd:data:AVERAGE',
+            'DEF:ds01f=host/app-oslv_monitor-5-totals_system-time.rrd:data:AVERAGE',
+            'CDEF:ds0=ds00f,ds01f,+',
+        ], array_slice($definition, 2, 3));
+    }
+
+    public function test_it_skips_series_missing_the_file_of_any_of_its_fields(): void
+    {
+        $oslv = $this->oslvMonitorTotals(missing: 'system-time');
+
+        $definition = $this->build([
+            'time' => new DataSeries($oslv, new Formula('user-time', 'system-time', '+'), 'Time'),
+            'rss' => new DataSeries($oslv, 'rss', 'RSS'),
+        ]);
+
+        $this->assertContains('DEF:ds0=host/app-oslv_monitor-5-totals_rss.rrd:data:AVERAGE', $definition);
+        $this->assertEmpty(preg_grep('/time/', $definition));
+    }
+
     public function test_stack_average_divides_by_the_series_with_rrd_files(): void
     {
         $missing = new MetricIdentity('test-metric', ['hostname' => 'localhost', 'index' => 3]);
-        $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($missing, Mockery::any())->andReturn(null);
         $style = new SeriesStyle(stacked: true, stackAverage: true);
 
         $definition = $this->build([
@@ -520,12 +556,24 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_it_reports_no_data_when_no_series_has_an_rrd_file(): void
     {
-        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn(null);
+        $this->rrdFiles->shouldReceive('pathFor')->with($this->metric, Mockery::any())->andReturn(null);
 
         $this->expectException(NoGraphData::class);
         $this->expectExceptionMessageIsOrContains('No Data files');
 
         $this->build(['a' => new DataSeries($this->metric, 'a', 'A')]);
+    }
+
+    /**
+     * The oslv_monitor totals, which rrd keeps a file per stat, each file existing except the one of $missing
+     */
+    private function oslvMonitorTotals(?string $missing = null): MetricIdentity
+    {
+        $metric = new MetricIdentity('app', ['hostname' => 'localhost', 'name' => 'oslv_monitor', 'app_id' => 5]);
+        $this->rrdFiles->shouldReceive('pathFor')->with($metric, Mockery::any())
+            ->andReturnUsing(fn ($metric, $field) => $field === $missing ? null : "host/app-oslv_monitor-5-totals_$field.rrd");
+
+        return $metric;
     }
 
     /**
