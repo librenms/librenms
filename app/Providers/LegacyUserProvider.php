@@ -226,7 +226,8 @@ class LegacyUserProvider implements UserProvider
         $new_user = array_filter($new_user, fn ($var) => ! is_null($var));
 
         // always create an entry in the users table, but separate by type
-        $user = User::thisAuth()->firstOrNew(['username' => $username], $new_user);
+        // look up the username the authorizer resolved, it can differ from the login (http_auth_guest)
+        $user = User::thisAuth()->firstOrNew(['username' => $new_user['username'] ?? $username], $new_user);
         /** @var User $user */
         $user->fill($new_user); // fill all attributes
         $user->auth_type = $type; // doing this here in case it was null (legacy)
