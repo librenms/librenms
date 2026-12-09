@@ -45,7 +45,7 @@ abstract class SelectController extends PaginatedAjaxController
     protected ?string $idField = null;
     protected ?string $textField = null;
 
-    final protected function baseRules()
+    final protected function baseRules(): array
     {
         return [
             'limit' => 'int',

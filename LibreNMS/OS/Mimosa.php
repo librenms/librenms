@@ -51,7 +51,7 @@ class Mimosa extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessErrorRatio()
+    public function discoverWirelessErrorRatio(): array
     {
         $tx_oid = '.1.3.6.1.4.1.43356.2.1.2.7.3.0'; // MIMOSA-NETWORKS-BFIVE-MIB::mimosaPerTxRate
         $rx_oid = '.1.3.6.1.4.1.43356.2.1.2.7.4.0'; // MIMOSA-NETWORKS-BFIVE-MIB::mimosaPerRxRate

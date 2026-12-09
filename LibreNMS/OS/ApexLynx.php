@@ -42,7 +42,7 @@ class ApexLynx extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         // GIGA-PLUS-MIB::rfTxFrequencyInt, rfRxFrequencyInt
         $txoid = '.1.3.6.1.4.1.5454.1.80.3.1.1.2.0';
