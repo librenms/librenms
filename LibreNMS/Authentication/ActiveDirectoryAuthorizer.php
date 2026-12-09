@@ -61,7 +61,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         throw new AuthenticationException(ldap_error($this->ldap_connection));
     }
 
-    protected function userInGroup($username, $groupname)
+    protected function userInGroup($username, $groupname): bool
     {
         $connection = $this->getConnection();
 

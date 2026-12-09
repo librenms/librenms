@@ -154,21 +154,21 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->type;
     }
 
-    public function hasDescription()
+    public function hasDescription(): bool
     {
         $key = $this->descriptionTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasHelp()
+    public function hasHelp(): bool
     {
         $key = $this->helpTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasUnits()
+    public function hasUnits(): bool
     {
         return isset($this->units);
     }
@@ -207,7 +207,7 @@ class DynamicConfigItem implements \ArrayAccess
         return get_object_vars($this);
     }
 
-    public function isValid()
+    public function isValid(): bool
     {
         return ($this->group == '' || $this->type) && ! $this->hidden && ! $this->disabled;
     }

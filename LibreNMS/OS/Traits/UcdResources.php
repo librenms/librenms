@@ -165,7 +165,7 @@ trait UcdResources
         });
     }
 
-    private function oidValid($data, $oid)
+    private function oidValid($data, $oid): bool
     {
         return isset($data[0][$oid]) && $data[0][$oid] !== 'NULL';
     }

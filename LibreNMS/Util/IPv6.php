@@ -73,9 +73,8 @@ class IPv6 extends IP
      *
      * @param  string  $ipv6
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv6, $exclude_reserved = false)
+    public static function isValid($ipv6, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV6;
         if ($exclude_reserved) {
@@ -85,10 +84,7 @@ class IPv6 extends IP
         return filter_var($ipv6, FILTER_VALIDATE_IP, $filter) !== false;
     }
 
-    /**
-     * @return bool
-     */
-    public function isLinkLocal()
+    public function isLinkLocal(): bool
     {
         return str_starts_with($this->uncompressed(), 'fe80:0000:0000:0000:');
     }

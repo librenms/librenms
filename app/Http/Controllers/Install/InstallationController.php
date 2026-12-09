@@ -96,7 +96,7 @@ class InstallationController extends Controller
         }
     }
 
-    final protected function stepCompleted(string $step)
+    final protected function stepCompleted(string $step): bool
     {
         return (bool) session("install.$step");
     }

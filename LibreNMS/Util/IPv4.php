@@ -53,9 +53,8 @@ class IPv4 extends IP
      *
      * @param  string  $ipv4
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv4, $exclude_reserved = false)
+    public static function isValid($ipv4, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV4;
         if ($exclude_reserved) {
@@ -105,7 +104,7 @@ class IPv4 extends IP
      * @param  string  $network  should be in cidr format.
      * @return mixed
      */
-    public function inNetwork($network)
+    public function inNetwork($network): bool
     {
         try {
             [$net, $cidr] = $this->extractCidr($network);

@@ -127,17 +127,17 @@ class Smokeping
         return $data;
     }
 
-    public function hasGraphs()
+    public function hasGraphs(): bool
     {
         return $this->hasInGraph() || $this->hasOutGraph();
     }
 
-    public function hasInGraph()
+    public function hasInGraph(): bool
     {
         return ! empty($this->getFiles()['in'][$this->device->hostname]);
     }
 
-    public function hasOutGraph()
+    public function hasOutGraph(): bool
     {
         return ! empty($this->getFiles()['out'][$this->device->hostname]);
     }

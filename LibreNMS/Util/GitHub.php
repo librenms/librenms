@@ -341,11 +341,9 @@ GRAPHQL;
     }
 
     /**
-     * @return bool
-     *
      * @throws Exception
      */
-    public function createRelease()
+    public function createRelease(): bool
     {
         // push the changelog and version bump
         $this->pushFileContents($this->file, file_get_contents($this->file), "Changelog for $this->tag");

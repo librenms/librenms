@@ -170,7 +170,7 @@ final class AuthLocalFallbackTest extends DBTestCase
                 return true;
             }
 
-            public function userExists($username, $throw_exception = false)
+            public function userExists($username, $throw_exception = false): bool
             {
                 return isset($this->users[$username]);
             }

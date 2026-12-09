@@ -190,9 +190,8 @@ class RrdDefinition implements \Stringable
      * Check if the give dataset name is valid for this definition
      *
      * @param  string  $name
-     * @return bool
      */
-    public function isValidDataset($name)
+    public function isValidDataset($name): bool
     {
         return $this->skipNameCheck || isset($this->dataSets[$this->escapeName($name)]);
     }

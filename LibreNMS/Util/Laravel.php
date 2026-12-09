@@ -75,7 +75,7 @@ class Laravel
         }
     }
 
-    public static function isBooted()
+    public static function isBooted(): bool
     {
         return function_exists('app') && ! empty(app()->isAlias(\Illuminate\Foundation\Application::class)) && app()->isBooted();
     }

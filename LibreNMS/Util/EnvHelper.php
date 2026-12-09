@@ -213,10 +213,8 @@ class EnvHelper
 
     /**
      * Detect if LibreNMS is installed from the official Docker image.
-     *
-     * @return bool
      */
-    public static function librenmsDocker()
+    public static function librenmsDocker(): bool
     {
         return getenv('LIBRENMS_DOCKER') === '1';
     }
