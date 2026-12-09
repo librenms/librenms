@@ -56,11 +56,35 @@ class Trap
         $this->ip = $matches[1] ?? '';
 
         // parse the oid data
-        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line) {
-            [$oid, $data] = explode(' ', $line, 2);
+        // a quoted string value may contain line breaks, so join its lines back together
+        $oid_data = [];
+        $oid = null;
+        $in_string = false;
+        foreach ($lines as $line) {
+            if ($in_string) {
+                $oid_data[$oid] .= PHP_EOL . $line;
+                $in_string = ! self::endsQuotedString($line);
+                continue;
+            }
 
-            return [$oid => trim($data, '"')];
-        });
+            if (trim($line) === '') {
+                continue;
+            }
+
+            [$oid, $data] = array_pad(explode(' ', $line, 2), 2, '');
+            $oid_data[$oid] = $data;
+            $in_string = str_starts_with($data, '"') && ! self::endsQuotedString(substr($data, 1));
+        }
+
+        $this->oid_data = new Collection($oid_data)->map(fn ($data) => trim($data, '"'));
+    }
+
+    /**
+     * Check if this text closes a quoted string: it ends with a quote that is not escaped
+     */
+    private static function endsQuotedString(string $text): bool
+    {
+        return (bool) preg_match('/(?<!\\\\)(?:\\\\\\\\)*"$/', rtrim($text));
     }
 
     /**
