@@ -132,6 +132,14 @@ Create a file called `/etc/rsyslog.d/30-librenms.conf`and add the following depe
     *.* :omprog:;librenms
     ```
 
+`syslog.php` runs as the user rsyslog runs as. On Ubuntu that is `syslog`
+(`$PrivDropToUser syslog` in `/etc/rsyslog.conf`), not `librenms`. That
+user needs read access to all of the LibreNMS code under `/opt/librenms`. If
+it cannot read a file it needs, `syslog.php` exits at startup and rsyslog
+drops the messages. The check in
+[SNMP trap handling](SNMP-Trap-Handler.md#permissions-for-the-trap-handler)
+works here too, with `syslog` in place of `Debian-snmp`.
+
 If your rsyslog server is receiving messages relayed by another syslog
 server, replace `%fromhost%` with `%hostname%`, because
 `fromhost` is the host the message was received from, not the host
