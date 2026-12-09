@@ -157,7 +157,7 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function getColumnType($type)
+    private function getColumnType($type): ?string
     {
         if (Str::startsWith($type, ['varchar', 'text', 'double', 'float'])) {
             return 'string';
