@@ -43,7 +43,7 @@ class Sensor
     use SyncsModels;
 
     /** @var Collection<int, \App\Models\Sensor> */
-    private Collection $models;
+    private readonly Collection $models;
     /** @var bool[] */
     private array $discovered = [];
     private string $relationship = 'sensors';
