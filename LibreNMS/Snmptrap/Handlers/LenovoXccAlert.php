@@ -46,7 +46,7 @@ class LenovoXccAlert implements SnmptrapHandler
      *
      * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $message = $trap->getOidData($trap->findOid('LENOVO-XCC-ALERT-MIB::altMsgText'));
 
@@ -61,7 +61,9 @@ class LenovoXccAlert implements SnmptrapHandler
             $message .= " ($event_id)";
         }
 
-        $severity = match ($trap->getOidData($trap->findOid('LENOVO-XCC-ALERT-MIB::altPriority'))) {
+        $priority = preg_replace('/\D/', '', $trap->getOidData($trap->findOid('LENOVO-XCC-ALERT-MIB::altPriority'))) ?? '';
+
+        $severity = match ($priority) {
             '0' => Severity::Error,
             '2' => Severity::Warning,
             '8' => Severity::Ok,

@@ -196,4 +196,33 @@ SNMPv2-MIB::snmpTrapEnterprise.0 LENOVO-XCC-ALERT-MIB::lenovoXCCAlertMIB",
             );
         }
     }
+
+    /**
+     * Test LenovoXccAlert.php with priority values qualified by their snmptrapd type
+     */
+    public function testTypedPriorityValues(): void
+    {
+        $device = Device::factory()->create();
+
+        foreach ([['INTEGER: 0', Severity::Error], ['= INTEGER: 2', Severity::Warning], ['INTEGER: 8', Severity::Ok]] as [$priority, $severity]) {
+            $this->assertTrapLogsMessage("$device->hostname
+UDP: [$device->ip]:44298->[192.0.2.1]:162
+SNMPv2-MIB::snmpTrapOID.0 LENOVO-XCC-ALERT-MIB::lenovoSpTrapAppS
+DISMAN-EVENT-MIB::sysUpTimeInstance 130:0:33:44.44
+LENOVO-XCC-ALERT-MIB::altDateTime Tue Dec  8 09:19:25 2026
+LENOVO-XCC-ALERT-MIB::altMsgIDPrefix System - Other
+LENOVO-XCC-ALERT-MIB::altPriority $priority
+LENOVO-XCC-ALERT-MIB::altMsgText Sensor SMM Mode has asserted.
+LENOVO-XCC-ALERT-MIB::altCommonEventID FQXSPUN0009I
+LENOVO-XCC-ALERT-MIB::altDetectorID XCC
+SNMP-COMMUNITY-MIB::snmpTrapAddress.0 $device->ip
+SNMP-COMMUNITY-MIB::snmpTrapCommunity.0 public
+SNMPv2-MIB::snmpTrapEnterprise.0 LENOVO-XCC-ALERT-MIB::lenovoXCCAlertMIB",
+                'Sensor SMM Mode has asserted. (FQXSPUN0009I)',
+                'Could not handle LENOVO-XCC-ALERT-MIB::lenovoSpTrapAppS trap',
+                [$severity],
+                $device
+            );
+        }
+    }
 }
