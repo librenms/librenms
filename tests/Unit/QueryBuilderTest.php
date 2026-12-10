@@ -207,6 +207,17 @@ final class QueryBuilderTest extends TestCase
         $this->assertStringNotContainsString('OCTET_LENGTH', $query->toSql());
     }
 
+    public function testCidrRejectsNonIpField(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.hostname', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertStringNotContainsString('OCTET_LENGTH', $query->toSql());
+    }
+
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

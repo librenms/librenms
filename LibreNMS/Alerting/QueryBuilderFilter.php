@@ -32,6 +32,13 @@ use LibreNMS\DB\Schema;
 
 class QueryBuilderFilter implements \JsonSerializable
 {
+    /**
+     * Fields that support the CIDR operators (in_cidr, not_in_cidr)
+     *
+     * @var list<string>
+     */
+    public const CIDR_FIELDS = ['devices.ip'];
+
     private static array $table_blacklist = [
         'alert_device_map',
         'alert_faults',
@@ -157,12 +164,14 @@ class QueryBuilderFilter implements \JsonSerializable
         }
 
         if ($this->context == 'group') {
-            // devices.ip is stored binary and skipped above, but it can be matched against CIDR networks
-            $this->filter['devices.ip'] = [
-                'id' => 'devices.ip',
-                'type' => 'string',
-                'operators' => ['in_cidr', 'not_in_cidr', 'is_null', 'is_not_null'],
-            ];
+            // CIDR fields are stored binary and skipped above, but they can be matched against networks
+            foreach (self::CIDR_FIELDS as $cidr_field) {
+                $this->filter[$cidr_field] = [
+                    'id' => $cidr_field,
+                    'type' => 'string',
+                    'operators' => ['in_cidr', 'not_in_cidr', 'is_null', 'is_not_null'],
+                ];
+            }
         }
     }
 

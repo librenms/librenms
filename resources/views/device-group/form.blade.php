@@ -85,8 +85,8 @@
             {type: 'greater_or_equal', nb_inputs: 1, multiple: false, apply_to: ['string', 'number', 'datetime']},
             {type: 'regex', nb_inputs: 1, multiple: false, apply_to: ['string', 'number']},
             {type: 'not_regex', nb_inputs: 1, multiple: false, apply_to: ['string', 'number']},
-            {type: 'in_cidr', nb_inputs: 1, multiple: false, apply_to: ['string']},
-            {type: 'not_in_cidr', nb_inputs: 1, multiple: false, apply_to: ['string']}
+            {type: 'in_cidr', nb_inputs: 1, multiple: false, apply_to: []},
+            {type: 'not_in_cidr', nb_inputs: 1, multiple: false, apply_to: []}
         ],
         lang: {
             operators: {

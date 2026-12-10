@@ -161,7 +161,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 break;
             case 'in_cidr':
             case 'not_in_cidr':
-                if (! is_string($field) || ! preg_match('/^\w+\.\w+$/', $field)) {
+                if (! in_array($field, QueryBuilderFilter::CIDR_FIELDS, true)) {
                     Log::error('Invalid field for CIDR operation: ' . (is_string($field) ? $field : gettype($field)));
 
                     break;
