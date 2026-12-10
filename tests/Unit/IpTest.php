@@ -296,6 +296,15 @@ final class IpTest extends TestCase
             [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.9')],
             IP::parseRange('192.0.2.9-192.0.2.5')
         );
+        // ranges whose packed form looks like a number are still ordered bytewise
+        $this->assertSame(
+            [(string) inet_pton('49.101.53.48'), (string) inet_pton('57.57.57.57')],
+            IP::parseRange('49.101.53.48-57.57.57.57')
+        );
+        $this->assertSame(
+            [(string) inet_pton('49.101.53.48'), (string) inet_pton('57.57.57.57')],
+            IP::parseRange('57.57.57.57-49.101.53.48')
+        );
         // ipv6
         $this->assertSame(
             [(string) inet_pton('2001:db8::'), (string) inet_pton('2001:db8:ffff:ffff:ffff:ffff:ffff:ffff')],

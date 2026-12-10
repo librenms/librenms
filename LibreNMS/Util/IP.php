@@ -161,9 +161,9 @@ abstract class IP implements \IteratorAggregate, \Stringable
                 throw new InvalidIpException("$value is not a valid IP range");
             }
 
-            $packed = [$first->packed(), $last->packed()];
+            $packed = [(string) $first->packed(), (string) $last->packed()];
 
-            return $packed[0] <= $packed[1] ? $packed : [$packed[1], $packed[0]];
+            return strcmp($packed[0], $packed[1]) <= 0 ? $packed : [$packed[1], $packed[0]];
         }
 
         $ip = self::parse($value);
