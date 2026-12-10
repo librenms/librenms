@@ -40,9 +40,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 {
     /**
      * Legacy factory method to initialize and create the Datastore(s)
-     *
-     * @param  array  $options
-     * @return Datastore
      */
     public static function init(array $options = []): Datastore
     {
@@ -81,8 +78,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Disable a datastore for the rest of this run
-     *
-     * @param  string  $name
      */
     public function disable(string $name): void
     {
@@ -168,7 +163,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     private function rrdTagFilter(array &$tags): array
     {
-        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag) => str_starts_with($tag, 'rrd_'));
+        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag): bool => str_starts_with($tag, 'rrd_'));
 
         $tags = $filteredTags; // Update the original array with remaining tags
 
@@ -187,11 +182,9 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Get the measurements for all datastores, keyed by datastore name
-     *
-     * @return Collection
      */
     public function getStats(): Collection
     {
-        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store) => [$store->getName() => $store->getStats()]);
+        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store): array => [$store->getName() => $store->getStats()]);
     }
 }

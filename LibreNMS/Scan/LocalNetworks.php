@@ -83,7 +83,7 @@ class LocalNetworks
 
     private function inContainer(): bool
     {
-        return array_any($this->containerMarkers, fn ($marker) => file_exists($marker));
+        return array_any($this->containerMarkers, fn ($marker): bool => file_exists($marker));
     }
 
     private function network(string $address, string $netmask): ?string

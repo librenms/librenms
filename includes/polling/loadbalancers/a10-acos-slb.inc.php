@@ -43,7 +43,10 @@ if (! empty($components)) {
     // identifiable message alongside it, including the same Component ID so
     // the two can be correlated (or ours read alone, without needing the DB).
     if (! function_exists('acos_slb_log_status_change')) {
-        function acos_slb_log_status_change($device, $id, array $array, $oldStatus)
+        /**
+         * @param  array<string, mixed>  $array
+         */
+        function acos_slb_log_status_change($device, $id, array $array, $oldStatus): void
         {
             if ($oldStatus === $array['status']) {
                 return;
@@ -74,7 +77,7 @@ if (! empty($components)) {
     // setComponentPrefs) so routine counter churn doesn't flood the Eventlog
     // with "Attribute X was modified" entries every poll cycle.
     if (! function_exists('acos_slb_put_l7_rrd')) {
-        function acos_slb_put_l7_rrd($device, $type, $label, $hash, $row)
+        function acos_slb_put_l7_rrd($device, $type, $label, $hash, $row): void
         {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('l7reqs', 'COUNTER', 0)

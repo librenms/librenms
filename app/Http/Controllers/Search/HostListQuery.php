@@ -69,7 +69,7 @@ class HostListQuery
      */
     public function build(string $sort = 'ip', string $direction = 'asc'): QueryBuilder
     {
-        $direction = $direction == 'desc' ? 'desc' : 'asc';
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
         // ends in what makes a row unique, pages and export chunks are separate queries that must agree on the order
         $byIp = "MIN(ip) IS NULL, LENGTH(INET6_ATON(MIN(ip))) $direction, INET6_ATON(MIN(ip)) $direction, {$this->groupKey()}";
 
@@ -165,13 +165,13 @@ class HostListQuery
     {
         return array_values(array_filter(match ($source) {
             'neighbor' => [
-                $this->neighborTable(Ipv4Mac::hasAccess($this->user), 'ipv4_mac', 'ipv4_address', fn (SearchTerm $term) => $term->isIpv4()),
-                $this->neighborTable(Ipv6Nd::hasAccess($this->user), 'ipv6_nd', 'ipv6_address', fn (SearchTerm $term) => $term->isIpv6()),
+                $this->neighborTable(Ipv4Mac::hasAccess($this->user), 'ipv4_mac', 'ipv4_address', fn (SearchTerm $term): bool => $term->isIpv4()),
+                $this->neighborTable(Ipv6Nd::hasAccess($this->user), 'ipv6_nd', 'ipv6_address', fn (SearchTerm $term): bool => $term->isIpv6()),
             ],
             'fdb' => [$this->fdb()],
             'interface' => [
-                $this->interfaceIps(Ipv4Address::hasAccess($this->user), 'ipv4_addresses', 'ipv4_address', fn (SearchTerm $term) => $term->isIpv4()),
-                $this->interfaceIps(Ipv6Address::hasAccess($this->user), 'ipv6_addresses', 'ipv6_address', fn (SearchTerm $term) => $term->isIpv6(), 'ipv6_addresses.ipv6_compressed'),
+                $this->interfaceIps(Ipv4Address::hasAccess($this->user), 'ipv4_addresses', 'ipv4_address', fn (SearchTerm $term): bool => $term->isIpv4()),
+                $this->interfaceIps(Ipv6Address::hasAccess($this->user), 'ipv6_addresses', 'ipv6_address', fn (SearchTerm $term): bool => $term->isIpv6(), 'ipv6_addresses.ipv6_compressed'),
                 $this->interfaceMacs(),
             ],
             'device' => [$this->devices()],
@@ -216,7 +216,7 @@ class HostListQuery
      */
     private function neighborTable(Builder $query, string $table, string $ipColumn, \Closure $isSameFamily): ?QueryBuilder
     {
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $isSameFamily($term) || $term->isAddressLike());
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $isSameFamily($term) || $term->isAddressLike());
         if ($this->cannotMatch($terms)) {
             return null;
         }
@@ -240,7 +240,7 @@ class HostListQuery
     private function fdb(): ?QueryBuilder
     {
         $withNeighbors = $this->isSourceSelected('neighbor');
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $term->isAddressLike() || (! $withNeighbors && $term->isIp()));
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $term->isAddressLike() || (! $withNeighbors && $term->isIp()));
         if ($this->cannotMatch($terms)) {
             return null;
         }
@@ -272,7 +272,7 @@ class HostListQuery
             return null;
         }
 
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term) => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
 
         $query->join('ports', 'ports.port_id', '=', "$table.port_id");
 
@@ -285,13 +285,13 @@ class HostListQuery
      */
     private function interfaceMacs(): ?QueryBuilder
     {
-        $terms = $this->termsWhere(fn (SearchTerm $term) => $term->isAddressLike());
+        $terms = $this->termsWhere(fn (SearchTerm $term): bool => $term->isAddressLike());
         if ($this->cannotMatch($terms) || $this->hasFilter('vlan')) {
             return null;
         }
 
         $query = Port::hasAccess($this->user)->isNotDeleted()->whereNotNull('ports.ifPhysAddress')->where('ports.ifPhysAddress', '!=', '');
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term) => $this->whereMac($q, 'ports.ifPhysAddress', $term));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
         if ($this->isSourceSelected('neighbor')) {
             $this->exceptMacsWithIp($query, 'ports.ifPhysAddress');
         }
@@ -306,7 +306,7 @@ class HostListQuery
 
     private function devices(): ?QueryBuilder
     {
-        if ($this->filteredPorts() !== null || $this->hasFilter('vlan')) {
+        if ($this->filteredPorts() instanceof Builder || $this->hasFilter('vlan')) {
             return null;
         }
 
@@ -350,7 +350,7 @@ class HostListQuery
         }
 
         // a MAC the neighbor tables know is already listed by its IP
-        $macs = array_values(array_filter(array_map(fn (SearchTerm $term) => $term->isFullMac() ? $term->macHex : null, $this->terms)));
+        $macs = array_values(array_filter(array_map(fn (SearchTerm $term): ?string => $term->isFullMac() ? $term->macHex : null, $this->terms)));
         $withIp = Ipv4Mac::hasAccess($this->user)->whereIn('ipv4_mac.mac_address', $macs)->pluck('mac_address')
             ->merge(Ipv6Nd::hasAccess($this->user)->whereIn('ipv6_nd.mac_address', $macs)->pluck('mac_address'));
 
@@ -455,7 +455,7 @@ class HostListQuery
     private function orWhereMac(Builder $query, string $column, SearchTerm $term): void
     {
         if ($term->isAddressLike()) {
-            $query->orWhere(fn (Builder $mac) => $this->whereMac($mac, $column, $term));
+            $query->orWhere(fn (Builder $mac): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($mac, $column, $term));
         }
     }
 
@@ -512,7 +512,7 @@ class HostListQuery
     {
         $ports = $this->filteredPorts();
 
-        return $ports ? $query->whereIn("$table.port_id", $ports) : $query;
+        return $ports instanceof Builder ? $query->whereIn("$table.port_id", $ports) : $query;
     }
 
     /**
@@ -525,7 +525,7 @@ class HostListQuery
     {
         $ports = $this->filteredPorts();
 
-        return $ports ? $query->where(fn (Builder $q) => $q->whereIn("$table.port_id", $ports)
+        return $ports instanceof Builder ? $query->where(fn (Builder $q) => $q->whereIn("$table.port_id", $ports)
             ->orWhereIn("$table.mac_address", PortsFdb::hasAccess($this->user)->whereIn('ports_fdb.port_id', $ports)->select('ports_fdb.mac_address'))) : $query;
     }
 

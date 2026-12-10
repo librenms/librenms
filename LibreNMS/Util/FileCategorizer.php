@@ -38,7 +38,7 @@ class FileCategorizer extends Categorizer
         parent::__construct($items);
 
         if (getenv('CIHELPER_DEBUG')) {
-            $this->setSkippable(fn ($item) => in_array($item, [
+            $this->setSkippable(fn ($item): bool => in_array($item, [
                 '.github/workflows/test.yml',
                 'LibreNMS/Util/CiHelper.php',
                 'LibreNMS/Util/FileCategorizer.php',
@@ -132,11 +132,14 @@ class FileCategorizer extends Categorizer
     {
         if (Str::startsWith($file, 'resources/definitions/os_')) {
             return basename((string) $file, '.yaml');
-        } elseif (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
+        }
+        if (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
             return $this->validateOs(basename((string) $file, '.inc.php'));
-        } elseif (preg_match('#LibreNMS/OS/[^/]+.php#', (string) $file)) {
+        }
+        if (preg_match('#LibreNMS/OS/[^/]+.php#', (string) $file)) {
             return $this->osFromClass(basename((string) $file, '.php'));
-        } elseif (preg_match(self::TESTS_REGEX, (string) $file, $matches)) {
+        }
+        if (preg_match(self::TESTS_REGEX, (string) $file, $matches)) {
             if ($this->validateOs($matches[3])) {
                 return $matches[3];
             }
@@ -151,10 +154,9 @@ class FileCategorizer extends Categorizer
     /**
      * convert class name to os name
      *
-     * @param  string  $class
      * @return string|null
      */
-    private function osFromClass($class)
+    private function osFromClass(string $class)
     {
         preg_match_all('/[A-Z][a-z0-9]*/', $class, $segments);
         $osname = implode('-', array_map(strtolower(...), $segments[0]));

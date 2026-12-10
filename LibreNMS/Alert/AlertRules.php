@@ -60,8 +60,6 @@ readonly class AlertRules
 
     /**
      * Run all alert rules for the given device.
-     *
-     * @return bool
      */
     public function run(): bool
     {
@@ -104,8 +102,6 @@ readonly class AlertRules
 
     /**
      * Process a single alert rule for a device.
-     *
-     * @param  AlertRule  $rule
      */
     private function processRule(AlertRule $rule): void
     {
@@ -346,7 +342,7 @@ readonly class AlertRules
                 }
                 $alertRow->timestamp = Carbon::now();
             }
-            if ($newState === AlertState::RECOVERED) {
+            if ($newState === AlertState::RECOVERED || ($newState === AlertState::ACTIVE && $prevState === AlertState::ACKNOWLEDGED)) {
                 $alertRow->note = '';
             }
             $alertRow->save();

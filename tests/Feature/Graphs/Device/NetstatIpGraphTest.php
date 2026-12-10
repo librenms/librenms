@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
 use App\Data\Graphing\GraphParameters;
@@ -69,7 +71,7 @@ class NetstatIpGraphTest extends TestCase
         $backend = Mockery::mock(RrdBackendInterface::class);
         $backend->shouldReceive('graph')
             ->once()
-            ->with(Mockery::on(fn (array $options) => in_array('DEF:ds0=localhost/netstats-ip.rrd:ipForwDatagrams:AVERAGE', $options, true)), 'Pacific/Auckland')
+            ->with(Mockery::on(fn (array $options): bool => in_array('DEF:ds0=localhost/netstats-ip.rrd:ipForwDatagrams:AVERAGE', $options, true)), 'Pacific/Auckland')
             ->andReturn('image-data');
         $this->app->instance(RrdBackendInterface::class, $backend);
 
@@ -87,7 +89,7 @@ class NetstatIpGraphTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($d) => $d instanceof Device && $d->device_id === $device->device_id))
+            ->with('view', Mockery::on(fn ($d): bool => $d instanceof Device && $d->device_id === $device->device_id))
             ->once()
             ->andReturn(true);
 

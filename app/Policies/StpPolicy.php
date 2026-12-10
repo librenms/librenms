@@ -34,14 +34,16 @@ class StpPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Stp $stp): bool
+    public function view(User $user, ?Stp $stp = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($stp->device_id, $user);
+            && ($stp === null || Permissions::canAccessDevice($stp->device_id, $user));
     }
 }

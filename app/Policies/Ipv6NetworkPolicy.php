@@ -32,15 +32,16 @@ class Ipv6NetworkPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the model: the same rule as the list, Ipv6Network::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ipv6Network $ipv6Network): bool
+    public function view(User $user, ?Ipv6Network $ipv6Network = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if ($ipv6Network === null) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view', true)
-            && $ipv6Network->connectedPorts()->hasAccess($user)->exists();
+        return Ipv6Network::query()->hasAccess($user)->whereKey($ipv6Network->getKey())->exists();
     }
 }

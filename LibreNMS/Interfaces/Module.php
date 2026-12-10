@@ -60,8 +60,6 @@ interface Module
     /**
      * Discover this module. Heavier processes can be run here
      * Run infrequently (default 4 times a day)
-     *
-     * @param  OS  $os
      */
     public function discover(OS $os): void;
 
@@ -71,8 +69,6 @@ interface Module
      * Run frequently (default every 5 minutes)
      *
      * Modules may declare just the interface they use, new code should use WriteInterface.
-     *
-     * @param  OS  $os
      */
     public function poll(OS $os, DataStorageInterface&WriteInterface $datastore): void;
 
@@ -84,8 +80,6 @@ interface Module
     /**
      * Remove all DB data for this module.
      * This will be run when the module is disabled.
-     *
-     * @param  Device  $device
      */
     public function cleanup(Device $device): int;
 

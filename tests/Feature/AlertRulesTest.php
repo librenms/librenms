@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Alert;
@@ -1089,7 +1091,7 @@ class AlertRulesTest extends TestCase
     public function testRunRulesHandlesQueryError(): void
     {
         $device = Device::factory()->create();
-        $rule = AlertRule::factory()->create([
+        AlertRule::factory()->create([
             'query' => 'SELECT invalid_column FROM devices WHERE device_id = ?',
         ]);
 

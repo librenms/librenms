@@ -468,7 +468,7 @@ class Cisco extends OS implements
         return $slas;
     }
 
-    private function getSlaTag($data): string
+    private function getSlaTag(array $data): string
     {
         if (! empty($data['rttMonCtrlAdminTag'])) {
             return $data['rttMonCtrlAdminTag'];
@@ -530,13 +530,13 @@ class Cisco extends OS implements
             });
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 
         $portAuthSessionEntry = snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx');
         if (! empty($portAuthSessionEntry)) {
-            $cafSessionMethodsInfoEntry = collect(snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionMethodsInfoEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx'))->mapWithKeys(function ($item, $key) {
+            $cafSessionMethodsInfoEntry = collect(snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionMethodsInfoEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx'))->mapWithKeys(function ($item, $key): array {
                 $key_parts = explode('.', $key);
                 $key = implode('.', array_slice($key_parts, 0, 2)); // remove the auth method
 
@@ -718,9 +718,11 @@ class Cisco extends OS implements
 
         if (! empty($serial_output[1]['entPhysicalSerialNum'])) {
             return $serial_output[1]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
             return $serial_output[1000]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
             return $serial_output[1001]['entPhysicalSerialNum'];
         }
 
@@ -753,7 +755,7 @@ class Cisco extends OS implements
             }
 
             $snmpData = collect(SnmpQuery::hideMib()->mibs(['IF-MIB'])->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(1, $snmpData));
-            $sfpCages = $snmpData->filter(fn ($ent) => isset($ent['entPhysicalVendorType']) && in_array($ent['entPhysicalVendorType'], $arrayOfContainers));
+            $sfpCages = $snmpData->filter(fn ($ent): bool => isset($ent['entPhysicalVendorType']) && in_array($ent['entPhysicalVendorType'], $arrayOfContainers));
             $dataFilter = $snmpData->filter(fn ($ent) => $sfpCages->has($ent['entPhysicalContainedIn'] ?? null));
             $data = $dataFilter->map(function ($e, $e_index) use ($snmpData) {
                 $e['entPhysicalIndex'] = $e_index;
@@ -761,7 +763,7 @@ class Cisco extends OS implements
                     $e['ifIndex'] = preg_replace('/^.*ifIndex[.[](\d+).*$/', '$1', (string) $e['entAliasMappingIdentifier'][0]);
                 } else {
                     // Lets try to find the 1st subentity with an ifIndex below this one and use it. Some (most?) ISR and ASR on IOSXE at least are behaving like this.
-                    $sibling = $snmpData->filter(fn ($ent, $ent_index) => ($ent['entPhysicalContainedIn'] == $e_index) && isset($ent['entAliasMappingIdentifier'][0]))->first();
+                    $sibling = $snmpData->filter(fn ($ent, $ent_index): bool => ($ent['entPhysicalContainedIn'] == $e_index) && isset($ent['entAliasMappingIdentifier'][0]))->first();
                     // If we found one, let's use this ifindex
                     if ($sibling) {
                         $ifIndexTmp = $sibling['entAliasMappingIdentifier'][0];
@@ -775,7 +777,7 @@ class Cisco extends OS implements
             });
         }
 
-        return $data->map(function ($ent, $index) {
+        return $data->map(function ($ent, $index): Transceiver {
             $ifIndex = $ent['ifIndex'] ?? null;
 
             return new Transceiver([
@@ -897,7 +899,7 @@ class Cisco extends OS implements
         return $qos;
     }
 
-    public function setQosParents($qos)
+    public function setQosParents($qos): void
     {
         $qos->each(function (Qos $thisQos, int $key) use ($qos): void {
             $parent_idx = $this->qosIdxToParent->get($thisQos->snmp_idx);
@@ -919,7 +921,7 @@ class Cisco extends OS implements
         });
     }
 
-    public function pollQos($qos)
+    public function pollQos($qos): void
     {
         $poll_time = time();
         $snmp_data = SnmpQuery::hideMib()->walk([
@@ -1166,11 +1168,11 @@ class Cisco extends OS implements
         $vrfs = parent::discoverVrfs();
 
         if ($vrfs->isEmpty()) {
-            $vrfs = SnmpQuery::cache()->hideMib()->walk('CISCO-VRF-MIB::cvVrfName')->throwIfConnectionError()->mapTable(fn ($data, $cvVrfIndex) => new Vrf([
+            $vrfs = SnmpQuery::cache()->hideMib()->walk('CISCO-VRF-MIB::cvVrfName')->throwIfConnectionError()->mapTable(fn ($data, $cvVrfIndex): Vrf => new Vrf([
                 'vrf_oid' => (string) $cvVrfIndex,
                 'vrf_name' => $data['cvVrfName'] ?? '',
                 'mplsVpnVrfDescription' => '',
-            ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '' && ! str_contains($vrf->vrf_name, 'Platform_iVRF'))->values();
+            ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '' && ! str_contains($vrf->vrf_name, 'Platform_iVRF'))->values();
         }
 
         return $this->addVrfContexts($vrfs);
@@ -1218,7 +1220,7 @@ class Cisco extends OS implements
             }
 
             $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
-                ?? $vrfs->first(fn (Vrf $vrf) => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
+                ?? $vrfs->first(fn (Vrf $vrf): bool => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
 
             if ($vrf === null) {
                 $vrf = new Vrf(['vrf_oid' => $vrfName, 'vrf_name' => $vrfName, 'mplsVpnVrfDescription' => '']);
@@ -1310,7 +1312,7 @@ class Cisco extends OS implements
                     'bps_in' => 0,
                     'bps_out' => 0,
                 ]);
-            })->filter()->unique(fn (MacAccounting $m) => $m->getCompositeKey());
+            })->filter()->unique(fn (MacAccounting $m): string => $m->getCompositeKey());
     }
 
     /**
@@ -1390,7 +1392,7 @@ class Cisco extends OS implements
             $parts = explode('.', (string) $index);
             $zone = null;
             $address = $typedAddress ? Bgp::shiftInetAddress($parts, 2, $zone) : Bgp::shiftIp($parts, 2);
-            $family = count($parts) == 2 ? $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters) : null;
+            $family = count($parts) === 2 ? $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters) : null;
             if ($family === null) {
                 continue;
             }

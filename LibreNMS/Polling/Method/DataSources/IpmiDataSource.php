@@ -36,7 +36,7 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
     {
         $sensors = new Collection;
         $values = new Ipmitool($this->device, $this->config)->sensors();
-        usort($values, fn ($a, $b) => $a[0] <=> $b[0]);
+        usort($values, fn (array $a, array $b): int => $a[0] <=> $b[0]);
         $index = 0;
 
         foreach ($values as [$descr, $current, $unit, $state, $lowNonRecoverable, $lowLimit, $lowWarn, $highWarn, $highLimit]) {
@@ -100,6 +100,6 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
 
     private static function limit(string $limit): ?float
     {
-        return $limit == 'na' ? null : (float) $limit;
+        return $limit === 'na' ? null : (float) $limit;
     }
 }

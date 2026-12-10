@@ -391,7 +391,7 @@ if ($html) {
 }
 
 /* All Functions */
-function createRRDFileFromXML($xmlfile, $rrdfile)
+function createRRDFileFromXML($xmlfile, $rrdfile): void
 {
     global $html;
 
@@ -425,7 +425,7 @@ function backupRRDFile($rrdfile)
     return copy($rrdfile, $backupdir . '/' . $newfile);
 }
 
-function calculateVarianceAverages(&$rra, &$samples)
+function calculateVarianceAverages(&$rra, &$samples): void
 {
     global $outliers;
 
@@ -450,7 +450,7 @@ function calculateVarianceAverages(&$rra, &$samples)
     }
 }
 
-function calculateOverallStatistics(&$rra, &$samples)
+function calculateOverallStatistics(&$rra, &$samples): void
 {
     global $percent, $stddev, $ds_min, $ds_max, $var_kills, $std_kills;
 
@@ -538,7 +538,7 @@ function calculateOverallStatistics(&$rra, &$samples)
     }
 }
 
-function outputStatistics($rra)
+function outputStatistics($rra): void
 {
     global $rra_cf, $rra_name, $ds_name, $rra_pdp, $html;
 
@@ -759,23 +759,22 @@ function removeComments(&$output)
             $line = trim((string) $line);
             if ($line == '') {
                 continue;
+            }
+            /* is there a comment, remove it */
+            $comment_start = strpos($line, '<!--');
+            if ($comment_start === false) {
+                /* do nothing no line */
             } else {
-                /* is there a comment, remove it */
-                $comment_start = strpos($line, '<!--');
-                if ($comment_start === false) {
-                    /* do nothing no line */
+                $comment_end = strpos($line, '-->');
+                if ($comment_start == 0) {
+                    $line = trim(substr($line, $comment_end + 3));
                 } else {
-                    $comment_end = strpos($line, '-->');
-                    if ($comment_start == 0) {
-                        $line = trim(substr($line, $comment_end + 3));
-                    } else {
-                        $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
-                    }
+                    $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
                 }
+            }
 
-                if ($line != '') {
-                    $new_array[] = $line;
-                }
+            if ($line != '') {
+                $new_array[] = $line;
             }
         }
 
@@ -792,26 +791,23 @@ function displayTime($pdp)
 
     if ($total_time < 60) {
         return $total_time . ' secs';
-    } else {
-        $total_time /= 60;
-
-        if ($total_time < 60) {
-            return $total_time . ' mins';
-        } else {
-            $total_time /= 60;
-
-            if ($total_time < 24) {
-                return $total_time . ' hours';
-            } else {
-                $total_time /= 24;
-
-                return $total_time . ' days';
-            }
-        }
     }
+    $total_time /= 60;
+
+    if ($total_time < 60) {
+        return $total_time . ' mins';
+    }
+    $total_time /= 60;
+
+    if ($total_time < 24) {
+        return $total_time . ' hours';
+    }
+    $total_time /= 24;
+
+    return $total_time . ' days';
 }
 
-function debug($string)
+function debug($string): void
 {
     global $debug;
 
@@ -820,7 +816,7 @@ function debug($string)
     }
 }
 
-function standard_deviation($samples)
+function standard_deviation($samples): float
 {
     $sample_count = count($samples);
     $sample_square = [];
@@ -833,7 +829,7 @@ function standard_deviation($samples)
 }
 
 /* display_help - displays the usage of the function */
-function display_help()
+function display_help(): void
 {
     echo "Cacti Spike Remover v1.0, Copyright 2009, The Cacti Group, Inc.\n\n";
     echo "Usage:\n";

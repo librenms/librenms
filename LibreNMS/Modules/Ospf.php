@@ -219,7 +219,7 @@ class Ospf implements Module
 
                     if (! $port) {
                         // didn't find port by IP, try harder
-                        $port = $ospf_ports_by_ip->where(fn ($p) => str_starts_with((string) $p->ospf_port_id, $ip))->first();
+                        $port = $ospf_ports_by_ip->where(fn ($p): bool => str_starts_with((string) $p->ospf_port_id, $ip))->first();
                     }
 
                     if ($port) {
@@ -285,7 +285,7 @@ class Ospf implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery') {
+        if ($type === 'discovery') {
             return null;
         }
 

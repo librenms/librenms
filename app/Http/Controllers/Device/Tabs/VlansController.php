@@ -137,8 +137,6 @@ class VlansController implements DeviceTab
             ->get()
             ->sortBy(['vlan', 'port']);
 
-        $data = $portVlan->groupBy('vlan');
-
-        return $data;
+        return $portVlan->groupBy('vlan');
     }
 }

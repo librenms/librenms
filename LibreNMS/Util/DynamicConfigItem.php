@@ -66,45 +66,54 @@ class DynamicConfigItem implements \ArrayAccess
     {
         if ($this->validate) {
             return $this->buildValidator($value)->passes();
-        } elseif ($this->type == 'boolean') {
+        }
+        if ($this->type == 'boolean') {
             return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== null;
-        } elseif ($this->type == 'integer') {
+        }
+        if ($this->type == 'integer') {
             return (! is_bool($value) && filter_var($value, FILTER_VALIDATE_INT)) || $value === '0' || $value === 0;
-        } elseif ($this->type == 'float') {
+        }
+        if ($this->type == 'float') {
             return filter_var($value, FILTER_VALIDATE_FLOAT) !== false;
-        } elseif ($this->type == 'select') {
+        }
+        if ($this->type == 'select') {
             return in_array($value, array_keys($this->options));
-        } elseif ($this->type == 'email') {
+        }
+        if ($this->type == 'email') {
             // allow email format that includes display text
             if (preg_match('/.* <(.*)>/', (string) $value, $matches)) {
                 $value = $matches[1];
             }
 
             return filter_var($value, FILTER_VALIDATE_EMAIL);
-        } elseif ($this->type == 'array') {
+        }
+        if ($this->type == 'array') {
             return is_array($value); // this should probably have more complex validation via validator rules
-        } elseif ($this->type == 'array-sub-keyed') {
+        }
+        if ($this->type == 'array-sub-keyed') {
             if (! is_array($value)) {
                 return false;
             }
-
             foreach ($value as $key => $v) {
                 if (! is_array($v)) {
                     return false;
                 }
 
                 // check keys not empty
-                if (is_string($key) && strlen(trim($key)) == 0) {
+                if (is_string($key) && strlen(trim($key)) === 0) {
                     return false;
                 }
             }
 
             return true;
-        } elseif ($this->type == 'color') {
+        }
+        if ($this->type == 'color') {
             return (bool) preg_match('/^#?[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/', (string) $value);
-        } elseif (in_array($this->type, ['text', 'password'])) {
+        }
+        if (in_array($this->type, ['text', 'password'])) {
             return ! is_array($value);
-        } elseif ($this->type === 'directory') {
+        }
+        if ($this->type === 'directory') {
             $value = $this->sanitizePath($value);
 
             return $value !== false && is_dir($value);
@@ -154,21 +163,21 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->type;
     }
 
-    public function hasDescription()
+    public function hasDescription(): bool
     {
         $key = $this->descriptionTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasHelp()
+    public function hasHelp(): bool
     {
         $key = $this->helpTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasUnits()
+    public function hasUnits(): bool
     {
         return isset($this->units);
     }
@@ -191,7 +200,7 @@ class DynamicConfigItem implements \ArrayAccess
         return __($this->helpTranslationKey());
     }
 
-    public function only($fields = [])
+    public function only($fields = []): array
     {
         $array = [];
 
@@ -202,12 +211,12 @@ class DynamicConfigItem implements \ArrayAccess
         return $array;
     }
 
-    public function toArray()
+    public function toArray(): array
     {
         return get_object_vars($this);
     }
 
-    public function isValid()
+    public function isValid(): bool
     {
         return ($this->group == '' || $this->type) && ! $this->hidden && ! $this->disabled;
     }
@@ -250,17 +259,17 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->name;
     }
 
-    private function descriptionTranslationKey()
+    private function descriptionTranslationKey(): string
     {
         return "settings.settings.$this->name.description";
     }
 
-    private function helpTranslationKey()
+    private function helpTranslationKey(): string
     {
         return "settings.settings.$this->name.help";
     }
 
-    private function optionTranslationKey($option)
+    private function optionTranslationKey($option): string
     {
         return "settings.settings.$this->name.options.$option";
     }

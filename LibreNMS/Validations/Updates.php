@@ -119,10 +119,10 @@ class Updates extends BaseValidation
                 'You have pull requests applied for testing, they will prevent automatic updates that change the same files.',
                 'When you are done testing, remove them with: lnms patch:remove'
             );
-            $result->setList('Pull requests', array_map(fn (Patch $patch) => $patch->label() . " ($patch->state)", array_values($patches)));
+            $result->setList('Pull requests', array_map(fn (Patch $patch): string => $patch->label() . " ($patch->state)", array_values($patches)));
             $validator->result($result);
 
-            $patchedFiles = array_merge(...array_map(fn (Patch $patch) => $patch->paths(), array_values($patches)));
+            $patchedFiles = array_merge(...array_map(fn (Patch $patch): array => $patch->paths(), array_values($patches)));
         }
 
         // check for modified files

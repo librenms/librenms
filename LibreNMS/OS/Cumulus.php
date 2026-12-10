@@ -77,11 +77,11 @@ class Cumulus extends \LibreNMS\OS
      */
     public function discoverVrfs(): Collection
     {
-        return SnmpQuery::hideMib()->walk('CUMULUS-BGPVRF-MIB::bgpVrfName')->throwIfConnectionError()->mapTable(fn ($data, $vrfId) => new Vrf([
+        return SnmpQuery::hideMib()->walk('CUMULUS-BGPVRF-MIB::bgpVrfName')->throwIfConnectionError()->mapTable(fn ($data, $vrfId): Vrf => new Vrf([
             'vrf_oid' => (string) $vrfId,
             'vrf_name' => $data['bgpVrfName'] ?? '',
             'mplsVpnVrfDescription' => '',
-        ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '')->values();
+        ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '')->values();
     }
 
     public function discoverVrfPorts(Collection $vrfs): Collection

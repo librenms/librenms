@@ -367,7 +367,7 @@ class RancidProvider implements ConfigBackupProvider
             return $content;
         }
 
-        return implode("\n", array_filter(explode("\n", $content), fn ($line) => ! $this->isComment($line)));
+        return implode("\n", array_filter(explode("\n", $content), fn (string $line): bool => ! $this->isComment($line)));
     }
 
     /**
@@ -402,7 +402,7 @@ class RancidProvider implements ConfigBackupProvider
                 }
 
                 $repo = ['path' => $bare['repo'], 'file' => ''];
-                $paths = array_map(fn ($name) => $bare['prefix'] . $name, $names);
+                $paths = array_map(fn ($name): string => $bare['prefix'] . $name, $names);
                 $tree = $this->git(['ls-tree', '--name-only', 'HEAD', '--', ...$paths], $repo);
                 if ($tree === null) {
                     $this->logFailure($device, $repo);
@@ -476,7 +476,7 @@ class RancidProvider implements ConfigBackupProvider
         }
 
         // a config file name never spans directories
-        $candidates = array_filter($candidates, fn ($name) => $name && ! preg_match('#[/\\\\]|\.\.#', $name));
+        $candidates = array_filter($candidates, fn ($name): bool => $name && ! preg_match('#[/\\\\]|\.\.#', $name));
 
         return array_values(array_unique($candidates));
     }

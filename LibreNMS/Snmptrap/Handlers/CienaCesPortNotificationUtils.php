@@ -44,9 +44,9 @@ class CienaCesPortNotificationUtils
     {
         if (str_starts_with($trap->getOidData($trap->findOid('SNMPv2-MIB::snmpTrapOID.0')), 'CIENA-CES-PORT-MIB')) {
             return $trap->getOidData($trap->findOid('CIENA-CES-PORT-MIB::cienaCesChPortPgIdMappingChassisIndex'));
-        } else {
-            return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifChassisIndex'));
         }
+
+        return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifChassisIndex'));
     }
 
     /**
@@ -59,9 +59,9 @@ class CienaCesPortNotificationUtils
     {
         if (str_starts_with($trap->getOidData($trap->findOid('SNMPv2-MIB::snmpTrapOID.0')), 'CIENA-CES-PORT-MIB')) {
             return $trap->getOidData($trap->findOid('CIENA-CES-PORT-MIB::cienaCesPortPgIdMappingShelfIndex'));
-        } else {
-            return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifShelfIndex'));
         }
+
+        return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifShelfIndex'));
     }
 
     /**
@@ -74,9 +74,9 @@ class CienaCesPortNotificationUtils
     {
         if (str_starts_with($trap->getOidData($trap->findOid('SNMPv2-MIB::snmpTrapOID.0')), 'CIENA-CES-PORT-MIB')) {
             return $trap->getOidData($trap->findOid('CIENA-CES-PORT-MIB::cienaCesChPortPgIdMappingNotifSlotIndex'));
-        } else {
-            return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifSlotIndex'));
         }
+
+        return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifSlotIndex'));
     }
 
     /**
@@ -89,8 +89,8 @@ class CienaCesPortNotificationUtils
     {
         if (str_starts_with($trap->getOidData($trap->findOid('SNMPv2-MIB::snmpTrapOID.0')), 'CIENA-CES-PORT-MIB')) {
             return $trap->getOidData($trap->findOid('CIENA-CES-PORT-MIB::cienaCesPortPgIdMappingNotifPortNumber'));
-        } else {
-            return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifPortNumber'));
         }
+
+        return $trap->getOidData($trap->findOid('CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrNotifPortNumber'));
     }
 }

@@ -94,7 +94,7 @@ class JunoseAtmVp implements Module
         // Remove ATM vps which weren't redetected here
         $device->juniAtmVps()
             ->get()
-            ->reject(fn (JuniAtmVp $vp) => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
+            ->reject(fn (JuniAtmVp $vp): bool => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
             ->each(function (JuniAtmVp $vp): void {
                 Log::debug("Removing stale Juniper ATM VP: port {$vp->port_id} vp {$vp->vp_id}");
                 $vp->delete();
@@ -186,7 +186,7 @@ class JunoseAtmVp implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 

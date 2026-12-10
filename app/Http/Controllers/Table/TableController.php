@@ -167,7 +167,7 @@ abstract class TableController extends PaginatedAjaxController
             $fields = \Schema::getColumnListing((new $this->model)->getTable());
 
             // Convert DB column names to human-readable format
-            return array_map(fn ($field) => ucwords(str_replace('_', ' ', $field)), $fields);
+            return array_map(fn ($field): string => ucwords(str_replace('_', ' ', $field)), $fields);
         }
 
         return [];

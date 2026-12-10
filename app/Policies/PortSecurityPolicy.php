@@ -34,15 +34,17 @@ class PortSecurityPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortSecurity $portSecurity): bool
+    public function view(User $user, ?PortSecurity $portSecurity = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($portSecurity->device_id, $user)
+            && ($portSecurity === null || Permissions::canAccessDevice($portSecurity->device_id, $user)
                 || Permissions::canAccessPort($portSecurity->port_id, $user));
     }
 }

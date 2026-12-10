@@ -19,8 +19,8 @@ class AlertLogDetailParser
     /**
      * Parse alert details into structured array
      *
-     * @param  array  $alert_details
      * @return array{sections: array<int, array{title?: string, items: array<int, array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}>}>}
+     * @param  array<string, mixed>  $alert_details
      */
     public function parse(array $alert_details): array
     {
@@ -61,9 +61,6 @@ class AlertLogDetailParser
     /**
      * Parse a single item using available parsers or fallback
      *
-     * @param  int  $row
-     * @param  array  $alert_detail
-     * @param  string|null  $type
      * @return array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}
      */
     private function parseItem(int $row, array $alert_detail, ?string $type = null): array
@@ -118,6 +115,9 @@ class AlertLogDetailParser
     // Entity Parsers
     // ========================================
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseBill(array $detail): void
     {
         if (empty($detail['bill_id'])) {
@@ -131,6 +131,9 @@ class AlertLogDetailParser
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parsePort(array $detail): void
     {
         if (empty($detail['port_id'])) {
@@ -154,6 +157,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseSensor(array $detail): void
     {
         if (empty($detail['sensor_id'])) {
@@ -203,6 +209,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseAccessPoint(array $detail): void
     {
         if (empty($detail['accesspoint_id'])) {
@@ -216,6 +225,9 @@ class AlertLogDetailParser
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseService(array $detail): void
     {
         if (empty($detail['service_id'])) {
@@ -252,6 +264,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseBgpPeer(array $detail): void
     {
         if (empty($detail['bgpPeer_id'])) {
@@ -277,6 +292,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseMempool(array $detail): void
     {
         if (empty($detail['mempool_id'])) {
@@ -306,6 +324,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseApplication(array $detail): void
     {
         if (empty($detail['app_id'])) {

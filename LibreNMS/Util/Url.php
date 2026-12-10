@@ -48,7 +48,7 @@ class Url
      */
     public static function modernDeviceLink(?Device $device, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($device === null) {
+        if (! $device instanceof Device) {
             return e($text);
         }
 
@@ -69,7 +69,7 @@ class Url
 
     public static function modernPortLink(?Port $port, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -169,7 +169,7 @@ class Url
 
     public static function portLink(?Port $port, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false, ?string $url = null): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -211,7 +211,8 @@ class Url
 
         if (! $overlib) {
             return $content;
-        } elseif (Gate::allows('view', $port)) {
+        }
+        if (Gate::allows('view', $port)) {
             return self::overlibLink($url ?? route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]), $text, $content, self::portLinkDisplayClass($port));
         }
 
@@ -275,7 +276,6 @@ class Url
 
     /**
      * @param  array<string, mixed>  $args
-     * @return string
      */
     public static function graphTag($args): string
     {
@@ -372,7 +372,6 @@ class Url
      * @param  int  $height
      * @param  string  $class
      * @param  int  $absolute_size
-     * @return string
      */
     public static function minigraphImage($device, $start, $end, $type, $legend = 'no', $width = 275, $height = 100, $class = 'minigraph-image', $absolute_size = 0): string
     {
@@ -411,7 +410,7 @@ class Url
      * @param  Port  $port
      * @return string
      */
-    public static function portLinkDisplayClass($port)
+    public static function portLinkDisplayClass($port): string
     {
         if ($port->ifAdminStatus == IfOperStatus::Down) {
             return 'interface-admindown';
@@ -430,7 +429,7 @@ class Url
      * @param  \App\Models\Sensor  $sensor
      * @return string
      */
-    public static function sensorLinkDisplayClass($sensor)
+    public static function sensorLinkDisplayClass($sensor): string
     {
         if ($sensor->sensor_current > $sensor->sensor_limit) {
             return 'sensor-high';
@@ -490,9 +489,9 @@ class Url
      * @param  string  $path
      * @return ParameterBag
      */
-    public static function parseLegacyPath($path)
+    public static function parseLegacyPath($path): ParameterBag
     {
-        $parts = array_filter(explode('/', $path), fn ($part) => Str::contains($part, '='));
+        $parts = array_filter(explode('/', $path), fn (string $part) => Str::contains($part, '='));
 
         $vars = [];
         foreach ($parts as $part) {

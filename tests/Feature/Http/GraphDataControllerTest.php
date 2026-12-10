@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -33,8 +35,8 @@ class GraphDataControllerTest extends TestCase
         $device = Device::factory()->create();
         $backend = $this->fakeRrdFiles('localhost/netstats-ip.rrd');
         $backend->shouldReceive('xport')->once()
-            ->with(Mockery::on(fn (array $options) => array_slice($options, 0, 6) === ['--start', '1700000000', '--end', '1700003600', '--maxrows', '800']))
-            ->andReturnUsing(fn (array $options) => $this->export($options, [1.5, null]));
+            ->with(Mockery::on(fn (array $options): bool => array_slice($options, 0, 6) === ['--start', '1700000000', '--end', '1700003600', '--maxrows', '800']))
+            ->andReturnUsing(fn (array $options): array => $this->export($options, [1.5, null]));
 
         $response = $this->actingAs($this->adminUser())
             ->getJson("/graph-data?type=device_netstat_ip&device=$device->device_id&from=1700000000&to=1700003600&width=800");
@@ -76,7 +78,7 @@ class GraphDataControllerTest extends TestCase
         LibrenmsConfig::set('os.linux.processor_stacked', true);
         Processor::factory()->count(4)->create(['device_id' => $device->device_id]);
         $this->fakeRrdFiles('localhost/processor.rrd')->shouldReceive('xport')
-            ->andReturnUsing(fn (array $options) => $this->export($options, [50.0]));
+            ->andReturnUsing(fn (array $options): array => $this->export($options, [50.0]));
 
         $response = $this->actingAs($this->adminUser())->getJson("/graph-data?type=device_processor&device=$device->device_id");
 
@@ -94,8 +96,8 @@ class GraphDataControllerTest extends TestCase
         $sensor = Sensor::factory()->for(Device::factory())->create(['sensor_class' => 'temperature', 'sensor_limit' => 80]);
         UserPref::setPref($user = $this->adminUser(), 'temp_units', 'f');
         $this->fakeRrdFiles('localhost/sensor.rrd')->shouldReceive('xport')
-            ->with(Mockery::on(fn (array $options) => in_array('CDEF:ds0avg=ds0avgraw,1.8,*,32,+', $options, true)))
-            ->andReturnUsing(fn (array $options) => $this->export($options, [212.0]));
+            ->with(Mockery::on(fn (array $options): bool => in_array('CDEF:ds0avg=ds0avgraw,1.8,*,32,+', $options, true)))
+            ->andReturnUsing(fn (array $options): array => $this->export($options, [212.0]));
 
         $response = $this->actingAs($user)->withSession(['applied_site_style' => 'dark'])->getJson("/graph-data?type=sensor_temperature&id=$sensor->sensor_id");
 
@@ -135,7 +137,7 @@ class GraphDataControllerTest extends TestCase
     {
         $device = Device::factory()->create();
         $this->fakeRrdFiles('localhost/netstats-ip.rrd')->shouldReceive('xport')
-            ->andReturnUsing(fn (array $options) => $this->export($options, [1.0]));
+            ->andReturnUsing(fn (array $options): array => $this->export($options, [1.0]));
 
         $response = $this->actingAs($this->adminUser())->getJson("/graph-data?type=device_netstat_ip&device=$device->device_id&scale_min=-5&scale_max=50");
 

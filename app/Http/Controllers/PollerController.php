@@ -94,11 +94,12 @@ class PollerController extends Controller
         return PollerCluster::with('stats')->orderBy('poller_name')->get()->map(fn ($poller) => $this->pollerStatus($poller, $poller->last_report));
     }
 
-    private function checkTimeSinceLastPoll($seconds)
+    private function checkTimeSinceLastPoll($seconds): string
     {
         if ($seconds >= $this->rrdstep) {
             return 'danger';
-        } elseif ($seconds >= ($this->rrdstep * 0.95)) {
+        }
+        if ($seconds >= ($this->rrdstep * 0.95)) {
             return 'warning';
         }
 
@@ -112,17 +113,14 @@ class PollerController extends Controller
     {
         $groups = PollerGroup::list();
 
-        return $pollers->map(fn (PollerCluster $poller) => array_map(
-            fn (array $setting) => SettingPresenter::present($setting, 'poller.settings'),
+        return $pollers->map(fn (PollerCluster $poller): array => array_map(
+            fn (array $setting): array => SettingPresenter::present($setting, 'poller.settings'),
             $poller->configDefinition($groups)
         ));
     }
 
     /**
      * Remove the specified poller from storage.
-     *
-     * @param  Poller  $poller
-     * @return JsonResponse
      */
     public function destroy(Poller $poller): JsonResponse
     {
@@ -146,9 +144,6 @@ class PollerController extends Controller
 
     /**
      * Remove the specified poller cluster node from storage.
-     *
-     * @param  PollerCluster  $pollerCluster
-     * @return JsonResponse
      */
     public function destroyCluster(PollerCluster $pollerCluster): JsonResponse
     {

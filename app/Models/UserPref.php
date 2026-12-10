@@ -41,21 +41,31 @@ class UserPref extends BaseModel
     // ---- Helper Functions ----
     public static function getPref(User $user, $pref)
     {
-        if ($user->relationLoaded('preferences')) {
-            return optional($user->preferences->firstWhere('pref', $pref))->value;
+        if (! $user->relationLoaded('preferences')) {
+            if (! $user->exists) {
+                return null;
+            }
+
+            $user->load('preferences');
         }
 
-        return $user->preferences()->where('pref', $pref)->value('value');
+        return $user->preferences->firstWhere('pref', $pref)?->value;
     }
 
     public static function setPref(User $user, $pref, $value)
     {
-        return UserPref::updateOrCreate(['user_id' => $user->user_id, 'pref' => $pref], ['value' => $value]);
+        $result = UserPref::updateOrCreate(['user_id' => $user->user_id, 'pref' => $pref], ['value' => $value]);
+        $user->unsetRelation('preferences');
+
+        return $result;
     }
 
     public static function forgetPref(User $user, $pref)
     {
-        return $user->preferences()->where('pref', $pref)->delete();
+        $deleted = $user->preferences()->where('pref', $pref)->delete();
+        $user->unsetRelation('preferences');
+
+        return $deleted;
     }
 
     // ---- Accessors/Mutators ----
@@ -70,7 +80,7 @@ class UserPref extends BaseModel
         return $value;
     }
 
-    public function setValueAttribute($value)
+    public function setValueAttribute($value): void
     {
         if (is_array($value)) {
             $this->attributes['value'] = json_encode($value);

@@ -44,7 +44,7 @@ $sensors = dbFetchRows(
     [$class, $device['device_id']]
 );
 
-if (count($sensors) == 1 && $unit_long == $sensors[0]['sensor_descr']) {
+if (count($sensors) === 1 && $unit_long == $sensors[0]['sensor_descr']) {
     $unit_long = '';
 }
 

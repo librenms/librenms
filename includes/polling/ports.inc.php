@@ -216,7 +216,7 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         $fetched_data_string .= '(Selected ports polling): ';
 
         // remove the deleted and disabled ports and mark them skipped
-        $polled_ports = array_filter($ports, function ($port) use ($ports) {
+        $polled_ports = array_filter($ports, function (array $port) use ($ports): bool {
             $ports[$port['ifIndex']]['skipped'] = true;
 
             return ! ($port['deleted'] || $port['disabled']);
@@ -540,7 +540,7 @@ foreach ($ports as $port) {
 
         // update ifLastChange. only in the db, not rrd
         if (isset($this_port['ifLastChange']) && is_numeric($this_port['ifLastChange'])) {
-            if ((int) $this_port['ifLastChange'] != (int) $port['ifLastChange']) {
+            if ((int) $this_port['ifLastChange'] !== (int) $port['ifLastChange']) {
                 $port['update']['ifLastChange'] = $this_port['ifLastChange'];
             }
         } elseif ($port['ifLastChange'] != 0) {

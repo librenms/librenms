@@ -192,7 +192,7 @@ class Routes implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -212,7 +212,7 @@ class Routes implements Module
         Log::info('IP-FORWARD-MIB::inetCidrRouteTable');
 
         return SnmpQuery::hideMib()->walk(['IP-FORWARD-MIB::inetCidrRouteTable'])
-            ->mapTable(fn ($data, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = '') => new Route([
+            ->mapTable(fn ($data, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = ''): Route => new Route([
                 'port_id' => PortCache::getIdFromIfIndex($data['inetCidrRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
                 'context_name' => '',
                 'inetCidrRouteIfIndex' => $data['inetCidrRouteIfIndex'] ?? 0,
@@ -239,7 +239,7 @@ class Routes implements Module
         Log::info('IP-FORWARD-MIB::ipCidrRouteTable');
 
         return SnmpQuery::hideMib()->walk(['IP-FORWARD-MIB::ipCidrRouteTable'])
-        ->mapTable(fn ($data, $dst = '', $netmask = '', $tos = '', $hop = '') => new Route([
+        ->mapTable(fn ($data, $dst = '', $netmask = '', $tos = '', $hop = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['ipCidrRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => '',
             'inetCidrRouteIfIndex' => $data['ipCidrRouteIfIndex'] ?? 0,
@@ -261,7 +261,7 @@ class Routes implements Module
         Log::info('RFC1213-MIB::ipRouteTable');
 
         return SnmpQuery::hideMib()->walk(['RFC1213-MIB::ipRouteTable'])
-            ->mapTable(fn ($data) => new Route([
+            ->mapTable(fn ($data): Route => new Route([
                 'port_id' => PortCache::getIdFromIfIndex($data['ipRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
                 'context_name' => '',
                 'inetCidrRouteType' => $data['ipRouteType'] ?? 0,
@@ -288,7 +288,7 @@ class Routes implements Module
         Log::info('IPV6-MIB::ipv6RouteTable');
 
         return SnmpQuery::hideMib()->walk(['IPV6-MIB::ipv6RouteTable'])
-        ->mapTable(fn ($data, $dst = '', $pfxLen = '', $tos = '') => new Route([
+        ->mapTable(fn ($data, $dst = '', $pfxLen = '', $tos = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['ipv6RouteIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => '',
             'inetCidrRouteIfIndex' => $data['ipv6RouteIfIndex'] ?? 0,
@@ -317,7 +317,7 @@ class Routes implements Module
         }
 
         return SnmpQuery::hideMib()->walk(['MPLS-L3VPN-STD-MIB::mplsL3VpnVrfRteTable'])
-        ->mapTable(fn ($data, $vpnId, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = '') => new Route([
+        ->mapTable(fn ($data, $vpnId, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['mplsL3VpnVrfRteInetCidrIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => $vpnId,
             'inetCidrRouteIfIndex' => $data['mplsL3VpnVrfRteInetCidrIfIndex'] ?? 0,

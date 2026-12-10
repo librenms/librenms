@@ -34,14 +34,16 @@ class DiskIoPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, DiskIo $diskIo): bool
+    public function view(User $user, ?DiskIo $diskIo = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($diskIo->device_id, $user);
+            && ($diskIo === null || Permissions::canAccessDevice($diskIo->device_id, $user));
     }
 }

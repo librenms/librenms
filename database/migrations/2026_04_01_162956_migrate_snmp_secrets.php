@@ -96,7 +96,7 @@ return new class extends Migration
                             'max_oid' => empty($attribs['snmp_max_oid']) ? null : max(1, (int) $attribs['snmp_max_oid']),
                             'bulk' => isset($attribs['snmp_bulk']) ? filter_var($attribs['snmp_bulk'], FILTER_VALIDATE_BOOLEAN) : null,
                             'port_association_mode' => self::PORT_ASSOCIATION_MODES[$device->port_association_mode] ?? null,
-                        ], fn ($v) => $v !== null);
+                        ], fn ($v): bool => $v !== null);
 
                         $pollingMethods[] = [
                             'device_id' => $device->device_id,

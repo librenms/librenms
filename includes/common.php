@@ -26,9 +26,9 @@ function get_sensor_rrd_name($device, $sensor)
     // For IPMI, sensors tend to change order, and there is no index, so we prefer to use the description as key here.
     if (LibrenmsConfig::getOsSetting($device['os'], 'sensor_descr') || $sensor['poller_type'] == 'ipmi') {
         return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_descr']];
-    } else {
-        return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
     }
+
+    return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
 }
 
 function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
@@ -50,7 +50,7 @@ function device_by_id_cache($device_id)
  * @param  string  $string  the string to print with console color
  * @param  bool  $enabled  if set to false, this function does nothing
  */
-function c_echo($string, $enabled = true)
+function c_echo($string, $enabled = true): void
 {
     if (! $enabled) {
         return;
@@ -105,7 +105,6 @@ function inet6_ntop($ip)
  * If hostname is an ip, use return sysName
  *
  * @param  array  $device  (uses hostname and sysName fields)
- * @return string
  */
 function format_hostname($device): string
 {
@@ -254,7 +253,7 @@ function kelvin_to_celsius($value, $scale = 'celsius')
 /**
  * Converts string to float
  */
-function string_to_float($value)
+function string_to_float($value): string
 {
     return sprintf('%.02f', $value);
 }
@@ -294,20 +293,20 @@ function mw_to_dbm($value)
 }
 
 /**
- * @param  mixed  $value
- * @param  mixed  $default
- * @param  int|null  $min
  * @return mixed
  */
 function set_null(mixed $value, mixed $default = null, ?int $min = null)
 {
     if (! is_numeric($value)) {
         return $default;
-    } elseif (is_nan($value)) {
+    }
+    if (is_nan($value)) {
         return $default;
-    } elseif (is_infinite($value)) {
+    }
+    if (is_infinite($value)) {
         return $default;
-    } elseif (isset($min) && $value < $min) {
+    }
+    if (isset($min) && $value < $min) {
         return $default;
     }
 
@@ -346,9 +345,8 @@ function ieee754_to_decimal($value)
             $mantissa_value += 2 ** -($i + 1);
         }
     }
-    $value = (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 
-    return $value;
+    return (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 }
 
 /**

@@ -53,9 +53,8 @@ class IPv4 extends IP
      *
      * @param  string  $ipv4
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv4, $exclude_reserved = false)
+    public static function isValid($ipv4, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV4;
         if ($exclude_reserved) {
@@ -71,7 +70,7 @@ class IPv4 extends IP
      * @param  string  $netmask
      * @return int
      */
-    public static function netmask2cidr($netmask)
+    public static function netmask2cidr($netmask): int
     {
         $long = ip2long($netmask);
         $base = ip2long('255.255.255.255');
@@ -103,9 +102,9 @@ class IPv4 extends IP
      * Check if this IP address is contained inside the network.
      *
      * @param  string  $network  should be in cidr format.
-     * @return mixed
+     * @return bool
      */
-    public function inNetwork($network)
+    public function inNetwork($network): bool
     {
         try {
             [$net, $cidr] = $this->extractCidr($network);
@@ -155,7 +154,7 @@ class IPv4 extends IP
      *
      * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         return (string) $this->ip;
     }
@@ -165,7 +164,7 @@ class IPv4 extends IP
      *
      * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return (string) $this->ip;
     }

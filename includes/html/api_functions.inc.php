@@ -315,7 +315,7 @@ function list_locations()
 {
     $locations = Location::hasAccess(Auth::user())->whereNotNull('location')->toBase()->get()->all();
     $total_locations = count($locations);
-    if ($total_locations == 0) {
+    if ($total_locations === 0) {
         return api_error(404, 'Locations do not exist');
     }
 
@@ -554,9 +554,9 @@ function maintenance_device(Illuminate\Http\Request $request)
 
     if (isset($data['start'])) {
         return api_success_noresult(201, "Device {$device->hostname} ({$device->device_id}) will begin maintenance mode at $start" . ($duration ? " for {$duration}h" : ''));
-    } else {
-        return api_success_noresult(201, "Device {$device->hostname} ({$device->device_id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
     }
+
+    return api_success_noresult(201, "Device {$device->hostname} ({$device->device_id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
 /**
@@ -989,9 +989,9 @@ function delete_components(Illuminate\Http\Request $request)
     $COMPONENT = new LibreNMS\Component();
     if ($COMPONENT->deleteComponent($component->id)) {
         return api_success_noresult(200);
-    } else {
-        return api_error(500, 'Components could not be deleted.');
     }
+
+    return api_error(500, 'Components could not be deleted.');
 }
 
 function get_graphs(Illuminate\Http\Request $request)
@@ -1058,7 +1058,7 @@ function list_available_health_graphs(Illuminate\Http\Request $request)
                 ->where('sensor_deleted', 0)
                 ->distinct()
                 ->pluck('sensor_class')
-                ->map(fn ($sensor_class) => ['desc' => ucfirst((string) $sensor_class), 'name' => 'device_' . $sensor_class])
+                ->map(fn ($sensor_class): array => ['desc' => ucfirst((string) $sensor_class), 'name' => 'device_' . $sensor_class])
                 ->all();
 
             $extraTypes = [
@@ -1084,7 +1084,7 @@ function list_available_health_graphs(Illuminate\Http\Request $request)
 
         $graphs = $sensor_id
             ? $query->where($id_field, $sensor_id)->get()->toArray()
-            : $query->get()->map(fn ($graph) => ['sensor_id' => $graph->{$id_field}, 'desc' => $graph->{$descr_field}])->all();
+            : $query->get()->map(fn ($graph): array => ['sensor_id' => $graph->{$id_field}, 'desc' => $graph->{$descr_field}])->all();
 
         return api_success($graphs, 'graphs');
     });
@@ -1229,7 +1229,7 @@ function get_device_ip_addresses(Illuminate\Http\Request $request)
         $ipv4 = dbFetchRows('SELECT `ipv4_addresses`.* FROM `ipv4_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv4_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ipv6 = dbFetchRows('SELECT `ipv6_addresses`.* FROM `ipv6_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv6_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-        if ($ip_addresses_count == 0) {
+        if ($ip_addresses_count === 0) {
             return api_error(404, "Device $device_id does not have any IP addresses");
         }
 
@@ -1245,7 +1245,7 @@ function get_port_ip_addresses(Illuminate\Http\Request $request)
         $ipv4 = dbFetchRows('SELECT * FROM `ipv4_addresses` WHERE `port_id` = ?', [$port_id]);
         $ipv6 = dbFetchRows('SELECT * FROM `ipv6_addresses` WHERE `port_id` = ?', [$port_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-        if ($ip_addresses_count == 0) {
+        if ($ip_addresses_count === 0) {
             return api_error(404, "Port $port_id does not have any IP addresses");
         }
 
@@ -1274,7 +1274,7 @@ function get_network_ip_addresses(Illuminate\Http\Request $request)
     $ipv4 = Ipv4Address::hasAccess($request->user())->where('ipv4_network_id', $network_id)->get()->toArray();
     $ipv6 = Ipv6Address::hasAccess($request->user())->where('ipv6_network_id', $network_id)->get()->toArray();
     $ip_addresses_count = count(array_merge($ipv4, $ipv6));
-    if ($ip_addresses_count == 0) {
+    if ($ip_addresses_count === 0) {
         return api_error(404, "IP network $network_id does not exist or is empty");
     }
 
@@ -1340,13 +1340,12 @@ function update_port_description(Illuminate\Http\Request $request)
         Eventlog::log("$port->ifName Port ifAlias cleared via API", $port->device_id, 'interface', Severity::Notice, $port->port_id);
 
         return api_success_noresult(200, 'Port description cleared.');
-    } else {
-        // Prevent poller from overwriting new description
-        $device->setAttrib('ifName:' . $port->ifName, 1);
-        Eventlog::log("$port->ifName Port ifAlias set via API: $description", $port->device_id, 'interface', Severity::Notice, $port->port_id);
-
-        return api_success_noresult(200, 'Port description updated.');
     }
+    // Prevent poller from overwriting new description
+    $device->setAttrib('ifName:' . $port->ifName, 1);
+    Eventlog::log("$port->ifName Port ifAlias set via API: $description", $port->device_id, 'interface', Severity::Notice, $port->port_id);
+
+    return api_success_noresult(200, 'Port description updated.');
 }
 
 function get_port_description(Illuminate\Http\Request $request)
@@ -1358,9 +1357,9 @@ function get_port_description(Illuminate\Http\Request $request)
         ])->first();
     if (empty($port)) {
         return api_error(400, 'Invalid port ID.');
-    } else {
-        return api_success($port->ifAlias, 'port_description');
     }
+
+    return api_success($port->ifAlias, 'port_description');
 }
 
 /**
@@ -1430,7 +1429,8 @@ function get_port_security(Illuminate\Http\Request $request)
 
             return api_success($port, 'port');
         });
-    } elseif ($hostname) {
+    }
+    if ($hostname) {
         $device = DeviceCache::get($hostname);
 
         return check_device_permission($device->device_id, function () use ($device) {
@@ -1438,11 +1438,10 @@ function get_port_security(Illuminate\Http\Request $request)
 
             return api_success($port, 'port');
         });
-    } else {
-        $port = PortSecurity::hasAccess(Auth::user())->get();
-
-        return api_success($port, 'port');
     }
+    $port = PortSecurity::hasAccess(Auth::user())->get();
+
+    return api_success($port, 'port');
 }
 
 function update_device_port_notes(Illuminate\Http\Request $request): JsonResponse
@@ -1462,9 +1461,9 @@ function update_device_port_notes(Illuminate\Http\Request $request): JsonRespons
 
     if ($device->setAttrib('port_id_notes:' . $portid, $content)) {
         return api_success_noresult(200, 'Port ' . $field . ' field has been updated');
-    } else {
-        return api_error(500, 'Port ' . $field . ' field failed to be updated');
     }
+
+    return api_error(500, 'Port ' . $field . ' field failed to be updated');
 }
 
 function list_alert_rules(Illuminate\Http\Request $request)
@@ -1531,8 +1530,6 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
 
         return api_error(400, $message);
     }
-
-    $template_newid = 0;
     $create = true;
 
     $name = strip_tags((string) $vars['name']);
@@ -1577,7 +1574,7 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
         }
     }
 
-    if ($status == 'ok') {
+    if ($status === 'ok') {
         $alertRulesOk = true;
         $alertTemplatemap = AlertTemplateMap::where('alert_templates_id', $template_id)->delete();
         foreach ($rules as $rule_id) {
@@ -1598,7 +1595,7 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
     }
 
     $response = ['status' => $status, 'message' => htmlentities((string) $message), 'id' => $template_id ?? null];
-    if ($status == 'error') {
+    if ($status === 'error') {
         return api_error(400, $message);
     }
     if ($create) {
@@ -1683,7 +1680,7 @@ function api_default_transport_targets(): array
 {
     $single = \App\Models\AlertTransport::where('is_default', true)
         ->pluck('transport_id')
-        ->map(static fn ($id) => (int) $id)
+        ->map(static fn ($id): int => (int) $id)
         ->all();
 
     return [$single, []];
@@ -1881,7 +1878,7 @@ function add_edit_rule(Illuminate\Http\Request $request)
         $legacyIntervalSec = Time::durationToSeconds((string) ($data['interval'] ?? 0));
         $legacyMute = filter_var($data['mute'] ?? false, FILTER_VALIDATE_BOOLEAN);
         [$defaultSingles, $defaultGroups] = api_default_transport_targets();
-        $legacyTransports = array_map(static fn ($id) => (string) $id, $defaultSingles);
+        $legacyTransports = array_map(static fn ($id): string => (string) $id, $defaultSingles);
         foreach ($defaultGroups as $gid) {
             $legacyTransports[] = 'g' . $gid;
         }
@@ -1990,9 +1987,9 @@ function delete_rule(Illuminate\Http\Request $request)
         $rule = \App\Models\AlertRule::find($rule_id);
         if ($rule && $rule->delete()) {
             return api_success_noresult(200, 'Alert rule has been removed');
-        } else {
-            return api_success_noresult(200, 'No alert rule by that ID');
         }
+
+        return api_success_noresult(200, 'No alert rule by that ID');
     }
 
     return api_error(400, 'Invalid rule id has been provided');
@@ -2061,9 +2058,9 @@ function ack_alert(Illuminate\Http\Request $request)
         }
 
         return api_success_noresult(200, 'Alert has been acknowledged');
-    } else {
-        return api_success_noresult(200, 'No Alert by that ID');
     }
+
+    return api_success_noresult(200, 'No Alert by that ID');
 }
 
 function unmute_alert(Illuminate\Http\Request $request)
@@ -2106,9 +2103,9 @@ function unmute_alert(Illuminate\Http\Request $request)
         }
 
         return api_success_noresult(200, 'Alert has been unmuted');
-    } else {
-        return api_success_noresult(200, 'No alert by that ID');
     }
+
+    return api_success_noresult(200, 'No alert by that ID');
 }
 
 function get_inventory(Illuminate\Http\Request $request)
@@ -2166,9 +2163,9 @@ function search_oxidized(Illuminate\Http\Request $request)
 
     if (! $result) {
         return api_error(404, 'Received no data from Oxidized');
-    } else {
-        return api_success($result, 'nodes');
     }
+
+    return api_success($result, 'nodes');
 }
 
 function get_oxidized_config(Illuminate\Http\Request $request)
@@ -2183,9 +2180,9 @@ function get_oxidized_config(Illuminate\Http\Request $request)
     $result = json_decode(new \App\ApiClients\Oxidized()->getContent('/node/fetch/' . $node_info['full_name'] . '?format=json'), true);
     if (! $result) {
         return api_error(404, 'Received no data from Oxidized');
-    } else {
-        return api_success($result, 'config');
     }
+
+    return api_success($result, 'config');
 }
 
 function list_oxidized(Illuminate\Http\Request $request)
@@ -2379,9 +2376,9 @@ function get_bill_graphdata(Illuminate\Http\Request $request)
 
         if (! isset($graph_data)) {
             return api_error(400, "Unsupported graph type $graph_type");
-        } else {
-            return api_success($graph_data, 'graph_data');
         }
+
+        return api_success($graph_data, 'graph_data');
     });
 }
 
@@ -2543,7 +2540,7 @@ function create_edit_bill(Illuminate\Http\Request $request)
     $bills = dbFetchRows("SELECT * FROM `bills` WHERE `bill_id` = $bill_id LIMIT 1");
 
     // update existing bill
-    if (is_array($bills) && count($bills) == 1) {
+    if (is_array($bills) && count($bills) === 1) {
         if ($request->user()->cannot('update', \App\Models\Bill::find($bill_id))) {
             return api_error(403, 'Insufficient permissions to update this bill');
         }
@@ -2724,24 +2721,26 @@ function rename_device(Illuminate\Http\Request $request)
 
     if (empty($new_hostname)) {
         return api_error(500, 'Missing new hostname');
-    } elseif (! $device->exists) {
-        return api_error(404, 'Existing device not found');
-    } elseif ($request->user()->cannot('update', $device)) {
-        return api_error(403, 'Insufficient permissions to update this device');
-    } elseif (! \LibreNMS\Util\Validate::hostname($new_hostname) && ! IP::isValid($new_hostname)) {
-        return api_error(400, 'Invalid hostname or IP: ' . $new_hostname);
-    } else {
-        try {
-            $device->hostname = $new_hostname;
-            $device->save();
-        } catch (HostRenameException $e) {
-            return api_error(500, $e->getMessage());
-        } catch (\Throwable) {
-            return api_error(500, 'Device failed to be renamed');
-        }
-
-        return api_success_noresult(200, 'Device has been renamed');
     }
+    if (! $device->exists) {
+        return api_error(404, 'Existing device not found');
+    }
+    if ($request->user()->cannot('update', $device)) {
+        return api_error(403, 'Insufficient permissions to update this device');
+    }
+    if (! \LibreNMS\Util\Validate::hostname($new_hostname) && ! IP::isValid($new_hostname)) {
+        return api_error(400, 'Invalid hostname or IP: ' . $new_hostname);
+    }
+    try {
+        $device->hostname = $new_hostname;
+        $device->save();
+    } catch (HostRenameException $e) {
+        return api_error(500, $e->getMessage());
+    } catch (\Throwable) {
+        return api_error(500, 'Device failed to be renamed');
+    }
+
+    return api_success_noresult(200, 'Device has been renamed');
 }
 
 function add_port_group(Illuminate\Http\Request $request)
@@ -3129,9 +3128,9 @@ function maintenance_devicegroup(Illuminate\Http\Request $request)
 
     if (isset($data['start'])) {
         return api_success_noresult(201, "Device group {$device_group->name} ({$device_group->id}) will begin maintenance mode at $start" . ($duration ? " for {$duration}h" : ''));
-    } else {
-        return api_success_noresult(201, "Device group {$device_group->name} ({$device_group->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
     }
+
+    return api_success_noresult(201, "Device group {$device_group->name} ({$device_group->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
 function get_devices_by_group(Illuminate\Http\Request $request)
@@ -3945,9 +3944,9 @@ function maintenance_location(Illuminate\Http\Request $request)
 
     if (isset($data['start'])) {
         return api_success_noresult(201, "Location {$location->location} ({$location->id}) will begin maintenance mode at $start" . ($duration ? " for {$duration}h" : ''));
-    } else {
-        return api_success_noresult(201, "Location {$location->location} ({$location->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
     }
+
+    return api_success_noresult(201, "Location {$location->location} ({$location->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
 function get_poller_group(Illuminate\Http\Request $request)

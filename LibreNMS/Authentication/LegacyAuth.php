@@ -9,7 +9,7 @@ use LibreNMS\Interfaces\Authentication\Authorizer;
 class LegacyAuth
 {
     protected static $_instance;
-    private static $configToClassMap = [
+    private static array $configToClassMap = [
         'mysql' => \LibreNMS\Authentication\MysqlAuthorizer::class,
         'active_directory' => \LibreNMS\Authentication\ActiveDirectoryAuthorizer::class,
         'ldap' => \LibreNMS\Authentication\LdapAuthorizer::class,

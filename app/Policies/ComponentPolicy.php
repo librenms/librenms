@@ -23,16 +23,26 @@ class ComponentPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view all models.
      */
-    public function view(User $user, Component $component): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?Component $component = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($component->device_id, $user);
+            && ($component === null || Permissions::canAccessDevice($component->device_id, $user));
     }
 
     /**
@@ -45,21 +55,21 @@ class ComponentPolicy
 
     /**
      * Determine whether the user can update the model.
-     * Without a component, only the global permission is checked.
+     * Without a component, whether the user can update the ones they can view.
      */
     public function update(User $user, ?Component $component = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($component === null || $this->view($user, $component));
+            && $this->view($user, $component);
     }
 
     /**
      * Determine whether the user can delete the model.
-     * Without a component, only the global permission is checked.
+     * Without a component, whether the user can delete the ones they can view.
      */
     public function delete(User $user, ?Component $component = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($component === null || $this->view($user, $component));
+            && $this->view($user, $component);
     }
 }

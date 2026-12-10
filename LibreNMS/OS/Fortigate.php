@@ -70,7 +70,7 @@ class Fortigate extends OS implements
      */
     protected function bgp4MibPeerAddress(array $parts): ?IP
     {
-        return Bgp::shiftIp($parts, count($parts) == 5 ? 1 : 0);
+        return Bgp::shiftIp($parts, count($parts) === 5 ? 1 : 0);
     }
 
     public function pollOS(DataStorageInterface $datastore): void
@@ -104,7 +104,10 @@ class Fortigate extends OS implements
         }
     }
 
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.12356.101.14.2.7.0';
 
@@ -113,7 +116,10 @@ class Fortigate extends OS implements
         ];
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessApCount(): array
     {
         $oid = '.1.3.6.1.4.1.12356.101.14.2.5.0';
 

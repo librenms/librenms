@@ -34,14 +34,16 @@ class AccessPointPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, AccessPoint $accessPoint): bool
+    public function view(User $user, ?AccessPoint $accessPoint = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($accessPoint->device_id, $user);
+            && ($accessPoint === null || Permissions::canAccessDevice($accessPoint->device_id, $user));
     }
 }
