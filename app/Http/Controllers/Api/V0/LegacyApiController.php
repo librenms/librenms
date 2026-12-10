@@ -35,7 +35,7 @@ class LegacyApiController
      * @param  array  $arguments
      * @return mixed
      */
-    public function __call($method_name, $arguments)
+    public function __call(string $method_name, array $arguments)
     {
         require base_path('/includes/init.php');
         require_once base_path('includes/html/api_functions.inc.php');

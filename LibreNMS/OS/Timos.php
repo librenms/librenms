@@ -98,7 +98,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * ALU-MICROWAVE-MIB::aluMwRadioLocalRxMainPower
      * ALU-MICROWAVE-MIB::aluMwRadioLocalTxPower
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -174,7 +174,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -234,7 +234,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function discoverMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'] ?? null,
@@ -436,7 +436,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
 
         return SnmpQuery::hideMib()
             ->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids): MplsTunnelCHop {
                 $lsp_path_id = $lsp_ids->get($mplsTunnelCHopListIndex);
 
                 return new MplsTunnelCHop([
@@ -463,7 +463,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
             'TIMETRA-MPLS-MIB::vRtrMplsLspStatTable',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -536,7 +536,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function pollMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'],
@@ -772,7 +772,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         $path_ids = $paths->pluck('lsp_path_id', 'mplsLspPathTunnelCHopListIndex');
 
         return SnmpQuery::hideMib()->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids): MplsTunnelCHop {
                 $lsp_path_id = $path_ids[$mplsTunnelCHopListIndex] ?? null;
 
                 return new MplsTunnelCHop([
@@ -790,6 +790,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             });
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $sensors = [];
@@ -816,6 +819,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrq(): array
     {
         $sensors = [];
@@ -840,6 +846,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $sensors = [];
@@ -864,6 +873,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrp(): array
     {
         $sensors = [];
@@ -888,6 +900,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessChannel(): array
     {
         $sensors = [];
@@ -1030,7 +1045,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                     'vlan' => $vlanNumber,
                     'state' => 'tagged',
                 ]);
-            })->filter()->unique(fn ($item) => $item->port_id . '-' . $item->vlan)->values();
+            })->filter()->unique(fn ($item): string => $item->port_id . '-' . $item->vlan)->values();
     }
 
     /**
@@ -1196,7 +1211,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         $encapVal = (int) $encapVal;
 
         // Null encapsulation
-        if ($encapVal == 0) {
+        if ($encapVal === 0) {
             return ['outer' => 0, 'inner' => null];
         }
 
@@ -1267,13 +1282,13 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-VRTR-MIB::vRtrDescription',
             'TIMETRA-VRTR-MIB::vRtrAS4Byte',
             'TIMETRA-VRTR-MIB::vRtrRouteDistinguisher',
-        ])->throwIfConnectionError()->mapTable(fn ($data, $vRtrID) => new Vrf([
+        ])->throwIfConnectionError()->mapTable(fn ($data, $vRtrID): Vrf => new Vrf([
             'vrf_oid' => (string) $vRtrID,
             'vrf_name' => $data['vRtrName'] ?? '',
             'bgpLocalAs' => ($data['vRtrAS4Byte'] ?? 0) ?: null,
             'mplsVpnVrfRouteDistinguisher' => RouteDistinguisher::parse($data['vRtrRouteDistinguisher'] ?? null),
             'mplsVpnVrfDescription' => $data['vRtrDescription'] ?? '',
-        ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '')->values();
+        ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '')->values();
     }
 
     /**

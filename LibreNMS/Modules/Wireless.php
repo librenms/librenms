@@ -52,7 +52,7 @@ class Wireless implements Module, SupportsSubmodules
     public function discover(OS $os): void
     {
         $submodules = $this->submodules ?? WirelessSensorType::values();
-        $types = array_filter(WirelessSensorType::cases(), fn (WirelessSensorType $type) => in_array($type->value, $submodules));
+        $types = array_filter(WirelessSensorType::cases(), fn (WirelessSensorType $type): bool => in_array($type->value, $submodules));
         $existingSensors = $os->getDevice()->wirelessSensors()->get()->groupBy('sensor_class');
 
         ModuleModelObserver::observe(WirelessSensor::class);
@@ -89,7 +89,7 @@ class Wireless implements Module, SupportsSubmodules
                 }
 
                 return $model;
-            })->filter(fn (WirelessSensor $sensor) => is_numeric($sensor->sensor_current));
+            })->filter(fn (WirelessSensor $sensor): bool => is_numeric($sensor->sensor_current));
 
             // sync only models for this type
             $synced = $this->syncModels($os->getDevice(), 'wirelessSensors', $sensors, $existingSensors->get($type->value, new Collection));

@@ -40,7 +40,7 @@ class OidField extends YamlDiscoveryField
         if (is_bool($should_poll)) {
             $this->should_poll = fn (YamlDiscoveryDefinition $def) => $should_poll;
         } elseif ($should_poll === null) {
-            $this->should_poll = fn (YamlDiscoveryDefinition $def) => is_numeric($this->value);
+            $this->should_poll = fn (YamlDiscoveryDefinition $def): bool => is_numeric($this->value);
         } else {
             $this->should_poll = $should_poll;
         }

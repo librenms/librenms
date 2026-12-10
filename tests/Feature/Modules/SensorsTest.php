@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SensorsTest.php
  *
@@ -29,6 +31,9 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
+use App\Models\SensorToStateIndex;
+use App\Models\StateIndex;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
@@ -40,7 +45,10 @@ use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Data\Store\InfluxDB;
 use LibreNMS\Data\Store\Rrd;
+use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\Datastore as DatastoreContract;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
@@ -54,6 +62,8 @@ use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Tests\Traits\FakesPollingMethods;
 use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
+use Throwable;
 
 final class SensorsTest extends InMemoryDbTestCase
 {
@@ -100,7 +110,7 @@ EOT;
         $module = new Sensors;
         $module->discover($this->os());
 
-        Process::assertRan(fn (PendingProcess $process) => ($process->environment['LC_ALL'] ?? null) === 'C');
+        Process::assertRan(fn (PendingProcess $process): bool => ($process->environment['LC_ALL'] ?? null) === 'C');
 
         $sensors = $this->device->sensors()->orderBy('sensor_index')->get();
         $this->assertSame(['CPU Temp', 'FAN1', 'VCORE'], $sensors->pluck('sensor_descr')->all());
@@ -117,9 +127,9 @@ EOT;
         $this->assertTrue($module->dataExists($this->device));
 
         $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags): bool => $measurement == 'sensor'
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'temperature', 'type' => 'ipmi', 'descr' => 'CPU Temp'] && $fields == ['sensor' => 47]);
-        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags) => $measurement == 'sensor'
+        $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields, $tags): bool => $measurement == 'sensor'
             && $tags == ['hostname' => $this->device->hostname, 'class' => 'fanspeed', 'type' => 'ipmi', 'descr' => 'FAN1'] && $fields == ['sensor' => 225]);
 
         $module->poll($this->os(), $datastore);
@@ -131,7 +141,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRan(fn (PendingProcess $process) => ! in_array('-p', (array) $process->command) && ! in_array('-N', (array) $process->command));
+        Process::assertRan(fn (PendingProcess $process): bool => ! in_array('-p', (array) $process->command) && ! in_array('-N', (array) $process->command));
 
         $this->ipmiMethod->update(['settings' => ['hostname' => 'bmc.example.com', 'type' => 'lanplus', 'port' => 6230, 'timeout' => 5]]);
         (new Sensors)->discover($this->os());
@@ -164,7 +174,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sensor', (array) $process->command), 1);
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sensor', (array) $process->command), 1);
     }
 
     public function testSubmodulesReplaceOnlyTheirClass(): void
@@ -172,7 +182,7 @@ EOT;
         (new Sensors)->discover($this->os());
 
         // the fan and voltage are gone, only temperature is discovered
-        Process::fake(fn () => "CPU Temp | 50.000 | degrees C | ok\n");
+        Process::fake(fn (): string => "CPU Temp | 50.000 | degrees C | ok\n");
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
         $module->discover($this->os());
@@ -187,7 +197,7 @@ EOT;
         (new Sensors)->discover($this->os());
 
         // ipmitool answers with a fan only, the temperature is gone
-        Process::fake(fn () => "FAN1 | 3600.000 | RPM | ok\n");
+        Process::fake(fn (): string => "FAN1 | 3600.000 | RPM | ok\n");
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
         $module->discover($this->os());
@@ -223,9 +233,63 @@ EOT;
         $this->assertSame(0, $this->device->sensors()->count());
     }
 
+    public function testAFailingSourceKeepsOnlyItsSensors(): void
+    {
+        $existing = fn (string $class, string $index, ?string $source) => Sensor::factory()->create(['device_id' => $this->device->device_id, 'poller_type' => 'snmp', 'sensor_class' => $class, 'sensor_type' => 'test', 'sensor_index' => $index, 'sensor_source' => $source]);
+        $existing('temperature', 'broken', 'broken');
+        $existing('temperature', 'working', 'working');
+        $existing('temperature', 'untagged', null);
+        $existing('voltage', 'untagged', null);
+        $state = $existing('state', 'broken', 'broken');
+        $stateIndex = StateIndex::create(['state_name' => 'test']);
+        $stateIndex->translations()->create(['state_descr' => 'ok', 'state_draw_graph' => 0, 'state_value' => 1, 'state_generic_value' => 0]);
+        SensorToStateIndex::create(['sensor_id' => $state->sensor_id, 'state_index_id' => $stateIndex->state_index_id]);
+        $errors = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $log) use (&$errors): void {
+            if ($log->level == 'error') {
+                $errors[] = $log->message;
+            }
+        });
+
+        $module = new Sensors;
+        $module->discover($this->sourcesOs());
+
+        // the untagged voltage is not of a class of the failed source
+        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
+            ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->all());
+        $this->assertSame('working', $this->device->sensors()->where('sensor_index', 'new')->value('sensor_source'));
+        $this->assertSame(1, SensorToStateIndex::where('sensor_id', $state->sensor_id)->count());
+        $this->assertSame(['Sensor source broken failed, keeping its sensors: RuntimeException broken'], $errors);
+    }
+
+    public function testASourceTheDeviceDoesNotAnswerKeepsOnlyItsSensors(): void
+    {
+        Sensor::factory()->create(['device_id' => $this->device->device_id, 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_type' => 'test', 'sensor_index' => 'broken', 'sensor_source' => 'broken']);
+        Sensor::factory()->create(['device_id' => $this->device->device_id, 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_type' => 'test', 'sensor_index' => 'working', 'sensor_source' => 'working']);
+
+        (new Sensors)->discover($this->sourcesOs(new SnmpConnectionException('Timeout: No Response from 192.0.2.1')));
+
+        $this->assertSame(['broken', 'new'], $this->device->sensors()->orderBy('sensor_index')->pluck('sensor_index')->all());
+    }
+
+    public function testIpmiThatDoesNotAnswerKeepsItsSensorsAndOtherMethodsAreDiscovered(): void
+    {
+        (new Sensors)->discover($this->os());
+        DevicePollingMethod::factory()->create(['device_id' => $this->device->device_id, 'method_type' => PollingMethodType::UnixAgent, 'affects_availability' => false]);
+        $this->fakeMethod(UnixAgentPollingMethod::class, true, ['output' => "<<<hddtemp>>>\n|/dev/sda|WDC WD1003FBYX|35|C|\n"]);
+        // the check answers, the sensor command does not
+        Process::fake(fn (PendingProcess $process) => in_array('sensor', (array) $process->command)
+            ? Process::result('', 'Error: Unable to establish IPMI v2 / RMCP+ session', 1)
+            : self::SDR_OUTPUT);
+
+        (new Sensors)->discover($this->os());
+
+        $this->assertSame(['agent', 'ipmi', 'ipmi', 'ipmi'], $this->device->sensors()->orderBy('poller_type')->pluck('poller_type')->all());
+    }
+
     public function testIpmiDiscoverHandlesEmptyAndShortOutput(): void
     {
-        Process::fake(fn () => "\nCPU Temp | 45.000 | degrees C | ok\n\n");
+        Process::fake(fn (): string => "\nCPU Temp | 45.000 | degrees C | ok\n\n");
 
         (new Sensors)->discover($this->os());
 
@@ -235,7 +299,7 @@ EOT;
         $this->assertNull($sensor->sensor_limit_warn);
 
         // ipmitool reports nothing when the BMC is not responding, the sensors are kept
-        Process::fake(fn () => '');
+        Process::fake(fn (): string => '');
         (new Sensors)->discover($this->os());
 
         $this->assertSame(1, $this->device->sensors()->count());
@@ -284,8 +348,8 @@ EOT;
         $module->poll($os, new Datastore([$store]));
 
         // the check reads the records, polling does not run ipmitool again
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sdr', (array) $process->command), 1);
-        Process::assertDidntRun(fn (PendingProcess $process) => in_array('power', (array) $process->command));
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sdr', (array) $process->command), 1);
+        Process::assertDidntRun(fn (PendingProcess $process): bool => in_array('power', (array) $process->command));
         $this->assertEquals(47, $this->device->sensors()->where('sensor_descr', 'CPU Temp')->value('sensor_current'));
     }
 
@@ -371,6 +435,23 @@ EOT;
         $this->assertSame(1, Sensor::where('device_id', $os->getDeviceId())->count());
     }
 
+    /**
+     * Each source guards its queries, a source that is not answered does not remove its sensors
+     */
+    public function testEachSnmpSourceKeepsItsSensorsWhenTheDeviceDoesNotAnswer(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $sources = ['entity-sensor', 'linux', 'lm-sensors', 'rpigpiomonitor', 'server-hardware', 'ups-nut', 'yaml'];
+        foreach ($sources as $source) {
+            Sensor::factory()->create(['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_index' => $source, 'sensor_source' => $source]);
+        }
+        $this->fakeSnmpTimeout(fn (array $oids): bool => ! in_array('SNMPv2-MIB::sysObjectID.0', $oids));
+
+        (new Sensors)->discover($os);
+
+        $this->assertEqualsCanonicalizing($sources, Sensor::where('device_id', $os->getDeviceId())->pluck('sensor_source')->all());
+    }
+
     public function testSnmpSensorsAreNotRecordedWhenTheDeviceDoesNotAnswer(): void
     {
         $os = $this->makeOs([PollingMethodType::Snmp]);
@@ -433,7 +514,7 @@ EOT;
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
             ...$key,
-            ...($labels ? array_filter($label, fn ($value) => $value !== null) : []),
+            ...($labels ? array_filter($label, fn ($value): bool => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
@@ -466,7 +547,7 @@ EOT;
 
         try {
             $datastore = Mockery::mock(WriteInterface::class);
-            $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields) => $fields == ['sensor' => 7.4]);
+            $datastore->shouldReceive('write')->once()->withArgs(fn ($measurement, $fields): bool => $fields == ['sensor' => 7.4]);
             (new Sensors)->poll($os, $datastore);
         } finally {
             unlink($file);
@@ -513,6 +594,71 @@ EOT;
         $backend->shouldReceive('walk')->andReturn($walk ?? new RawSnmpResponse('', '', 0));
         $this->app->instance(SnmpBackendInterface::class, $backend);
         $this->app->instance(SnmpPollingMethod::class, new SnmpPollingMethod($backend));
+    }
+
+    /**
+     * An SNMP data source with a working source and a broken source that throws the failure
+     */
+    private function sourcesOs(?Throwable $failure = null): OS
+    {
+        $device = $this->device->toArray();
+        $source = new class($device, $failure ?? new RuntimeException('broken')) extends OS
+        {
+            public function __construct(array $device, private readonly Throwable $failure)
+            {
+                parent::__construct($device);
+            }
+
+            /**
+             * @return Collection<int, Sensor>
+             */
+            #[DiscoversSensors('working', SensorType::State, SensorType::Temperature)]
+            protected function discoverWorkingSensors(): Collection
+            {
+                return new Collection([new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => '.1.3.6.1.4.1.2021.13.16.2.1.3.2',
+                    'sensor_index' => 'new',
+                    'sensor_type' => 'test',
+                    'sensor_descr' => 'Temperature',
+                    'sensor_current' => 40,
+                ])]);
+            }
+
+            /**
+             * @return Collection<int, Sensor>
+             */
+            #[DiscoversSensors('broken', SensorType::State, SensorType::Temperature)]
+            protected function discoverBrokenSensors(): Collection
+            {
+                throw $this->failure;
+            }
+
+            public function discoverEntitySensors(): Collection
+            {
+                return new Collection;
+            }
+
+            public function discoverUpsMibSensors(): Collection
+            {
+                return new Collection;
+            }
+
+            protected function discoverLegacySensors(array $types): Collection
+            {
+                return new Collection;
+            }
+
+            public function discoverYamlSensors(array $types): Collection
+            {
+                return new Collection;
+            }
+        };
+        $os = Mockery::mock(OS::class);
+        $os->shouldReceive('getDevice')->andReturn($this->device);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+
+        return $os;
     }
 
     private function os(): OS

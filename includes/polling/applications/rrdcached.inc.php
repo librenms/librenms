@@ -88,7 +88,7 @@ $rrd_def = RrdDefinition::make()
 $fields = [];
 foreach (explode("\n", (string) $data) as $line) {
     $split = explode(': ', $line);
-    if (count($split) == 2) {
+    if (count($split) === 2) {
         $ds = strtolower((string) preg_replace('/[A-Z]/', '_$0', lcfirst($split[0])));
         $fields[$ds] = $split[1];
     }

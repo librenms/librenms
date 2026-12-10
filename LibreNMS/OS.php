@@ -97,6 +97,7 @@ use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
+use Throwable;
 
 class OS implements
     BgpPeerDiscovery,
@@ -167,7 +168,7 @@ class OS implements
 
     protected ?string $entityVendorTypeMib = null;
 
-    /** @var array<class-string<OS>, array<string, list<SensorType>>> */
+    /** @var array<class-string<OS>, array<string, DiscoversSensors>> */
     private static array $sensorDiscoveryMethods = [];
 
     /**
@@ -282,7 +283,7 @@ class OS implements
         }
 
         // create missing graphs
-        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph) => new DeviceGraph(['graph' => $graph])));
+        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
     }
 
     /**
@@ -515,6 +516,7 @@ class OS implements
     /**
      * Sensors from the methods that have the DiscoversSensors attribute and one of the given classes, those of parent classes first,
      * then the legacy includes and the yaml sensors. A sensor replaces earlier sensors of the same class, type and index.
+     * Each sensor is tagged with its source, a source that fails returns its existing sensors so they are kept.
      *
      * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
@@ -523,13 +525,14 @@ class OS implements
     {
         $sensors = new Collection;
 
-        foreach (self::sensorDiscoveryMethods(static::class) as $method => $methodTypes) {
-            if (! array_any($methodTypes ?: $types, fn (SensorType $type) => in_array($type, $types, true))) {
+        foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
+            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
+            if (empty($sourceTypes)) {
                 continue;
             }
 
-            foreach ($this->$method() as $sensor) {
-                if (empty($methodTypes) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $methodTypes, true)) {
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
+                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {
                     Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");
@@ -538,16 +541,42 @@ class OS implements
         }
 
         return $sensors
-            ->merge($this->discoverLegacySensors($types))
-            ->merge($this->discoverYamlSensors($types));
+            ->merge($this->discoverSensorSource('legacy', $types, fn () => $this->discoverLegacySensors($types)))
+            ->merge($this->discoverSensorSource('yaml', $types, fn () => $this->discoverYamlSensors($types)));
     }
 
     /**
-     * The methods of the class that have the DiscoversSensors attribute and their sensor classes,
-     * the methods of parent classes first.
+     * The sensors of a source tagged with its name. A source throws when its data would be partial, such as a walk that
+     * timed out, then its existing sensors are returned instead, along with untagged sensors of its classes,
+     * those were discovered before sensors had a source.
+     *
+     * @param  list<SensorType>  $types
+     * @param  callable(): Collection<int, Sensor>  $discover
+     * @return Collection<int, Sensor>
+     */
+    private function discoverSensorSource(string $source, array $types, callable $discover): Collection
+    {
+        try {
+            return $discover()->each(fn (Sensor $sensor) => $sensor->sensor_source = $source);
+        } catch (SnmpConnectionException $e) {
+            Log::warning("Device did not answer sensor source $source, keeping its sensors: " . $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error("Sensor source $source failed, keeping its sensors: " . class_basename($e) . ' ' . $e->getMessage());
+            report($e);
+        }
+
+        return $this->getDevice()->sensors()->with('translations')
+            ->where('poller_type', 'snmp')
+            ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
+            ->where(fn ($query) => $query->where('sensor_source', $source)->orWhereNull('sensor_source'))
+            ->get()->toBase();
+    }
+
+    /**
+     * The methods of the class that have the DiscoversSensors attribute, the methods of parent classes first.
      *
      * @param  class-string<OS>  $class
-     * @return array<string, list<SensorType>>
+     * @return array<string, DiscoversSensors>
      */
     private static function sensorDiscoveryMethods(string $class): array
     {
@@ -561,7 +590,7 @@ class OS implements
         foreach (new ReflectionClass($class)->getMethods() as $method) {
             $attribute = $method->getAttributes(DiscoversSensors::class)[0] ?? null;
             if ($attribute !== null) {
-                $methods[$method->getName()] = $attribute->newInstance()->types;
+                $methods[$method->getName()] = $attribute->newInstance();
             }
         }
 

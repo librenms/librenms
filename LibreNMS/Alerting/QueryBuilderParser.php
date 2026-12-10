@@ -188,9 +188,9 @@ class QueryBuilderParser implements \JsonSerializable
 
         if ($wrap) {
             return "($sql)";
-        } else {
-            return "$sql";
         }
+
+        return "$sql";
     }
 
     /**
@@ -350,8 +350,6 @@ class QueryBuilderParser implements \JsonSerializable
 
     /**
      * Get an array of this rule ready for jQuery QueryBuilder
-     *
-     * @return array
      */
     public function toArray(): array
     {

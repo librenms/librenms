@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\RRD;
 
 use App\Facades\LibrenmsConfig;
@@ -66,7 +68,7 @@ class RrdProcessTest extends TestCase
         $this->process->shouldReceive('isRunning')->andReturn(true);
 
         $started = 0;
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started) {
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started): MockInterface&Process {
             $started++;
 
             return $this->process;

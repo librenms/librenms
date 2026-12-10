@@ -36,7 +36,7 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
 {
     public function register(): void
     {
-        $this->app->singleton(PluginManagerInterface::class, fn ($app) => new \App\Plugins\PluginManager);
+        $this->app->singleton(PluginManagerInterface::class, fn ($app): \App\Plugins\PluginManager => new \App\Plugins\PluginManager);
     }
 
     public function boot(): void
@@ -84,9 +84,6 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Check if a hook is extended by the given class.
-     *
-     * @param  string  $class
-     * @return string
      *
      * @throws PluginDoesNotImplementHookException
      */

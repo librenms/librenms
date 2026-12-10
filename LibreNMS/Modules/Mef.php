@@ -93,13 +93,13 @@ class Mef implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type != 'discovery') {
+        if ($type !== 'discovery') {
             return null;
         }
 
         return [
             'mefinfo' => $device->mefInfo()->get()
-                ->sort(fn (MefInfo $a, MefInfo $b) => $a->mefID <=> $b->mefID)
+                ->sort(fn (MefInfo $a, MefInfo $b): int => $a->mefID <=> $b->mefID)
                 ->values()
                 ->makeHidden(['id', 'device_id']),
         ];

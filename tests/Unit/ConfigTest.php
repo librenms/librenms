@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ConfigTest.php
  *
@@ -222,7 +224,7 @@ final class ConfigTest extends TestCase
      *
      * @param  callable  $function
      */
-    private function setConfig($function)
+    private function setConfig($function): void
     {
         $instance = $this->app->make('librenms-config');
         $config = $this->config->getValue($instance);

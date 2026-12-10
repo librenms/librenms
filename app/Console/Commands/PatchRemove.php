@@ -169,7 +169,7 @@ class PatchRemove extends LnmsCommand
         }
 
         // keep the order they were applied in
-        return array_values(array_filter($manager->all(), fn (Patch $patch) => in_array($patch, $patches, true)));
+        return array_values(array_filter($manager->all(), fn (Patch $patch): bool => in_array($patch, $patches, true)));
     }
 
     /**

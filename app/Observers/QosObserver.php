@@ -9,7 +9,6 @@ class QosObserver
     /**
      * Handle the Qos "updating" event.
      *
-     * @param  Qos  $qos
      * @return void
      */
     public function updating(Qos $qos)

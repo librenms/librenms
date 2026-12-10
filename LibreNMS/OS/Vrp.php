@@ -56,6 +56,7 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\SlaDiscovery;
@@ -89,6 +90,7 @@ class Vrp extends OS implements
     OSDiscovery,
     VlanDiscovery,
     VlanPortDiscovery,
+    PoeDiscovery,
     PoePolling
 {
     use SyncsModels;
@@ -220,7 +222,7 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
@@ -435,7 +437,7 @@ class Vrp extends OS implements
     /**
      * Discover the Network Access Control informations (dot1X etc etc)
      */
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
         // We collect the first table
@@ -493,7 +495,10 @@ class Vrp extends OS implements
         return $nac;
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return list<WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
     {
         $sensors = [];
         $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
@@ -511,7 +516,7 @@ class Vrp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
 
@@ -675,7 +680,7 @@ class Vrp extends OS implements
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
-        ])->mapTable(fn ($vlanArray, $vlanId) => new Vlan([
+        ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
             'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
@@ -885,6 +890,17 @@ class Vrp extends OS implements
     /**
      * @return Collection<int, PortPoe>
      */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(fn (PortPoe $poe, int|string $ifIndex) => $poe->fill([
+            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+            'poe_index' => (string) $ifIndex,
+        ]))->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
     public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
@@ -897,35 +913,26 @@ class Vrp extends OS implements
             'HUAWEI-POE-MIB::hwPoePortPdClass',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $power = new Collection;
-        foreach ($supplies as $ifIndex => $supply) {
-            $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
-            if ($port_id && isset($supply['HUAWEI-POE-MIB::hwPoePortEnable'])) {
-                $power->push(new PortPoe([
-                    'port_id' => $port_id,
-                    'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
-                    'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
-                    'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
-                    'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
-                    'class' => isset($supply['HUAWEI-POE-MIB::hwPoePortPdClass']) && $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] <= 8 ? (int) $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] : null, // 255 without a powered device
-                    'status' => match (strtolower($supply['HUAWEI-POE-MIB::hwPoePortPowerStatus'] ?? '')) {
-                        '' => null,
-                        'powered' => PoeStatus::On,
-                        'detecting', 'searching' => PoeStatus::WaitingForLoad,
-                        'disabled' => PoeStatus::Disabled,
-                        'legacy disable' => PoeStatus::Nonstandard, // a legacy device while legacy detection is off
-                        'overload' => PoeStatus::Overload,
-                        default => PoeStatus::Unknown,
-                    },
-                    'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
-                        '1' => true,
-                        '2' => false,
-                        default => null,
-                    },
-                ]));
-            }
-        }
-
-        return $power;
+        return collect($supplies)->filter(fn (array $supply): bool => isset($supply['HUAWEI-POE-MIB::hwPoePortEnable']))->map(fn (array $supply): PortPoe => new PortPoe([
+            'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
+            'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
+            'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
+            'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
+            'class' => isset($supply['HUAWEI-POE-MIB::hwPoePortPdClass']) && $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] <= 8 ? (int) $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] : null, // 255 without a powered device
+            'status' => match (strtolower($supply['HUAWEI-POE-MIB::hwPoePortPowerStatus'] ?? '')) {
+                '' => null,
+                'powered' => PoeStatus::On,
+                'detecting', 'searching' => PoeStatus::WaitingForLoad,
+                'disabled' => PoeStatus::Disabled,
+                'legacy disable' => PoeStatus::Nonstandard, // a legacy device while legacy detection is off
+                'overload' => PoeStatus::Overload,
+                default => PoeStatus::Unknown,
+            },
+            'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
+                '1' => true,
+                '2' => false,
+                default => null,
+            },
+        ]));
     }
 }

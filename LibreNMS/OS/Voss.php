@@ -126,7 +126,6 @@ class Voss extends Shared\Extreme implements IsIsDiscovery, IsIsPolling
      * Converts SNMP time to int in seconds
      *
      * @param  string|int  $uptime
-     * @return int
      */
     protected function parseAdjacencyTime($uptime): int
     {
@@ -167,7 +166,7 @@ class Voss extends Shared\Extreme implements IsIsDiscovery, IsIsPolling
             $index = array_slice($numbers, -10);
             $sys_id_bytes = array_slice($index, 1, 6);
             $sys_id = implode('.', array_map(
-                fn ($byte) => strtoupper(str_pad(dechex($byte), 2, '0', STR_PAD_LEFT)),
+                fn ($byte): string => strtoupper(str_pad(dechex($byte), 2, '0', STR_PAD_LEFT)),
                 $sys_id_bytes
             ));
 

@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\Gate;
 
 class CustomMap extends BaseModel
 {
@@ -107,15 +106,19 @@ class CustomMap extends BaseModel
         ];
     }
 
+    /**
+     * Maps where every device on the map is one the user can reach, see applyAccessRule().
+     * A map shows all of its devices, so all of them must be reachable.
+     *
+     * @param  Builder<CustomMap>  $query
+     * @return Builder<CustomMap>
+     */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', CustomMap::class)) {
-            return $query;
-        }
-
-        // Only show maps where ALL device nodes are accessible by the user
-        return $query->whereHas('nodes', fn ($q) => $q->whereNotNull('device_id'))
-            ->whereDoesntHave('nodes', fn ($q) => $q->whereNotNull('device_id')->whereNotIn('device_id', \Permissions::devicesForUser($user)));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->unless(\Permissions::canAccessAllDevices($user), fn (Builder $query): Builder => $query
+                ->whereDoesntHave('nodes', fn (Builder $nodes): Builder => $nodes->whereNotNull('device_id')
+                    ->whereIntegerNotInRaw('device_id', \Permissions::devicesForUser($user)))));
     }
 
     /**

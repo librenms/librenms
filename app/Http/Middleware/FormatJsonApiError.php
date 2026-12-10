@@ -37,7 +37,7 @@ class FormatJsonApiError
         } catch (HttpException $e) {
             $errorResponse = $this->generateJsonApiErrorResponse($e->getStatusCode(), $e->getMessage());
 
-            if ($errorResponse) {
+            if ($errorResponse instanceof Response) {
                 $errorResponse->headers->add($e->getHeaders());
 
                 return $errorResponse;

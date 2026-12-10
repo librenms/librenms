@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * StringHelperTest.php
  *
@@ -39,8 +41,6 @@ final class StringHelperTest extends TestCase
 
     /**
      * A basic feature test example.
-     *
-     * @return void
      */
     public function testInferEncoding(): void
     {

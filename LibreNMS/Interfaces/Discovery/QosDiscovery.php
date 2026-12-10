@@ -32,8 +32,6 @@ interface QosDiscovery
 {
     /**
      * Discover QoS queues
-     *
-     * @return Collection
      */
     public function discoverQos(): Collection;
 

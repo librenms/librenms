@@ -51,7 +51,7 @@ class MplsController extends Controller
             'mpls_options' => MplsTable::options(fn (string $option) => route('routing.mpls', ['view' => $option])),
             'items' => match ($view) {
                 'paths' => MplsLspPath::hasAccess($user)->with('lsp')->orderBy('device_id')->get()
-                    ->sortBy(fn (MplsLspPath $path) => [$path->device_id, $path->lsp?->mplsLspName])->values(),
+                    ->sortBy(fn (MplsLspPath $path): array => [$path->device_id, $path->lsp?->mplsLspName])->values(),
                 'sdps' => MplsSdp::hasAccess($user)->orderBy('device_id')->orderBy('sdp_oid')->get(),
                 'sdpbinds' => MplsSdpBind::hasAccess($user)->orderBy('device_id')->orderBy('sdp_oid')->orderBy('svc_oid')->get(),
                 'services' => MplsService::hasAccess($user)->orderBy('device_id')->orderBy('svc_oid')->get(),

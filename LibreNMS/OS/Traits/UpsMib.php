@@ -41,7 +41,7 @@ trait UpsMib
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Count, SensorType::Current, SensorType::Frequency, SensorType::Load, SensorType::Power, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('ups-mib', SensorType::Charge, SensorType::Count, SensorType::Current, SensorType::Frequency, SensorType::Load, SensorType::Power, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     public function discoverUpsMibSensors(): Collection
     {
         $sensors = new Collection;
@@ -51,7 +51,7 @@ trait UpsMib
         }
 
         // UPS-MIB is small, walking all of it is cheaper than getting the values separately
-        $data = SnmpQuery::walk('UPS-MIB::upsObjects');
+        $data = SnmpQuery::walk('UPS-MIB::upsObjects')->throwIfConnectionError();
         $scalar = fn (string $name) => $data->values()["UPS-MIB::$name.0"] ?? null;
 
         /** @var list<array{SensorType, string, int|string, string, mixed, array<string, int>}> $readings */
@@ -72,7 +72,7 @@ trait UpsMib
         ];
 
         foreach ([
-            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index) => "3.2.0.$index"],
+            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index): string => "3.2.0.$index"],
             ['upsOutputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.4.4.1.3', 'Output', fn ($index) => $index],
             ['upsInputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.3.3.1.4', 'Input', fn ($index) => 100 + $index],
             ['upsBypassCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.5.3.1.3', 'Bypass', fn ($index) => 200 + $index],

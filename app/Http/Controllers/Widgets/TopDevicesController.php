@@ -91,7 +91,7 @@ class TopDevicesController extends WidgetController
      * @param  Collection<int, mixed>  $rows
      * @return array
      */
-    private function formatData($headers, $rows)
+    private function formatData($headers, $rows): array
     {
         return [
             'headers' => (array) $headers,
@@ -100,7 +100,6 @@ class TopDevicesController extends WidgetController
     }
 
     /**
-     * @param  Builder  $query
      * @param  string  $left_table
      * @return Builder
      */
@@ -132,11 +131,10 @@ class TopDevicesController extends WidgetController
 
     /**
      * @param  Device  $device
-     * @param  string  $graph_type
      * @param  string|null  $url  graph link, defaults to the device overview
      * @return array
      */
-    private function standardRow($device, $graph_type, ?string $url = null)
+    private function standardRow($device, string $graph_type, ?string $url = null): array
     {
         return [
             Url::deviceLink($device, $device->shortDisplayName()),
@@ -262,7 +260,7 @@ class TopDevicesController extends WidgetController
             ->orderBy('storage_perc', $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($storage) {
+        $results = $query->get()->map(function ($storage): array {
             $device = $storage->device;
 
             $graph_array = [

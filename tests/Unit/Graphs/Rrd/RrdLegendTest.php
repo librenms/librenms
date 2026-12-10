@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -21,7 +23,7 @@ class RrdLegendTest extends TestCase
         $series = ['in' => new DataSeries(new MetricIdentity('port', ['id' => 1]), 'INOCTETS', $label, 'bps')];
 
         return new RrdLegend(new GraphParameters($params), new GraphOptions(legendTitle: 'bps', traffic: $traffic, percentiles: [95]), $series,
-            fn (string $id, int $index) => "{$id}p$index");
+            fn (string $id, int $index): string => "{$id}p$index");
     }
 
     /**

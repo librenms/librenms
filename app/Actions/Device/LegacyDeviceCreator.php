@@ -57,7 +57,7 @@ class LegacyDeviceCreator
             'sysName' => $this->sysName,
             'hardware' => $this->hardware,
             'os' => $this->os,
-        ], fn ($value) => $value !== null));
+        ], fn ($value): bool => $value !== null));
 
         return $this->device;
     }
@@ -96,7 +96,7 @@ class LegacyDeviceCreator
                     'port' => $this->port,
                     'transport' => $this->transport,
                     'port_association_mode' => $this->port_association_mode,
-                ], fn ($v) => $v !== null),
+                ], fn ($v): bool => $v !== null),
                 'secret_mode' => $secretMode->value,
                 'secret_id' => $this->snmp_secret_id,
                 'secret_type' => $secretType?->value,

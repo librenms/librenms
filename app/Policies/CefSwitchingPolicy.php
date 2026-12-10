@@ -34,14 +34,16 @@ class CefSwitchingPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, CefSwitching $cefSwitching): bool
+    public function view(User $user, ?CefSwitching $cefSwitching = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($cefSwitching->device_id, $user);
+            && ($cefSwitching === null || Permissions::canAccessDevice($cefSwitching->device_id, $user));
     }
 }

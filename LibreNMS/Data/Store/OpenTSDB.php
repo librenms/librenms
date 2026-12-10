@@ -97,7 +97,7 @@ class OpenTSDB extends BaseDatastore
         }
     }
 
-    private function putData($measurement, $timestamp, $value, $tags)
+    private function putData($measurement, $timestamp, $value, $tags): void
     {
         try {
             $stat = Measurement::start('put');

@@ -40,8 +40,6 @@ class User extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -114,7 +112,7 @@ class User extends BaseValidation
                         $ignore_files[] = $smokeping_dir;
                     }
 
-                    $files = array_filter(explode(PHP_EOL, $find_result), function ($file) use ($ignore_files) {
+                    $files = array_filter(explode(PHP_EOL, $find_result), function (string $file) use ($ignore_files): bool {
                         if (Str::startsWith($file, $ignore_files)) {
                             return false;
                         }

@@ -20,9 +20,20 @@ class UcdDiskioPolicy
         return $this->hasGlobalPermission($user, 'view', true);
     }
 
-    public function view(User $user, UcdDiskio $ucdDiskio): bool
+    public function viewAll(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($ucdDiskio->device_id, $user);
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?UcdDiskio $ucdDiskio = null): bool
+    {
+        return $this->viewAll($user)
+            || ($this->hasGlobalPermission($user, 'view', true)
+                && ($ucdDiskio === null || Permissions::canAccessDevice($ucdDiskio->device_id, $user)));
     }
 }

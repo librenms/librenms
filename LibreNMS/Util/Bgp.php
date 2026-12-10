@@ -112,7 +112,7 @@ class Bgp
             return ['bgpPeerLastErrorCode' => (int) hexdec($matches[1]), 'bgpPeerLastErrorSubCode' => (int) hexdec($matches[2])];
         }
 
-        if (strlen($value) == 2) {
+        if (strlen($value) === 2) {
             return ['bgpPeerLastErrorCode' => ord($value[0]), 'bgpPeerLastErrorSubCode' => ord($value[1])];
         }
 

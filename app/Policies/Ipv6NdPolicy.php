@@ -34,15 +34,17 @@ class Ipv6NdPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ipv6Nd $ipv6Nd): bool
+    public function view(User $user, ?Ipv6Nd $ipv6Nd = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($ipv6Nd->device_id, $user)
+            && ($ipv6Nd === null || Permissions::canAccessDevice($ipv6Nd->device_id, $user)
                 || Permissions::canAccessPort($ipv6Nd->port_id, $user));
     }
 }

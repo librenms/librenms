@@ -171,13 +171,16 @@ class AvailabilityMapController extends WidgetController
         return [$data, $totals];
     }
 
+    /**
+     * @param  mixed[][]  $data
+     */
     private function sort(array &$data): void
     {
         match ($this->getSettings()['order_by']) {
-            'status' => usort($data, fn ($l, $r) => ($l['status'] <=> $r['status']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
-            'label' => usort($data, fn ($l, $r) => strcasecmp((string) $l['label'], (string) $r['label'])),
+            'status' => usort($data, fn (array $l, array $r) => ($l['status'] <=> $r['status']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
+            'label' => usort($data, fn (array $l, array $r): int => strcasecmp((string) $l['label'], (string) $r['label'])),
             // device display name (tooltip starts with the display name)
-            default => usort($data, fn ($l, $r) => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
+            default => usort($data, fn (array $l, array $r) => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
         };
     }
 
@@ -198,7 +201,7 @@ class AvailabilityMapController extends WidgetController
     {
         $choice = (int) ($this->getSettings()['color_only_select'] ?? 0);
 
-        if ($choice == 1) {
+        if ($choice === 1) {
             return '';
         }
 
@@ -216,7 +219,7 @@ class AvailabilityMapController extends WidgetController
         }
 
         if ($time) {
-            $tooltip .= ' - ' . ($state_name == 'down' ? 'downtime ' : '') . $time;
+            $tooltip .= ' - ' . ($state_name === 'down' ? 'downtime ' : '') . $time;
         }
 
         return $tooltip;

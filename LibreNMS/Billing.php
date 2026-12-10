@@ -120,7 +120,7 @@ class Billing
                 ->orderByDesc('bill_hist_id')
                 ->get(['bill_dateto', 'rate_95th']);
         } else {
-            $history = $history->filter(fn (BillHistory $row) => $row->bill_dateto >= $oldestEnd && $row->bill_dateto < $latestEnd);
+            $history = $history->filter(fn (BillHistory $row): bool => $row->bill_dateto >= $oldestEnd && $row->bill_dateto < $latestEnd);
         }
 
         $points = [];
@@ -204,7 +204,7 @@ class Billing
 
         // Select the nearest-rank percentile and convert its one-based rank to a zero-based index.
         $measurement = max(0, (int) ceil($buckets->count() * $percentile / 100) - 1);
-        $rate_at = fn (string $rate): float => round($buckets->pluck($rate)->map(fn ($value) => (float) $value)->sort()->values()[$measurement] ?? 0, 2);
+        $rate_at = fn (string $rate): float => round($buckets->pluck($rate)->map(fn ($value): float => (float) $value)->sort()->values()[$measurement] ?? 0, 2);
 
         return [
             'rate_agg' => $rate_at('rate_agg'),

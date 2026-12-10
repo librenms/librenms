@@ -36,7 +36,7 @@ if ($version == 1) {
 
 $metrics = [];
 $category = 'stats';
-if (intval($version) == 1) {
+if (intval($version) === 1) {
     $legacy_stats = is_string($dhcpstats) ? explode("\n", $dhcpstats) : [];
     if (count($legacy_stats) < 9) {
         echo PHP_EOL . $name . ': invalid legacy output' . PHP_EOL;

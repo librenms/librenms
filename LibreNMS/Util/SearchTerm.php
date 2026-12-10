@@ -62,9 +62,9 @@ class SearchTerm
     public static function parseMany(string $search): array
     {
         $tokens = preg_split('/[\s,;]+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $terms = array_values(array_filter(array_map(self::parse(...), $tokens), fn (self $term) => $term->value !== ''));
+        $terms = array_values(array_filter(array_map(self::parse(...), $tokens), fn (self $term): bool => $term->value !== ''));
 
-        if (count($terms) > 1 && array_all($terms, fn (self $term) => $term->ip !== null || $term->isFullMac() || $term->isHostname())) {
+        if (count($terms) > 1 && array_all($terms, fn (self $term): bool => $term->ip !== null || $term->isFullMac() || $term->isHostname())) {
             return $terms;
         }
 
@@ -96,7 +96,7 @@ class SearchTerm
         $hex = strtolower((string) preg_replace('/^0x|[:\-. ]/i', '', $value));
         // Mac::parse() accepts single digit groups without separators, so 74:29:72 would be a full MAC
         $mac = Mac::parse($value);
-        $isFullMac = $mac->isValid() && (strlen($hex) == 12 || count(preg_split('/[:\-.]/', $value)) == 6);
+        $isFullMac = $mac->isValid() && (strlen($hex) === 12 || count(preg_split('/[:\-.]/', $value)) === 6);
 
         $ipv4Fragment = null;
         $ipv6Fragment = null;
@@ -142,7 +142,7 @@ class SearchTerm
 
     public function isExactIp(): bool
     {
-        return $this->ip !== null && ! $this->isNetwork;
+        return $this->ip instanceof IP && ! $this->isNetwork;
     }
 
     /**
@@ -160,7 +160,7 @@ class SearchTerm
 
     public function isFullMac(): bool
     {
-        return $this->macHex !== null && strlen($this->macHex) == 12;
+        return $this->macHex !== null && strlen($this->macHex) === 12;
     }
 
     /**
@@ -203,7 +203,7 @@ class SearchTerm
      */
     public function networkRange(): ?array
     {
-        if ($this->ip === null || ! $this->isNetwork) {
+        if (! $this->ip instanceof IP || ! $this->isNetwork) {
             return null;
         }
 
@@ -232,8 +232,8 @@ class SearchTerm
                 ? DB::table('vendor_ouis')->whereLike('vendor', $this->like())->limit(5000)->pluck('oui')
                 : collect();
 
-            [$short, $long] = $ouis->map(fn ($oui) => strtolower((string) $oui))
-                ->partition(fn ($oui) => strlen($oui) == 6);
+            [$short, $long] = $ouis->map(fn ($oui): string => strtolower((string) $oui))
+                ->partition(fn ($oui): bool => strlen($oui) === 6);
 
             $this->vendorOuis = ['short' => $short->values()->all(), 'long' => $long->take(200)->values()->all()];
         }

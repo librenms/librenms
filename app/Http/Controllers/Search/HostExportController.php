@@ -114,7 +114,7 @@ class HostExportController extends Controller
 
     private function portText(?Port $port): string
     {
-        return $port ? trim($port->device?->display . ' ' . $port->getLabel()) : '';
+        return $port instanceof Port ? trim($port->device?->display . ' ' . $port->getLabel()) : '';
     }
 
     private function formatMac(string $hex, string $format): string

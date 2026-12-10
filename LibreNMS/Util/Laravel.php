@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Log;
 
 class Laravel
 {
-    public static function bootCli()
+    public static function bootCli(): void
     {
         // make sure Laravel isn't already booted
         if (self::isBooted()) {
@@ -75,7 +75,7 @@ class Laravel
         }
     }
 
-    public static function isBooted()
+    public static function isBooted(): bool
     {
         return function_exists('app') && ! empty(app()->isAlias(\Illuminate\Foundation\Application::class)) && app()->isBooted();
     }
@@ -83,8 +83,6 @@ class Laravel
     /**
      * Check if running in the command line.
      * Safe for code without Laravel running and in Laravel console application.
-     *
-     * @return bool
      */
     public static function isCli(): bool
     {

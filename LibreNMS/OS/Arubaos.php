@@ -69,9 +69,9 @@ class Arubaos extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.14823.2.2.1.1.3.2.0'; // WLSX-SWITCH-MIB::wlsxSwitchTotalNumStationsAssociated.0
 
@@ -169,7 +169,10 @@ class Arubaos extends OS implements
         return Number::cast($channel) & 255; // mask off the channel width information
     }
 
-    private function discoverInstantRadio(WirelessSensorType $type, $oid, $desc = 'Radio %s')
+    /**
+     * @return WirelessSensor[]
+     */
+    private function discoverInstantRadio(WirelessSensorType $type, string $oid, string $desc = 'Radio %s'): array
     {
         $data = SnmpQuery::numeric()->walk("AI-AP-MIB::$oid")->groupByIndex(1); // group by radio index
 

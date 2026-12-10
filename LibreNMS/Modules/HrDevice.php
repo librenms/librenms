@@ -88,7 +88,7 @@ class HrDevice implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

@@ -35,13 +35,13 @@ use Symfony\Component\Yaml\Yaml;
 
 class Schema
 {
-    private static $relationship_blacklist = [
+    private static array $relationship_blacklist = [
         'devices_perms',
         'bill_perms',
         'ports_perms',
     ];
 
-    private $relationships;
+    private ?array $relationships = null;
     private $schema;
 
     /**
@@ -73,10 +73,8 @@ class Schema
      */
     private static function getMigrationFiles()
     {
-        $migrations = collect(glob(base_path('database/migrations/') . '*.php'))
-            ->map(fn ($migration_file) => basename($migration_file, '.php'));
-
-        return $migrations;
+        return collect(glob(base_path('database/migrations/') . '*.php'))
+            ->map(fn ($migration_file): string => basename($migration_file, '.php'));
     }
 
     /**
@@ -200,7 +198,7 @@ class Schema
         return $all[$target] ?? false;
     }
 
-    private function findPathRecursive(array $tables, $target, $history = [])
+    private function findPathRecursive(array $tables, $target, $history = []): array|bool
     {
         $relationships = $this->getTableRelationships();
 
@@ -226,14 +224,13 @@ class Schema
                     d_echo("Found in $table\n");
 
                     return [$target, $table]; // found it
-                } else {
-                    $recurse = $this->findPathRecursive($relationships[$table], $target, array_merge($history, $tables));
-                    if ($recurse) {
-                        return array_merge($recurse, [$table]);
-                    }
+                }
+                $recurse = $this->findPathRecursive($relationships[$table], $target, array_merge($history, $tables));
+                if ($recurse) {
+                    return array_merge($recurse, [$table]);
                 }
             } else {
-                $relations = array_keys(array_filter($relationships, fn ($related) => in_array($table, $related)));
+                $relations = array_keys(array_filter($relationships, fn ($related): bool => in_array($table, $related)));
 
                 d_echo("Dead end at $table, searching for relationships " . json_encode($relations) . PHP_EOL);
                 $recurse = $this->findPathRecursive($relations, $target, array_merge($history, $tables));
@@ -251,7 +248,7 @@ class Schema
         if (! isset($this->relationships)) {
             $schema = $this->getSchema();
 
-            $relations = array_column(array_map(function ($table, $data) {
+            $relations = array_column(array_map(function ($table, $data): array {
                 $columns = array_column($data['Columns'], 'Field');
 
                 $related = array_filter(array_map(function ($column) use ($table) {
@@ -349,7 +346,7 @@ class Schema
             }
 
             $keys = DB::connection($connection)->select(DB::raw("SHOW INDEX FROM `$table`")->getValue(DB::connection($connection)->getQueryGrammar()));
-            usort($keys, fn ($a, $b) => $a->Key_name <=> $b->Key_name);
+            usort($keys, fn ($a, $b): int => $a->Key_name <=> $b->Key_name);
             foreach ($keys as $key) {
                 $key_name = $key->Key_name;
                 if (isset($output[$table]['Indexes'][$key_name])) {

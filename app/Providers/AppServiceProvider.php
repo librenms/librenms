@@ -26,7 +26,9 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Horizon\Console\HorizonCommand;
 use Laravel\Horizon\Events\MasterSupervisorLooped;
@@ -68,20 +70,18 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Register any application services.
-     *
-     * @return void
      */
     public function register(): void
     {
         $this->registerGeocoder();
 
-        $this->app->scoped('permissions', fn () => new PermissionsCache());
-        $this->app->scoped('device-cache', fn () => new DeviceCache());
-        $this->app->scoped('port-cache', fn () => new PortCache());
+        $this->app->scoped('permissions', fn (): PermissionsCache => new PermissionsCache());
+        $this->app->scoped('device-cache', fn (): DeviceCache => new DeviceCache());
+        $this->app->scoped('port-cache', fn (): PortCache => new PortCache());
         $this->app->scoped(Binaries::class);
-        $this->app->scoped('sensor-discovery', fn (Application $app) => new DiscoverySensor($app->make('device-cache')->getPrimary()));
+        $this->app->scoped('sensor-discovery', fn (Application $app): DiscoverySensor => new DiscoverySensor($app->make('device-cache')->getPrimary()));
 
-        $this->app->singleton('git', fn () => new Git());
+        $this->app->singleton('git', fn (): Git => new Git());
         $this->app->singleton(Supervisors::class);
 
         $this->app->bind(Device::class, function (Application $app) {
@@ -110,8 +110,6 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -132,6 +130,30 @@ class AppServiceProvider extends ServiceProvider
 
         $this->bootAuth();
         $this->bootHorizon();
+        $this->bootRouteMacros();
+    }
+
+    private function bootRouteMacros(): void
+    {
+        /*
+         * A read-only v1 JSON:API resource: index, show and the related resource link of each
+         * to-one relationship, such as arp-entries/{arpEntry}/port named arp-entries.port.
+         * The controller's related() method serves the relationships.
+         *
+         * @param  list<string>  $relationships
+         */
+        Route::macro('jsonApiResource', function (string $name, string $controller, array $relationships = []): void {
+            /** @var \Illuminate\Routing\Router $this */
+            $parameter = Str::camel(Str::singular($name));
+
+            $this->apiResource($name, $controller)->only(['index', 'show'])->parameters([$name => $parameter]);
+
+            foreach ($relationships as $relationship) {
+                $this->get("$name/{{$parameter}}/$relationship", [$controller, 'related'])
+                    ->name("$name.$relationship")
+                    ->defaults('relationship', $relationship);
+            }
+        });
     }
 
     /**
@@ -157,16 +179,16 @@ class AppServiceProvider extends ServiceProvider
 
     private function bootCustomBladeDirectives(): void
     {
-        Blade::if('config', fn ($key, $value = true) => LibrenmsConfig::get($key) == $value);
-        Blade::if('notconfig', fn ($key) => ! LibrenmsConfig::get($key));
-        Blade::if('admin', fn () => auth()->check() && auth()->user()->hasRole('admin')); // TODO remove
+        Blade::if('config', fn ($key, $value = true): bool => LibrenmsConfig::get($key) == $value);
+        Blade::if('notconfig', fn ($key): bool => ! LibrenmsConfig::get($key));
+        Blade::if('admin', fn (): bool => auth()->check() && auth()->user()->hasRole('admin')); // TODO remove
 
         // Graphing
-        Blade::directive('signedGraphUrl', fn ($vars) => "<?php echo \LibreNMS\Util\Url::forExternalGraph($vars); ?>");
+        Blade::directive('signedGraphUrl', fn ($vars): string => "<?php echo \LibreNMS\Util\Url::forExternalGraph($vars); ?>");
 
-        Blade::directive('signedGraphTag', fn ($vars) => "<?php echo '<img class=\"librenms-graph\" src=\"' . \LibreNMS\Util\Url::forExternalGraph($vars) . '\" />'; ?>");
+        Blade::directive('signedGraphTag', fn ($vars): string => "<?php echo '<img class=\"librenms-graph\" src=\"' . \LibreNMS\Util\Url::forExternalGraph($vars) . '\" />'; ?>");
 
-        Blade::directive('graphImage', fn ($expression) => "<?php echo \LibreNMS\Util\Graph::getImageData($expression); ?>");
+        Blade::directive('graphImage', fn ($expression): string => "<?php echo \LibreNMS\Util\Graph::getImageData($expression); ?>");
     }
 
     private function configureMorphAliases(): void
@@ -192,7 +214,7 @@ class AppServiceProvider extends ServiceProvider
         ], $sensor_types));
     }
 
-    private function registerGeocoder()
+    private function registerGeocoder(): void
     {
         $this->app->alias(Geocoder::class, 'geocoder');
         $this->app->bind(Geocoder::class, function ($app) {
@@ -220,7 +242,7 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    private function bootCustomValidators()
+    private function bootCustomValidators(): void
     {
         Validator::extend('alpha_space', fn ($attribute, $value) => preg_match('/^[\w\s]+$/u', (string) $value));
 
@@ -233,7 +255,7 @@ class AppServiceProvider extends ServiceProvider
             return IP::isValid($value) || Validate::hostname($value);
         });
 
-        Validator::extend('is_regex', fn ($attribute, $value) => @preg_match($value, '') !== false);
+        Validator::extend('is_regex', fn ($attribute, $value): bool => @preg_match($value, '') !== false);
 
         Validator::extend('zero_or_exists', function ($attribute, $value, $parameters, $validator) {
             if ($value === 0 || $value === '0') {
@@ -268,7 +290,7 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            return array_all($value, fn ($_, $key) => ! (is_string($key) && strlen(trim($key)) == 0));
+            return array_all($value, fn ($_, $key): bool => ! (is_string($key) && strlen(trim($key)) === 0));
         });
 
         Validator::extend('date_or_relative', function ($attribute, $value, $parameters, $validator) {
@@ -288,7 +310,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Role::class, RolePolicy::class);
 
-        Auth::provider('legacy', fn ($app, array $config) => new LegacyUserProvider());
+        Auth::provider('legacy', fn ($app, array $config): LegacyUserProvider => new LegacyUserProvider());
 
         Sanctum::getAccessTokenFromRequestUsing(function (Request $request) {
             if ($request->is('api/v0*')) {
@@ -302,7 +324,7 @@ class AppServiceProvider extends ServiceProvider
             return $request->bearerToken();
         });
 
-        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid) {
+        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid): bool {
             if (! $isValid) {
                 return false;
             }

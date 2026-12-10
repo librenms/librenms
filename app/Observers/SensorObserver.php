@@ -32,9 +32,6 @@ class SensorObserver
 
     /**
      * Handle the service "created" event.
-     *
-     * @param  Sensor  $sensor
-     * @return void
      */
     public function created(Sensor $sensor): void
     {

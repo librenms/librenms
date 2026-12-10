@@ -56,9 +56,9 @@ class HostResultsController extends Controller
         $terms = $request->terms();
 
         // filters narrow a list, opening a host from that list asks for it directly
-        if (count($terms) == 1 && ($request->filters() === [] || $request->validated('view') !== null)) {
+        if (count($terms) === 1 && ($request->filters() === [] || $request->validated('view') !== null)) {
             $response = $this->hostResponse($request, $terms[0], $dns);
-            if ($response !== null) {
+            if ($response instanceof JsonResponse) {
                 return $response;
             }
         }
@@ -202,7 +202,7 @@ class HostResultsController extends Controller
     private function summary(HostSearchRequest $request, HostListQuery $query, int $total): string
     {
         $terms = $request->terms();
-        $network = count($terms) == 1 && $request->filters() === [] && $terms[0]->isNetwork ? $terms[0]->ip : null;
+        $network = count($terms) === 1 && $request->filters() === [] && $terms[0]->isNetwork ? $terms[0]->ip : null;
         if ($network instanceof IPv4) {
             $parts = [__('search.list.network_seen', ['count' => $total, 'size' => number_format($network->addressCount())])];
         } else {

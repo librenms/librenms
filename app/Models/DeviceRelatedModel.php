@@ -26,7 +26,7 @@
 
 namespace App\Models;
 
-use App\Facades\DeviceCache;
+use App\Models\Relations\BelongsToCachedDevice;
 use App\Models\Traits\DeletesDeviceOrphans;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -58,25 +58,10 @@ class DeviceRelatedModel extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {
-        return $this->belongsTo(Device::class, 'device_id', 'device_id');
-    }
-
-    // ---- Accessors/Mutators ----
-
-    /**
-     * Use cached device instance to load device relationships
-     */
-    public function getDeviceAttribute(): ?Device
-    {
-        if (! $this->relationLoaded('device')) {
-            $device = DeviceCache::get($this->device_id);
-            $this->setRelation('device', $device->exists ? $device : null);
-        }
-
-        return $this->getRelationValue('device');
+        return new BelongsToCachedDevice($this->newRelatedInstance(Device::class)->newQuery(), $this, 'device_id', 'device_id', 'device');
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Actions;
 
 use App\Actions\Device\CheckDeviceAvailability;

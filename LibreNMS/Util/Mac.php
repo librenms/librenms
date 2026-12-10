@@ -79,7 +79,7 @@ class Mac implements \Stringable
         $value = trim((string) $value);
         $mac = static::parse(str_replace(' ', ':', $value));
 
-        return $mac->isValid() || strlen($value) != 6 ? $mac : static::parse(bin2hex($value));
+        return $mac->isValid() || strlen($value) !== 6 ? $mac : static::parse(bin2hex($value));
     }
 
     public static function parsePartial(string $vendor): static
@@ -87,7 +87,7 @@ class Mac implements \Stringable
         $parts = preg_split('/[-:.]/', $vendor);
 
         // no delimiters, just pad to 12
-        if (! $parts || count($parts) == 1) {
+        if (! $parts || count($parts) === 1) {
             return new static(str_pad($vendor, 12, '0'));
         }
 
@@ -102,6 +102,23 @@ class Mac implements \Stringable
         }
 
         return new static(implode(':', array_pad($words, 6, '00')));
+    }
+
+    /**
+     * Hex digits of a full or partial MAC address in any common notation, to match stored addresses with.
+     * A full address is padded to 12 digits, a partial one only loses its separators.
+     */
+    public static function searchHex(string $mac): string
+    {
+        $mac = strtolower(trim($mac));
+        $octets = preg_split('/[-:]/', $mac) ?: [];
+
+        // only six separated octets can be padded, anything shorter may be cut off anywhere
+        if (count($octets) === 6 && ! array_filter($octets, fn (string $octet): bool => ! preg_match('/^[0-9a-f]{1,2}$/', $octet))) {
+            return implode('', array_map(fn (string $octet): string => str_pad($octet, 2, '0', STR_PAD_LEFT), $octets));
+        }
+
+        return str_replace([':', '-', '.', ' '], '', $mac);
     }
 
     /**
@@ -138,7 +155,7 @@ class Mac implements \Stringable
     /**
      * Reformat the MAC to a nice readable format 00:0a:1f:a3:cc:14
      */
-    public function readable()
+    public function readable(): string
     {
         return implode(':', $this->mac);
     }
@@ -156,7 +173,7 @@ class Mac implements \Stringable
             ->pluck('vendor', 'oui')
             ->all());
 
-        if (count($results) == 1) {
+        if (count($results) === 1) {
             return Arr::first($results);
         }
 

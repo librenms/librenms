@@ -53,7 +53,7 @@ class HostRecord
 
     public function isNotSeen(): bool
     {
-        return $this->entries === [] && $this->locations === [] && $this->interface === null && $this->device === null;
+        return $this->entries === [] && $this->locations === [] && ! $this->interface instanceof Port && ! $this->device instanceof Device;
     }
 
     /**
@@ -66,7 +66,7 @@ class HostRecord
 
     public function isMonitored(): bool
     {
-        return $this->interface !== null || $this->device !== null;
+        return $this->interface instanceof Port || $this->device instanceof Device;
     }
 
     public function interfaceDescription(): ?string
@@ -138,7 +138,7 @@ class HostRecord
     {
         $best = $this->bestLocation();
 
-        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location) => $location->portId !== $best?->portId));
+        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location): bool => $location->portId !== $best?->portId));
     }
 
     /**
@@ -156,7 +156,7 @@ class HostRecord
      */
     public function alsoLearnedOn(): array
     {
-        return $this->interface ? $this->currentLocations() : $this->otherLocations();
+        return $this->interface instanceof Port ? $this->currentLocations() : $this->otherLocations();
     }
 
     public function showsAlsoLearned(): bool
