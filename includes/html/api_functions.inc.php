@@ -65,6 +65,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -543,9 +544,11 @@ function maintenance_device(Illuminate\Http\Request $request)
             ->format('Y-m-d H:i:00');
     }
 
-    $alert_schedule->save();
-    $alert_schedule->devices()->attach($device);
-    $alert_schedule->alertRules()->attach($rule_ids);
+    DB::transaction(function () use ($alert_schedule, $device, $rule_ids): void {
+        $alert_schedule->save();
+        $alert_schedule->devices()->attach($device);
+        $alert_schedule->alertRules()->attach($rule_ids);
+    });
 
     if ($notes && UserPref::getPref(Auth::user(), 'add_schedule_note_to_device')) {
         $device->notes .= (empty($device->notes) ? '' : PHP_EOL) . date('Y-m-d H:i') . ' Alerts delayed: ' . $notes;
@@ -3122,9 +3125,11 @@ function maintenance_devicegroup(Illuminate\Http\Request $request)
             ->format('Y-m-d H:i:00');
     }
 
-    $alert_schedule->save();
-    $alert_schedule->deviceGroups()->attach($device_group);
-    $alert_schedule->alertRules()->attach($rule_ids);
+    DB::transaction(function () use ($alert_schedule, $device_group, $rule_ids): void {
+        $alert_schedule->save();
+        $alert_schedule->deviceGroups()->attach($device_group);
+        $alert_schedule->alertRules()->attach($rule_ids);
+    });
 
     if (isset($data['start'])) {
         return api_success_noresult(201, "Device group {$device_group->name} ({$device_group->id}) will begin maintenance mode at $start" . ($duration ? " for {$duration}h" : ''));
@@ -3938,9 +3943,11 @@ function maintenance_location(Illuminate\Http\Request $request)
             ->format('Y-m-d H:i:00');
     }
 
-    $alert_schedule->save();
-    $alert_schedule->locations()->attach($location);
-    $alert_schedule->alertRules()->attach($rule_ids);
+    DB::transaction(function () use ($alert_schedule, $location, $rule_ids): void {
+        $alert_schedule->save();
+        $alert_schedule->locations()->attach($location);
+        $alert_schedule->alertRules()->attach($rule_ids);
+    });
 
     if (isset($data['start'])) {
         return api_success_noresult(201, "Location {$location->location} ({$location->id}) will begin maintenance mode at $start" . ($duration ? " for {$duration}h" : ''));
