@@ -877,7 +877,7 @@ eventlog:
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [event_id], Unique: true, Type: BTREE }
     eventlog_datetime_index: { Name: eventlog_datetime_index, Columns: [datetime], Unique: false, Type: BTREE }
-    eventlog_device_id_index: { Name: eventlog_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
+    eventlog_device_id_datetime_index: { Name: eventlog_device_id_datetime_index, Columns: [device_id, datetime], Unique: false, Type: BTREE }
 failed_jobs:
   Columns:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
