@@ -16,6 +16,10 @@ final class MacField extends Field
             return '';
         }
 
+        if ($value === null) {
+            return null;
+        }
+
         return $this->convertFilterValue($value, $operator, function (mixed $value): ?string {
             $mac = Mac::searchHex((string) $value);
 

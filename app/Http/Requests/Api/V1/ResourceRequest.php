@@ -9,7 +9,6 @@ use App\Http\Resources\Api\V1\ResourceCollection;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
@@ -110,27 +109,28 @@ class ResourceRequest extends FormRequest
 
     /**
      * The related resource of a to-one relationship, if the user may view both models.
-     * An empty relationship is null data, as JSON:API requires. A key without a model,
-     * such as the device of an orphaned port, is not found.
+     * An empty relationship is null data, as JSON:API requires, such as the port of an
+     * entry learned on an unknown or purged port. A missing required relationship, such
+     * as the device of an orphaned port, is not found.
      *
      * @param  class-string<JsonApiResource>  $resource  the parent's resource, its toRelationships() names the related resource
      */
     public function related(string $resource, Model $parent, string $relationship): JsonApiResource|JsonResponse
     {
         Gate::forUser($this->user())->authorize('view', $parent);
-        $relatedResource = new $resource($parent)->relatedResource($this, $relationship);
+        $parentResource = new $resource($parent);
+        $relatedResource = $parentResource->relatedResource($this, $relationship);
 
         $related = $parent->getRelationValue($relationship);
         if ($related instanceof Model) {
             return $this->single($relatedResource, $related);
         }
 
-        $relation = $parent->$relationship();
-        if ($relation instanceof BelongsTo && ! empty($parent->getAttribute($relation->getForeignKeyName()))) {
+        if ($parentResource->isRequired($relationship)) {
             abort(404);
         }
 
-        $this->validateIncludes(new $relatedResource($relation->getRelated()));
+        $this->validateIncludes(new $relatedResource($parent->$relationship()->getRelated()));
 
         return response()->json([
             'links' => ['self' => $this->fullUrl()],

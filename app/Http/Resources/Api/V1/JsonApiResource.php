@@ -111,8 +111,6 @@ abstract class JsonApiResource extends BaseJsonApiResource
     }
 
     /**
-     * The jsonApiResource route macro names the routes after the type, such as arp-entries.show.
-     *
      * @return array<string, string>
      */
     public function toLinks(Request $request): array
@@ -136,6 +134,16 @@ abstract class JsonApiResource extends BaseJsonApiResource
         }
 
         return $links;
+    }
+
+    /**
+     * Whether every record has this to-one relationship. Every v1 model belongs to a
+     * device, so a missing device is a broken record and its related link is not found.
+     * Other missing relationships are empty, null data.
+     */
+    public function isRequired(string $relationship): bool
+    {
+        return $relationship === 'device';
     }
 
     /**
