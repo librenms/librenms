@@ -195,7 +195,7 @@ class InfluxDBv2 extends BaseDatastore
      * Just setting every number to a float gets around this, but may introduce
      * inefficiencies.
      */
-    private function forceType(int|float|string|bool|null $data): ?float
+    private function forceType(int|float|string|bool|null $data): float|string|null
     {
         if (is_numeric($data)) {
             return floatval($data);
@@ -205,6 +205,6 @@ class InfluxDBv2 extends BaseDatastore
             return (float) $data;
         }
 
-        return null;
+        return $data === 'U' || $data === '' ? null : $data;
     }
 }
