@@ -198,6 +198,10 @@ class InfluxDBv2 extends BaseDatastore
          * inefficiencies.
          */
 
+        if (is_bool($data)) {
+            $data = (int) $data;
+        }
+
         if (is_numeric($data)) {
             return floatval($data);
         }
