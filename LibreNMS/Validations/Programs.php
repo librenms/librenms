@@ -124,7 +124,7 @@ class Programs extends BaseValidation
         }
     }
 
-    public function checkFping6(Validator $validator, $fping)
+    public function checkFping6(Validator $validator, $fping): void
     {
         $fping6 = resolve(Binaries::class)->find('fping6') ?? "$fping -6";
 
@@ -152,7 +152,7 @@ class Programs extends BaseValidation
         }
     }
 
-    public function extraFpingChecks(Validator $validator, $cmd)
+    public function extraFpingChecks(Validator $validator, $cmd): void
     {
         $validator->execAsUser("$cmd 127.0.0.1 2>&1", $output, $return);
         $output = implode(' ', $output);
@@ -164,7 +164,7 @@ class Programs extends BaseValidation
         $this->failFping($validator, $cmd, $output);
     }
 
-    private function failFping(Validator $validator, $cmd, string $output)
+    private function failFping(Validator $validator, $cmd, string $output): void
     {
         $validator->info('fping FAILURES can be ignored if running LibreNMS in a jail without ::1. You may want to test it manually: fping ::1');
         $validator->fail(

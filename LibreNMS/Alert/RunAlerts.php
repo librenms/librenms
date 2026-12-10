@@ -264,7 +264,7 @@ class RunAlerts
         return $obj;
     }
 
-    public function clearStaleAlerts()
+    public function clearStaleAlerts(): void
     {
         $sql = 'SELECT `alerts`.`id` AS `alert_id`, `devices`.`hostname` AS `hostname` FROM `alerts` LEFT JOIN `devices` ON `alerts`.`device_id`=`devices`.`device_id`  RIGHT JOIN `alert_rules` ON `alerts`.`rule_id`=`alert_rules`.`id` WHERE `alerts`.`state`!=' . AlertState::CLEAR . ' AND `devices`.`hostname` IS NULL';
         foreach (dbFetchRows($sql) as $alert) {
@@ -282,7 +282,7 @@ class RunAlerts
      * @param  int  $rule  Rule-ID
      * @return bool
      */
-    public function isRuleValid($device_id, $rule)
+    public function isRuleValid($device_id, $rule): bool
     {
         if (empty($this->rulescache[$device_id])) {
             foreach (AlertRule::enabled()->forDevice(DeviceCache::get($device_id))->get() as $chk) {
@@ -302,7 +302,7 @@ class RunAlerts
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
      * @return bool
      */
-    public function issueAlert($alert, ?array $transportOverride = null)
+    public function issueAlert($alert, ?array $transportOverride = null): bool
     {
         $rule = AlertRule::query()->find($alert['rule_id']);
 
@@ -867,7 +867,7 @@ class RunAlerts
     }
 
     // Log alert event
-    public function alertLog($result, $obj, $transport)
+    public function alertLog($result, $obj, $transport): void
     {
         $prefix = [
             AlertState::RECOVERED => 'recovery',
@@ -904,7 +904,7 @@ class RunAlerts
      * @param  int  $device  Device-ID
      * @return bool
      */
-    public function isParentDown($device)
+    public function isParentDown($device): bool
     {
         $parent_count = dbFetchCell('SELECT count(*) from `device_relationships` WHERE `child_device_id` = ?', [$device]);
         if (! $parent_count) {

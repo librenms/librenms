@@ -198,7 +198,7 @@ class Schema
         return $all[$target] ?? false;
     }
 
-    private function findPathRecursive(array $tables, $target, $history = [])
+    private function findPathRecursive(array $tables, $target, $history = []): array|bool
     {
         $relationships = $this->getTableRelationships();
 

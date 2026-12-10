@@ -295,7 +295,7 @@ class GraphController extends WidgetController
         return $type;
     }
 
-    private function hasInvalidSettings()
+    private function hasInvalidSettings(): bool
     {
         $raw_type = $this->getGraphType(false);
         if (in_array($raw_type, ['custom', 'ports', 'sensors']) || $this->getGraphType() != 'aggregate') {

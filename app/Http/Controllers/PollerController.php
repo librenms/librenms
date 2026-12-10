@@ -94,7 +94,7 @@ class PollerController extends Controller
         return PollerCluster::with('stats')->orderBy('poller_name')->get()->map(fn ($poller) => $this->pollerStatus($poller, $poller->last_report));
     }
 
-    private function checkTimeSinceLastPoll($seconds)
+    private function checkTimeSinceLastPoll($seconds): string
     {
         if ($seconds >= $this->rrdstep) {
             return 'danger';

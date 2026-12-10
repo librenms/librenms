@@ -97,7 +97,7 @@ class DatabaseController extends InstallationController implements InstallerStep
         ]);
     }
 
-    public function migrate(Request $request)
+    public function migrate(Request $request): StreamedResponse
     {
         $response = new StreamedResponse(function (): void {
             try {

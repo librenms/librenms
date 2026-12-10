@@ -151,7 +151,7 @@ class AsuswrtMerlin extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $txrate = $this->getSensorData(WirelessSensorType::Rate, '-tx', false, true);
         $rxrate = $this->getSensorData(WirelessSensorType::Rate, '-rx', false, true);

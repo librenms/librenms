@@ -222,7 +222,7 @@ class Component
      * @param  array  $updated  component arrays keyed by component id
      * @param  bool  $log  write the changes to the eventlog, turn off for values that change on every poll
      */
-    public function setComponentPrefs($device_id, $updated, bool $log = true)
+    public function setComponentPrefs($device_id, $updated, bool $log = true): bool
     {
         $updated = Arr::wrap($updated);
         \App\Models\Component::where('device_id', $device_id)

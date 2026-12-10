@@ -74,7 +74,7 @@ class QueryBuilderFilter implements \JsonSerializable
         $this->generateTableFilter();
     }
 
-    private function generateMacroFilter(string $config_location)
+    private function generateMacroFilter(string $config_location): void
     {
         $macros = LibrenmsConfig::get($config_location, []);
         krsort($macros);
@@ -103,7 +103,7 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function generateTableFilter()
+    private function generateTableFilter(): void
     {
         $db_schema = $this->schema->getSchema();
         $valid_tables = array_diff(array_keys($this->schema->getAllRelationshipPaths()), self::$table_blacklist);
@@ -157,7 +157,7 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function getColumnType($type)
+    private function getColumnType($type): ?string
     {
         if (Str::startsWith($type, ['varchar', 'text', 'double', 'float'])) {
             return 'string';
@@ -179,13 +179,13 @@ class QueryBuilderFilter implements \JsonSerializable
      *
      * @link https://php.net/manual/en/jsonserializable.jsonserialize.php
      *
-     * @return mixed data which can be serialized by <b>json_encode</b>,
+     * @return array data which can be serialized by <b>json_encode</b>,
      *               which is a value of any type other than a resource.
      *
      * @since 5.4.0
      */
     #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         $filter = $this->filter;
         asort($filter);

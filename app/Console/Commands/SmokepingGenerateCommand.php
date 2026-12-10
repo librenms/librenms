@@ -267,7 +267,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      *
      * @return bool
      */
-    private function validateOptions(Binaries $binaries)
+    private function validateOptions(Binaries $binaries): bool
     {
         if (! LibrenmsConfig::has('smokeping.probes')) {
             $this->error(__('commands.smokeping:generate.config-insufficient'));
@@ -313,7 +313,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  array  ...$blocks  Blocks of smokeping configuration arranged in arrays of strings
      * @return int
      */
-    private function render(...$blocks)
+    private function render(...$blocks): int
     {
         foreach (array_merge(...$blocks) as $line) {
             $this->line($line);
@@ -356,7 +356,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  string  $hostname  Hostname to be checked
      * @return bool
      */
-    private function deviceIsResolvable($hostname)
+    private function deviceIsResolvable($hostname): bool
     {
         if (empty($hostname)) {
             return false;
@@ -397,7 +397,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  string  $transport  The transport (udp or udp6) as per the device database entry
      * @return string
      */
-    private function balanceProbes($transport, $probeCount)
+    private function balanceProbes($transport, $probeCount): string
     {
         if ($transport === 'udp' || $transport === 'tcp') {
             if ($probeCount === $this->ip4count) {

@@ -189,7 +189,7 @@ class SetConfigCommand extends LnmsCommand
         return array_keys($array) === range(0, count($array) - 1);
     }
 
-    private function forgetWithIndex(&$data, $matches)
+    private function forgetWithIndex(&$data, $matches): void
     {
         // detect sequentially numeric indexed array so we can re-index the array
         if ($this->hasSequentialIndex($data)) {
@@ -204,7 +204,7 @@ class SetConfigCommand extends LnmsCommand
      *
      * @throws ValidationException
      */
-    private function validateOsSetting(string $os, string $setting, $value)
+    private function validateOsSetting(string $os, string $setting, $value): void
     {
         // prep data to be validated
         $os_data = LibrenmsConfig::get("os.$os");

@@ -876,7 +876,7 @@ class Routeros extends OS implements
         return $qos;
     }
 
-    public function setQosParents($qos)
+    public function setQosParents($qos): void
     {
         $qos->each(function (Qos $thisQos, int $key) use ($qos): void {
             $qosParentMap = $this->qosIdxToParent->get($thisQos->type);
@@ -904,7 +904,7 @@ class Routeros extends OS implements
         });
     }
 
-    public function pollQos($qos)
+    public function pollQos($qos): void
     {
         $poll_time = time();
         $treeNames = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeName')->table(1);

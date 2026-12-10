@@ -47,7 +47,7 @@ class LoadUserPreferences
      * Fetch preferences from the database
      * Load all preferences at once if we need to query the database
      */
-    private function loadPreferences(Request $request, array $preferences)
+    private function loadPreferences(Request $request, array $preferences): void
     {
         if (! $request->session()->has('preferences') && ! is_null($request->user())) {
             $loaded = $request->user()->preferences()->whereIn('pref', $preferences)->pluck('value', 'pref');
@@ -58,7 +58,7 @@ class LoadUserPreferences
     /**
      * @param  callable  $callable
      */
-    private function setPreference(Request $request, string $pref, $callable)
+    private function setPreference(Request $request, string $pref, $callable): void
     {
         $value = $request->session()->get("preferences.$pref");
         if ($value !== null) {

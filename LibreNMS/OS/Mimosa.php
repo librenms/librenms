@@ -134,7 +134,7 @@ class Mimosa extends OS implements
         return $sensors;
     }
 
-    private function getPolarization($polarization)
+    private function getPolarization($polarization): string
     {
         return $polarization == 'horizontal' ? 'Horiz.' : 'Vert.';
     }

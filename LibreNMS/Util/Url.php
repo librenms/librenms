@@ -409,7 +409,7 @@ class Url
      * @param  Port  $port
      * @return string
      */
-    public static function portLinkDisplayClass($port)
+    public static function portLinkDisplayClass($port): string
     {
         if ($port->ifAdminStatus == IfOperStatus::Down) {
             return 'interface-admindown';
@@ -428,7 +428,7 @@ class Url
      * @param  \App\Models\Sensor  $sensor
      * @return string
      */
-    public static function sensorLinkDisplayClass($sensor)
+    public static function sensorLinkDisplayClass($sensor): string
     {
         if ($sensor->sensor_current > $sensor->sensor_limit) {
             return 'sensor-high';
@@ -488,7 +488,7 @@ class Url
      * @param  string  $path
      * @return ParameterBag
      */
-    public static function parseLegacyPath($path)
+    public static function parseLegacyPath($path): ParameterBag
     {
         $parts = array_filter(explode('/', $path), fn (string $part) => Str::contains($part, '='));
 

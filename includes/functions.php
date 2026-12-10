@@ -112,7 +112,7 @@ function is_port_valid($port, $device)
  * @param  array  $port
  * @param  array  $device
  */
-function port_fill_missing_and_trim(&$port, $device)
+function port_fill_missing_and_trim(&$port, $device): void
 {
     $port['ifDescr'] = isset($port['ifDescr']) ? trim($port['ifDescr']) : null;
     $port['ifAlias'] = isset($port['ifAlias']) ? trim($port['ifAlias']) : null;
@@ -156,7 +156,7 @@ function create_state_index($state_name, $states = []): void
     ]), $states));
 }
 
-function hytera_h2f($number, $nd)
+function hytera_h2f($number, $nd): ?string
 {
     return \LibreNMS\OS\Hytera::hexToFloat((string) $number, (int) $nd);
 }

@@ -58,7 +58,7 @@ class Procurve extends \LibreNMS\OS implements OSPolling, NacPolling, Transceive
         }
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 

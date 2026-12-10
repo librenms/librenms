@@ -115,7 +115,7 @@ class Html
         return $graph_data;
     }
 
-    public static function percentageBar($width, $height, $percent, $left_text = '', $right_text = '', $warn = null, $shadow = null, $colors = null)
+    public static function percentageBar($width, $height, $percent, $left_text = '', $right_text = '', $warn = null, $shadow = null, $colors = null): string
     {
         $percent = min($percent, 100);
         $colors ??= Color::percentage($percent, $warn ?: null);

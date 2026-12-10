@@ -56,7 +56,7 @@ class Lcoslx extends OS implements
      * @param  string  $index
      * @return string decimal encoded OID string
      */
-    private function strToDecOid($index)
+    private function strToDecOid($index): string
     {
         $dec_index = [];
         for ($i = 0, $j = strlen($index); $i < $j; $i++) {

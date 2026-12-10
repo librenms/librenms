@@ -60,22 +60,22 @@ class IcrOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         return $this->runWirelessSensor('.1.3.6.1.4.1.30140.4', WirelessSensorType::Rssi, [30, 130]);
     }
 
-    public function discoverWirelessRsrp()
+    public function discoverWirelessRsrp(): array
     {
         return $this->runWirelessSensor('.1.3.6.1.4.1.30140.4', WirelessSensorType::Rsrp, [32, 132]);
     }
 
-    public function discoverWirelessRsrq()
+    public function discoverWirelessRsrq(): array
     {
         return $this->runWirelessSensor('.1.3.6.1.4.1.30140.4', WirelessSensorType::Rsrq, [33, 133]);
     }
 
-    public function discoverWirelessSinr()
+    public function discoverWirelessSinr(): array
     {
         return $this->runWirelessSensor('.1.3.6.1.4.1.30140.4', WirelessSensorType::Sinr, [41, 141]);
     }
