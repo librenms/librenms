@@ -685,7 +685,7 @@ components:
       in: query
       description: |
         Comma-separated sort fields, with a leading minus for descending order.
-        Supported fields are `title`, `startAt`, and `endAt`. The schedule ID breaks ties.
+        Supported fields are `title` and `startAt`. The schedule ID breaks ties.
       schema: { type: string }
       examples:
         default: { value: '-startAt', x-disabled: true }
