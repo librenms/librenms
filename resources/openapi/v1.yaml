@@ -637,7 +637,7 @@ components:
         `in` and `not_in`. Separate values for `in` and `not_in` with commas.
         Boolean filters accept `true` or `false` with `eq`, `neq`, `in` or `not_in`.
         An empty value, such as `filter[field]=`, matches a missing value with `eq` and
-        `neq`, other operators need a value.
+        `neq`. `is_empty` and `is_not_empty` ignore the value, other operators need one.
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: core, x-disabled: true }

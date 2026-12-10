@@ -95,7 +95,8 @@ class Field
     /**
      * Apply filter[name][operator]=value with the model's Filterable operators. The resource's
      * filterable fields decide what may be filtered, the model's $filterable list is not used.
-     * An empty value, such as filter[name]=, only has a meaning for equality: null or not null.
+     * An empty value, such as filter[name]=, means null for eq and neq. is_empty and is_not_empty
+     * ignore the value, other operators need one.
      *
      * @param  Builder<covariant Model>  $query  a query for a model using Filterable
      *

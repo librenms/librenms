@@ -184,6 +184,20 @@ final class PortApiTest extends DBTestCase
             ->assertJsonPath('errors.0.source.parameter', 'filter[macAddress]');
     }
 
+    public function testExistenceFiltersNeedNoValue(): void
+    {
+        $device = Device::factory()->create();
+        $described = Port::factory()->for($device)->create(['ifAlias' => 'uplink']);
+        $blank = Port::factory()->for($device)->create(['ifAlias' => '']);
+        $missing = Port::factory()->for($device)->create(['ifAlias' => null]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $list = fn (string $query): array => array_column($this->getJson("/api/v1/devices/$device->device_id/ports?$query")->assertOk()->json('data'), 'id');
+
+        $this->assertEqualsCanonicalizing([(string) $blank->port_id, (string) $missing->port_id], $list('filter[description][is_empty]='));
+        $this->assertSame([(string) $described->port_id], $list('filter[description][is_not_empty]='));
+    }
+
     public function testInvertedBooleanFilterFollowsTheAttribute(): void
     {
         $device = Device::factory()->create();
