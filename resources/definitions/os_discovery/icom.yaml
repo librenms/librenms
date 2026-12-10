@@ -6,4 +6,3 @@ modules:
             -
                 total: ICOM-MIB::icomSysMemorySize
                 used: ICOM-MIB::icomSysMemoryUtil
-                precision: 1024
