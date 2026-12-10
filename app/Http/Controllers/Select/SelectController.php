@@ -45,7 +45,7 @@ abstract class SelectController extends PaginatedAjaxController
     protected ?string $idField = null;
     protected ?string $textField = null;
 
-    final protected function baseRules()
+    final protected function baseRules(): array
     {
         return [
             'limit' => 'int',
@@ -85,13 +85,11 @@ abstract class SelectController extends PaginatedAjaxController
 
     /**
      * @param  Paginator|Collection<int, mixed>  $paginator
-     * @param  bool  $hasMore
-     * @return JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
         $results = ($paginator instanceof Paginator ? collect($paginator->items()) : $paginator)
-            ->map(fn ($model) => $this->formatItem($model));
+            ->map(fn ($model): array => $this->formatItem($model));
 
         if ($this->canPrependFirstItem(request())) {
             $results->prepend($this->prependItem());

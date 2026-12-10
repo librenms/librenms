@@ -139,7 +139,7 @@ final readonly class BulkTableSync
             unset($pending[$key]);
             $matched[$key] = true;
 
-            $changes = $this->changes($merge ? $merge($row, $record) : $row, $record);
+            $changes = $this->changes($merge instanceof \Closure ? $merge($row, $record) : $row, $record);
             if ($changes) {
                 $changed[] = array_replace($record, $changes, [$this->updatedAt => $timestamp]);
             } else {
@@ -171,7 +171,7 @@ final readonly class BulkTableSync
     {
         $lookup = array_values(array_unique(array_column($rows, $this->lookupColumn), SORT_STRING));
 
-        return array_map(fn (object $record) => (array) $record, $this->query()->reorder()
+        return array_map(fn (object $record): array => (array) $record, $this->query()->reorder()
             ->whereIn($this->lookupColumn, $lookup)
             ->orderBy($this->primaryKey)
             ->get()->all());

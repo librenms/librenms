@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GitIgnoreTest.php
  *
@@ -30,7 +32,7 @@ use LibreNMS\Tests\TestCase;
 
 final class GitIgnoreTest extends TestCase
 {
-    private $gitIgnoreFiles = [
+    private array $gitIgnoreFiles = [
         '.gitignore',
         'bootstrap/cache/.gitignore',
         'cache/.gitignore',

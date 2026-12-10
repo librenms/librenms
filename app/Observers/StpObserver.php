@@ -12,7 +12,6 @@ class StpObserver
     /**
      * Handle the Stp "updating" event.
      *
-     * @param  Stp  $stp
      * @return void
      */
     public function updating(Stp $stp)

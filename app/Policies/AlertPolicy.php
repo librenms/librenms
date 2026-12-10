@@ -55,7 +55,7 @@ class AlertPolicy
     public function update(User $user, ?Alert $alert = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($alert === null || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
+            && (! $alert instanceof Alert || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
     }
 
     /**
@@ -65,6 +65,6 @@ class AlertPolicy
     public function delete(User $user, ?Alert $alert = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($alert === null || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
+            && (! $alert instanceof Alert || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
     }
 }

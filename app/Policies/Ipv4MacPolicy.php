@@ -43,6 +43,8 @@ class Ipv4MacPolicy
 
         return $this->hasGlobalPermission($user, 'view', true)
             && (Permissions::canAccessPort($ipv4Mac->port_id, $user)
-                || ($ipv4Mac->port !== null && Permissions::canAccessDevice($ipv4Mac->port->device_id, $user)));
+                || ($ipv4Mac->port !== null && Permissions::canAccessDevice($ipv4Mac->port->device_id, $user))
+                // the list is scoped on the entry's own device, which also covers entries whose port is gone
+                || ($ipv4Mac->device_id !== null && Permissions::canAccessDevice($ipv4Mac->device_id, $user)));
     }
 }

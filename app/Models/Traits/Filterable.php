@@ -85,11 +85,9 @@ trait Filterable
     }
 
     /**
-     * @param  array  $columns
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
-     * @return void
      */
     protected function applyFilterSearch(array $columns, Builder $query, mixed $value, array $config): void
     {
@@ -130,11 +128,9 @@ trait Filterable
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyQueryLogic(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -167,11 +163,9 @@ trait Filterable
 
     /**
      * @param  Builder<static>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyRelationFilter(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -236,7 +230,7 @@ trait Filterable
                 function ($attribute, $value, $fail): void {
                     // only set operators take a list, and only a flat list of scalars
                     $isSet = static::$operatorMap[Str::afterLast($attribute, '.')]['set'] ?? false;
-                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v) => ! is_scalar($v)))) : ! is_scalar($value)) {
+                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v): bool => ! is_scalar($v)))) : ! is_scalar($value)) {
                         $fail("The $attribute value is invalid.");
                     }
                 },

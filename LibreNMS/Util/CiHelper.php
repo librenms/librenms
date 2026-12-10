@@ -95,7 +95,7 @@ class CiHelper
 
     public function enableSnmpsim(): void
     {
-        if ($this->snmpsim === null) {
+        if (! $this->snmpsim instanceof Snmpsim) {
             $this->snmpsim = new Snmpsim('127.1.6.2', 1162);
             $this->snmpsim->setupVenv();
             $this->snmpsim->start();
@@ -151,12 +151,10 @@ class CiHelper
 
     /**
      * Confirm that all possible checks have been completed
-     *
-     * @return bool
      */
     public function allChecksComplete(): bool
     {
-        return array_reduce($this->completedChecks, fn ($result, $check) => $result && $check, false);
+        return array_reduce($this->completedChecks, fn (bool $result, $check): bool => $result && $check, false);
     }
 
     /**
@@ -271,7 +269,7 @@ class CiHelper
             $server->setTimeout(3600)
                 ->setIdleTimeout(3600)
                 ->start();
-            $server->waitUntil(fn ($type, $output) => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
+            $server->waitUntil(fn ($type, $output): bool => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
             if ($server->isRunning()) {
                 echo "Started server http://127.0.0.1:8000\n";
             }
@@ -383,9 +381,8 @@ class CiHelper
      * @param  array  $command
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
-     * @return int
      */
-    private function execute(string $name, $command, $silence = false, $env = null): int
+    private function execute(string $name, $command, bool $silence = false, $env = null): int
     {
         $start = microtime(true);
         $proc = new Process($command, base_path(), $env);

@@ -102,7 +102,7 @@ class ErrorReporting
         }
 
         // in production, don't halt execution on non-fatal errors
-        set_error_handler(function ($severity, $message, $file, $line) {
+        set_error_handler(function ($severity, $message, $file, $line): bool {
             // If file is from a package, find the first non-vendor frame
             if (self::isUndesirableTracePath($file)) {
                 // add vendor file to message

@@ -60,7 +60,7 @@ class ReportDevices extends LnmsCommand
         }
 
         try {
-            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field) => $this->getField($field));
+            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field): SyntheticDeviceField => $this->getField($field));
         } catch (\Exception $e) {
             $this->error($e->getMessage());
 
@@ -89,7 +89,7 @@ class ReportDevices extends LnmsCommand
         }
 
         // fetch data and call the toString method for each field.
-        return $query->get()->map(function (Device $device) use ($fields) {
+        return $query->get()->map(function (Device $device) use ($fields): array {
             $data = [];
             foreach ($fields as $field) {
                 $data[$field->name] = $field->toString($device);
@@ -265,13 +265,13 @@ class ReportDevices extends LnmsCommand
                 ->merge(Schema::getColumnListing('devices'))
                 ->merge(array_keys($this->getSyntheticFields()))
                 ->merge(Device::definedRelations())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
         if ($option->getName() == 'relationships') {
             return collect()
                 ->merge($this->getRelationships())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
         return null;

@@ -12,8 +12,6 @@ class DevicePolicy
 
     /**
      * Determine whether the user can view any devices.
-     *
-     * @param  User  $user
      */
     public function viewAny(User $user): bool
     {
@@ -51,8 +49,6 @@ class DevicePolicy
 
     /**
      * Determine whether the user can create devices.
-     *
-     * @param  User  $user
      */
     public function create(User $user): bool
     {
@@ -66,7 +62,7 @@ class DevicePolicy
     public function update(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($device === null || $this->view($user, $device));
+            && (! $device instanceof Device || $this->view($user, $device));
     }
 
     /**
@@ -76,7 +72,7 @@ class DevicePolicy
     public function delete(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($device === null || $this->view($user, $device));
+            && (! $device instanceof Device || $this->view($user, $device));
     }
 
     /**

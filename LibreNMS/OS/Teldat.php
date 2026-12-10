@@ -55,15 +55,13 @@ class Teldat extends OS implements
      */
     public function shortIfName($ifName, $ifIndex)
     {
-        $device = ($ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName));
-
-        return $device;
+        return $ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName);
     }
 
     /**
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
 
@@ -92,8 +90,7 @@ class Teldat extends OS implements
                         40,
                         null,
                         30,
-                        $index,
-                        null
+                        $index
                     );
                 }
             }
@@ -110,7 +107,7 @@ class Teldat extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
 
@@ -146,7 +143,7 @@ class Teldat extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessSinr()
+    public function discoverWirelessSinr(): array
     {
         $sensors = [];
 
@@ -182,7 +179,7 @@ class Teldat extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRsrq()
+    public function discoverWirelessRsrq(): array
     {
         $sensors = [];
 
@@ -218,7 +215,7 @@ class Teldat extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRsrp()
+    public function discoverWirelessRsrp(): array
     {
         $sensors = [];
 

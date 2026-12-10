@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -46,8 +48,8 @@ class PackagesPageTest extends TestCase
             ->assertSee('3.0.13')
             ->assertSee('pkg-host-two')
             ->assertDontSee('pkgtest-nginx')
-            ->assertViewHas('packages', fn ($packages) => $packages->get('pkgtest-openssl')['device_count'] == 2)
-            ->assertViewHas('names', fn ($names) => $names->total() == 1);
+            ->assertViewHas('packages', fn ($packages): bool => $packages->get('pkgtest-openssl')['device_count'] == 2)
+            ->assertViewHas('names', fn ($names): bool => $names->total() == 1);
     }
 
     public function testVersionComparison(): void
@@ -74,7 +76,7 @@ class PackagesPageTest extends TestCase
         $device = Device::factory()->create();
         Package::factory()->for($device)->create(['name' => 'pkgtest-epoch-one', 'version' => '1:1.0.0']);
         Package::factory()->for($device)->create(['name' => 'pkgtest-epoch-none', 'version' => '3.0.0']);
-        $filter = fn (string $op, string $version) => ['filter' => ['name' => ['starts_with' => 'pkgtest-epoch-'], 'version' => [$op => $version]]];
+        $filter = fn (string $op, string $version): array => ['filter' => ['name' => ['starts_with' => 'pkgtest-epoch-'], 'version' => [$op => $version]]];
 
         // a missing epoch is 0, so 1:1.0.0 is newer than 3.0.0
         $this->actingAs($this->admin())
@@ -101,7 +103,7 @@ class PackagesPageTest extends TestCase
     {
         $device = Device::factory()->create();
         Package::factory()->for($device)->count(51)
-            ->sequence(fn ($sequence) => ['name' => "pkgtest-page-a$sequence->index", 'version' => '1.0.0'])
+            ->sequence(fn ($sequence): array => ['name' => "pkgtest-page-a$sequence->index", 'version' => '1.0.0'])
             ->create();
         Package::factory()->for($device)->create(['name' => 'pkgtest-page-z', 'version' => '2.0.0']);
 
@@ -110,7 +112,7 @@ class PackagesPageTest extends TestCase
             ->assertOk()
             ->assertSee('pkgtest-page-z')
             ->assertDontSee('pkgtest-page-a')
-            ->assertViewHas('names', fn ($names) => $names->total() == 1);
+            ->assertViewHas('names', fn ($names): bool => $names->total() == 1);
     }
 
     public function testExactNameMatch(): void
@@ -235,7 +237,7 @@ class PackagesPageTest extends TestCase
     public function testFilterFieldsPerPage(): void
     {
         $admin = $this->admin();
-        $keys = fn (?int $deviceId) => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
+        $keys = fn (?int $deviceId): array => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
 
         $this->assertSame(['name', 'version', 'arch', 'manager', 'device_id'], $keys(null));
         $this->assertSame(['name', 'version', 'arch', 'manager', 'size'], $keys(1));

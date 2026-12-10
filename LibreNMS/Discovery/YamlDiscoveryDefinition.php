@@ -49,7 +49,7 @@ class YamlDiscoveryDefinition
     /**
      * @var callable|null
      */
-    private $afterEachCallback = null;
+    private $afterEachCallback;
 
     public function __construct(
         private readonly string $model,
@@ -291,7 +291,7 @@ class YamlDiscoveryDefinition
             }
         } else {
             [$numeric_oids, $oids] = collect($yamlItem)->only(collect($this->fields)->where('isOid')->keys())
-                ->partition(fn ($oid) => Oid::of($oid)->isNumeric())->toArray();
+                ->partition(fn ($oid): bool => Oid::of($oid)->isNumeric())->toArray();
         }
 
         $snmp_data = [];

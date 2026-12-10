@@ -103,7 +103,7 @@ class MapDataController extends Controller
         }
 
         return $linkQuery->get()
-            ->groupBy(fn (Link $i) => $i->device->location->lat . '.' . $i->device->location->lng . '.' . $i->remoteDevice->location->lat . '.' . $i->remoteDevice->location->lng);
+            ->groupBy(fn (Link $i): string => $i->device->location->lat . '.' . $i->device->location->lng . '.' . $i->remoteDevice->location->lat . '.' . $i->remoteDevice->location->lng);
     }
 
     protected static function portsWithLinks(Request $request, string $remote_port_attr)
@@ -522,7 +522,7 @@ class MapDataController extends Controller
                 $parent_only_ids = $parent_ids;
                 if ($device->children->count()) {
                     $child_ids = $device_list[$device->device_id]['children'];
-                    $parent_only_ids = $parent_only_ids->filter(fn (int $parent_id, int $k) => ! $child_ids->has($parent_id));
+                    $parent_only_ids = $parent_only_ids->filter(fn (int $parent_id, int $k): bool => ! $child_ids->has($parent_id));
                 }
 
                 // All parents are peers because they are also children

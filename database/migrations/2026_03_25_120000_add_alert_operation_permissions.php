@@ -21,7 +21,7 @@ return new class extends Migration
     {
         $now = Carbon::now();
 
-        $insertData = array_map(static fn ($name) => [
+        $insertData = array_map(static fn ($name): array => [
             'name' => $name,
             'guard_name' => 'web',
             'created_at' => $now,

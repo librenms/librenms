@@ -73,9 +73,8 @@ class IPv6 extends IP
      *
      * @param  string  $ipv6
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv6, $exclude_reserved = false)
+    public static function isValid($ipv6, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV6;
         if ($exclude_reserved) {
@@ -85,10 +84,7 @@ class IPv6 extends IP
         return filter_var($ipv6, FILTER_VALIDATE_IP, $filter) !== false;
     }
 
-    /**
-     * @return bool
-     */
-    public function isLinkLocal()
+    public function isLinkLocal(): bool
     {
         return str_starts_with($this->uncompressed(), 'fe80:0000:0000:0000:');
     }
@@ -214,7 +210,7 @@ class IPv6 extends IP
         // mapped ipv4 to hex
         if (str_contains((string) $ip, '.') && str_contains((string) $ip, ':')) {
             $split = strrpos((string) $ip, ':');
-            $parts = array_map(fn ($part) => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
+            $parts = array_map(fn (string $part): string => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
             $ip = substr((string) $ip, 0, $split); // extract prefix
 
             foreach ($parts as $pos => $part) {
@@ -240,7 +236,7 @@ class IPv6 extends IP
      *
      * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         $ipv6_split = str_split(str_replace(':', '', $this->uncompressed()), 2);
 
@@ -252,7 +248,7 @@ class IPv6 extends IP
      *
      * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return implode(':', str_split(str_replace(':', '', $this->uncompressed()), 2));
     }

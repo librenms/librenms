@@ -76,13 +76,13 @@ class LogController extends Controller
         $this->authorizeLogPage(Syslog::class, $device); // Graylog replaces syslog
 
         $request->validate([
-            ...($device ? [] : ['device' => 'nullable|int']),
+            ...($device instanceof Device ? [] : ['device' => 'nullable|int']),
             'stream' => 'nullable|alpha_num',
             'range' => 'nullable|int',
             'loglevel' => 'nullable|int|min:0|max:7',
         ]);
 
-        return view($device ? 'device.tabs.logs.graylog' : 'logs.graylog', [
+        return view($device instanceof Device ? 'device.tabs.logs.graylog' : 'logs.graylog', [
             'device' => $device ?? $this->requestedDevice($request),
             'stream' => $request->string('stream')->value(),
             'range' => $request->integer('range'),
@@ -92,7 +92,7 @@ class LogController extends Controller
 
     private function authorizeLogPage(string $model, ?Device $device): void
     {
-        if ($device) {
+        if ($device instanceof Device) {
             $this->authorize('view', $device);
         }
 

@@ -50,7 +50,7 @@ function device_by_id_cache($device_id)
  * @param  string  $string  the string to print with console color
  * @param  bool  $enabled  if set to false, this function does nothing
  */
-function c_echo($string, $enabled = true)
+function c_echo($string, $enabled = true): void
 {
     if (! $enabled) {
         return;
@@ -105,7 +105,6 @@ function inet6_ntop($ip)
  * If hostname is an ip, use return sysName
  *
  * @param  array  $device  (uses hostname and sysName fields)
- * @return string
  */
 function format_hostname($device): string
 {
@@ -254,7 +253,7 @@ function kelvin_to_celsius($value, $scale = 'celsius')
 /**
  * Converts string to float
  */
-function string_to_float($value)
+function string_to_float($value): string
 {
     return sprintf('%.02f', $value);
 }
@@ -294,9 +293,6 @@ function mw_to_dbm($value)
 }
 
 /**
- * @param  mixed  $value
- * @param  mixed  $default
- * @param  int|null  $min
  * @return mixed
  */
 function set_null(mixed $value, mixed $default = null, ?int $min = null)
@@ -346,9 +342,8 @@ function ieee754_to_decimal($value)
             $mantissa_value += 2 ** -($i + 1);
         }
     }
-    $value = (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 
-    return $value;
+    return (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 }
 
 /**

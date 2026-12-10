@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessChannelDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
@@ -52,6 +53,7 @@ class Ios extends Cisco implements
     WirelessRsrpDiscovery,
     WirelessSnrDiscovery,
     PortSecurityPolling,
+    PoeDiscovery,
     PoePolling
 {
     use CiscoCellular;

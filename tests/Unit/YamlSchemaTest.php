@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * YamlSchemaTest.php
  *
@@ -110,7 +112,6 @@ final class YamlSchemaTest extends TestCase
     }
 
     /**
-     * @param  string  $filePath
      * @param  string  $schema_file  full path
      * @param  Validator  $validator  reuse a validator to avoid reloading the schema
      */
@@ -145,7 +146,7 @@ final class YamlSchemaTest extends TestCase
 
         if (! $validator->isValid()) {
             $errors = collect($validator->getErrors())
-                ->reduce(fn ($out, $error) => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
+                ->reduce(fn ($out, $error): string => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
 
             return "$filename failed to validate against $schema_file\n\n$errors";
         }

@@ -72,7 +72,7 @@ trait UpsMib
         ];
 
         foreach ([
-            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index) => "3.2.0.$index"],
+            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index): string => "3.2.0.$index"],
             ['upsOutputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.4.4.1.3', 'Output', fn ($index) => $index],
             ['upsInputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.3.3.1.4', 'Input', fn ($index) => 100 + $index],
             ['upsBypassCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.5.3.1.3', 'Bypass', fn ($index) => 200 + $index],

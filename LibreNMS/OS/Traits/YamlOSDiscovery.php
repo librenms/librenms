@@ -116,7 +116,7 @@ trait YamlOSDiscovery
         ]);
     }
 
-    private function findFirst($data, $oids, $numeric = false)
+    private function findFirst(array $data, $oids, $numeric = false)
     {
         foreach (Arr::wrap($oids) as $oid) {
             // translate all to numeric to make it easier to match
@@ -132,7 +132,7 @@ trait YamlOSDiscovery
         return null;
     }
 
-    private function parseRegex($regexes, $subject)
+    private function parseRegex($regexes, $subject): void
     {
         $device = $this->getDevice();
 

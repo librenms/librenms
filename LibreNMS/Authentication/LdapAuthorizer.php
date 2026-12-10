@@ -14,7 +14,7 @@ class LdapAuthorizer extends AuthorizerBase
     protected ?Connection $ldap_connection = null;
     private $userloginname = '';
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $connection = $this->getLdapConnection(true);
 
@@ -75,7 +75,7 @@ class LdapAuthorizer extends AuthorizerBase
         throw new AuthenticationException();
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         try {
             $connection = $this->getLdapConnection();
@@ -257,8 +257,6 @@ class LdapAuthorizer extends AuthorizerBase
      * Get the full dn with auth_ldap_prefix and auth_ldap_suffix
      *
      * @internal
-     *
-     * @return string
      */
     protected function getFullDn($username): string
     {
@@ -309,9 +307,9 @@ class LdapAuthorizer extends AuthorizerBase
      *
      * @throws AuthenticationException
      */
-    protected function getLdapConnection($skip_bind = false)
+    protected function getLdapConnection($skip_bind = false): ?Connection
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return $this->ldap_connection; // bind already attempted
         }
 
@@ -326,7 +324,6 @@ class LdapAuthorizer extends AuthorizerBase
 
     /**
      * @param  array  $entry  ldap entry array
-     * @return array
      */
     private function ldapToUser(array $entry): array
     {
@@ -343,7 +340,7 @@ class LdapAuthorizer extends AuthorizerBase
 
     private function connect(): void
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return;
         }
 

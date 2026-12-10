@@ -40,7 +40,7 @@ class AlertRulePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($alertRule === null || AlertRule::mappedToAccessibleDevices($user)->whereKey($alertRule->id)->exists());
+            && (! $alertRule instanceof AlertRule || AlertRule::mappedToAccessibleDevices($user)->whereKey($alertRule->id)->exists());
     }
 
     /**

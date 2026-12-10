@@ -62,7 +62,7 @@ class VrfController extends Controller
             ->orderBy('vrf_name')
             ->orderBy('mplsVpnVrfRouteDistinguisher')
             ->get()
-            ->groupBy(fn (Vrf $vrf) => $vrf->vrf_name . '|' . $vrf->mplsVpnVrfRouteDistinguisher);
+            ->groupBy(fn (Vrf $vrf): string => $vrf->vrf_name . '|' . $vrf->mplsVpnVrfRouteDistinguisher);
 
         return view('routing.vrf', [
             'vrfs' => $vrfs,

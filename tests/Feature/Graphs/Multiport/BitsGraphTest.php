@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Multiport;
 
 use App\Data\Graphing\GraphParameters;
@@ -113,7 +115,7 @@ class BitsGraphTest extends TestCase
     {
         $ports = Port::factory()->count(2)->for(Device::factory())->create();
         $this->actingAs(User::factory()->create());
-        Gate::shouldReceive('allows')->andReturnUsing(fn (string $ability, Port $port) => $port->port_id === $ports[0]->port_id);
+        Gate::shouldReceive('allows')->andReturnUsing(fn (string $ability, Port $port): bool => $port->port_id === $ports[0]->port_id);
 
         $this->assertTrue($this->graph((string) $ports[0]->port_id)->authorize());
         $this->assertFalse($this->graph($ports->pluck('port_id')->implode(','))->authorize());

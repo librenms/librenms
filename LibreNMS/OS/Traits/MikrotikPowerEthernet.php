@@ -13,17 +13,22 @@ trait MikrotikPowerEthernet
     /**
      * @return Collection<int, PortPoe>
      */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(fn (PortPoe $poe, int|string $ifIndex) => $poe->fill([
+            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+            'poe_index' => (string) $ifIndex,
+        ]))->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
     public function pollPoe(): Collection
     {
         $rows = SnmpQuery::displayHints(false)->walk(['MIKROTIK-MIB::mtxrPOEStatus', 'MIKROTIK-MIB::mtxrPOEPower'])->throwIfConnectionError()->valuesByIndex();
 
-        $power = new Collection;
-        foreach ($rows as $ifIndex => $row) {
-            $portId = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
-            if ($portId === null) {
-                continue;
-            }
-
+        return collect($rows)->map(function (array $row): PortPoe {
             $status = match ((string) ($row['MIKROTIK-MIB::mtxrPOEStatus'] ?? '')) {
                 '' => null,
                 '1' => PoeStatus::Disabled,
@@ -43,13 +48,11 @@ trait MikrotikPowerEthernet
                 '15' => PoeStatus::LowVoltageTooLow,
                 default => PoeStatus::Unknown,
             };
-            $power->push(new PortPoe([
-                'port_id' => $portId,
+
+            return new PortPoe([
                 'consumption' => isset($row['MIKROTIK-MIB::mtxrPOEPower']) ? $row['MIKROTIK-MIB::mtxrPOEPower'] / 10 : null, // reported in 0.1W
                 'status' => $status,
-            ]));
-        }
-
-        return $power;
+            ]);
+        });
     }
 }

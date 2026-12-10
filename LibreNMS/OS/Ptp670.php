@@ -44,7 +44,7 @@ class Ptp670 extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $transmit = '.1.3.6.1.4.1.17713.11.12.4.0'; //CAMBIUM-PTP670-MIB::transmitPower.0
         $receive = '.1.3.6.1.4.1.17713.11.12.12.0'; //CAMBIUM-PTP670-MIB::rawReceivePower.0
@@ -81,7 +81,7 @@ class Ptp670 extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $receive = '.1.3.6.1.4.1.17713.11.20.1.0'; //CAMBIUM-PTP670-MIB::receiveDataRate.0
         $transmit = '.1.3.6.1.4.1.17713.11.20.2.0'; //CAMBIUM-PTP670-MIB::transmitDataRate.0
@@ -129,8 +129,7 @@ class Ptp670 extends OS implements
                 $txModulation,
                 'ptp670-tx-mod',
                 0,
-                'PTP670 Transmit Modulation Rate',
-                null
+                'PTP670 Transmit Modulation Rate'
             ),
             new WirelessSensor(
                 WirelessSensorType::Rate,
@@ -138,8 +137,7 @@ class Ptp670 extends OS implements
                 $rxModulation,
                 'ptp670-rx-mod',
                 0,
-                'PTP670 Receive Modulation Rate',
-                null
+                'PTP670 Receive Modulation Rate'
             ),
         ];
     }
@@ -150,7 +148,7 @@ class Ptp670 extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSsr()
+    public function discoverWirelessSsr(): array
     {
         $ssr = '.1.3.6.1.4.1.17713.11.12.9.0'; // CAMBIUM-PTP670-MIB::signalStrengthRatio.0
 

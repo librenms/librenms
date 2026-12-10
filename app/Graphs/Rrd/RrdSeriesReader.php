@@ -82,7 +82,7 @@ class RrdSeriesReader
 
         $values = [];
         foreach ($ids as $key => $id) {
-            $read = fn (string $name) => isset($export[$id . $name]) ? array_values($export[$id . $name]) : null;
+            $read = fn (string $name): ?array => isset($export[$id . $name]) ? array_values($export[$id . $name]) : null;
             $avg = $read('avg') ?? [];
             $min = $read('min');
             $max = $read('max');

@@ -578,6 +578,9 @@ custom_map_edges:
     - { Field: text_align, Type: varchar(16), 'Null': false, Extra: '', Default: horizontal }
     - { Field: mid_x, Type: int, 'Null': false, Extra: '' }
     - { Field: mid_y, Type: int, 'Null': false, Extra: '' }
+    - { Field: waypoints, Type: longtext, 'Null': true, Extra: '' }
+    - { Field: arrow_type, Type: varchar(16), 'Null': false, Extra: '', Default: arrow }
+    - { Field: arrow_scale, Type: 'decimal(3,1)', 'Null': false, Extra: '', Default: '0.6' }
     - { Field: created_at, Type: timestamp, 'Null': true, Extra: '' }
     - { Field: updated_at, Type: timestamp, 'Null': true, Extra: '' }
   Indexes:
@@ -1939,6 +1942,7 @@ ports_perms:
 ports_poe:
   Columns:
     - { Field: port_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: poe_index, Type: varchar(32), 'Null': false, Extra: '', Default: '' }
     - { Field: consumption, Type: double, 'Null': true, Extra: '' }
     - { Field: available, Type: double, 'Null': true, Extra: '' }
     - { Field: allocated, Type: double, 'Null': true, Extra: '' }

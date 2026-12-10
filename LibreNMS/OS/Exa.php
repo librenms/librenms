@@ -53,7 +53,7 @@ class Exa extends OS implements OSDiscovery, TransceiverDiscovery
         foreach ($cards as $card) {
             $card_count[$card] = ($card_count[$card] ?? 0) + 1;
         }
-        $device->features = implode(', ', array_map(fn ($card) => ($card_count[$card] > 1 ? $card_count[$card] . 'x ' : '') . $card, array_keys($card_count)));
+        $device->features = implode(', ', array_map(fn ($card): string => ($card_count[$card] > 1 ? $card_count[$card] . 'x ' : '') . $card, array_keys($card_count)));
     }
 
     public function discoverTransceivers(): Collection

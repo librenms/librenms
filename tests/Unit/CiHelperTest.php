@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiHelperTest.php
  *
@@ -52,8 +54,8 @@ final class CiHelperTest extends TestCase
     public function testSetFlags(): void
     {
         $helper = new CiHelper();
-        $allFalse = array_map(fn ($flag) => false, $this->getDefaultFlags());
-        $allTrue = array_map(fn ($flag) => true, $this->getDefaultFlags());
+        $allFalse = array_map(fn ($flag): bool => false, $this->getDefaultFlags());
+        $allTrue = array_map(fn ($flag): bool => true, $this->getDefaultFlags());
 
         $helper->setFlags($allFalse);
         $this->assertEquals($allFalse, $helper->getFlags());
@@ -274,7 +276,7 @@ final class CiHelperTest extends TestCase
         ]);
     }
 
-    private function assertFlagsSet(CiHelper $helper, $flags = [])
+    private function assertFlagsSet(CiHelper $helper, $flags = []): void
     {
         $full = $this->getDefaultFlags();
         foreach ($flags as $name => $value) {
@@ -285,7 +287,7 @@ final class CiHelperTest extends TestCase
         $this->assertEquals($full, $helper->getFlags());
     }
 
-    private function getDefaultFlags()
+    private function getDefaultFlags(): array
     {
         return [
             'lint_enable' => true,

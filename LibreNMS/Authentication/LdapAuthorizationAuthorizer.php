@@ -83,7 +83,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         }
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         if (isset($credentials['username']) && $this->userExists($credentials['username'])) {
             return true;
@@ -97,7 +97,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         throw new AuthenticationException();
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         if ($this->authLdapSessionCacheGet('user_exists')) {
             return true;
@@ -203,7 +203,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         return $user_id;
     }
 
-    public function getUser($user_id)
+    public function getUser($user_id): array|false
     {
         $uid_attr = strtolower(LibrenmsConfig::get('auth_ldap_uid_attribute', 'uidnumber'));
         $escaped_user_id = function_exists('ldap_escape') ? ldap_escape((string) $user_id, '', LDAP_ESCAPE_FILTER) : addcslashes((string) $user_id, ',=+<>#;\\*()');
@@ -246,7 +246,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
      *
      * @return string
      */
-    protected function getFullDn(string $username)
+    protected function getFullDn(string $username): string
     {
         return LibrenmsConfig::get('auth_ldap_prefix', '') . $username . LibrenmsConfig::get('auth_ldap_suffix', '');
     }
@@ -268,7 +268,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         return $membername;
     }
 
-    public function getGroupList()
+    public function getGroupList(): array
     {
         $ldap_groups = [];
         $default_group = 'cn=groupname,ou=groups,dc=example,dc=com';

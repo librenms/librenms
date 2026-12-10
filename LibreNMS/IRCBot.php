@@ -40,11 +40,11 @@ class IRCBot
 
     private $user;
 
-    private $last_activity = 0;
+    private int $last_activity = 0;
 
     private $data = '';
 
-    private $authd = [];
+    private array $authd = [];
 
     private $debug = false;
 
@@ -52,17 +52,17 @@ class IRCBot
 
     private $port = '';
 
-    private $ssl = false;
+    private bool $ssl = false;
 
     private $pass = '';
 
     private $nick = 'LibreNMS';
 
-    private $tempnick = null;
+    private $tempnick;
 
     private $chan = [];
 
-    private $commands = [
+    private array $commands = [
         'auth',
         'quit',
         'listdevices',
@@ -79,13 +79,13 @@ class IRCBot
 
     private $command = '';
 
-    private $external = [];
+    private array $external = [];
 
-    private $tick = 62500;
+    private int $tick = 62500;
 
-    private $j = 0;
+    private int $j = 0;
 
-    private $socket = [];
+    private array $socket = [];
 
     private $floodcount = 0;
 
@@ -222,7 +222,7 @@ class IRCBot
 
     //end init()
 
-    private function connectAlert()
+    private function connectAlert(): bool
     {
         $container_dir = '/data';
         if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
@@ -250,7 +250,7 @@ class IRCBot
 
     //end connect_alert()
 
-    private function read($buff)
+    private function read(string $buff)
     {
         $r = fread($this->socket[$buff], 8192);
         $this->buff[$buff] .= $r;
@@ -319,7 +319,7 @@ class IRCBot
 
     //end alertData()
 
-    private function sendAlert($sendto, $severity, $alert)
+    private function sendAlert($sendto, $severity, array $alert): void
     {
         $sendto = explode(' ', (string) $sendto)[0];
         $this->ircRaw('PRIVMSG ' . $sendto . ' :' . $severity . trim((string) $alert['title']));
@@ -435,7 +435,7 @@ class IRCBot
 
     //end getData()
 
-    private function joinChan($chan = false)
+    private function joinChan($chan = false): bool
     {
         if ($chan) {
             $this->chan[] = $chan;
@@ -450,7 +450,7 @@ class IRCBot
 
     //end joinChan()
 
-    private function handleCommand()
+    private function handleCommand(): bool
     {
         $this->command = str_replace(':.', '', $this->command);
         $tmp = explode(':.' . $this->command . ' ', (string) $this->data);
@@ -471,7 +471,7 @@ class IRCBot
 
     //end handleCommand()
 
-    private function proceedCommand($command, $params)
+    private function proceedCommand($command, string $params)
     {
         $command = strtolower((string) $command);
         if (in_array($command, $this->commands)) {
@@ -575,7 +575,7 @@ class IRCBot
 
     //end connect()
 
-    private function doAuth()
+    private function doAuth(): bool
     {
         if ($this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick)) {
             return true;
@@ -597,7 +597,7 @@ class IRCBot
 
     //end sendMessage()
 
-    private function log($msg)
+    private function log($msg): bool
     {
         $log = '[' . date('r') . '] IRCbot ' . trim((string) $msg) . "\n";
         echo $log;
@@ -625,7 +625,7 @@ class IRCBot
 
     //end chkdb()
 
-    private function isAuthd()
+    private function isAuthd(): bool
     {
         if ($this->user['expire'] >= time()) {
             $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
@@ -645,7 +645,7 @@ class IRCBot
 
     //end getAuthUser()
 
-    private function hostAuth()
+    private function hostAuth(): bool
     {
         $this->log('HostAuth');
         foreach ($this->config['irc_auth'] as $nms_user => $hosts) {
@@ -672,7 +672,7 @@ class IRCBot
 
     //end hostAuth
 
-    private function ircRaw($params)
+    private function ircRaw(string $params)
     {
         return fwrite($this->socket['irc'], $params . "\r\n");
     }
@@ -785,7 +785,7 @@ class IRCBot
 
     //end _version()
 
-    private function _log($params)
+    private function _log($params): bool
     {
         $num = 1;
         $hostname = '';

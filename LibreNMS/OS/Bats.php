@@ -50,13 +50,13 @@ class Bats extends OS implements
         $pointing = $response->value('AATS-MIB::status.0');
 
         return new Location([
-            'location' => 'At ' . (string) $lat . ', ' . (string) $lng . '. ' . $pointing,
+            'location' => 'At ' . $lat . ', ' . $lng . '. ' . $pointing,
             'lat' => $lat,
             'lng' => $lng,
         ]);
     }
 
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.37069.1.2.5.3.0';
 
@@ -65,7 +65,7 @@ class Bats extends OS implements
         ];
     }
 
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.37069.1.2.4.3.0';
 

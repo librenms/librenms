@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * InfluxStoreTest.php *
  * -Description-
@@ -90,7 +92,7 @@ final class InfluxDBStoreTest extends TestCase
         $meta = ['device' => $device];
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device) {
+            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device): bool {
                 if (! is_array($points) || count($points) !== 1) {
                     return false;
                 }
@@ -113,7 +115,7 @@ final class InfluxDBStoreTest extends TestCase
         $metric = new MetricIdentity('vm.cpu', ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => 100]);
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(fn ($points) => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
             ->once();
         $influx->write($metric->measurement, ['usage' => 5.0], $metric->tags, ['device' => new Device(['hostname' => 'pve1']), 'metric' => $metric]);
         $influx->terminate();
