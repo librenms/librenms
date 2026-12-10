@@ -108,7 +108,8 @@ if (count($data) < 80) {
 $map = [];
 foreach ($data as $str) {
     [$key, $value] = explode(':', $str);
-    $map[$key] = (float) trim($value);
+    $value = trim($value);
+    $map[$key] = ctype_digit($value) ? $value : (float) $value;
 }
 
 $fields = [];
