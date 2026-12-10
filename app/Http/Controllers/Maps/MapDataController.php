@@ -429,6 +429,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, null>
+     */
     protected function nodeUpStyle(): array
     {
         return [

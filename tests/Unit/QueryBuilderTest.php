@@ -81,6 +81,9 @@ final class QueryBuilderTest extends TestCase
         $this->assertEquals($query[1], $qbq->getBindings(), 'Fluent bindings do not match');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

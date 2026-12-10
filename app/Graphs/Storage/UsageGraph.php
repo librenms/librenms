@@ -44,6 +44,9 @@ class UsageGraph extends AbstractSeriesGraph
         return $storage->device?->shortDisplayName() . '::' . $storage->storage_descr;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $storage = $this->storage();

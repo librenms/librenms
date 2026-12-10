@@ -49,7 +49,7 @@ class HiveosWireless extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {
@@ -71,6 +71,9 @@ class HiveosWireless extends OS implements
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessFrequency(): array
     {
         $ahRadioName = SnmpQuery::cache()->walk('AH-INTERFACE-MIB::ahIfName')->pluck();
@@ -95,7 +98,7 @@ class HiveosWireless extends OS implements
      * Discover wireless tx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -118,6 +121,9 @@ class HiveosWireless extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessNoiseFloor(): array
     {
         $ahRadioName = SnmpQuery::cache()->walk('AH-INTERFACE-MIB::ahIfName')->pluck();

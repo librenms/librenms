@@ -37,6 +37,9 @@ use LibreNMS\Util\StringHelpers;
 
 class GraphController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
     private array $rules = [
         'limit' => 'int',
         'page' => 'int',

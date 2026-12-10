@@ -62,6 +62,9 @@ class IRCBot
 
     private $chan = [];
 
+    /**
+     * @var string[]
+     */
     private array $commands = [
         'auth',
         'quit',
@@ -319,6 +322,9 @@ class IRCBot
 
     //end alertData()
 
+    /**
+     * @param  array<string, mixed>  $alert
+     */
     private function sendAlert($sendto, $severity, array $alert): void
     {
         $sendto = explode(' ', (string) $sendto)[0];

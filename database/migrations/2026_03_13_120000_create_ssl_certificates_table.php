@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * @var string[]
+     */
     private array $permissions = [
         'ssl-certificate.create',
         'ssl-certificate.delete',

@@ -52,6 +52,9 @@ class Config extends BaseModel
 
     // ---- Accessors/Mutators ----
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getConfigValueAttribute($value)
     {
         return json_decode((string) $value, true);

@@ -216,6 +216,7 @@ class Stats
 
     /**
      * @param  Builder|string  $table
+     * @param  string[]  $groups
      */
     private function selectTotal($table, array $groups = []): Collection
     {

@@ -755,6 +755,8 @@ class RunAlerts
     /**
      * Send recoveries for open recovered faults (via issueAlert) and close them.
      * Used when the main/ack loop would otherwise `continue` before issueAlert.
+     *
+     * @param  array<string, mixed>  $alert
      */
     private function dispatchOpenRecoveries(array $alert): void
     {

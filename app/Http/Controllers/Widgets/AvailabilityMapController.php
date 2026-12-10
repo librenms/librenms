@@ -171,6 +171,9 @@ class AvailabilityMapController extends WidgetController
         return [$data, $totals];
     }
 
+    /**
+     * @param  mixed[][]  $data
+     */
     private function sort(array &$data): void
     {
         match ($this->getSettings()['order_by']) {

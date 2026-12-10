@@ -88,7 +88,7 @@ class XirrusAos extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {
@@ -177,6 +177,9 @@ class XirrusAos extends OS implements
         return $this->discoverSensor(WirelessSensorType::Utilization, 'realtimeMonitorDot11Busy', '.1.3.6.1.4.1.21013.1.2.24.7.1.11.');
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     private function discoverSensor(WirelessSensorType $type, string $oid, string $oid_num_prefix): array
     {
         $names = SnmpQuery::walk('XIRRUS-MIB::realtimeMonitorIfaceName')->pluck();

@@ -88,6 +88,9 @@ class Graph
         return new GraphImage($params->imageFormat, $title ?? 'Error', self::error($e->getMessage(), $e->shortText, $params->width, $params->height, $color, $params->imageFormat, $title, $foreground));
     }
 
+    /**
+     * @return array<int, string>
+     */
     public static function getTypes(): array
     {
         return ['device', 'port', 'application', 'munin', 'service'];

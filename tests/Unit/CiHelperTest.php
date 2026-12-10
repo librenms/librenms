@@ -287,6 +287,9 @@ final class CiHelperTest extends TestCase
         $this->assertEquals($full, $helper->getFlags());
     }
 
+    /**
+     * @return array<string, bool>
+     */
     private function getDefaultFlags(): array
     {
         return [

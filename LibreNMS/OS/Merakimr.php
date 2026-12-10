@@ -25,6 +25,9 @@ class Merakimr extends OS implements
     WirelessFrequencyDiscovery,
     WirelessFrequencyPolling
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessFrequency(): array
     {
         $mrRadioChannelOper = SnmpQuery::walk('IEEE802dot11-MIB::dot11CurrentChannel')->pluck();

@@ -12,6 +12,9 @@ use LibreNMS\OS;
 
 class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscovery, WirelessRssiDiscovery, WirelessErrorsDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.2.1.9.1';
@@ -21,6 +24,9 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessPower(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.4.1.1.10.1';
@@ -30,6 +36,9 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.2.1.4.1';
@@ -39,6 +48,9 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessErrors(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.3.1.4.1';

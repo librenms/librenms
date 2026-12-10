@@ -44,6 +44,9 @@ class LegacyModule implements Module, SupportsSubmodules
 {
     use RequiresPollingMethod;
 
+    /**
+     * @var array<string, string[]>
+     */
     private array $module_deps = [
         'arp-table' => ['ports'],
         'transceivers' => ['ports'],

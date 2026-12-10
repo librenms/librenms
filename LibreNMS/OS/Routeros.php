@@ -98,7 +98,7 @@ class Routeros extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessCcq(): array
     {
@@ -156,7 +156,7 @@ class Routeros extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {
@@ -183,7 +183,7 @@ class Routeros extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessFrequency(): array
     {
@@ -242,7 +242,7 @@ class Routeros extends OS implements
      * Discover wireless Rssi.  This is in Dbm. Type is Dbm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessRssi(): array
     {
@@ -285,7 +285,7 @@ class Routeros extends OS implements
      * Discover wireless Quality.  This is in Dbm. Type is Dbm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessQuality(): array
     {
@@ -329,7 +329,7 @@ class Routeros extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessNoiseFloor(): array
     {
@@ -357,7 +357,7 @@ class Routeros extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessRate(): array
     {
@@ -437,7 +437,7 @@ class Routeros extends OS implements
      * Discover wireless distance.  This is in Kilometers. Type is distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessDistance(): array
     {
@@ -465,7 +465,7 @@ class Routeros extends OS implements
      * Discover LTE RSRQ (and 5G NR RSRQ on RouterOS versions that report it).  This is in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessRsrq(): array
     {
@@ -522,7 +522,7 @@ class Routeros extends OS implements
      * Discover LTE RSRP (and 5G NR RSRP on RouterOS versions that report it).  This is in dBm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessRsrp(): array
     {
@@ -563,7 +563,7 @@ class Routeros extends OS implements
      * Discover LTE SINR (and 5G NR SINR on RouterOS versions that report it).  This is in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessSinr(): array
     {

@@ -53,6 +53,9 @@ class PortsController implements DeviceTab
 {
     private bool $detail = true;
     private array $settings = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $defaults = [
         'perPage' => 32,
         'sort' => 'ifIndex',
