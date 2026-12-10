@@ -176,23 +176,22 @@ class InfluxDB extends BaseDatastore
         return @$client->selectDB($db);
     }
 
-    private function forceType(mixed $data): mixed
+    /**
+     * It is not trivial to detect if something is a float or an integer, and
+     * therefore may cause breakages on inserts.
+     * Just setting every number to a float gets around this, but may introduce
+     * inefficiencies.
+     */
+    private function forceType(int|float|string|bool|null $data): int|float|null
     {
-        /*
-         * It is not trivial to detect if something is a float or an integer, and
-         * therefore may cause breakages on inserts.
-         * Just setting every number to a float gets around this, but may introduce
-         * inefficiencies.
-         */
-
         if (is_bool($data)) {
-            $data = (int) $data;
+            return (int) $data;
         }
 
         if (is_numeric($data)) {
             return floatval($data);
         }
 
-        return $data === 'U' ? null : $data;
+        return null;
     }
 }
