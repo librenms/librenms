@@ -34,15 +34,17 @@ class PortAdslPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortAdsl $portAdsl): bool
+    public function view(User $user, ?PortAdsl $portAdsl = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($portAdsl->port_id, $user)
+            && ($portAdsl === null || Permissions::canAccessPort($portAdsl->port_id, $user)
                 || ($portAdsl->port !== null && Permissions::canAccessDevice($portAdsl->port->device_id, $user)));
     }
 }

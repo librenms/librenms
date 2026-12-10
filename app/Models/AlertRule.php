@@ -32,7 +32,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\AlertState;
 
 /**
@@ -103,36 +102,22 @@ class AlertRule extends BaseModel
     // ---- Query scopes ----
 
     /**
+     * Rules mapped to a device the user can reach, directly or by a device group or location,
+     * see applyAccessRule(). Unmapped rules apply to every device, so they need every device (device.viewAll).
+     *
      * @param  Builder<AlertRule>  $query
      * @return Builder<AlertRule>
      */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        $gate = Gate::forUser($user);
-        if ($gate->allows('viewAll', self::class)) {
-            return $query;
-        }
+        $reachable = fn (Builder $devices): Builder => static::whereDeviceReachable($devices, $user, 'devices.device_id');
 
-        return $gate->allows('view', self::class)
-            ? $query->mappedToAccessibleDevices($user)
-            : $query->whereKey([]);
-    }
-
-    /**
-     * Match rules with an accessible device in their device, group, or location mappings.
-     *
-     * @param  Builder<AlertRule>  $query
-     * @return Builder<AlertRule>
-     */
-    protected function scopeMappedToAccessibleDevices(Builder $query, User $user): Builder
-    {
-        $deviceIds = Permissions::devicesForUser($user);
-        $groupIds = Permissions::deviceGroupsForUser($user);
-
-        return $query->where(fn (Builder $rules) => $rules
-            ->whereHas('devices', fn (Builder $devices) => $devices->whereIntegerInRaw('devices.device_id', $deviceIds))
-            ->orWhereHas('groups', fn (Builder $groups) => $groups->whereIntegerInRaw('device_groups.id', $groupIds))
-            ->orWhereHas('locations.devices', fn (Builder $devices) => $devices->whereIntegerInRaw('devices.device_id', $deviceIds)));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query->where(fn (Builder $rules): Builder => $rules
+            ->whereHas('devices', $reachable)
+            ->orWhereHas('groups.devices', $reachable)
+            ->orWhereHas('locations.devices', $reachable)
+            ->when(Permissions::canAccessAllDevices($user), fn (Builder $rules): Builder => $rules->orWhere(fn (Builder $unmapped): Builder => $unmapped
+                ->whereDoesntHave('devices')->whereDoesntHave('groups')->whereDoesntHave('locations')))));
     }
 
     /**

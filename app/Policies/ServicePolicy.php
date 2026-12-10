@@ -34,15 +34,17 @@ class ServicePolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Service $service): bool
+    public function view(User $user, ?Service $service = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($service->device_id, $user);
+            && ($service === null || Permissions::canAccessDevice($service->device_id, $user));
     }
 
     /**
@@ -55,21 +57,21 @@ class ServicePolicy
 
     /**
      * Determine whether the user can update the model.
-     * Without a model, only the global permission is checked.
+     * Without a model, whether the user can update the ones they can view.
      */
     public function update(User $user, ?Service $service = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && (! $service instanceof Service || Permissions::canAccessDevice($service->device_id, $user));
+            && $this->view($user, $service);
     }
 
     /**
      * Determine whether the user can delete the model.
-     * Without a model, only the global permission is checked.
+     * Without a model, whether the user can delete the ones they can view.
      */
     public function delete(User $user, ?Service $service = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && (! $service instanceof Service || Permissions::canAccessDevice($service->device_id, $user));
+            && $this->view($user, $service);
     }
 }

@@ -21,16 +21,26 @@ class MempoolPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view all models.
      */
-    public function view(User $user, Mempool $mempool): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?Mempool $mempool = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($mempool->device_id, $user);
+            && ($mempool === null || Permissions::canAccessDevice($mempool->device_id, $user));
     }
 
     /**
@@ -39,6 +49,6 @@ class MempoolPolicy
     public function update(User $user, Mempool $mempool): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessDevice($mempool->device_id, $user);
+            && $this->view($user, $mempool);
     }
 }

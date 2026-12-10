@@ -34,14 +34,16 @@ class SlaPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Sla $sla): bool
+    public function view(User $user, ?Sla $sla = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($sla->device_id, $user);
+            && ($sla === null || Permissions::canAccessDevice($sla->device_id, $user));
     }
 }

@@ -360,6 +360,17 @@ class Port extends DeviceRelatedModel
         return $this->hasPortAccess($query, $user);
     }
 
+    /**
+     * Ports the user can reach, without the port.view check: for items that belong to ports.
+     *
+     * @param  Builder<Port>  $query
+     * @return Builder<Port>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::wherePortReachable($query, $user, 'ports.port_id', 'ports.device_id');
+    }
+
     public function scopeInPortGroup($query, $portGroup)
     {
         return $query->whereIn($query->qualifyColumn('port_id'), function ($query) use ($portGroup): void {

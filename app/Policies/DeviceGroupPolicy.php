@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Facades\Permissions;
 use App\Models\DeviceGroup;
 use App\Models\User;
 
@@ -31,16 +30,17 @@ class DeviceGroupPolicy
     }
 
     /**
-     * Determine whether the user can view the device group.
+     * Determine whether the user can view the model: the same rule as the list, DeviceGroup::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, DeviceGroup $deviceGroup): bool
+    public function view(User $user, ?DeviceGroup $deviceGroup = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if ($deviceGroup === null) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDeviceGroup($deviceGroup, $user);
+        return DeviceGroup::query()->hasAccess($user)->whereKey($deviceGroup->getKey())->exists();
     }
 
     /**
@@ -52,20 +52,20 @@ class DeviceGroupPolicy
     }
 
     /**
-     * Determine whether the user can update the device group.
+     * Determine whether the user can update the model: the update permission and view of the model.
      */
-    public function update(User $user, DeviceGroup $deviceGroup): bool
+    public function update(User $user, ?DeviceGroup $deviceGroup = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessDeviceGroup($deviceGroup, $user);
+            && $this->view($user, $deviceGroup);
     }
 
     /**
-     * Determine whether the user can delete the device group.
+     * Determine whether the user can delete the model: the delete permission and view of the model.
      */
-    public function delete(User $user, DeviceGroup $deviceGroup): bool
+    public function delete(User $user, ?DeviceGroup $deviceGroup = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && Permissions::canAccessDeviceGroup($deviceGroup, $user);
+            && $this->view($user, $deviceGroup);
     }
 }

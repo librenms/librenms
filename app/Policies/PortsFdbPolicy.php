@@ -34,15 +34,17 @@ class PortsFdbPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortsFdb $portsFdb): bool
+    public function view(User $user, ?PortsFdb $portsFdb = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($portsFdb->device_id, $user)
+            && ($portsFdb === null || Permissions::canAccessDevice($portsFdb->device_id, $user)
                 || Permissions::canAccessPort($portsFdb->port_id, $user));
     }
 }

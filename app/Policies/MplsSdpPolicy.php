@@ -34,14 +34,16 @@ class MplsSdpPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, MplsSdp $mplsSdp): bool
+    public function view(User $user, ?MplsSdp $mplsSdp = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($mplsSdp->device_id, $user);
+            && ($mplsSdp === null || Permissions::canAccessDevice($mplsSdp->device_id, $user));
     }
 }

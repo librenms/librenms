@@ -26,12 +26,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Alerting\QueryBuilderFluentParser;
-use Permissions;
 
 class DeviceGroup extends BaseModel
 {
@@ -96,13 +95,18 @@ class DeviceGroup extends BaseModel
 
     // ---- Query Scopes ----
 
-    public function scopeHasAccess($query, User $user)
+    /**
+     * Device groups with a device the user can reach, or without devices, see applyAccessRule().
+     *
+     * @param  Builder<DeviceGroup>  $query
+     * @return Builder<DeviceGroup>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', DeviceGroup::class)) {
-            return $query;
-        }
-
-        return $query->whereIntegerInRaw('id', Permissions::deviceGroupsForUser($user));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereHas('devices', fn (Builder $devices): Builder => static::whereDeviceReachable($devices, $user, 'devices.device_id'))
+                ->orWhereDoesntHave('devices')));
     }
 
     public function scopeInServiceTemplate($query, $serviceTemplate)
