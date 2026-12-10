@@ -46,9 +46,6 @@ class LoadUserPreferences
     /**
      * Fetch preferences from the database
      * Load all preferences at once if we need to query the database
-     *
-     * @param  Request  $request
-     * @param  array  $preferences
      */
     private function loadPreferences(Request $request, array $preferences)
     {
@@ -59,8 +56,6 @@ class LoadUserPreferences
     }
 
     /**
-     * @param  Request  $request
-     * @param  string  $pref
      * @param  callable  $callable
      */
     private function setPreference(Request $request, string $pref, $callable)

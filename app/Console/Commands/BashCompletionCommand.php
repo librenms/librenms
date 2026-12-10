@@ -106,7 +106,6 @@ class BashCompletionCommand extends Command
 
     /**
      * @param  string  $current
-     * @param  string  $previous
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */

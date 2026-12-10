@@ -47,7 +47,7 @@ class NotificationControllerTest extends TestCase
     {
         $user = User::factory()->create(['enabled' => 1]);
 
-        $notification = Notification::create([
+        Notification::create([
             'title' => 'Sample Alert',
             'body' => 'Sample notification body',
             'checksum' => hash('sha512', 'sample-alert'),

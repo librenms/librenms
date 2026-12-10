@@ -251,9 +251,6 @@ GRAPHQL;
     /**
      * Record user info and count into the specified array (default changelog_users)
      * Record profile links too.
-     *
-     * @param  array  $user
-     * @param  string  $type
      */
     private function recordUserInfo(array $user, string $type = 'changelog_users')
     {

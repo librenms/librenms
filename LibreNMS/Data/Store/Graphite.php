@@ -115,7 +115,6 @@ class Graphite extends BaseDatastore
     }
 
     /**
-     * @param  string  $metric
      * @param  mixed  $value
      * @param  mixed  $timestamp
      */

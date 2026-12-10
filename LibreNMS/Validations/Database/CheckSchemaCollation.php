@@ -46,7 +46,7 @@ class CheckSchemaCollation implements Validation, ValidationFixer
             WHERE schema_name = '$db_name' AND
             ( DEFAULT_CHARACTER_SET_NAME != 'utf8mb4' OR DEFAULT_COLLATION_NAME NOT IN ('utf8mb4_unicode_ci', 'utf8mb4_uca1400_ai_ci'))";
         $collation = Eloquent::DB()->selectOne($db_collation_sql);
-        if (empty($collation) !== true) {
+        if (! empty($collation)) {
             return ValidationResult::fail(
                 "MySQL Database collation is wrong: $collation->DEFAULT_CHARACTER_SET_NAME $collation->DEFAULT_COLLATION_NAME",
                 'Check https://community.librenms.org/t/new-default-database-charset-collation/14956 for info on how to fix.'
@@ -58,7 +58,7 @@ class CheckSchemaCollation implements Validation, ValidationFixer
             WHERE C.collation_name = T.table_collation AND T.table_schema = '$db_name' AND
              ( C.CHARACTER_SET_NAME != 'utf8mb4' OR C.COLLATION_NAME NOT IN ('utf8mb4_unicode_ci', 'utf8mb4_uca1400_ai_ci'));";
         $collation_tables = Eloquent::DB()->select($table_collation_sql);
-        if (empty($collation_tables) !== true) {
+        if (! empty($collation_tables)) {
             return ValidationResult::fail('MySQL tables collation is wrong: ')
                 ->setFix('Check https://community.librenms.org/t/new-default-database-charset-collation/14956 for info on how to fix.')
                 ->setFixer(self::class)
@@ -69,7 +69,7 @@ class CheckSchemaCollation implements Validation, ValidationFixer
             FROM information_schema.COLUMNS  WHERE TABLE_SCHEMA = '$db_name' AND
             ( CHARACTER_SET_NAME != 'utf8mb4' OR  COLLATION_NAME NOT IN ('utf8mb4_unicode_ci', 'utf8mb4_uca1400_ai_ci'));";
         $collation_columns = Eloquent::DB()->select($column_collation_sql);
-        if (empty($collation_columns) !== true) {
+        if (! empty($collation_columns)) {
             return ValidationResult::fail('MySQL column collation is wrong: ')
                 ->setFix('Check https://community.librenms.org/t/new-default-database-charset-collation/14956 for info on how to fix.')
                 ->setFixer(self::class)
