@@ -107,6 +107,45 @@ final class InfluxDBStoreTest extends TestCase
         $influx->write($measurement, $fields, $tags, $meta);
     }
 
+    public function testNullFieldsAreSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() == ['ifIn' => 5.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['ifIn' => 5, 'ifInBroadcastPkts' => null], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testBooleanFieldsAreWrittenAsFloats(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['up' => 1.0, 'down' => 0.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['up' => true, 'down' => false], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testStringFieldsAreWrittenAndUnknownSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['state' => '"online"']), 's')
+            ->once();
+        $influx->write('testmeasure', ['state' => 'online', 'unknown' => 'U', 'empty' => ''], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
     public function testMetricIdentityTagsReplaceTheDeviceHostname(): void
     {
         $mock = \Mockery::mock(\InfluxDB\Database::class);
