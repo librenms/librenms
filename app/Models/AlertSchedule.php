@@ -222,7 +222,7 @@ class AlertSchedule extends Model
     /**
      * Schedules have no per-device access, the view permission sees all of them, as on the web page.
      */
-    public function scopeHasAccess(Builder $query, User $user): Builder
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
         return Gate::forUser($user)->allows('view', static::class) ? $query : $query->whereRaw('0 = 1');
     }
