@@ -26,7 +26,9 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Horizon\Console\HorizonCommand;
 use Laravel\Horizon\Events\MasterSupervisorLooped;
@@ -128,6 +130,30 @@ class AppServiceProvider extends ServiceProvider
 
         $this->bootAuth();
         $this->bootHorizon();
+        $this->bootRouteMacros();
+    }
+
+    private function bootRouteMacros(): void
+    {
+        /*
+         * A read-only v1 JSON:API resource: index, show and the related resource link of each
+         * to-one relationship, such as arp-entries/{arpEntry}/port named arp-entries.port.
+         * The controller's related() method serves the relationships.
+         *
+         * @param  list<string>  $relationships
+         */
+        Route::macro('jsonApiResource', function (string $name, string $controller, array $relationships = []): void {
+            /** @var \Illuminate\Routing\Router $this */
+            $parameter = Str::camel(Str::singular($name));
+
+            $this->apiResource($name, $controller)->only(['index', 'show'])->parameters([$name => $parameter]);
+
+            foreach ($relationships as $relationship) {
+                $this->get("$name/{{$parameter}}/$relationship", [$controller, 'related'])
+                    ->name("$name.$relationship")
+                    ->defaults('relationship', $relationship);
+            }
+        });
     }
 
     /**

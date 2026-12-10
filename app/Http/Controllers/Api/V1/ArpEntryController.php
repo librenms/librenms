@@ -5,40 +5,25 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ResourceRequest;
 use App\Http\Resources\Api\V1\ArpEntryResource;
+use App\Http\Resources\Api\V1\JsonApiResource;
 use App\Http\Resources\Api\V1\ResourceCollection;
 use App\Models\Ipv4Mac;
+use Illuminate\Http\JsonResponse;
 
 class ArpEntryController extends Controller
 {
     public function index(ResourceRequest $request): ResourceCollection
     {
-        $this->authorize('viewAny', Ipv4Mac::class);
-        $request->allowIncludes(['device', 'port']);
-
-        return ArpEntryResource::collection($request->paginate(
-            Ipv4Mac::query()->hasAccess($request->user()),
-            sorts: [
-                'ipAddress' => 'ipv4_address',
-                'macAddress' => 'mac_address',
-                'vrfName' => 'context_name',
-            ],
-            filters: [
-                'id' => 'id',
-                'search' => 'search',
-                'device' => 'device_id',
-                'port' => 'port_id',
-                'ipAddress' => 'ipv4_address',
-                'macAddress' => ['mac_address', ResourceRequest::macAddressFilter()],
-                'vrfName' => 'context_name',
-            ],
-        ));
+        return $request->collection(ArpEntryResource::class, Ipv4Mac::query());
     }
 
     public function show(ResourceRequest $request, Ipv4Mac $arpEntry): ArpEntryResource
     {
-        $this->authorize('view', $arpEntry);
-        $request->allowIncludes(['device', 'port']);
+        return $request->single(ArpEntryResource::class, $arpEntry);
+    }
 
-        return new ArpEntryResource($arpEntry);
+    public function related(ResourceRequest $request, Ipv4Mac $arpEntry, string $relationship): JsonApiResource|JsonResponse
+    {
+        return $request->related(ArpEntryResource::class, $arpEntry, $relationship);
     }
 }
