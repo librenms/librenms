@@ -54,6 +54,22 @@ final class DeviceGroupControllerTest extends TestCase
             ->assertDontSee('ajax_form.php', false);
     }
 
+    public function testIndexRendersCidrRulePattern(): void
+    {
+        $group = DeviceGroup::factory()->create(['type' => 'dynamic']);
+        $group->rules = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/24'],
+            ['field' => 'devices.ip', 'operator' => 'not_in_cidr', 'value' => '149.217.130.0/24'],
+        ]];
+        $group->save();
+
+        $this->actingAs($this->admin())
+            ->get(route('device-groups.index'))
+            ->assertOk()
+            ->assertSee('IN CIDR', false)
+            ->assertSee('NOT IN CIDR', false);
+    }
+
     public function testIndexFiltersGroupsByServiceTemplate(): void
     {
         $template = ServiceTemplate::factory()->create();
