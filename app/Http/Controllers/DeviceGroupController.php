@@ -10,8 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Alerting\QueryBuilderFilter;
-use LibreNMS\Exceptions\InvalidIpException;
-use LibreNMS\Util\IP;
+use LibreNMS\Alerting\QueryBuilderFluentParser;
 
 class DeviceGroupController extends Controller
 {
@@ -221,45 +220,11 @@ class DeviceGroupController extends Controller
      */
     private function validateCidrRules(mixed $rules): void
     {
-        if (! is_array($rules)) {
-            return;
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+
+        if ($invalid !== null) {
+            throw ValidationException::withMessages(['rules' => __('Rules resulted in invalid CIDR: ') . $invalid]);
         }
-
-        foreach ($rules['rules'] ?? [] as $rule) {
-            if (! is_array($rule)) {
-                continue;
-            }
-
-            if (isset($rule['rules'])) {
-                $this->validateCidrRules($rule);
-            } elseif (($rule['field'] ?? '') === 'devices.ip'
-                && in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
-                && ! $this->isValidIpRule($rule['value'] ?? null)) {
-                $value = is_string($rule['value'] ?? null) ? $rule['value'] : '';
-
-                throw ValidationException::withMessages(['rules' => __('Rules resulted in invalid CIDR: ') . $value]);
-            }
-        }
-    }
-
-    /**
-     * Check whether a CIDR rule value is an address, network or range that can be matched
-     *
-     * @param  mixed  $value  rule value
-     */
-    private function isValidIpRule(mixed $value): bool
-    {
-        if (! is_string($value)) {
-            return false;
-        }
-
-        try {
-            IP::parseRange($value);
-        } catch (InvalidIpException) {
-            return false;
-        }
-
-        return true;
     }
 
     /**

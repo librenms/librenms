@@ -866,6 +866,68 @@ final class BasicApiTest extends DBTestCase
         $this->assertArrayNotHasKey('parents', $resFull->json('devices.0'));
     }
 
+    public function testDeviceGroupApiAcceptsIpRangeRule(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $res = $this->json('POST', '/api/v0/devicegroups', [
+            'name' => 'api-range',
+            'desc' => 'range',
+            'type' => 'dynamic',
+            'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.10-149.217.128.20'],
+            ]]),
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+
+        $res->assertStatus(201);
+        $this->assertDatabaseHas('device_groups', ['name' => 'api-range']);
+    }
+
+    public function testDeviceGroupApiRejectsInvalidCidrRule(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $res = $this->json('POST', '/api/v0/devicegroups', [
+            'name' => 'api-bad-cidr',
+            'desc' => 'mixed family',
+            'type' => 'dynamic',
+            'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '10.0.0.1-2001:db8::1'],
+            ]]),
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+
+        $res->assertStatus(422);
+        $this->assertDatabaseMissing('device_groups', ['name' => 'api-bad-cidr']);
+    }
+
+    public function testDeviceGroupApiUpdateRejectsInvalidCidrRule(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $group = DeviceGroup::factory()->create(['name' => 'api-update', 'type' => 'dynamic']);
+        $group->rules = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/24'],
+        ]];
+        $group->save();
+        $saved = $group->fresh()->rules;
+
+        $res = $this->json('PATCH', '/api/v0/devicegroups/api-update', [
+            'type' => 'dynamic',
+            'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.ip', 'operator' => 'not_in_cidr', 'value' => '10.0.0.1-2001:db8::1'],
+            ]]),
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+
+        $res->assertStatus(422);
+        $this->assertSame($saved, $group->fresh()->rules);
+    }
+
     public function testRenameDeviceReportsSuccess(): void
     {
         /** @var User $user */

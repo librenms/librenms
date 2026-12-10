@@ -54,6 +54,51 @@ class QueryBuilderFluentParser extends QueryBuilderParser
     }
 
     /**
+     * Find the first invalid CIDR rule value, recursing into nested rule groups
+     *
+     * @return string|null the invalid value, or null when every CIDR rule is valid
+     */
+    public static function findInvalidCidrRule(mixed $rules): ?string
+    {
+        if (! is_array($rules)) {
+            return null;
+        }
+
+        foreach ($rules['rules'] ?? [] as $rule) {
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            if (isset($rule['rules'])) {
+                $invalid = self::findInvalidCidrRule($rule);
+                if ($invalid !== null) {
+                    return $invalid;
+                }
+            } elseif (in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
+                && ! self::isValidCidrValue($rule['value'] ?? null)) {
+                return is_string($rule['value'] ?? null) ? $rule['value'] : '';
+            }
+        }
+
+        return null;
+    }
+
+    private static function isValidCidrValue(mixed $value): bool
+    {
+        if (! is_string($value)) {
+            return false;
+        }
+
+        try {
+            IP::parseRange($value);
+        } catch (InvalidIpException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * @param  array{condition: string, rules: array<array{field: string, operator: string, value: mixed}>}  $rule
      * @param  string|null  $parent_condition  AND or OR  (for root, this should be null)
      */

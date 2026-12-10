@@ -70,6 +70,7 @@ use Illuminate\Support\Str;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
+use LibreNMS\Alerting\QueryBuilderFluentParser;
 use LibreNMS\Alerting\QueryBuilderParser;
 use LibreNMS\Billing;
 use LibreNMS\Enum\AlertState;
@@ -2839,9 +2840,15 @@ function add_device_group(Illuminate\Http\Request $request)
 
     if (! empty($data['rules'])) {
         // Only use the rules if they are able to be parsed by the QueryBuilder
-        $query = QueryBuilderParser::fromJson($data['rules'])->toSql();
+        $rules = json_decode((string) $data['rules'], true);
+        $query = QueryBuilderParser::fromJson($rules)->toSql();
         if (empty($query)) {
             return api_error(500, "We couldn't parse your rule");
+        }
+
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+        if ($invalid !== null) {
+            return api_error(422, "Rules resulted in invalid CIDR: $invalid");
         }
     }
 
@@ -2892,9 +2899,15 @@ function update_device_group(Illuminate\Http\Request $request)
 
     if (! empty($data['rules'])) {
         // Only use the rules if they are able to be parsed by the QueryBuilder
-        $query = QueryBuilderParser::fromJson($data['rules'])->toSql();
+        $rules = json_decode((string) $data['rules'], true);
+        $query = QueryBuilderParser::fromJson($rules)->toSql();
         if (empty($query)) {
             return api_error(500, "We couldn't parse your rule");
+        }
+
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+        if ($invalid !== null) {
+            return api_error(422, "Rules resulted in invalid CIDR: $invalid");
         }
     }
 
