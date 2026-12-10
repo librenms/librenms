@@ -10,6 +10,10 @@
  * the altMsgText variable, together with the Lenovo common event ID
  * (altCommonEventID) and a severity value (altPriority).
  *
+ * Documented altPriority values are 0 (Critical), 2 (Non-Critical),
+ * 4 (System Alert) and 8 (Recovery); other values are treated as
+ * informational.
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -57,7 +61,6 @@ class LenovoXccAlert implements SnmptrapHandler
             $message .= " ($event_id)";
         }
 
-        // altPriority per LENOVO-XCC-ALERT-MIB: 0 = Critical, 2 = Non-Critical, 4 = System Alert, 8 = Recovery
         $severity = match ($trap->getOidData($trap->findOid('LENOVO-XCC-ALERT-MIB::altPriority'))) {
             '0' => Severity::Error,
             '2' => Severity::Warning,
