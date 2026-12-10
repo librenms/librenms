@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Jobs;
 
 use App\Actions\Device\AddFoundDeviceResult;
