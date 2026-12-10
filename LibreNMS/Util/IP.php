@@ -140,6 +140,45 @@ abstract class IP implements \IteratorAggregate, \Stringable
     }
 
     /**
+     * Calculate the packed address range of an address, a CIDR network or an IP range
+     *
+     * Accepts a single address (192.168.1.1, 2001:db8::1), a CIDR network
+     * (192.168.1.0/24, 2001:db8::/32) and a range (192.168.1.1-192.168.1.5).
+     * Ranges are returned in ascending order, a reversed range is accepted.
+     *
+     * @return array{0: string, 1: string} [first, last] packed addresses
+     *
+     * @throws InvalidIpException when the value is not a valid address, network or range
+     */
+    public static function parseRange(string $value): array
+    {
+        if (str_contains($value, '-')) {
+            [$start, $end] = explode('-', $value, 2);
+            $first = self::parse($start);
+            $last = self::parse($end);
+
+            if ($first->getFamily() !== $last->getFamily()) {
+                throw new InvalidIpException("$value is not a valid IP range");
+            }
+
+            $packed = [$first->packed(), $last->packed()];
+
+            return $packed[0] <= $packed[1] ? $packed : [$packed[1], $packed[0]];
+        }
+
+        $ip = self::parse($value);
+        $first = (string) inet_pton($ip->getNetworkAddress());
+        $last = $first;
+
+        for ($bit = $ip->cidr; $bit < $ip->host_bits; $bit++) {
+            $byte = intdiv($bit, 8);
+            $last[$byte] = chr(ord($last[$byte]) | (1 << (7 - $bit % 8)));
+        }
+
+        return [$first, $last];
+    }
+
+    /**
      * Check if the supplied IP is valid.
      *
      * @param  string  $ip

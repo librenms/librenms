@@ -178,6 +178,26 @@ final class DeviceGroupControllerTest extends TestCase
         $this->assertFalse($group->devices()->whereKey($no_ip->device_id)->exists());
     }
 
+    public function testDynamicGroupWithIpRangeRuleSyncsMembers(): void
+    {
+        $in_range = Device::factory()->create(['ip' => '149.217.128.23']);
+        $out_range = Device::factory()->create(['ip' => '149.217.129.1']);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'ip-range-members',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.20-149.217.128.30'],
+                ]]),
+            ])
+            ->assertRedirect(route('device-groups.index'));
+
+        $group = DeviceGroup::where('name', 'ip-range-members')->firstOrFail();
+        $this->assertTrue($group->devices()->whereKey($in_range->device_id)->exists());
+        $this->assertFalse($group->devices()->whereKey($out_range->device_id)->exists());
+    }
+
     public function testCidrRuleValidationRejectsInvalidNetwork(): void
     {
         $this->actingAs($this->admin())
@@ -194,5 +214,21 @@ final class DeviceGroupControllerTest extends TestCase
             ->assertJsonValidationErrors('rules');
 
         $this->assertDatabaseMissing('device_groups', ['name' => 'bad-cidr']);
+    }
+
+    public function testCidrRuleValidationRejectsInvalidRange(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'bad-range',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.10-2001:db8::1'],
+                ]]),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rules');
+
+        $this->assertDatabaseMissing('device_groups', ['name' => 'bad-range']);
     }
 }

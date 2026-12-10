@@ -123,9 +123,9 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
 
                 try {
-                    [$first, $last, $bytes] = $this->cidrRange((string) $value);
+                    [$first, $last] = IP::parseRange((string) $value);
                 } catch (InvalidIpException) {
-                    Log::error('Invalid CIDR value in rule: ' . $value);
+                    Log::error('Invalid IP value in rule: ' . $value);
 
                     return $query->whereRaw('1 = 0', [], $condition);
                 }
@@ -135,33 +135,12 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                     $sql = 'NOT (' . $sql . ')';
                 }
 
-                return $query->whereRaw($sql, [$bytes, $first, $last], $condition);
+                return $query->whereRaw($sql, [strlen($first), $first, $last], $condition);
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }
 
         return $query;
-    }
-
-    /**
-     * Calculate the packed address range of a CIDR network
-     *
-     * @return array{0: string, 1: string, 2: int} [first, last, byte length]
-     *
-     * @throws InvalidIpException when the value is not a valid CIDR network
-     */
-    private function cidrRange(string $cidr): array
-    {
-        $ip = IP::parse($cidr);
-
-        $first = (string) inet_pton($ip->getNetworkAddress());
-        $last = $first;
-        for ($bit = $ip->cidr; $bit < $ip->host_bits; $bit++) {
-            $byte = intdiv($bit, 8);
-            $last[$byte] = chr(ord($last[$byte]) | (1 << (7 - $bit % 8)));
-        }
-
-        return [$first, $last, strlen($first)];
     }
 
     /**

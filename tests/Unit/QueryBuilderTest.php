@@ -134,6 +134,66 @@ final class QueryBuilderTest extends TestCase
         $this->assertStringContainsString('1 = 0', $query->toSql());
     }
 
+    public function testInCidrQueryConversionSingleAddress(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.21'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertSame([4, (string) inet_pton('149.217.128.21'), (string) inet_pton('149.217.128.21')], $query->getBindings());
+    }
+
+    public function testInCidrQueryConversionIpRange(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.10-149.217.128.20'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertSame([4, (string) inet_pton('149.217.128.10'), (string) inet_pton('149.217.128.20')], $query->getBindings());
+    }
+
+    public function testInCidrQueryConversionReversedIpRange(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.20-149.217.128.10'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertSame([4, (string) inet_pton('149.217.128.10'), (string) inet_pton('149.217.128.20')], $query->getBindings());
+    }
+
+    public function testInCidrQueryConversionIpv6Range(): void
+    {
+        $builder = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '2001:db8::1-2001:db8::ff'],
+        ]];
+        $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+        $this->assertNotNull($query);
+        $this->assertSame(
+            [16, (string) inet_pton('2001:db8::1'), (string) inet_pton('2001:db8::ff')],
+            $query->getBindings()
+        );
+    }
+
+    public function testInvalidIpRangeDoesNotBreakQuery(): void
+    {
+        foreach (['149.217.128.10-not-an-address', '149.217.128.10-2001:db8::1', '149.217.128.10-'] as $value) {
+            $builder = ['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => $value],
+            ]];
+            $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
+
+            $this->assertNotNull($query);
+            $this->assertStringContainsString('1 = 0', $query->toSql(), $value);
+        }
+    }
+
     public function testCidrRejectsNonTableField(): void
     {
         $builder = ['condition' => 'AND', 'rules' => [

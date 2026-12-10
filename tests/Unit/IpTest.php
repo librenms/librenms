@@ -272,6 +272,51 @@ final class IpTest extends TestCase
         IP::parse('192.0.2.1/33');
     }
 
+    public function testParseRange(): void
+    {
+        // CIDR network
+        $this->assertSame(
+            [(string) inet_pton('192.0.2.0'), (string) inet_pton('192.0.2.255')],
+            IP::parseRange('192.0.2.0/24')
+        );
+        // single address
+        $this->assertSame(
+            [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.5')],
+            IP::parseRange('192.0.2.5')
+        );
+        // address range
+        $this->assertSame(
+            [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.9')],
+            IP::parseRange('192.0.2.5-192.0.2.9')
+        );
+        // reversed range is normalized
+        $this->assertSame(
+            [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.9')],
+            IP::parseRange('192.0.2.9-192.0.2.5')
+        );
+        // ipv6
+        $this->assertSame(
+            [(string) inet_pton('2001:db8::'), (string) inet_pton('2001:db8:ffff:ffff:ffff:ffff:ffff:ffff')],
+            IP::parseRange('2001:db8::/32')
+        );
+        $this->assertSame(
+            [(string) inet_pton('2001:db8::1'), (string) inet_pton('2001:db8::9')],
+            IP::parseRange('2001:db8::1-2001:db8::9')
+        );
+    }
+
+    public function testParseRangeRejectsInvalidValues(): void
+    {
+        foreach (['192.0.2.1/33', 'not-an-address', '192.0.2.5-192.0.2.999', '192.0.2.5-2001:db8::1', '192.0.2.5-', '-192.0.2.5'] as $value) {
+            try {
+                IP::parseRange($value);
+                $this->fail("'$value' should not be a valid range");
+            } catch (\LibreNMS\Exceptions\InvalidIpException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testToSnmpIndex(): void
     {
         $this->assertSame('192.168.1.5', IP::parse('192.168.1.5')->toSnmpIndex());
