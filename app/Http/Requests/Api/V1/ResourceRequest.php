@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Illuminate\Validation\ValidationException;
@@ -23,7 +24,7 @@ use Illuminate\Validation\ValidationException;
  * come from the resource, see JsonApiResource. Authorization uses the model's policy.
  *
  * Filters use the Filterable operators: filter[name][operator]=value,
- * filter[name]=value is short for the eq operator.
+ * filter[name]=value is short for the eq operator, or contains for search.
  */
 class ResourceRequest extends FormRequest
 {
@@ -35,7 +36,7 @@ class ResourceRequest extends FormRequest
         $filters = $this->input('filter');
 
         if (is_array($filters)) {
-            $this->merge(['filter' => array_map(fn ($value) => is_array($value) ? $value : ['eq' => $value], $filters)]);
+            $this->merge(['filter' => Arr::map($filters, fn ($value, $name): array => is_array($value) ? $value : [$name === 'search' ? 'contains' : 'eq' => $value])]);
         }
     }
 
@@ -161,16 +162,13 @@ class ResourceRequest extends FormRequest
             $this->failedValidation($validator);
         }
 
-        $modelFilters = [];
         foreach ((array) $this->input('filter', []) as $name => $operators) {
             $field = $filters[$name] ?? $this->badParameter("filter.$name", "Unsupported filter: $name");
 
             foreach ($operators as $operator => $value) {
-                $modelFilters[$field->column()][$operator] = $field->filterValue($value, $operator);
+                $field->filter($query, $operator, $value);
             }
         }
-
-        $query->applyFilters($modelFilters); // @phpstan-ignore method.notFound (Filterable)
     }
 
     /**

@@ -18,18 +18,15 @@ class PortsFdb extends PortRelatedModel implements Keyable
     use HasFactory, Filterable;
 
     /**
-     * Columns that may be filtered on, see App\Http\Controllers\Api\V1\FdbEntryController for the v1 API.
+     * Columns the web search may filter on, see App\Http\Controllers\Search\HostListQuery.
+     * The v1 API filters come from App\Http\Resources\Api\V1\FdbEntryResource.
      *
      * @var list<string>
      */
     protected array $filterable = [
-        'ports_fdb_id',
-        'device_id',
-        'port_id',
-        'mac_address',
         'vlan',
-        'search',
     ];
+
     protected $table = 'ports_fdb';
     protected $primaryKey = 'ports_fdb_id';
     public $timestamps = true;

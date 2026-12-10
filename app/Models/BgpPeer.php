@@ -26,7 +26,6 @@
 
 namespace App\Models;
 
-use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
@@ -34,27 +33,11 @@ use LibreNMS\Interfaces\Models\Keyable;
 
 class BgpPeer extends DeviceRelatedModel implements Keyable, HasSyncProtectedAttributes
 {
-    use Filterable;
     use HasFactory;
 
     public $timestamps = false;
     protected $table = 'bgpPeers';
     protected $primaryKey = 'bgpPeer_id';
-
-    /**
-     * @var list<string>
-     */
-    protected array $filterable = [
-        'bgpPeer_id',
-        'device_id',
-        'bgpPeerIdentifier',
-        'bgpPeerRemoteAddr',
-        'bgpPeerRemoteAs',
-        'bgpPeerState',
-        'bgpPeerAdminStatus',
-        'context_name',
-        'search',
-    ];
     protected $fillable = [
         'vrf_id',
         'bgpPeerIdentifier',
@@ -105,14 +88,6 @@ class BgpPeer extends DeviceRelatedModel implements Keyable, HasSyncProtectedAtt
     public function getSyncProtectedAttributes(): array
     {
         return self::POLLED_ATTRIBUTES;
-    }
-
-    /**
-     * The v1 API search filter: peer identifier, remote address, description or AS name.
-     */
-    public function filterSearch(Builder $query, mixed $value, array $config): void
-    {
-        $this->applyFilterSearch(['bgpPeerIdentifier', 'bgpPeerRemoteAddr', 'bgpPeerDescr', 'astext'], $query, $value, $config);
     }
 
     // ---- Query scopes ----

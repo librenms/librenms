@@ -176,6 +176,9 @@ final class PortApiTest extends DBTestCase
         $ids = array_column($this->getJson("/api/v1/devices/$device->device_id/ports?filter[macAddress]=")->assertOk()->json('data'), 'id');
         $this->assertSame([(string) $unknown->port_id], $ids);
 
+        $this->getJson('/api/v1/ports?filter[macAddress][gt]=')->assertStatus(400);
+        $this->getJson('/api/v1/ports?filter[name][gt]=')->assertStatus(400);
+        $this->getJson('/api/v1/ports?filter[name][contains]=')->assertStatus(400);
         $this->getJson('/api/v1/ports?filter[macAddress]=not-a-mac')
             ->assertStatus(400)
             ->assertJsonPath('errors.0.source.parameter', 'filter[macAddress]');

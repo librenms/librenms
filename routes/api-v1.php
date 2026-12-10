@@ -30,7 +30,6 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ['device', 'port']);
 
     Route::prefix('routing')->group(function (): void {
-        Route::jsonApiResource('bgp-peers', V1\BgpPeerController::class, ['device']);
         Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, ['device', 'port']);
     });
 });

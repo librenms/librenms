@@ -6,11 +6,12 @@ use LibreNMS\Util\Mac;
 
 /**
  * Stored as 12 hex digits. Filters accept any common notation, and partial
- * addresses for the pattern operators.
+ * addresses for the pattern operators. An empty value, such as filter[macAddress]=,
+ * matches a null address like other fields.
  */
 final class MacField extends Field
 {
-    public function filterValue(mixed $value, string $operator): mixed
+    protected function filterValue(mixed $value, string $operator): mixed
     {
         if (in_array($operator, ['is_empty', 'is_not_empty'], true)) {
             return '';

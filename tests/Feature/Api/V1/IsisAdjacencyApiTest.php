@@ -322,12 +322,15 @@ final class IsisAdjacencyApiTest extends DBTestCase
         $this->getJson(self::URI . '/999999/port')->assertNotFound();
     }
 
+    /**
+     * Purging a port keeps its adjacencies, so their port relationship is empty.
+     */
     public function testPortRelationshipOfAnAdjacencyWithAPurgedPortIsEmpty(): void
     {
         $device = Device::factory()->create();
         $port = Port::factory()->for($device)->create();
         $adjacency = IsisAdjacency::factory()->create(['device_id' => $device->device_id, 'port_id' => $port->port_id]);
-        $port->delete(); // purging a port keeps its adjacencies
+        $port->delete();
         Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->getJson(self::URI . '/' . $adjacency->id . '/port')

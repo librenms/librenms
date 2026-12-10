@@ -64,18 +64,19 @@ abstract class JsonApiResource extends BaseJsonApiResource
     }
 
     /**
-     * Filterable fields by name. Every resource can also be filtered by id, search
-     * and the key of each to-one relationship, such as filter[device]=1.
+     * Filterable fields by name. Every resource can also be filtered by id, the key of
+     * each to-one relationship, such as filter[device]=1, and search when the model has
+     * a filterSearch() method.
      *
      * @return array<string, Field>
      */
     public function filters(Request $request): array
     {
         $model = $this->model();
-        $filters = [
-            'id' => Field::attribute('id', $model->getKeyName()),
-            'search' => Field::attribute('search', 'search'),
-        ];
+        $filters = ['id' => Field::attribute('id', $model->getKeyName())];
+        if (method_exists($model, 'filterSearch')) {
+            $filters['search'] = Field::attribute('search', 'search');
+        }
 
         foreach ($this->includes($request) as $relation) {
             $relationship = $model->$relation();

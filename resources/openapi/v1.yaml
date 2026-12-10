@@ -449,74 +449,6 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
-  /routing/bgp-peers:
-    get:
-      tags: [Routing]
-      operationId: listBgpPeers
-      summary: List BGP peers
-      description: |
-        Returns the BGP peers visible to the token's user. Supported filter fields are
-        `id`, `search`, `device`, `identifier`, `remoteAddress`, `remoteAs`, `vrfName`,
-        `state`, and `adminStatus`. The `search` filter matches the peer identifier, remote
-        address, description, or remote AS name.
-
-        Users with `routing.viewAll` can list all peers. Users with `routing.view` can
-        list peers on devices they can access.
-      parameters:
-        - $ref: '#/components/parameters/BgpPeerFields'
-        - $ref: '#/components/parameters/DeviceFields'
-        - $ref: '#/components/parameters/IncludeDevice'
-        - $ref: '#/components/parameters/BgpPeerSort'
-        - $ref: '#/components/parameters/SearchContains'
-        - $ref: '#/components/parameters/FilterDevice'
-        - $ref: '#/components/parameters/PageNumber'
-        - $ref: '#/components/parameters/PageSize'
-      responses:
-        '200':
-          description: A page of BGP peers.
-          content:
-            application/vnd.api+json:
-              schema: { $ref: '#/components/schemas/BgpPeerCollection' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '406': { $ref: '#/components/responses/NotAcceptable' }
-        '503': { $ref: '#/components/responses/Unavailable' }
-  /routing/bgp-peers/{bgpPeer}:
-    parameters:
-      - $ref: '#/components/parameters/BgpPeerId'
-    get:
-      tags: [Routing]
-      operationId: getBgpPeer
-      summary: Show a BGP peer
-      parameters:
-        - $ref: '#/components/parameters/BgpPeerFields'
-        - $ref: '#/components/parameters/DeviceFields'
-        - $ref: '#/components/parameters/IncludeDevice'
-      responses:
-        '200':
-          description: A single BGP peer.
-          content:
-            application/vnd.api+json:
-              schema: { $ref: '#/components/schemas/BgpPeerDocument' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '406': { $ref: '#/components/responses/NotAcceptable' }
-        '503': { $ref: '#/components/responses/Unavailable' }
-  /routing/bgp-peers/{bgpPeer}/device:
-    parameters:
-      - $ref: '#/components/parameters/BgpPeerId'
-    get:
-      tags: [Routing]
-      operationId: getBgpPeerDevice
-      summary: Show a BGP peer's device
-      description: Requires permission to view both the peer and its device.
-      parameters:
-        - $ref: '#/components/parameters/DeviceFields'
-      responses: *deviceResponses
   /routing/isis-adjacencies:
     get:
       tags: [Routing]
@@ -692,10 +624,11 @@ components:
       examples:
         default: { value: '-speed,name', x-disabled: true }
     SearchContains:
-      name: filter[search][contains]
+      name: filter[search]
       in: query
       description: |
-        Match a substring across searchable fields.
+        Match a substring across searchable fields. `filter[search]=value` is short for
+        `filter[search][contains]=value`, other operators can be given explicitly.
 
         Add filters for the endpoint's supported fields under **Query Parameters**.
         Use `filter[field]=value` for equality or `filter[field][operator]=value`.
@@ -703,6 +636,8 @@ components:
         `not_contains`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`,
         `in` and `not_in`. Separate values for `in` and `not_in` with commas.
         Boolean filters accept `true` or `false` with `eq`, `neq`, `in` or `not_in`.
+        An empty value, such as `filter[field]=`, matches a missing value with `eq` and
+        `neq`, other operators need a value.
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: core, x-disabled: true }
@@ -780,29 +715,6 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'vrfName,ipAddress', x-disabled: true }
-    BgpPeerId:
-      name: bgpPeer
-      in: path
-      required: true
-      description: Numeric BGP peer ID.
-      schema: { type: integer, minimum: 1 }
-    BgpPeerFields:
-      name: fields[bgp-peers]
-      in: query
-      description: Comma-separated names of BGP peer attributes and relationships to return.
-      schema: { type: string }
-      examples:
-        default: { value: 'remoteAddress,remoteAs,state,device', x-disabled: true }
-    BgpPeerSort:
-      name: sort
-      in: query
-      description: |
-        Comma-separated sort fields, with a leading minus for descending order.
-        Supported fields are `identifier`, `remoteAddress`, `remoteAs`, `vrfName`, `state`,
-        and `adminStatus`. Addresses sort as text. The peer ID breaks ties.
-      schema: { type: string }
-      examples:
-        default: { value: 'state,remoteAs', x-disabled: true }
     IsisAdjacencyId:
       name: isisAdjacency
       in: path
@@ -1166,66 +1078,6 @@ components:
                   required: [type, id]
                   properties:
                     type: { type: string, const: ports }
-                    id: { $ref: '#/components/schemas/ResourceId' }
-    BgpPeerDocument:
-      allOf:
-        - $ref: '#/components/schemas/SingleDocument'
-        - type: object
-          properties:
-            data: { $ref: '#/components/schemas/BgpPeer' }
-            included: { $ref: '#/components/schemas/IncludedDevices' }
-    BgpPeerCollection:
-      allOf:
-        - $ref: '#/components/schemas/CollectionDocument'
-        - type: object
-          properties:
-            data:
-              type: array
-              items: { $ref: '#/components/schemas/BgpPeer' }
-            included: { $ref: '#/components/schemas/IncludedDevices' }
-    BgpPeer:
-      type: object
-      required: [type, id, links]
-      properties:
-        type: { type: string, const: bgp-peers }
-        id: { $ref: '#/components/schemas/ResourceId' }
-        links: { $ref: '#/components/schemas/SelfLinks' }
-        attributes:
-          type: object
-          description: Attributes can be omitted through sparse fieldsets.
-          properties:
-            identifier: { type: string, description: 'Peer identifier, usually its address.' }
-            remoteAddress: { type: string, description: Remote address of the session. }
-            remoteAs: { type: integer, description: Remote autonomous system number. }
-            remoteAsName: { type: string, description: Name of the remote autonomous system. }
-            localAddress: { type: string, description: Local address of the session. }
-            description: { type: string, description: Peer description configured on the device. }
-            vrfName: { type: string, description: 'VRF or routing context of the peer, empty for the default.' }
-            state: { type: string, description: 'Session state, such as idle, active or established.' }
-            adminStatus: { type: string, description: 'Administrative status, such as start, stop or running.' }
-            establishedTime: { type: integer, description: 'Seconds the session has been established, or since it was last established.' }
-            lastErrorCode: { type: [integer, 'null'], description: Code of the last BGP notification error. }
-            lastErrorSubcode: { type: [integer, 'null'], description: Subcode of the last BGP notification error. }
-            lastErrorText: { type: [string, 'null'], description: Text of the last BGP notification error. }
-            inUpdates: { type: integer, description: Update messages received. }
-            outUpdates: { type: integer, description: Update messages sent. }
-            inTotalMessages: { type: integer, description: Messages received. }
-            outTotalMessages: { type: integer, description: Messages sent. }
-            inUpdateElapsedTime: { type: integer, description: Seconds since the last update message was received. }
-        relationships:
-          type: object
-          properties:
-            device:
-              type: object
-              required: [links]
-              properties:
-                links: { $ref: '#/components/schemas/RelatedLinks' }
-                data:
-                  description: Related device identifier when the relationship is requested.
-                  type: [object, 'null']
-                  required: [type, id]
-                  properties:
-                    type: { type: string, const: devices }
                     id: { $ref: '#/components/schemas/ResourceId' }
     IsisAdjacencyDocument:
       allOf:

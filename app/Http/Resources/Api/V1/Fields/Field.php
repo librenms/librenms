@@ -93,11 +93,29 @@ class Field
     }
 
     /**
+     * Apply filter[name][operator]=value with the model's Filterable operators. The resource's
+     * filterable fields decide what may be filtered, the model's $filterable list is not used.
+     * An empty value, such as filter[name]=, only has a meaning for equality: null or not null.
+     *
+     * @param  Builder<covariant Model>  $query  a query for a model using Filterable
+     *
+     * @throws ValidationException when the value or the operator is not supported
+     */
+    public function filter(Builder $query, string $operator, mixed $value): void
+    {
+        if ($value === null && ! in_array($operator, ['eq', 'neq', 'is_empty', 'is_not_empty'], true)) {
+            $this->invalidFilter($operator);
+        }
+
+        $query->applyFilter($this->column(), $operator, $this->filterValue($value, $operator)); // @phpstan-ignore method.notFound (Filterable)
+    }
+
+    /**
      * The Filterable value for filter[name][operator]=value.
      *
      * @throws ValidationException when the value or the operator is not supported
      */
-    public function filterValue(mixed $value, string $operator): mixed
+    protected function filterValue(mixed $value, string $operator): mixed
     {
         return $value;
     }

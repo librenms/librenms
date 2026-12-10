@@ -28,7 +28,7 @@ final class BooleanField extends Field
     /**
      * Only equality and set operators, an ordering of true and false has no meaning.
      */
-    public function filterValue(mixed $value, string $operator): mixed
+    protected function filterValue(mixed $value, string $operator): mixed
     {
         if (! in_array($operator, ['eq', 'neq', 'in', 'not_in'], true)) {
             $this->invalidFilter($operator);

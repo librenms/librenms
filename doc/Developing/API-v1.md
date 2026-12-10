@@ -20,9 +20,13 @@ group in the route file. `ResourceRequest` authorizes with the model's policy, t
 same one the web UI uses, and scopes lists with the model's `hasAccess` scope.
 
 A resource lists its attributes once in `fields()`, mapping each API name to its
-column. The attribute value, sort and filter all come from that one line. Filters
-map to the model's `Filterable` fields. Every list can also be filtered by `id`,
-`search` and the key of each to-one relationship, such as `filter[device]`:
+column. The attribute value, sort and filter all come from that one line. The
+resource's filterable fields are the allowlist, the model's `$filterable` list is
+not used, filters apply the model's `Filterable` operators and custom filter
+methods, such as `filterIfDuplex()`. Every list can also be filtered by `id` and the
+key of each to-one relationship, such as `filter[device]`, and by `search` when the
+model has a `filterSearch()` method. `filter[search]=value` matches a substring,
+other `filter[name]=value` filters are equality:
 
 ```php
 public function fields(): array
