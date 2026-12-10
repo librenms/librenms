@@ -35,18 +35,18 @@ use LibreNMS\Util\Binaries;
 use Log;
 use Symfony\Component\Process\Process;
 
-readonly class Fping
+class Fping
 {
-    private int $count;
-    private int $interval;
-    private int $timeout;
-    private int $retries;
-    private int $tos;
-    private string $fping_bin;
+    private readonly int $count;
+    private readonly int $interval;
+    private readonly int $timeout;
+    private readonly int $retries;
+    private readonly int $tos;
+    private readonly string $fping_bin;
     /** @var string[] */
-    private array $fping4_cmd;
+    private readonly array $fping4_cmd;
     /** @var string[] */
-    private array $fping6_cmd;
+    private readonly array $fping6_cmd;
 
     public function __construct(Binaries $binaries)
     {

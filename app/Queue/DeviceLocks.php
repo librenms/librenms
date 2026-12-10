@@ -12,10 +12,10 @@ use LibreNMS\Util\ModuleList;
  * The unique lock a device's poll job holds from when it is queued until it is done.
  * DispatchPollingWork does not queue the device while it is held.
  */
-readonly class DeviceLocks
+class DeviceLocks
 {
     public function __construct(
-        private Repository $cache,
+        private readonly Repository $cache,
     ) {
     }
 
