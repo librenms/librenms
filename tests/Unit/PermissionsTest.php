@@ -62,6 +62,8 @@ final class PermissionsTest extends TestCase
     public function testUserCanAccessDevice(): void
     {
         $perms = \Mockery::mock(\LibreNMS\Cache\PermissionsCache::class)->makePartial();
+        $perms->shouldAllowMockingProtectedMethods();
+        $perms->shouldReceive('canViewAll')->andReturnFalse()->byDefault();
         $perms->shouldReceive('getDevicePermissions')->andReturnUsing(fn ($user) => self::devicePermissionData($user));
 
         $device = Device::factory()->make(['device_id' => 54]); /** @var Device $device */
@@ -79,6 +81,10 @@ final class PermissionsTest extends TestCase
         $this->assertTrue($perms->canAccessDevice(54));
         \Auth::shouldReceive('id')->once()->andReturn(23);
         $this->assertFalse($perms->canAccessDevice(54));
+
+        // device.viewAll works as a grant of every device
+        $perms->shouldReceive('canViewAll')->with(Device::class, 23)->andReturnTrue();
+        $this->assertTrue($perms->canAccessDevice(54, 23));
     }
 
     public function testDevicesForUser(): void
@@ -120,6 +126,8 @@ final class PermissionsTest extends TestCase
             (object) ['user_id' => 43, 'port_id' => 32],
             (object) ['user_id' => 14, 'port_id' => 54],
         ]));
+        $perms->shouldAllowMockingProtectedMethods();
+        $perms->shouldReceive('canViewAll')->andReturnFalse()->byDefault();
 
         $port = Port::factory()->make(['port_id' => 54]); /** @var Port $port */
         $user = User::factory()->make(['user_id' => 43]); /** @var User $user */
@@ -136,6 +144,10 @@ final class PermissionsTest extends TestCase
         $this->assertTrue($perms->canAccessPort(54));
         \Auth::shouldReceive('id')->once()->andReturn(23);
         $this->assertFalse($perms->canAccessPort(54));
+
+        // port.viewAll works as a grant of every port
+        $perms->shouldReceive('canViewAll')->with(Port::class, 23)->andReturnTrue();
+        $this->assertTrue($perms->canAccessPort(54, 23));
     }
 
     public function testPortsForUser(): void

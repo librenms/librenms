@@ -681,6 +681,17 @@ class Device extends BaseModel
         return $this->hasDeviceAccess($query, $user);
     }
 
+    /**
+     * Devices the user can reach, without the device.view check: for items that belong to devices.
+     *
+     * @param  Builder<Device>  $query
+     * @return Builder<Device>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::whereDeviceReachable($query, $user, 'devices.device_id');
+    }
+
     public function scopeInDeviceGroup($query, $deviceGroup)
     {
         $deviceGroup = $deviceGroup instanceof Collection ? $deviceGroup->all() : $deviceGroup;

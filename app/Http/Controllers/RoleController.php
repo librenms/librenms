@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateRoleRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Yaml\Yaml;
@@ -39,9 +40,11 @@ class RoleController
 
         $validated = $request->validated();
 
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
+
         $role = Role::create(['name' => $validated['name']]);
-        $this->ensurePermissionsExist($validated['permissions'] ?? []);
-        $role->syncPermissions($validated['permissions'] ?? []);
+        $this->ensurePermissionsExist($permissions);
+        $role->syncPermissions($permissions);
 
         $toast->success(__('permissions.rbac.created', ['name' => $role->name]));
 
@@ -63,7 +66,7 @@ class RoleController
         $this->authorize('update', $role);
 
         $validated = $request->validated();
-        $permissions = $validated['permissions'] ?? [];
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
 
         $role->update(['name' => $validated['name']]);
         $this->ensurePermissionsExist($permissions);
@@ -92,14 +95,40 @@ class RoleController
         }
     }
 
+    /**
+     * Update and delete require the group's view permission, so add it.
+     *
+     * @param  array<array-key, string>  $permissions
+     * @return list<string>
+     */
+    private function withRequiredPermissions(array $permissions): array
+    {
+        $defined = Arr::flatten($this->getDefinitions()['groups'] ?? []);
+
+        foreach ($permissions as $permission) {
+            $view = preg_replace('/\.(update|delete)$/', '.view', $permission);
+            if ($view !== $permission && in_array($view, $defined)) {
+                $permissions[] = $view;
+            }
+        }
+
+        return array_values(array_unique($permissions));
+    }
+
+    /**
+     * @return array{groups?: array<string, list<string>>, risky?: list<string>}
+     */
+    private function getDefinitions(): array
+    {
+        return Yaml::parseFile(resource_path('definitions/permissions.yaml'));
+    }
+
     private function getPermissionData(): array
     {
-        $permissionsFile = resource_path('definitions/permissions.yaml');
-        $definitions = Yaml::parseFile($permissionsFile);
-        $groups = $definitions['groups'] ?? [];
+        $definitions = $this->getDefinitions();
 
         return [
-            'groups' => $groups,
+            'groups' => $definitions['groups'] ?? [],
             'risky' => $definitions['risky'] ?? [],
             'labels' => __('permissions'),
         ];

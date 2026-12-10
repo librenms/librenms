@@ -35,14 +35,14 @@ class Ipv6AddressPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Ipv6Address $ipv6Address): bool
+    public function view(User $user, ?Ipv6Address $ipv6Address = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($ipv6Address->port_id, $user)
+            && ($ipv6Address === null || Permissions::canAccessPort($ipv6Address->port_id, $user)
                 || ($ipv6Address->port !== null && Permissions::canAccessDevice($ipv6Address->port->device_id, $user)));
     }
 }

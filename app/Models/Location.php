@@ -29,15 +29,13 @@ namespace App\Models;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Util\Dns;
 
 /**
  * @method static \Database\Factories\LocationFactory factory(...$parameters)
  */
-class Location extends Model
+class Location extends BaseModel
 {
     use HasFactory;
 
@@ -156,22 +154,17 @@ class Location extends Model
     // ---- Query scopes ----
 
     /**
-     * @param  Builder  $query
-     * @param  User  $user
-     * @return Builder
+     * Locations with a device the user can reach, or without devices, see applyAccessRule().
+     *
+     * @param  Builder<Location>  $query
+     * @return Builder<Location>
      */
-    public function scopeHasAccess($query, $user)
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', Location::class)) {
-            return $query;
-        }
-
-        $ids = Device::hasAccess($user)
-            ->distinct()
-            ->whereNotNull('location_id')
-            ->pluck('location_id');
-
-        return $query->whereIntegerInRaw('id', $ids);
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereIn('locations.id', Device::query()->reachableBy($user)->select('devices.location_id'))
+                ->orWhereDoesntHave('devices')));
     }
 
     public function scopeInDeviceGroup($query, $deviceGroup)

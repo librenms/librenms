@@ -34,15 +34,17 @@ class PortStatisticPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortStatistic $portStatistic): bool
+    public function view(User $user, ?PortStatistic $portStatistic = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($portStatistic->port_id, $user)
+            && ($portStatistic === null || Permissions::canAccessPort($portStatistic->port_id, $user)
                 || ($portStatistic->port !== null && Permissions::canAccessDevice($portStatistic->port->device_id, $user)));
     }
 }

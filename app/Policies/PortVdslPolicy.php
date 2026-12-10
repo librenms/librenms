@@ -34,15 +34,17 @@ class PortVdslPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortVdsl $portVdsl): bool
+    public function view(User $user, ?PortVdsl $portVdsl = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($portVdsl->port_id, $user)
+            && ($portVdsl === null || Permissions::canAccessPort($portVdsl->port_id, $user)
                 || ($portVdsl->port !== null && Permissions::canAccessDevice($portVdsl->port->device_id, $user)));
     }
 }

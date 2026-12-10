@@ -28,25 +28,18 @@ namespace LibreNMS\Cache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
 use App\Models\Device;
-use App\Models\DeviceGroup;
 use App\Models\Port;
-use App\Models\PortGroup;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class PermissionsCache
 {
     /** @var array<int, Collection<object{user_id: int, device_id: int}>> */
     private array $devicePermissions = [];
-
-    /** @var array<int, Collection<int>> */
-    private array $deviceGroupMap = [];
-
-    /** @var array<int, Collection<int>> */
-    private array $portGroupPermissions = [];
 
     /** @var Collection<object{user_id: int, port_id: int}>|null */
     private ?Collection $portPermissions = null;
@@ -55,41 +48,47 @@ class PermissionsCache
     private ?Collection $billPermissions = null;
 
     /**
-     * Check if a device can be accessed by user (non-global read/admin)
+     * Check if a device can be accessed by user: it is granted to the user, directly or by a device group,
+     * or the user can view all devices (device.viewAll, global read or admin).
      * If no user is given, use the logged in user
      */
     public function canAccessDevice(Device|int $device, User|int|null $user = null): bool
     {
-        return $this->getDevicePermissions($user)
-            ->contains('device_id', $this->getDeviceId($device));
-    }
-
-    public function canAccessDeviceGroup(DeviceGroup|int $deviceGroup, User|int|null $user = null): bool
-    {
-        return $this->deviceGroupsForUser($user)
-            ->contains(is_int($deviceGroup) ? $deviceGroup : $deviceGroup->id);
+        return $this->canAccessAllDevices($user)
+            || $this->getDevicePermissions($user)->contains('device_id', $this->getDeviceId($device));
     }
 
     /**
-     * Check if a access can be accessed by user (non-global read/admin)
+     * Check if every device can be accessed by user: device.viewAll, global read or admin.
+     * If no user is given, use the logged in user
+     */
+    public function canAccessAllDevices(User|int|null $user = null): bool
+    {
+        return $this->canViewAll(Device::class, $user);
+    }
+
+    /**
+     * Check if every port can be accessed by user: port.viewAll, or device.viewAll because access to a
+     * device gives access to its ports. If no user is given, use the logged in user
+     */
+    public function canAccessAllPorts(User|int|null $user = null): bool
+    {
+        return $this->canViewAll(Port::class, $user) || $this->canAccessAllDevices($user);
+    }
+
+    /**
+     * Check if a port can be accessed by user: it is granted to the user, or the user can view all
+     * ports (port.viewAll, global read or admin). Access to the port's device also gives access to
+     * the port, check canAccessDevice() for that.
      * If no user is given, use the logged in user
      */
     public function canAccessPort(Port|int $port, User|int|null $user = null): bool
     {
-        return $this->getPortPermissions()
-            ->where('user_id', $this->getUserId($user))
-            ->where('port_id', $this->getPortId($port))
-            ->isNotEmpty();
-    }
-
-    /**
-     * Check if a port group can be accessed by user (non-global read/admin)
-     * If no user is given, use the logged in user
-     */
-    public function canAccessPortGroup(PortGroup|int $portGroup, User|int|null $user = null): bool
-    {
-        return $this->portGroupsForUser($user)
-            ->contains(is_int($portGroup) ? $portGroup : $portGroup->id);
+        return $this->canViewAll(Port::class, $user)
+            || $this->getPortPermissions()
+                ->where('user_id', $this->getUserId($user))
+                ->where('port_id', $this->getPortId($port))
+                ->isNotEmpty();
     }
 
     /**
@@ -164,46 +163,6 @@ class PermissionsCache
     }
 
     /**
-     * Get the ids of all device groups the user can access
-     *
-     * @return Collection<int>
-     */
-    public function deviceGroupsForUser(User|int|null $user = null): Collection
-    {
-        $user_id = $this->getUserId($user);
-
-        $this->deviceGroupMap[$user_id] ??= DB::table('device_group_device')
-            ->whereIntegerInRaw('device_id', $this->devicesForUser($user))
-            ->distinct('device_group_id')
-            ->pluck('device_group_id');
-
-        return $this->deviceGroupMap[$user_id];
-    }
-
-    /**
-     * Get the ids of all port groups the user can access
-     *
-     * @return Collection<int>
-     */
-    public function portGroupsForUser(User|int|null $user = null): Collection
-    {
-        $user_id = $this->getUserId($user);
-
-        $this->portGroupPermissions[$user_id] ??= DB::table('port_groups')
-            ->leftJoin('port_group_port', 'port_groups.id', '=', 'port_group_port.port_group_id')
-            ->leftJoin('ports', 'ports.port_id', '=', 'port_group_port.port_id')
-            ->where(function ($query) use ($user): void {
-                $query->whereNull('port_group_port.port_group_id')
-                    ->orWhereIntegerInRaw('port_group_port.port_id', $this->portsForUser($user))
-                    ->orWhereIntegerInRaw('ports.device_id', $this->devicesForUser($user));
-            })
-            ->distinct('port_groups.id')
-            ->pluck('port_groups.id');
-
-        return $this->portGroupPermissions[$user_id];
-    }
-
-    /**
      * Get the cached data for device permissions.  Use helpers instead.
      *
      * @return Collection<object{user_id: int, device_id: int}>
@@ -251,10 +210,36 @@ class PermissionsCache
     public function invalidateCache(): void
     {
         $this->devicePermissions = [];
-        $this->deviceGroupMap = [];
-        $this->portGroupPermissions = [];
         $this->portPermissions = null;
         $this->billPermissions = null;
+    }
+
+    /**
+     * The viewAll permission of a model works as a grant of every record, such as device.viewAll for every device.
+     *
+     * @param  class-string  $class
+     */
+    protected function canViewAll(string $class, User|int|null $user): bool
+    {
+        $user = $this->getUser($user);
+
+        return $user instanceof User && Gate::forUser($user)->allows('viewAll', $class);
+    }
+
+    private function getUser(User|int|null $user): ?User
+    {
+        if ($user instanceof User) {
+            return $user;
+        }
+
+        $userId = $this->getUserId($user);
+        $authenticated = Auth::user();
+
+        if ($authenticated instanceof User && $authenticated->user_id === $userId) {
+            return $authenticated;
+        }
+
+        return $userId === null ? null : User::find($userId);
     }
 
     private function getUserId(User|int|null $user): ?int

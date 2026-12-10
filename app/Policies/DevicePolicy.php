@@ -32,8 +32,10 @@ class DevicePolicy
 
     /**
      * Determine whether the user can view the device.
+     *
+     * Without a device, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Device $device): bool
+    public function view(User $user, ?Device $device = null): bool
     {
         if ($user->can('global-read')) {
             return true;
@@ -44,7 +46,7 @@ class DevicePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($device, $user);
+            && ($device === null || Permissions::canAccessDevice($device, $user));
     }
 
     /**
@@ -57,22 +59,22 @@ class DevicePolicy
 
     /**
      * Determine whether the user can update the device.
-     * Without a device, only the global permission is checked.
+     * Without a device, whether the user can update the ones they can view.
      */
     public function update(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && (! $device instanceof Device || $this->view($user, $device));
+            && $this->view($user, $device);
     }
 
     /**
      * Determine whether the user can delete the device.
-     * Without a device, only the global permission is checked.
+     * Without a device, whether the user can delete the ones they can view.
      */
     public function delete(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && (! $device instanceof Device || $this->view($user, $device));
+            && $this->view($user, $device);
     }
 
     /**
