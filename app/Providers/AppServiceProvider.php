@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Policies\RolePolicy;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -105,6 +106,24 @@ class AppServiceProvider extends ServiceProvider
             $rrdcached = LibrenmsConfig::get('rrdcached') ?: null;
 
             return LibrenmsConfig::get('rrd.backend') === 'php-rrd' ? new PhpRrd($rrdcached) : new Rrdtool($rrdcached, version: (string) LibrenmsConfig::get('rrdtool_version', '1.7.0'));
+        });
+
+        $this->callAfterResolving(GateContract::class, function (GateContract $gate): void {
+            $gate->before(function (User $user, string $ability): ?bool {
+                if ($ability === 'demo') {
+                    return $user->hasRole('demo');
+                }
+
+                if ($user->hasRole('admin')) {
+                    return true;
+                }
+
+                if ($user->hasRole('global-read') && preg_match('/^(\S+\.)?view(All|Any)?$/', $ability)) {
+                    return true;
+                }
+
+                return null;
+            });
         });
     }
 
@@ -335,22 +354,5 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin', fn (User $user) => $user->hasRole('admin'));
         Gate::define('global-read', fn (User $user) => $user->hasAnyRole('admin', 'global-read'));
         Gate::define('demo', fn (User $user) => $user->hasRole('demo'));
-
-        // define super admin and global read
-        Gate::before(function (User $user, string $ability) {
-            if ($ability === 'demo') {
-                return null; // defer to middleware
-            }
-
-            if ($user->hasRole('admin')) {
-                return true;  // super admin
-            }
-
-            if ($user->hasRole('global-read') && preg_match('/^(\S+\.)?view(All|Any)?$/', $ability)) {
-                return true; // global read access
-            }
-
-            return null;
-        });
     }
 }
