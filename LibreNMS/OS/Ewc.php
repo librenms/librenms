@@ -96,7 +96,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [
             new WirelessSensor(
@@ -150,7 +150,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessErrors()
+    public function discoverWirelessErrors(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'apPerfRadioPktRetx', [], 'HIPATH-WIRELESS-HWC-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('HIPATH-WIRELESS-HWC-MIB::apName')->pluck();
@@ -177,7 +177,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'apRadioStatusChannel', [], 'HIPATH-WIRELESS-HWC-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
@@ -204,7 +204,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'dot11ExtRadioMaxNfCount', [], 'HIPATH-WIRELESS-DOT11-EXTNS-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
@@ -238,7 +238,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'apPerfRadioCurrentRSS', [], 'HIPATH-WIRELESS-HWC-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('HIPATH-WIRELESS-HWC-MIB::apName')->pluck();
@@ -265,7 +265,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'apPerfRadioCurrentSNR', [], 'HIPATH-WIRELESS-HWC-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('HIPATH-WIRELESS-HWC-MIB::apName')->pluck();
@@ -292,7 +292,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessUtilization()
+    public function discoverWirelessUtilization(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'apPerfRadioCurrentChannelUtilization', [], 'HIPATH-WIRELESS-HWC-MIB');
         $ap_interfaces = SnmpQuery::cache()->walk('HIPATH-WIRELESS-HWC-MIB::apName')->pluck();

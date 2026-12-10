@@ -47,7 +47,7 @@ class Albentiaaos extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         foreach (SnmpQuery::cache()->walk('ALBENTIA-AS-MIB::radioInfoTable')->table(1) as $idx => $row) {

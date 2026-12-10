@@ -83,7 +83,7 @@ class GitHub
      *
      * @return array
      */
-    public function getHeaders()
+    public function getHeaders(): array
     {
         $headers = [
             'Content-Type' => 'application/json',

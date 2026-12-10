@@ -46,7 +46,7 @@ class Tachyon extends OS implements
     /**
      * Discover wireless clients.
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         $oid = '.1.3.6.1.4.1.57344.1.2.5.0';
@@ -69,7 +69,7 @@ class Tachyon extends OS implements
     /**
      * Discover wireless frequency.
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -99,7 +99,7 @@ class Tachyon extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -129,7 +129,7 @@ class Tachyon extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -160,7 +160,7 @@ class Tachyon extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -205,7 +205,7 @@ class Tachyon extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -236,7 +236,7 @@ class Tachyon extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();

@@ -59,7 +59,7 @@ class Openwrt extends OS implements
      *
      * @return array Interfaces
      */
-    private function getInterfaces()
+    private function getInterfaces(): array
     {
         // Need to use PHP_EOL, found newline (\n) not near as reliable / consistent! And this is as PHP says it should be done.
         $interfaces = explode(PHP_EOL, \SnmpQuery::get('NET-SNMP-EXTEND-MIB::nsExtendOutputFull."interfaces"')->value());
@@ -82,7 +82,7 @@ class Openwrt extends OS implements
      *
      * @return array Sensors
      */
-    private function getSensorData(WirelessSensorType $type, string $query = '', bool $system = false, bool $stats = false)
+    private function getSensorData(WirelessSensorType $type, string $query = '', bool $system = false, bool $stats = false): array
     {
         // Initialize needed variables, and get interfaces (actual network name, and LibreNMS name)
         $sensors = [];

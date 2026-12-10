@@ -190,7 +190,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  int  $probeCount  Number of processes to create
      * @return array
      */
-    public function buildProbes($module, $defaultProbe, $probe, $binary, $probeCount)
+    public function buildProbes($module, $defaultProbe, $probe, $binary, $probeCount): array
     {
         $lines = [];
 
@@ -328,7 +328,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  array  $devices  A list of devices to create a a config block for
      * @return array
      */
-    private function buildDevices($devices, $probeCount, $singleProcess)
+    private function buildDevices($devices, $probeCount, $singleProcess): array
     {
         $lines = [];
 

@@ -101,7 +101,7 @@ class Smokeping
         return str_starts_with($path, $rrd_dir) ? substr($path, strlen($rrd_dir)) : $path;
     }
 
-    public function otherGraphs($direction)
+    public function otherGraphs($direction): array
     {
         $remote = $direction == 'in' ? 'src' : 'dest';
         $data = [];

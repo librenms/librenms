@@ -495,7 +495,10 @@ class Vrp extends OS implements
         return $nac;
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return list<WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
     {
         $sensors = [];
         $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
@@ -513,7 +516,7 @@ class Vrp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
 

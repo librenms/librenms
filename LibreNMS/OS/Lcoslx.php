@@ -72,7 +72,7 @@ class Lcoslx extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcosLXStatusWLANRadiosEntryRadioChannel', [], 'LCOS-LX-MIB');
         $sensors = [];
@@ -109,7 +109,7 @@ class Lcoslx extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcosLXStatusWLANRadiosEntryModemLoad', [], 'LCOS-LX-MIB');
         $sensors = [];
@@ -134,7 +134,7 @@ class Lcoslx extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcosLXStatusWLANRadiosEntryNoiseLevel', [], 'LCOS-LX-MIB');
 
@@ -160,7 +160,7 @@ class Lcoslx extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcosLXStatusWLANRadiosEntryTransmitPower', [], 'LCOS-LX-MIB');
         $sensors = [];
@@ -186,7 +186,7 @@ class Lcoslx extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessCcq()
+    public function discoverWirelessCcq(): array
     {
         $data = SnmpQuery::walk('LCOS-LX-MIB::lcosLXStatusWLANStationEntryPhySignal')->valuesByIndex();
         $data = SnmpQuery::cache()->walk([
@@ -225,7 +225,7 @@ class Lcoslx extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $data = SnmpQuery::walk([
             'LCOS-LX-MIB::lcosLXStatusWLANStationEntryEffTxRate',
@@ -278,7 +278,7 @@ class Lcoslx extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $data = SnmpQuery::walk([
             'LCOS-LX-MIB::lcosLXStatusWLANCompetingNetworksEntrySignalLevel',

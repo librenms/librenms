@@ -41,7 +41,7 @@ class EricssonTn extends OS implements
     WirelessPowerDiscovery,
     WirelessRateDiscovery
 {
-    public function discoverWirelessMSE()
+    public function discoverWirelessMSE(): array
     {
         $sensors = [];
 
@@ -64,7 +64,7 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -87,7 +87,7 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
 
@@ -124,7 +124,7 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
 

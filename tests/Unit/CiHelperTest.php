@@ -285,7 +285,7 @@ final class CiHelperTest extends TestCase
         $this->assertEquals($full, $helper->getFlags());
     }
 
-    private function getDefaultFlags()
+    private function getDefaultFlags(): array
     {
         return [
             'lint_enable' => true,
