@@ -45,7 +45,7 @@ class Ray extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         return [
             // RAY-MIB::txFreq.0
@@ -61,7 +61,7 @@ class Ray extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         return [
             // RAY-MIB::rfPowerCurrent.0
@@ -77,7 +77,7 @@ class Ray extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.33555.1.3.2.1.0'; // RAY-MIB::rss.0
 
@@ -92,7 +92,7 @@ class Ray extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.33555.1.3.2.2.0'; // RAY-MIB::snr.0
 
@@ -107,7 +107,7 @@ class Ray extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $oid_bitrate = '.1.3.6.1.4.1.33555.1.2.1.13.0'; // RAY-MIB::netBitrate.0
         $oid_maxbitrate = '.1.3.6.1.4.1.33555.1.2.1.14.0'; // RAY-MIB::maxNetBitrate.0

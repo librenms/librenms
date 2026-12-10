@@ -22,7 +22,7 @@ class PortController extends Controller
     public function index(ResourceRequest $request, ?Device $device = null): ResourceCollection
     {
         $this->authorize('viewAny', Port::class);
-        if ($device) {
+        if ($device instanceof Device) {
             $this->authorize('view', $device);
         }
         $request->allowIncludes(['device']);
@@ -107,7 +107,7 @@ class PortController extends Controller
      */
     private function showRelated(ResourceRequest $request, ?Port $port): PortResource|JsonResponse
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             $request->allowIncludes(['device']);
 
             return response()->json([

@@ -309,7 +309,7 @@ class LdapAuthorizer extends AuthorizerBase
      */
     protected function getLdapConnection($skip_bind = false)
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return $this->ldap_connection; // bind already attempted
         }
 
@@ -340,7 +340,7 @@ class LdapAuthorizer extends AuthorizerBase
 
     private function connect(): void
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return;
         }
 

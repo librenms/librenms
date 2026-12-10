@@ -42,7 +42,7 @@ class PhpSnmp implements SnmpBackendInterface
     {
         $snmp = $this->buildSnmp($target, $config, $options);
 
-        return $snmp ? $this->runCommand('get', $snmp, $config, $oids) : new NetSnmp()->get($target, $oids, $config, $options);
+        return $snmp instanceof \SNMP ? $this->runCommand('get', $snmp, $config, $oids) : new NetSnmp()->get($target, $oids, $config, $options);
     }
 
     public function walk(string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse
@@ -60,7 +60,7 @@ class PhpSnmp implements SnmpBackendInterface
     {
         $snmp = $this->buildSnmp($target, $config, $options);
 
-        return $snmp ? $this->runCommand('getnext', $snmp, $config, $oids) : new NetSnmp()->next($target, $oids, $config, $options);
+        return $snmp instanceof \SNMP ? $this->runCommand('getnext', $snmp, $config, $oids) : new NetSnmp()->next($target, $oids, $config, $options);
     }
 
     /**

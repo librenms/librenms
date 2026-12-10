@@ -79,7 +79,7 @@ class Pseudowire extends PortRelatedModel
             ->with(['port.device', 'peerDevice'])
             ->join('ports', 'pseudowires.port_id', '=', 'ports.port_id');
 
-        if ($device) {
+        if ($device instanceof Device) {
             $query->whereBelongsTo($device, 'device');
         } else {
             $query->with('device')

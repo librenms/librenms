@@ -31,7 +31,7 @@ abstract class BillGraph extends AbstractGraph
     {
         $bill = $this->bill();
 
-        return $bill !== null && $this->canView($bill);
+        return $bill instanceof Bill && $this->canView($bill);
     }
 
     public function getTitle(): string

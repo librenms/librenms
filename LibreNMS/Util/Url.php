@@ -48,7 +48,7 @@ class Url
      */
     public static function modernDeviceLink(?Device $device, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($device === null) {
+        if (! $device instanceof Device) {
             return e($text);
         }
 
@@ -69,7 +69,7 @@ class Url
 
     public static function modernPortLink(?Port $port, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -169,7 +169,7 @@ class Url
 
     public static function portLink(?Port $port, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false, ?string $url = null): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 

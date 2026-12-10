@@ -59,7 +59,7 @@ class DynamicConfig
 
         $wildcard = $this->getWildcardDefinition($name);
 
-        return $wildcard && $wildcard->isValid();
+        return $wildcard instanceof DynamicConfigItem && $wildcard->isValid();
     }
 
     /**

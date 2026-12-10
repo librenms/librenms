@@ -31,7 +31,7 @@ class CheckQueuePolling implements Validation
             return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $e->getMessage()]));
         }
 
-        if ($result !== null) {
+        if ($result instanceof ValidationResult) {
             return $result;
         }
 

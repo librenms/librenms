@@ -27,14 +27,14 @@ class UsageGraph extends AbstractSeriesGraph
     {
         $storage = $this->findStorage();
 
-        return $storage !== null && $this->canView($storage);
+        return $storage instanceof Storage && $this->canView($storage);
     }
 
     public function getPageContext(): GraphPageContext
     {
         $storage = $this->findStorage();
 
-        return new GraphPageContext($storage?->device, subtitle: $storage ? __('graph.storage.subtitle', ['descr' => $storage->storage_descr]) : null);
+        return new GraphPageContext($storage?->device, subtitle: $storage instanceof Storage ? __('graph.storage.subtitle', ['descr' => $storage->storage_descr]) : null);
     }
 
     public function getTitle(): string

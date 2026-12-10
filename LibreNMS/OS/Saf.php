@@ -95,7 +95,7 @@ class Saf extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessMse()
+    public function discoverWirelessMse(): array
     {
         return [
             // SAF-IPRADIO::modemRadialMSE.local
@@ -159,7 +159,7 @@ class Saf extends OS implements
      *
      * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         return [
             // SAF-IPRADIO::modemACMtotalCapacity.local

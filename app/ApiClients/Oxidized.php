@@ -79,7 +79,7 @@ class Oxidized extends BaseApi
         foreach ($this->hostnameCandidates($device) as $host) {
             $response = $this->request('/node/show/' . rawurlencode($host) . '?format=json');
 
-            if ($response === null) {
+            if (! $response instanceof Response) {
                 return null; // unreachable, do not keep trying
             }
 
@@ -105,7 +105,7 @@ class Oxidized extends BaseApi
     {
         $response = $this->request('/node/version?node_full=' . rawurlencode($nodeFull) . '&format=json');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -125,7 +125,7 @@ class Oxidized extends BaseApi
             . '&oid=' . rawurlencode($oid)
             . '&format=text');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -140,7 +140,7 @@ class Oxidized extends BaseApi
         $path = '/node/fetch/' . ($group ? rawurlencode($group) . '/' : '') . rawurlencode($node);
         $response = $this->request($path);
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -160,7 +160,7 @@ class Oxidized extends BaseApi
             . '&oid2=' . rawurlencode($oldOid)
             . '&format=text');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 

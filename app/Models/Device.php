@@ -338,7 +338,7 @@ class Device extends BaseModel
     {
         $deviceOutage = $this->getCurrentOutage();
 
-        if ($deviceOutage) {
+        if ($deviceOutage instanceof DeviceOutage) {
             return Carbon::createFromTimestamp((int) $deviceOutage->going_down);
         }
 

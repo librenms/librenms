@@ -167,7 +167,7 @@ class PatchManager
     {
         $warnings = [];
         $existing = $this->get($patch->pr);
-        if ($existing) {
+        if ($existing instanceof Patch) {
             $warnings = $this->unapply($existing);
         }
 

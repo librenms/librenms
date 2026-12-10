@@ -135,7 +135,7 @@ class Kafka extends BaseDatastore
     public function safeFlush()
     {
         // check if client instance exists
-        if ($this->client === null) {
+        if (! $this->client instanceof \RdKafka\Producer) {
             return;
         }
 

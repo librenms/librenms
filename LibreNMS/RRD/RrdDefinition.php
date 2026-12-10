@@ -219,7 +219,7 @@ class RrdDefinition implements \Stringable
             return '';
         }
 
-        if ($file === null) {
+        if (! $file instanceof RrdPath) {
             return '=' . $ds;
         }
 

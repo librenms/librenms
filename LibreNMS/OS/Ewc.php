@@ -55,7 +55,7 @@ class Ewc extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessApCount()
+    public function discoverWirelessApCount(): array
     {
         $oids = [
             'HIPATH-WIRELESS-HWC-MIB::apCount.0',

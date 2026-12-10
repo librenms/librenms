@@ -71,7 +71,7 @@ class Rutos2xx extends OS implements
         }
     }
 
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $values = SnmpQuery::numeric()->get([
             '.1.3.6.1.4.1.48690.2.22.0',
@@ -91,7 +91,7 @@ class Rutos2xx extends OS implements
         return [];
     }
 
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $values = SnmpQuery::numeric()->get([
             '.1.3.6.1.4.1.48690.2.23.0',

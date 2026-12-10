@@ -86,7 +86,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -139,7 +139,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -189,7 +189,7 @@ class DevCollectSnmprec extends LnmsCommand
                 label: __('commands.dev:collect-snmprec.ask_device'),
                 options: fn (string $value) => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value) => $this->findDevice($value) === null
+                validate: fn (string $value) => ! $this->findDevice($value) instanceof Device
                     ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
                     : null,
             );
@@ -197,7 +197,7 @@ class DevCollectSnmprec extends LnmsCommand
 
         $device = $this->findDevice($deviceSpec);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
         }
 

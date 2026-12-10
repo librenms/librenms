@@ -106,7 +106,7 @@ class GraylogController extends SimpleTableController
 
     private function formatMessage(array $message): array
     {
-        if ($this->timezone) {
+        if ($this->timezone instanceof \DateTimeZone) {
             $graylogTime = new DateTime($message['message']['timestamp']);
             $offset = $this->timezone->getOffset($graylogTime);
 
