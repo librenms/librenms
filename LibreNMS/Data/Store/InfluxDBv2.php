@@ -195,14 +195,14 @@ class InfluxDBv2 extends BaseDatastore
      * Just setting every number to a float gets around this, but may introduce
      * inefficiencies.
      */
-    private function forceType(int|float|string|bool|null $data): int|float|null
+    private function forceType(int|float|string|bool|null $data): ?float
     {
         if (is_numeric($data)) {
             return floatval($data);
         }
 
         if (is_bool($data)) {
-            return (int) $data;
+            return (float) $data;
         }
 
         return null;
