@@ -55,7 +55,7 @@ class DevSimulate extends LnmsCommand
     public function handle(): int
     {
         // accept paths like tests/snmpsim/*.snmprec, so the shell can do the globbing
-        $files = array_unique(array_map(fn ($file) => basename($file, '.snmprec'), $this->argument('file')));
+        $files = array_unique(array_map(fn ($file): string => basename($file, '.snmprec'), $this->argument('file')));
         foreach ($files as $file) {
             if (! file_exists(base_path("tests/snmpsim/$file.snmprec"))) {
                 $this->error("$file does not exist");
@@ -187,7 +187,7 @@ class DevSimulate extends LnmsCommand
     public function completeArgument($name, $value)
     {
         if ($name == 'file') {
-            return collect(glob(base_path('tests/snmpsim/*.snmprec')))->map(fn ($file) => basename($file, '.snmprec'))->filter(fn ($snmprec): bool => ! $value || Str::startsWith($snmprec, $value))->all();
+            return collect(glob(base_path('tests/snmpsim/*.snmprec')))->map(fn ($file): string => basename($file, '.snmprec'))->filter(fn ($snmprec): bool => ! $value || Str::startsWith($snmprec, $value))->all();
         }
 
         return false;

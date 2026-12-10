@@ -255,7 +255,7 @@ class BgpPeers implements Module
         $sessions = $peers->map(fn (BgpPeer $peer): string => "$peer->bgpPeerIdentifier|$peer->context_name")->flip();
         $families = $os->discoverBgpAddressFamilies($peers)
             ->filter(fn (BgpPeerCbgp $family) => $sessions->has("$family->bgpPeerIdentifier|$family->context_name"))
-            ->unique(fn (BgpPeerCbgp $family) => $family->getCompositeKey())
+            ->unique(fn (BgpPeerCbgp $family): string => $family->getCompositeKey())
             ->values();
 
         return [$peers, $families];

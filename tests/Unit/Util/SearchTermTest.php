@@ -133,13 +133,13 @@ final class SearchTermTest extends TestCase
     {
         $terms = SearchTerm::parseMany("10.0.0.1\n00:11:22:33:44:55, host.example.com;2001:db8::/32");
 
-        $this->assertSame(['10.0.0.1', '00:11:22:33:44:55', 'host.example.com', '2001:db8::/32'], array_map(fn (SearchTerm $term) => $term->value, $terms));
+        $this->assertSame(['10.0.0.1', '00:11:22:33:44:55', 'host.example.com', '2001:db8::/32'], array_map(fn (SearchTerm $term): string => $term->value, $terms));
     }
 
     public function testParseManyKeepsTextTogether(): void
     {
-        $this->assertSame(['core switch'], array_map(fn (SearchTerm $term) => $term->value, SearchTerm::parseMany('core switch')));
-        $this->assertSame(['10.0.0.1 core'], array_map(fn (SearchTerm $term) => $term->value, SearchTerm::parseMany('10.0.0.1 core')));
+        $this->assertSame(['core switch'], array_map(fn (SearchTerm $term): string => $term->value, SearchTerm::parseMany('core switch')));
+        $this->assertSame(['10.0.0.1 core'], array_map(fn (SearchTerm $term): string => $term->value, SearchTerm::parseMany('10.0.0.1 core')));
     }
 
     public function testParseManyOfNothingHasNoTerms(): void

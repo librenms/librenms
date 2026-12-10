@@ -174,7 +174,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sensor', (array) $process->command), 1);
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sensor', (array) $process->command), 1);
     }
 
     public function testSubmodulesReplaceOnlyTheirClass(): void
@@ -348,8 +348,8 @@ EOT;
         $module->poll($os, new Datastore([$store]));
 
         // the check reads the records, polling does not run ipmitool again
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sdr', (array) $process->command), 1);
-        Process::assertDidntRun(fn (PendingProcess $process) => in_array('power', (array) $process->command));
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sdr', (array) $process->command), 1);
+        Process::assertDidntRun(fn (PendingProcess $process): bool => in_array('power', (array) $process->command));
         $this->assertEquals(47, $this->device->sensors()->where('sensor_descr', 'CPU Temp')->value('sensor_current'));
     }
 

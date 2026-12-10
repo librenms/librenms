@@ -49,7 +49,7 @@ final class OxidizedApiClientTest extends TestCase
 
         Log::shouldReceive('warning')
             ->once()
-            ->withArgs(fn ($msg) => str_contains((string) $msg, 'Oxidized is not reachable'));
+            ->withArgs(fn ($msg): bool => str_contains((string) $msg, 'Oxidized is not reachable'));
 
         $client = new Oxidized();
         $result = $client->getContent('/node/show/192.168.10.241?format=json');
@@ -89,7 +89,7 @@ final class OxidizedApiClientTest extends TestCase
 
         Log::shouldReceive('warning')
             ->once()
-            ->withArgs(fn ($msg) => str_contains((string) $msg, 'Oxidized is not reachable'));
+            ->withArgs(fn ($msg): bool => str_contains((string) $msg, 'Oxidized is not reachable'));
 
         $client = new Oxidized();
         $result = $client->updateNode('router', 'config changed', 'admin');
@@ -107,7 +107,7 @@ final class OxidizedApiClientTest extends TestCase
 
         Log::shouldReceive('warning')
             ->once()
-            ->withArgs(fn ($msg) => str_contains((string) $msg, 'Oxidized is not reachable'));
+            ->withArgs(fn ($msg): bool => str_contains((string) $msg, 'Oxidized is not reachable'));
 
         $client = new Oxidized();
 

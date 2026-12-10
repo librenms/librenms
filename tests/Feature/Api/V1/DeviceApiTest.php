@@ -107,7 +107,7 @@ final class DeviceApiTest extends DBTestCase
         Device::factory()->create(['os' => 'otheros']);
         $this->actingAsAdmin();
 
-        $ids = fn (string $query) => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
+        $ids = fn (string $query): array => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
 
         $this->assertSame([(string) $a->device_id, (string) $b->device_id], $ids('filter[os]=apifilteros&filter[isMonitored]=true&sort=hostname'));
         $this->assertSame([(string) $b->device_id, (string) $a->device_id], $ids('filter[os][eq]=apifilteros&filter[isMonitored]=true&sort=-hostname'));

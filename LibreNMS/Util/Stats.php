@@ -192,7 +192,7 @@ class Stats
             ->select(['secrets.secret_type', 'device_polling_methods.settings->version as version'])
             ->selectRaw('COUNT(*) AS total')
             ->get()
-            ->groupBy(fn ($row) => SnmpConfig::version(SecretType::tryFrom((string) $row->secret_type), $row->version))
+            ->groupBy(fn ($row): string => SnmpConfig::version(SecretType::tryFrom((string) $row->secret_type), $row->version))
             ->map(fn (Collection $rows, string $version): object => (object) ['total' => (int) $rows->sum('total'), 'snmpver' => $version])
             ->values();
     }
@@ -208,7 +208,7 @@ class Stats
         return DB::table('device_polling_methods')
             ->where('method_type', 'snmp')
             ->pluck('settings')
-            ->map(fn ($settings) => PortAssociationMode::getId(json_decode((string) $settings, true)['port_association_mode'] ?? $default))
+            ->map(fn ($settings): ?int => PortAssociationMode::getId(json_decode((string) $settings, true)['port_association_mode'] ?? $default))
             ->countBy()
             ->map(fn (int $total, $mode): object => (object) ['total' => $total, 'port_association_mode' => $mode])
             ->values();

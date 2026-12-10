@@ -60,7 +60,7 @@ class ReportDevices extends LnmsCommand
         }
 
         try {
-            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field) => $this->getField($field));
+            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field): SyntheticDeviceField => $this->getField($field));
         } catch (\Exception $e) {
             $this->error($e->getMessage());
 
@@ -265,13 +265,13 @@ class ReportDevices extends LnmsCommand
                 ->merge(Schema::getColumnListing('devices'))
                 ->merge(array_keys($this->getSyntheticFields()))
                 ->merge(Device::definedRelations())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
         if ($option->getName() == 'relationships') {
             return collect()
                 ->merge($this->getRelationships())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
         return null;

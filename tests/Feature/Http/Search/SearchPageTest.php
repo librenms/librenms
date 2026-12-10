@@ -86,7 +86,7 @@ class SearchPageTest extends SearchTestCase
         // deciding on the link doesn't look up vendors on every keystroke
         DB::enableQueryLog();
         $this->actingAs($admin)->getJson(route('ajax.search.fdb', ['search' => 'faca']))->assertOk();
-        $this->assertEmpty(array_filter(DB::getQueryLog(), fn (array $query) => str_contains($query['query'], 'vendor_ouis')));
+        $this->assertEmpty(array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], 'vendor_ouis')));
     }
 
     public function testPageRequiresPortAccess(): void

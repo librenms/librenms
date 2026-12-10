@@ -65,7 +65,7 @@ class Git
 
     public function repoPresent(): bool
     {
-        return $this->cacheGet('repoPresent', fn () => is_dir("$this->install_dir/.git"));
+        return $this->cacheGet('repoPresent', fn (): bool => is_dir("$this->install_dir/.git"));
     }
 
     public function binaryExists(): bool
@@ -75,14 +75,14 @@ class Git
 
     public function tag(): string
     {
-        return $this->cacheGet('tag', fn () => $this->isAvailable()
+        return $this->cacheGet('tag', fn (): string => $this->isAvailable()
             ? rtrim($this->run('describe', ['--tags'])->getOutput())
             : '');
     }
 
     public function shortTag(): string
     {
-        return $this->cacheGet('shortTag', fn () => $this->isAvailable()
+        return $this->cacheGet('shortTag', fn (): string => $this->isAvailable()
             ? rtrim($this->run('describe', ['--tags', '--abbrev=0'])->getOutput())
             : '');
     }
@@ -108,7 +108,7 @@ class Git
      */
     public function branch(): string
     {
-        return $this->cacheGet('branch', fn () => $this->isAvailable()
+        return $this->cacheGet('branch', fn (): string => $this->isAvailable()
             ? rtrim($this->run('rev-parse', ['--abbrev-ref', 'HEAD'])->getOutput())
             : '');
     }
@@ -142,21 +142,21 @@ class Git
      */
     public function remoteUrl(): string
     {
-        return $this->cacheGet('remoteUrl', fn () => $this->isAvailable()
+        return $this->cacheGet('remoteUrl', fn (): string => $this->isAvailable()
             ? rtrim($this->run('remote', ['get-url', 'origin'])->getOutput())
             : '');
     }
 
     public function message(): string
     {
-        return $this->cacheGet('remoteUrl', fn () => $this->isAvailable()
+        return $this->cacheGet('remoteUrl', fn (): string => $this->isAvailable()
             ? rtrim($this->run('log', ['--pretty=format:%s', '-n', '1'])->getOutput())
             : '');
     }
 
     public function log(int $lines = 10): string
     {
-        return $this->cacheGet('changelog' . $lines, fn () => $this->isAvailable()
+        return $this->cacheGet('changelog' . $lines, fn (): string => $this->isAvailable()
             ? rtrim($this->run('log', ['-' . $lines])->getOutput())
             : '');
     }

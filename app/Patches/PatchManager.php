@@ -514,7 +514,7 @@ class PatchManager
             return;
         }
 
-        $records = array_values(array_map(fn (Patch $patch) => $patch->toArray(), $this->patches));
+        $records = array_values(array_map(fn (Patch $patch): array => $patch->toArray(), $this->patches));
         file_put_contents($index, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
     }
 

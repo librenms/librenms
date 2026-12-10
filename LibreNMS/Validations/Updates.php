@@ -122,7 +122,7 @@ class Updates extends BaseValidation
             $result->setList('Pull requests', array_map(fn (Patch $patch): string => $patch->label() . " ($patch->state)", array_values($patches)));
             $validator->result($result);
 
-            $patchedFiles = array_merge(...array_map(fn (Patch $patch) => $patch->paths(), array_values($patches)));
+            $patchedFiles = array_merge(...array_map(fn (Patch $patch): array => $patch->paths(), array_values($patches)));
         }
 
         // check for modified files

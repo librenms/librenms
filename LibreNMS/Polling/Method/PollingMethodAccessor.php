@@ -50,7 +50,7 @@ readonly class PollingMethodAccessor
      */
     public function anyEnabled(array $types): bool
     {
-        return array_any($types, fn (PollingMethodType $type) => $this->isEnabled($type));
+        return array_any($types, fn (PollingMethodType $type): bool => $this->isEnabled($type));
     }
 
     /**

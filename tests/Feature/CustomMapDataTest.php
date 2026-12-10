@@ -120,7 +120,7 @@ class CustomMapDataTest extends TestCase
      */
     private function payload(array $edge): array
     {
-        $node = fn (int $x) => [
+        $node = fn (int $x): array => [
             'device_id' => null,
             'linked_map_id' => null,
             'label' => "node $x",

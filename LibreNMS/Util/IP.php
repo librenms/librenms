@@ -103,7 +103,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
         $hex = implode(
             ':',
             array_map(
-                fn (string $dec) => sprintf('%02x', $dec),
+                fn (string $dec): string => sprintf('%02x', $dec),
                 explode(' ', (string) $snmpOid)
             )
         );

@@ -86,7 +86,7 @@ class Processor extends DeviceRelatedModel implements HasMetrics, Keyable
     protected function processorType(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => substr((string) $value, 0, 16),
+            set: fn (?string $value): string => substr((string) $value, 0, 16),
         );
     }
 

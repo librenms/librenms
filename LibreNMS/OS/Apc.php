@@ -392,7 +392,7 @@ class Apc extends OS implements OSDiscovery
             ]));
         }
 
-        return $sensors->filter(fn (Sensor $sensor) => is_numeric($sensor->sensor_current))->values();
+        return $sensors->filter(fn (Sensor $sensor): bool => is_numeric($sensor->sensor_current))->values();
     }
 
     /**

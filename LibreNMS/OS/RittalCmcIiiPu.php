@@ -106,7 +106,7 @@ class RittalCmcIiiPu extends OS
             return str_contains($name, $descr) ? $descr : "$name $descr";
         });
         $counts = $descriptions->countBy();
-        $descriptions = $descriptions->map(fn (string $descr, int $id) => $counts[$descr] > 1
+        $descriptions = $descriptions->map(fn (string $descr, int $id): string => $counts[$descr] > 1
             ? sprintf('%s %02d', $descr, $descriptions->take($id + 1)->countBy()[$descr])
             : $descr);
 
@@ -119,7 +119,7 @@ class RittalCmcIiiPu extends OS
             ->filter(fn (Collection $variables): bool => isset($variables['value'], self::UNIT_TYPES[$variables['value']['unit']])
                 && ! in_array($variables->first()['name'], ['System V24 Port', 'Memory USB-Stick', 'Memory SD-Card', 'Login'])
                 && ! preg_match('/(Power Factor)|(Runtime)/', $variables->first()['name']))
-            ->map(fn (Collection $variables, int $id) => $this->makeCmcIiiSensor($variables, $id + 1, $descriptions[$id], $serial))
+            ->map(fn (Collection $variables, int $id): Sensor => $this->makeCmcIiiSensor($variables, $id + 1, $descriptions[$id], $serial))
             ->values();
     }
 
@@ -150,7 +150,7 @@ class RittalCmcIiiPu extends OS
         $logic = match ($name) {
             'Smoke' => ['OK', 'Alarm'],
             'Access' => ['Closed', 'Open'],
-            default => isset($variables['logic']) ? array_map(fn (string $state) => substr($state, 2), explode(' / ', $variables['logic']['string']) + ['', '']) : null,
+            default => isset($variables['logic']) ? array_map(fn (string $state): string => substr($state, 2), explode(' / ', $variables['logic']['string']) + ['', '']) : null,
         };
 
         $sensor = new Sensor([

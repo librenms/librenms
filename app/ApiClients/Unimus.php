@@ -135,7 +135,7 @@ class Unimus extends BaseApi
         }
 
         return [
-            'backups' => array_map(fn ($backup) => $this->normalizeBackup($backup), $response->json('data')),
+            'backups' => array_map(fn ($backup): array => $this->normalizeBackup($backup), $response->json('data')),
             'total' => (int) $response->json('paginator.totalCount', 0),
             'totalPages' => (int) $response->json('paginator.totalPages', 1),
             'page' => (int) $response->json('paginator.page', $page),

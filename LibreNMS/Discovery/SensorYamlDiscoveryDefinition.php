@@ -62,7 +62,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $this->valueField = new SensorValueField($type);
 
         $this->addField(new TemplateField('index', 'sensor_index'))
-            ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value) => trim((string) $value)))
+            ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value): string => trim((string) $value)))
             ->addField(new YamlDiscoveryField('group', 'group', callback: fn ($value) => trim((string) $value) ?: null))
             ->addField(new YamlDiscoveryField('category', 'category', callback: fn ($value) => SensorCategory::tryFrom(trim((string) $value))))
             ->addField(new YamlDiscoveryField('divisor', 'sensor_divisor', $options['divisor'] ?? 1, fn ($value) => (int) $value ?: 1))

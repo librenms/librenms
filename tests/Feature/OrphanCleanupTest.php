@@ -91,7 +91,7 @@ class OrphanCleanupTest extends TestCase
 
         Link::deleteOrphans();
 
-        $deletes = array_values(array_filter($queries, fn ($sql) => str_starts_with(strtolower(ltrim($sql)), 'delete')));
+        $deletes = array_values(array_filter($queries, fn ($sql): bool => str_starts_with(strtolower(ltrim($sql)), 'delete')));
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {
@@ -137,7 +137,7 @@ class OrphanCleanupTest extends TestCase
 
         Processor::deleteOrphans();
 
-        $deletes = array_values(array_filter($queries, fn ($sql) => str_starts_with(strtolower(ltrim($sql)), 'delete')));
+        $deletes = array_values(array_filter($queries, fn ($sql): bool => str_starts_with(strtolower(ltrim($sql)), 'delete')));
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {
@@ -178,7 +178,7 @@ class OrphanCleanupTest extends TestCase
 
         Mempool::deleteOrphans();
 
-        $deletes = array_values(array_filter($queries, fn ($sql) => str_starts_with(strtolower(ltrim($sql)), 'delete')));
+        $deletes = array_values(array_filter($queries, fn ($sql): bool => str_starts_with(strtolower(ltrim($sql)), 'delete')));
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {

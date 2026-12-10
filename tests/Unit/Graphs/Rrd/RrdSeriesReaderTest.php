@@ -42,7 +42,7 @@ class RrdSeriesReaderTest extends TestCase
             'DEF:ds1avg=localhost/traffic.rrd:out:AVERAGE', 'XPORT:ds1avg:ds1avg',
             'DEF:ds1min=localhost/traffic.rrd:out:MIN', 'XPORT:ds1min:ds1min',
             'DEF:ds1max=localhost/traffic.rrd:out:MAX', 'XPORT:ds1max:ds1max',
-        ])->andReturn(array_map(fn (array $values) => array_combine([1200, 1500, 1800], $values), [
+        ])->andReturn(array_map(fn (array $values): array => array_combine([1200, 1500, 1800], $values), [
             'ds0avg' => [2.0, null, 4.0], 'ds0min' => [1.0, null, 3.0], 'ds0max' => [3.0, null, 5.0],
             'ds1avg' => [20.0, null, 40.0], 'ds1min' => [10.0, null, 30.0], 'ds1max' => [30.0, null, 50.0],
         ]));

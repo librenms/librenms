@@ -185,7 +185,7 @@ class Device extends BaseModel
     public function getVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->isContextWalked())
             ->pluck('context_name')
             ->prepend('')
             ->unique()

@@ -494,6 +494,6 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
                     default => null,
                 },
             ]);
-        })->filter(fn (PortPoe $poe) => $poe->hasReadings());
+        })->filter(fn (PortPoe $poe): bool => $poe->hasReadings());
     }
 }

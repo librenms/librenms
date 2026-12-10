@@ -245,7 +245,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      */
     public function get($oid): SnmpResponse
     {
-        return $this->executeChunked('snmpget', 'getting', $oid, fn ($target, $chunk, $config, $options) => $this->backend->get($target, $chunk, $config, $options));
+        return $this->executeChunked('snmpget', 'getting', $oid, fn ($target, $chunk, $config, $options): SnmpResponse => $this->backend->get($target, $chunk, $config, $options));
     }
 
     /**
@@ -266,7 +266,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             function ($singleOid) use ($target, $config, $os) {
                 $options = $this->options->createPerWalkInstance($os, $singleOid);
 
-                return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn () => $this->backend->walk($target, $singleOid, $config, $options));
+                return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn (): SnmpResponse => $this->backend->walk($target, $singleOid, $config, $options));
             },
             fn ($singleOid): string => "SNMP failed walking $singleOid of " . implode(',', $oids) . ' aborting.'
         );
@@ -280,7 +280,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      */
     public function next($oid): SnmpResponse
     {
-        return $this->executeChunked('snmpgetnext', 'next on', $oid, fn ($target, $chunk, $config, $options) => $this->backend->next($target, $chunk, $config, $options));
+        return $this->executeChunked('snmpgetnext', 'next on', $oid, fn ($target, $chunk, $config, $options): SnmpResponse => $this->backend->next($target, $chunk, $config, $options));
     }
 
     /**
@@ -317,8 +317,8 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
         return $this->runWithAbort(
             $chunks,
-            fn ($chunk) => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
-            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group) => implode(',', $group), $chunks)) . ' aborting.'
+            fn ($chunk): SnmpResponse => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
+            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group): string => implode(',', $group), $chunks)) . ' aborting.'
         );
     }
 

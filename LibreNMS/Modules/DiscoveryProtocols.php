@@ -92,7 +92,7 @@ class DiscoveryProtocols implements Module
         }
 
         $links = $neighbors
-            ->map(fn (Neighbor $neighbor) => $this->makeLink($neighbor, $device))
+            ->map(fn (Neighbor $neighbor): ?Link => $this->makeLink($neighbor, $device))
             ->filter();
 
         ModuleModelObserver::observe(Link::class, 'Links');

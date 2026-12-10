@@ -38,7 +38,7 @@ class FileCategorizer extends Categorizer
         parent::__construct($items);
 
         if (getenv('CIHELPER_DEBUG')) {
-            $this->setSkippable(fn ($item) => in_array($item, [
+            $this->setSkippable(fn ($item): bool => in_array($item, [
                 '.github/workflows/test.yml',
                 'LibreNMS/Util/CiHelper.php',
                 'LibreNMS/Util/FileCategorizer.php',

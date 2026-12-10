@@ -17,7 +17,7 @@ class AbstractGraphTest extends TestCase
 {
     public function test_errors_from_drawing_become_graph_errors(): void
     {
-        $graph = $this->graph(fn () => throw new RuntimeException('jpgraph failed'));
+        $graph = $this->graph(fn (): never => throw new RuntimeException('jpgraph failed'));
 
         try {
             $graph->render();
@@ -32,7 +32,7 @@ class AbstractGraphTest extends TestCase
     {
         $this->expectException(NoGraphData::class);
 
-        $this->graph(fn () => throw new NoGraphData)->render();
+        $this->graph(fn (): never => throw new NoGraphData)->render();
     }
 
     public function test_image_is_named_after_the_user_title(): void
@@ -44,7 +44,7 @@ class AbstractGraphTest extends TestCase
     public function test_drawing_errors_preserve_the_enabled_title(): void
     {
         $error = new NoGraphData;
-        $graph = $this->graph(fn () => throw $error, ['title' => 'yes']);
+        $graph = $this->graph(fn (): never => throw $error, ['title' => 'yes']);
 
         try {
             $graph->render();

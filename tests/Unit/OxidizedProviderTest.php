@@ -174,8 +174,8 @@ final class OxidizedProviderTest extends TestCase
         $this->assertSame('current', $latest['id']);
         $this->assertSame('hostname router', $latest['content']);
         $this->assertSame(strtotime('2026-07-14 00:24:24 +0000'), $latest['date']);
-        Http::assertSent(fn ($request) => str_ends_with((string) $request->url(), '/node/fetch/core/router.example.com'));
-        Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), '/node/version'));
+        Http::assertSent(fn ($request): bool => str_ends_with((string) $request->url(), '/node/fetch/core/router.example.com'));
+        Http::assertNotSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version'));
     }
 
     public function testLatestIgnoresUnknownMtime(): void

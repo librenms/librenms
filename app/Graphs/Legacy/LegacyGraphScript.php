@@ -62,7 +62,7 @@ final readonly class LegacyGraphScript
     {
         $files = glob(base_path("includes/html/graphs/$type/*.inc.php")) ?: [];
 
-        return array_values(array_diff(array_map(fn (string $file) => basename($file, '.inc.php'), $files), ['auth']));
+        return array_values(array_diff(array_map(fn (string $file): string => basename($file, '.inc.php'), $files), ['auth']));
     }
 
     /**

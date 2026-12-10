@@ -122,7 +122,7 @@ abstract class BillGraph extends AbstractGraph
         $graph = $this->newGraph($graph_data['graph_name'], __('graph.bill.bytes_transferred'));
         $graph->title->SetFont(FF_FONT2, FS_BOLD, 10);
         $graph->xaxis->SetTickLabels($graph_data['ticklabels']);
-        $graph->yaxis->SetLabelFormatCallback(fn ($value) => Number::formatBase($value, LibrenmsConfig::get('billing.base'), 1, 0));
+        $graph->yaxis->SetLabelFormatCallback(fn ($value): string => Number::formatBase($value, LibrenmsConfig::get('billing.base'), 1, 0));
 
         return $graph;
     }
