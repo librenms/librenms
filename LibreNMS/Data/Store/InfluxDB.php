@@ -184,12 +184,12 @@ class InfluxDB extends BaseDatastore
      */
     private function forceType(int|float|string|bool|null $data): int|float|null
     {
-        if (is_bool($data)) {
-            return (int) $data;
-        }
-
         if (is_numeric($data)) {
             return floatval($data);
+        }
+
+        if (is_bool($data)) {
+            return (int) $data;
         }
 
         return null;
