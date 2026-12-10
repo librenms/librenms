@@ -34,14 +34,16 @@ class MplsLspPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, MplsLsp $mplsLsp): bool
+    public function view(User $user, ?MplsLsp $mplsLsp = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($mplsLsp->device_id, $user);
+            && ($mplsLsp === null || Permissions::canAccessDevice($mplsLsp->device_id, $user));
     }
 }

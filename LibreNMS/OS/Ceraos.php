@@ -70,7 +70,10 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
         $device->features = $num_radios . ' radios in unit';
     }
 
-    public function discoverWirelessXpi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessXpi(): array
     {
         $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
 
@@ -95,7 +98,10 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         // MWRM-RADIO-MIB::genEquipRfuCfgTxFreq
@@ -140,9 +146,9 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
 
@@ -183,9 +189,9 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
      * Discover wireless bit errors.  This is in total bits. Type is errors.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessErrors()
+    public function discoverWirelessErrors(): array
     {
         $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
 
@@ -211,9 +217,9 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
      * Discover wireless MSE. Mean square error value in dB. Type is mse.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessMse()
+    public function discoverWirelessMse(): array
     {
         $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
 
@@ -242,9 +248,9 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
 

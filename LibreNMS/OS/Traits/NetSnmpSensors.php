@@ -85,7 +85,7 @@ trait NetSnmpSensors
     {
         $sensors = new Collection;
         $lines = SnmpQuery::hideMib()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutLine."ups-nut"')->throwIfConnectionError()->table(3);
-        $lines = array_map(fn ($line) => $line['nsExtendOutLine'] ?? null, array_shift($lines) ?? []);
+        $lines = array_map(fn (array $line) => $line['nsExtendOutLine'] ?? null, array_shift($lines) ?? []);
         $oid = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.7.117.112.115.45.110.117.116';
 
         foreach ([

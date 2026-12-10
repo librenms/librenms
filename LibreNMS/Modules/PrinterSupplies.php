@@ -62,8 +62,6 @@ class PrinterSupplies implements Module
     /**
      * Discover this module. Heavier processes can be run here
      * Run infrequently (default 4 times a day)
-     *
-     * @param  OS  $os
      */
     public function discover(OS $os): void
     {
@@ -86,8 +84,6 @@ class PrinterSupplies implements Module
      * Poll data for this module and update the DB / RRD.
      * Try to keep this efficient and only run if discovery has indicated there is a reason to run.
      * Run frequently (default every 5 minutes)
-     *
-     * @param  OS  $os
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
@@ -322,12 +318,11 @@ class PrinterSupplies implements Module
     }
 
     /**
-     * @param  array  $device
      * @param  int|string  $raw_value  The value returned from snmp
      * @param  int  $capacity  the normalized capacity
      * @return int|float|bool the toner level as a percentage
      */
-    private static function getTonerLevel(array $device, $raw_value, $capacity)
+    private static function getTonerLevel(array $device, $raw_value, $capacity): int|bool|float
     {
         // -3 means some toner is left
         if ($raw_value == '-3') {

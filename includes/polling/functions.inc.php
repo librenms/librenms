@@ -27,7 +27,7 @@ use LibreNMS\Util\ProgressList;
  * @param  array  $metrics  an array of additional metrics to store in the database for alerting
  * @param  string  $status  This is the current value for alerting
  */
-function update_application($app, $response, $metrics = [], $status = '')
+function update_application($app, $response, $metrics = [], $status = ''): void
 {
     if (! $app) {
         d_echo('$app does not exist, could not update');

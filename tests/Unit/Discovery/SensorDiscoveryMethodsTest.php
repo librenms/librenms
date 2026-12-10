@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Discovery;
 
 use App\Models\Sensor;
@@ -57,7 +59,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
         $os = $this->makeOs();
 
         $this->assertSame(['state-states', 'humidity-anything'], $os->discoverSensors([SensorType::State])
-            ->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_source")->values()->all());
+            ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_source")->values()->all());
     }
 
     /**
@@ -66,7 +68,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
      */
     private function discovered(OS $os, array $types): array
     {
-        return $os->discoverSensors($types)->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_type")->values()->all();
+        return $os->discoverSensors($types)->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_type")->values()->all();
     }
 
     /**

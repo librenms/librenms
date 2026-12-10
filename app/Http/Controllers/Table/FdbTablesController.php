@@ -193,7 +193,6 @@ class FdbTablesController extends TableController
     }
 
     /**
-     * @param  string  $ip
      * @return Collection<int, string>
      */
     protected function findMacs(string $ip): Collection
@@ -208,7 +207,6 @@ class FdbTablesController extends TableController
     }
 
     /**
-     * @param  string  $ifAlias
      * @return Collection<int, int>
      */
     protected function findPorts(string $ifAlias): Collection
@@ -243,10 +241,6 @@ class FdbTablesController extends TableController
         return $dns;
     }
 
-    /**
-     * @param  Port  $port
-     * @return int
-     */
     protected function getMacCount(Port $port): int
     {
         $this->macCountCache[$port->port_id] ??= $port->fdbEntries()->count();
@@ -256,9 +250,6 @@ class FdbTablesController extends TableController
 
     /**
      * Get the OUI list for a specific vendor
-     *
-     * @param  string  $vendor
-     * @return array
      */
     protected function ouisFromVendor(string $vendor): array
     {

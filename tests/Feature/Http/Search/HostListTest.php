@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http\Search;
 
 use App\Facades\LibrenmsConfig;
@@ -69,7 +71,7 @@ class HostListTest extends SearchTestCase
         $this->results(['q' => '192.0.2.71', 'filter' => ['source' => ['eq' => 'neighbor']]])->assertJson(['mode' => 'list', 'total' => 1]);
         $this->results(['q' => '192.0.2.71', 'filter' => ['source' => ['eq' => 'fdb']]])
             ->assertJson(['mode' => 'not_found', 'total' => 0])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, __('search.not_found.without_filters')) && str_contains($html, __('search.not_found.filtered')) && ! str_contains($html, __('search.not_found.title')));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, __('search.not_found.without_filters')) && str_contains($html, __('search.not_found.filtered')) && ! str_contains($html, __('search.not_found.title')));
         $this->results(['q' => '192.0.2.71', 'view' => 'host', 'filter' => ['source' => ['eq' => 'fdb']]])->assertJsonPath('mode', 'host');
     }
 
@@ -120,7 +122,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListSaysWhatWasNotSearched(): void
     {
-        $list = implode(' ', array_map(fn ($last) => "192.0.2.$last", range(1, 60)));
+        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 60)));
 
         $response = $this->results(['q' => $list])->assertJson(['total' => 50]);
 
@@ -209,7 +211,7 @@ class HostListTest extends SearchTestCase
 
         $this->results(['q' => 'searchtest widgets'])
             ->assertJson(['mode' => 'list', 'total' => 1])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, 'Searchtest Widgets Inc'));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, 'Searchtest Widgets Inc'));
     }
 
     public function testDevicesAreFoundByText(): void
@@ -218,7 +220,7 @@ class HostListTest extends SearchTestCase
 
         $this->results(['q' => 'search-core'])
             ->assertJson(['mode' => 'list', 'total' => 1])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, '198.51.100.20'));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, '198.51.100.20'));
         $this->results(['q' => 'search-core', 'filter' => ['source' => ['eq' => 'neighbor']]])->assertJson(['total' => 0]);
         $this->assertSame($device->device_id, Device::where('hostname', 'search-core-sw1.example.com')->value('device_id'));
     }
@@ -235,7 +237,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListIsAccepted(): void
     {
-        $list = implode(' ', array_map(fn ($last) => "192.0.2.$last", range(1, 40)));
+        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 40)));
         $this->assertGreaterThan(255, strlen($list));
 
         $this->results(['q' => $list])->assertJson(['mode' => 'list', 'total' => 40]);

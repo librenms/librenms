@@ -76,6 +76,6 @@ class PortTypeController extends Controller
             }
         }
 
-        return array_values(array_unique(array_filter($searchTypes, fn ($type) => $type !== '')));
+        return array_values(array_unique(array_filter($searchTypes, fn ($type): bool => $type !== '')));
     }
 }

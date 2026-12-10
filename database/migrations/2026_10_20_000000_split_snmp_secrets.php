@@ -28,7 +28,7 @@ return new class extends Migration
 
             if ($version === 'v3') {
                 $type = 'snmp-v3';
-                $newData = array_filter(array_intersect_key($data, array_flip(self::V3_KEYS)), fn ($v) => $v !== null);
+                $newData = array_filter(array_intersect_key($data, array_flip(self::V3_KEYS)), fn ($v): bool => $v !== null);
                 $newData['authname'] = ($newData['authname'] ?? '') ?: 'root'; // the user net-snmp was given without one
             } else {
                 $type = 'snmp-community';
@@ -72,7 +72,7 @@ return new class extends Migration
                 ->where('method_type', 'snmp')
                 ->where('secret_id', $secret->id)
                 ->get(['id', 'settings'])
-                ->groupBy(fn ($method) => $isV3 ? 'v3' : ((json_decode((string) $method->settings, true)['version'] ?? null) === 'v1' ? 'v1' : 'v2c'));
+                ->groupBy(fn ($method): string => $isV3 ? 'v3' : ((json_decode((string) $method->settings, true)['version'] ?? null) === 'v1' ? 'v1' : 'v2c'));
             $versions = $methodsByVersion->keys()->all() ?: [$isV3 ? 'v3' : 'v2c'];
 
             DB::transaction(function () use ($secret, $data, $methodsByVersion, $versions): void {

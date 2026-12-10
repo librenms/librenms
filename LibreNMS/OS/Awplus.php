@@ -74,7 +74,7 @@ class Awplus extends OS implements OSDiscovery, TransceiverDiscovery
     public function discoverTransceivers(): Collection
     {
         return \SnmpQuery::enumStrings()->walk('AT-SYSINFO-MIB::atPortInfoTransceiverTable')
-            ->mapTable(fn ($data, $ifIndex) => new Transceiver([
+            ->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
                 'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
                 'index' => $ifIndex,
                 'type' => $data['AT-SYSINFO-MIB::atPortInfoTransceiverType'] ?? null,

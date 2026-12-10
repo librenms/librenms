@@ -11,9 +11,6 @@ class VminfoObserver
 {
     /**
      * Handle the Vminfo "created" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function created(Vminfo $vminfo): void
     {
@@ -23,7 +20,6 @@ class VminfoObserver
     /**
      * Handle the Vminfo "updated" event.
      *
-     * @param  Vminfo  $vminfo
      * @return void
      */
     public function updating(Vminfo $vminfo)
@@ -42,9 +38,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "deleted" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function deleted(Vminfo $vminfo): void
     {
@@ -53,9 +46,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "restored" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function restored(Vminfo $vminfo): void
     {
@@ -64,9 +54,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "force deleted" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function forceDeleted(Vminfo $vminfo): void
     {

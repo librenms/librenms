@@ -34,14 +34,16 @@ class MplsTunnelCHopPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, MplsTunnelCHop $mplsTunnelCHop): bool
+    public function view(User $user, ?MplsTunnelCHop $mplsTunnelCHop = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($mplsTunnelCHop->device_id, $user);
+            && ($mplsTunnelCHop === null || Permissions::canAccessDevice($mplsTunnelCHop->device_id, $user));
     }
 }

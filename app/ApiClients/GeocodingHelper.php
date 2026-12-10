@@ -77,17 +77,11 @@ trait GeocodingHelper
 
     /**
      * Get latitude and longitude from geocode response
-     *
-     * @param  array  $data
-     * @return array
      */
     abstract protected function parseLatLng(array $data): array;
 
     /**
      * Build request option array
-     *
-     * @param  string  $address
-     * @return array
      *
      * @throws Exception you may throw an Exception if validation fails
      */

@@ -36,6 +36,9 @@ use LibreNMS\Util\Http;
 
 class Discord extends Transport
 {
+    /**
+     * @var array<string, string>
+     */
     private array $embedFieldTranslations = [
         'name' => 'Rule Name',
     ];
@@ -45,9 +48,6 @@ class Discord extends Transport
     /**
      * Composes a Discord JSON message and delivers it using HTTP POST
      * https://discord.com/developers/docs/resources/message#create-message
-     *
-     * @param  array  $alert_data
-     * @return bool
      */
     public function deliverAlert(array $alert_data): bool
     {
@@ -122,15 +122,13 @@ class Discord extends Transport
     /**
      * Convert an html <img src=""> tag to a json Discord message Embed Image Structure
      * https://discord.com/developers/docs/resources/message#embed-object-embed-image-structure
-     *
-     * @return array
      */
     private function embedGraphs(): array
     {
         $regex = '#<img class="librenms-graph" src="(.*?)"\s*/>#';
         $count = 1;
 
-        $this->discord_message['embeds'][0]['description'] = preg_replace_callback($regex, function ($match) use (&$count) {
+        $this->discord_message['embeds'][0]['description'] = preg_replace_callback($regex, function ($match) use (&$count): string {
             $this->discord_message['embeds'][] = [
                 'image' => [
                     'url' => $match[1],

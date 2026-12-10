@@ -61,6 +61,6 @@ class ConfigBackupManager
 
     public function handles(Device $device): bool
     {
-        return $this->providerFor($device) !== null;
+        return $this->providerFor($device) instanceof ConfigBackupProvider;
     }
 }

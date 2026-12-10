@@ -34,14 +34,16 @@ class PseudowirePolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Pseudowire $pseudowire): bool
+    public function view(User $user, ?Pseudowire $pseudowire = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($pseudowire->device_id, $user);
+            && ($pseudowire === null || Permissions::canAccessDevice($pseudowire->device_id, $user));
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SyslogTest.php
  *
@@ -53,6 +55,8 @@ final class SyslogTest extends DBTestCase
 
     /**
      * The sender in the test data is 1.1.1.1, so the device has to be findable by that.
+     *
+     * @param  array<string, int|string>  $attributes
      */
     private function createDevice(array $attributes): void
     {
@@ -84,7 +88,7 @@ final class SyslogTest extends DBTestCase
      * Test an input line with the modified fields
      *
      * @param  string  $inputline  The line from the syslog daemon including the ||'s
-     * @param  array  $modified  of the modified fields, most likely containging the keys program and msg
+     * @param  array<string, string>  $modified  of the modified fields, most likely containging the keys program and msg
      */
     private function checkSyslog(string $inputline, array $modified): void
     {

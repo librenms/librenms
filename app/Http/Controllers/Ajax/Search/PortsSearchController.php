@@ -32,7 +32,7 @@ class PortsSearchController extends GroupedSearchController
                 }
             })
             ->orderBy('ifDescr')->limit($limit)->get()
-            ->map(fn (Port $port) => [
+            ->map(fn (Port $port): array => [
                 'name' => $port->getLabel(),
                 'subtitle' => implode(' · ', array_filter([
                     $port->device?->display,

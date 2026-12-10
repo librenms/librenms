@@ -59,7 +59,7 @@ function device_permitted($device_id)
  * @param  string  $text
  * @param  int[]  $color
  */
-function graph_error($text, $short = null, $color = [128, 0, 0])
+function graph_error($text, $short = null, $color = [128, 0, 0]): void
 {
     header('Content-Type: ' . ImageFormat::forGraph()->mediaType());
     echo LibreNMS\Util\Graph::error($text, $short, 300, null, $color);

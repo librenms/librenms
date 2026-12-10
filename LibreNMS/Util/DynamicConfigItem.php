@@ -154,21 +154,21 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->type;
     }
 
-    public function hasDescription()
+    public function hasDescription(): bool
     {
         $key = $this->descriptionTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasHelp()
+    public function hasHelp(): bool
     {
         $key = $this->helpTranslationKey();
 
         return __($key) !== $key;
     }
 
-    public function hasUnits()
+    public function hasUnits(): bool
     {
         return isset($this->units);
     }
@@ -191,7 +191,7 @@ class DynamicConfigItem implements \ArrayAccess
         return __($this->helpTranslationKey());
     }
 
-    public function only($fields = [])
+    public function only($fields = []): array
     {
         $array = [];
 
@@ -202,12 +202,12 @@ class DynamicConfigItem implements \ArrayAccess
         return $array;
     }
 
-    public function toArray()
+    public function toArray(): array
     {
         return get_object_vars($this);
     }
 
-    public function isValid()
+    public function isValid(): bool
     {
         return ($this->group == '' || $this->type) && ! $this->hidden && ! $this->disabled;
     }
@@ -250,17 +250,17 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->name;
     }
 
-    private function descriptionTranslationKey()
+    private function descriptionTranslationKey(): string
     {
         return "settings.settings.$this->name.description";
     }
 
-    private function helpTranslationKey()
+    private function helpTranslationKey(): string
     {
         return "settings.settings.$this->name.help";
     }
 
-    private function optionTranslationKey($option)
+    private function optionTranslationKey($option): string
     {
         return "settings.settings.$this->name.options.$option";
     }

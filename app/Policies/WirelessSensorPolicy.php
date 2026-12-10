@@ -22,16 +22,26 @@ class WirelessSensorPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view all models.
      */
-    public function view(User $user, WirelessSensor $wirelessSensor): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?WirelessSensor $wirelessSensor = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($wirelessSensor->device_id, $user);
+            && ($wirelessSensor === null || Permissions::canAccessDevice($wirelessSensor->device_id, $user));
     }
 
     /**
@@ -40,6 +50,6 @@ class WirelessSensorPolicy
     public function update(User $user, WirelessSensor $wirelessSensor): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessDevice($wirelessSensor->device_id, $user);
+            && $this->view($user, $wirelessSensor);
     }
 }

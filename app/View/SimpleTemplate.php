@@ -33,7 +33,7 @@ class SimpleTemplate implements \Stringable
     private string $regex = '/{{ \$?([a-zA-Z0-9\-_.:]+)(\|[^}]+)? }}/';
     private bool $keepEmpty = false;
     /** @var ?callable */
-    private $callback = null;
+    private $callback;
 
     public function __construct(
         private readonly string $template,

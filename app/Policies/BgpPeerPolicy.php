@@ -35,24 +35,26 @@ class BgpPeerPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, BgpPeer $bgpPeer): bool
+    public function view(User $user, ?BgpPeer $bgpPeer = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($bgpPeer->device_id, $user);
+            && ($bgpPeer === null || Permissions::canAccessDevice($bgpPeer->device_id, $user));
     }
 
     /**
      * Determine whether the user can update the model.
-     * Without a model, only the global permission is checked.
+     * Without a model, whether the user can update the ones they can view.
      */
     public function update(User $user, ?BgpPeer $bgpPeer = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($bgpPeer === null || Permissions::canAccessDevice($bgpPeer->device_id, $user));
+            && $this->view($user, $bgpPeer);
     }
 }

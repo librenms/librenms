@@ -43,7 +43,10 @@ use Session;
 
 class UserPreferencesController extends Controller implements HasMiddleware
 {
-    private $cachedPreferences = ['locale', 'site_style', 'timezone'];
+    /**
+     * @var string[]
+     */
+    private array $cachedPreferences = ['locale', 'site_style', 'timezone'];
 
     public static function middleware(): array
     {
@@ -55,7 +58,6 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Display a listing of the resource.
      *
-     * @param  Request  $request
      * @return \Illuminate\View\View
      */
     public function index(Request $request)
@@ -102,7 +104,6 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
@@ -141,7 +142,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return response()->json(['status' => 'success']);
     }
 
-    public function update(Request $request, string $preference)
+    public function update(Request $request, string $preference): void
     {
         $request->validate([
             'name' => ['required', 'string'],
@@ -173,7 +174,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return $definitions->get('site_style')->getOptions();
     }
 
-    private function updatePreference($preference, $value)
+    private function updatePreference($preference, $value): void
     {
         if ($value == 'default') {
             UserPref::forgetPref(Auth::user(), $preference);

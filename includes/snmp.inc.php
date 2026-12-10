@@ -180,9 +180,7 @@ function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null)
     if (preg_match('/(No Such Instance|No Such Object|No more variables left|Authentication failure)/i', $data)) {
         return false;
     } elseif (preg_match('/Wrong Type(.*)should be/', $data)) {
-        $data = preg_replace('/Wrong Type \(should be .*\): /', '', $data);
-
-        return $data;
+        return preg_replace('/Wrong Type \(should be .*\): /', '', $data);
     } elseif ($data || $data === '0') {
         return $data;
     } else {
@@ -400,8 +398,6 @@ function snmpwalk_group($device, $oid, $mib = '', $depth = 1, $array = [], $mibd
  * (eg. PolicyIndex/ObjectsIndex in CISCO-CLASS-BASED-QOS-MIB).
  * The resulting array allows us to easily access the top level index we want and iterate over the data from there.
  *
- * @param  $device
- * @param  $OID
  * @param  int  $indexes
  *
  * @internal param $string

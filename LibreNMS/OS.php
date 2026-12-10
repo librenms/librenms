@@ -283,7 +283,7 @@ class OS implements
         }
 
         // create missing graphs
-        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph) => new DeviceGraph(['graph' => $graph])));
+        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
     }
 
     /**
@@ -526,7 +526,7 @@ class OS implements
         $sensors = new Collection;
 
         foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
-            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type) => in_array($type, $types, true)));
+            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
             if (empty($sourceTypes)) {
                 continue;
             }

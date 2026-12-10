@@ -85,12 +85,12 @@ class BashCompletionCommand extends Command
 
                     $completions = $command_completions ?? $this->completeOptionValue($option, $optionCurrent);
                     if ($optionPrefix !== '') {
-                        $completions = $completions->map(fn ($completion) => $optionPrefix . $completion);
+                        $completions = $completions->map(fn ($completion): string => $optionPrefix . $completion);
                     }
                 } else {
                     $completions = new Collection();
                     if (! Str::startsWith($previous, '-')) {
-                        $completions = $this->completeArguments($command_name, $current, end($words));
+                        $completions = $this->completeArguments($command_name, end($words));
                     }
                     $completions = $completions->merge($this->completeOption($command_def, $current, $this->getPreviousOptions($words)));
                 }
@@ -106,11 +106,10 @@ class BashCompletionCommand extends Command
 
     /**
      * @param  string  $current
-     * @param  string  $previous
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */
-    private function optionExpectsValue($current, $previous, $command_def)
+    private function optionExpectsValue($current, string $previous, $command_def)
     {
         // handle long option =
         if (Str::startsWith($current, '--') && Str::contains($current, '=')) {
@@ -131,7 +130,10 @@ class BashCompletionCommand extends Command
         return false;
     }
 
-    private function parseOption(InputOption $def)
+    /**
+     * @return string[]
+     */
+    private function parseOption(InputOption $def): array
     {
         $opts = [];
 
@@ -154,13 +156,13 @@ class BashCompletionCommand extends Command
      */
     private function completeCommand($partial)
     {
-        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd) => $cmd != 'list:bash-completion');
+        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd): bool => $cmd != 'list:bash-completion');
 
-        $completions = $all_commands->filter(fn ($cmd) => empty($partial) || Str::startsWith($cmd, $partial));
+        $completions = $all_commands->filter(fn ($cmd): bool => empty($partial) || Str::startsWith($cmd, $partial));
 
         // handle : silliness
         if (Str::contains($partial, ':')) {
-            $completions = $completions->map(fn ($cmd) => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
+            $completions = $completions->map(fn ($cmd): string => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
         }
 
         return $completions;
@@ -205,7 +207,7 @@ class BashCompletionCommand extends Command
                 })->merge($options);
         }
 
-        return $options->filter(fn ($option) => empty($partial) || Str::startsWith($option, $partial));
+        return $options->filter(fn ($option): bool => empty($partial) || Str::startsWith($option, $partial));
     }
 
     private function getPreviousOptions($words)
@@ -231,8 +233,8 @@ class BashCompletionCommand extends Command
     {
         if ($option && preg_match('/\[(.+)\]/', $option->getDescription(), $values)) {
             return collect(explode(',', $values[1]))
-                ->map(fn ($value) => trim($value))
-                ->filter(fn ($value) => empty($partial) || Str::startsWith($value, $partial));
+                ->map(fn ($value): string => trim($value))
+                ->filter(fn ($value): bool => empty($partial) || Str::startsWith($value, $partial));
         }
 
         return new Collection();
@@ -242,11 +244,10 @@ class BashCompletionCommand extends Command
      * Complete commands with arguments
      *
      * @param  string  $command  Name of the current command
-     * @param  string  $partial
      * @param  string  $current_word
      * @return Collection<int, string>
      */
-    private function completeArguments($command, $partial, $current_word)
+    private function completeArguments($command, $current_word)
     {
         return match ($command) {
             'help' => $this->completeCommand($current_word),

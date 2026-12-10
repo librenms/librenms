@@ -14,7 +14,7 @@ class Neptune extends OS implements EntityPhysicalDiscovery, TransceiverDiscover
     public function discoverEntityPhysical(): Collection
     {
         return \SnmpQuery::walk('NPT-SYSTEM-MIB::nptBoardInfoTable')
-            ->mapTable(fn ($entry, $index) => new EntPhysical([
+            ->mapTable(fn ($entry, $index): EntPhysical => new EntPhysical([
                 'entPhysicalIndex' => $index,
                 'entPhysicalDescr' => $entry['NPT-SYSTEM-MIB::nptCardDescription'],
                 'entPhysicalContainedIn' => 0,
@@ -36,7 +36,7 @@ class Neptune extends OS implements EntityPhysicalDiscovery, TransceiverDiscover
             'NPT-SYSTEM-MIB::nptTransceiverStatusTable',
             'NPT-SYSTEM-MIB::nptTransceiverInventoryTable',
         ])
-            ->mapTable(fn ($entry, $index) => new Transceiver([
+            ->mapTable(fn ($entry, $index): Transceiver => new Transceiver([
                 'port_id' => \PortCache::getIdFromIfIndex($index),
                 'index' => $index,
                 'type' => $entry['NPT-SYSTEM-MIB::nptRate'],

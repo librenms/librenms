@@ -214,7 +214,7 @@ class DevGenerateTestData extends LnmsCommand
         $osList = ModuleTestHelper::findOsWithData($modules);
 
         if ($prefix !== null) {
-            $osList = array_filter($osList, fn ($name) => str_starts_with($name, $prefix), ARRAY_FILTER_USE_KEY);
+            $osList = array_filter($osList, fn ($name): bool => str_starts_with($name, $prefix), ARRAY_FILTER_USE_KEY);
         }
 
         if ($osList === [] && $prefix !== null && is_file(base_path("tests/snmpsim/$prefix.snmprec"))) {
@@ -236,7 +236,7 @@ class DevGenerateTestData extends LnmsCommand
         if ($name === 'prefix') {
             $names = collect(glob(base_path('tests/data/*.json')))
                 ->merge(glob(base_path('tests/snmpsim/*.snmprec')))
-                ->map(fn ($f) => pathinfo($f, PATHINFO_FILENAME));
+                ->map(fn ($f): string => pathinfo($f, PATHINFO_FILENAME));
             $osList = $names->map(fn ($n) => ModuleTestHelper::extractVariant($n)[0]);
 
             return $this->filterCompletions(
@@ -285,8 +285,8 @@ class DevGenerateTestData extends LnmsCommand
         }
 
         return collect($values)
-            ->filter(fn ($value) => str_starts_with((string) $value, $partial))
-            ->map(fn ($value) => $prefix . $value)
+            ->filter(fn ($value): bool => str_starts_with((string) $value, $partial))
+            ->map(fn ($value): string => $prefix . $value)
             ->sort()
             ->values();
     }

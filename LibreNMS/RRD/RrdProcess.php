@@ -28,7 +28,7 @@ class RrdProcess
     {
         $this->rrd_dir = Str::finish(LibrenmsConfig::get('rrd_dir', LibrenmsConfig::get('install_dir') . '/rrd'), '/');
         // set up process factory
-        if ($processFactory === null) {
+        if (! $processFactory instanceof \Closure) {
             $command = [$binaries->path('rrdtool'), '-'];
             $env = ['LC_ALL' => 'C']; // force english/standard output
             if (LibrenmsConfig::get('rrdcached', '')) {
@@ -63,7 +63,7 @@ class RrdProcess
             $this->stop();
         }
 
-        if ($this->process === null || ! $this->process->isRunning()) {
+        if (! $this->process instanceof Process || ! $this->process->isRunning()) {
             // fresh input so nothing left unread by a stopped process (like quit) reaches the new one
             $this->input = new InputStream();
             $this->process = ($this->processFactory)();
@@ -77,7 +77,7 @@ class RrdProcess
 
     public function stop(): void
     {
-        if ($this->process) {
+        if ($this->process instanceof Process) {
             $this->input->write("quit\n");
             $this->process->stop();
             $this->process = null;
@@ -91,7 +91,7 @@ class RrdProcess
     {
         $this->runAsync($command);
 
-        $this->process->waitUntil(function ($type, $buffer) use ($waitFor) {
+        $this->process->waitUntil(function ($type, $buffer) use ($waitFor): bool {
             if ($type === Process::ERR) {
                 if (str_contains($buffer, 'rrdtool: not found')) {
                     throw new RrdExecutableNotFoundException(trim($buffer));

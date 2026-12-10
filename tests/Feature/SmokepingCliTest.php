@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SmokepingCliTest.php
  *
@@ -97,7 +99,7 @@ final class SmokepingCliTest extends DBTestCase
         ],
     ];
 
-    private $instance = null;
+    private $instance;
 
     protected function setUp(): void
     {
@@ -139,7 +141,7 @@ final class SmokepingCliTest extends DBTestCase
             $this->assertTrue(Str::contains($line, array_merge($warnings, [__('commands.smokeping:generate.header-first'), __('commands.smokeping:generate.header-second'), __('commands.smokeping:generate.header-third')])), $line);
         }
 
-        $this->assertEquals($this->instance->buildHeader(true, false), []);
+        $this->assertEquals([], $this->instance->buildHeader(true, false));
     }
 
     public function testAssembleProbes(): void

@@ -99,7 +99,7 @@ class Mef implements Module
 
         return [
             'mefinfo' => $device->mefInfo()->get()
-                ->sort(fn (MefInfo $a, MefInfo $b) => $a->mefID <=> $b->mefID)
+                ->sort(fn (MefInfo $a, MefInfo $b): int => $a->mefID <=> $b->mefID)
                 ->values()
                 ->makeHidden(['id', 'device_id']),
         ];

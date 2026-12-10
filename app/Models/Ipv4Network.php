@@ -28,12 +28,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Support\Facades\Gate;
 
-class Ipv4Network extends Model
+class Ipv4Network extends BaseModel
 {
     use HasFactory;
 
@@ -47,15 +45,17 @@ class Ipv4Network extends Model
     // ---- Query scopes ----
 
     /**
-     * Networks containing at least one address the user can access.
+     * Networks with an address on a port the user can reach, or without addresses, see applyAccessRule().
+     *
+     * @param  Builder<Ipv4Network>  $query
+     * @return Builder<Ipv4Network>
      */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::forUser($user)->allows('viewAll', Port::class)) {
-            return $query;
-        }
-
-        return $query->whereIn($this->qualifyColumn('ipv4_network_id'), Ipv4Address::hasAccess($user)->select('ipv4_network_id'));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereHas('connectedPorts', fn (Builder $ports): Builder => static::wherePortReachable($ports, $user, 'ports.port_id', 'ports.device_id'))
+                ->orWhereDoesntHave('connectedPorts')));
     }
 
     // ---- Define Relationships ----

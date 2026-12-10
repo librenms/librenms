@@ -106,7 +106,7 @@ class Ospfv3 implements Module
         $ospf_areas = $instances->map(fn (Ospfv3Instance $instance) => SnmpQuery::context($instance->context_name)
             ->hideMib()->enumStrings()
             ->walk('OSPFV3-MIB::ospfv3AreaTable')
-            ->mapTable(fn ($ospf_area, $ospfv3AreaId) => $this->createArea($ospfv3AreaId, $instance, $ospf_area)))->flatten(); // flatten one level
+            ->mapTable(fn ($ospf_area, $ospfv3AreaId): Ospfv3Area => $this->createArea($ospfv3AreaId, $instance, $ospf_area)))->flatten(); // flatten one level
 
         $ospf_areas = $this->syncVrfContextModels($os->getDevice(), 'ospfv3Areas', $ospf_areas);
         Log::info(' (Total areas: ' . $ospf_areas->count() . ')');
@@ -115,7 +115,7 @@ class Ospfv3 implements Module
         $ospf_ports = $instances->map(fn (Ospfv3Instance $instance) => SnmpQuery::context($instance->context_name)
             ->hideMib()->enumStrings()
             ->walk('OSPFV3-MIB::ospfv3IfTable')
-            ->mapTable(fn ($ospf_port, $ospfv3IfIndex, $ospfv3IfInstId) => $this->createPort($ospfv3IfIndex, $ospfv3IfInstId, $instance, $ospf_areas, $ospf_port)))->flatten(); // flatten one level
+            ->mapTable(fn ($ospf_port, $ospfv3IfIndex, $ospfv3IfInstId): Ospfv3Port => $this->createPort($ospfv3IfIndex, $ospfv3IfInstId, $instance, $ospf_areas, $ospf_port)))->flatten(); // flatten one level
 
         $this->syncVrfContextModels($os->getDevice(), 'ospfv3Ports', $ospf_ports);
         Log::info(' (Total ports: ' . $ospf_ports->count() . ')');
@@ -124,7 +124,7 @@ class Ospfv3 implements Module
         $ospf_neighbors = $instances->map(fn (Ospfv3Instance $instance) => SnmpQuery::context($instance->context_name)
             ->hideMib()->enumStrings()
             ->walk('OSPFV3-MIB::ospfv3NbrTable')
-            ->mapTable(fn ($ospf_nbr, $ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId) => $this->createNeighbor($ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId, $instance, $ospf_nbr)))->flatten(); // flatten one level
+            ->mapTable(fn ($ospf_nbr, $ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId): Ospfv3Nbr => $this->createNeighbor($ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId, $instance, $ospf_nbr)))->flatten(); // flatten one level
 
         $this->syncVrfContextModels($os->getDevice(), 'ospfv3Nbrs', $ospf_neighbors);
         Log::info(' (Total neighbors: ' . $ospf_neighbors->count() . ')');
@@ -162,7 +162,7 @@ class Ospfv3 implements Module
         $ospf_areas = $instances->map(fn (Ospfv3Instance $instance) => SnmpQuery::context($instance->context_name)
             ->hideMib()->walk([
                 'OSPFV3-MIB::ospfv3AreaScopeLsaCount',
-            ])->mapTable(fn ($ospf_area, $ospfv3AreaId) =>
+            ])->mapTable(fn ($ospf_area, $ospfv3AreaId): Ospfv3Area =>
                 // create new without full data
                 $this->createArea($ospfv3AreaId, $instance, $ospf_area)))->flatten();
 
@@ -181,7 +181,7 @@ class Ospfv3 implements Module
                 'OSPFV3-MIB::ospfv3IfType',
                 'OSPFV3-MIB::ospfv3IfMetricValue',
                 'OSPFV3-MIB::ospfv3IfAreaId',
-            ])->mapTable(fn ($ospf_port, $ospfv3IfIndex, $ospfv3IfInstId) => $this->createPort($ospfv3IfIndex, $ospfv3IfInstId, $instance, $ospf_areas, $ospf_port)))->flatten();
+            ])->mapTable(fn ($ospf_port, $ospfv3IfIndex, $ospfv3IfInstId): Ospfv3Port => $this->createPort($ospfv3IfIndex, $ospfv3IfInstId, $instance, $ospf_areas, $ospf_port)))->flatten();
 
         $this->fillNew($device->ospfv3Ports, $ospf_ports, $this->fetchAndFillPort(...));
         $this->syncVrfContextModels($device, 'ospfv3Ports', $ospf_ports);
@@ -194,7 +194,7 @@ class Ospfv3 implements Module
             ->walk([
                 'OSPFV3-MIB::ospfv3NbrState',
                 'OSPFV3-MIB::ospfv3NbrAddress',
-            ])->mapTable(fn ($ospf_nbr, $ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId) => $this->createNeighbor($ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId, $instance, $ospf_nbr)))->flatten();
+            ])->mapTable(fn ($ospf_nbr, $ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId): Ospfv3Nbr => $this->createNeighbor($ospfv3NbrIfIndex, $ospfv3NbrIfInstId, $ospfv3NbrRtrId, $instance, $ospf_nbr)))->flatten();
 
         $this->fillNew($device->ospfv3Nbrs, $ospf_neighbors, $this->fetchAndFillNeighbor(...));
         $this->syncVrfContextModels($device, 'ospfv3Nbrs', $ospf_neighbors);
@@ -286,7 +286,7 @@ class Ospfv3 implements Module
      */
     private function fillNew(Collection $existing, Collection $models, callable $fill): void
     {
-        $existing_keys = $existing->map(fn (Keyable $model) => $model->getCompositeKey())->flip();
+        $existing_keys = $existing->map(fn (Keyable $model): int|string => $model->getCompositeKey())->flip();
 
         $models->reject(fn (Keyable $model) => $existing_keys->has($model->getCompositeKey()))
             ->each(fn ($model) => $fill($model));
@@ -328,7 +328,7 @@ class Ospfv3 implements Module
         }
 
         $ospf_port->ospfv3_area_id = $ospf_areas
-            ->firstWhere(fn (Ospfv3Area $area) => $area->context_name == $ospf_port->context_name
+            ->firstWhere(fn (Ospfv3Area $area): bool => $area->context_name == $ospf_port->context_name
                 && $area->ospfv3AreaId == $ospf_port->ospfv3IfAreaId)?->id;
 
         return $ospf_port;

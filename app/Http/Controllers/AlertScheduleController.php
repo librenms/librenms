@@ -42,11 +42,11 @@ class AlertScheduleController extends Controller
     private function scheduleResponse(AlertSchedule $alertSchedule): JsonResponse
     {
         $targets = $alertSchedule->devices()->get()
-            ->map(fn (Device $device) => ['id' => $device->device_id, 'text' => $device->display])
+            ->map(fn (Device $device): array => ['id' => $device->device_id, 'text' => $device->display])
             ->concat($alertSchedule->deviceGroups()->get()
-                ->map(fn (DeviceGroup $group) => ['id' => 'g' . $group->id, 'text' => $group->name]))
+                ->map(fn (DeviceGroup $group): array => ['id' => 'g' . $group->id, 'text' => $group->name]))
             ->concat($alertSchedule->locations()->get()
-                ->map(fn (Location $location) => ['id' => 'l' . $location->id, 'text' => $location->location]));
+                ->map(fn (Location $location): array => ['id' => 'l' . $location->id, 'text' => $location->location]));
 
         return response()->json(array_merge($alertSchedule->toArray(), [
             'targets' => $targets->values(),

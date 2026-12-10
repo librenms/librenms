@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\Rrd;
@@ -75,7 +77,7 @@ final class AppsPagesTest extends TestCase
 
         $this->get(route('apps.index', ['app' => 'drbd', 'instance' => 'alpha']))
             ->assertOk()
-            ->assertViewHas('applications', fn ($applications) => $applications->modelKeys() === [$visible->app_id]);
+            ->assertViewHas('applications', fn ($applications): bool => $applications->modelKeys() === [$visible->app_id]);
 
         $this->get(route('apps.index', ['app' => 'apache']))
             ->assertOk()

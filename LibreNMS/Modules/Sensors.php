@@ -217,7 +217,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
 
         return array_filter([
             'sensors' => $sensors->values()->all(),
-            'state_indexes' => $states->map(fn ($state) => (array) $state)->values()->all(),
+            'state_indexes' => $states->map(fn ($state): array => (array) $state)->values()->all(),
         ]);
     }
 
@@ -277,7 +277,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     private function convertValue(Sensor $sensor, mixed $raw): int|float|string|null
     {
         if ($sensor->sensor_class == 'state' && ! is_numeric($raw)) {
-            $state = $sensor->translations->first(fn (StateTranslation $state) => strcasecmp((string) $state->state_descr, (string) $raw) == 0);
+            $state = $sensor->translations->first(fn (StateTranslation $state): bool => strcasecmp((string) $state->state_descr, (string) $raw) == 0);
             $raw = $state === null ? $raw : $state->state_value;
         }
 
@@ -323,7 +323,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
 
     private function logStateChange(Sensor $sensor, int|float|string|null $value, int|float|string|null $previous): void
     {
-        $describe = fn ($state) => ($sensor->translations->firstWhere('state_value', $state)->state_descr ?? '#unamed state#') . " ($state)";
+        $describe = fn ($state): string => ($sensor->translations->firstWhere('state_value', $state)->state_descr ?? '#unamed state#') . " ($state)";
         $class = $sensor->classDescr();
 
         Eventlog::log("$class sensor $sensor->sensor_descr has changed from {$describe($previous)} to {$describe($value)}", $sensor->device_id, $class, Severity::Notice, $sensor->sensor_id);

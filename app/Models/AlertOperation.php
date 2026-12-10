@@ -69,7 +69,7 @@ class AlertOperation extends BaseModel
             'name' => $this->name,
             'default_operation_step_duration_seconds' => $this->default_operation_step_duration_seconds,
             'notifications_suppressed' => (bool) $this->notifications_suppressed,
-            'segments' => $this->segments->map(static fn (AlertOperationSegment $s) => $s->toApiArray())->values()->all(),
+            'segments' => $this->segments->map(static fn (AlertOperationSegment $s): array => $s->toApiArray())->values()->all(),
         ];
     }
 }

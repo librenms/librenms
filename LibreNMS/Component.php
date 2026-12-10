@@ -40,7 +40,10 @@ class Component
      * so that they can be modified but they can not be set as user attributes. We
      * also set their default values.
      */
-    private $reserved = [
+    /**
+     * @var array<string, int|string>
+     */
+    private array $reserved = [
         'type' => '',
         'label' => '',
         'status' => 0,
@@ -189,7 +192,7 @@ class Component
         return $return;
     }
 
-    public function createComponent($device_id, $type)
+    public function createComponent($device_id, $type): array
     {
         $component = \App\Models\Component::create(['device_id' => $device_id, 'type' => $type]);
 
@@ -222,7 +225,7 @@ class Component
      * @param  array  $updated  component arrays keyed by component id
      * @param  bool  $log  write the changes to the eventlog, turn off for values that change on every poll
      */
-    public function setComponentPrefs($device_id, $updated, bool $log = true)
+    public function setComponentPrefs($device_id, $updated, bool $log = true): bool
     {
         $updated = Arr::wrap($updated);
         \App\Models\Component::where('device_id', $device_id)
@@ -238,7 +241,7 @@ class Component
                 if ($component->isDirty()) {
                     // Log the update to the Eventlog.
                     $message = "Component $component->id has been modified: ";
-                    $message .= collect($component->getDirty())->map(fn ($value, $key) => "$key => $value")->implode(',');
+                    $message .= collect($component->getDirty())->map(fn ($value, $key): string => "$key => $value")->implode(',');
 
                     // If the Status has changed we need to add a log entry
                     if ($component->isDirty('status')) {
@@ -253,7 +256,7 @@ class Component
                 }
 
                 // update preferences
-                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr) => ! array_key_exists($attr, $this->reserved));
+                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr): bool => ! array_key_exists($attr, $this->reserved));
 
                 $invalid = $component->prefs->keyBy('id');
 

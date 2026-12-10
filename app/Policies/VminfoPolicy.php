@@ -30,15 +30,17 @@ class VminfoPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Vminfo $vminfo): bool
+    public function view(User $user, ?Vminfo $vminfo = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($vminfo->device_id, $user);
+            && ($vminfo === null || Permissions::canAccessDevice($vminfo->device_id, $user));
     }
 
     /**
@@ -47,6 +49,6 @@ class VminfoPolicy
     public function update(User $user, Vminfo $vminfo): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessDevice($vminfo->device_id, $user);
+            && $this->view($user, $vminfo);
     }
 }

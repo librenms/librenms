@@ -34,14 +34,16 @@ class Ospfv3NbrPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ospfv3Nbr $ospfv3Nbr): bool
+    public function view(User $user, ?Ospfv3Nbr $ospfv3Nbr = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($ospfv3Nbr->device_id, $user);
+            && ($ospfv3Nbr === null || Permissions::canAccessDevice($ospfv3Nbr->device_id, $user));
     }
 }

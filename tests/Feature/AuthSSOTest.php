@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AuthSSO.php
  *
@@ -37,7 +39,7 @@ final class AuthSSOTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    private $original_auth_mech = null;
+    private $original_auth_mech;
     private $server;
 
     protected function setUp(): void
@@ -153,9 +155,9 @@ final class AuthSSOTest extends DBTestCase
 
         // Retrieve it and validate the update was not persisted
         $dbuser = User::thisAuth()->where('username', $user)->firstOrNew();
-        $this->assertFalse($a->authSSOGetAttr(LibrenmsConfig::get('sso.realname_attr')) === $dbuser->realname);
+        $this->assertNotSame($dbuser->realname, $a->authSSOGetAttr(LibrenmsConfig::get('sso.realname_attr')));
         $this->assertFalse($dbuser->roles()->where('name', 'admin')->exists());
-        $this->assertFalse($a->authSSOGetAttr(LibrenmsConfig::get('sso.email_attr')) === $dbuser->email);
+        $this->assertNotSame($dbuser->email, $a->authSSOGetAttr(LibrenmsConfig::get('sso.email_attr')));
     }
 
     // Excercise general auth flow with updates enabled

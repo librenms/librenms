@@ -38,7 +38,7 @@ class FileCategorizer extends Categorizer
         parent::__construct($items);
 
         if (getenv('CIHELPER_DEBUG')) {
-            $this->setSkippable(fn ($item) => in_array($item, [
+            $this->setSkippable(fn ($item): bool => in_array($item, [
                 '.github/workflows/test.yml',
                 'LibreNMS/Util/CiHelper.php',
                 'LibreNMS/Util/FileCategorizer.php',
@@ -151,10 +151,9 @@ class FileCategorizer extends Categorizer
     /**
      * convert class name to os name
      *
-     * @param  string  $class
      * @return string|null
      */
-    private function osFromClass($class)
+    private function osFromClass(string $class)
     {
         preg_match_all('/[A-Z][a-z0-9]*/', $class, $segments);
         $osname = implode('-', array_map(strtolower(...), $segments[0]));

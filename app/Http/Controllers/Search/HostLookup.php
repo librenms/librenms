@@ -78,10 +78,10 @@ class HostLookup
 
         $interfaces = new SubnetLookup($this->user)->portsWithIps($allIps);
         $devices = Device::hasAccess($this->user)->whereIn('ip', $allIps->map(fn (IP $ip) => $ip->packed()))->get()
-            ->keyBy(fn (Device $device) => (string) IP::parse((string) $device->ip, true)?->compressed());
+            ->keyBy(fn (Device $device): string => (string) IP::parse((string) $device->ip, true)?->compressed());
 
         $macs = $allMacs->merge($entries->pluck('mac'))
-            ->merge($interfaces->map(fn (Port $port) => (string) $port->getRawOriginal('ifPhysAddress'))->values())
+            ->merge($interfaces->map(fn (Port $port): string => (string) $port->getRawOriginal('ifPhysAddress'))->values())
             ->unique()->diff(HostListQuery::JUNK_MACS)->values();
         $locations = $this->fdbLocations($macs)->groupBy('mac');
         $owners = Port::hasAccess($this->user)->isNotDeleted()->with('device')->whereIn('ifPhysAddress', $macs)->get()
