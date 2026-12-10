@@ -1207,6 +1207,11 @@
             "type": "array"
         },
         "bad_if": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1237,6 +1242,11 @@
             ]
         },
         "bad_if_regexp": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1251,6 +1261,11 @@
             }
         },
         "bad_ifalias_regexp": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1262,6 +1277,11 @@
             }
         },
         "bad_ifname_regexp": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1273,6 +1293,11 @@
             }
         },
         "bad_iftype": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1294,6 +1319,11 @@
             ]
         },
         "bad_ifoperstatus": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -1614,6 +1644,11 @@
             "type": "text"
         },
         "default_port_group": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "default": 0,
             "type": "select-dynamic",
             "group": "discovery",
@@ -2651,6 +2686,11 @@
             "type": "text"
         },
         "good_if": {
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [1, "1"]
+            },
             "type": "array",
             "group": "discovery",
             "section": "ports",
@@ -6486,6 +6526,214 @@
             "default": "includes/port-descr-parser.inc.php",
             "type": "text"
         },
+        "ports.default_group": {
+            "default": 0,
+            "type": "select-dynamic",
+            "options": {
+                "target": "port-group"
+            },
+            "validate": {
+                "value": "integer|zero_or_exists:port_groups,id"
+            },
+            "group": "discovery",
+            "section": "ports",
+            "order": 1,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.description_parser": {
+            "default": "includes/port-descr-parser.inc.php",
+            "type": "text"
+        },
+        "ports.exclude.empty_ifDescr": {
+            "default": true,
+            "type": "boolean",
+            "group": "discovery",
+            "section": "ports",
+            "order": 2,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.ifDescr": {
+            "default": [
+                "voip-null",
+                "virtual-",
+                "unrouted",
+                "eobc",
+                "lp0",
+                "-atm",
+                "faith0",
+                "container",
+                "async",
+                "plip",
+                "-physical",
+                "bluetooth",
+                "isatap",
+                "ras",
+                "qos",
+                "span rp",
+                "span sp",
+                "sslvpn",
+                "pppoe-",
+                "irtual",
+                "/^ng[0-9]+$/",
+                "/^sl[0-9]/"
+            ],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 3,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.ifName": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 4,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.ifAlias": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 5,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.ifType": {
+            "default": [
+                "voiceEncap",
+                "voiceFXO",
+                "voiceFXS",
+                "voiceOverAtm",
+                "voiceOverFrameRelay",
+                "voiceOverIp",
+                "ds0",
+                "ds1",
+                "ds3",
+                "sonet",
+                "atmSubInterface",
+                "aal5",
+                "mpls"
+            ],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 6,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.ifOperStatus": {
+            "default": [
+                "notPresent"
+            ],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 7,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.exclude.unmappable": {
+            "default": false,
+            "type": "boolean"
+        },
+        "ports.include.ifDescr": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 8,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.include.ifName": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 9,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.include.ifAlias": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 10,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.include.ifType": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 11,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.include.ifOperStatus": {
+            "default": [],
+            "type": "array",
+            "group": "discovery",
+            "section": "ports",
+            "order": 12,
+            "when": {
+                "setting": "ports.version",
+                "operator": "in",
+                "value": [2, "2"]
+            }
+        },
+        "ports.version": {
+            "default": 1,
+            "group": "discovery",
+            "section": "ports",
+            "order": 0,
+            "type": "select",
+            "options": {
+                "1": "1",
+                "2": "2"
+            }
+        },
         "ports_fdb_purge": {
             "default": 10,
             "units": "days",
@@ -6684,7 +6932,7 @@
             "type": "array",
             "group": "discovery",
             "section": "ports",
-            "order": 9
+            "order": 20
         },
         "rewrite_if_regexp": {
             "default": {
@@ -6697,7 +6945,7 @@
                 "value": "array",
                 "value.*": "is_regex"
             },
-            "order": 10
+            "order": 21
         },
         "routes_max_number": {
             "default": 1000,

@@ -2,6 +2,9 @@ os: ros
 text: 'Siemens Ruggedcom Switches (ROS)'
 type: network
 empty_ifdescr: true
+ports:
+    exclude:
+        empty_ifDescr: false
 icon: siemens
 mib_dir: ros
 discovery:

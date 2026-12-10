@@ -5,6 +5,7 @@ namespace LibreNMS\OS;
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
 use LibreNMS\OS;
+use LibreNMS\Ports\PortRows;
 use SnmpQuery;
 
 class CienaSds extends OS
@@ -203,5 +204,41 @@ class CienaSds extends OS
         }
 
         return $inventory;
+    }
+
+    /**
+     * @copyright  2020 Dan Baker, Lancaster-Lebanon IU13
+     */
+    public function pollPorts(array $knownPorts, bool $selected): array
+    {
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
+        if (! in_array($this->getDevice()->hardware, ['170-5170-905', '154-8700-930'], true)) {
+            return $ports;
+        }
+        $ports = array_column($ports, null, 'ifIndex');
+        $rows = SnmpQuery::walk('CIENA-CES-PM::cienaCesPmExtendedTxRxStatisticsBinEntry')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => $row) {
+            if (ctype_digit((string) $index) && isset($ports[$index - 900000])) {
+                $ports[$index - 900000] = PortRows::mapFields($row, [
+                    'ifHCInOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBytes',
+                    'ifHCInUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxPkts',
+                    'ifHCInMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxMcastPkts',
+                    'ifHCInBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBcastPkts',
+                    'ifHCOutOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBytes',
+                    'ifHCOutUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxPkts',
+                    'ifHCOutMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxMcastPkts',
+                    'ifHCOutBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBcastPkts',
+                    'ifInErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxCrcErrorPkts',
+                    'ifOutErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxCrcErrorPkts',
+                    'ifInDiscards' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinInDiscards',
+                ]) + $ports[$index - 900000];
+            }
+        }
+
+        return array_values($ports);
     }
 }

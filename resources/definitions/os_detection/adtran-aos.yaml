@@ -14,3 +14,7 @@ discovery:
         sysDescr: 'NetVanta'
 good_if:
     - EtsecBasedVirtualEthernet1
+ports:
+    include:
+        ifDescr:
+            - EtsecBasedVirtualEthernet1

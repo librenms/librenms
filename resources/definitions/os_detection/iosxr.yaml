@@ -33,3 +33,9 @@ bad_iftype:
     - macSecControlledIF
     - macSecUncontrolledIF
     - opticalChannel
+ports:
+    exclude:
+        ifType:
+            - macSecControlledIF
+            - macSecUncontrolledIF
+            - opticalChannel

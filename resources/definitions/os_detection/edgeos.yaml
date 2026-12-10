@@ -23,3 +23,10 @@ bad_if_regexp:
     - '/^loop[0-9]/'
     - '/^gre[0-9]/'
     - '/^gretap[0-9]/'
+ports:
+    exclude:
+        ifDescr:
+            - '/^npi[0-9]/'
+            - '/^loop[0-9]/'
+            - '/^gre[0-9]/'
+            - '/^gretap[0-9]/'

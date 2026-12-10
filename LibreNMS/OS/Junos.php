@@ -49,6 +49,7 @@ use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS\Traits\EntityMib;
+use LibreNMS\Ports\PortRows;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -601,5 +602,56 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         Bgp::shiftInetAddress($parts, intdiv(count($parts), 2)); // local address
 
         return Bgp::shiftInetAddress($parts, 0, $zone);
+    }
+
+    /**
+     * @author     Ruslan Magomedov <rmagomedov.iam@yahoo.com>
+     * @copyright  2019 Ruslan Magomedov
+     */
+    public function discoverPorts(): array
+    {
+        $ports = parent::discoverPorts();
+        $rows = SnmpQuery::enumStrings()
+            ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus')->throwIfFailed()->valuesByIndex();
+
+        return $this->withVirtualChassisPorts($ports, $rows);
+    }
+
+    public function pollPorts(array $knownPorts, bool $selected): array
+    {
+        if ($knownPorts === []) {
+            return [];
+        }
+
+        $ports = parent::pollPorts($knownPorts, $selected);
+        $rows = SnmpQuery::enumStrings()
+            ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable')->throwIfFailed()->valuesByIndex();
+
+        return PortRows::forKnownPorts($this->withVirtualChassisPorts($ports, $rows), $knownPorts);
+    }
+
+    private function withVirtualChassisPorts(array $ports, array $rows): array
+    {
+        $ports = array_column($ports, null, 'ifIndex');
+        foreach ($rows as $key => $row) {
+            $key = str_replace('"', '', $key);
+            if (preg_match('#^(\d{1,2})\.vcp-255/(\d)/(\d{1,2})$#', $key, $match)) {
+                $index = sprintf('100%02d%d%02d', $match[1], $match[2], $match[3]);
+                $ports[$index] = ['ifIndex' => (int) $index, 'ifName' => "fpc$key", 'ifDescr' => "fpc$key", 'ifType' => 'vcp']
+                    + PortRows::mapFields($row, [
+                        'ifHCInOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInOctets',
+                        'ifHCOutOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutOctets',
+                        'ifHCInUcastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInPkts',
+                        'ifHCOutUcastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutPkts',
+                        'ifInMulticastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInMcasts',
+                        'ifOutMulticastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutMcasts',
+                        'ifInErrors' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInCRCAlignErrors',
+                        'ifAdminStatus' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortAdminStatus',
+                        'ifOperStatus' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus',
+                    ]);
+            }
+        }
+
+        return array_values($ports);
     }
 }

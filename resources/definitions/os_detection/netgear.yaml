@@ -4,6 +4,10 @@ type: network
 ifname: true
 bad_if:
     - cpu
+ports:
+    exclude:
+        ifDescr:
+            - cpu
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_mempool, text: 'Memory Usage' }
