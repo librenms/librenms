@@ -48,6 +48,16 @@ class Field
     }
 
     /**
+     * A value stored as a code and shown as a name, filters accept the names.
+     *
+     * @param  array<string, int|string>  $values  API name => stored value
+     */
+    public static function named(string $name, string $column, array $values): NamedValueField
+    {
+        return new NamedValueField($name, $column, $values);
+    }
+
+    /**
      * A computed value, it has no column so it can't be sorted or filtered.
      * The closure belongs to the resource, such as $this->getLabel(...).
      *
