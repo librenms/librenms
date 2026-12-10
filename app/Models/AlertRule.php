@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use LibreNMS\Enum\AlertState;
 
 /**
@@ -67,6 +68,15 @@ class AlertRule extends BaseModel
             $rule->devices()->detach();
             $rule->groups()->detach();
             $rule->locations()->detach();
+
+            // a schedule left with no rules would apply to all rules, so remove it instead
+            foreach ($rule->maintenanceSchedules()->withCount('alertRules')->get() as $schedule) {
+                if ($schedule->alert_rules_count <= 1) {
+                    $schedule->delete();
+                } else {
+                    $schedule->alertRules()->detach($rule->id);
+                }
+            }
         });
     }
 
@@ -193,6 +203,16 @@ class AlertRule extends BaseModel
     public function templateMaps(): HasMany
     {
         return $this->hasMany(AlertTemplateMap::class, 'alert_rule_id');
+    }
+
+    /**
+     * Maintenance schedules limited to this rule
+     *
+     * @return MorphToMany<\App\Models\AlertSchedule, $this>
+     */
+    public function maintenanceSchedules(): MorphToMany
+    {
+        return $this->morphToMany(AlertSchedule::class, 'alert_schedulable', 'alert_schedulables', 'alert_schedulable_id', 'schedule_id');
     }
 
     /**

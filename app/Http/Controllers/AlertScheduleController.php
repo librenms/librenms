@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AlertScheduleRequest;
+use App\Models\AlertRule;
 use App\Models\AlertSchedule;
 use App\Models\Device;
 use App\Models\DeviceGroup;
@@ -50,6 +51,8 @@ class AlertScheduleController extends Controller
 
         return response()->json(array_merge($alertSchedule->toArray(), [
             'targets' => $targets->values(),
+            'rules' => $alertSchedule->alertRules()->get(['alert_rules.id', 'alert_rules.name'])
+                ->map(fn (AlertRule $rule) => ['id' => $rule->id, 'text' => $rule->name])->values(),
         ]));
     }
 
@@ -131,12 +134,14 @@ class AlertScheduleController extends Controller
         }
 
         [$devices, $groups, $locations] = $this->parseTargets($validated['maps']);
+        $rules = array_map(intval(...), $validated['rules'] ?? []);
 
-        DB::transaction(function () use ($alertSchedule, $devices, $groups, $locations): void {
+        DB::transaction(function () use ($alertSchedule, $devices, $groups, $locations, $rules): void {
             $alertSchedule->save();
             $alertSchedule->devices()->sync($devices);
             $alertSchedule->deviceGroups()->sync($groups);
             $alertSchedule->locations()->sync($locations);
+            $alertSchedule->alertRules()->sync($rules);
         });
 
         if ($alertSchedule->notes && UserPref::getPref($request->user(), 'add_schedule_note_to_device')) {

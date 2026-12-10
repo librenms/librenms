@@ -217,6 +217,9 @@ Input (JSON):
   Without this field, LibreNMS uses the device group name
 - `behavior`: *optional* - id of maintenance behavior desired
   Defaults to alert.scheduled_maintenance_default_behavior if omitted
+- `rules`: *optional* - list of alert rule ids to limit the maintenance to,
+  eg: `[12, 15]`. Other alert rules are not affected. Without this field
+  the maintenance applies to all alert rules
 - `notes`: *optional* - Some description for the Maintenance
 - `start`: *optional* - start time of Maintenance in full format `Y-m-d H:i:00`
   eg: 2022-08-01 22:45:00

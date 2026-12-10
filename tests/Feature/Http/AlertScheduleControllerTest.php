@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Http;
 
+use App\Models\AlertRule;
 use App\Models\AlertSchedule;
 use App\Models\Device;
 use App\Models\DeviceGroup;
@@ -103,6 +104,72 @@ final class AlertScheduleControllerTest extends TestCase
         $this->assertEquals([$device->device_id], $schedule->devices()->pluck('devices.device_id')->all());
         $this->assertEquals([$group->id], $schedule->deviceGroups()->pluck('device_groups.id')->all());
         $this->assertEquals([$location->id], $schedule->locations()->pluck('locations.id')->all());
+    }
+
+    public function testStoreLimitsScheduleToAlertRules(): void
+    {
+        $device = Device::factory()->create();
+        $rule = AlertRule::factory()->create();
+
+        $response = $this->actingAs($this->admin())
+            ->postJson(route('alert-schedule.store'), [
+                'title' => 'Cellular works',
+                'behavior' => MaintenanceBehavior::MuteAlerts->value,
+                'start' => '2026-10-02 12:00',
+                'end' => '2026-10-02 14:00',
+                'maps' => [$device->device_id],
+                'rules' => [$rule->id],
+            ])
+            ->assertCreated();
+
+        $schedule = AlertSchedule::findOrFail($response->json('schedule_id'));
+        $this->assertEquals([$rule->id], $schedule->alertRules()->pluck('alert_rules.id')->all());
+        $this->assertEquals([$device->device_id], $schedule->devices()->pluck('devices.device_id')->all());
+
+        $this->actingAs($this->admin())
+            ->getJson(route('alert-schedule.edit', $schedule))
+            ->assertOk()
+            ->assertJsonPath('rules.0.id', $rule->id)
+            ->assertJsonPath('rules.0.text', $rule->name);
+    }
+
+    public function testUpdateWithoutRulesAppliesToAllRules(): void
+    {
+        $device = Device::factory()->create();
+        $rule = AlertRule::factory()->create();
+        $schedule = AlertSchedule::factory()->create();
+        $schedule->devices()->attach($device);
+        $schedule->alertRules()->attach($rule);
+
+        $this->actingAs($this->admin())
+            ->putJson(route('alert-schedule.update', $schedule), [
+                'title' => 'All rules',
+                'behavior' => MaintenanceBehavior::SkipAlerts->value,
+                'start' => '2026-10-02 12:00',
+                'end' => '2026-10-02 14:00',
+                'maps' => [$device->device_id],
+                'rules' => [],
+            ])
+            ->assertOk();
+
+        $this->assertTrue($schedule->alertRules()->doesntExist());
+    }
+
+    public function testStoreRejectsUnknownAlertRule(): void
+    {
+        $device = Device::factory()->create();
+
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-schedule.store'), [
+                'title' => 'Bad rule',
+                'behavior' => MaintenanceBehavior::MuteAlerts->value,
+                'start' => '2026-10-02 12:00',
+                'end' => '2026-10-02 14:00',
+                'maps' => [$device->device_id],
+                'rules' => [999999],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rules.0');
     }
 
     public function testStoreRecurringSchedule(): void
@@ -398,5 +465,26 @@ final class AlertScheduleControllerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('rows.0.title', 'Muted window')
             ->assertJsonPath('rows.0.behavior', MaintenanceBehavior::MuteAlerts->descr());
+    }
+
+    public function testTableShowsRuleCountForLimitedSchedules(): void
+    {
+        $schedule = AlertSchedule::factory()->create([
+            'title' => 'Cellular works',
+            'behavior' => MaintenanceBehavior::MuteAlerts,
+        ]);
+        $schedule->alertRules()->attach([
+            AlertRule::factory()->create(['name' => 'BGP down'])->id,
+            AlertRule::factory()->create(['name' => 'Signal <low>'])->id,
+        ]);
+
+        $behavior = $this->actingAs($this->admin())
+            ->postJson('/ajax/table/alert-schedule', ['searchPhrase' => 'Cellular works'])
+            ->assertOk()
+            ->json('rows.0.behavior');
+
+        $this->assertStringStartsWith(MaintenanceBehavior::MuteAlerts->descr(), $behavior);
+        $this->assertStringContainsString('(2 rules)', $behavior);
+        $this->assertStringContainsString('BGP down, Signal &lt;low&gt;', $behavior);
     }
 }
