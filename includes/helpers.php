@@ -35,7 +35,7 @@ if (! function_exists('d_echo')) {
      * @param  string|array|float|int  $text  The error message or array to print
      * @param  string  $no_debug_text  Text to print if debug is disabled
      */
-    function d_echo($text, $no_debug_text = null)
+    function d_echo($text, $no_debug_text = null): void
     {
         if (Laravel::isBooted()) {
             \Log::debug(is_string($text) ? rtrim($text) : $text);

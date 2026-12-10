@@ -53,6 +53,6 @@ class BgpPeerPolicy
     public function update(User $user, ?BgpPeer $bgpPeer = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($bgpPeer === null || Permissions::canAccessDevice($bgpPeer->device_id, $user));
+            && (! $bgpPeer instanceof BgpPeer || Permissions::canAccessDevice($bgpPeer->device_id, $user));
     }
 }

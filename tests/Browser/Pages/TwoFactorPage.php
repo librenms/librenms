@@ -56,7 +56,7 @@ class TwoFactorPage extends Page
      *
      * @return array
      */
-    public function elements()
+    public function elements(): array
     {
         return [
             '@input' => '#twofactor',

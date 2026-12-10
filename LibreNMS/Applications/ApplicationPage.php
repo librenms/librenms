@@ -59,7 +59,7 @@ final class ApplicationPage
         $this->graphs[] = [
             'title' => $title,
             'type' => $type,
-            'vars' => array_filter($vars, fn ($value) => $value !== null),
+            'vars' => array_filter($vars, fn ($value): bool => $value !== null),
             'anchor' => $anchor,
         ];
     }
@@ -116,6 +116,6 @@ final class ApplicationPage
 
     public function hasContent(): bool
     {
-        return $this->graphs || $this->tables || $this->content || $this->details || $this->text;
+        return $this->graphs || $this->tables || $this->content instanceof Htmlable || $this->details || $this->text;
     }
 }

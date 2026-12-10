@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AlertOperationRunAlertsTest.php
  *
@@ -575,7 +577,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
         ]);
 
-        $keep = Processor::factory()->for($context['device'])->create([
+        Processor::factory()->for($context['device'])->create([
             'processor_index' => '1',
             'processor_type' => 'hr',
             'processor_usage' => 95,

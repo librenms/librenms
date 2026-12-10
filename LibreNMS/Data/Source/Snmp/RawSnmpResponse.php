@@ -145,7 +145,7 @@ class RawSnmpResponse extends SnmpResponse
         return $newResponse;
     }
 
-    public function __sleep()
+    public function __sleep(): array
     {
         return ['raw', 'exitCode', 'stderr', 'command', 'values', 'errorMessage'];
     }

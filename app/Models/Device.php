@@ -185,7 +185,7 @@ class Device extends BaseModel
     public function getVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->isContextWalked())
             ->pluck('context_name')
             ->prepend('')
             ->unique()
@@ -338,7 +338,7 @@ class Device extends BaseModel
     {
         $deviceOutage = $this->getCurrentOutage();
 
-        if ($deviceOutage) {
+        if ($deviceOutage instanceof DeviceOutage) {
             return Carbon::createFromTimestamp((int) $deviceOutage->going_down);
         }
 

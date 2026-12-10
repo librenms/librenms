@@ -50,7 +50,7 @@ class ComponentPolicy
     public function update(User $user, ?Component $component = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($component === null || $this->view($user, $component));
+            && (! $component instanceof Component || $this->view($user, $component));
     }
 
     /**
@@ -60,6 +60,6 @@ class ComponentPolicy
     public function delete(User $user, ?Component $component = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($component === null || $this->view($user, $component));
+            && (! $component instanceof Component || $this->view($user, $component));
     }
 }

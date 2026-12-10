@@ -60,7 +60,7 @@ class Plugins
      *
      * @return bool
      */
-    public static function start()
+    public static function start(): bool
     {
         if (! is_null(self::$plugins)) {
             return false;
@@ -159,7 +159,7 @@ class Plugins
      * @param  string  $hook  Name of the hook to get count for
      * @return int|bool
      */
-    public static function countHooks($hook)
+    public static function countHooks($hook): int|bool
     {
         // count all plugins implementing a specific hook
         self::start();
@@ -215,7 +215,7 @@ class Plugins
      *
      * @return int
      */
-    public static function count()
+    public static function count(): int
     {
         self::start();
 

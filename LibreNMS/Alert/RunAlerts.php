@@ -264,7 +264,7 @@ class RunAlerts
         return $obj;
     }
 
-    public function clearStaleAlerts()
+    public function clearStaleAlerts(): void
     {
         $sql = 'SELECT `alerts`.`id` AS `alert_id`, `devices`.`hostname` AS `hostname` FROM `alerts` LEFT JOIN `devices` ON `alerts`.`device_id`=`devices`.`device_id`  RIGHT JOIN `alert_rules` ON `alerts`.`rule_id`=`alert_rules`.`id` WHERE `alerts`.`state`!=' . AlertState::CLEAR . ' AND `devices`.`hostname` IS NULL';
         foreach (dbFetchRows($sql) as $alert) {
@@ -282,7 +282,7 @@ class RunAlerts
      * @param  int  $rule  Rule-ID
      * @return bool
      */
-    public function isRuleValid($device_id, $rule)
+    public function isRuleValid($device_id, $rule): bool
     {
         if (empty($this->rulescache[$device_id])) {
             foreach (AlertRule::enabled()->forDevice(DeviceCache::get($device_id))->get() as $chk) {
@@ -302,7 +302,7 @@ class RunAlerts
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
      * @return bool
      */
-    public function issueAlert($alert, ?array $transportOverride = null)
+    public function issueAlert($alert, ?array $transportOverride = null): bool
     {
         $rule = AlertRule::query()->find($alert['rule_id']);
 
@@ -315,7 +315,7 @@ class RunAlerts
             ->orderBy('id')
             ->get();
         if ($recovering) {
-            $faults = $faults->filter(fn (AlertFault $fault) => (int) $fault->alerted !== 0)->values();
+            $faults = $faults->filter(fn (AlertFault $fault): bool => (int) $fault->alerted !== 0)->values();
         }
 
         $perEntity = $rule !== null && AlertUtil::shouldNotifyPerEntity($rule, $faults->count());
@@ -336,7 +336,7 @@ class RunAlerts
                     $alert['details']['contacts'] = AlertUtil::getContacts($rows);
                 }
                 $notes = $faults->where('state', AlertState::ACKNOWLEDGED)
-                    ->pluck('note')->filter(fn ($note) => trim((string) $note) !== '')->uniqueStrict()->all();
+                    ->pluck('note')->filter(fn ($note): bool => trim((string) $note) !== '')->uniqueStrict()->all();
                 if ($notes !== []) {
                     $alert['note'] = implode(PHP_EOL, $notes);
                 }
@@ -402,11 +402,11 @@ class RunAlerts
             if ($problemState) {
                 $notifiedIds = $perEntity
                     ? array_values(array_filter(array_map(
-                        static fn ($unit) => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
+                        static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
                         $units
                     )))
-                    : $faults->filter(fn (AlertFault $fault) => (int) $fault->state !== AlertState::ACKNOWLEDGED)
-                        ->pluck('id')->map(static fn ($id) => (int) $id)->all();
+                    : $faults->filter(fn (AlertFault $fault): bool => (int) $fault->state !== AlertState::ACKNOWLEDGED)
+                        ->pluck('id')->map(static fn ($id): int => (int) $id)->all();
                 if ($notifiedIds !== []) {
                     AlertFault::query()->whereIn('id', $notifiedIds)->update(['alerted' => (int) $alert['state']]);
                 }
@@ -417,7 +417,7 @@ class RunAlerts
                 ? $faults->where('state', AlertState::ACKNOWLEDGED)
                     ->where('alerted', '!=', AlertState::ACKNOWLEDGED)->pluck('id')->all()
                 : array_values(array_filter(array_map(
-                    static fn ($unit) => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
+                    static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
                     $units
                 )));
             if ($ackIds !== []) {
@@ -445,7 +445,7 @@ class RunAlerts
                 ->where('state', AlertState::RECOVERED)
                 ->orderBy('id')
                 ->get();
-            $notifiedRecovered = $recovered->filter(fn (AlertFault $fault) => (int) $fault->alerted !== 0);
+            $notifiedRecovered = $recovered->filter(fn (AlertFault $fault): bool => (int) $fault->alerted !== 0);
 
             // Per-entity rules notify each recovered entity as it clears. Grouped rules
             // send a single recovery when the aggregate alert is RECOVERED.
@@ -510,7 +510,7 @@ class RunAlerts
         }
     }
 
-    public function loadAlerts($where)
+    public function loadAlerts($where): array
     {
         $this->rulescache = []; // rule mappings may change between passes
         $alerts = [];
@@ -867,7 +867,7 @@ class RunAlerts
     }
 
     // Log alert event
-    public function alertLog($result, $obj, $transport)
+    public function alertLog($result, $obj, $transport): void
     {
         $prefix = [
             AlertState::RECOVERED => 'recovery',
@@ -904,7 +904,7 @@ class RunAlerts
      * @param  int  $device  Device-ID
      * @return bool
      */
-    public function isParentDown($device)
+    public function isParentDown($device): bool
     {
         $parent_count = dbFetchCell('SELECT count(*) from `device_relationships` WHERE `child_device_id` = ?', [$device]);
         if (! $parent_count) {

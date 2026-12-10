@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BasicApiTest.php
  *
@@ -202,7 +204,7 @@ final class BasicApiTest extends DBTestCase
         /** @var User $user */
         $user = User::factory()->admin()->create();
         $token = $user->createToken('test');
-        $device = Device::factory()->create();
+        Device::factory()->create();
 
         [$id, $secret] = explode('|', $token->plainTextToken, 2);
 

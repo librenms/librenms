@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\LibrenmsConfig;
@@ -195,10 +197,10 @@ final class FdbTableTest extends DBTestCase
     public function testNumericLookingMacsAreMatchedIndependentlyOnRediscovery(): void
     {
         $macs = ['000000000e01', '000000000e02'];
-        $this->discover(fn () => array_map(fn ($mac) => $this->fdb($mac, 0), $macs));
+        $this->discover(fn (): array => array_map(fn ($mac): PortsFdb => $this->fdb($mac, 0), $macs));
         $ids = $this->device->portsFdb()->orderBy('ports_fdb_id')->pluck('ports_fdb_id')->all();
 
-        $this->discover(fn () => array_map(fn ($mac) => $this->fdb($mac, 0), $macs));
+        $this->discover(fn (): array => array_map(fn ($mac): PortsFdb => $this->fdb($mac, 0), $macs));
 
         $this->assertCount(2, $ids);
         $this->assertSame($ids, $this->device->portsFdb()->orderBy('ports_fdb_id')->pluck('ports_fdb_id')->all());
@@ -692,7 +694,7 @@ final class FdbTableTest extends DBTestCase
         $this->device->os = $os;
         $this->device->save();
 
-        $this->app->bind(SnmpQueryBuilder::class, fn () => $this->fakeSnmp($walks));
+        $this->app->bind(SnmpQueryBuilder::class, fn (): SnmpQueryBuilder => $this->fakeSnmp($walks));
 
         $deviceArray = $this->device->toArray();
 

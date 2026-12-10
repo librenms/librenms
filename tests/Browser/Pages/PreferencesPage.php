@@ -55,7 +55,7 @@ class PreferencesPage extends Page
      *
      * @return array
      */
-    public function elements()
+    public function elements(): array
     {
         return [
             '@type' => 'select[name=twofactortype]',

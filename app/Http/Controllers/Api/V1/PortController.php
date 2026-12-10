@@ -8,8 +8,10 @@ use App\Http\Requests\Api\V1\ResourceRequest;
 use App\Http\Resources\Api\V1\PortResource;
 use App\Http\Resources\Api\V1\ResourceCollection;
 use App\Models\Device;
+use App\Models\Ipv4Mac;
 use App\Models\IsisAdjacency;
 use App\Models\Port;
+use App\Models\PortsFdb;
 use Illuminate\Http\JsonResponse;
 
 class PortController extends Controller
@@ -20,7 +22,7 @@ class PortController extends Controller
     public function index(ResourceRequest $request, ?Device $device = null): ResourceCollection
     {
         $this->authorize('viewAny', Port::class);
-        if ($device) {
+        if ($device instanceof Device) {
             $this->authorize('view', $device);
         }
         $request->allowIncludes(['device']);
@@ -73,14 +75,39 @@ class PortController extends Controller
     /**
      * The local port of an IS-IS adjacency, for the adjacency's port relationship.
      */
-    /**
-     * An adjacency without a port is an empty to-one relationship, JSON:API answers that with null data.
-     */
     public function showForIsisAdjacency(ResourceRequest $request, IsisAdjacency $isisAdjacency): PortResource|JsonResponse
     {
         $this->authorize('view', $isisAdjacency);
 
-        if ($isisAdjacency->port === null) {
+        return $this->showRelated($request, $isisAdjacency->port);
+    }
+
+    /**
+     * The port an FDB entry was learned on, for the entry's port relationship.
+     */
+    public function showForFdbEntry(ResourceRequest $request, PortsFdb $fdbEntry): PortResource|JsonResponse
+    {
+        $this->authorize('view', $fdbEntry);
+
+        return $this->showRelated($request, $fdbEntry->port);
+    }
+
+    /**
+     * The port an ARP entry was learned on, for the entry's port relationship.
+     */
+    public function showForArpEntry(ResourceRequest $request, Ipv4Mac $arpEntry): PortResource|JsonResponse
+    {
+        $this->authorize('view', $arpEntry);
+
+        return $this->showRelated($request, $arpEntry->port);
+    }
+
+    /**
+     * A missing port is an empty to-one relationship, JSON:API answers that with null data.
+     */
+    private function showRelated(ResourceRequest $request, ?Port $port): PortResource|JsonResponse
+    {
+        if (! $port instanceof Port) {
             $request->allowIncludes(['device']);
 
             return response()->json([
@@ -90,6 +117,6 @@ class PortController extends Controller
             ]);
         }
 
-        return $this->show($request, $isisAdjacency->port);
+        return $this->show($request, $port);
     }
 }

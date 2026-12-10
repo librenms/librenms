@@ -132,7 +132,7 @@ class Availability
 
         $availabilities = [];
         foreach ($durations as $duration) {
-            $found_outages = $outages->filter(fn (DeviceOutage $outage) => $outage->up_again === null || $outage->up_again >= $now - $duration);
+            $found_outages = $outages->filter(fn (DeviceOutage $outage): bool => $outage->up_again === null || $outage->up_again >= $now - $duration);
             $availabilities[$duration] = self::calculate($device, $found_outages, $duration, $now, $precision);
         }
 

@@ -53,7 +53,7 @@ class Ipmitool
     public static function init(?Device $device = null, ?IpmiConfig $config = null): ?self
     {
         $device ??= DeviceCache::getPrimary();
-        if ($config === null && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
+        if (! $config instanceof IpmiConfig && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
             return null;
         }
 

@@ -242,7 +242,7 @@ class LegacyUserProvider implements UserProvider
     /**
      * @inheritDoc
      */
-    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false)
+    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false): void
     {
         // TODO: NEEDS TO BE VERIFIED CORRECT SOLUTION
         if (! $user instanceof User || ! isset($credentials['password']) || empty($user->getAuthPassword())) {

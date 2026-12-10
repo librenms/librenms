@@ -74,7 +74,7 @@ class Schema
     private static function getMigrationFiles()
     {
         return collect(glob(base_path('database/migrations/') . '*.php'))
-            ->map(fn ($migration_file) => basename($migration_file, '.php'));
+            ->map(fn ($migration_file): string => basename($migration_file, '.php'));
     }
 
     /**
@@ -198,7 +198,7 @@ class Schema
         return $all[$target] ?? false;
     }
 
-    private function findPathRecursive(array $tables, $target, $history = [])
+    private function findPathRecursive(array $tables, $target, $history = []): array|bool
     {
         $relationships = $this->getTableRelationships();
 
@@ -231,7 +231,7 @@ class Schema
                     }
                 }
             } else {
-                $relations = array_keys(array_filter($relationships, fn ($related) => in_array($table, $related)));
+                $relations = array_keys(array_filter($relationships, fn ($related): bool => in_array($table, $related)));
 
                 d_echo("Dead end at $table, searching for relationships " . json_encode($relations) . PHP_EOL);
                 $recurse = $this->findPathRecursive($relations, $target, array_merge($history, $tables));
@@ -249,7 +249,7 @@ class Schema
         if (! isset($this->relationships)) {
             $schema = $this->getSchema();
 
-            $relations = array_column(array_map(function ($table, $data) {
+            $relations = array_column(array_map(function ($table, $data): array {
                 $columns = array_column($data['Columns'], 'Field');
 
                 $related = array_filter(array_map(function ($column) use ($table) {
@@ -347,7 +347,7 @@ class Schema
             }
 
             $keys = DB::connection($connection)->select(DB::raw("SHOW INDEX FROM `$table`")->getValue(DB::connection($connection)->getQueryGrammar()));
-            usort($keys, fn ($a, $b) => $a->Key_name <=> $b->Key_name);
+            usort($keys, fn ($a, $b): int => $a->Key_name <=> $b->Key_name);
             foreach ($keys as $key) {
                 $key_name = $key->Key_name;
                 if (isset($output[$table]['Indexes'][$key_name])) {

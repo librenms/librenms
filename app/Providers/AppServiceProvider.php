@@ -188,7 +188,7 @@ class AppServiceProvider extends ServiceProvider
         ], $sensor_types));
     }
 
-    private function registerGeocoder()
+    private function registerGeocoder(): void
     {
         $this->app->alias(Geocoder::class, 'geocoder');
         $this->app->bind(Geocoder::class, function ($app) {
@@ -216,7 +216,7 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    private function bootCustomValidators()
+    private function bootCustomValidators(): void
     {
         Validator::extend('alpha_space', fn ($attribute, $value) => preg_match('/^[\w\s]+$/u', (string) $value));
 

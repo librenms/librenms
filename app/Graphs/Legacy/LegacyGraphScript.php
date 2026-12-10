@@ -62,7 +62,7 @@ final readonly class LegacyGraphScript
     {
         $files = glob(base_path("includes/html/graphs/$type/*.inc.php")) ?: [];
 
-        return array_values(array_diff(array_map(fn (string $file) => basename($file, '.inc.php'), $files), ['auth']));
+        return array_values(array_diff(array_map(fn (string $file): string => basename($file, '.inc.php'), $files), ['auth']));
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class LegacyGraphScript
      */
     public function runAuth(?Device $device, ?Port $port, array $vars): LegacyAuthResult
     {
-        if ($device) {
+        if ($device instanceof Device) {
             DeviceCache::setPrimary($device->device_id);
         }
 
@@ -86,10 +86,10 @@ final readonly class LegacyGraphScript
             'auth' => app(GraphAccess::class)->guestAllowed(),
         ]);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $device = $this->deviceFromScope($scope);
 
-            if ($device) {
+            if ($device instanceof Device) {
                 DeviceCache::setPrimary($device->device_id);
             }
         }

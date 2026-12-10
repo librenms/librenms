@@ -75,7 +75,7 @@ class PatchApply extends LnmsCommand
             $this->afterPatchChanges($applied);
             $this->offerMigrations($applied);
 
-            $prs = implode(' ', array_map(fn (Patch $patch) => $patch->pr, $applied));
+            $prs = implode(' ', array_map(fn (Patch $patch): int => $patch->pr, $applied));
             $this->newLine();
             $this->line(trans('commands.patch:apply.remove_hint', ['prs' => $prs]));
         }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Jobs;
 
 use App\Actions\Device\AddFoundDeviceResult;
@@ -51,8 +53,8 @@ final class ScanNetworksTest extends TestCase
     #[TestDox('Runs on a poller of the poller group the devices are added to')]
     public function testQueue(): void
     {
-        $this->assertSame('discovery', (new ScanNetworks('scan'))->queue);
-        $this->assertSame('discovery-2', (new ScanNetworks('scan', pollerGroup: 2))->queue);
+        $this->assertSame('discovery', new ScanNetworks('scan')->queue);
+        $this->assertSame('discovery-2', new ScanNetworks('scan', pollerGroup: 2)->queue);
     }
 
     #[TestDox('Only plain values are queued, not the SNMP credentials')]

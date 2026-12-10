@@ -163,7 +163,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     private function rrdTagFilter(array &$tags): array
     {
-        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag) => str_starts_with($tag, 'rrd_'));
+        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag): bool => str_starts_with($tag, 'rrd_'));
 
         $tags = $filteredTags; // Update the original array with remaining tags
 
@@ -185,6 +185,6 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     public function getStats(): Collection
     {
-        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store) => [$store->getName() => $store->getStats()]);
+        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store): array => [$store->getName() => $store->getStats()]);
     }
 }

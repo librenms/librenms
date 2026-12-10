@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\TimeSeries\LegacyMetric;
@@ -141,7 +143,7 @@ class RrdFileResolverTest extends TestCase
     {
         $metric = new MetricIdentity('processor', ['hostname' => 'localhost', 'type' => 'hr', 'index' => 1]);
 
-        $paths = array_map(fn (RrdPath $path) => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
+        $paths = array_map(fn (RrdPath $path): string => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
 
         $this->assertSame(['localhost/processor-hr-1.rrd'], $paths);
     }

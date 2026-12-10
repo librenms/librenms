@@ -106,7 +106,6 @@ class BashCompletionCommand extends Command
 
     /**
      * @param  string  $current
-     * @param  string  $previous
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */
@@ -131,7 +130,7 @@ class BashCompletionCommand extends Command
         return false;
     }
 
-    private function parseOption(InputOption $def)
+    private function parseOption(InputOption $def): array
     {
         $opts = [];
 
@@ -160,7 +159,7 @@ class BashCompletionCommand extends Command
 
         // handle : silliness
         if (Str::contains($partial, ':')) {
-            $completions = $completions->map(fn ($cmd) => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
+            $completions = $completions->map(fn ($cmd): string => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
         }
 
         return $completions;
@@ -231,7 +230,7 @@ class BashCompletionCommand extends Command
     {
         if ($option && preg_match('/\[(.+)\]/', $option->getDescription(), $values)) {
             return collect(explode(',', $values[1]))
-                ->map(fn ($value) => trim($value))
+                ->map(fn ($value): string => trim($value))
                 ->filter(fn ($value): bool => empty($partial) || Str::startsWith($value, $partial));
         }
 

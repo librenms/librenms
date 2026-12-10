@@ -172,7 +172,7 @@ class Xdsl implements Module
                 continue;
             }
 
-            if ($datastore) {
+            if ($datastore instanceof DataStorageInterface) {
                 $this->storeAdsl($portAdsl, $data, (int) $ifIndex, $os, $datastore);
                 Log::info(' ADSL(' . $portAdsl->adslLineCoding . '/' . Number::formatSi($portAdsl->adslAtucChanCurrTxRate, 2, 3, 'bps') . '/' . Number::formatSi($portAdsl->adslAturChanCurrTxRate, 2, 0, 'bps') . ') ');
             }
@@ -215,7 +215,7 @@ class Xdsl implements Module
 
             $portVdsl->fill($data); // fill oids that are one to one
 
-            if ($datastore) {
+            if ($datastore instanceof DataStorageInterface) {
                 $this->storeVdsl($portVdsl, $data, (int) $ifIndex, $os, $datastore);
                 Log::info(' VDSL(' . PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()) . '/' . Number::formatSi($portVdsl->xdsl2LineStatusAttainableRateDs, 2, 0, 'bps') . '/' . Number::formatSi($portVdsl->xdsl2LineStatusAttainableRateUs, 2, 0, 'bps') . ') ');
             }

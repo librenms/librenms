@@ -73,7 +73,7 @@ class GraphsController extends Controller implements DeviceTab
 
         // graphs are grouped by the section of their graph type
         $groups = $device->graphs()->orderBy('graph')->pluck('graph')
-            ->groupBy(fn ($graph) => strtolower((string) LibrenmsConfig::get("graph_types.device.$graph.section")))
+            ->groupBy(fn ($graph): string => strtolower((string) LibrenmsConfig::get("graph_types.device.$graph.section")))
             ->forget('');
 
         $group = $request->string('group')->value();

@@ -39,7 +39,7 @@ class FdbTable implements Module
         $device = $os->getDevice();
 
         $rows = $os->discoverFdbTable()
-            ->filter(fn (PortsFdb $fdb) => strlen((string) $fdb->mac_address) === 12);
+            ->filter(fn (PortsFdb $fdb): bool => strlen((string) $fdb->mac_address) === 12);
         $sync = new BulkTableSync($device->portsFdb(), 'mac_address');
         // Retain history, refresh last-seen time, and preserve known ports when
         // an agent returns an incomplete bridge port table.

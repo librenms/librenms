@@ -39,7 +39,7 @@ abstract class Transport implements TransportInterface
 
     public function __construct(?AlertTransport $transport = null)
     {
-        $this->config = (array) ($transport ? $transport->transport_config : []);
+        $this->config = (array) ($transport instanceof AlertTransport ? $transport->transport_config : []);
     }
 
     /**

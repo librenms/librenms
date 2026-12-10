@@ -86,7 +86,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -139,7 +139,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -187,9 +187,9 @@ class DevCollectSnmprec extends LnmsCommand
 
             $deviceSpec = suggest(
                 label: __('commands.dev:collect-snmprec.ask_device'),
-                options: fn (string $value) => $this->completeArgument('device', $value),
+                options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value) => $this->findDevice($value) === null
+                validate: fn (string $value) => ! $this->findDevice($value) instanceof Device
                     ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
                     : null,
             );
@@ -197,7 +197,7 @@ class DevCollectSnmprec extends LnmsCommand
 
         $device = $this->findDevice($deviceSpec);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
         }
 
@@ -448,7 +448,7 @@ class DevCollectSnmprec extends LnmsCommand
             }
 
             $this->cleanSnmprecData($newData);
-            uksort($newData, fn ($a, $b) => $this->compareOids((string) $a, (string) $b));
+            uksort($newData, fn ($a, $b): int => $this->compareOids((string) $a, (string) $b));
 
             if ($newData !== []) {
                 $results[$filename] = $newData;
@@ -611,7 +611,7 @@ class DevCollectSnmprec extends LnmsCommand
             label: __('commands.dev:collect-snmprec.ask_model'),
             options: fn (string $value) => $this->filterCompletions($suggestions, $value)->all(),
             required: true,
-            validate: fn (string $value) => $this->validateModel($toModel($value)),
+            validate: fn (string $value): ?string => $this->validateModel($toModel($value)),
             hint: __('commands.dev:collect-snmprec.ask_model_hint', ['os' => $os]),
         ));
     }

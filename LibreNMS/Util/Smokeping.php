@@ -39,7 +39,7 @@ class Smokeping
     {
     }
 
-    public static function make(Device $device)
+    public static function make(Device $device): static
     {
         return new static($device);
     }
@@ -75,7 +75,7 @@ class Smokeping
         return $this->getFiles();
     }
 
-    public function generateFileName($file = '')
+    public function generateFileName($file = ''): string
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             return LibrenmsConfig::get('smokeping.dir') . '/' . ($this->device->type ?: 'Ungrouped') . '/' . $file;
@@ -101,7 +101,7 @@ class Smokeping
         return str_starts_with($path, $rrd_dir) ? substr($path, strlen($rrd_dir)) : $path;
     }
 
-    public function otherGraphs($direction)
+    public function otherGraphs($direction): array
     {
         $remote = $direction == 'in' ? 'src' : 'dest';
         $data = [];
@@ -127,17 +127,17 @@ class Smokeping
         return $data;
     }
 
-    public function hasGraphs()
+    public function hasGraphs(): bool
     {
         return $this->hasInGraph() || $this->hasOutGraph();
     }
 
-    public function hasInGraph()
+    public function hasInGraph(): bool
     {
         return ! empty($this->getFiles()['in'][$this->device->hostname]);
     }
 
-    public function hasOutGraph()
+    public function hasOutGraph(): bool
     {
         return ! empty($this->getFiles()['out'][$this->device->hostname]);
     }

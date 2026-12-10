@@ -58,7 +58,7 @@ class HistoricbitsGraph extends BillGraph
 
             return date('j M', $aVal);
         });
-        $graph->yaxis->SetLabelFormatCallback(fn ($y) => Number::formatSi($y, 0, 0, ''));
+        $graph->yaxis->SetLabelFormatCallback(fn ($y): string => Number::formatSi($y, 0, 0, ''));
         $graph->yaxis->HideZeroLabel(1);
 
         $lineplot = new LinePlot($graph_data['tot_data'], $ticks);

@@ -81,7 +81,7 @@ abstract class AggregateSelectController extends SelectController
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
-        $results = $paginator->map(fn (array $group) => $this->formatGroup($group));
+        $results = $paginator->map(fn (array $group): array => $this->formatGroup($group));
 
         return response()->json([
             'results' => $results->filter()->values(),

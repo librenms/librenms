@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http\Search;
 
 use App\Facades\LibrenmsConfig;
@@ -209,7 +211,7 @@ class HostListTest extends SearchTestCase
 
         $this->results(['q' => 'searchtest widgets'])
             ->assertJson(['mode' => 'list', 'total' => 1])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, 'Searchtest Widgets Inc'));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, 'Searchtest Widgets Inc'));
     }
 
     public function testDevicesAreFoundByText(): void
@@ -218,7 +220,7 @@ class HostListTest extends SearchTestCase
 
         $this->results(['q' => 'search-core'])
             ->assertJson(['mode' => 'list', 'total' => 1])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, '198.51.100.20'));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, '198.51.100.20'));
         $this->results(['q' => 'search-core', 'filter' => ['source' => ['eq' => 'neighbor']]])->assertJson(['total' => 0]);
         $this->assertSame($device->device_id, Device::where('hostname', 'search-core-sw1.example.com')->value('device_id'));
     }

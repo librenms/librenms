@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -235,7 +237,7 @@ class PackagesPageTest extends TestCase
     public function testFilterFieldsPerPage(): void
     {
         $admin = $this->admin();
-        $keys = fn (?int $deviceId) => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
+        $keys = fn (?int $deviceId): array => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
 
         $this->assertSame(['name', 'version', 'arch', 'manager', 'device_id'], $keys(null));
         $this->assertSame(['name', 'version', 'arch', 'manager', 'size'], $keys(1));

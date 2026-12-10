@@ -91,7 +91,7 @@ class TopDevicesController extends WidgetController
      * @param  Collection<int, mixed>  $rows
      * @return array
      */
-    private function formatData($headers, $rows)
+    private function formatData($headers, $rows): array
     {
         return [
             'headers' => (array) $headers,
@@ -131,11 +131,10 @@ class TopDevicesController extends WidgetController
 
     /**
      * @param  Device  $device
-     * @param  string  $graph_type
      * @param  string|null  $url  graph link, defaults to the device overview
      * @return array
      */
-    private function standardRow($device, string $graph_type, ?string $url = null)
+    private function standardRow($device, string $graph_type, ?string $url = null): array
     {
         return [
             Url::deviceLink($device, $device->shortDisplayName()),

@@ -169,7 +169,7 @@ class TwoFactor
      * @param  int|bool  $counter  Optional Counter, Defaults to Timestamp
      * @return string
      */
-    private static function oathHOTP($key, $counter = false)
+    private static function oathHOTP($key, $counter = false): string
     {
         if ($counter === false) {
             $counter = floor(microtime(true) / self::KEY_INTERVAL);
@@ -206,7 +206,7 @@ class TwoFactor
      * @param  bool  $counter  if type is counter (false for time based)
      * @return string
      */
-    public static function generateUri($username, $key, $counter = false)
+    public static function generateUri($username, $key, $counter = false): string
     {
         $title = 'LibreNMS:' . urlencode($username);
 

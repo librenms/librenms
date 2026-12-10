@@ -103,7 +103,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
         $hex = implode(
             ':',
             array_map(
-                fn ($dec) => sprintf('%02x', $dec),
+                fn (string $dec): string => sprintf('%02x', $dec),
                 explode(' ', (string) $snmpOid)
             )
         );
@@ -196,7 +196,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * @param  int  $cidr  If not given will use the cidr stored with this IP
      * @return string
      */
-    public function getNetwork($cidr = null)
+    public function getNetwork($cidr = null): string
     {
         $cidr ??= $this->cidr;
 
@@ -281,9 +281,8 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * Check if this IP is in one of multiple networks
      *
      * @param  array  $networks
-     * @return bool
      */
-    public function inNetworks($networks)
+    public function inNetworks($networks): bool
     {
         return array_any((array) $networks, fn ($network) => $this->inNetwork($network));
     }
@@ -298,10 +297,8 @@ abstract class IP implements \IteratorAggregate, \Stringable
 
     /**
      * Check if this IP is in the reserved range.
-     *
-     * @return bool
      */
-    public function isReserved()
+    public function isReserved(): bool
     {
         return filter_var($this->ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE) === false;
     }

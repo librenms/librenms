@@ -489,7 +489,6 @@ class ConfigRepository
     /**
      * Set default values for defaults that depend on other settings, if they are not already loaded
      *
-     * @param  string  $key
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
@@ -518,9 +517,6 @@ class ConfigRepository
 
     /**
      * Copy data from old variables to new ones.
-     *
-     * @param  string  $old
-     * @param  string  $new
      */
     private function deprecatedVariable(string $old, string $new): void
     {

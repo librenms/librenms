@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiHelperTest.php
  *
@@ -274,7 +276,7 @@ final class CiHelperTest extends TestCase
         ]);
     }
 
-    private function assertFlagsSet(CiHelper $helper, $flags = [])
+    private function assertFlagsSet(CiHelper $helper, $flags = []): void
     {
         $full = $this->getDefaultFlags();
         foreach ($flags as $name => $value) {
@@ -285,7 +287,7 @@ final class CiHelperTest extends TestCase
         $this->assertEquals($full, $helper->getFlags());
     }
 
-    private function getDefaultFlags()
+    private function getDefaultFlags(): array
     {
         return [
             'lint_enable' => true,

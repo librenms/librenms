@@ -44,7 +44,7 @@ use SnmpQuery;
 
 class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, TransceiverDiscovery
 {
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mib = $this->findMib();
         $data = snmp_get_multi_oid($this->getDeviceArray(), ['memoryTotal.0', 'memoryFreed.0', 'memoryAllocated.0'], '-OUQs', $mib);
@@ -178,7 +178,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     {
         $mib = $this->findMib();
 
-        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $distance = Number::cast($data['portMediaInfoLinklength'] ?? null);
             $wavelength = Number::cast($data['portMediaInfoWavelength'] ?? null);
 

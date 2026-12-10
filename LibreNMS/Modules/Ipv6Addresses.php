@@ -65,7 +65,7 @@ class Ipv6Addresses implements Module
         }
 
         // reject localhost and populate ipv6 networks
-        $ips = $ips->reject(function (Ipv6Address $ip) {
+        $ips = $ips->reject(function (Ipv6Address $ip): bool {
             if (! $ip->port_id) {
                 Log::debug("Skipping $ip->ipv6_compressed due to no matching port");
 

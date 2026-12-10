@@ -67,7 +67,7 @@ class BillPolicy
 
         // Require global update permission and access to the specific bill when not a global viewer
         return $this->hasGlobalPermission($user, 'update')
-            && ($bill === null || Permissions::canAccessBill($bill, $user));
+            && (! $bill instanceof Bill || Permissions::canAccessBill($bill, $user));
     }
 
     /**
@@ -81,6 +81,6 @@ class BillPolicy
 
         // Require global delete permission and access to the specific bill when not a global viewer
         return $this->hasGlobalPermission($user, 'delete')
-            && ($bill === null || Permissions::canAccessBill($bill, $user));
+            && (! $bill instanceof Bill || Permissions::canAccessBill($bill, $user));
     }
 }

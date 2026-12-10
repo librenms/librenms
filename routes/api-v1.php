@@ -25,6 +25,18 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::apiResource('ports', V1\PortController::class)->only(['index', 'show']);
     Route::get('ports/{port}/device', [V1\DeviceController::class, 'showForPort'])->name('ports.device');
 
+    Route::apiResource('fdb-entries', V1\FdbEntryController::class)
+        ->only(['index', 'show'])
+        ->parameters(['fdb-entries' => 'fdbEntry']);
+    Route::get('fdb-entries/{fdbEntry}/device', [V1\DeviceController::class, 'showForFdbEntry'])->name('fdb-entries.device');
+    Route::get('fdb-entries/{fdbEntry}/port', [V1\PortController::class, 'showForFdbEntry'])->name('fdb-entries.port');
+
+    Route::apiResource('arp-entries', V1\ArpEntryController::class)
+        ->only(['index', 'show'])
+        ->parameters(['arp-entries' => 'arpEntry']);
+    Route::get('arp-entries/{arpEntry}/device', [V1\DeviceController::class, 'showForArpEntry'])->name('arp-entries.device');
+    Route::get('arp-entries/{arpEntry}/port', [V1\PortController::class, 'showForArpEntry'])->name('arp-entries.port');
+
     Route::prefix('routing')->name('routing.')->group(function (): void {
         Route::apiResource('isis-adjacencies', V1\IsisAdjacencyController::class)
             ->only(['index', 'show'])

@@ -105,7 +105,7 @@ class InventoryController implements DeviceTab
         $allIndices = $entities->pluck('entPhysicalIndex')->flip();
         $roots = $entities->filter(fn (EntPhysical $ent): bool => $ent->entPhysicalContainedIn == 0 || ! $allIndices->has($ent->entPhysicalContainedIn));
 
-        return $roots->map(fn (EntPhysical $root) => $this->buildNode($root, $grouped, $entityStates, $ports, $sensors, $device))->values()->all();
+        return $roots->map(fn (EntPhysical $root): array => $this->buildNode($root, $grouped, $entityStates, $ports, $sensors, $device))->values()->all();
     }
 
     /**
@@ -161,7 +161,7 @@ class InventoryController implements DeviceTab
         }
 
         $children = ($grouped->get($ent->entPhysicalIndex) ?? collect())
-            ->map(fn (EntPhysical $child) => $this->buildNode($child, $grouped, $entityStates, $ports, $sensors, $device))
+            ->map(fn (EntPhysical $child): array => $this->buildNode($child, $grouped, $entityStates, $ports, $sensors, $device))
             ->all();
 
         return [

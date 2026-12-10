@@ -139,7 +139,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return response()->json(['status' => 'success']);
     }
 
-    public function update(Request $request, string $preference)
+    public function update(Request $request, string $preference): void
     {
         $request->validate([
             'name' => ['required', 'string'],
@@ -171,7 +171,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return $definitions->get('site_style')->getOptions();
     }
 
-    private function updatePreference($preference, $value)
+    private function updatePreference($preference, $value): void
     {
         if ($value == 'default') {
             UserPref::forgetPref(Auth::user(), $preference);
