@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\AlertScheduleStatus;
 use LibreNMS\Enum\MaintenanceBehavior;
@@ -52,20 +53,6 @@ class AlertSchedule extends Model
     protected $primaryKey = 'schedule_id';
     protected $appends = ['start_recurring_dt', 'end_recurring_dt', 'start_recurring_hr', 'end_recurring_hr', 'status'];
     protected $fillable = ['title', 'notes', 'recurring', 'behavior'];
-
-    /**
-     * Columns the v1 API may filter on, see App\Http\Controllers\Api\V1\MaintenanceScheduleController.
-     *
-     * @var list<string>
-     */
-    protected array $filterable = [
-        'schedule_id',
-        'title',
-        'behavior',
-        'recurring',
-        'status',
-        'search',
-    ];
 
     private $timezone;
     private $days = [
@@ -217,20 +204,28 @@ class AlertSchedule extends Model
     }
 
     /**
-     * The v1 API status filter: scheduled, active or lapsed.
+     * The v1 API status filter, by AlertScheduleStatus value.
      */
     public function filterStatus(Builder $query, mixed $value, array $config): void
     {
         $now = CarbonImmutable::now('UTC');
 
-        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $status) => match ($status) {
-            'active' => $this->scopeIsActive($q),
-            'lapsed' => $q->where('end', '<', $now),
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $status) => match ((int) $status) {
+            AlertScheduleStatus::ACTIVE => $this->scopeIsActive($q),
+            AlertScheduleStatus::LAPSED => $q->where('end', '<', $now),
             default => $q->where('end', '>=', $now)->whereNot(fn (Builder $active) => $this->scopeIsActive($active)),
         });
     }
 
     // ---- Query scopes ----
+
+    /**
+     * Schedules have no per-device access, the view permission sees all of them, as on the web page.
+     */
+    public function scopeHasAccess(Builder $query, User $user): Builder
+    {
+        return Gate::forUser($user)->allows('view', static::class) ? $query : $query->whereRaw('0 = 1');
+    }
 
     public function scopeIsActive($query)
     {
