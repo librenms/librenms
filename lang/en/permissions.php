@@ -283,7 +283,7 @@ return [
     'sensor' => [
         'title' => 'Sensors',
         'viewAll' => ['label' => 'View all sensors', 'description' => 'See health sensors on every device.'],
-        'view' => ['label' => 'View sensors', 'description' => 'See health sensors on devices the user can access.'],
+        'view' => ['label' => 'View sensors', 'description' => 'See health sensors on devices the user can access, and sensors shared with the user.'],
         'update' => ['label' => 'Edit sensors', 'description' => 'Change sensor limits and alerting.'],
     ],
 
@@ -344,7 +344,7 @@ return [
         'create' => ['label' => 'Create users', 'description' => 'Add new user accounts.', 'risk' => 'Can create accounts with any role.'],
         'update' => ['label' => 'Edit users', 'description' => 'Change user accounts and their roles.', 'risk' => 'Can give any user, including themselves, any role.'],
         'delete' => ['label' => 'Delete users', 'description' => 'Remove user accounts.'],
-        'manage' => ['label' => 'Manage user access', 'description' => 'Choose which devices, ports and bills a user can access.', 'risk' => 'Can give any user, including themselves, access to everything.'],
+        'manage' => ['label' => 'Manage user access', 'description' => 'Choose which devices, ports, sensors and bills a user can access.', 'risk' => 'Can give any user, including themselves, access to everything.'],
         'updatePassword' => ['label' => 'Change passwords', 'description' => 'Change the password of other users.', 'risk' => 'Can take over other accounts.'],
     ],
 
@@ -412,10 +412,12 @@ return [
         'device_access' => 'Device Access (:count)',
         'device_group_access' => 'Device Group Access (:count)',
         'port_access' => 'Port Access (:count)',
+        'sensor_access' => 'Sensor Access (:count)',
         'bill_all' => 'All Bills',
         'device_all' => 'All Devices',
         'device_group_all' => 'All Device Groups',
         'port_all' => 'All Ports',
+        'sensor_all' => 'All Sensors',
         'none_configured' => 'None Configured',
     ],
 ];

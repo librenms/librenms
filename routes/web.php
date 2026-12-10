@@ -254,6 +254,8 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('device-group/{deviceGroup}', [UserPermissionsController::class, 'detachDeviceGroup'])->name('device-group.detach')->whereNumber('deviceGroup');
         Route::post('port', [UserPermissionsController::class, 'attachPort'])->name('port.attach');
         Route::delete('port/{port}', [UserPermissionsController::class, 'detachPort'])->name('port.detach')->whereNumber('port');
+        Route::post('sensor', [UserPermissionsController::class, 'attachSensor'])->name('sensor.attach');
+        Route::delete('sensor/{sensor}', [UserPermissionsController::class, 'detachSensor'])->name('sensor.detach')->whereNumber('sensor');
         Route::post('bill', [UserPermissionsController::class, 'attachBill'])->name('bill.attach');
         Route::delete('bill/{bill}', [UserPermissionsController::class, 'detachBill'])->name('bill.detach')->whereNumber('bill');
     });

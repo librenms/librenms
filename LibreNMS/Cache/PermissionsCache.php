@@ -31,6 +31,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Port;
 use App\Models\PortGroup;
+use App\Models\Sensor;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -53,6 +54,9 @@ class PermissionsCache
 
     /** @var Collection<object{user_id: int, bill_id: int}>|null */
     private ?Collection $billPermissions = null;
+
+    /** @var Collection<object{user_id: int, sensor_id: int}>|null */
+    private ?Collection $sensorPermissions = null;
 
     /**
      * Check if a device can be accessed by user (non-global read/admin)
@@ -90,6 +94,16 @@ class PermissionsCache
     {
         return $this->portGroupsForUser($user)
             ->contains(is_int($portGroup) ? $portGroup : $portGroup->id);
+    }
+
+    /**
+     * Check if a sensor was shared directly with the user (non-global read/admin)
+     * If no user is given, use the logged in user
+     */
+    public function canAccessSensor(Sensor|int $sensor, User|int|null $user = null): bool
+    {
+        return $this->sensorsForUser($user)
+            ->contains($sensor instanceof Sensor ? $sensor->sensor_id : $sensor);
     }
 
     /**
@@ -149,6 +163,22 @@ class PermissionsCache
         return $this->getPortPermissions()
             ->where('user_id', $this->getUserId($user))
             ->pluck('port_id');
+    }
+
+    /**
+     * Get a list of sensor_id of all sensors the user can access directly
+     *
+     * @return Collection<int>
+     */
+    public function sensorsForUser(User|int|null $user = null): Collection
+    {
+        $this->sensorPermissions ??= DB::table('sensors_perms')
+            ->select(['user_id', 'sensor_id'])
+            ->get();
+
+        return $this->sensorPermissions
+            ->where('user_id', $this->getUserId($user))
+            ->pluck('sensor_id');
     }
 
     /**
@@ -255,6 +285,7 @@ class PermissionsCache
         $this->portGroupPermissions = [];
         $this->portPermissions = null;
         $this->billPermissions = null;
+        $this->sensorPermissions = null;
     }
 
     private function getUserId(User|int|null $user): ?int

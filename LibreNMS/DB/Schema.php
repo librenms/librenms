@@ -39,6 +39,7 @@ class Schema
         'devices_perms',
         'bill_perms',
         'ports_perms',
+        'sensors_perms',
     ];
 
     private ?array $relationships = null;
