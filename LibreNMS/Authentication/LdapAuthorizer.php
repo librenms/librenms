@@ -41,26 +41,25 @@ class LdapAuthorizer extends AuthorizerBase
                 if (empty($ldap_groups)) {
                     // no groups, don't check membership
                     return true;
-                } else {
-                    foreach ($ldap_groups as $ldap_group) {
-                        if (LibrenmsConfig::get('auth_ldap_userdn') === true) {
-                            $ldap_comparison = ldap_compare(
-                                $connection,
-                                $ldap_group,
-                                LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
-                                $this->getFullDn($username)
-                            );
-                        } else {
-                            $ldap_comparison = ldap_compare(
-                                $connection,
-                                $ldap_group,
-                                LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
-                                $this->getMembername($username)
-                            );
-                        }
-                        if ($ldap_comparison === true) {
-                            return true;
-                        }
+                }
+                foreach ($ldap_groups as $ldap_group) {
+                    if (LibrenmsConfig::get('auth_ldap_userdn') === true) {
+                        $ldap_comparison = ldap_compare(
+                            $connection,
+                            $ldap_group,
+                            LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
+                            $this->getFullDn($username)
+                        );
+                    } else {
+                        $ldap_comparison = ldap_compare(
+                            $connection,
+                            $ldap_group,
+                            LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
+                            $this->getMembername($username)
+                        );
+                    }
+                    if ($ldap_comparison === true) {
+                        return true;
                     }
                 }
             }

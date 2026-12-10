@@ -340,9 +340,9 @@ class MapDataController extends Controller
                         $q->hasAccess($request->user());
                     }, ])
                 ->get();
-            } else {
-                return $deviceQuery->get();
             }
+
+            return $deviceQuery->get();
         }
 
         if ($linkType == 'depends') {
@@ -356,9 +356,9 @@ class MapDataController extends Controller
                         ->inDeviceGroup($group_id);
                 }, ])
             ->get();
-        } else {
-            return $deviceQuery->get();
         }
+
+        return $deviceQuery->get();
     }
 
     protected function linkSpeedWidth(?int $speed): int

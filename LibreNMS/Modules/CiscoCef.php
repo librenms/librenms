@@ -187,7 +187,7 @@ class CiscoCef implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type != 'discovery') {
+        if ($type !== 'discovery') {
             return null;
         }
 

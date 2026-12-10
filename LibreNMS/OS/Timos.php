@@ -1211,7 +1211,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         $encapVal = (int) $encapVal;
 
         // Null encapsulation
-        if ($encapVal == 0) {
+        if ($encapVal === 0) {
             return ['outer' => 0, 'inner' => null];
         }
 

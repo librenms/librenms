@@ -143,7 +143,7 @@ class Apc extends OS implements OSDiscovery
 
             if ($phase) {
                 $limits = $phaseLimits[$phase] ?? [];
-                $descr = count($phaseRows) == 1 ? 'Output' : "Phase $phase";
+                $descr = count($phaseRows) === 1 ? 'Output' : "Phase $phase";
                 $low = $limits['PowerNet-MIB::rPDULoadPhaseConfigLowLoadThreshold'] ?? null;
                 $warn = $limits['PowerNet-MIB::rPDULoadPhaseConfigNearOverloadThreshold'] ?? null;
                 $high = $limits['PowerNet-MIB::rPDULoadPhaseConfigOverloadThreshold'] ?? null;

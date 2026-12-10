@@ -485,7 +485,8 @@ class IRCBot
             $this->log($command . " ( '" . $params . "' )");
 
             return $this->{'_' . $command}($params);
-        } elseif ($this->external[$command]) {
+        }
+        if ($this->external[$command]) {
             $this->chkdb();
             $this->log($command . " ( '" . $params . "' ) [Ext]");
 
@@ -572,11 +573,10 @@ class IRCBot
             }
 
             return $this->connect($try + 1);
-        } else {
-            stream_set_blocking($this->socket['irc'], false);
-
-            return true;
         }
+        stream_set_blocking($this->socket['irc'], false);
+
+        return true;
     }
 
     //end connect()
@@ -637,9 +637,9 @@ class IRCBot
             $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
 
             return true;
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     //end isAuthd()
@@ -688,35 +688,34 @@ class IRCBot
     private function _auth($params)
     {
         $params = explode(' ', (string) $params, 2);
-        if (strlen($params[0]) == 64) {
+        if (strlen($params[0]) === 64) {
             $stored = $this->tokens[$this->getUser($this->data)] ?? '';
             if (is_string($stored) && hash_equals($stored, $params[0])) {
                 $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
 
                 return $this->respond('Authenticated.');
-            } else {
-                return $this->respond('Nope.');
+            }
+
+            return $this->respond('Nope.');
+        }
+        $user = User::firstWhere('username', $params[0]);
+        if ($user && $user->email && $user->username == $params[0]) {
+            $token = hash('gost', openssl_random_pseudo_bytes(1024));
+            $this->tokens[$this->getUser($this->data)] = $token;
+            $this->user['user'] = $user;
+            if ($this->debug) {
+                $this->log("Auth for '" . $params[0] . "', ID: '" . $user->user_id . "', Token: '" . $token . "', Mail: '" . $user->email . "'");
+            }
+
+            try {
+                Mail::send($user->email, 'LibreNMS IRC-Bot Authtoken', "Your Authtoken for the IRC-Bot:\r\n\r\n" . $token . "\r\n\r\n");
+
+                return $this->respond('Token sent!');
+            } catch (\Exception $e) {
+                return $this->respond('Sorry, seems like mail doesnt like us. ' . $e->getMessage());
             }
         } else {
-            $user = User::firstWhere('username', $params[0]);
-            if ($user && $user->email && $user->username == $params[0]) {
-                $token = hash('gost', openssl_random_pseudo_bytes(1024));
-                $this->tokens[$this->getUser($this->data)] = $token;
-                $this->user['user'] = $user;
-                if ($this->debug) {
-                    $this->log("Auth for '" . $params[0] . "', ID: '" . $user->user_id . "', Token: '" . $token . "', Mail: '" . $user->email . "'");
-                }
-
-                try {
-                    Mail::send($user->email, 'LibreNMS IRC-Bot Authtoken', "Your Authtoken for the IRC-Bot:\r\n\r\n" . $token . "\r\n\r\n");
-
-                    return $this->respond('Token sent!');
-                } catch (\Exception $e) {
-                    return $this->respond('Sorry, seems like mail doesnt like us. ' . $e->getMessage());
-                }
-            } else {
-                return $this->respond('Who are you again?');
-            }
+            return $this->respond('Who are you again?');
         }//end if
     }
 
@@ -748,9 +747,9 @@ class IRCBot
     {
         if ($this->user['user']->can('irc.join')) {
             return $this->joinChan($params);
-        } else {
-            return $this->respond('Permission denied.');
         }
+
+        return $this->respond('Permission denied.');
     }
 
     //end _join()
@@ -761,9 +760,9 @@ class IRCBot
             $this->ircRaw('QUIT :Requested');
 
             return exit;
-        } else {
-            return $this->respond('Permission denied.');
         }
+
+        return $this->respond('Permission denied.');
     }
 
     //end _quit()

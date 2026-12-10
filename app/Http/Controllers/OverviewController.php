@@ -28,7 +28,8 @@ class OverviewController extends Controller
 
         if (view()->exists("overview.custom.$view")) {
             return view("overview.custom.$view");
-        } elseif (method_exists($this, $view)) {
+        }
+        if (method_exists($this, $view)) {
             return $this->{$view}($request);
         }
 

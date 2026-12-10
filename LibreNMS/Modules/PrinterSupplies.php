@@ -296,10 +296,12 @@ class PrinterSupplies implements Module
                 // capacity unsupported
                 d_echo('Input Capacity unsupported', 'X');
                 continue;
-            } elseif ($current == -3) {
+            }
+            if ($current == -3) {
                 // at least one piece of paper in tray
                 $current = 50;
-            } else {
+            }
+            else {
                 $current = Number::calculatePercent($current, $capacity);
             }
 

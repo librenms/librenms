@@ -87,9 +87,9 @@ class Notification extends Model
             ]);
 
             return true;
-        } else {
-            return (bool) $this->attribs()->where('user_id', Auth::id())->where('key', $name)->delete();
         }
+
+        return (bool) $this->attribs()->where('user_id', Auth::id())->where('key', $name)->delete();
     }
 
     // ---- Query Scopes ----

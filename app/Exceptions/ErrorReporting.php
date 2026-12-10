@@ -90,7 +90,7 @@ class ErrorReporting
     private function adjustErrorHandlingForAppEnv(string $environment): void
     {
         // throw exceptions and deprecations in testing and non-prod when APP_DEBUG is set.
-        if ($environment == 'testing' || ($environment !== 'production' && config('app.debug'))) {
+        if ($environment === 'testing' || ($environment !== 'production' && config('app.debug'))) {
             app()->booted(function (): void {
                 config([
                     'logging.deprecations.channel' => 'deprecations_channel',

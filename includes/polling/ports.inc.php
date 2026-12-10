@@ -540,7 +540,7 @@ foreach ($ports as $port) {
 
         // update ifLastChange. only in the db, not rrd
         if (isset($this_port['ifLastChange']) && is_numeric($this_port['ifLastChange'])) {
-            if ((int) $this_port['ifLastChange'] != (int) $port['ifLastChange']) {
+            if ((int) $this_port['ifLastChange'] !== (int) $port['ifLastChange']) {
                 $port['update']['ifLastChange'] = $this_port['ifLastChange'];
             }
         } elseif ($port['ifLastChange'] != 0) {

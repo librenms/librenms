@@ -193,9 +193,8 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
             // no user or guest user, don't allow
             if ($guest_username) {
                 throw new AuthenticationException();
-            } else {
-                throw new AuthenticationException('Guest login allowed.');
             }
+            throw new AuthenticationException('Guest login allowed.');
         }
 
         $this->authLdapSessionCacheSet('userid', $user_id);

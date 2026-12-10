@@ -12,7 +12,7 @@ return new class extends Migration
     {
         $configs = LibrenmsConfig::get('auth.socialite.configs', []);
         $configs = array_filter($configs, function ($key): bool {
-            if (is_string($key) && strlen(trim($key)) == 0) {
+            if (is_string($key) && strlen(trim($key)) === 0) {
                 return false;
             }
 

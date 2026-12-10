@@ -72,10 +72,10 @@ class Component
         if (! isset($row)) {
             // We didn't find any component types
             return false;
-        } else {
-            // We found some..
-            return $row;
         }
+
+        // We found some..
+        return $row;
     }
 
     /**
@@ -138,7 +138,7 @@ class Component
             $add++;
         }
 
-        if ($add == 0) {
+        if ($add === 0) {
             // No filters, remove " WHERE" -6
             $sql_query = substr($sql_query, 0, strlen($sql_query) - 6);
         }

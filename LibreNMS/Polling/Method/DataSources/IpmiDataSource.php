@@ -100,6 +100,6 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
 
     private static function limit(string $limit): ?float
     {
-        return $limit == 'na' ? null : (float) $limit;
+        return $limit === 'na' ? null : (float) $limit;
     }
 }

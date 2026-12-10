@@ -88,7 +88,7 @@ class RawSnmpResponse extends SnmpResponse
             }
 
             $parts = explode(self::KEY_VALUE_DELIMITER, $line, 2);
-            if (count($parts) == 1) {
+            if (count($parts) === 1) {
                 array_unshift($parts, '');
             }
             [$oid, $value] = $parts;

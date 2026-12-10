@@ -44,16 +44,17 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
                     }
 
                     throw new AuthenticationException();
-                } else {
-                    // group membership is not required and user is valid
-                    return true;
                 }
+
+                // group membership is not required and user is valid
+                return true;
             }
         }
 
         if (empty($credentials['password'])) {
             throw new AuthenticationException('A password is required');
-        } elseif (LibrenmsConfig::get('auth_ad_debug', false)) {
+        }
+        if (LibrenmsConfig::get('auth_ad_debug', false)) {
             ldap_get_option($this->ldap_connection, LDAP_OPT_DIAGNOSTIC_MESSAGE, $extended_error);
             throw new AuthenticationException(ldap_error($this->ldap_connection) . '<br />' . $extended_error);
         }
@@ -87,9 +88,11 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
             if (LibrenmsConfig::get('auth_ad_debug', false)) {
                 if ($result == false) {
                     throw new AuthenticationException("LDAP query failed for group '$groupname' using filter '$search_filter', last LDAP error: " . ldap_error($connection));
-                } elseif ((int) $result['count'] == 0) {
+                }
+                if ((int) $result['count'] === 0) {
                     throw new AuthenticationException("Failed to find group matching '$groupname' using filter '$search_filter'");
-                } elseif ((int) $result['count'] > 1) {
+                }
+                if ((int) $result['count'] > 1) {
                     throw new AuthenticationException("Multiple groups returned for '$groupname' using filter '$search_filter'");
                 }
             }

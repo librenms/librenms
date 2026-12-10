@@ -127,13 +127,15 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
     {
         if (Str::contains($this->vmwVmGuestOS, 'tools not installed')) {
             return 'Unknown (VMware Tools not installed)';
-        } elseif (Str::contains($this->vmwVmGuestOS, 'tools not running')) {
-            return 'Unknown (VMware Tools not running)';
-        } elseif (empty($this->vmwVmGuestOS)) {
-            return '(Unknown)';
-        } else {
-            return Rewrite::vmwareGuest($this->vmwVmGuestOS);
         }
+        if (Str::contains($this->vmwVmGuestOS, 'tools not running')) {
+            return 'Unknown (VMware Tools not running)';
+        }
+        if (empty($this->vmwVmGuestOS)) {
+            return '(Unknown)';
+        }
+
+        return Rewrite::vmwareGuest($this->vmwVmGuestOS);
     }
 
     protected function scopeGuessFromDevice(Builder $query, Device $device): Builder

@@ -89,7 +89,8 @@ class SmokepingGenerateCommand extends LnmsCommand
 
         if ($this->option('probes')) {
             return $this->buildProbesConfiguration($binaries);
-        } elseif ($this->option('targets')) {
+        }
+        if ($this->option('targets')) {
             return $this->buildTargetsConfiguration($devices);
         }
 

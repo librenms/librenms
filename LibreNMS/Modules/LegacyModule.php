@@ -129,10 +129,10 @@ class LegacyModule implements Module, SupportsSubmodules
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery' && ! \LibreNMS\Util\Module::legacyDiscoveryExists($this->name)) {
+        if ($type === 'discovery' && ! \LibreNMS\Util\Module::legacyDiscoveryExists($this->name)) {
             return null;
         }
-        if ($type == 'poller' && ! \LibreNMS\Util\Module::legacyPollingExists($this->name)) {
+        if ($type === 'poller' && ! \LibreNMS\Util\Module::legacyPollingExists($this->name)) {
             return null;
         }
 

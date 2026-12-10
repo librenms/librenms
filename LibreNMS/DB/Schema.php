@@ -224,11 +224,10 @@ class Schema
                     d_echo("Found in $table\n");
 
                     return [$target, $table]; // found it
-                } else {
-                    $recurse = $this->findPathRecursive($relationships[$table], $target, array_merge($history, $tables));
-                    if ($recurse) {
-                        return array_merge($recurse, [$table]);
-                    }
+                }
+                $recurse = $this->findPathRecursive($relationships[$table], $target, array_merge($history, $tables));
+                if ($recurse) {
+                    return array_merge($recurse, [$table]);
                 }
             } else {
                 $relations = array_keys(array_filter($relationships, fn ($related): bool => in_array($table, $related)));

@@ -106,10 +106,9 @@ if ($exec) {
     $user_args = implode(' ', $escaped_args);
     passthru("$exec $user_args$extra_args 2>&1", $exit_code);
     exit($exit_code);
-} else {
-    echo "Composer not available, please manually install composer.\n";
-    exit(1);
 }
+echo "Composer not available, please manually install composer.\n";
+exit(1);
 
 function curl_fetch($url, $proxy, $use_https, $output = false)
 {

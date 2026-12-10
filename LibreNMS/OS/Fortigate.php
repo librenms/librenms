@@ -70,7 +70,7 @@ class Fortigate extends OS implements
      */
     protected function bgp4MibPeerAddress(array $parts): ?IP
     {
-        return Bgp::shiftIp($parts, count($parts) == 5 ? 1 : 0);
+        return Bgp::shiftIp($parts, count($parts) === 5 ? 1 : 0);
     }
 
     public function pollOS(DataStorageInterface $datastore): void

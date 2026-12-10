@@ -759,23 +759,22 @@ function removeComments(&$output)
             $line = trim((string) $line);
             if ($line == '') {
                 continue;
+            }
+            /* is there a comment, remove it */
+            $comment_start = strpos($line, '<!--');
+            if ($comment_start === false) {
+                /* do nothing no line */
             } else {
-                /* is there a comment, remove it */
-                $comment_start = strpos($line, '<!--');
-                if ($comment_start === false) {
-                    /* do nothing no line */
+                $comment_end = strpos($line, '-->');
+                if ($comment_start == 0) {
+                    $line = trim(substr($line, $comment_end + 3));
                 } else {
-                    $comment_end = strpos($line, '-->');
-                    if ($comment_start == 0) {
-                        $line = trim(substr($line, $comment_end + 3));
-                    } else {
-                        $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
-                    }
+                    $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
                 }
+            }
 
-                if ($line != '') {
-                    $new_array[] = $line;
-                }
+            if ($line != '') {
+                $new_array[] = $line;
             }
         }
 
@@ -792,23 +791,20 @@ function displayTime($pdp)
 
     if ($total_time < 60) {
         return $total_time . ' secs';
-    } else {
-        $total_time /= 60;
-
-        if ($total_time < 60) {
-            return $total_time . ' mins';
-        } else {
-            $total_time /= 60;
-
-            if ($total_time < 24) {
-                return $total_time . ' hours';
-            } else {
-                $total_time /= 24;
-
-                return $total_time . ' days';
-            }
-        }
     }
+    $total_time /= 60;
+
+    if ($total_time < 60) {
+        return $total_time . ' mins';
+    }
+    $total_time /= 60;
+
+    if ($total_time < 24) {
+        return $total_time . ' hours';
+    }
+    $total_time /= 24;
+
+    return $total_time . ' days';
 }
 
 function debug($string): void

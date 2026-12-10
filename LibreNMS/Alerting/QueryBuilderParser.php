@@ -188,9 +188,9 @@ class QueryBuilderParser implements \JsonSerializable
 
         if ($wrap) {
             return "($sql)";
-        } else {
-            return "$sql";
         }
+
+        return "$sql";
     }
 
     /**

@@ -125,7 +125,7 @@ class Vlans implements Module
     public function dump(Device $device, string $type): ?array
     {
         // skip testing the poller as is the same as discovery.
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

@@ -79,9 +79,9 @@ class Smokeping
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             return LibrenmsConfig::get('smokeping.dir') . '/' . ($this->device->type ?: 'Ungrouped') . '/' . $file;
-        } else {
-            return LibrenmsConfig::get('smokeping.dir') . '/' . $file;
         }
+
+        return LibrenmsConfig::get('smokeping.dir') . '/' . $file;
     }
 
     /**

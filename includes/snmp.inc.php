@@ -179,13 +179,15 @@ function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null)
 
     if (preg_match('/(No Such Instance|No Such Object|No more variables left|Authentication failure)/i', $data)) {
         return false;
-    } elseif (preg_match('/Wrong Type(.*)should be/', $data)) {
-        return preg_replace('/Wrong Type \(should be .*\): /', '', $data);
-    } elseif ($data || $data === '0') {
-        return $data;
-    } else {
-        return false;
     }
+    if (preg_match('/Wrong Type(.*)should be/', $data)) {
+        return preg_replace('/Wrong Type \(should be .*\): /', '', $data);
+    }
+    if ($data || $data === '0') {
+        return $data;
+    }
+
+    return false;
 }//end snmp_get()
 
 /**
@@ -207,7 +209,8 @@ function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = nul
 
     if (preg_match('/(No Such Instance|No Such Object|No more variables left|Authentication failure)/i', $data)) {
         return false;
-    } elseif ($data || $data === '0') {
+    }
+    if ($data || $data === '0') {
         return $data;
     }
 
