@@ -102,7 +102,7 @@ class IPv4 extends IP
      * Check if this IP address is contained inside the network.
      *
      * @param  string  $network  should be in cidr format.
-     * @return mixed
+     * @return bool
      */
     public function inNetwork($network): bool
     {
