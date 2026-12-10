@@ -242,7 +242,7 @@ final class EditModulesControllerTest extends TestCase
             ->assertSee('No modules can run with the polling methods enabled on this device.');
 
         $this->assertSame([], $this->modulesFrom($response));
-        $this->assertArrayHasKey('modules', (new EditTabs($device))->tabs);
+        $this->assertArrayHasKey('modules', new EditTabs($device)->tabs);
     }
 
     public function testUserCannotViewModulesPage(): void

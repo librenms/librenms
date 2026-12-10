@@ -8,6 +8,7 @@ use App\Data\Graphing\GraphImage;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\AbstractGraph;
 use App\Models\Bill;
+use LibreNMS\Billing;
 use LibreNMS\Enum\ImageFormat;
 use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Util\Number;
@@ -139,7 +140,7 @@ abstract class BillGraph extends AbstractGraph
         $total->SetColor('darkgray');
         $total->SetFillColor('lightgray@0.4');
         $total->value->Show();
-        $total->value->SetFormatCallback('\LibreNMS\Billing::formatBytesShort');
+        $total->value->SetFormatCallback(Billing::class . '::formatBytesShort');
 
         $in = new BarPlot($graph_data['in_data']);
         $in->SetLegend(__('graph.bill.traffic_in'));

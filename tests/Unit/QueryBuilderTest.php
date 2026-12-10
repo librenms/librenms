@@ -38,7 +38,7 @@ final class QueryBuilderTest extends TestCase
     public function testHasQueryData(): void
     {
         $this->assertNotEmpty(
-            $this->loadQueryData(),
+            self::loadQueryData(),
             'Could not load query builder test data from ' . self::$data_file
         );
     }

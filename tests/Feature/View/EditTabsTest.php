@@ -33,7 +33,7 @@ final class EditTabsTest extends TestCase
         Mempool::factory()->for($device)->create();
         Storage::factory()->for($device)->create();
 
-        $tabs = (new EditTabs($device))->tabs;
+        $tabs = new EditTabs($device)->tabs;
 
         $this->assertArrayHasKey('mempools', $tabs);
         $this->assertArrayHasKey('storage', $tabs);
@@ -43,13 +43,13 @@ final class EditTabsTest extends TestCase
 
     public function testApplicationsTabNeedsSnmp(): void
     {
-        $this->assertArrayHasKey('apps', (new EditTabs($this->deviceWithMethods(PollingMethodType::Snmp)))->tabs);
-        $this->assertArrayNotHasKey('apps', (new EditTabs($this->deviceWithMethods(PollingMethodType::UnixAgent)))->tabs);
+        $this->assertArrayHasKey('apps', new EditTabs($this->deviceWithMethods(PollingMethodType::Snmp))->tabs);
+        $this->assertArrayNotHasKey('apps', new EditTabs($this->deviceWithMethods(PollingMethodType::UnixAgent))->tabs);
     }
 
     public function testModulesTabIsAlwaysShown(): void
     {
-        $tabs = (new EditTabs($this->deviceWithMethods()))->tabs;
+        $tabs = new EditTabs($this->deviceWithMethods())->tabs;
 
         $this->assertArrayHasKey('modules', $tabs);
         foreach (['ports', 'apps', 'storage', 'processors', 'mempools'] as $tab) {
