@@ -84,7 +84,7 @@
                             <label class="tw:flex tw:items-start tw:gap-3 tw:cursor-pointer">
                                 <input type="checkbox" name="permissions[]" value="{{ $p['name'] }}" id="perm-{{ $p['name'] }}"
                                        x-model="permissions"
-                                       :disabled="isImplied('{{ $p['name'] }}')"
+                                       :disabled="isRequired('{{ $p['name'] }}')"
                                        class="tw:mt-1 tw:w-4 tw:h-4">
                                 <div class="tw:flex-1">
                                     <div class="tw:font-bold">
@@ -103,7 +103,7 @@
                                             {{ $p['risk'] }}
                                         </div>
                                     @endif
-                                    <div x-show="isImplied('{{ $p['name'] }}')" x-cloak
+                                    <div x-show="isRequired('{{ $p['name'] }}')" x-cloak
                                          class="tw:text-base tw:text-slate-500 tw:dark:text-dark-white-400 tw:italic">
                                         {{ __('permissions.rbac.required_by_update') }}
                                     </div>
@@ -126,21 +126,20 @@
                 defined: [],
                 init() {
                     this.defined = Array.from(document.querySelectorAll('input[name=\'permissions[]\']')).map(el => el.value);
-                    this.addImplied();
-                    this.$watch('permissions', () => this.addImplied());
+                    this.addRequired();
+                    this.$watch('permissions', () => this.addRequired());
                 },
-                // update and delete act on items the role can view, so they require the group's view permission
-                impliedViews() {
+                requiredViews() {
                     return this.permissions
                         .filter(perm => /\.(update|delete)$/.test(perm))
                         .map(perm => perm.replace(/\.(update|delete)$/, '.view'))
                         .filter(view => this.defined.includes(view));
                 },
-                isImplied(perm) {
-                    return this.impliedViews().includes(perm);
+                isRequired(perm) {
+                    return this.requiredViews().includes(perm);
                 },
-                addImplied() {
-                    const missing = this.impliedViews().filter(view => !this.permissions.includes(view));
+                addRequired() {
+                    const missing = this.requiredViews().filter(view => !this.permissions.includes(view));
                     if (missing.length) {
                         this.permissions = [...new Set([...this.permissions, ...missing])];
                     }

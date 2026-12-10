@@ -40,7 +40,7 @@ class RoleController
 
         $validated = $request->validated();
 
-        $permissions = $this->withImpliedPermissions($validated['permissions'] ?? []);
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
 
         $role = Role::create(['name' => $validated['name']]);
         $this->ensurePermissionsExist($permissions);
@@ -66,7 +66,7 @@ class RoleController
         $this->authorize('update', $role);
 
         $validated = $request->validated();
-        $permissions = $this->withImpliedPermissions($validated['permissions'] ?? []);
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
 
         $role->update(['name' => $validated['name']]);
         $this->ensurePermissionsExist($permissions);
@@ -96,12 +96,12 @@ class RoleController
     }
 
     /**
-     * Update and delete act on items the role can view, so they add the group's view permission.
+     * Update and delete require the group's view permission, so add it.
      *
      * @param  array<array-key, string>  $permissions
      * @return list<string>
      */
-    private function withImpliedPermissions(array $permissions): array
+    private function withRequiredPermissions(array $permissions): array
     {
         $defined = Arr::flatten($this->getDefinitions()['groups'] ?? []);
 
