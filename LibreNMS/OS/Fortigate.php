@@ -51,10 +51,6 @@ class Fortigate extends OS implements
     WirelessClientsDiscovery,
     WirelessClientsPolling
 {
-    // VDOM scoped fgWcInfo scalars, kept as sensor_oids so existing sensors do not change
-    private const string WTP_SESSIONS_OID = '.1.3.6.1.4.1.12356.101.14.2.5.0';
-    private const string STATION_COUNT_OID = '.1.3.6.1.4.1.12356.101.14.2.7.0';
-
     public function discoverOS(Device $device): void
     {
         parent::discoverOS($device); // yaml
@@ -121,7 +117,7 @@ class Fortigate extends OS implements
             new WirelessSensor(
                 WirelessSensorType::Clients,
                 $this->getDeviceId(),
-                self::STATION_COUNT_OID,
+                '.1.3.6.1.4.1.12356.101.14.2.7.0',
                 'fortigate',
                 1,
                 'Clients: Total',
@@ -148,7 +144,7 @@ class Fortigate extends OS implements
             new WirelessSensor(
                 WirelessSensorType::ApCount,
                 $this->getDeviceId(),
-                self::WTP_SESSIONS_OID,
+                '.1.3.6.1.4.1.12356.101.14.2.5.0',
                 'fortigate',
                 1,
                 'Connected APs',
@@ -166,10 +162,6 @@ class Fortigate extends OS implements
         return $this->fillSensors($sensors, $this->countConnectedAps());
     }
 
-    /**
-     * The fgWcInfo scalars only count the VDOM that answers SNMP, fgWcWtpSessionTable lists every VDOM.
-     * Never report less than the scalar.
-     */
     private function countConnectedAps(): ?int
     {
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoWtpSessions.0');
@@ -182,7 +174,7 @@ class Fortigate extends OS implements
         $states = $response->values();
         $sessions = empty($states)
             ? $this->wtpStationCounts()
-            : array_filter($states, fn ($state) => $state !== 'offLine');
+            : array_filter($states, fn ($state): bool => $state !== 'offLine');
 
         if (empty($states) && empty($sessions)) {
             return $scalar;
@@ -204,8 +196,6 @@ class Fortigate extends OS implements
     }
 
     /**
-     * Empty when the walk failed, so a timeout never gives a partial count.
-     *
      * @return array<string, mixed>
      */
     private function wtpStationCounts(): array
@@ -224,7 +214,7 @@ class Fortigate extends OS implements
 
     /**
      * @param  array<int, \App\Models\WirelessSensor>  $sensors
-     * @return array<int, int> sensor_id => value
+     * @return array<int, int>
      */
     private function fillSensors(array $sensors, ?int $value): array
     {
