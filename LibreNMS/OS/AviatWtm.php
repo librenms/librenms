@@ -53,19 +53,16 @@ class AviatWtm extends OS implements
         parent::discoverOS($device);
 
         if (empty($device->version)) {
-            $entities = SnmpQuery::walk([
-                'ENTITY-MIB::entPhysicalSoftwareRev',
-                'ENTITY-MIB::entPhysicalName',
-            ])->table(1);
+            $entities = $this->entPhysicalTable()->table(1);
 
             $fallback = null;
             foreach ($entities as $entity) {
-                $version = trim((string) ($entity['ENTITY-MIB::entPhysicalSoftwareRev'] ?? ''));
+                $version = trim((string) ($entity['entPhysicalSoftwareRev'] ?? ''));
                 if ($version === '') {
                     continue;
                 }
 
-                if (str_ends_with(trim((string) ($entity['ENTITY-MIB::entPhysicalName'] ?? '')), '/SPM')) {
+                if (str_ends_with(trim((string) ($entity['entPhysicalName'] ?? '')), '/SPM')) {
                     $device->version = $version;
 
                     return;

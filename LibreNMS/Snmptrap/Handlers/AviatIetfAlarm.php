@@ -42,7 +42,7 @@ class AviatIetfAlarm implements SnmptrapHandler
         $cause = $trap->getOidData($trap->findOid('AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmProbableCauseString'));
 
         // ItuPerceivedSeverity integer order is inverted relative to severity (critical=3 < warning=6)
-        $logSeverity = match ((string) $severity) {
+        $logSeverity = match ($severity) {
             'critical', '3' => Severity::Error,
             'major', '4' => Severity::Warning,
             'minor', '5' => Severity::Notice,
