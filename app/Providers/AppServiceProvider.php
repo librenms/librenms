@@ -299,11 +299,8 @@ class AppServiceProvider extends ServiceProvider
 
             libxml_use_internal_errors(true);
             $xml = simplexml_load_string($value);
-            if ($xml !== false) {
-                return true;
-            }
 
-            return false;
+            return $xml !== false;
         });
 
         Validator::extend('array_keys_not_empty', function ($attribute, $value): bool {

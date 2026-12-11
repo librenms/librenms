@@ -113,11 +113,7 @@ class User extends BaseValidation
                     }
 
                     $files = array_filter(explode(PHP_EOL, $find_result), function (string $file) use ($ignore_files): bool {
-                        if (Str::startsWith($file, $ignore_files)) {
-                            return false;
-                        }
-
-                        return true;
+                        return ! Str::startsWith($file, $ignore_files);
                     });
 
                     if (! empty($files)) {

@@ -27,11 +27,7 @@ class HttpAuthAuthorizer extends MysqlAuthorizer
             return true;
         }
 
-        if (LibrenmsConfig::get('http_auth_guest') && parent::userExists(LibrenmsConfig::get('http_auth_guest'))) {
-            return true;
-        }
-
-        return false;
+        return LibrenmsConfig::get('http_auth_guest') && parent::userExists(LibrenmsConfig::get('http_auth_guest'));
     }
 
     public function getUserid($username)
