@@ -6,21 +6,13 @@ info:
     name: GNU General Public License v3.0 or later
     identifier: GPL-3.0-or-later
   description: |
-    The v1 API is in beta and may change. Enable it under Settings → API → API v1 (Beta).
-    Responses follow JSON:API 1.1 and use `application/vnd.api+json`.
+    > **Bearer token required** except for `GET /health`.
 
-    Create a personal access token on the API Tokens page. Requests inherit the
-    permissions of the token's user, including access to individual devices and ports.
-
-    On collection endpoints, use `filter[field]=value` for equality or
-    `filter[field][operator]=value` to choose an operator. The supported operators are
-    `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `not_contains`, `starts_with`,
-    `ends_with`, `is_empty`, `is_not_empty`, `in`, and `not_in`. Use comma-separated
-    values for `in` and `not_in`. Boolean filters take `true` or `false` and support
-    `eq`, `neq`, `in`, and `not_in`.
+    Create a token under **API Tokens** and paste the full `id|secret` into
+    **Authentication → Bearer Token**. Open **List devices** and select **Test Request → Send**.
 externalDocs:
-  description: API v1 guide
-  url: https://docs.librenms.org/API/v1/
+  description: OpenAPI source on GitHub
+  url: https://github.com/librenms/librenms/blob/master/resources/openapi/v1.yaml
 servers:
   - url: /api/v1
 security:
@@ -32,6 +24,12 @@ tags:
     description: Monitored devices and their relationships.
   - name: Ports
     description: Monitored interfaces and their relationships.
+  - name: Device Groups
+    description: Static and dynamic groups of devices.
+  - name: Locations
+    description: Device locations and their coordinates.
+  - name: Address Tables
+    description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
 paths:
@@ -40,7 +38,9 @@ paths:
       tags: [System]
       operationId: getHealth
       summary: Check API readiness
-      description: Public readiness probe limited to 60 requests per minute per client.
+      description: |
+        Public readiness probe limited to 60 requests per minute per client. If a
+        required service is unavailable, the response is a generic 503.
       security: []
       responses:
         '200':
@@ -49,6 +49,10 @@ paths:
             application/vnd.api+json:
               schema:
                 $ref: '#/components/schemas/HealthDocument'
+              example:
+                jsonapi: { version: '1.1' }
+                links: { self: 'https://librenms.example.com/api/v1/health' }
+                meta: { status: healthy }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
@@ -74,6 +78,12 @@ paths:
           content:
             application/vnd.api+json:
               schema: { $ref: '#/components/schemas/SystemDocument' }
+              example:
+                jsonapi: { version: '1.1' }
+                links: { self: 'https://librenms.example.com/api/v1/system' }
+                meta:
+                  application: { name: LibreNMS, version: '26.7.0' }
+                  statistics: { devices: 42, ports: 512, sensors: 1024 }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -85,13 +95,15 @@ paths:
       tags: [Devices]
       operationId: listDevices
       summary: List devices
-      description: |
+      description: &deviceCollectionDescription |
         Returns the devices visible to the token's user. Supported filter fields are
-        `id`, `search`, `displayName`, `hostname`, `systemName`, `isUp`, `deviceType`,
-        `os`, `osVersion`, `osFeatures`, `hardware`, `isEnabled`, `isIgnored`, and
-        `isAlertingEnabled`.
-      parameters:
+        `id`, `search`, `location`, `displayName`, `hostname`, `systemName`, `isUp`,
+        `deviceType`, `os`, `osVersion`, `osFeatures`, `hardware`, `isMonitored`,
+        `isIgnored`, and `isAlertingEnabled`.
+      parameters: &deviceCollectionParameters
         - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/IncludeLocation'
         - $ref: '#/components/parameters/DeviceSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/FilterOs'
@@ -118,6 +130,8 @@ paths:
       summary: Show a device
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/IncludeLocation'
       responses: &deviceResponses
         '200':
           description: A single device.
@@ -141,7 +155,9 @@ paths:
         Returns the ports visible to the token's user. Supported filter fields are
         `id`, `search`, `device`, `name`, `description`, `ifIndex`, `ifDescr`,
         `interfaceType`, `administrativeStatus`, `operationalStatus`, `speed`, `duplex`,
-        `mtu`, `macAddress`, `vlan`, `isEnabled`, `isIgnored`, and `isDeleted`.
+        `mtu`, `macAddress`, `untaggedVlan`, `isPollingEnabled`, `isIgnored`, and `isDeleted`.
+        MAC address filters accept any common notation, such as `00:0a:1f:a3:cc:14` or
+        `000a.1fa3.cc14`.
       parameters: &portCollectionParameters
         - $ref: '#/components/parameters/PortFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -152,7 +168,180 @@ paths:
         - $ref: '#/components/parameters/FilterPortName'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses: &portCollectionResponses
+      responses:
+        '200':
+          description: A page of the device's ports.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/PortCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /devices/{device}/location:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    get:
+      tags: [Devices]
+      operationId: getDeviceLocation
+      summary: Show a device's location
+      description: |
+        Requires permission to view both the device and its location. A device without
+        a location returns null data.
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+      responses:
+        '200':
+          description: A single location, or null data when the device has no location.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/LocationDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups:
+    get:
+      tags: [Device Groups]
+      operationId: listDeviceGroups
+      summary: List device groups
+      description: |
+        Returns the device groups visible to the token's user: every group with the view all
+        permission, otherwise groups with a device the user can view and groups without
+        devices. Supported filter fields are `id`, `search`, `name`, and `groupType`.
+      parameters:
+        - $ref: '#/components/parameters/DeviceGroupFields'
+        - $ref: '#/components/parameters/DeviceGroupSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of device groups.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceGroupCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups/{deviceGroup}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceGroupId'
+    get:
+      tags: [Device Groups]
+      operationId: getDeviceGroup
+      summary: Show a device group
+      parameters:
+        - $ref: '#/components/parameters/DeviceGroupFields'
+      responses:
+        '200':
+          description: A single device group.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceGroupDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups/{deviceGroup}/devices:
+    parameters:
+      - $ref: '#/components/parameters/DeviceGroupId'
+    get:
+      tags: [Device Groups]
+      operationId: listDeviceGroupDevices
+      summary: List a device group's devices
+      description: *deviceCollectionDescription
+      parameters: *deviceCollectionParameters
+      responses: &deviceCollectionResponses
+        '200':
+          description: A page of devices.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations:
+    get:
+      tags: [Locations]
+      operationId: listLocations
+      summary: List locations
+      description: |
+        Returns the locations visible to the token's user: every location with the view all
+        permission, otherwise locations with a device the user can view and locations without
+        devices. Supported filter fields are `id`, `search`, `name`, and `hasFixedCoordinates`.
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/LocationSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of locations.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/LocationCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations/{location}:
+    parameters:
+      - $ref: '#/components/parameters/LocationId'
+    get:
+      tags: [Locations]
+      operationId: getLocation
+      summary: Show a location
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+      responses:
+        '200':
+          description: A single location.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/LocationDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations/{location}/devices:
+    parameters:
+      - $ref: '#/components/parameters/LocationId'
+    get:
+      tags: [Locations]
+      operationId: listLocationDevices
+      summary: List a location's devices
+      description: *deviceCollectionDescription
+      parameters: *deviceCollectionParameters
+      responses: *deviceCollectionResponses
+  /ports:
+    get:
+      tags: [Ports]
+      operationId: listPorts
+      summary: List ports
+      description: *portCollectionDescription
+      parameters: *portCollectionParameters
+      responses:
         '200':
           description: A page of ports.
           content:
@@ -188,14 +377,6 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
-  /ports:
-    get:
-      tags: [Ports]
-      operationId: listPorts
-      summary: List ports
-      description: *portCollectionDescription
-      parameters: *portCollectionParameters
-      responses: *portCollectionResponses
   /ports/{port}:
     parameters:
       - $ref: '#/components/parameters/PortId'
@@ -230,6 +411,206 @@ paths:
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
       responses: *deviceResponses
+  /fdb-entries:
+    get:
+      tags: [Address Tables]
+      operationId: listFdbEntries
+      summary: List FDB entries
+      description: |
+        Returns the forwarding database (MAC address table) entries visible to the token's
+        user. Supported filter fields are `id`, `search`, `device`, `port`, `macAddress`,
+        and `vlan`. The `search` filter matches the MAC address. MAC address filters accept
+        any common notation, such as `00:0a:1f:a3:cc:14` or `000a.1fa3.cc14`.
+
+        Users with `port.viewAll` can list all entries. Users with `port.view` can list
+        entries on devices or ports they can access.
+      parameters:
+        - $ref: '#/components/parameters/FdbEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+        - $ref: '#/components/parameters/FdbEntrySort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterDevice'
+        - $ref: '#/components/parameters/FilterMacAddress'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of FDB entries.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/FdbEntryCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /fdb-entries/{fdbEntry}:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntry
+      summary: Show an FDB entry
+      parameters:
+        - $ref: '#/components/parameters/FdbEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+      responses:
+        '200':
+          description: A single FDB entry.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/FdbEntryDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /fdb-entries/{fdbEntry}/device:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntryDevice
+      summary: Show an FDB entry's device
+      description: Requires permission to view both the entry and its device.
+      parameters:
+        - $ref: '#/components/parameters/DeviceFields'
+      responses: *deviceResponses
+  /fdb-entries/{fdbEntry}/port:
+    parameters:
+      - $ref: '#/components/parameters/FdbEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getFdbEntryPort
+      summary: Show an FDB entry's port
+      description: |
+        Requires permission to view both the entry and its port. An entry learned on an
+        unknown port returns null data.
+      parameters:
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/IncludeDevice'
+      responses:
+        '200':
+          description: A single port, or null data when the entry has no port.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries:
+    get:
+      tags: [Address Tables]
+      operationId: listArpEntries
+      summary: List ARP entries
+      description: |
+        Returns the IPv4 ARP table entries visible to the token's user. Supported filter
+        fields are `id`, `search`, `device`, `port`, `ipAddress`, `macAddress`, and
+        `vrfName`. The `search` filter matches the IP or MAC address. MAC address
+        filters accept any common notation, such as `00:0a:1f:a3:cc:14` or `000a.1fa3.cc14`.
+
+        Users with `port.viewAll` can list all entries. Users with `port.view` can list
+        entries on devices or ports they can access.
+      parameters:
+        - $ref: '#/components/parameters/ArpEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+        - $ref: '#/components/parameters/ArpEntrySort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterDevice'
+        - $ref: '#/components/parameters/FilterMacAddress'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of ARP entries.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/ArpEntryCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries/{arpEntry}:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntry
+      summary: Show an ARP entry
+      parameters:
+        - $ref: '#/components/parameters/ArpEntryFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/IncludeDeviceAndPort'
+      responses:
+        '200':
+          description: A single ARP entry.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/ArpEntryDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /arp-entries/{arpEntry}/device:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntryDevice
+      summary: Show an ARP entry's device
+      description: Requires permission to view both the entry and its device.
+      parameters:
+        - $ref: '#/components/parameters/DeviceFields'
+      responses: *deviceResponses
+  /arp-entries/{arpEntry}/port:
+    parameters:
+      - $ref: '#/components/parameters/ArpEntryId'
+    get:
+      tags: [Address Tables]
+      operationId: getArpEntryPort
+      summary: Show an ARP entry's port
+      description: |
+        Requires permission to view both the entry and its port. An entry whose port is
+        no longer known returns null data.
+      parameters:
+        - $ref: '#/components/parameters/PortFields'
+        - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/IncludeDevice'
+      responses:
+        '200':
+          description: A single port, or null data when the entry has no port.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PortDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /routing/isis-adjacencies:
     get:
       tags: [Routing]
@@ -238,7 +619,11 @@ paths:
       description: |
         Returns the IS-IS adjacencies visible to the token's user. Supported filter fields
         are `id`, `search`, `device`, `port`, `ifIndex`, `state`, `neighborSystemId`, and
-        `neighborIpAddress`.
+        `neighborIpAddress`. The `search` filter matches the neighbor system ID or IP address.
+
+        Users with `routing.viewAll` can list all adjacencies. Users with `routing.view`
+        can list adjacencies on devices or ports they can access. This includes all
+        adjacencies if they also have `port.viewAll`.
       parameters:
         - $ref: '#/components/parameters/IsisAdjacencyFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -330,7 +715,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: A LibreNMS personal access token with the API Access permission.
+      description: 'Send `Authorization: Bearer <token>` with the full `id|secret` from API Tokens.'
   # Keep optional values visible in Scalar without adding them to every test request.
   parameters:
     DeviceId:
@@ -345,10 +730,22 @@ components:
       required: true
       description: Numeric port ID.
       schema: { type: integer, minimum: 1 }
+    DeviceGroupId:
+      name: deviceGroup
+      in: path
+      required: true
+      description: Numeric device group ID.
+      schema: { type: integer, minimum: 1 }
+    LocationId:
+      name: location
+      in: path
+      required: true
+      description: Numeric location ID.
+      schema: { type: integer, minimum: 1 }
     PageNumber:
       name: page[number]
       in: query
-      description: Page number, starting at 1.
+      description: Page number, starting at 1. Follow `links.next` for the next page and see `meta.page` for counts.
       schema: { type: integer, minimum: 1, default: 1 }
       examples:
         default: { value: 2, x-disabled: true }
@@ -373,6 +770,45 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'name,operationalStatus,device', x-disabled: true }
+    DeviceGroupFields:
+      name: fields[device-groups]
+      in: query
+      description: Comma-separated names of device group attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,groupType', x-disabled: true }
+    LocationFields:
+      name: fields[locations]
+      in: query
+      description: Comma-separated names of location attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,latitude,longitude', x-disabled: true }
+    IncludeLocation:
+      name: include
+      in: query
+      description: Add each related location to the top-level included list when the token's user can view it.
+      schema: { type: string, enum: [location] }
+      examples:
+        default: { value: location, x-disabled: true }
+    DeviceGroupSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name` and `groupType`. The device group ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'name', x-disabled: true }
+    LocationSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name` and `updatedAt`. The location ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: '-updatedAt', x-disabled: true }
     IncludeDevice:
       name: include
       in: query
@@ -401,9 +837,20 @@ components:
       examples:
         default: { value: '-speed,name', x-disabled: true }
     SearchContains:
-      name: filter[search][contains]
+      name: filter[search]
       in: query
-      description: Match a substring across searchable fields.
+      description: |
+        Match a substring across searchable fields. `filter[search]=value` is short for
+        `filter[search][contains]=value`, other operators can be given explicitly.
+
+        Add filters for the endpoint's supported fields under **Query Parameters**.
+        Use `filter[field]=value` for equality or `filter[field][operator]=value`.
+        Operators include `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`,
+        `not_contains`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`,
+        `in` and `not_in`. Separate values for `in` and `not_in` with commas.
+        Boolean filters accept `true` or `false` with `eq`, `neq`, `in` or `not_in`.
+        An empty value, such as `filter[field]=`, matches a missing value with `eq` and
+        `neq`. `is_empty` and `is_not_empty` ignore the value, other operators need one.
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: core, x-disabled: true }
@@ -412,11 +859,12 @@ components:
       in: query
       description: Match an operating system exactly.
       schema: { type: string, maxLength: 255 }
-      example: ios
+      examples:
+        default: { value: ios, x-disabled: true }
     FilterDevice:
       name: filter[device]
       in: query
-      description: Match a port's device ID exactly.
+      description: Match a device ID exactly.
       schema: { type: integer, minimum: 1 }
       examples:
         default: { value: 3, x-disabled: true }
@@ -427,6 +875,59 @@ components:
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: eth0, x-disabled: true }
+    FilterMacAddress:
+      name: filter[macAddress]
+      in: query
+      description: Match a MAC address exactly, in any common notation.
+      schema: { type: string, maxLength: 255 }
+      examples:
+        default: { value: '00:0a:1f:a3:cc:14', x-disabled: true }
+    FdbEntryId:
+      name: fdbEntry
+      in: path
+      required: true
+      description: Numeric FDB entry ID.
+      schema: { type: integer, minimum: 1 }
+    FdbEntryFields:
+      name: fields[fdb-entries]
+      in: query
+      description: Comma-separated names of FDB entry attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'macAddress,vlan,port', x-disabled: true }
+    FdbEntrySort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `macAddress`, `vlan`, `createdAt`, and `updatedAt`.
+        The entry ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'vlan,-updatedAt', x-disabled: true }
+    ArpEntryId:
+      name: arpEntry
+      in: path
+      required: true
+      description: Numeric ARP entry ID.
+      schema: { type: integer, minimum: 1 }
+    ArpEntryFields:
+      name: fields[arp-entries]
+      in: query
+      description: Comma-separated names of ARP entry attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'ipAddress,macAddress,port', x-disabled: true }
+    ArpEntrySort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `ipAddress`, `macAddress`, and `vrfName`. The IP address
+        sorts as text. The entry ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'vrfName,ipAddress', x-disabled: true }
     IsisAdjacencyId:
       name: isisAdjacency
       in: path
@@ -459,7 +960,7 @@ components:
         default: { value: 'device,port', x-disabled: true }
   responses:
     BadRequest:
-      description: An unsupported or invalid query parameter.
+      description: An unsupported or invalid query parameter. See `errors[].source.parameter`.
       content:
         application/vnd.api+json:
           schema: { $ref: '#/components/schemas/ErrorDocument' }
@@ -471,7 +972,7 @@ components:
                 detail: 'Unsupported sort: invalid'
                 source: { parameter: sort }
     Unauthorized:
-      description: A valid bearer token is required.
+      description: The bearer token is missing, invalid, or expired.
       content: &errorContent
         application/vnd.api+json:
           schema: { $ref: '#/components/schemas/ErrorDocument' }
@@ -528,6 +1029,7 @@ components:
         - type: object
           properties:
             data: { $ref: '#/components/schemas/Device' }
+            included: { $ref: '#/components/schemas/IncludedLocations' }
     PortDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'
@@ -569,6 +1071,7 @@ components:
             data:
               type: array
               items: { $ref: '#/components/schemas/Device' }
+            included: { $ref: '#/components/schemas/IncludedLocations' }
     PortCollection:
       allOf:
         - $ref: '#/components/schemas/CollectionDocument'
@@ -596,14 +1099,14 @@ components:
             displayName: { type: [string, 'null'], description: Name shown in the web UI. }
             hostname: { type: string, description: Hostname or IP used to reach the device. }
             ipAddress: { type: [string, 'null'], description: Resolved IPv4 or IPv6 address. }
-            description: { type: [string, 'null'] }
-            notes: { type: [string, 'null'] }
-            systemName: { type: [string, 'null'] }
-            systemDescription: { type: [string, 'null'] }
-            systemContact: { type: [string, 'null'] }
+            description: { type: [string, 'null'], description: Description entered in LibreNMS. }
+            notes: { type: [string, 'null'], description: Notes entered in LibreNMS. }
+            systemName: { type: [string, 'null'], description: SNMP system name. }
+            systemDescription: { type: [string, 'null'], description: SNMP system description. }
+            systemContact: { type: [string, 'null'], description: SNMP system contact. }
             sysObjectID: { type: [string, 'null'], description: SNMP object identifier of the device model. }
             isUp: { type: boolean }
-            statusReason: { type: string }
+            statusReason: { type: string, description: Reason the device is down. }
             uptime: { type: [integer, 'null'], description: Uptime in seconds. }
             deviceType: { type: string }
             os: { type: [string, 'null'] }
@@ -611,8 +1114,8 @@ components:
             osFeatures: { type: [string, 'null'] }
             hardware: { type: [string, 'null'] }
             serialNumber: { type: [string, 'null'] }
-            bgpLocalAs: { type: [integer, 'null'] }
-            isEnabled: { type: boolean }
+            bgpLocalAs: { type: [integer, 'null'], description: Local BGP autonomous system number. }
+            isMonitored: { type: boolean, description: Whether the device is enabled for monitoring. }
             isIgnored: { type: boolean }
             isStatusIgnored: { type: boolean }
             isAlertingEnabled: { type: boolean }
@@ -624,7 +1127,97 @@ components:
         relationships:
           type: object
           properties:
+            location:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related location identifier when the relationship is requested, or null for a device without a location.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: locations }
+                    id: { $ref: '#/components/schemas/ResourceId' }
             ports:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+    DeviceGroupDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/DeviceGroup' }
+    DeviceGroupCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/DeviceGroup' }
+    DeviceGroup:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: device-groups }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string }
+            description: { type: [string, 'null'] }
+            groupType: { type: string, enum: [static, dynamic], description: 'Static groups list their devices, dynamic groups match devices by rules.' }
+        relationships:
+          type: object
+          properties:
+            devices:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+    LocationDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Location' }
+    LocationCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/Location' }
+    IncludedLocations:
+      type: array
+      description: Related locations included on request and visible to the token's user.
+      items: { $ref: '#/components/schemas/Location' }
+    Location:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: locations }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string, description: Location as set on the device or entered in LibreNMS. }
+            latitude: { type: [number, 'null'] }
+            longitude: { type: [number, 'null'] }
+            hasFixedCoordinates: { type: boolean, description: Whether the coordinates were entered by hand rather than looked up. }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime' }
+        relationships:
+          type: object
+          properties:
+            devices:
               type: object
               required: [links]
               properties:
@@ -640,9 +1233,9 @@ components:
           type: object
           description: Attributes can be omitted through sparse fieldsets.
           properties:
-            label: { type: string, description: Name shown in the web UI. }
+            displayName: { type: string, description: Name shown in the web UI. }
             name: { type: [string, 'null'], description: Interface name. }
-            description: { type: [string, 'null'], description: Interface alias. }
+            description: { type: [string, 'null'], description: Interface alias configured on the device. }
             ifIndex: { type: [integer, 'null'], description: SNMP interface index. }
             ifDescr: { type: [string, 'null'], description: Interface description reported by the device. }
             interfaceType: { type: [string, 'null'], description: IANA interface type. }
@@ -652,9 +1245,9 @@ components:
             duplex: { type: [string, 'null'] }
             mtu: { type: [integer, 'null'], description: MTU in bytes. }
             macAddress: { type: [string, 'null'] }
-            vlan: { type: [string, 'null'], description: Access or native VLAN. }
-            trunkEncapsulation: { type: [string, 'null'] }
-            isEnabled: { type: boolean }
+            untaggedVlan: { type: [string, 'null'], description: Untagged VLAN such as the access VLAN or PVID. }
+            trunkEncapsulation: { type: [string, 'null'], description: Trunk encapsulation such as dot1Q. }
+            isPollingEnabled: { type: boolean, description: Whether polling is enabled for the port. }
             isIgnored: { type: boolean }
             isDeleted: { type: boolean }
             lastPolledAt: { $ref: '#/components/schemas/NullableDateTime' }
@@ -676,6 +1269,121 @@ components:
     InterfaceStatus:
       type: [string, 'null']
       enum: [up, down, testing, unknown, dormant, notPresent, lowerLayerDown, null]
+    FdbEntryDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/FdbEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    FdbEntryCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/FdbEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    FdbEntry:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: fdb-entries }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            macAddress: { type: string, description: 'MAC address as 12 hex digits without separators, such as 000a1fa3cc14.' }
+            vlan: { type: [integer, 'null'], description: VLAN ID the address was learned in. Null when the device does not report one. }
+            createdAt: { $ref: '#/components/schemas/NullableDateTime', description: When the address was first seen. }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime', description: When the address was last seen. }
+        relationships:
+          type: object
+          properties:
+            device:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related device identifier when the relationship is requested.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: devices }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+            port:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related port identifier when the relationship is requested, or null when the address was learned on an unknown port.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: ports }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+    ArpEntryDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ArpEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    ArpEntryCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/ArpEntry' }
+            included: { $ref: '#/components/schemas/IncludedDevicesAndPorts' }
+    ArpEntry:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: arp-entries }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            ipAddress: { type: string, description: IPv4 address. }
+            macAddress: { type: string, description: 'MAC address as 12 hex digits without separators, such as 000a1fa3cc14.' }
+            vrfName: { type: [string, 'null'], description: 'VRF the entry belongs to, as the name of the SNMP context it was read from. Null or empty for the default VRF.' }
+        relationships:
+          type: object
+          properties:
+            device:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related device identifier when the relationship is requested, or null when the entry has no device.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: devices }
+                    id: { $ref: '#/components/schemas/ResourceId' }
+            port:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related port identifier when the relationship is requested, or null when the port is no longer known.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: ports }
+                    id: { $ref: '#/components/schemas/ResourceId' }
     IsisAdjacencyDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'
@@ -719,8 +1427,7 @@ components:
             state: { type: [string, 'null'], description: 'Adjacency state, such as up, down or initializing.' }
             neighborSystemType:
               type: [string, 'null']
-              enum: [L1, L2, L1L2, unknown, null]
-              description: Neighbour system type.
+              description: Stored neighbour system type. Discovery normally reports L1, L2, L1L2, or unknown.
             neighborSystemId: { type: [string, 'null'], description: Neighbour system ID. }
             neighborPriority: { type: [integer, 'null'], description: Neighbour priority for the adjacency. }
             lastUpTime: { type: [integer, 'null'], description: 'Device uptime, in seconds, when the adjacency last came up. Not a wall-clock time.' }

@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Api\V1;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use App\Models\Location;
 use App\Models\Port;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -105,7 +108,7 @@ final class DeviceApiTest extends DBTestCase
         Device::factory()->create(['os' => 'otheros']);
         $this->actingAsAdmin();
 
-        $ids = fn (string $query) => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
+        $ids = fn (string $query): array => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
 
         $this->assertSame([(string) $a->device_id, (string) $b->device_id], $ids('filter[os]=apifilteros&filter[isMonitored]=true&sort=hostname'));
         $this->assertSame([(string) $b->device_id, (string) $a->device_id], $ids('filter[os][eq]=apifilteros&filter[isMonitored]=true&sort=-hostname'));
@@ -154,7 +157,7 @@ final class DeviceApiTest extends DBTestCase
             ->assertJsonPath('data.0.type', 'ports')
             ->assertJsonPath('meta.page.total', 2);
 
-        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id) => (string) $id)->all(), array_column($response->json('data'), 'id'));
+        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id): string => (string) $id)->all(), array_column($response->json('data'), 'id'));
     }
 
     public function testPortsRelationshipRequiresAccessToTheDevice(): void
@@ -164,6 +167,69 @@ final class DeviceApiTest extends DBTestCase
         $this->actingAsUserOf($visible);
 
         $this->getJson("/api/v1/devices/$hidden->device_id/ports")->assertForbidden();
+    }
+
+    public function testLocationRelationship(): void
+    {
+        $location = Location::factory()->create(['location' => 'Data Centre 1']);
+        $device = Device::factory()->create(['location_id' => $location->id]);
+        $this->actingAsAdmin();
+
+        $this->getJson("/api/v1/devices/$device->device_id")
+            ->assertOk()
+            ->assertJsonPath('data.relationships.location.links.related', route('api.v1.devices.location', $device->device_id))
+            ->assertJsonMissingPath('data.relationships.location.data')
+            ->assertJsonMissingPath('included');
+
+        $this->getJson("/api/v1/devices/$device->device_id?include=location")
+            ->assertOk()
+            ->assertJsonPath('data.relationships.location.data', ['id' => (string) $location->id, 'type' => 'locations'])
+            ->assertJsonPath('included.0.type', 'locations')
+            ->assertJsonPath('included.0.attributes.name', 'Data Centre 1');
+
+        $this->getJson("/api/v1/devices/$device->device_id/location")
+            ->assertOk()
+            ->assertJsonPath('data.type', 'locations')
+            ->assertJsonPath('data.id', (string) $location->id);
+    }
+
+    public function testLocationRelationshipOfADeviceWithoutALocationIsEmpty(): void
+    {
+        $device = Device::factory()->create(['location_id' => null]);
+        $this->actingAsAdmin();
+
+        $this->getJson("/api/v1/devices/$device->device_id/location")->assertOk()->assertJsonPath('data', null);
+        $this->getJson("/api/v1/devices/$device->device_id?include=location")
+            ->assertOk()
+            ->assertJsonPath('data.relationships.location.data', null)
+            ->assertJsonMissingPath('included');
+    }
+
+    public function testFilterByLocation(): void
+    {
+        $location = Location::factory()->create();
+        $device = Device::factory()->create(['location_id' => $location->id]);
+        Device::factory()->create(['location_id' => Location::factory()->create()->id]);
+        $this->actingAsAdmin();
+
+        $this->getJson("/api/v1/devices?filter[location]=$location->id")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', (string) $device->device_id);
+    }
+
+    public function testLocationNeedsItsOwnPermission(): void
+    {
+        $device = Device::factory()->create(['location_id' => Location::factory()->create()->id]);
+        $user = User::factory()->create();
+        foreach (['api.access', 'device.view'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $user->devicesOwned()->attach($device->device_id);
+        Sanctum::actingAs($user);
+
+        $this->getJson("/api/v1/devices/$device->device_id?include=location")->assertOk()->assertJsonMissingPath('included');
+        $this->getJson("/api/v1/devices/$device->device_id/location")->assertForbidden();
     }
 
     /**
@@ -208,6 +274,6 @@ final class DeviceApiTest extends DBTestCase
             'lastDiscoveryDuration',
             'createdAt',
         ], array_keys($data['attributes']));
-        $this->assertSame(['ports'], array_keys($data['relationships']));
+        $this->assertSame(['location', 'ports'], array_keys($data['relationships']));
     }
 }

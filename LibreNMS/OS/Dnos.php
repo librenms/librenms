@@ -37,7 +37,7 @@ class Dnos extends OS
         $processors = parent::discoverProcessors();
 
         // the F10 chassis tables report the same cpus, only use them when dellNetCpuUtilTable is missing
-        $dellNet = $processors->filter(fn (Processor $processor) => str_starts_with((string) $processor->processor_index, 'dellNetCpuUtil'));
+        $dellNet = $processors->filter(fn (Processor $processor): bool => str_starts_with((string) $processor->processor_index, 'dellNetCpuUtil'));
 
         return $dellNet->isNotEmpty() ? $dellNet->values() : $processors;
     }

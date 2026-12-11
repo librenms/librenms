@@ -2,7 +2,8 @@
 
 The v1 API follows [JSON:API v1.1](https://jsonapi.org/format/1.1/). This page
 covers the conventions that keep its endpoints consistent and how to add one.
-The user facing reference is [API v1](../API/v1.md).
+See [API v1](../API/v1.md) for how to open the built-in reference and find its
+OpenAPI source.
 
 ## Building blocks
 
@@ -15,26 +16,45 @@ The user facing reference is [API v1](../API/v1.md).
 | Query parameters | `App\Http\Requests\Api\V1\ResourceRequest`: `include`, `fields`, `sort`, `filter`, `page` |
 
 Routes are public unless they are inside the `auth:sanctum` and `can:api.access`
-group in the route file. Controllers authorize with the model's policy, the same
-one the web UI uses, and lists are scoped with the model's `hasAccess` scope.
+group in the route file. `ResourceRequest` authorizes with the model's policy, the
+same one the web UI uses, and scopes lists with the model's `hasAccess` scope.
 
-A list endpoint names the sorts and filters it supports, by API name.
-Filters map to the model's `Filterable` fields:
+A resource lists its attributes once in `fields()`, mapping each API name to its
+column. The attribute value, sort and filter all come from that one line. The
+resource's filterable fields are the allowlist, the model's `$filterable` list is
+not used, filters apply the model's `Filterable` operators and custom filter
+methods, such as `filterIfDuplex()`. Every list can also be filtered by `id` and the
+key of each to-one relationship, such as `filter[device]`, and by `search` when the
+model has a `filterSearch()` method. `filter[search]=value` matches a substring,
+other `filter[name]=value` filters are equality:
+
+```php
+public function fields(): array
+{
+    return [
+        Field::attribute('hostname', 'hostname')->sortable()->filterable(),
+        Field::boolean('isMonitored', 'disabled', inverted: true)->filterable(),
+        Field::mac('macAddress', 'mac_address')->filterable(),
+        Field::computed('displayName', $this->getLabel(...)),
+    ];
+}
+```
+
+`Field::boolean()` and `Field::mac()` convert filter values to the stored form, and
+`inverted` flips the value, filter and sort together. A computed field has no column,
+so it can't be sorted or filtered. Includes are the keys of `toRelationships()`.
+
+Controllers hand the resource class to `ResourceRequest`:
 
 ```php
 public function index(ResourceRequest $request): ResourceCollection
 {
-    $this->authorize('viewAny', Device::class);
-    $request->allowIncludes([]);
+    return $request->collection(DeviceResource::class, Device::query());
+}
 
-    return DeviceResource::collection($request->paginate(
-        Device::query()->hasAccess($request->user()),
-        sorts: ['hostname' => 'hostname'],
-        filters: [
-            'hostname' => 'hostname',
-            'isEnabled' => ['disabled', ResourceRequest::booleanFilter(inverted: true)],
-        ],
-    ));
+public function show(ResourceRequest $request, Device $device): DeviceResource
+{
+    return $request->single(DeviceResource::class, $device);
 }
 ```
 
@@ -88,12 +108,15 @@ result with `php artisan route:list --path=api/v1`.
 - Actions include a verb, and a noun when acting on another model, in kebab-case
   like every other path segment: `/alerts/{id}/acknowledge`,
   `/devices/{id}/acknowledge-alerts`.
+- Register a resource with the `jsonApiResource` route macro:
+  `Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ['device', 'port'])`.
+  It adds the index and show routes and a related route for each listed to-one
+  relationship, served by the controller's `related()` method. Resource links are
+  built from these route names, so a route name always matches the resource `type`.
 - Related resources may be grouped under a section prefix with a route group, in
-  kebab-case, such as the routing resources under `/routing`
-  (`/routing/isis-adjacencies`). The resource `type` stays the bare name
-  (`isis-adjacencies`) and route names carry the section
-  (`api.v1.routing.isis-adjacencies.show`), so relationship links built with
-  `route()` resolve.
+  kebab-case, such as the routing resources under `/routing`. Only the URI carries
+  the section (`/api/v1/routing/isis-adjacencies`); the `type` and route names do
+  not (`isis-adjacencies`, `api.v1.isis-adjacencies.show`).
 
 ## Relationships
 
@@ -103,6 +126,10 @@ result with `php artisan route:list --path=api/v1`.
   after the relationship: `/devices/{id}/ports`, `/ports/{id}/device`. A to-one relationship may be
   included with `include`. A to-many relationship is not includable, its related
   link is a paginated endpoint such as `/devices/{id}/ports`.
+- An empty to-one relationship is `200` with null data, such as the port of an entry
+  learned on an unknown port. A missing required relationship is a `404`: every
+  model belongs to a device, so a missing device is a broken record. See
+  `JsonApiResource::isRequired()`.
 - Included resources are authorized with their own policy, so a relationship
   never shows a record its own endpoint would refuse.
 

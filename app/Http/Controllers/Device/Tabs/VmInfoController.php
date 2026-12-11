@@ -74,7 +74,7 @@ class VmInfoController implements DeviceTab
 
         return [
             'filterFields' => collect(Vminfo::filterFieldDefinitions())
-                ->filter(fn ($field) => $field['key'] !== 'device_id')->values()->all(),
+                ->filter(fn ($field): bool => $field['key'] !== 'device_id')->values()->all(),
             'filter' => $request->array('filter'),
             'graph' => $graph,
             'nav' => VminfoGraphs::nav($request->query(), fn (array $query): string => route('device.vm', ['device' => $device->device_id, ...$query])),

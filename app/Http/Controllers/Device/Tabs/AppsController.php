@@ -77,7 +77,7 @@ class AppsController extends Controller implements DeviceTab
         $instance = isset($selection['instance']) ? (int) $selection['instance'] : null;
         $applications = $device->applications()->orderBy('app_id')->get()
             ->sortBy('show_name', SORT_NATURAL | SORT_FLAG_CASE);
-        $selected = $applications->first(fn (Application $application) => ($type === null || $application->app_type === $type)
+        $selected = $applications->first(fn (Application $application): bool => ($type === null || $application->app_type === $type)
             && ($instance === null || $application->app_id === $instance));
         abort_if($selected === null && ($type !== null || $instance !== null), 404);
         $selected?->setRelation('device', $device);
@@ -86,10 +86,10 @@ class AppsController extends Controller implements DeviceTab
 
         return view('device.tabs.apps', [
             'device' => $device,
-            'appOptions' => $applications->mapWithKeys(fn (Application $application) => [$application->app_id => $this->appOption($application)])->all(),
+            'appOptions' => $applications->mapWithKeys(fn (Application $application): array => [$application->app_id => $this->appOption($application)])->all(),
             'selected' => $selected,
             'page' => $selected?->definition()->devicePage($selected, $request->query()),
-            'periods' => array_map(fn (string $period) => [
+            'periods' => array_map(fn (string $period): array => [
                 'from' => LibrenmsConfig::get("time.$period"),
                 'to' => LibrenmsConfig::get('time.now'),
             ], $periods),

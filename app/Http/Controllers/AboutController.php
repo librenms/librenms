@@ -60,7 +60,7 @@ use LibreNMS\Util\Version;
 
 class AboutController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $version = Version::get();
 

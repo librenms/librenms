@@ -34,15 +34,19 @@ class Ipv4MacPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ipv4Mac $ipv4Mac): bool
+    public function view(User $user, ?Ipv4Mac $ipv4Mac = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($ipv4Mac->port_id, $user)
-                || ($ipv4Mac->port !== null && Permissions::canAccessDevice($ipv4Mac->port->device_id, $user)));
+            && (! $ipv4Mac instanceof Ipv4Mac || Permissions::canAccessPort($ipv4Mac->port_id, $user)
+                || ($ipv4Mac->port !== null && Permissions::canAccessDevice($ipv4Mac->port->device_id, $user))
+                // the list is scoped on the entry's own device, which also covers entries whose port is gone
+                || ($ipv4Mac->device_id !== null && Permissions::canAccessDevice($ipv4Mac->device_id, $user)));
     }
 }

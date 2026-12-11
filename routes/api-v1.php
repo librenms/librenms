@@ -9,7 +9,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Served under /api/v1, named api.v1.* and wrapped in the api.v1
-| middleware group (see bootstrap/app.php). See doc/API/v1.md.
+| middleware group (see bootstrap/app.php). Document the routes in
+| resources/openapi/v1.yaml.
+|
+| Resources use the jsonApiResource route macro (see AppServiceProvider),
+| route names must match the resource type, the resource links use them.
 |
 */
 
@@ -18,17 +22,20 @@ Route::get('health', V1\HealthController::class)->middleware('throttle:60,1')->n
 Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::get('system', V1\SystemController::class)->name('system');
 
-    Route::apiResource('devices', V1\DeviceController::class)->only(['index', 'show']);
+    Route::jsonApiResource('devices', V1\DeviceController::class, ['location']);
     Route::get('devices/{device}/ports', [V1\PortController::class, 'index'])->name('devices.ports');
 
-    Route::apiResource('ports', V1\PortController::class)->only(['index', 'show']);
-    Route::get('ports/{port}/device', [V1\DeviceController::class, 'showForPort'])->name('ports.device');
+    Route::jsonApiResource('device-groups', V1\DeviceGroupController::class);
+    Route::get('device-groups/{deviceGroup}/devices', [V1\DeviceController::class, 'indexForDeviceGroup'])->name('device-groups.devices');
 
-    Route::prefix('routing')->name('routing.')->group(function (): void {
-        Route::apiResource('isis-adjacencies', V1\IsisAdjacencyController::class)
-            ->only(['index', 'show'])
-            ->parameters(['isis-adjacencies' => 'isisAdjacency']);
-        Route::get('isis-adjacencies/{isisAdjacency}/device', [V1\DeviceController::class, 'showForIsisAdjacency'])->name('isis-adjacencies.device');
-        Route::get('isis-adjacencies/{isisAdjacency}/port', [V1\PortController::class, 'showForIsisAdjacency'])->name('isis-adjacencies.port');
+    Route::jsonApiResource('locations', V1\LocationController::class);
+    Route::get('locations/{location}/devices', [V1\DeviceController::class, 'indexForLocation'])->name('locations.devices');
+
+    Route::jsonApiResource('ports', V1\PortController::class, ['device']);
+    Route::jsonApiResource('fdb-entries', V1\FdbEntryController::class, ['device', 'port']);
+    Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ['device', 'port']);
+
+    Route::prefix('routing')->group(function (): void {
+        Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, ['device', 'port']);
     });
 });
