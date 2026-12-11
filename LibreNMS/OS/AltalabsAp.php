@@ -24,6 +24,8 @@
  * @author     Chris Buechler <chris@alta.inc>
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
 use LibreNMS\Device\WirelessSensor;
@@ -46,7 +48,7 @@ class AltalabsAp extends OS implements
      */
     public function discoverWirelessClients(): array
     {
-        $vaps = SnmpQuery::hideMib()->walk([
+        $vaps = SnmpQuery::walk([
             'ALTA-WIRELESS-MIB::wlanVapStaCount',
             'ALTA-WIRELESS-MIB::wlanVapBand',
             'ALTA-WIRELESS-MIB::wlanVapSsid',
@@ -55,19 +57,19 @@ class AltalabsAp extends OS implements
         $radios = [];
         $ssids = [];
         foreach ($vaps as $index => $vap) {
-            if (! is_numeric($vap['wlanVapStaCount'] ?? null)) {
+            if (! is_numeric($vap['ALTA-WIRELESS-MIB::wlanVapStaCount'] ?? null)) {
                 continue;
             }
 
             $oid = '.1.3.6.1.4.1.61802.1.1.2.1.9.' . $index;
-            $count = (int) $vap['wlanVapStaCount'];
+            $count = (int) $vap['ALTA-WIRELESS-MIB::wlanVapStaCount'];
 
-            $radio = $this->formatBand($vap['wlanVapBand'] ?? null);
+            $radio = $this->formatBand($vap['ALTA-WIRELESS-MIB::wlanVapBand'] ?? null);
             $radios[$radio]['oids'][] = $oid;
             $radios[$radio]['count'] = ($radios[$radio]['count'] ?? 0) + $count;
 
-            $ssid = $vap['wlanVapSsid'] ?? null;
-            if (! empty($ssid)) {
+            $ssid = isset($vap['ALTA-WIRELESS-MIB::wlanVapSsid']) ? trim((string) $vap['ALTA-WIRELESS-MIB::wlanVapSsid']) : null;
+            if ($ssid !== null && $ssid !== '') {
                 $ssids[$ssid]['oids'][] = $oid;
                 $ssids[$ssid]['count'] = ($ssids[$ssid]['count'] ?? 0) + $count;
             }
@@ -91,8 +93,8 @@ class AltalabsAp extends OS implements
                 WirelessSensorType::Clients,
                 $this->getDeviceId(),
                 $data['oids'],
-                'altalabs-wifi',
-                $ssid,
+                'altalabs-wifi-ssid',
+                (string) $ssid,
                 'SSID: ' . $ssid,
                 $data['count']
             );
@@ -108,20 +110,22 @@ class AltalabsAp extends OS implements
     {
         $sensors = [];
         foreach ($this->getRadios() as $index => $radio) {
-            if (! is_numeric($radio['wlanRadioChannel'] ?? null)) {
+            $channel = $radio['ALTA-WIRELESS-MIB::wlanRadioChannel'] ?? null;
+            if (! is_numeric($channel) || (int) $channel <= 0) {
                 continue;
             }
 
-            $band = $radio['wlanRadioBand'] ?? null;
+            $band = $radio['ALTA-WIRELESS-MIB::wlanRadioBand'] ?? null;
             $name = $this->formatBand($band);
+            $ifname = trim((string) ($radio['ALTA-WIRELESS-MIB::wlanRadioIfname'] ?? ''));
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Frequency,
                 $this->getDeviceId(),
                 '.1.3.6.1.4.1.61802.1.1.1.1.4.' . $index,
                 'altalabs-wifi',
                 $index,
-                isset($radio['wlanRadioIfname']) ? "{$radio['wlanRadioIfname']} ($name)" : "Frequency ($name)",
-                $this->channelToFrequency($radio['wlanRadioChannel'], $band)
+                $ifname !== '' ? "$ifname ($name)" : "Frequency ($name)",
+                $this->channelToFrequency((int) $channel, $band)
             );
         }
 
@@ -139,8 +143,9 @@ class AltalabsAp extends OS implements
         $polled = [];
         foreach ($sensors as $sensor) {
             $radio = $radios[$sensor['sensor_index']] ?? [];
-            if (is_numeric($radio['wlanRadioChannel'] ?? null)) {
-                $polled[$sensor['sensor_id']] = $this->channelToFrequency($radio['wlanRadioChannel'], $radio['wlanRadioBand'] ?? null);
+            $channel = $radio['ALTA-WIRELESS-MIB::wlanRadioChannel'] ?? null;
+            if (is_numeric($channel) && (int) $channel > 0) {
+                $polled[(int) $sensor['sensor_id']] = $this->channelToFrequency((int) $channel, $radio['ALTA-WIRELESS-MIB::wlanRadioBand'] ?? null);
             }
         }
 
@@ -154,7 +159,8 @@ class AltalabsAp extends OS implements
     {
         $sensors = [];
         foreach ($this->getRadios() as $index => $radio) {
-            if (! is_numeric($radio['wlanRadioChanUtilization'] ?? null)) {
+            $utilization = $radio['ALTA-WIRELESS-MIB::wlanRadioChanUtilization'] ?? null;
+            if (! is_numeric($utilization)) {
                 continue;
             }
 
@@ -164,8 +170,8 @@ class AltalabsAp extends OS implements
                 '.1.3.6.1.4.1.61802.1.1.1.1.5.' . $index,
                 'altalabs-wifi',
                 $index,
-                'Channel Utilization (' . $this->formatBand($radio['wlanRadioBand'] ?? null) . ')',
-                $radio['wlanRadioChanUtilization']
+                'Channel Utilization (' . $this->formatBand($radio['ALTA-WIRELESS-MIB::wlanRadioBand'] ?? null) . ')',
+                (int) $utilization
             );
         }
 
@@ -177,7 +183,7 @@ class AltalabsAp extends OS implements
      */
     private function getRadios(): array
     {
-        return SnmpQuery::cache()->hideMib()->walk([
+        return SnmpQuery::cache()->walk([
             'ALTA-WIRELESS-MIB::wlanRadioChannel',
             'ALTA-WIRELESS-MIB::wlanRadioBand',
             'ALTA-WIRELESS-MIB::wlanRadioIfname',
@@ -195,10 +201,10 @@ class AltalabsAp extends OS implements
         };
     }
 
-    private function channelToFrequency(int|string $channel, mixed $band): int
+    private function channelToFrequency(int $channel, mixed $band): int
     {
         if ((int) $band === 6) {
-            return 5950 + ((int) $channel * 5);
+            return $channel === 2 ? 5935 : 5950 + ($channel * 5);
         }
 
         return WirelessSensor::channelToFrequency($channel);
