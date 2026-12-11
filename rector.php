@@ -88,12 +88,16 @@ return RectorConfig::configure()
         ],
         RemoveUnusedPrivateMethodParameterRector::class => [
             __DIR__ . '/app/ConfigRepository.php', // $config is used by the included config.php
+            __DIR__ . '/tests/Feature/GraphAuthorizationTest.php', // $vars is used by the required auth.inc.php
         ],
         ReturnTypeFromStrictTypedCallRector::class => [
             __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
         ],
         ReturnUnionTypeRector::class => [
             __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
+        ],
+        AddArrowFunctionReturnTypeRector::class => [
+            __DIR__ . '/LibreNMS/RRD/Backend/PhpRrd.php', // rrd_xport() returns false on error, its stub says array
         ],
         DocblockReturnArrayFromDirectArrayInstanceRector::class => [
             __DIR__ . '/LibreNMS/Util/Number.php', // fillMissingRatio() values are stored in int casted model attributes
