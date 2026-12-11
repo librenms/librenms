@@ -7,8 +7,8 @@
                     "sysObjectID": ".1.3.6.1.4.1.3902.1082.1001.620.1.1",
                     "sysDescr": "ZXA10 C620, ZTE ZXA10 Software Version: V1.2.2",
                     "sysContact": "<private>",
-                    "version": null,
-                    "hardware": null,
+                    "version": "V1.2.2",
+                    "hardware": "C620",
                     "features": null,
                     "location": "<private>",
                     "os": "zxa10",
@@ -5730,5 +5730,72 @@
                 }
             ]
         }
+    },
+    "mempools": {
+        "discovery": {
+            "mempools": [
+                {
+                    "mempool_index": "1.1.1.0",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "zxa10",
+                    "mempool_class": "system",
+                    "mempool_precision": 1048576,
+                    "mempool_descr": "Card PFU-1/1/0",
+                    "mempool_perc": 50,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.3902.3.6002.2.1.1.6.1.1.1.0",
+                    "mempool_used": 1073741824,
+                    "mempool_used_oid": null,
+                    "mempool_free": 1073741824,
+                    "mempool_free_oid": null,
+                    "mempool_total": 2147483648,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
+                },
+                {
+                    "mempool_index": "1.1.4.0",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "zxa10",
+                    "mempool_class": "system",
+                    "mempool_precision": 1048576,
+                    "mempool_descr": "Card MPU-1/4/0",
+                    "mempool_perc": 29,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.3902.3.6002.2.1.1.6.1.1.4.0",
+                    "mempool_used": 1245540516,
+                    "mempool_used_oid": null,
+                    "mempool_free": 3049426780,
+                    "mempool_free_oid": null,
+                    "mempool_total": 4294967296,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
+                },
+                {
+                    "mempool_index": "1.1.5.0",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "zxa10",
+                    "mempool_class": "system",
+                    "mempool_precision": 1048576,
+                    "mempool_descr": "Card MPU-1/5/0",
+                    "mempool_perc": 34,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.3902.3.6002.2.1.1.6.1.1.5.0",
+                    "mempool_used": 1460288881,
+                    "mempool_used_oid": null,
+                    "mempool_free": 2834678415,
+                    "mempool_free_oid": null,
+                    "mempool_total": 4294967296,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }
