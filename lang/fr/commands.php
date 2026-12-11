@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'user:add' => [
         'description' => 'Création d\'un utilisateur local. Vous pourrez utiliser les identifiants créés si vous utilisez l\'authentification mysql',

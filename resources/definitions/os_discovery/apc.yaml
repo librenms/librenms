@@ -674,9 +674,243 @@ modules:
                             oid: PowerNet-MIB::upsOutletGroupControlOutletType
                             op: '!='
                             value: 1
+                -
+                    oid: PowerNet-MIB::upsAdvBatteryReplaceIndicator
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.4.{{ $index }}'
+                    descr: UPS Battery Replacement Status
+                    state_name: upsAdvBatteryReplaceIndicator
+                    states:
+                        - { descr: noBatteryNeedsReplacing, value: 1, generic: 0 }
+                        - { descr: batteryNeedsReplacing, value: 2, generic: 2 }
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsCommStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.7.{{ $index }}'
+                    index: 'memSensorsCommStatus.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::memSensorsStatusSensorName }} - {{ PowerNet-MIB::memSensorsStatusSensorLocation }}'
+                    state_name: memSensorsCommStatus
+                    states:
+                        - { descr: notInstalled, value: 1, generic: 1 }
+                        - { descr: commsOK, value: 2, generic: 0 }
+                        - { descr: commsLost, value: 3, generic: 2 }
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSensorName
+                            op: '='
+                            value: ''
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsCommStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.7.{{ $index }}'
+                    index: 'memSensorsCommStatus.{{ $index }}'
+                    descr: memSensorsCommStatus
+                    state_name: memSensorsCommStatus
+                    states:
+                        - { descr: notInstalled, value: 1, generic: 1 }
+                        - { descr: commsOK, value: 2, generic: 0 }
+                        - { descr: commsLost, value: 3, generic: 2 }
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSensorName
+                            op: '!='
+                            value: ''
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsAlarmStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.8.{{ $index }}'
+                    index: 'memSensorsAlarmStatus.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::memSensorsStatusSensorName }} - {{ PowerNet-MIB::memSensorsStatusSensorLocation }}'
+                    state_name: memSensorsAlarmStatus
+                    states:
+                        - { descr: memNormal, value: 1, generic: 0 }
+                        - { descr: memWarning, value: 2, generic: 1 }
+                        - { descr: memCritical, value: 3, generic: 2 }
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSensorName
+                            op: '='
+                            value: ''
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsAlarmStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.8.{{ $index }}'
+                    index: 'memSensorsAlarmStatus.{{ $index }}'
+                    descr: memSensorsAlarmStatus
+                    state_name: memSensorsAlarmStatus
+                    states:
+                        - { descr: memNormal, value: 1, generic: 0 }
+                        - { descr: memWarning, value: 2, generic: 1 }
+                        - { descr: memCritical, value: 3, generic: 2 }
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSensorName
+                            op: '!='
+                            value: ''
 
         temperature:
             data:
+                -
+                    oid: PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.7.{{ $index }}'
+                    index: '0'
+                    descr: Rack Inlet
+                    sensor_type: Ra # matches legacy discovery
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0
+                            op: exists
+                            value: false
+                -
+                    oid: PowerNet-MIB::airIRRCUnitStatusSupplyAirTempMetric
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.9.{{ $index }}'
+                    index: '0'
+                    descr: Supply Air
+                    sensor_type: Su # matches legacy discovery
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0
+                            op: exists
+                            value: false
+                -
+                    oid: PowerNet-MIB::airIRRCUnitStatusReturnAirTempMetric
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.11.{{ $index }}'
+                    index: '0'
+                    descr: Return Air
+                    sensor_type: Re # matches legacy discovery
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0
+                            op: exists
+                            value: false
+                -
+                    oid: PowerNet-MIB::airIRRCUnitStatusEnteringFluidTemperatureMetric
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.24.{{ $index }}'
+                    index: '0'
+                    descr: Entering Fluid
+                    sensor_type: En # matches legacy discovery
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0
+                            op: exists
+                            value: false
+                -
+                    oid: PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.26.{{ $index }}'
+                    index: '0'
+                    descr: Leaving Fluid
+                    sensor_type: Le # matches legacy discovery
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0
+                            op: exists
+                            value: false
+                -
+                    oid: PowerNet-MIB::upsAdvBatteryTemperature
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.2.{{ $index }}'
+                    descr: Internal Temperature
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecBatteryTemperature.0
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::upsHighPrecBatteryTemperature
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.2.{{ $index }}'
+                    descr: Internal Temperature
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::emsProbeStatusTable
+                    value: PowerNet-MIB::emsProbeStatusProbeTemperature
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.3.13.1.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::emsProbeStatusProbeName }}'
+                    low_limit: PowerNet-MIB::emsProbeStatusProbeMinTempThresh
+                    low_warn_limit: PowerNet-MIB::emsProbeStatusProbeLowTempThresh
+                    warn_limit: PowerNet-MIB::emsProbeStatusProbeHighTempThresh
+                    high_limit: PowerNet-MIB::emsProbeStatusProbeMaxTempThresh
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::emsProbeStatusProbeCommStatus
+                            op: '='
+                            value: 1
+                -
+                    oid: PowerNet-MIB::airPASupplyTempC
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.10.{{ $index }}'
+                    descr: Supply Temperature
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::airPAReturnTempC
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.12.{{ $index }}'
+                    index: 1
+                    descr: Return Temperature
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::airPARemoteTempC
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.14.{{ $index }}'
+                    index: 2
+                    descr: Remote Temperature
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::coolingUnitExtendedAnalogTable
+                    value: PowerNet-MIB::coolingUnitExtendedAnalogValue
+                    num_oid: '.1.3.6.1.4.1.318.1.1.27.1.6.1.2.1.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.27.1.6.1.2.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::coolingUnitExtendedAnalogDescription }}'
+                    divisor: PowerNet-MIB::coolingUnitExtendedAnalogScale
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::coolingUnitExtendedAnalogDescription
+                            op: not_contains
+                            value: Temperature
+                        -
+                            oid: PowerNet-MIB::coolingUnitExtendedAnalogUnits
+                            op: '!='
+                            value: C
+                -
+                    oid: PowerNet-MIB::coolingUnitStatusAnalogTable
+                    value: PowerNet-MIB::coolingUnitStatusAnalogValue
+                    num_oid: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::coolingUnitStatusAnalogDescription }}'
+                    divisor: PowerNet-MIB::coolingUnitStatusAnalogScale
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogDescription
+                            op: not_contains
+                            value: Temperature
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogUnits
+                            op: '!='
+                            value: C
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsTemperature
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.5.{{ $index }}'
+                    index: 'memSensorsTemperature.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::memSensorsStatusSensorName }} - {{ PowerNet-MIB::memSensorsStatusSensorLocation }}'
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSysTempUnits.0
+                            op: '='
+                            value: 2
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsTemperature
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.5.{{ $index }}'
+                    index: 'memSensorsTemperature.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::memSensorsStatusSensorName }} - {{ PowerNet-MIB::memSensorsStatusSensorLocation }}'
+                    user_func: fahrenheit_to_celsius
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::memSensorsStatusSysTempUnits.0
+                            op: '!='
+                            value: 2
                 -
                     oid: PowerNet-MIB::airIRRP100UnitStatusRackInletTempMetric
                     value: PowerNet-MIB::airIRRP100UnitStatusRackInletTempMetric
@@ -943,6 +1177,30 @@ modules:
                     descr: '{{ PowerNet-MIB::wirelessSensorStatusName }}'
                     index: 'wirelessSensorStatusHumidity.{{ $index }}'
                     skip_value_lt: 0
+                -
+                    oid: PowerNet-MIB::emsProbeStatusTable
+                    value: PowerNet-MIB::emsProbeStatusProbeHumidity
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.3.13.1.1.6.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::emsProbeStatusProbeName }}'
+                    low_limit: PowerNet-MIB::emsProbeStatusProbeMinHumidityThresh
+                    low_warn_limit: PowerNet-MIB::emsProbeStatusProbeLowHumidityThresh
+                    warn_limit: PowerNet-MIB::emsProbeStatusProbeHighHumidityThresh
+                    high_limit: PowerNet-MIB::emsProbeStatusProbeMaxHumidityThresh
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::emsProbeStatusProbeCommStatus
+                            op: '='
+                            value: 1
+                        -
+                            oid: PowerNet-MIB::emsProbeStatusProbeHumidity
+                            op: '<='
+                            value: 0
+                -
+                    oid: PowerNet-MIB::memSensorsStatusTable
+                    value: PowerNet-MIB::memSensorsHumidity
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.4.2.3.1.6.{{ $index }}'
+                    index: 'memSensorsHumidity.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::memSensorsStatusSensorName }} - {{ PowerNet-MIB::memSensorsStatusSensorLocation }}'
         airflow:
             data:
                 -
@@ -965,9 +1223,197 @@ modules:
                     num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.5.{{ $index }}'
                     index: 'airIRG2RDT2StatusAirFlowMetric.{{ $index }}'
                     descr: Air Flow
+                -
+                    oid: PowerNet-MIB::coolingUnitStatusAnalogTable
+                    value: PowerNet-MIB::coolingUnitStatusAnalogValue
+                    num_oid: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::coolingUnitStatusAnalogDescription }}'
+                    divisor: PowerNet-MIB::coolingUnitStatusAnalogScale
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogDescription
+                            op: not_contains
+                            value: Airflow
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogUnits
+                            op: '!='
+                            value: CFM
         voltage:
             data:
-                # rPDUIdentDeviceLinetoLineVoltage is done in includes/discovery/sensors/voltage/apc.inc.php:141
+                -
+                    oid: PowerNet-MIB::upsPhaseOutputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.3.3.1.3.{{ $index }}'
+                    index: '{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Output'
+                    sensor_type: apcUPS # matches legacy discovery
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsPhaseInputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.2.3.1.3.{{ $index }}'
+                    index: '3.1.3.{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Input'
+                    sensor_type: apcUPS # matches legacy discovery
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '1.'
+                -
+                    oid: PowerNet-MIB::upsPhaseInputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.2.3.1.3.{{ $index }}'
+                    index: '3.1.3.{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Bypass Input'
+                    sensor_type: apcUPS # matches legacy discovery
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '2.'
+                -
+                    oid: PowerNet-MIB::upsAdvBatteryActualVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.8.{{ $index }}'
+                    index: '2.2.8.0'
+                    descr: Battery Bus
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecBatteryActualVoltage.0
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::upsHighPrecBatteryActualVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.4.{{ $index }}'
+                    index: '2.3.4.0'
+                    descr: Battery Bus
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::upsAdvInputLineVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.1.{{ $index }}'
+                    index: '3.2.1.0'
+                    descr: Input
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecInputLineVoltage.0
+                            op: exists
+                            value: true
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsHighPrecInputLineVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.1.{{ $index }}'
+                    index: '3.3.1.0'
+                    descr: Input
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsAdvOutputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.1.{{ $index }}'
+                    index: '4.2.1.0'
+                    descr: Output
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecOutputVoltage.0
+                            op: exists
+                            value: true
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsHighPrecOutputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.1.{{ $index }}'
+                    index: '4.3.1.0'
+                    descr: Output
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::atsInputPhaseTable
+                    value: PowerNet-MIB::atsInputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.3.1.3.{{ $index }}'
+                    index: '3.3.1.3.{{ $subindex0 }}'
+                    descr: Input Feed A
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: '1.1'
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAVoltage.1'
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::atsInputPhaseTable
+                    value: PowerNet-MIB::atsInputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.3.1.3.{{ $index }}'
+                    index: '3.3.1.3.{{ $subindex0 }}'
+                    descr: Input Feed B
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: '2.1'
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAVoltage.1'
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::atsOutputPhaseTable
+                    value: PowerNet-MIB::atsOutputVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.4.3.1.3.{{ $index }}'
+                    index: '4.3.1.3.{{ $subindex0 }}'
+                    descr: Output Feed
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: '1.1'
+                -
+                    oid: PowerNet-MIB::rPDUIdentDeviceLinetoLineVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.12.1.15.{{ $index }}'
+                    index: 1
+                    descr: Input
+                    skip_value_lt: 0
+                -
+                    oid: PowerNet-MIB::rPDU2PhaseStatusTable
+                    value: PowerNet-MIB::rPDU2PhaseStatusVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.26.6.3.1.6.{{ $index }}'
+                    index: 1
+                    descr: Input
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: 1
                 -
                     oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveVoltage
                     value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveVoltage
@@ -1085,31 +1531,101 @@ modules:
                     divisor: 10
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::ats5gSwitchSourceAVoltage
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
                     value: PowerNet-MIB::ats5gSwitchSourceAVoltage
                     num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.19.{{ $index }}'
                     descr: Input Feed A
                     index: '3.3.1.3.1'
                 -
-                    oid: PowerNet-MIB::ats5gSwitchSourceBVoltage
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
                     value: PowerNet-MIB::ats5gSwitchSourceBVoltage
                     num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.20.{{ $index }}'
                     descr: Input Feed B
                     index: '3.3.1.3.2'
-                -
-                    oid: PowerNet-MIB::atsInputVoltage
-                    value: PowerNet-MIB::atsInputVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.3.1.3.{{ $index }}'
-                    descr: 'Input Feed {{ $subindex0 }}'
-                    index: '3.3.1.3.{{ $subindex0 }}'
-                    skip_values:
-                        -
-                            oid: 'PowerNet-MIB::ats5gSwitchSourceAVoltage.1'
-                            op: exists
-                            value: true
         current:
             data:
-                # rPDULoadStatusLoad and rPDU2PhaseStatusCurrent at OID .1.3.6.1.4.1.318.1.1.26.6.3.1.5 is done in the includes/discovery/sensors/current/apc.inc.php:19 file
+                -
+                    oid: PowerNet-MIB::upsPhaseOutputCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.3.3.1.4.{{ $index }}'
+                    index: '{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Output'
+                    sensor_type: apcUPS # matches legacy discovery
+                    divisor: 10
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsPhaseInputCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.2.3.1.6.{{ $index }}'
+                    index: '3.1.4.{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Input'
+                    sensor_type: apcUPS # matches legacy discovery
+                    divisor: 10
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '1.'
+                -
+                    oid: PowerNet-MIB::upsPhaseInputCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.2.3.1.6.{{ $index }}'
+                    index: '3.1.4.{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }} Bypass Input'
+                    sensor_type: apcUPS # matches legacy discovery
+                    divisor: 10
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<='
+                            value: 2
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '2.'
+                -
+                    oid: PowerNet-MIB::upsHighPrecOutputCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.4.{{ $index }}'
+                    index: '0'
+                    descr: 'Phase 0 Output'
+                    sensor_type: apcUPS # matches legacy discovery
+                    divisor: 10
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::rPDU2OutletMeteredStatusTable
+                    value: PowerNet-MIB::rPDU2OutletMeteredStatusCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.26.9.4.3.1.6.{{ $index }}'
+                    descr: 'Outlet {{ $index }} - {{ PowerNet-MIB::rPDU2OutletMeteredStatusName }}'
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::atsOutputPhaseTable
+                    value: PowerNet-MIB::atsOutputCurrent
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.4.3.1.4.{{ $index }}'
+                    index: '{{ $subindex0 }}'
+                    descr: Output Feed
+                    divisor: 10
+                    low_limit: 'PowerNet-MIB::atsConfigPhaseLowLoadThreshold:1'
+                    warn_limit: 'PowerNet-MIB::atsConfigPhaseNearOverLoadThreshold:1'
+                    high_limit: 'PowerNet-MIB::atsConfigPhaseOverLoadThreshold:1'
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: '1.1'
                 -
                     oid: PowerNet-MIB::airIRRP100UnitStatusHumidifierCurrent
                     value: PowerNet-MIB::airIRRP100UnitStatusHumidifierCurrent
@@ -1171,8 +1687,93 @@ modules:
                     index: 'airIRRP500UnitStatusFanSpeed.{{ $index }}'
                     descr: 'Fan Speed (%)'
                     divisor: 10
+                -
+                    oid: PowerNet-MIB::coolingUnitStatusAnalogTable
+                    value: PowerNet-MIB::coolingUnitStatusAnalogValue
+                    num_oid: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::coolingUnitStatusAnalogDescription }}'
+                    divisor: PowerNet-MIB::coolingUnitStatusAnalogScale
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogDescription
+                            op: not_contains
+                            value: Fan Speed
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogUnits
+                            op: '!='
+                            value: '%'
         frequency:
             data:
+                -
+                    oid: PowerNet-MIB::upsAdvInputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.4.{{ $index }}'
+                    index: '3.2.4.0'
+                    descr: Input
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecInputFrequency.0
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::upsHighPrecInputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.4.{{ $index }}'
+                    index: '3.3.4.0'
+                    descr: Input
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::upsAdvOutputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.2.{{ $index }}'
+                    index: '4.2.2.0'
+                    descr: Output
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecOutputFrequency.0
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::upsHighPrecOutputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.2.{{ $index }}'
+                    index: '4.3.2.0'
+                    descr: Output
+                    divisor: 10
+                -
+                    oid: PowerNet-MIB::atsInputTable
+                    value: PowerNet-MIB::atsInputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.2.1.4.{{ $index }}'
+                    index: '3.2.1.4.{{ $index }}'
+                    descr: Input Feed A
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: 1
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAFrequency.1'
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::atsInputTable
+                    value: PowerNet-MIB::atsInputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.2.1.4.{{ $index }}'
+                    index: '3.2.1.4.{{ $index }}'
+                    descr: Input Feed B
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: 2
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAFrequency.1'
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::atsOutputTable
+                    value: PowerNet-MIB::atsOutputFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.4.2.1.4.{{ $index }}'
+                    index: '4.2.1.4.{{ $index }}'
+                    descr: Output Feed
                 -
                     oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveSpeed
                     value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveSpeed
@@ -1221,28 +1822,17 @@ modules:
                     divisor: 10
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::ats5gSwitchSourceAFrequency
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
                     value: PowerNet-MIB::ats5gSwitchSourceAFrequency
                     num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.24.{{ $index }}'
                     descr: Input Feed A
                     index: '3.2.1.4.1'
                 -
-                    oid: PowerNet-MIB::ats5gSwitchSourceBFrequency
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
                     value: PowerNet-MIB::ats5gSwitchSourceBFrequency
                     num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.25.{{ $index }}'
                     descr: Input Feed B
                     index: '3.2.1.4.2'
-                -
-                    oid: PowerNet-MIB::atsInputFrequency
-                    value: PowerNet-MIB::atsInputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.3.2.1.4.{{ $index }}'
-                    descr: 'Input Feed {{ $index }}'
-                    index: '3.2.1.4.{{ $index }}'
-                    skip_values:
-                        -
-                            oid: 'PowerNet-MIB::ats5gSwitchSourceAFrequency.1'
-                            op: exists
-                            value: true
         power:
             data:
                 -
@@ -1337,6 +1927,82 @@ modules:
                             device: hardware
                             op: 'not_starts'
                             value: 'AP7'
+                -
+                    oid: PowerNet-MIB::coolingUnitStatusAnalogTable
+                    value: PowerNet-MIB::coolingUnitStatusAnalogValue
+                    num_oid: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.27.1.4.1.2.1.3.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::coolingUnitStatusAnalogDescription }}'
+                    divisor: PowerNet-MIB::coolingUnitStatusAnalogScale
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogDescription
+                            op: not_contains
+                            value: Cool
+                        -
+                            oid: PowerNet-MIB::coolingUnitStatusAnalogUnits
+                            op: '!='
+                            value: kW
+        charge:
+            data:
+                -
+                    oid: PowerNet-MIB::upsAdvBatteryCapacity
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.1.{{ $index }}'
+                    descr: Battery Charge
+                    low_limit: 0
+                    low_warn_limit: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecBatteryCapacity.0
+                            op: exists
+                            value: true
+                -
+                    oid: PowerNet-MIB::upsHighPrecBatteryCapacity
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.1.{{ $index }}'
+                    descr: Battery Charge
+                    divisor: 10
+                    low_limit: 0
+                    low_warn_limit: 10
+        load:
+            data:
+                -
+                    oid: PowerNet-MIB::upsPhaseOutputPercentLoad
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.9.3.3.1.10.{{ $index }}'
+                    index: '{{ $index }}'
+                    descr: 'Phase {{ $subindex1 }}'
+                    sensor_type: apcUPS # matches legacy discovery
+                    skip_value_lt: 0
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '<'
+                            value: 2
+                -
+                    oid: PowerNet-MIB::upsAdvOutputLoad
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.1.4.2.3.0'
+                    descr: Load(VA)
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsHighPrecOutputLoad.0
+                            op: exists
+                            value: true
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 1
+                -
+                    oid: PowerNet-MIB::upsHighPrecOutputLoad
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.3.{{ $index }}'
+                    index: '.1.3.6.1.4.1.318.1.1.1.4.3.3.0'
+                    descr: Load(VA)
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::upsPhaseNumInputPhases.1
+                            op: '>'
+                            value: 1
         power_consumed:
             data:
                 -
@@ -1534,6 +2200,16 @@ modules:
                     high_limit: 1
         runtime:
             data:
+                -
+                    oid: PowerNet-MIB::upsAdvBatteryRunTimeRemaining
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.3.{{ $index }}'
+                    index: upsAdvBatteryRunTimeRemaining.0
+                    descr: Runtime
+                    divisor: 6000
+                    low_limit: 5
+                    low_warn_limit: 10
+                    warn_limit: 2000
+                    high_limit: 3000
                 -
                     oid: PowerNet-MIB::upsAdvBatteryRecommendedReplaceDate
                     value: PowerNet-MIB::upsAdvBatteryRecommendedReplaceDate

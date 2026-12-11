@@ -834,7 +834,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.41112.1.11.1.2.6.1",
                     "processor_index": "1",
@@ -925,6 +924,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.41112.1.11.1.4.8.1",
                     "sensor_index": "af60GpsSatsTracked",
                     "sensor_type": "airos-af60",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sat tracked",
                     "group": null,
                     "category": null,
@@ -951,6 +951,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.41112.1.11.1.4.7.1",
                     "sensor_index": "af60GpsSatsVisible",
                     "sensor_type": "airos-af60",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sat visible",
                     "group": null,
                     "category": null,
@@ -977,6 +978,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.41112.1.11.1.4.2.1",
                     "sensor_index": "af60GpsFix",
                     "sensor_type": "af60GpsFix",
+                    "sensor_source": "yaml",
                     "sensor_descr": "GPS fix",
                     "group": null,
                     "category": null,
@@ -1003,6 +1005,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.41112.1.11.1.4.1.1",
                     "sensor_index": "af60GpsStatus",
                     "sensor_type": "af60GpsStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "GPS Status",
                     "group": null,
                     "category": null,
@@ -1029,6 +1032,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.41112.1.11.1.1.1.1",
                     "sensor_index": "af60Role",
                     "sensor_type": "af60Role",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Radio Role",
                     "group": null,
                     "category": null,

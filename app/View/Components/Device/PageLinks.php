@@ -64,13 +64,15 @@ class PageLinks extends Component
         if (Gate::allows('update', $device)) {
             // check if metric has more specific edit page
             $path = \Request::path();
-            if (preg_match('#health/metric=(\w+)#', $path, $matches)) {
-                if ($this->editTabUrl($device, $matches[1])) {
-                    $currentTab = $matches[1];
-                } elseif ($this->editTabUrl($device, $matches[1] . 's')) {
-                    $currentTab = $matches[1] . 's';
+            $metric = request()->routeIs('device.health') ? (string) request()->query('metric') : '';
+            if ($metric !== '') {
+                if ($this->editTabUrl($device, $metric)) {
+                    $currentTab = $metric;
+                } elseif ($this->editTabUrl($device, $metric . 's')) {
+                    $currentTab = $metric . 's';
                 }
-            } elseif (preg_match('#device/\d+/ports/transceivers#', $path)) {
+            } elseif ((request()->routeIs('device.ports') && request()->query('view') === 'transceivers')
+                || preg_match('#device/\d+/ports/transceivers#', $path)) {
                 $currentTab = 'transceivers';
             }
 
@@ -94,8 +96,10 @@ class PageLinks extends Component
             ];
         }
 
+        $attribs = $device->attribs->pluck('attrib_value', 'attrib_type');
+
         // Web
-        $http_port = $device->attribs->firstWhere('attrib_type', 'override_device_http_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_http_port')->attrib_value : '';
+        $http_port = isset($attribs['override_device_http_port']) ? ':' . $attribs['override_device_http_port'] : '';
         $device_links['web'] = [
             'icon' => 'fa-globe',
             'url' => 'https://' . $device->hostname . $http_port,
@@ -119,7 +123,7 @@ class PageLinks extends Component
         }
 
         // SSH
-        $ssh_port = $device->attribs->firstWhere('attrib_type', 'override_device_ssh_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_ssh_port')->attrib_value : '';
+        $ssh_port = isset($attribs['override_device_ssh_port']) ? ':' . $attribs['override_device_ssh_port'] : '';
         $ssh_url = LibrenmsConfig::get('gateone.server')
             ? LibrenmsConfig::get('gateone.server') . '?ssh=ssh://' . (LibrenmsConfig::get('gateone.use_librenms_user') ? Auth::user()->username . '@' : '') . $device['hostname'] . '&location=' . $device['hostname']
             : 'ssh://' . $device->hostname . $ssh_port;
@@ -131,7 +135,7 @@ class PageLinks extends Component
         ];
 
         // Telnet
-        $telnet_port = $device->attribs->firstWhere('attrib_type', 'override_device_telnet_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_telnet_port')->attrib_value : '';
+        $telnet_port = isset($attribs['override_device_telnet_port']) ? ':' . $attribs['override_device_telnet_port'] : '';
         $device_links['telnet'] = [
             'icon' => 'fa-terminal',
             'url' => 'telnet://' . $device->hostname . $telnet_port,
@@ -139,10 +143,10 @@ class PageLinks extends Component
             'external' => false,
         ];
 
-        if (Gate::allows('debug', \App\Models\Device::class)) {
+        if (Gate::allows('debug', Device::class)) {
             $device_links['capture'] = [
                 'icon' => 'fa-bug',
-                'url' => route('device', [$device->device_id, 'capture']),
+                'url' => route('device.capture', ['device' => $device]),
                 'title' => __('Capture'),
                 'external' => false,
             ];
@@ -151,21 +155,10 @@ class PageLinks extends Component
         return $device_links;
     }
 
-    /**
-     * The edit page for a device tab, migrated pages have a route, legacy pages a file
-     */
     private function editTabUrl(Device $device, string $tab): ?string
     {
-        if ($tab === '') {
-            return null;
-        }
-
         if (Route::has("device.edit.$tab")) {
             return route("device.edit.$tab", $device->device_id);
-        }
-
-        if (is_file(base_path("includes/html/pages/device/edit/$tab.inc.php"))) {
-            return route('device', [$device->device_id, "edit/section=$tab"]);
         }
 
         return null;

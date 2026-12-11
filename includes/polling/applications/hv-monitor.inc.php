@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
@@ -259,4 +260,8 @@ foreach ($VMs as $vm) {
 //
 $app->data = $app_data;
 unset($return_data['hv']);
-update_application($app, 'OK', data_flatten($return_data));
+$metrics = collect(Arr::dot($return_data))
+    ->reject(fn ($value): bool => is_array($value))
+    ->mapWithKeys(fn ($value, $key): array => [str_replace('.', '_', $key) => $value])
+    ->all();
+update_application($app, 'OK', $metrics);

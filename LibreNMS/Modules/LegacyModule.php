@@ -31,24 +31,26 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Component;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Debug;
 use Symfony\Component\Yaml\Yaml;
 
 class LegacyModule implements Module, SupportsSubmodules
 {
+    use RequiresPollingMethod;
+
+    /**
+     * @var array<string, string[]>
+     */
     private array $module_deps = [
         'arp-table' => ['ports'],
-        'bgp-peers' => ['ports', 'vrf', 'ipv4-addresses', 'ipv6-addresses'],
-        'fdb-table' => ['ports', 'vlans'],
         'transceivers' => ['ports'],
         'vlans' => ['ports'],
-        'vrf' => ['ports'],
     ];
 
     /**
@@ -57,6 +59,14 @@ class LegacyModule implements Module, SupportsSubmodules
     public function dependencies(): array
     {
         return $this->module_deps[$this->name] ?? [];
+    }
+
+    /**
+     * @return PollingMethodType[]
+     */
+    public function pollingMethods(Device $device): array
+    {
+        return [PollingMethodType::Snmp];
     }
 
     /** @var string[]|null */
@@ -69,11 +79,6 @@ class LegacyModule implements Module, SupportsSubmodules
     public function setSubmodules(?array $submodules): void
     {
         $this->submodules = $submodules;
-    }
-
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        return $this->shouldPoll($os, $status, $connectivity);
     }
 
     public function discover(OS $os): void
@@ -91,17 +96,10 @@ class LegacyModule implements Module, SupportsSubmodules
 
         try {
             include_once base_path('includes/dbFacile.php');
-            include_once base_path('includes/rewrites.php');
             include base_path("includes/discovery/$this->name.inc.php");
         } finally {
             Debug::enableErrorReporting(); // and back to normal
         }
-    }
-
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        // all legacy modules require snmp
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
     }
 
     public function poll(OS $os, DataStorageInterface $datastore): void
@@ -116,7 +114,6 @@ class LegacyModule implements Module, SupportsSubmodules
         $submodules = $this->submodules;
 
         include_once base_path('includes/dbFacile.php');
-        include_once base_path('includes/rewrites.php');
         include base_path("includes/polling/$this->name.inc.php");
     }
 
@@ -135,10 +132,10 @@ class LegacyModule implements Module, SupportsSubmodules
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery' && ! \LibreNMS\Util\Module::legacyDiscoveryExists($this->name)) {
+        if ($type === 'discovery' && ! \LibreNMS\Util\Module::legacyDiscoveryExists($this->name)) {
             return null;
         }
-        if ($type == 'poller' && ! \LibreNMS\Util\Module::legacyPollingExists($this->name)) {
+        if ($type === 'poller' && ! \LibreNMS\Util\Module::legacyPollingExists($this->name)) {
             return null;
         }
 
@@ -193,10 +190,10 @@ class LegacyModule implements Module, SupportsSubmodules
             // remove unwanted fields
             if (isset($info['included_fields'])) {
                 $keys = array_flip($info['included_fields']);
-                $rows = array_map(fn ($row) => array_intersect_key((array) $row, $keys), $rows);
+                $rows = array_map(fn ($row): array => array_intersect_key((array) $row, $keys), $rows);
             } elseif (isset($info['excluded_fields'])) {
                 $keys = array_flip($info['excluded_fields']);
-                $rows = array_map(fn ($row) => array_diff_key((array) $row, $keys), $rows);
+                $rows = array_map(fn ($row): array => array_diff_key((array) $row, $keys), $rows);
             }
 
             $data[$table] = $rows;
@@ -216,8 +213,8 @@ class LegacyModule implements Module, SupportsSubmodules
 
     private function collectComponents(int $device_id): array
     {
-        $components = (new Component())->getComponents($device_id)[$device_id] ?? [];
-        $components = Arr::sort($components, fn ($item) => $item['type'] . $item['label']);
+        $components = new Component()->getComponents($device_id)[$device_id] ?? [];
+        $components = Arr::sort($components, fn ($item): string => $item['type'] . $item['label']);
 
         return array_values($components);
     }

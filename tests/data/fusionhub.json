@@ -12,7 +12,7 @@
                     "features": null,
                     "location": "<private>",
                     "os": "fusionhub",
-                    "type": "appliance",
+                    "type": "network",
                     "serial": "1113-8637-D091",
                     "icon": "peplink.svg"
                 }
@@ -434,7 +434,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.2021.11.11.0",
                     "processor_index": "0",
@@ -565,6 +564,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.23695.200.1.10.1.1.2.1.3.1.0",
                     "sensor_index": "pepVpnStatusConnectionState.1.0",
                     "sensor_type": "pepVpnStatusConnectionState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "conn_to_ae-dxb-pw01",
                     "group": "VPN",
                     "category": null,
@@ -591,6 +591,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.23695.200.1.10.1.1.2.1.3.2.1",
                     "sensor_index": "pepVpnStatusConnectionState.2.1",
                     "sensor_type": "pepVpnStatusConnectionState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "conn_to_de-77Y-pw01",
                     "group": "VPN",
                     "category": null,
@@ -617,6 +618,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.23695.200.1.10.1.1.2.1.3.3.0",
                     "sensor_index": "pepVpnStatusConnectionState.3.0",
                     "sensor_type": "pepVpnStatusConnectionState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "conn_to_bako-pw03",
                     "group": "VPN",
                     "category": null,
@@ -643,6 +645,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.23695.200.1.10.1.1.2.1.3.4.0",
                     "sensor_index": "pepVpnStatusConnectionState.4.0",
                     "sensor_type": "pepVpnStatusConnectionState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "conn_to_bako-pw02",
                     "group": "VPN",
                     "category": null,
@@ -669,6 +672,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.23695.200.1.10.1.1.2.1.3.5.0",
                     "sensor_index": "pepVpnStatusConnectionState.5.0",
                     "sensor_type": "pepVpnStatusConnectionState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "conn_to_bako-pw01",
                     "group": "VPN",
                     "category": null,

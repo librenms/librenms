@@ -34,8 +34,8 @@ namespace LibreNMS\Alert;
 
 use App\Facades\DeviceCache;
 use App\Models\Alert;
-use App\Models\AlertLog;
 use App\Models\AlertFault;
+use App\Models\AlertLog;
 use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Eventlog;
@@ -60,8 +60,6 @@ readonly class AlertRules
 
     /**
      * Run all alert rules for the given device.
-     *
-     * @return bool
      */
     public function run(): bool
     {
@@ -98,8 +96,6 @@ readonly class AlertRules
 
     /**
      * Process a single alert rule for a device.
-     *
-     * @param  AlertRule  $rule
      */
     private function processRule(AlertRule $rule): void
     {
@@ -122,7 +118,7 @@ readonly class AlertRules
             return;
         }
 
-        $rows = array_map(function ($row) {
+        $rows = array_map(function ($row): array {
             $row = (array) $row;
             if (isset($row['ip'])) {
                 $row['ip'] = inet6_ntop($row['ip']);
@@ -192,7 +188,7 @@ readonly class AlertRules
                 $fault->device_id = $this->device->device_id;
                 $fault->entity_type = $info['type'];
                 $fault->entity_id = $info['id'];
-                $fault->entity_key = (string) $key;
+                $fault->entity_key = $key;
                 $fault->severity = $rule->severity;
                 $fault->details = $details;
                 $this->recordFaultTransition($fault, AlertState::ACTIVE, $now);
@@ -340,7 +336,7 @@ readonly class AlertRules
                 }
                 $alertRow->timestamp = Carbon::now();
             }
-            if ($newState === AlertState::RECOVERED) {
+            if ($newState === AlertState::RECOVERED || ($newState === AlertState::ACTIVE && $prevState === AlertState::ACKNOWLEDGED)) {
                 $alertRow->note = '';
             }
             $alertRow->save();

@@ -13,7 +13,7 @@ class SensorToStateIndex extends Model
     protected $fillable = ['sensor_id', 'state_index_id'];
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Sensor, $this>
+     * @return HasOne<Sensor, $this>
      */
     public function sensor(): HasOne
     {
@@ -21,7 +21,7 @@ class SensorToStateIndex extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\StateIndex, $this>
+     * @return HasOne<StateIndex, $this>
      */
     public function stateIndex(): HasOne
     {

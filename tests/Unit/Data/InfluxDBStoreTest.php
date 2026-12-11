@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * InfluxStoreTest.php *
  * -Description-
@@ -25,6 +27,7 @@
 
 namespace LibreNMS\Tests\Unit\Data;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use InfluxDB\Point;
@@ -46,11 +49,40 @@ final class InfluxDBStoreTest extends TestCase
         $influx->write('fake', ['one' => 1]);
     }
 
+    public function testMissingDatabaseIsLoggedAndLaterWritesContinue(): void
+    {
+        $responses = new \GuzzleHttp\Handler\MockHandler([
+            new \GuzzleHttp\Psr7\Response(404, [], '{"error":"database not found: \"librenms\""}'),
+            new \GuzzleHttp\Psr7\Response(204),
+        ]);
+        $requests = [];
+        $stack = \GuzzleHttp\HandlerStack::create($responses);
+        $stack->push(\GuzzleHttp\Middleware::history($requests));
+        $client = new \InfluxDB\Client('localhost');
+        $client->setDriver(new \InfluxDB\Driver\Guzzle(new \GuzzleHttp\Client(['handler' => $stack])));
+        $log = new \Monolog\Handler\TestHandler;
+        \Log::swap(new \Illuminate\Log\Logger(new \Monolog\Logger('test', [$log])));
+        LibrenmsConfig::set('influxdb.batch_size', 1);
+        $store = new InfluxDB($client->selectDB('librenms'));
+        $meta = ['device' => new Device(['hostname' => 'testhost'])];
+
+        $store->write('testmeasure', ['value' => 1], [], $meta);
+        $this->assertTrue($log->hasErrorThatContains('InfluxDB batch write failed: HTTP Code 404'));
+        $this->assertTrue($log->hasErrorThatContains('database not found: \"librenms\"'));
+
+        $store->write('testmeasure', ['value' => 2], [], $meta);
+        $this->assertCount(2, $requests);
+        $this->assertStringContainsString('value=2', (string) $requests[1]['request']->getBody());
+        $this->assertStringNotContainsString('value=1', (string) $requests[1]['request']->getBody());
+        $this->assertCount(1, $log->getRecords());
+    }
+
     public function testSimpleWrite(): void
     {
         // Create a mock of the Random Interface
         $mock = \Mockery::mock(\InfluxDB\Database::class);
-        $mock->shouldReceive('exists')->once()->andReturn(true);
+        $mock->shouldNotReceive('exists');
+        $mock->shouldNotReceive('create');
         $influx = new InfluxDB($mock);
 
         $device = new Device(['hostname' => 'testhost']);
@@ -60,7 +92,7 @@ final class InfluxDBStoreTest extends TestCase
         $meta = ['device' => $device];
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device) {
+            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device): bool {
                 if (! is_array($points) || count($points) !== 1) {
                     return false;
                 }
@@ -75,13 +107,67 @@ final class InfluxDBStoreTest extends TestCase
         $influx->write($measurement, $fields, $tags, $meta);
     }
 
+    public function testNullFieldsAreSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() == ['ifIn' => 5.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['ifIn' => 5, 'ifInBroadcastPkts' => null], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testBooleanFieldsAreWrittenAsFloats(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['up' => 1.0, 'down' => 0.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['up' => true, 'down' => false], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testStringFieldsAreWrittenAndUnknownSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['state' => '"online"']), 's')
+            ->once();
+        $influx->write('testmeasure', ['state' => 'online', 'unknown' => 'U', 'empty' => ''], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testMetricIdentityTagsReplaceTheDeviceHostname(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+        $metric = new MetricIdentity('vm.cpu', ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => 100]);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
+            ->once();
+        $influx->write($metric->measurement, ['usage' => 5.0], $metric->tags, ['device' => new Device(['hostname' => 'pve1']), 'metric' => $metric]);
+        $influx->terminate();
+    }
+
     public function testFilteredMeasurementsAllowed(): void
     {
         LibrenmsConfig::set('influxdb.measurements', ['testmeasure', 'anothermeasure']);
 
         // Create a mock of the Random Interface
         $mock = \Mockery::mock(\InfluxDB\Database::class);
-        $mock->shouldReceive('exists')->once()->andReturn(true);
+        $mock->shouldNotReceive('exists');
+        $mock->shouldNotReceive('create');
         $influx = new InfluxDB($mock);
 
         $device = new Device(['hostname' => 'testhost']);
@@ -100,7 +186,8 @@ final class InfluxDBStoreTest extends TestCase
 
         // Create a mock of the Random Interface
         $mock = \Mockery::mock(\InfluxDB\Database::class);
-        $mock->shouldReceive('exists')->once()->andReturn(true);
+        $mock->shouldNotReceive('exists');
+        $mock->shouldNotReceive('create');
         $influx = new InfluxDB($mock);
 
         $device = new Device(['hostname' => 'testhost']);
