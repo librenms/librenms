@@ -1,10 +1,12 @@
 <?php
 
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Eventlog;
 use App\Models\Service;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\RrdException;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Clean;
 use LibreNMS\Util\IP;
@@ -44,14 +46,15 @@ function poll_service($service)
         // Yes, We have perf data.
         $rrd_name = ['services', $service_id];
 
-        // Set the DS in the DB if it is blank.
+        // Keep the DS in the DB in step with the performance data, graphs take the DS names from it
         $DS = [];
         foreach ($perf as $k => $v) {
             $DS[$k] = ['uom' => $v['uom'], 'full_name' => $v['full_name']];
         }
         d_echo('Service DS: ' . json_encode($DS, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
-        if (($service['service_ds'] == '{}') || ($service['service_ds'] == '')) {
-            $update['service_ds'] = json_encode($DS);
+        $service_ds = json_encode($DS);
+        if ($service['service_ds'] !== $service_ds && service_rrd_matches_ds((string) $service['hostname'], (string) $service['service_ds'], $rrd_name, array_keys($DS))) {
+            $update['service_ds'] = $service_ds;
         }
 
         // rrd definition
@@ -111,6 +114,67 @@ function poll_service($service)
     }
 
     return true;
+}
+
+/**
+ * The graphs read the data source names from service_ds, they must match the rrd file.
+ * The rrd file keeps the names it was created with and values are written to it by position,
+ * so when a check renames its performance data, rename the data sources in the file too.
+ * Returns false while the file still has other data sources, service_ds is then kept and the rename retried.
+ *
+ * @param  array<int, string|int>  $rrd_name
+ * @param  array<int, string|int>  $new_names
+ */
+function service_rrd_matches_ds(string $hostname, string $stored, array $rrd_name, array $new_names): bool
+{
+    $old_names = array_keys(json_decode($stored, true) ?? json_decode(htmlspecialchars_decode($stored), true) ?? []);
+    if ($old_names === []) {
+        return true;
+    }
+
+    if (! Rrd::isEnabled()) {
+        return false; // the next poll with rrd renames the data sources in the file
+    }
+
+    $rrd = Rrd::name($hostname, $rrd_name);
+    try {
+        if (! Rrd::checkRrdExists($rrd)) {
+            return true; // created with the new names
+        }
+    } catch (RrdException $e) {
+        d_echo('Could not check the rrd file of the service: ' . $e->getMessage() . "\n");
+
+        return false;
+    }
+
+    if (count($old_names) !== count($new_names)) {
+        d_echo("The rrd file $rrd has other data sources than the performance data, delete it to recreate it\n");
+
+        return false;
+    }
+
+    $old_names = array_map(strval(...), $old_names);
+    $new_names = array_map(strval(...), $new_names);
+    if ($old_names === $new_names) {
+        return true;
+    }
+
+    foreach ($new_names as $position => $new_name) {
+        $old_position = array_search($new_name, $old_names, true);
+        if ($old_position !== false && $old_position !== $position) {
+            // from the names alone, a file with moved names can't be told from one that was already renamed
+            d_echo("The data sources of the rrd file $rrd moved, delete it to recreate it\n");
+
+            return false;
+        }
+    }
+
+    if (Rrd::renameDataSources($rrd, array_combine($old_names, $new_names))) {
+        return true;
+    }
+
+    // a previous poll may have renamed the file but not saved service_ds, then the file has the new names
+    return Rrd::renameDataSources($rrd, array_combine($new_names, $new_names));
 }
 
 function check_service($command, ?callable $parser = null)

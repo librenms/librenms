@@ -139,6 +139,16 @@ class Rrdtool implements RrdBackendInterface
     }
 
     /**
+     * @param  array<string, string>  $names
+     *
+     * @throws RrdException
+     */
+    public function renameDataSources(RrdPath $rrd, array $names): void
+    {
+        $this->run('tune', $rrd->relativePath(), $this->renameArguments($names));
+    }
+
+    /**
      * @throws RrdException
      */
     public function last(RrdPath $rrd): int
@@ -284,6 +294,42 @@ class Rrdtool implements RrdBackendInterface
             if (array_key_exists('max', $limit)) {
                 array_push($arguments, '--maximum', $ds . ':' . ($limit['max'] ?? 'U'));
             }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * @param  array<string, string>  $names
+     * @return string[]
+     */
+    protected function renameArguments(array $names): array
+    {
+        $arguments = [];
+        $used = [];
+        foreach ($names as $old => $new) {
+            $used[(string) $old] = true;
+            $used[(string) $new] = true;
+            if ((string) $old === (string) $new) {
+                // renaming to itself only checks that the file has the data source
+                array_push($arguments, '--data-source-rename', $old . ':' . $new);
+            }
+        }
+
+        // rrdtool applies each rename in turn, so go through temporary names in case a new name is an old one (a:b b:c)
+        $temporary = [];
+        $counter = 0;
+        foreach ($names as $old => $new) {
+            if ((string) $old !== (string) $new) {
+                do {
+                    $name = 'lnms_rename_' . $counter++;
+                } while (isset($used[$name]));
+                $temporary[$old] = $name;
+                array_push($arguments, '--data-source-rename', $old . ':' . $name);
+            }
+        }
+        foreach ($temporary as $old => $name) {
+            array_push($arguments, '--data-source-rename', $name . ':' . $names[$old]);
         }
 
         return $arguments;

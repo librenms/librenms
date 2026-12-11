@@ -115,6 +115,21 @@ class PhpRrd extends Rrdtool
     }
 
     /**
+     * @param  array<string, string>  $names
+     *
+     * @throws RrdException
+     */
+    public function renameDataSources(RrdPath $rrd, array $names): void
+    {
+        $arguments = [...$this->daemon(), ...$this->renameArguments($names)];
+        Log::debug("PHPRRD[%gtune $rrd " . implode(' ', $arguments) . '%n]', ['color' => true]);
+
+        if (! rrd_tune($this->file($rrd), $arguments)) {
+            throw RrdException::parse(rrd_error());
+        }
+    }
+
+    /**
      * @throws RrdException
      */
     public function last(RrdPath $rrd): int

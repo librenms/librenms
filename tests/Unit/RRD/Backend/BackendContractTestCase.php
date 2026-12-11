@@ -209,6 +209,60 @@ abstract class BackendContractTestCase extends TestCase
     }
 
     #[DataProvider('modes')]
+    public function testRenameDataSources(string $mode): void
+    {
+        $this->start($mode);
+        $rrd = RrdPath::make('host1', 'test.rrd');
+        $this->create($rrd);
+
+        $this->backend->renameDataSources($rrd, ['a' => 'c', 'b' => 'd']);
+
+        $info = $this->info($rrd);
+        $this->assertSame('"GAUGE"', $info['ds[c].type']);
+        $this->assertSame('"COUNTER"', $info['ds[d].type']);
+        $this->assertArrayNotHasKey('ds[a].type', $info);
+
+        // a new name can be the old name of another data source
+        $this->backend->renameDataSources($rrd, ['c' => 'd', 'd' => 'e']);
+
+        $info = $this->info($rrd);
+        $this->assertSame('"GAUGE"', $info['ds[d].type']);
+        $this->assertSame('"COUNTER"', $info['ds[e].type']);
+
+        // the temporary names avoid the data sources that keep their name
+        $this->backend->renameDataSources($rrd, ['d' => 'lnms_rename_1', 'e' => 'e']);
+        $this->backend->renameDataSources($rrd, ['lnms_rename_1' => 'lnms_rename_1', 'e' => 'f']);
+
+        $info = $this->info($rrd);
+        $this->assertSame('"GAUGE"', $info['ds[lnms_rename_1].type']);
+        $this->assertSame('"COUNTER"', $info['ds[f].type']);
+    }
+
+    #[DataProvider('modes')]
+    public function testRenameUnknownDataSource(string $mode): void
+    {
+        $this->start($mode);
+        $rrd = RrdPath::make('host1', 'test.rrd');
+        $this->create($rrd);
+
+        try {
+            $this->backend->renameDataSources($rrd, ['c' => 'c']);
+            $this->fail('renaming a data source the file does not have must fail');
+        } catch (RrdException $e) {
+            $this->assertNotInstanceOf(RrdNotFoundException::class, $e);
+        }
+        $this->assertSame('"GAUGE"', $this->info($rrd)['ds[a].type']);
+    }
+
+    #[DataProvider('modes')]
+    public function testRenameDataSourcesMissingFile(string $mode): void
+    {
+        $this->start($mode);
+        $this->expectException(RrdNotFoundException::class);
+        $this->backend->renameDataSources(RrdPath::make('host1', 'missing.rrd'), ['a' => 'c']);
+    }
+
+    #[DataProvider('modes')]
     public function testList(string $mode): void
     {
         $this->start($mode);
