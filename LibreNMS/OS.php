@@ -487,7 +487,8 @@ class OS implements
 
         foreach ($missing as $field => $column) {
             $value = trim((string) ($entities[$index][$column] ?? ''));
-            if ($value !== '') {
+            // skip junk: binary (hex dumped, has control characters) or no letters or numbers (such as ".")
+            if (preg_match('/^[^\p{Cc}]*[\p{L}\p{N}][^\p{Cc}]*$/u', $value)) {
                 $device->$field = $value;
             }
         }

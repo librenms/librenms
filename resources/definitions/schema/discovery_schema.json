@@ -78,10 +78,10 @@
                 "os": {
                     "type": "object",
                     "properties": {
-                        "version": {"$ref": "#/$defs/oids_null"},
-                        "hardware": {"$ref": "#/$defs/oids_null"},
-                        "features": {"$ref": "#/$defs/oids_null"},
-                        "serial": {"$ref": "#/$defs/oids_null"},
+                        "version": {"$ref": "#/$defs/oids"},
+                        "hardware": {"$ref": "#/$defs/oids"},
+                        "features": {"$ref": "#/$defs/oids"},
+                        "serial": {"$ref": "#/$defs/oids"},
                         "sysName": {"$ref": "#/$defs/oids"},
                         "lat": {"$ref": "oid_types.json#/$defs/oid"},
                         "location": {"$ref": "#/$defs/oids"},
@@ -422,10 +422,6 @@
                 "type": "string",
                 "pattern": "^((?!sysDescr\\.0|^\\.?1\\.3\\.6\\.1\\.2\\.1\\.1\\.1\\.0).)*$"
             }
-        },
-        "oids_null": {
-            "description": "oids, or null to leave the field empty",
-            "anyOf": [{"$ref": "#/$defs/oids"}, {"type": "null"}]
         },
         "additional_oids": {
             "type": "object",
