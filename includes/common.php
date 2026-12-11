@@ -21,51 +21,14 @@ use App\Facades\LibrenmsConfig;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Laravel;
 
-function shorthost($hostname, $len = 12)
-{
-    // IP addresses should not be shortened
-    if (filter_var($hostname, FILTER_VALIDATE_IP)) {
-        return $hostname;
-    }
-    $len = LibrenmsConfig::get('shorthost_target_length', $len);
-
-    $parts = explode('.', (string) $hostname);
-    $shorthost = $parts[0];
-    $i = 1;
-    while ($i < count($parts) && strlen($shorthost . '.' . $parts[$i]) < $len) {
-        $shorthost = $shorthost . '.' . $parts[$i];
-        $i++;
-    }
-
-    return $shorthost;
-}
-
-function print_error($text)
-{
-    if (Laravel::isCli()) {
-        c_echo('%r' . $text . "%n\n");
-    } else {
-        echo '<div class="alert alert-danger"><i class="fa fa-fw fa-exclamation-circle" aria-hidden="true"></i> ' . $text . '</div>';
-    }
-}
-
-function print_message($text)
-{
-    if (Laravel::isCli()) {
-        c_echo('%g' . $text . "%n\n");
-    } else {
-        echo '<div class="alert alert-success"><i class="fa fa-fw fa-check-circle" aria-hidden="true"></i> ' . $text . '</div>';
-    }
-}
-
-function get_sensor_rrd_name($device, $sensor)
+function get_sensor_rrd_name($device, $sensor): array
 {
     // For IPMI, sensors tend to change order, and there is no index, so we prefer to use the description as key here.
     if (LibrenmsConfig::getOsSetting($device['os'], 'sensor_descr') || $sensor['poller_type'] == 'ipmi') {
         return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_descr']];
-    } else {
-        return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
     }
+
+    return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
 }
 
 function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
@@ -73,47 +36,29 @@ function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
     return Rrd::name($hostname, Rrd::portName($port_id, $suffix));
 }
 
-function ifclass($ifOperStatus, $ifAdminStatus)
-{
-    // fake a port model
-    return \LibreNMS\Util\Url::portLinkDisplayClass((object) [
-        'ifOperStatus' => $ifOperStatus instanceof \LibreNMS\Enum\IfOperStatus ? $ifOperStatus : \LibreNMS\Enum\IfOperStatus::tryFrom($ifOperStatus),
-        'ifAdminStatus' => $ifAdminStatus instanceof \LibreNMS\Enum\IfOperStatus ? $ifAdminStatus : \LibreNMS\Enum\IfOperStatus::tryFrom($ifAdminStatus),
-    ]);
-}
-
+/**
+ * @deprecated Use DeviceCache::get() and the Device model instead
+ */
 function device_by_id_cache($device_id)
 {
     return DeviceCache::get((int) $device_id)->toArray();
 }
 
-function getidbyname($hostname)
-{
-    return DeviceCache::getByHostname($hostname)->device_id;
-}
-
-function get_dev_attrib($device, $attrib_type)
-{
-    return DeviceCache::get((int) $device['device_id'])->getAttrib($attrib_type);
-}
-
 /**
  * Output using console color if possible
- * https://github.com/pear/Console_Color2/blob/master/examples/documentation
  *
  * @param  string  $string  the string to print with console color
  * @param  bool  $enabled  if set to false, this function does nothing
  */
-function c_echo($string, $enabled = true)
+function c_echo($string, $enabled = true): void
 {
     if (! $enabled) {
         return;
     }
 
     if (Laravel::isCli()) {
-        global $console_color;
-        if ($console_color) {
-            echo $console_color->convert($string);
+        if (Illuminate\Support\Facades\Facade::getFacadeApplication() !== null) {
+            Illuminate\Support\Facades\Log::info($string, ['color' => true, 'nlb' => true]);
         } else {
             // limited functionality for validate.php
             $search = [
@@ -139,13 +84,6 @@ function c_echo($string, $enabled = true)
     }
 }
 
-function generate_smokeping_file($device, $file = '')
-{
-    $smokeping = new \LibreNMS\Util\Smokeping(DeviceCache::get((int) $device['device_id']));
-
-    return $smokeping->generateFileName($file);
-}
-
 /**
  * Convert a MySQL binary v4 (4-byte) or v6 (16-byte) IP address to a printable string.
  *
@@ -153,10 +91,10 @@ function generate_smokeping_file($device, $file = '')
  * @return string Empty if not valid.
  */
 // Fuction is from https://php.net/manual/en/function.inet-ntop.php
-function inet6_ntop($ip)
+function inet6_ntop($ip): string|false
 {
     $l = strlen($ip);
-    if ($l == 4 or $l == 16) {
+    if ($l === 4 or $l === 16) {
         return inet_ntop(pack('A' . $l, $ip));
     }
 
@@ -167,7 +105,6 @@ function inet6_ntop($ip)
  * If hostname is an ip, use return sysName
  *
  * @param  array  $device  (uses hostname and sysName fields)
- * @return string
  */
 function format_hostname($device): string
 {
@@ -175,7 +112,7 @@ function format_hostname($device): string
     $hostname_is_ip = IP::isValid($hostname);
     $sysName = empty($device['sysName']) ? $hostname : $device['sysName'];
 
-    return \App\View\SimpleTemplate::parse(empty($device['display']) ? LibrenmsConfig::get('device_display_default', '{{ $hostname }}') : $device['display'], [
+    return App\View\SimpleTemplate::parse(empty($device['display']) ? LibrenmsConfig::get('device_display_default', '{{ $hostname }}') : $device['display'], [
         'hostname' => $hostname,
         'sysName' => $sysName,
         'sysName_fallback' => $hostname_is_ip ? $sysName : $hostname,
@@ -190,9 +127,9 @@ function format_hostname($device): string
  *
  * @param  int  $device_id  ID of device to query ports for
  * @param  bool  $with_statistics  Query port statistics, too. (optional, default false)
- * @return array
+ * @return array<string, mixed[]>
  */
-function get_ports_mapped($device_id, $with_statistics = false)
+function get_ports_mapped($device_id, $with_statistics = false): array
 {
     $ports = [];
     $maps = [
@@ -255,124 +192,11 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
     $key = null;
     if (isset($port[$port_association_mode])) {
         $key = $port[$port_association_mode];
-    } elseif ($port_association_mode == 'ifName' && isset($port['ifDescr'])) {
+    } elseif ($port_association_mode === 'ifName' && isset($port['ifDescr'])) {
         $key = $port['ifDescr']; // port does not have ifName, try ifDescr otherwise ports will break
     }
 
     return $maps[$port_association_mode][$key] ?? null;
-}
-
-/**
- * Create a glue-chain
- *
- * @param  array  $tables  Initial Tables to construct glue-chain
- * @param  string  $target  Glue to find (usual device_id)
- * @param  int  $x  Recursion Anchor
- * @param  array  $hist  History of processed tables
- * @param  array  $last  Glues on the fringe
- * @return array|false
- */
-function ResolveGlues($tables, $target, $x = 0, $hist = [], $last = [])
-{
-    if (count($tables) == 1 && $x != 0) {
-        if (dbFetchCell('SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_NAME = ? && COLUMN_NAME = ?', [$tables[0], $target]) == 1) {
-            return array_merge($last, [$tables[0] . '.' . $target]);
-        } else {
-            return false;
-        }
-    } else {
-        $x++;
-        if ($x > 30) {
-            //Too much recursion. Abort.
-            return false;
-        }
-        foreach ($tables as $table) {
-            if ($table == 'state_translations' && ($target == 'device_id' || $target == 'sensor_id')) {
-                // workaround for state_translations
-                return array_merge($last, [
-                    'state_translations.state_index_id',
-                    'sensors_to_state_indexes.sensor_id',
-                    "sensors.$target",
-                ]);
-            } elseif ($table == 'application_metrics' && $target == 'device_id') {
-                return array_merge($last, [
-                    'application_metrics.app_id',
-                    "applications.$target",
-                ]);
-            } elseif ($table == 'locations' && $target == 'device_id') {
-                return array_merge($last, [
-                    'locations.id',
-                    'devices.device_id.location_id',
-                ]);
-            }
-
-            $glues = dbFetchRows('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_NAME = ? && COLUMN_NAME LIKE "%\_id"', [$table]);
-            if (count($glues) == 1 && $glues[0]['COLUMN_NAME'] != $target) {
-                //Search for new candidates to expand
-                $ntables = [];
-                [$tmp] = explode('_', (string) $glues[0]['COLUMN_NAME'], 2);
-                $ntables[] = $tmp;
-                $ntables[] = $tmp . 's';
-                $tmp = dbFetchRows('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_NAME LIKE "' . substr((string) $table, 0, -1) . '_%" && TABLE_NAME != "' . $table . '"');
-                foreach ($tmp as $expand) {
-                    $ntables[] = $expand['TABLE_NAME'];
-                }
-                $tmp = ResolveGlues($ntables, $target, $x++, array_merge($tables, $ntables), array_merge($last, [$table . '.' . $glues[0]['COLUMN_NAME']]));
-                if (is_array($tmp)) {
-                    return $tmp;
-                }
-            } else {
-                foreach ($glues as $glue) {
-                    if ($glue['COLUMN_NAME'] == $target) {
-                        return array_merge($last, [$table . '.' . $target]);
-                    } else {
-                        [$tmp] = explode('_', (string) $glue['COLUMN_NAME']);
-                        $tmp .= 's';
-                        if (! in_array($tmp, $tables) && ! in_array($tmp, $hist)) {
-                            //Expand table
-                            $tmp = ResolveGlues([$tmp], $target, $x++, array_merge($tables, [$tmp]), array_merge($last, [$table . '.' . $glue['COLUMN_NAME']]));
-                            if (is_array($tmp)) {
-                                return $tmp;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    //You should never get here.
-    return false;
-}
-
-/**
- * Get alert_rules sql filter by minimal severity
- *
- * @param  string|int  $min_severity
- * @param  string  $alert_rules_name
- * @return string
- */
-function get_sql_filter_min_severity($min_severity, $alert_rules_name)
-{
-    $alert_severities = [
-        // alert_rules.status is enum('ok','warning','critical')
-        'ok' => 1,
-        'warning' => 2,
-        'critical' => 3,
-        'ok only' => 4,
-        'warning only' => 5,
-        'critical only' => 6,
-    ];
-    if (is_numeric($min_severity)) {
-        $min_severity_id = $min_severity;
-    } elseif (! empty($min_severity)) {
-        $min_severity_id = $alert_severities[$min_severity];
-    }
-    if (isset($min_severity_id)) {
-        return " AND `$alert_rules_name`.`severity` " . ($min_severity_id > 3 ? '' : '>') . '= ' . ($min_severity_id > 3 ? $min_severity_id - 3 : $min_severity_id);
-    }
-
-    return '';
 }
 
 /**
@@ -383,7 +207,7 @@ function get_sql_filter_min_severity($min_severity, $alert_rules_name)
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function fahrenheit_to_celsius($value, $scale = 'fahrenheit')
+function fahrenheit_to_celsius($value, $scale = 'fahrenheit'): string
 {
     if ($scale === 'fahrenheit') {
         $value = ($value - 32) / 1.8;
@@ -400,7 +224,7 @@ function fahrenheit_to_celsius($value, $scale = 'fahrenheit')
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function celsius_to_fahrenheit($value, $scale = 'celsius')
+function celsius_to_fahrenheit($value, $scale = 'celsius'): string
 {
     if ($scale === 'celsius') {
         $value = ($value * 1.8) + 32;
@@ -417,7 +241,7 @@ function celsius_to_fahrenheit($value, $scale = 'celsius')
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function kelvin_to_celsius($value, $scale = 'celsius')
+function kelvin_to_celsius($value, $scale = 'celsius'): string
 {
     if ($scale === 'celsius') {
         $value -= 273.15;
@@ -429,7 +253,7 @@ function kelvin_to_celsius($value, $scale = 'celsius')
 /**
  * Converts string to float
  */
-function string_to_float($value)
+function string_to_float($value): string
 {
     return sprintf('%.02f', $value);
 }
@@ -438,7 +262,7 @@ function string_to_float($value)
  * Converts uW to dBm
  * $value must be positive
  */
-function uw_to_dbm($value)
+function uw_to_dbm($value): int|float|null
 {
     if ($value < 0) {
         return null;
@@ -455,7 +279,7 @@ function uw_to_dbm($value)
  * Converts mW to dBm
  * $value must be positive
  */
-function mw_to_dbm($value)
+function mw_to_dbm($value): int|float|null
 {
     if ($value < 0) {
         return null;
@@ -469,20 +293,20 @@ function mw_to_dbm($value)
 }
 
 /**
- * @param  mixed  $value
- * @param  mixed  $default
- * @param  int|null  $min
  * @return mixed
  */
 function set_null(mixed $value, mixed $default = null, ?int $min = null)
 {
     if (! is_numeric($value)) {
         return $default;
-    } elseif (is_nan($value)) {
+    }
+    if (is_nan($value)) {
         return $default;
-    } elseif (is_infinite($value)) {
+    }
+    if (is_infinite($value)) {
         return $default;
-    } elseif (isset($min) && $value < $min) {
+    }
+    if (isset($min) && $value < $min) {
         return $default;
     }
 
@@ -505,19 +329,10 @@ function set_numeric($value, $default = 0)
     return $value;
 }
 
-function get_vm_parent_id($device)
-{
-    if (empty($device['hostname'])) {
-        return false;
-    }
-
-    return dbFetchCell('SELECT `device_id` FROM `vminfo` WHERE `vmwVmDisplayName` = ? OR `vmwVmDisplayName` = ?', [$device['hostname'], $device['hostname'] . '.' . LibrenmsConfig::get('mydomain')]);
-}
-
 /**
  * Converts ieee754 32-bit floating point decimal represenation to decimal
  */
-function ieee754_to_decimal($value)
+function ieee754_to_decimal($value): int|float
 {
     $hex = dechex($value);
     $binary = str_pad(base_convert($hex, 16, 2), 32, '0', STR_PAD_LEFT);
@@ -530,9 +345,8 @@ function ieee754_to_decimal($value)
             $mantissa_value += 2 ** -($i + 1);
         }
     }
-    $value = (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 
-    return $value;
+    return (-1) ** $sign * $mantissa_value * 2 ** $exponent;
 }
 
 /**
@@ -540,9 +354,8 @@ function ieee754_to_decimal($value)
  *
  * @param  array  $array
  * @param  string|int  $column
- * @return array
  */
-function array_by_column($array, $column)
+function array_by_column($array, $column): array
 {
     return array_combine(array_column($array, $column), $array);
 }

@@ -182,7 +182,6 @@ nav:
       - Network Map: Extensions/Network-Map.md
       - Custom Map: Extensions/Custom-Map.md
       - World Map: Extensions/World-Map.md
-      - VisJS Config: Extensions/VisJS-Config.md
     - Syslog: Extensions/Syslog.md
     - Advanced Setup:
       - 1 Minute Polling: Support/1-Minute-Polling.md
@@ -284,14 +283,15 @@ nav:
   - Contributing + Developing:
     - Contributing:
       - Getting Started: Developing/Getting-Started.md
+      - Contribution Guidelines: Developing/Code-Guidelines.md
       - Using Git: Developing/Using-Git.md
       - Validating Code: Developing/Validating-Code.md
       - Code Structure: Developing/Code-Structure.md
       - Fetching SNMP Data: Developing/Using-SnmpQuery.md
       - Creating Documentation: Developing/Creating-Documentation.md
       - Component: Extensions/Component.md
-    - Support for a new OS:
-      - Intro: Developing/Support-New-OS.md
+    - Device OS Support:
+      - Overview: Developing/Support-New-OS.md
       - Initial Detection: Developing/os/Initial-Detection.md
       - Mem/CPU Information: Developing/os/Mem-CPU-Information.md
       - Health Information: Developing/os/Health-Information.md
@@ -301,6 +301,8 @@ nav:
       - Unit Tests: Developing/os/Test-Units.md
       - Sensor State Support: Developing/Sensor-State-Support.md
     - SNMP Traps: Developing/SNMP-Traps.md
+    - Creating Graphs: Developing/Graphs.md
+    - API v1: Developing/API-v1.md
     - Dynamic Config: Developing/Dynamic-Config.md
     - Localization: Developing/Localization.md
     - Time Handling: Developing/Time-Handling.md

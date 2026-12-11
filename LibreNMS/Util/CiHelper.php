@@ -34,16 +34,25 @@ class CiHelper
     private ?array $changed = null;
     private ?array $os = null;
     private array $unitEnv = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $duskEnv = ['APP_ENV' => 'testing'];
     private ?array $excludedPhpunitGroups = null;
     private ?Snmpsim $snmpsim = null;
 
+    /**
+     * @var array<string, bool>
+     */
     private array $completedChecks = [
         'lint' => false,
         'style' => false,
         'unit' => false,
         'web' => false,
     ];
+    /**
+     * @var array<string, array<string, bool>>
+     */
     private array $ciDefaults = [
         'quiet' => [
             'lint' => true,
@@ -52,6 +61,9 @@ class CiHelper
             'web' => false,
         ],
     ];
+    /**
+     * @var array<string, bool>
+     */
     private array $flags = [
         'lint_enable' => true,
         'style_enable' => true,
@@ -95,10 +107,11 @@ class CiHelper
 
     public function enableSnmpsim(): void
     {
-        if ($this->snmpsim === null) {
+        if (! $this->snmpsim instanceof Snmpsim) {
             $this->snmpsim = new Snmpsim('127.1.6.2', 1162);
             $this->snmpsim->setupVenv();
             $this->snmpsim->start();
+            $this->snmpsim->waitForStartup();
         }
 
         $this->unitEnv['SNMPSIM'] = '127.1.6.2:1162';
@@ -140,9 +153,8 @@ class CiHelper
 
             if ($this->flags['fail-fast'] && $ret !== 0 && $ret !== 250) {
                 return $ret;
-            } else {
-                $return += $ret;
             }
+            $return += $ret;
         }
 
         return $return;
@@ -150,12 +162,10 @@ class CiHelper
 
     /**
      * Confirm that all possible checks have been completed
-     *
-     * @return bool
      */
     public function allChecksComplete(): bool
     {
-        return array_reduce($this->completedChecks, fn ($result, $check) => $result && $check, false);
+        return array_reduce($this->completedChecks, fn (bool $result, $check): bool => $result && $check, false);
     }
 
     /**
@@ -183,7 +193,8 @@ class CiHelper
      */
     public function checkUnit(): int
     {
-        $phpunit_cmd = [$this->checkPhpExec('phpunit'), '--colors=always', '--fail-on-all-issues', '--testdox'];
+        $phpunit_cmd = [$this->checkPhpExec('phpunit'), '--colors=always', '--fail-on-all-issues'];
+        $phpunit_cmd[] = $this->flags['ci'] ? '--display-all-issues' : '--testdox';
 
         if ($this->flags['fail-fast']) {
             $phpunit_cmd[] = '--stop-on-defect';
@@ -205,7 +216,7 @@ class CiHelper
             $filter = implode('|', $this->os);
             // include tests that don't have data providers and only data sets that match
             array_push($phpunit_cmd, '--group', 'os');
-            if ($this->flags['os-modules-only']) {
+            if ($this->flags['unit_modules'] || $this->flags['os-modules-only']) {
                 array_push($phpunit_cmd, '--filter', "/::testOS with data set \"($filter)/");
             } else {
                 if ($this->flags['ci']) {
@@ -227,7 +238,7 @@ class CiHelper
             if ($this->flags['os-modules-only']) {
                 array_push($phpunit_cmd, '--filter', '/::testOS /');
             }
-            $phpunit_cmd[] = 'tests/OSModulesTest.php';
+            $phpunit_cmd[] = 'tests/Feature/OSModulesTest.php';
         }
 
         return $this->execute('unit', $phpunit_cmd, false, $this->unitEnv);
@@ -269,7 +280,7 @@ class CiHelper
             $server->setTimeout(3600)
                 ->setIdleTimeout(3600)
                 ->start();
-            $server->waitUntil(fn ($type, $output) => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
+            $server->waitUntil(fn ($type, $output): bool => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
             if ($server->isRunning()) {
                 echo "Started server http://127.0.0.1:8000\n";
             }
@@ -340,7 +351,7 @@ class CiHelper
      * @param  string  $type  type of check lint, style, or unit
      * @return int the return value from the check (0 = success)
      */
-    private function runCheck($type): int
+    private function runCheck(int|string $type): int
     {
         if ($method = $this->canCheck($type)) {
             $ret = $this->$method();
@@ -360,7 +371,7 @@ class CiHelper
      * @param  string  $type
      * @return false|string the method name to run
      */
-    private function canCheck($type)
+    private function canCheck(string|int $type): false|string
     {
         if ($this->flags["{$type}_skip"] || $this->completedChecks[$type]) {
             return false;
@@ -378,12 +389,10 @@ class CiHelper
      * Run a check command
      *
      * @param  string  $name  name for status output
-     * @param  array  $command
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
-     * @return int
      */
-    private function execute(string $name, $command, $silence = false, $env = null): int
+    private function execute(string $name, array $command, bool $silence = false, $env = null): int
     {
         $start = microtime(true);
         $proc = new Process($command, base_path(), $env);
@@ -406,9 +415,10 @@ class CiHelper
         $space = strrpos($name, ' ');
         $type = substr($name, $space ? $space + 1 : 0);
         $quiet = ($this->flags['ci'] && isset($this->ciDefaults['quiet'][$type])) ? $this->ciDefaults['quiet'][$type] : $this->flags['quiet'];
+        $streamOutput = ! ($silence || $quiet);
 
         $proc->setTimeout(7200)->setIdleTimeout(3600);
-        if (! ($silence || $quiet)) {
+        if ($streamOutput) {
             echo PHP_EOL;
 
             // Run the process synchronously with a callback to handle output
@@ -428,8 +438,10 @@ class CiHelper
             if (! $silence) {
                 echo "failed ($duration)\n";
             }
-            echo $proc->getOutput() . PHP_EOL;
-            echo $proc->getErrorOutput() . PHP_EOL;
+            if (! $streamOutput) {
+                echo $proc->getOutput() . PHP_EOL;
+                echo $proc->getErrorOutput() . PHP_EOL;
+            }
         } elseif (! $silence) {
             echo "success ($duration)\n";
         }
@@ -457,7 +469,7 @@ class CiHelper
         $this->flags['full'] = empty($changed_files); // don't disable full if already set
         $files = $changed_files ? explode(' ', $changed_files) : [];
 
-        $this->changed = (new FileCategorizer($files))->categorize();
+        $this->changed = new FileCategorizer($files)->categorize();
         $this->parseChangedFiles();
     }
 
@@ -507,8 +519,9 @@ class CiHelper
 
         echo "Running composer install to install developer dependencies.\n";
         passthru(base_path('scripts/composer_wrapper.php') . ' install');
+        clearstatcache(true, $path);
 
-        if (is_executable($path)) { // @phpstan-ignore if.alwaysFalse (passthru may install the executable)
+        if (is_executable($path)) {
             return $path;
         }
 
@@ -542,8 +555,9 @@ class CiHelper
 
         echo "Running pip3 install to install developer dependencies.\n";
         passthru("pip3 install --user $exec"); // probably wrong in other cases...
+        clearstatcache(true, $path);
 
-        if (is_executable($path)) { // @phpstan-ignore if.alwaysFalse (passthru may install the executable)
+        if (is_executable($path)) {
             return $path;
         }
 

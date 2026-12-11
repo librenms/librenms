@@ -14,7 +14,7 @@ class LdapAuthorizer extends AuthorizerBase
     protected ?Connection $ldap_connection = null;
     private $userloginname = '';
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $connection = $this->getLdapConnection(true);
 
@@ -41,26 +41,25 @@ class LdapAuthorizer extends AuthorizerBase
                 if (empty($ldap_groups)) {
                     // no groups, don't check membership
                     return true;
-                } else {
-                    foreach ($ldap_groups as $ldap_group) {
-                        if (LibrenmsConfig::get('auth_ldap_userdn') === true) {
-                            $ldap_comparison = ldap_compare(
-                                $connection,
-                                $ldap_group,
-                                LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
-                                $this->getFullDn($username)
-                            );
-                        } else {
-                            $ldap_comparison = ldap_compare(
-                                $connection,
-                                $ldap_group,
-                                LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
-                                $this->getMembername($username)
-                            );
-                        }
-                        if ($ldap_comparison === true) {
-                            return true;
-                        }
+                }
+                foreach ($ldap_groups as $ldap_group) {
+                    if (LibrenmsConfig::get('auth_ldap_userdn') === true) {
+                        $ldap_comparison = ldap_compare(
+                            $connection,
+                            $ldap_group,
+                            LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
+                            $this->getFullDn($username)
+                        );
+                    } else {
+                        $ldap_comparison = ldap_compare(
+                            $connection,
+                            $ldap_group,
+                            LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid'),
+                            $this->getMembername($username)
+                        );
+                    }
+                    if ($ldap_comparison === true) {
+                        return true;
                     }
                 }
             }
@@ -75,12 +74,13 @@ class LdapAuthorizer extends AuthorizerBase
         throw new AuthenticationException();
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         try {
             $connection = $this->getLdapConnection();
 
-            $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $username . ')';
+            $escaped_username = ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER);
+            $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $escaped_username . ')';
             $search = ldap_search($connection, trim(LibrenmsConfig::get('auth_ldap_suffix'), ','), $filter);
             $entries = ldap_get_entries($connection, $search);
             if ($entries['count']) {
@@ -89,15 +89,13 @@ class LdapAuthorizer extends AuthorizerBase
         } catch (AuthenticationException $e) {
             if ($throw_exception) {
                 throw $e;
-            } else {
-                echo $e->getMessage() . PHP_EOL;
             }
+            echo $e->getMessage() . PHP_EOL;
         } catch (ErrorException $e) {
             if ($throw_exception) {
                 throw new AuthenticationException('Could not verify user', false, 0, $e);
-            } else {
-                echo $e->getMessage() . PHP_EOL;
             }
+            echo $e->getMessage() . PHP_EOL;
         }
 
         return false;
@@ -113,15 +111,18 @@ class LdapAuthorizer extends AuthorizerBase
             $group_names = array_keys($groups);
             $ldap_group_filter = '';
             foreach ($group_names as $group_name) {
-                $ldap_group_filter .= '(cn=' . trim((string) $group_name) . ')';
+                $escaped_gn = ldap_escape((string) $group_name, '', LDAP_ESCAPE_FILTER);
+                $ldap_group_filter .= '(cn=' . trim($escaped_gn) . ')';
             }
             if (count($group_names) > 1) {
                 $ldap_group_filter = "(|{$ldap_group_filter})";
             }
             if (LibrenmsConfig::get('auth_ldap_userdn') === true) {
-                $filter = "(&{$ldap_group_filter}(" . trim(LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid')) . '=' . $this->getFullDn($username) . '))';
+                $escaped_member = ldap_escape($this->getFullDn($username), '', LDAP_ESCAPE_FILTER);
+                $filter = "(&{$ldap_group_filter}(" . trim(LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid')) . '=' . $escaped_member . '))';
             } else {
-                $filter = "(&{$ldap_group_filter}(" . trim(LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid')) . '=' . $this->getMembername($username) . '))';
+                $escaped_member = ldap_escape($this->getMembername($username), '', LDAP_ESCAPE_FILTER);
+                $filter = "(&{$ldap_group_filter}(" . trim(LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid')) . '=' . $escaped_member . '))';
             }
             $search = ldap_search($connection, LibrenmsConfig::get('auth_ldap_groupbase'), $filter);
             $entries = ldap_get_entries($connection, $search);
@@ -159,7 +160,8 @@ class LdapAuthorizer extends AuthorizerBase
         try {
             $connection = $this->getLdapConnection();
 
-            $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $username . ')';
+            $escaped_username = ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER);
+            $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $escaped_username . ')';
             $search = ldap_search($connection, trim(LibrenmsConfig::get('auth_ldap_suffix'), ','), $filter);
             $entries = ldap_get_entries($connection, $search);
 
@@ -179,7 +181,8 @@ class LdapAuthorizer extends AuthorizerBase
     {
         $connection = $this->getLdapConnection();
 
-        $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $this->userloginname . ')';
+        $escaped_login = ldap_escape((string) $this->userloginname, '', LDAP_ESCAPE_FILTER);
+        $filter = '(' . LibrenmsConfig::get('auth_ldap_prefix') . $escaped_login . ')';
         if (LibrenmsConfig::get('auth_ldap_userlist_filter') != null) {
             $filter = '(' . LibrenmsConfig::get('auth_ldap_userlist_filter') . ')';
         }
@@ -217,7 +220,8 @@ class LdapAuthorizer extends AuthorizerBase
         if ($type == 'puredn') {
             try {
                 $connection = $this->getLdapConnection();
-                $filter = '(' . LibrenmsConfig::get('auth_ldap_attr.uid') . '=' . $username . ')';
+                $escaped_username = ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER);
+                $filter = '(' . LibrenmsConfig::get('auth_ldap_attr.uid') . '=' . $escaped_username . ')';
                 $search = ldap_search($connection, LibrenmsConfig::get('auth_ldap_groupbase'), $filter);
                 $entries = ldap_get_entries($connection, $search);
 
@@ -250,8 +254,6 @@ class LdapAuthorizer extends AuthorizerBase
      * Get the full dn with auth_ldap_prefix and auth_ldap_suffix
      *
      * @internal
-     *
-     * @return string
      */
     protected function getFullDn($username): string
     {
@@ -269,7 +271,7 @@ class LdapAuthorizer extends AuthorizerBase
     protected function setAuthLdapSuffixOu($username): bool
     {
         $connection = $this->getLdapConnection();
-        $filter = '(' . LibrenmsConfig::get('auth_ldap_attr.uid') . '=' . $username . ')';
+        $filter = '(' . LibrenmsConfig::get('auth_ldap_attr.uid') . '=' . ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER) . ')';
         $base_dn = preg_replace('/,ou=[^,]+,/', ',', LibrenmsConfig::get('auth_ldap_suffix'));
         $base_dn = trim($base_dn, ',');
         $search = ldap_search($connection, $base_dn, $filter);
@@ -302,9 +304,9 @@ class LdapAuthorizer extends AuthorizerBase
      *
      * @throws AuthenticationException
      */
-    protected function getLdapConnection($skip_bind = false)
+    protected function getLdapConnection($skip_bind = false): ?Connection
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return $this->ldap_connection; // bind already attempted
         }
 
@@ -319,7 +321,7 @@ class LdapAuthorizer extends AuthorizerBase
 
     /**
      * @param  array  $entry  ldap entry array
-     * @return array
+     * @return array<string, mixed>
      */
     private function ldapToUser(array $entry): array
     {
@@ -330,12 +332,13 @@ class LdapAuthorizer extends AuthorizerBase
             'realname' => $entry['cn'][0] ?? null,
             'user_id' => $entry[$uid_attr][0] ?? null,
             'email' => $entry[LibrenmsConfig::get('auth_ldap_emailattr', 'mail')][0] ?? null,
+            'phone' => $entry[LibrenmsConfig::get('auth_ldap_phoneattr', 'mobile')][0] ?? null,
         ];
     }
 
     private function connect(): void
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return;
         }
 

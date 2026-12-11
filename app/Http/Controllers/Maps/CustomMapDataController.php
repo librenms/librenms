@@ -33,7 +33,6 @@ use App\Models\CustomMapEdge;
 use App\Models\CustomMapNode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\IfOperStatus;
@@ -74,11 +73,14 @@ class CustomMapDataController extends Controller
                 'text_align' => $edge->text_align,
                 'mid_x' => $edge->mid_x,
                 'mid_y' => $edge->mid_y,
+                'waypoints' => $edge->waypoints,
+                'arrow_type' => $edge->arrow_type,
+                'arrow_scale' => $edge->arrow_scale,
             ];
             if ($edge->port) {
                 $edges[$edgeid]['device_id'] = $edge->port->device_id;
-                $edges[$edgeid]['port_name'] = $edge->port->device->displayName() . ' - ' . $edge->port->getLabel();
-                $edges[$edgeid]['port_info'] = Blade::render('<x-port-link-map :port="$port" />', ['port' => $edge->port]);
+                $device = $edge->port->device;
+                $edges[$edgeid]['port_name'] = $device->display . ' - ' . $edge->port->getLabel();
 
                 // Get speed to and from
                 if ($edge->reverse) {
@@ -170,7 +172,6 @@ class CustomMapDataController extends Controller
 
                 $nodes[$nodeid]['device_name'] = $node->device->hostname . '(' . $node->device->sysName . ')';
                 $nodes[$nodeid]['device_image'] = $node->device->icon;
-                $nodes[$nodeid]['device_info'] = Blade::render('<x-device-link-map :device="$device" />', ['device' => $node->device]);
 
                 if ($node->device->disabled) {
                     $this->setNodeDisabledStyle($nodes[$nodeid]);
@@ -201,6 +202,29 @@ class CustomMapDataController extends Controller
             'legend_hide_invalid' => 'boolean',
             'legend_hide_overspeed' => 'boolean',
             'legend_colours' => 'nullable|array',
+            'edges.*' => 'array',
+            'edges.*.from' => ['required', 'regex:/^(new)?\d+$/'],
+            'edges.*.to' => ['required', 'regex:/^(new)?\d+$/'],
+            'edges.*.port_id' => 'nullable|integer',
+            'edges.*.reverse' => 'nullable|boolean',
+            'edges.*.showpct' => 'nullable|boolean',
+            'edges.*.showbps' => 'nullable|boolean',
+            'edges.*.label' => 'nullable|string|max:255',
+            'edges.*.fixed_width' => 'nullable|numeric|between:0,99.9',
+            'edges.*.style' => 'required|string|max:50',
+            'edges.*.text_face' => 'required|string|max:50',
+            'edges.*.text_size' => 'required|integer|min:1',
+            'edges.*.text_colour' => 'required|string|max:10',
+            'edges.*.text_align' => 'nullable|in:horizontal,top,middle,bottom',
+            'edges.*.mid_x' => 'required|numeric|between:-2147483648,2147483647',
+            'edges.*.mid_y' => 'required|numeric|between:-2147483648,2147483647',
+            'edges.*.waypoints' => 'nullable|array',
+            'edges.*.waypoints.from' => 'nullable|array|max:25',
+            'edges.*.waypoints.to' => 'nullable|array|max:25',
+            'edges.*.waypoints.*.*' => 'array|size:2',
+            'edges.*.waypoints.*.*.*' => 'numeric',
+            'edges.*.arrow_type' => 'nullable|in:none,arrow,bar,circle,vee',
+            'edges.*.arrow_scale' => 'nullable|numeric|between:0.1,10',
         ]);
 
         $map->load(['nodes', 'edges']);
@@ -273,19 +297,22 @@ class CustomMapDataController extends Controller
                 }
                 $dbedge->custom_map_node1_id = str_starts_with((string) $edge['from'], 'new') ? $newNodes[$edge['from']]->custom_map_node_id : $edge['from'];
                 $dbedge->custom_map_node2_id = str_starts_with((string) $edge['to'], 'new') ? $newNodes[$edge['to']]->custom_map_node_id : $edge['to'];
-                $dbedge->port_id = $edge['port_id'] ?: null;
-                $dbedge->reverse = filter_var($edge['reverse'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-                $dbedge->showpct = filter_var($edge['showpct'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-                $dbedge->showbps = filter_var($edge['showbps'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-                $dbedge->label = $edge['label'] ?: '';
-                $dbedge->fixed_width = $edge['fixed_width'];
+                $dbedge->port_id = ($edge['port_id'] ?? null) ?: null;
+                $dbedge->reverse = filter_var($edge['reverse'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $dbedge->showpct = filter_var($edge['showpct'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $dbedge->showbps = filter_var($edge['showbps'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $dbedge->label = ($edge['label'] ?? null) ?: '';
+                $dbedge->fixed_width = $edge['fixed_width'] ?? null;
                 $dbedge->style = $edge['style'];
                 $dbedge->text_face = $edge['text_face'];
                 $dbedge->text_size = $edge['text_size'];
                 $dbedge->text_colour = $edge['text_colour'];
-                $dbedge->text_align = $edge['text_align'];
+                $dbedge->text_align = $edge['text_align'] ?? 'horizontal';
                 $dbedge->mid_x = intval($edge['mid_x']);
                 $dbedge->mid_y = intval($edge['mid_y']);
+                $dbedge->waypoints = $this->normaliseWaypoints($edge['waypoints'] ?? null);
+                $dbedge->arrow_type = $edge['arrow_type'] ?? 'arrow';
+                $dbedge->arrow_scale = $edge['arrow_scale'] ?? 0.6;
 
                 $dbedge->save();
                 $edgesProcessed[$dbedge->custom_map_edge_id] = true;
@@ -303,6 +330,35 @@ class CustomMapDataController extends Controller
         });
 
         return response()->json(['id' => $map->custom_map_id]);
+    }
+
+    /**
+     * Normalise the waypoints for an edge into integer [x, y] pairs keyed by half (from/to).
+     * Returns null when there are no waypoints so the column stays empty for simple edges.
+     *
+     * @param  mixed  $waypoints
+     * @return array{from: array<int, array{0: int, 1: int}>, to: array<int, array{0: int, 1: int}>}|null
+     */
+    private function normaliseWaypoints($waypoints): ?array
+    {
+        if (! is_array($waypoints)) {
+            return null;
+        }
+
+        $result = [];
+        foreach (['from', 'to'] as $half) {
+            if (empty($waypoints[$half]) || ! is_array($waypoints[$half])) {
+                continue;
+            }
+
+            foreach ($waypoints[$half] as $point) {
+                if (is_array($point) && array_key_exists(0, $point) && array_key_exists(1, $point)) {
+                    $result[$half][] = [intval($point[0]), intval($point[1])];
+                }
+            }
+        }
+
+        return empty($result) ? null : $result;
     }
 
     private function rateString(int $rate): string
@@ -330,13 +386,16 @@ class CustomMapDataController extends Controller
         if ($pct <= 0) {
             // Black if we can't determine the percentage or link speed strictly 0
             return '#000000';
-        } elseif ($pct < 50) {
+        }
+        if ($pct < 50) {
             // 100% green and slowly increase the red until we get to yellow
             return sprintf('#%02XFF00', (int) (5.1 * $pct));
-        } elseif ($pct < 100) {
+        }
+        if ($pct < 100) {
             // 100% red and slowly remove green to go from yellow to red
             return sprintf('#FF%02X00', (int) (5.1 * (100.0 - $pct)));
-        } elseif ($pct < 150) {
+        }
+        if ($pct < 150) {
             // 100% red and slowly increase blue to go purple
             return sprintf('#FF00%02X', (int) (5.1 * ($pct - 100.0)));
         }
@@ -354,12 +413,18 @@ class CustomMapDataController extends Controller
         return (strlen((string) $speed) - 5) / 2.0;
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeDisabledStyle(array &$node_data_array): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.di.border');
         $node_data_array['colour_bdr_view'] = LibrenmsConfig::get('network_map_legend.di.node');
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeWarningStyle(array &$node_data_array, Request $request): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.wn.node');
@@ -370,6 +435,9 @@ class CustomMapDataController extends Controller
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeDownStyle(array &$node_data_array, Request $request): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.dn.node');
@@ -380,6 +448,9 @@ class CustomMapDataController extends Controller
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeUpStyle(array &$node_data_array, CustomMapNode $node): void
     {
         $node_data_array['colour_bg_view'] = $node->colour_bg;

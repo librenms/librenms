@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'oui' => [
         'title' => 'MAC OUI 製造商查詢',

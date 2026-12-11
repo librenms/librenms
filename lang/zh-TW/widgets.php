@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alerts' => [
         'title' => '警報',
@@ -56,7 +58,11 @@ return [
         'title' => '提示文字',
     ],
     'server-stats' => [
-        'title' => '伺服器統計數據',
+        'title' => '伺服器統計資料',
+        'cpu_usage' => 'CPU 使用量',
+        'hidden_gauges' => '隱藏的量表',
+        'select_gauges' => '選擇一或多個量表',
+        'hidden_gauges_help' => '選取的量表會被隱藏。留空則顯示所有量表。',
     ],
     'syslog' => [
         'title' => 'Syslog',

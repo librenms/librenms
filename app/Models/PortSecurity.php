@@ -29,14 +29,6 @@ class PortSecurity extends DeviceRelatedModel implements Keyable
         'sticky_enable',
     ];
 
-    /**
-     * @return array<string, string>
-     */
-    protected $casts = [
-        'port_security_enable' => 'boolean',
-        'sticky_enable' => 'boolean',
-    ];
-
     protected array $filterable = [
         'device_id',
         'port_security_enable',
@@ -53,6 +45,19 @@ class PortSecurity extends DeviceRelatedModel implements Keyable
         'port.ifAlias',
         'device.hostname',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'port_security_enable' => 'boolean',
+            'sticky_enable' => 'boolean',
+        ];
+    }
 
     /**
      * @return array<array{key: string, label: string, type: string, endpoint?: string, options?: string[], params?: array<string, string|int>}>
@@ -148,16 +153,19 @@ class PortSecurity extends DeviceRelatedModel implements Keyable
         return $this->belongsTo(Port::class, 'port_id');
     }
 
-    public function device(): BelongsTo
-    {
-        return $this->belongsTo(Device::class, 'device_id');
-    }
-
     /**
      * Search port name fields (ifName, ifDescr, ifAlias).
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {
         $this->applyFilterSearch(['port.ifName', 'port.ifDescr', 'port.ifAlias'], $query, $value, $config);
+    }
+
+    /**
+     * Custom filter for Hostname to also include sysname and displayname.
+     */
+    public function filterDeviceHostname(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['device.hostname', 'device.sysName', 'device.display'], $query, $value, $config);
     }
 }

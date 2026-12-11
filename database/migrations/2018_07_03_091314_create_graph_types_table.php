@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('graph_types', function (Blueprint $table) {
+        Schema::create('graph_types', function (Blueprint $table): void {
             $table->string('graph_type', 32)->index();
             $table->string('graph_subtype', 64)->index();
             $table->string('graph_section', 32)->index();
@@ -24,8 +22,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

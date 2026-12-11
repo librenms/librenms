@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NumberTest.php
  *
@@ -55,7 +57,7 @@ final class NumberTest extends TestCase
         $this->assertEquals(12288, Number::toBytes('12kiB')); // not technically valid, but allowed
         $this->assertEquals(12, Number::toBytes('12B'));
         $this->assertEquals(1234, Number::toBytes('1234'));
-        $this->assertSame(0, (int) Number::toBytes('garbage')); // NAN cast to int is 0
+        $this->assertNan(Number::toBytes('garbage'));
         $this->assertNan(Number::toBytes('1m'));
         $this->assertNan(Number::toBytes('1234a'));
         $this->assertNan(Number::toBytes('1234as'));
@@ -66,12 +68,12 @@ final class NumberTest extends TestCase
     public function testPercentCalculation(): void
     {
         $this->assertEquals(99, Number::calculatePercent(99, 100));
-        $this->assertEquals(0.03, Number::calculatePercent(345, 1023450));
-        $this->assertEquals(0.0337, Number::calculatePercent(345, 1023450, 4));
+        $this->assertSame(0.03, Number::calculatePercent(345, 1023450));
+        $this->assertSame(0.0337, Number::calculatePercent(345, 1023450, 4));
         $this->assertEquals(0, Number::calculatePercent(-1, 43));
         $this->assertEquals(0, Number::calculatePercent(-1, -43));
         $this->assertEquals(0, Number::calculatePercent(43, -43));
-        $this->assertEquals(29394.26, Number::calculatePercent(12639.53, 43));
+        $this->assertSame(29394.26, Number::calculatePercent(12639.53, 43));
     }
 
     public function testFillMissingRatio(): void
@@ -135,7 +137,7 @@ final class NumberTest extends TestCase
     public function testCalculateRateInvalidTimeThrowsException(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Current time must be greater than previous time');
+        $this->expectExceptionMessageIsOrContains('Current time must be greater than previous time');
         Number::calculateRate('100', '200', 2.0, 1.0);
     }
 
@@ -148,7 +150,7 @@ final class NumberTest extends TestCase
     public function testCalculateRateNegativeValueThrowsException(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Counter values must be non-negative integers');
+        $this->expectExceptionMessageIsOrContains('Counter values must be non-negative integers');
         Number::calculateRate('-100', '200', 1.0, 2.0);
     }
 

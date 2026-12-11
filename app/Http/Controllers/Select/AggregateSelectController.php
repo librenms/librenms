@@ -40,7 +40,7 @@ abstract class AggregateSelectController extends SelectController
 
     public function __invoke(Request $request): JsonResponse
     {
-        $groups = collect($this->groups)->map(fn (array $group) => [
+        $groups = collect($this->groups)->map(fn (array $group): array => [
             ...$group,
             'controller' => new $group['controller'](),
         ]);
@@ -67,7 +67,7 @@ abstract class AggregateSelectController extends SelectController
             return $group;
         });
 
-        /** @var Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator}> $groups */
+        /** @var Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}> $groups */
         return $this->formatResponse($groups, $hasMore);
     }
 
@@ -77,13 +77,11 @@ abstract class AggregateSelectController extends SelectController
     }
 
     /**
-     * @param  Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator}>  $paginator
-     * @param  bool  $hasMore
-     * @return JsonResponse
+     * @param  Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}>  $paginator
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
-        $results = $paginator->map(fn (array $group) => $this->formatGroup($group));
+        $results = $paginator->map(fn (array $group): array => $this->formatGroup($group));
 
         return response()->json([
             'results' => $results->filter()->values(),
@@ -92,7 +90,7 @@ abstract class AggregateSelectController extends SelectController
     }
 
     /**
-     * @param  array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator}  $group
+     * @param  array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}  $group
      * @return array{text: string|null, children: array<int, array{id: int|string, text: string, icon?: string}>}|array<never, never>
      */
     public function formatGroup(array $group): array
@@ -103,7 +101,7 @@ abstract class AggregateSelectController extends SelectController
 
         $items = $group['items']->getCollection()
             ->map(fn ($item) => $group['controller']->formatItem($item))
-            ->map(function (array $item) use ($group) {
+            ->map(function (array $item) use ($group): array {
                 $item['id'] = $group['prefix'] . $item['id'];
 
                 return $item;

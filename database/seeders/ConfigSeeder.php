@@ -37,11 +37,11 @@ class ConfigSeeder extends Seeder
     /**
      * @var string[]
      */
-    private $directories;
+    private ?array $directories = null;
 
     public function __construct()
     {
-        $this->directories = [dirname(__FILE__) . '/config'];
+        $this->directories = [__DIR__ . '/config'];
 
         if (is_dir('/data/config')) {
             $this->directories[] = '/data/config';
@@ -50,7 +50,7 @@ class ConfigSeeder extends Seeder
 
     public function run(): void
     {
-        $files = array_merge(...array_map(function ($dir) {
+        $files = array_merge(...array_map(function ($dir): array|false {
             return glob("$dir/*.y*ml");  // both .yml and .yaml extensions
         }, $this->directories));
 

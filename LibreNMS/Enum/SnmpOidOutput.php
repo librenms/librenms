@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Enum;
 
 enum SnmpOidOutput
@@ -9,5 +11,4 @@ enum SnmpOidOutput
     case Module;
     case Suffix;
     case Ucd;
-    case None;
 }

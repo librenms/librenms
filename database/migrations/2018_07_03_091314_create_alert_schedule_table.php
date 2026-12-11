@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('alert_schedule', function (Blueprint $table) {
+        Schema::create('alert_schedule', function (Blueprint $table): void {
             $table->increments('schedule_id');
             $table->boolean('recurring')->default(0)->unsigned();
             $table->dateTime('start')->default('1970-01-02 00:00:01');
@@ -29,8 +27,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
