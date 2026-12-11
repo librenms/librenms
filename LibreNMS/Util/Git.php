@@ -204,6 +204,9 @@ class Git
         });
     }
 
+    /**
+     * @param  bool[]|string[]  $options
+     */
     private function run(string $command, array $options): Process
     {
         $version_process = new Process(array_merge([resolve(Binaries::class)->path('git'), $command], $options), $this->install_dir);

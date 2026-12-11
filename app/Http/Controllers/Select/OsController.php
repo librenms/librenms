@@ -37,6 +37,9 @@ class OsController
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>[]  $items
+     */
     private function sortAndFilterBySimilarity(string $term, array $items): array
     {
         $term = strtolower($term);
