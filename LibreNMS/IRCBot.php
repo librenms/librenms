@@ -603,7 +603,7 @@ class IRCBot
 
     //end sendMessage()
 
-    private function log($msg): bool
+    private function log(string $msg): bool
     {
         $log = '[' . date('r') . '] IRCbot ' . trim((string) $msg) . "\n";
         echo $log;
