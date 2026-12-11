@@ -39,6 +39,9 @@ class Ligoos extends OS implements
     WirelessNoiseFloorDiscovery,
     WirelessQualityDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         $sensors = [];
@@ -60,6 +63,9 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessFrequency(): array
     {
         $sensors = [];
@@ -81,6 +87,9 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessNoiseFloor(): array
     {
         $sensors = [];
@@ -102,6 +111,9 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessQuality(): array
     {
         $sensors = [];

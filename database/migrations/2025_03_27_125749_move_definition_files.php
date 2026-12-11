@@ -52,7 +52,7 @@ return new class extends Migration
         }
     }
 
-    private function deleteIfEmpty($dir): void
+    private function deleteIfEmpty(string $dir): void
     {
         if (is_dir($dir)) {
             $remainingIterator = new DirectoryIterator($dir);

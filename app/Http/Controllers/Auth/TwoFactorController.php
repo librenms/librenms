@@ -179,7 +179,8 @@ class TwoFactorController extends Controller
             if (! $lockout_time) {
                 auth()->logout();
                 throw new AuthenticationException(__('Too many two-factor failures, please contact administrator.'));
-            } elseif ((time() - ($twoFactorSettings['last'] ?? 0)) < $lockout_time) {
+            }
+            if ((time() - ($twoFactorSettings['last'] ?? 0)) < $lockout_time) {
                 throw new AuthenticationException(__('Too many two-factor failures, please wait :time seconds', ['time' => $lockout_time]));
             }
         }

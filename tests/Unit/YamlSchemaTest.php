@@ -43,6 +43,9 @@ use Symfony\Component\Yaml\Yaml;
 #[Group('yaml')]
 final class YamlSchemaTest extends TestCase
 {
+    /**
+     * @var string[]
+     */
     private array $excluded = [
         '/os_detection/default.yaml',
         '/os_detection/generic.yaml',
@@ -96,7 +99,7 @@ final class YamlSchemaTest extends TestCase
         $this->assertEmpty($errors, implode("\n", $errors) . "\nFiles with errors: $count\n\n");
     }
 
-    private function listFiles($pattern): array
+    private function listFiles(string $pattern): array
     {
         return collect(glob($pattern))
             ->reduce(function ($array, $file) {

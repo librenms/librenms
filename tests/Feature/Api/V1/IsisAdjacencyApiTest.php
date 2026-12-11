@@ -80,8 +80,8 @@ final class IsisAdjacencyApiTest extends DBTestCase
             ->assertJsonMissingPath('data.attributes.deviceId')
             ->assertJsonMissingPath('data.attributes.portId')
             ->assertJsonMissingPath('data.attributes.isisISAdjState')
-            ->assertJsonPath('data.relationships.device.links.related', route('api.v1.routing.isis-adjacencies.device', $adjacency->id))
-            ->assertJsonPath('data.relationships.port.links.related', route('api.v1.routing.isis-adjacencies.port', $adjacency->id))
+            ->assertJsonPath('data.relationships.device.links.related', route('api.v1.isis-adjacencies.device', $adjacency->id))
+            ->assertJsonPath('data.relationships.port.links.related', route('api.v1.isis-adjacencies.port', $adjacency->id))
             ->assertJsonMissingPath('data.relationships.device.data')
             ->assertJsonMissingPath('included');
     }
@@ -320,6 +320,22 @@ final class IsisAdjacencyApiTest extends DBTestCase
             ]);
         $this->getJson($uri . '?include=bogus')->assertStatus(400);
         $this->getJson(self::URI . '/999999/port')->assertNotFound();
+    }
+
+    /**
+     * Purging a port keeps its adjacencies, so their port relationship is empty.
+     */
+    public function testPortRelationshipOfAnAdjacencyWithAPurgedPortIsEmpty(): void
+    {
+        $device = Device::factory()->create();
+        $port = Port::factory()->for($device)->create();
+        $adjacency = IsisAdjacency::factory()->create(['device_id' => $device->device_id, 'port_id' => $port->port_id]);
+        $port->delete();
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->getJson(self::URI . '/' . $adjacency->id . '/port')
+            ->assertOk()
+            ->assertJsonPath('data', null);
     }
 
     public function testIncludedPortOfAnAdjacencyWithoutAPortIsNull(): void

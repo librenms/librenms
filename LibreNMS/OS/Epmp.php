@@ -447,7 +447,7 @@ class Epmp extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessFrequency(): array
     {
@@ -469,7 +469,7 @@ class Epmp extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessClients(): array
     {
@@ -553,6 +553,9 @@ class Epmp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @param  array<string, mixed>  $entry
+     */
     private function formatSubscriberLabel(string $index, array $entry): string
     {
         $hostname = trim((string) ($entry['connectedSTAClickTHostName'] ?? ''));

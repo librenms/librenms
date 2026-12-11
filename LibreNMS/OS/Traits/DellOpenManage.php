@@ -72,7 +72,7 @@ trait DellOpenManage
                     continue;
                 }
 
-                $limit = fn (string $name) => is_numeric($value = $entry["MIB-Dell-10892::$prefix$name"] ?? null) ? $value / $divisor : null;
+                $limit = fn (string $name): int|float|null => is_numeric($value = $entry["MIB-Dell-10892::$prefix$name"] ?? null) ? $value / $divisor : null;
                 $sensors->push(new Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => $type->value,

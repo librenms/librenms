@@ -36,6 +36,9 @@ use LibreNMS\Util\Http;
 
 class Discord extends Transport
 {
+    /**
+     * @var array<string, string>
+     */
     private array $embedFieldTranslations = [
         'name' => 'Rule Name',
     ];
@@ -75,6 +78,9 @@ class Discord extends Transport
         throw new AlertTransportDeliveryException($alert_data, $res->status(), $res->body(), $alert_data['msg'], $this->discord_message);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getTitle(array $alert_data): string
     {
         return '#' . $alert_data['uid'] . ' ' . $alert_data['title'];
@@ -87,6 +93,9 @@ class Discord extends Transport
         return $this->discord_message;
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getColorOfAlertState(array $alert_data): int
     {
         $hexColor = self::getColorForState($alert_data['state']);
@@ -95,11 +104,17 @@ class Discord extends Transport
         return hexdec((string) $sanitized);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getDescription(array $alert_data): string
     {
         return $alert_data['msg'];
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getFooter(array $alert_data): string
     {
         return $alert_data['elapsed'] ? 'alert took ' . $alert_data['elapsed'] : '';
@@ -152,6 +167,8 @@ class Discord extends Transport
      *     ['name' => 'Hostname', 'value' => 'server1'],
      *     ['name' => 'SysDescr', 'value' => 'Linux server description'],
      * ]
+     *
+     * @param  array<string, mixed>  $alert_data
      */
     public function getEmbedFields(array $alert_data): array
     {

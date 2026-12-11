@@ -97,6 +97,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      * ALU-MICROWAVE-MIB::aluMwRadioLocalRxMainPower
      * ALU-MICROWAVE-MIB::aluMwRadioLocalTxPower
+     *
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -155,7 +157,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         // implement other encapsulation values
         $map = sprintf('%032b', $tmnxEncapVal);
 
-        if (substr($map, -32, 20) == '00000000000000000000') { // 12-bit IEEE 802.1Q VLAN ID
+        if (substr($map, -32, 20) === '00000000000000000000') { // 12-bit IEEE 802.1Q VLAN ID
             if ($tmnxEncapVal == 4095) {
                 return '*';
             }
@@ -197,7 +199,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathLastChange',
-        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps) {
+        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps): ?MplsLspPath {
             $lsp = $lsps->where('lsp_oid', $lsp_oid)->firstWhere('vrf_oid', $vrf_oid);
             $lsp_id = $lsp?->lsp_id;
 
@@ -258,7 +260,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SERV-MIB::svcBaseInfoTable',
             'TIMETRA-SERV-MIB::svcTlsInfoTable',
-        ])->mapTable(function ($value) {
+        ])->mapTable(function ($value): ?MplsService {
             // Workaround, remove some default entries we do not want to see
             if (preg_match('/^\w* Service for internal purposes only/', (string) $value['svcDescription'])) {
                 return null;
@@ -296,7 +298,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
-        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs) {
+        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs): ?MplsSap {
             // Workaround, there are some oids not covered by actual MIB, try to filter them
             // i.e. sapBaseInfoEntry.300.118208001.1342177283.10
             if (! isset($value['sapDescription'])) {
@@ -342,7 +344,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->numericIndex()->abortOnFailure()->walk([
             'TIMETRA-SDP-MIB::sdpBindTable',
             'TIMETRA-SDP-MIB::sdpBindBaseStatsTable',
-        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs) {
+        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs): ?MplsSdpBind {
             $bind_id = str_replace(' ', '', $value['sdpBindId'] ?? '');
             $sdp_oid = hexdec(substr($bind_id, 0, 8));
             $svc_oid = hexdec(substr($bind_id, 8, 8));
@@ -384,7 +386,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'MPLS-TE-MIB::mplsTunnelARHopTable',
             'TIMETRA-MPLS-MIB::vRtrMplsTunnelARHopTable',
-        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths) {
+        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths): ?MplsTunnelArHop {
             $lsp_path_id = $paths->firstWhere('mplsLspPathTunnelARHopListIndex', $mplsTunnelARHopListIndex)?->lsp_path_id;
 
             if (isset($mplsTunnelARHopListIndex, $mplsTunnelARHopIndex, $lsp_path_id)) {
@@ -496,7 +498,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathLastChange',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathStatTable',
-        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps) {
+        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps): ?MplsLspPath {
             $lsp = $lsps->where('lsp_oid', $lsp_oid)->firstWhere('vrf_oid', $vrf_oid);
             $lsp_id = $lsp?->lsp_id;
 
@@ -560,7 +562,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SERV-MIB::svcBaseInfoTable',
             'TIMETRA-SERV-MIB::svcTlsInfoTable',
-        ])->mapTable(function ($value) {
+        ])->mapTable(function ($value): ?MplsService {
             // Workaround, remove some default entries we do not want to see
             if (preg_match('/^\w* Service for internal purposes only/', (string) $value['svcDescription'])) {
                 return null;
@@ -601,7 +603,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
-        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs, $ifIndexNames) {
+        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs, $ifIndexNames): ?MplsSap {
             // Workaround, there are some oids not covered by actual MIB, try to filter them
             // i.e. sapBaseInfoEntry.300.118208001.1342177283.10
             if (! isset($value['sapDescription'])) {
@@ -676,7 +678,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->numericIndex()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SDP-MIB::sdpBindTable',
             'TIMETRA-SDP-MIB::sdpBindBaseStatsTable',
-        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs) {
+        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs): ?MplsSdpBind {
             $bind_id = str_replace(' ', '', $value['sdpBindId'] ?? '');
             $sdp_oid = hexdec(substr($bind_id, 0, 8));
             $svc_oid = hexdec(substr($bind_id, 8, 8));
@@ -718,7 +720,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'MPLS-TE-MIB::mplsTunnelARHopTable',
             'TIMETRA-MPLS-MIB::vRtrMplsTunnelARHopTable',
-        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths) {
+        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths): ?MplsTunnelArHop {
             $firstPath = $paths->firstWhere('mplsLspPathTunnelARHopListIndex', $mplsTunnelARHopListIndex);
             if (! isset($firstPath)) {
                 return null;
@@ -788,6 +790,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             });
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $sensors = [];
@@ -814,6 +819,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrq(): array
     {
         $sensors = [];
@@ -838,6 +846,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $sensors = [];
@@ -862,6 +873,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrp(): array
     {
         $sensors = [];
@@ -886,6 +900,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessChannel(): array
     {
         $sensors = [];
@@ -973,7 +990,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
 
         // Fallback: Extract VLANs from SAP encapsulation values
         return SnmpQuery::hideMib()->walk('TIMETRA-SAP-MIB::sapBaseInfoTable')
-            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) {
+            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue): ?Vlan {
                 $vlanNumber = $this->extractVlanFromEncapValue($sapEncapValue);
 
                 if ($vlanNumber < 1 || $vlanNumber > 4094) {
@@ -1006,7 +1023,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
 
         // Fallback: Extract VLAN-Port associations from SAP encapsulation values
         return SnmpQuery::hideMib()->walk('TIMETRA-SAP-MIB::sapBaseInfoTable')
-            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) use ($vlans) {
+            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) use ($vlans): ?PortVlan {
                 $vlanNumber = $this->extractVlanFromEncapValue($sapEncapValue);
 
                 if ($vlanNumber < 1 || $vlanNumber > 4094) {
@@ -1050,6 +1067,9 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         return $encapVal & 0x0FFF;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function parseIpField(array $data, string $ngField): ?string
     {
         if (isset($data[$ngField])) {
@@ -1085,7 +1105,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-PORT-MIB::tmnxPortTransceiverLaserWaveLen',
             'TIMETRA-PORT-MIB::tmnxPortTransceiverDiagCapable',
             'TIMETRA-PORT-MIB::tmnxPortTransceiverModelNumber',
-        ])->mapTable(function ($data, $chassisIndex, $portId) {
+        ])->mapTable(function ($data, $chassisIndex, $portId): ?Transceiver {
             // Skip ports that are not inService (inService)
             if (($data['TIMETRA-PORT-MIB::tmnxPortAdminStatus'] ?? '') !== 'inService') {
                 return null;
@@ -1194,7 +1214,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         $encapVal = (int) $encapVal;
 
         // Null encapsulation
-        if ($encapVal == 0) {
+        if ($encapVal === 0) {
             return ['outer' => 0, 'inner' => null];
         }
 
@@ -1241,7 +1261,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
     protected function discoverLldpNeighbors(): Collection
     {
         return SnmpQuery::hideMib()->walk('TIMETRA-LLDP-MIB::tmnxLldpRemTable')
-            ->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null) {
+            ->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null): ?Neighbor {
                 if ($remIndex === null) {
                     return null; // invalid index
                 }
@@ -1369,7 +1389,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             'TIMETRA-SERV-MIB::tlsFdbLocale',
             'TIMETRA-SERV-MIB::tlsFdbPortId',
             'TIMETRA-SERV-MIB::tlsFdbEncapValue',
-        ])->mapTable(function ($data, $svcId, $mac) {
+        ])->mapTable(function ($data, $svcId, $mac): ?PortsFdb {
             if (($data['TIMETRA-SERV-MIB::tlsFdbLocale'] ?? null) != 1) {
                 return null;
             }

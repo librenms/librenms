@@ -118,7 +118,7 @@ OUT;
         $this->assertEquals(1, $actual->getExitCode()->value);
     }
 
-    private function mockFpingProcess($output, int $exitCode)
+    private function mockFpingProcess(string $output, int $exitCode)
     {
         $process = \Mockery::mock(Process::class);
         $process->shouldReceive('getCommandLine', 'run');
@@ -166,7 +166,7 @@ OUT;
             $this->assertSame($current[0], $response->getExitCode()->value);
         });
 
-        $this->assertEquals(count($expected), $calls);
+        $this->assertSame(count($expected), $calls);
     }
 
     public function testMtuSuccess(): void

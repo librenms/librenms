@@ -61,16 +61,16 @@ abstract class IP implements \IteratorAggregate, \Stringable
 
         // check if hex was incorrectly converted to ascii
         $len = strlen($hex);
-        if (($len == 4 || $len == 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
+        if (($len === 4 || $len === 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
             $hex = StringHelpers::asciiToHex($hex);
         }
 
         try {
-            if (strlen($hex) == 8) {
+            if (strlen($hex) === 8) {
                 return new IPv4(long2ip(hexdec($hex)));
             }
 
-            if (strlen($hex) == 32) {
+            if (strlen($hex) === 32) {
                 return new IPv6(implode(':', str_split($hex, 4)));
             }
         } catch (InvalidIpException $e) {
@@ -155,7 +155,6 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * Get the network of this IP in cidr format.
      *
      * @param  int  $cidr  If not given will use the cidr stored with this IP
-     * @return string
      */
     public function getNetwork($cidr = null): string
     {
@@ -245,7 +244,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      */
     public function inNetworks($networks): bool
     {
-        return array_any((array) $networks, fn ($network) => $this->inNetwork($network));
+        return array_any((array) $networks, fn ($network): mixed => $this->inNetwork($network));
     }
 
     /**

@@ -40,6 +40,9 @@ class Component
      * so that they can be modified but they can not be set as user attributes. We
      * also set their default values.
      */
+    /**
+     * @var array<string, int|string>
+     */
     private array $reserved = [
         'type' => '',
         'label' => '',
@@ -56,7 +59,7 @@ class Component
         return $counts->isEmpty() ? false : $counts->all();
     }
 
-    public function getComponentType($TYPE = null)
+    public function getComponentType($TYPE = null): false|array
     {
         if (is_null($TYPE)) {
             $SQL = 'SELECT DISTINCT `type` as `name` FROM `component` ORDER BY `name`';
@@ -69,10 +72,10 @@ class Component
         if (! isset($row)) {
             // We didn't find any component types
             return false;
-        } else {
-            // We found some..
-            return $row;
         }
+
+        // We found some..
+        return $row;
     }
 
     /**
@@ -122,7 +125,10 @@ class Component
             ->merge($component->only(array_keys($this->reserved)))))->toArray();
     }
 
-    public function getComponentStatus($device = null)
+    /**
+     * @return mixed[]
+     */
+    public function getComponentStatus($device = null): array
     {
         $sql_query = 'SELECT status, count(status) as count FROM component WHERE';
         $sql_param = [];
@@ -135,7 +141,7 @@ class Component
             $add++;
         }
 
-        if ($add == 0) {
+        if ($add === 0) {
             // No filters, remove " WHERE" -6
             $sql_query = substr($sql_query, 0, strlen($sql_query) - 6);
         }
@@ -157,7 +163,7 @@ class Component
         return $count;
     }
 
-    public function getComponentStatusLog($component_id, $start, $end)
+    public function getComponentStatusLog($component_id, $start, $end): false|array
     {
         if (($component_id == null) || ($start == null) || ($end == null)) {
             // Error...

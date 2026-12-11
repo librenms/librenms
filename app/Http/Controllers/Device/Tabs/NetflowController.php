@@ -120,12 +120,12 @@ class NetflowController extends Controller implements DeviceTab
             ])->all(),
         ];
 
-        if ($view == 'channel') {
+        if ($view === 'channel') {
             $filter = dirname($channels[$channel]) . "/$channel-filter.txt";
             $data['filter'] = is_file($filter) ? file_get_contents($filter) : null;
         }
 
-        if ($view == 'stats') {
+        if ($view === 'stats') {
             $data += $this->stats($device, $request);
         }
 

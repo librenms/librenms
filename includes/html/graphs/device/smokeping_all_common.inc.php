@@ -38,7 +38,7 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $colour = LibrenmsConfig::get("graph_colours.$colourset.$iter");
     $iter++;
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
 
     $filename = $smokeping->rrdFileName($filename);
     $rrd_options[] = "DEF:median$i=" . $filename . ':median:AVERAGE';

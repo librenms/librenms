@@ -106,6 +106,7 @@ final class ArpEntryApiTest extends DBTestCase
         $this->assertSame([(string) $b->id, (string) $a->id], $this->listIds('filter[ipAddress][starts_with]=192.0.2.'));
         $this->assertSame([(string) $a->id], $this->listIds('filter[vrfName]=b'));
         $this->assertSame([(string) $a->id], $this->listIds('filter[search][contains]=2.10'));
+        $this->assertSame([(string) $a->id], $this->listIds('filter[search]=2.10'));
         $this->assertSame([(string) $a->id, (string) $b->id], $this->listIds('sort=ipAddress'));
         $this->assertSame([(string) $b->id, (string) $a->id], $this->listIds('sort=vrfName'));
         $this->assertSame([(string) $a->id, (string) $b->id], $this->listIds('sort=-macAddress'));
@@ -292,6 +293,17 @@ final class ArpEntryApiTest extends DBTestCase
             ->assertJsonPath('data.relationships.port.data', null)
             ->assertJsonCount(1, 'included');
         $this->getJson(self::URI . '/999999999/port')->assertNotFound();
+    }
+
+    /**
+     * Every entry belongs to a device, a missing one is a broken record.
+     */
+    public function testDeviceRelationshipOfAnEntryWithoutADeviceIsNotFound(): void
+    {
+        $entry = Ipv4Mac::factory()->create(['device_id' => 0, 'port_id' => 0]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->getJson(self::URI . '/' . $entry->getKey() . '/device')->assertNotFound();
     }
 
     public function testWritesAreNotAllowed(): void

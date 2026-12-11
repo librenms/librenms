@@ -196,7 +196,7 @@ final class OSModulesTest extends DBTestCase
 
             $message = Color::colorize('bg-red', "OS $os: $type $module data does not match that found in $filename");
             $message .= PHP_EOL;
-            $message .= ($type == 'Discovered'
+            $message .= ($type === 'Discovered'
                 ? $helper->getDiscoveryOutput($phpunit_debug ? null : $module)
                 : $helper->getPollerOutput($phpunit_debug ? null : $module));
 

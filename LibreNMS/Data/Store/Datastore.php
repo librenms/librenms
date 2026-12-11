@@ -100,7 +100,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      *   rrd_oldname array|string: old rrd filename to rename, will be processed with rrd_name()
      *   rrd_step             int: rrd step, defaults to 300
      *
-     * @param  array|\App\Models\Device  $device
+     * @param  array|Device  $device
      * @param  string  $measurement  Name of this measurement
      * @param  array  $tags  tags for the data (or to control rrdtool)
      * @param  array|mixed  $fields  The data to update in an associative array, the order must be consistent with rrd_def,
@@ -137,7 +137,7 @@ class Datastore implements WriteInterface, DataStorageInterface
         $metric = $meta['metric'] ?? null;
         $legacy = $metric instanceof MetricIdentity ? $this->metricNames->storedAs($metric) : null;
 
-        if ($legacy !== null) {
+        if ($legacy instanceof \App\Data\TimeSeries\LegacyMetric) {
             // stored under the names it always had
             $measurement = $legacy->measurement;
             $tags = $legacy->tagsOf($metric);

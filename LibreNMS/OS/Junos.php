@@ -156,7 +156,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         }
 
         $nodeNames = SnmpQuery::walk('JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringNodeDescr')->values();
-        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name) => preg_match('/^node\d+$/i', $name))));
+        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name): int|false => preg_match('/^node\d+$/i', $name))));
 
         if (count($nodes) > 1) {
             return 'Chassis Cluster (' . count($nodes) . ' nodes)';
@@ -325,7 +325,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     /**
      * Retrieve specific Juniper PingCtlType
      */
-    private function retrieveJuniperType($rtt_type)
+    private function retrieveJuniperType($rtt_type): string|array
     {
         return match ($rtt_type) {
             'enterprises.2636.3.7.2.1' => 'IcmpTimeStamp',
@@ -379,7 +379,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = SnmpQuery::walk('ENTITY-MIB::entityPhysical')->table(1);
 
-        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical) {
+        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
             if (empty($ent)) {
                 return null; // no module

@@ -89,7 +89,8 @@ class SmokepingGenerateCommand extends LnmsCommand
 
         if ($this->option('probes')) {
             return $this->buildProbesConfiguration($binaries);
-        } elseif ($this->option('targets')) {
+        }
+        if ($this->option('targets')) {
             return $this->buildTargetsConfiguration($devices);
         }
 
@@ -108,10 +109,8 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Build and output the probe configuration
-     *
-     * @return int
      */
-    public function buildProbesConfiguration(Binaries $binaries)
+    public function buildProbesConfiguration(Binaries $binaries): int
     {
         $probes = $this->assembleProbes(LibrenmsConfig::get('smokeping.probes'), $binaries);
         $header = $this->buildHeader($this->option('no-header'), $this->option('compat'));
@@ -154,10 +153,8 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Set a warning to be emitted
-     *
-     * @return void
      */
-    public function setWarning($warning)
+    public function setWarning($warning): void
     {
         $this->warnings[] = sprintf('# %s', $warning);
     }
@@ -166,9 +163,8 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Bring together the probe lists
      *
      * @param  int  $probeCount  Number of processes to create
-     * @return array
      */
-    public function assembleProbes($probeCount, Binaries $binaries)
+    public function assembleProbes($probeCount, Binaries $binaries): array
     {
         if ($probeCount < 1) {
             return [];
@@ -188,7 +184,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * @param  string  $probe  The first part of the probe name, e.g. 'lnmsFPing' or 'lnmsFPing6'
      * @param  string  $binary  Path to the relevant probe binary (i.e. the output of `which fping` or `which fping6`)
      * @param  int  $probeCount  Number of processes to create
-     * @return array
+     * @return string[]
      */
     public function buildProbes($module, $defaultProbe, $probe, $binary, $probeCount): array
     {
@@ -211,9 +207,9 @@ class SmokepingGenerateCommand extends LnmsCommand
     /**
      * Generate a header to append to the smokeping configuration file
      *
-     * @return array
+     * @return string[]
      */
-    public function buildHeader($noHeader, $compat)
+    public function buildHeader($noHeader, $compat): array
     {
         $lines = [];
 
@@ -239,9 +235,9 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Determine if a list of targets is needed, and write one if so
      *
      * @param  array  $smokelist  A list of devices to create a a config block for
-     * @return array
+     * @return string[]
      */
-    public function buildTargets($smokelist, $probeCount, $singleProcess)
+    public function buildTargets($smokelist, $probeCount, $singleProcess): array
     {
         $lines = [];
 
@@ -264,8 +260,6 @@ class SmokepingGenerateCommand extends LnmsCommand
 
     /**
      * Check arguments passed are sensible
-     *
-     * @return bool
      */
     private function validateOptions(Binaries $binaries): bool
     {
@@ -311,7 +305,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Take config lines and output them to stdout
      *
      * @param  array  ...$blocks  Blocks of smokeping configuration arranged in arrays of strings
-     * @return int
      */
     private function render(...$blocks): int
     {
@@ -326,7 +319,7 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Build the configuration for a set of devices inside a type block
      *
      * @param  array  $devices  A list of devices to create a a config block for
-     * @return array
+     * @return string[]
      */
     private function buildDevices($devices, $probeCount, $singleProcess): array
     {
@@ -354,7 +347,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Smokeping refuses to load if it has an unresolvable host, so check for this
      *
      * @param  string  $hostname  Hostname to be checked
-     * @return bool
      */
     private function deviceIsResolvable($hostname): bool
     {
@@ -376,9 +368,8 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Rewrite menu entries to a format that smokeping finds acceptable
      *
      * @param  string  $entry  The LibreNMS device hostname to rewrite
-     * @return string
      */
-    private function buildMenuEntry($entry)
+    private function buildMenuEntry($entry): string
     {
         return str_replace(['.', ' '], '_', $this->cleanValue($entry));
     }
@@ -395,7 +386,6 @@ class SmokepingGenerateCommand extends LnmsCommand
      * Select a probe to use deterministically.
      *
      * @param  string  $transport  The transport (udp or udp6) as per the device database entry
-     * @return string
      */
     private function balanceProbes($transport, $probeCount): string
     {

@@ -110,7 +110,7 @@
 
                         <li><a href="{{ route('inventory') }}"><i class="fa fa-cube fa-fw fa-lg"
                                                                 aria-hidden="true"></i> {{ __('Inventory') }}</a></li>
-                        @if($package_count)
+                        @if($has_packages)
                             <li><a href="{{ route('packages.index') }}"><i class="fa fa-archive fa-fw fa-lg"
                                                                           aria-hidden="true"></i> {{ __('Packages') }}
                                 </a></li>
@@ -479,7 +479,7 @@
                                 class="tw:md:hidden tw:2xl:inline-block">{{ __('wireless.title') }}</span></a>
                         <ul class="dropdown-menu">
                         @foreach($wireless_menu as $wireless_menu_entry)
-                                <li><a href="{{ route('wireless.index', ['metric' => $wireless_menu_entry->sensor_class->value]) }}"><i class="fa fa-{{ $wireless_menu_entry->icon() }} fa-fw fa-lg" aria-hidden="true"></i> {{ $wireless_menu_entry->classDescr() }}</a></li>
+                                <li><a href="{{ route('wireless.index', ['metric' => $wireless_menu_entry['class']]) }}"><i class="fa fa-{{ $wireless_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $wireless_menu_entry['descr'] }}</a></li>
                         @endforeach
                         </ul>
                     </li>

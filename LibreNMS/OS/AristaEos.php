@@ -80,12 +80,12 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $port = null;
             foreach ($candidates as $alias) {
                 $port = $this->findPort($alias);
-                if ($port) {
+                if ($port instanceof Port) {
                     break;
                 }
             }
 
-            if (! $port) {
+            if (! $port instanceof Port) {
                 return null;
             }
 

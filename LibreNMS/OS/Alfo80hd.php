@@ -16,6 +16,9 @@ class Alfo80hd extends OS implements
     WirelessPowerDiscovery,
     WirelessRateDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.3373.1103.39.2.1.12.1';
@@ -25,6 +28,9 @@ class Alfo80hd extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessFrequency(): array
     {
         $oid = '.1.3.6.1.4.1.3373.1103.39.2.1.2.1';
@@ -34,6 +40,9 @@ class Alfo80hd extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessPower(): array
     {
         $oid = '.1.3.6.1.4.1.3373.1103.39.2.1.13.1';
@@ -43,6 +52,9 @@ class Alfo80hd extends OS implements
         ];
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRate(): array
     {
         $oid = '.1.3.6.1.4.1.3373.1103.15.4.1.';

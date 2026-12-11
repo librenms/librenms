@@ -30,17 +30,17 @@ class AlertRulePolicy
     }
 
     /**
-     * Determine whether the user can view the model.
-     * Without a model, only the global permission is checked.
+     * Determine whether the user can view the model: the same rule as the list, AlertRule::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
     public function view(User $user, ?AlertRule $alertRule = null): bool
     {
-        if ($this->viewAll($user)) {
-            return true;
+        if (! $alertRule instanceof AlertRule) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view', true)
-            && (! $alertRule instanceof AlertRule || AlertRule::mappedToAccessibleDevices($user)->whereKey($alertRule->id)->exists());
+        return AlertRule::query()->hasAccess($user)->whereKey($alertRule->id)->exists();
     }
 
     /**
@@ -54,16 +54,18 @@ class AlertRulePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $alertRule);
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $alertRule);
     }
 }

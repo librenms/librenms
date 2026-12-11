@@ -261,11 +261,10 @@ class Rrd extends BaseDatastore
                 Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
 
                 return true;
-            } else {
-                Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-                return false;
             }
+            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
+
+            return false;
         }
 
         // a remote rrdcached server cannot rename files, notify once (before the new file is created)

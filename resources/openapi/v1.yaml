@@ -148,6 +148,8 @@ paths:
         `id`, `search`, `device`, `name`, `description`, `ifIndex`, `ifDescr`,
         `interfaceType`, `administrativeStatus`, `operationalStatus`, `speed`, `duplex`,
         `mtu`, `macAddress`, `untaggedVlan`, `isPollingEnabled`, `isIgnored`, and `isDeleted`.
+        MAC address filters accept any common notation, such as `00:0a:1f:a3:cc:14` or
+        `000a.1fa3.cc14`.
       parameters: &portCollectionParameters
         - $ref: '#/components/parameters/PortFields'
         - $ref: '#/components/parameters/DeviceFields'
@@ -622,10 +624,11 @@ components:
       examples:
         default: { value: '-speed,name', x-disabled: true }
     SearchContains:
-      name: filter[search][contains]
+      name: filter[search]
       in: query
       description: |
-        Match a substring across searchable fields.
+        Match a substring across searchable fields. `filter[search]=value` is short for
+        `filter[search][contains]=value`, other operators can be given explicitly.
 
         Add filters for the endpoint's supported fields under **Query Parameters**.
         Use `filter[field]=value` for equality or `filter[field][operator]=value`.
@@ -633,6 +636,8 @@ components:
         `not_contains`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`,
         `in` and `not_in`. Separate values for `in` and `not_in` with commas.
         Boolean filters accept `true` or `false` with `eq`, `neq`, `in` or `not_in`.
+        An empty value, such as `filter[field]=`, matches a missing value with `eq` and
+        `neq`. `is_empty` and `is_not_empty` ignore the value, other operators need one.
       schema: { type: string, maxLength: 255 }
       examples:
         default: { value: core, x-disabled: true }

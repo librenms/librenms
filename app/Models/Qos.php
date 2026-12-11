@@ -40,7 +40,7 @@ class Qos extends Model implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Qos, $this>
+     * @return BelongsTo<Qos, $this>
      */
     public function parent(): BelongsTo
     {
@@ -48,7 +48,7 @@ class Qos extends Model implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Qos, $this>
+     * @return HasMany<Qos, $this>
      */
     public function children(): HasMany
     {

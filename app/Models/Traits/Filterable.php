@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 trait Filterable
 {
@@ -37,7 +38,7 @@ trait Filterable
     ];
 
     /**
-     * Apply filters from the request to the query.
+     * Apply filters from the request to the query, only on the fields listed in $filterable.
      *
      * @param  Builder<static>  $query
      * @param  array<string, array<string, mixed>>  $filters
@@ -45,8 +46,10 @@ trait Filterable
      */
     protected function scopeApplyFilters(Builder $query, array $filters): Builder
     {
+        $filterable = property_exists($this, 'filterable') ? $this->filterable : [];
+
         foreach ($filters as $field => $operators) {
-            if (! in_array($field, $this->filterable)) {
+            if (! in_array($field, $filterable)) {
                 Log::debug("Field '$field' not filterable in " . $this::class);
 
                 continue;
@@ -64,21 +67,35 @@ trait Filterable
                     continue;
                 }
 
-                $config = static::$operatorMap[$op];
-
-                // Check for Custom Filter Method (e.g., filterState)
-                $customMethod = 'filter' . Str::studly(str_replace('.', '_', $field));
-                if (method_exists($this, $customMethod)) {
-                    $this->$customMethod($query, $value, $config);
-                    continue;
-                }
-
-                if (str_contains((string) $field, '.')) {
-                    $this->applyRelationFilter($query, $field, $value, $config);
-                } else {
-                    $this->applyQueryLogic($query, $this->qualifyColumn($field), $value, $config);
-                }
+                $this->scopeApplyFilter($query, (string) $field, $op, $value);
             }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply one filter to a column, a relation column (relation.column) or a custom filter
+     * method such as filterSearch(). The field is not checked against $filterable, the
+     * caller decides which fields may be filtered, such as the v1 API resource fields.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     *
+     * @throws InvalidArgumentException when the operator is not supported
+     */
+    protected function scopeApplyFilter(Builder $query, string $field, string $operator, mixed $value): Builder
+    {
+        $config = static::$operatorMap[$operator] ?? throw new InvalidArgumentException("Invalid filter operator '$operator'");
+
+        // Check for Custom Filter Method (e.g., filterState)
+        $customMethod = 'filter' . Str::studly(str_replace('.', '_', $field));
+        if (method_exists($this, $customMethod)) {
+            $this->$customMethod($query, $value, $config);
+        } elseif (str_contains($field, '.')) {
+            $this->applyRelationFilter($query, $field, $value, $config);
+        } else {
+            $this->applyQueryLogic($query, $this->qualifyColumn($field), $value, $config);
         }
 
         return $query;

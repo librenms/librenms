@@ -49,7 +49,7 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
     /**
      * @var OS|OS\Generic
      */
-    private $os;
+    private ?OS $os = null;
 
     public function __construct(
         public int $device_id,

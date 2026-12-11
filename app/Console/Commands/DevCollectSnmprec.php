@@ -189,7 +189,7 @@ class DevCollectSnmprec extends LnmsCommand
                 label: __('commands.dev:collect-snmprec.ask_device'),
                 options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value) => ! $this->findDevice($value) instanceof Device
+                validate: fn (string $value): string|array|null => ! $this->findDevice($value) instanceof Device
                     ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
                     : null,
             );
@@ -601,7 +601,7 @@ class DevCollectSnmprec extends LnmsCommand
         };
 
         // suggest bare models, with the OS name standing in for the base fixture
-        $suggestions = array_map(function ($fixture) use ($os) {
+        $suggestions = array_map(function (string $fixture) use ($os) {
             $model = ModuleTestHelper::extractVariant($fixture)[1];
 
             return $model === '' ? $os : $model;
@@ -624,7 +624,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureNames(): Collection
     {
         return collect(glob(base_path('tests/snmpsim/*.snmprec')))
-            ->map(fn ($file) => explode('@', basename($file, '.snmprec'), 2)[0])
+            ->map(fn ($file): string => explode('@', basename($file, '.snmprec'), 2)[0])
             ->unique()
             ->sort()
             ->values();
@@ -638,7 +638,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureModels(): array
     {
         return $this->fixtureNames()
-            ->map(fn ($name) => ModuleTestHelper::extractVariant($name)[1])
+            ->map(fn ($name): string => ModuleTestHelper::extractVariant($name)[1])
             ->filter(fn ($model): bool => $model !== '')
             ->unique()
             ->values()

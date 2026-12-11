@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * FunctionsTest.php
  *
@@ -45,7 +47,7 @@ final class FunctionsTest extends TestCase
     public function testSnmpHexstring(): void
     {
         $input = '4c 61 72 70 69 6e 67 20 34 20 55 00 0a';
-        $this->assertEquals("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
+        $this->assertSame("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
     }
 
     public function testDynamicDiscoveryGetValue(): void
@@ -108,7 +110,6 @@ final class FunctionsTest extends TestCase
 
     public function testNumberAsUnsigned(): void
     {
-        $this->assertSame(42, Number::constrainInteger('42', IntegerType::Int32));  /** @phpstan-ignore-line */
         $this->assertSame(2147483647, Number::constrainInteger(2147483647, IntegerType::Int32));
         $this->assertSame(-2147483648, Number::constrainInteger(2147483648, IntegerType::Int32));
         $this->assertSame(-2147483647, Number::constrainInteger(2147483649, IntegerType::Int32));
@@ -166,6 +167,10 @@ final class FunctionsTest extends TestCase
         $this->assertArrayNotHasKey('ifAlias', $port);
     }
 
+    /**
+     * @param  array<string, int>  $attribs
+     * @return array<string, mixed>
+     */
     private function fakeDeviceWithAttribs(array $attribs): array
     {
         $device = new Device(['hostname' => 'test.example.com']);

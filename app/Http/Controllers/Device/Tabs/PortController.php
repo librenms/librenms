@@ -234,7 +234,7 @@ class PortController extends Controller implements DeviceTab
             $menus[] = [
                 'name' => __('MAC Accounting'),
                 'options' => $options,
-                'selected' => $view == 'macaccounting' ? $request->string('graph', 'bits') . '-' . $request->string('subview', 'graphs') : null,
+                'selected' => $view === 'macaccounting' ? $request->string('graph', 'bits') . '-' . $request->string('subview', 'graphs') : null,
             ];
         }
 
@@ -242,7 +242,7 @@ class PortController extends Controller implements DeviceTab
             $menus[] = [
                 'name' => __('ATM VPs'),
                 'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph): array => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
-                'selected' => $view == 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
+                'selected' => $view === 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
             ];
         }
 
@@ -263,7 +263,7 @@ class PortController extends Controller implements DeviceTab
 
                 return $exists[$suffix] ??= Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, $suffix)));
             })
-            ->map(fn ($graph) => $graph[0])
+            ->map(fn ($graph): string => $graph[0])
             ->all();
     }
 
@@ -328,7 +328,7 @@ class PortController extends Controller implements DeviceTab
         $subview = in_array($subview, ['minigraphs', 'top10']) ? $subview : 'graphs';
         $graph = $request->string('graph')->value() == 'pkts' ? 'pkts' : 'bits';
 
-        if ($subview == 'top10') {
+        if ($subview === 'top10') {
             $sort = $request->string('sort')->value();
             $period = $request->string('period')->value();
 

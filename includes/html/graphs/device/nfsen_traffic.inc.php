@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $dsdescr = 'Byts/s ';
 $dsprefix = 'traffic_';
 

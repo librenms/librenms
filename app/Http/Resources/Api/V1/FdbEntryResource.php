@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Http\Resources\Api\V1\Fields\Field;
 use Illuminate\Http\Request;
 
 /**
@@ -15,15 +16,15 @@ class FdbEntryResource extends JsonApiResource
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<Field>
      */
-    public function toAttributes(Request $request): array
+    public function fields(): array
     {
         return [
-            'macAddress' => $this->mac_address,
-            'vlan' => $this->vlan,
-            'createdAt' => $this->created_at,
-            'updatedAt' => $this->updated_at,
+            Field::mac('macAddress', 'mac_address')->sortable()->filterable(),
+            Field::attribute('vlan', 'vlan')->sortable()->filterable(),
+            Field::attribute('createdAt', 'created_at')->sortable(),
+            Field::attribute('updatedAt', 'updated_at')->sortable(),
         ];
     }
 
@@ -35,27 +36,6 @@ class FdbEntryResource extends JsonApiResource
         return [
             'device' => DeviceResource::class,
             'port' => PortResource::class,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            'device' => route('api.v1.fdb-entries.device', $this->ports_fdb_id),
-            'port' => route('api.v1.fdb-entries.port', $this->ports_fdb_id),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function toLinks(Request $request): array
-    {
-        return [
-            'self' => route('api.v1.fdb-entries.show', $this->ports_fdb_id),
         ];
     }
 }

@@ -115,7 +115,7 @@ class BitsGraphTest extends TestCase
         $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');
 
         // wide enough for the 95th column
-        $command = app(GraphAccess::class)->trusted(fn () => $this->graph(700)->getDebugCommand());
+        $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph(700)->getDebugCommand());
 
         $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{6}:eth0 In +' .*'AREA:ds1drawn#[0-9A-F]{6}:eth0 Out +' .*'AREA:ds2#[0-9A-F]{6}:eth1 In +:STACK' .*'AREA:ds3drawn#[0-9A-F]{6}:eth1 Out +:STACK'/", $command);
         $this->assertStringContainsString("'CDEF:ds4=ds0,ds2,ADDNAN'", $command);
@@ -135,6 +135,6 @@ class BitsGraphTest extends TestCase
     {
         $this->expectException(NoGraphData::class);
 
-        app(GraphAccess::class)->trusted(fn () => $this->graph()->getDebugCommand());
+        app(GraphAccess::class)->trusted(fn (): ?string => $this->graph()->getDebugCommand());
     }
 }

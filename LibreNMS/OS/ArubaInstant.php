@@ -152,7 +152,7 @@ class ArubaInstant extends OS implements
      * Discover wireless AP counts. Type is ap-count.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessApCount(): array
     {
@@ -284,7 +284,7 @@ class ArubaInstant extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors, $this->decodeChannel(...));
     }
@@ -311,7 +311,7 @@ class ArubaInstant extends OS implements
                 }
             } else {
                 // version is lower than 8.4.0.0
-                if (count($sensors) == 1) {
+                if (count($sensors) === 1) {
                     $client_data = SnmpQuery::walk('AI-AP-MIB::aiClientMACAddress')->values();
                     $data[$sensors[0]['sensor_id']] = count($client_data);
                 }
@@ -331,7 +331,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessApCount(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors) && count($sensors) == 1) {
+        if (! empty($sensors) && count($sensors) === 1) {
             $ap_data = SnmpQuery::walk('AI-AP-MIB::aiAPSerialNum')->values();
             $data[$sensors[0]['sensor_id']] = count($ap_data);
         }

@@ -77,14 +77,16 @@ class GraphController extends WidgetController
             $device = Device::find($settings['graph_device']);
 
             return ($device ? $device->display : 'Device') . ' / ' . $settings['graph_type'];
-        } elseif ($type == 'aggregate') {
+        }
+        if ($type == 'aggregate') {
             $aggregate_type = $this->getGraphType(false);
             if ($aggregate_type == 'ports') {
                 return 'Overall ' . $this->getGraphType(false) . ' Bits (' . $settings['graph_range'] . ')';
-            } else {
-                return 'Overall ' . $this->getGraphType(false) . ' Aggregate (' . $settings['graph_range'] . ')';
             }
-        } elseif ($type == 'port') {
+
+            return 'Overall ' . $this->getGraphType(false) . ' Aggregate (' . $settings['graph_range'] . ')';
+        }
+        if ($type == 'port') {
             if ($port = Port::find($settings['graph_port'])) {
                 $device5 = $port->device;
 
@@ -278,7 +280,7 @@ class GraphController extends WidgetController
         return view('widgets.graph', $data);
     }
 
-    private function getGraphType(bool $summarize = true)
+    private function getGraphType(bool $summarize = true): array|false|int|float|string|null
     {
         $graph_type = $this->getSettings()['graph_type'];
 

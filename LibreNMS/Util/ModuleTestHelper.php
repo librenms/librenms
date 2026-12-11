@@ -55,6 +55,9 @@ class ModuleTestHelper
 
     // Definitions
     // ignore these when dumping all modules
+    /**
+     * @var string[]
+     */
     private array $exclude_from_all = ['arp-table', 'availability', 'fdb-table'];
 
     /**
@@ -173,13 +176,13 @@ class ModuleTestHelper
 
         if (! str_contains($full_name, '_')) {
             return [$full_name, ''];
-        } elseif (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
-            return [$full_name, ''];
-        } else {
-            [$rvar, $ros] = explode('_', strrev($full_name), 2);
-
-            return [strrev($ros), strrev($rvar)];
         }
+        if (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
+            return [$full_name, ''];
+        }
+        [$rvar, $ros] = explode('_', strrev($full_name), 2);
+
+        return [strrev($ros), strrev($rvar)];
     }
 
     /**
@@ -236,7 +239,7 @@ class ModuleTestHelper
         LibrenmsConfig::set('rrdtool_version', '1.7.2'); // don't detect rrdtool version, rrdtool is not install on ci
 
         // don't allow external DNS queries that could fail
-        app()->bind(AutonomousSystem::class, function ($app, $parameters) {
+        app()->bind(AutonomousSystem::class, function ($app, $parameters): AutonomousSystem {
             $asn = $parameters['asn'] ?? 0;
 
             return new class((int) $asn) extends AutonomousSystem
@@ -475,16 +478,15 @@ class ModuleTestHelper
     public function getPollerOutput(?string $module = null): string
     {
         if ($module) {
-            if (isset($this->poller_module_output[$module])) {
-                return $this->poller_module_output[$module];
-            } else {
-                return "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
-            }
+            return $this->poller_module_output[$module] ?? "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
         }
 
         return $this->poller_output;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTestData(): array
     {
         return json_decode(file_get_contents($this->json_file), true);

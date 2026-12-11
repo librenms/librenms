@@ -53,6 +53,9 @@ class PortsController implements DeviceTab
 {
     private bool $detail = true;
     private array $settings = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $defaults = [
         'perPage' => 32,
         'sort' => 'ifIndex',
@@ -95,7 +98,7 @@ class PortsController implements DeviceTab
 
         $this->loadSettings($request);
         $tab = $this->parseTab($request);
-        $this->detail = $tab == 'detail';
+        $this->detail = $tab === 'detail';
         $data = match ($tab) {
             'nd' => [],
             'links' => $this->linksData($device),
@@ -265,6 +268,9 @@ class PortsController implements DeviceTab
         return $neighbors;
     }
 
+    /**
+     * @param  array<int, mixed>  $neighbors
+     */
     private function addPortNeighbor(array &$neighbors, string $type, int $port_id): void
     {
         if (empty($neighbors[$port_id])) {
@@ -284,6 +290,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function transceiversData(Device $device): array
     {
         $device->load(['transceivers.port']);
@@ -293,6 +302,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function xdslData(Device $device): array
     {
         $device->portsAdsl->load('port');
@@ -304,6 +316,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function linksData(Device $device): array
     {
         $device->links->load(['port', 'remotePort', 'remoteDevice']);
@@ -334,6 +349,9 @@ class PortsController implements DeviceTab
         ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
     }
 
+    /**
+     * @return array<string, LengthAwarePaginator<int, PortSecurity>>
+     */
     private function portSecurityData(Device $device): array
     {
         return [
@@ -492,6 +510,9 @@ class PortsController implements DeviceTab
         return $view === 'neighbours' ? 'links' : $view;
     }
 
+    /**
+     * @param  array<string, mixed>  $saved
+     */
     private function migrateFilterSettings(array $saved, Request $request): array
     {
         $filter = [];
@@ -545,7 +566,7 @@ class PortsController implements DeviceTab
             ],
         ]];
 
-        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status) => $status->label());
+        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status): string => $status->label());
         if ($statuses->isNotEmpty()) {
             $fields[] = [
                 'key' => 'poe.status',

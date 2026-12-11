@@ -94,9 +94,8 @@ class RunAlerts
      * Describe Alert
      *
      * @param  array  $alert  Alert-Result from DB
-     * @return array|bool|string
      */
-    public function describeAlert($alert)
+    public function describeAlert($alert): false|string|array
     {
         $obj = [];
         $i = 0;
@@ -280,7 +279,6 @@ class RunAlerts
      *
      * @param  int  $device_id  Device-ID
      * @param  int  $rule  Rule-ID
-     * @return bool
      */
     public function isRuleValid($device_id, $rule): bool
     {
@@ -300,7 +298,6 @@ class RunAlerts
     /**
      * @param  array  $alert
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
-     * @return bool
      */
     public function issueAlert($alert, ?array $transportOverride = null): bool
     {
@@ -480,10 +477,8 @@ class RunAlerts
 
     /**
      * Issue ACK notification
-     *
-     * @return void
      */
-    public function runAcks()
+    public function runAcks(): void
     {
         foreach ($this->loadAlerts('alerts.state = ' . AlertState::ACKNOWLEDGED . ' AND alerts.open = 1') as $alert) {
             if ((int) $alert['alerted'] === AlertState::ACKNOWLEDGED) {
@@ -545,10 +540,8 @@ class RunAlerts
 
     /**
      * Run all alerts
-     *
-     * @return void
      */
-    public function runAlerts()
+    public function runAlerts(): void
     {
         $parentDownLogged = [];
 
@@ -755,6 +748,8 @@ class RunAlerts
     /**
      * Send recoveries for open recovered faults (via issueAlert) and close them.
      * Used when the main/ack loop would otherwise `continue` before issueAlert.
+     *
+     * @param  array<string, mixed>  $alert
      */
     private function dispatchOpenRecoveries(array $alert): void
     {
@@ -804,9 +799,8 @@ class RunAlerts
      * Run external transports
      *
      * @param  array  $obj  Alert-Array
-     * @return void
      */
-    public function extTransports($obj, ?array $transportOverride = null)
+    public function extTransports($obj, ?array $transportOverride = null): void
     {
         $type = new Template;
 
@@ -902,7 +896,6 @@ class RunAlerts
      * Returns true if all parents are down
      *
      * @param  int  $device  Device-ID
-     * @return bool
      */
     public function isParentDown($device): bool
     {

@@ -35,10 +35,8 @@ class FgTrapDhcp implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $type = $trap->getOidData($trap->findOid('FORTINET-FORTIGATE-MIB::fgDhcpTrapType'));
         $message = $trap->getOidData($trap->findOid('FORTINET-FORTIGATE-MIB::fgDhcpTrapMessage'));

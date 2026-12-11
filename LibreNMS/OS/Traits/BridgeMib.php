@@ -82,7 +82,7 @@ trait BridgeMib
 
         $instance = new Stp([
             'vlan' => $vlan,
-            'rootBridge' => $bridgeMac == $drBridge->hex() ? 1 : 0,
+            'rootBridge' => $bridgeMac === $drBridge->hex() ? 1 : 0,
             'bridgeAddress' => $bridgeMac,
             'protocolSpecification' => $stp['BRIDGE-MIB::dot1dStpProtocolSpecification.0'] ?? 'unknown',
             'priority' => $stp['BRIDGE-MIB::dot1dStpPriority.0'] ?? 0,
