@@ -318,6 +318,8 @@ class IRCBot
                 }
             }
         }
+
+        return null;
     }
 
     //end alertData()
@@ -437,6 +439,8 @@ class IRCBot
                 $this->handleCommand();
             }
         }
+
+        return null;
     }
 
     //end getData()
@@ -730,11 +734,13 @@ class IRCBot
             if (LibrenmsConfig::getAll() != $this->config) {
                 $this->__construct();
 
-                return;
+                return null;
             }
         } else {
             return $this->respond('Permission denied.');
         }
+
+        return null;
     }
 
     //end _reload()
