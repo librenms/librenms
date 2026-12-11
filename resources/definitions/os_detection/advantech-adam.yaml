@@ -1,4 +1,4 @@
-os: advantech_adam
+os: advantech-adam
 text: 'ADAM'
 type: iot
 icon: advantech

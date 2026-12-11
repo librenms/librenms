@@ -11,7 +11,7 @@
                     "hardware": "EKI-7428G-4C",
                     "features": null,
                     "location": "<private>",
-                    "os": "advantech_sw",
+                    "os": "advantech-sw",
                     "type": "network",
                     "serial": null,
                     "icon": "advantech.svg"

@@ -1,4 +1,4 @@
-os: advantech_sw
+os: advantech-sw
 text: 'Advantech'
 type: network
 icon: advantech

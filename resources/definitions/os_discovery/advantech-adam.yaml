@@ -32,9 +32,9 @@ modules:
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
                         - { descr: 'Digital Input',  value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 3 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 3 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
                         - { descr: 'Frequency',      value: 5, generic: 0 }
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::diTable
@@ -83,10 +83,9 @@ modules:
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
                         - { descr: 'Digital Output', value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 3 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 3 }
-                        - { descr: 'Frequency',      value: 5, generic: 0 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::counterTable
                     value: ADVANTECH-IO-COMMON-MIB::counterModeCode
@@ -98,9 +97,9 @@ modules:
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
                         - { descr: 'Digital Input',  value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 3 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 3 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
                         - { descr: 'Frequency',      value: 5, generic: 0 }
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::counterTable
@@ -135,6 +134,11 @@ modules:
                     descr: 'Input {{ $index }} Value'
                     group: 'Digital Input'
                     index: 'diValue.{{ $index }}'
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::diModeCode
+                      op: '=='
+                      value: 5
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::doTable
                     value: ADVANTECH-IO-COMMON-MIB::doValue
@@ -149,3 +153,36 @@ modules:
                     descr: 'counterValue {{ $index }} Value'
                     group: 'Counter'
                     index: 'counterValue.{{ $index }}'
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
+                      op: '=='
+                      value: 5
+        frequency:
+            data:
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
+                    descr: 'Input {{ $index }} Value'
+                    group: 'Digital Input'
+                    index: 'diValue.{{ $index }}'
+                    divisor: 10
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::diModeCode
+                      op: '!='
+                      value: 5
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.10.{{ $index }}'
+                    descr: 'counterValue {{ $index }} Value'
+                    group: 'Counter'
+                    index: 'counterValue.{{ $index }}'
+                    divisor: 10
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
+                      op: '!='
+                      value: 5
