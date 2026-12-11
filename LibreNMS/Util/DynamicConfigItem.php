@@ -179,7 +179,7 @@ class DynamicConfigItem implements \ArrayAccess
 
     public function hasUnits(): bool
     {
-        return isset($this->units);
+        return $this->units !== null;
     }
 
     public function getUnits(): string|array|null
