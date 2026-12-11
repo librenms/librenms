@@ -3456,6 +3456,8 @@ function list_ip_addresses(Request $request)
 
         return api_success(array_merge($ipv4_addresses, $ipv6_addresses), 'ip_addresses', null, 200, $ip_addresses_count);
     }
+
+    return null;
 }
 
 function list_ip_networks(Request $request)
@@ -3488,6 +3490,8 @@ function list_ip_networks(Request $request)
 
         return api_success(array_merge($ipv4_networks, $ipv6_networks), 'ip_networks', null, 200, $ip_networks_count);
     }
+
+    return null;
 }
 
 function list_arp(Request $request): JsonResponse

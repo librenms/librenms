@@ -784,6 +784,8 @@ function removeComments(&$output)
         /* transfer the new array back to the original array */
         return $new_array;
     }
+
+    return null;
 }
 
 function displayTime($pdp): string
