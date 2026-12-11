@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'readonly' => 'Dejà configuré dans config.php, le supprimer avant de pouvoir l\'éditer ici',
+    'readonly' => "Dejà configuré dans config.php, le supprimer avant de pouvoir l'éditer ici",
     'groups' => [
         'alerting' => 'Alertes',
         'api' => 'API',
@@ -19,20 +19,20 @@ return [
     ],
     'sections' => [
         'alerting' => [
-            'general' => ['name' => 'Réglages généraux d\'Alertes'],
+            'general' => ['name' => "Réglages généraux d'Alertes"],
             'email' => ['name' => 'Options des emails'],
-            'rules' => ['name' => 'Réglages généraux des Règles d\'Alertes'],
+            'rules' => ['name' => "Réglages généraux des Règles d'Alertes"],
         ],
         'api' => [
             'cors' => ['name' => 'CORS'],
         ],
         'auth' => [
-            'general' => ['name' => 'Réglages généraux d\'Accès'],
+            'general' => ['name' => "Réglages généraux d'Accès"],
             'ad' => ['name' => 'Réglages Active Directory'],
             'ldap' => ['name' => 'Réglages LDAP'],
         ],
         'authorization' => [
-            'device-group' => ['name' => 'Réglages de Groupes d\'équipements'],
+            'device-group' => ['name' => "Réglages de Groupes d'équipements"],
         ],
         'discovery' => [
             'general' => ['name' => 'Réglages généraux de Découverte'],
@@ -45,7 +45,7 @@ return [
             'location' => ['name' => 'Cartes'],
             'graylog' => ['name' => 'Intégration Graylog'],
             'oxidized' => ['name' => 'Intégration Oxidized'],
-            'mac_oui' => ['name' => 'Intégration des prefixes OUI d\'adresses mac'],
+            'mac_oui' => ['name' => "Intégration des prefixes OUI d'adresses mac"],
             'peeringdb' => ['name' => 'Intégration PeeringDB'],
             'nfsen' => ['name' => 'Intégration NfSen'],
             'unix-agent' => ['name' => 'Intégration Unix-Agent'],
@@ -80,21 +80,21 @@ return [
             ],
         ],
         'addhost_alwayscheckip' => [
-            'description' => 'Vérifier les adresses IP déjà connues avant d\'ajouter un équipement',
-            'help' => 'Si un équipement est ajouté via son adresse IP, une vérification sera faite pour contrôler que l\'IP n\'est pas déjà connue. Si c\'est le cas, l\'équipement ne sera pas ajouté. Si l\'équipement est ajouté par son nom DNS, cette vérification n\'est pas effectuée. Si ce réglage est actif, les noms DNS sont résolus et la vérification sera bien effectuée. Ceci permet d\'éviter les duplications accidentelles d\'équipements.',
+            'description' => "Vérifier les adresses IP déjà connues avant d'ajouter un équipement",
+            'help' => "Si un équipement est ajouté via son adresse IP, une vérification sera faite pour contrôler que l'IP n'est pas déjà connue. Si c'est le cas, l'équipement ne sera pas ajouté. Si l'équipement est ajouté par son nom DNS, cette vérification n'est pas effectuée. Si ce réglage est actif, les noms DNS sont résolus et la vérification sera bien effectuée. Ceci permet d'éviter les duplications accidentelles d'équipements.",
         ],
         'alert_rule' => [
             'severity' => [
                 'description' => 'Sévérité',
-                'help' => 'Séverité par défault de l\'alerte',
+                'help' => "Séverité par défault de l'alerte",
             ],
             'max_alerts' => [
                 'description' => 'Répétitions',
-                'help' => 'Nombre d\'Alertes à envoyer',
+                'help' => "Nombre d'Alertes à envoyer",
             ],
             'delay' => [
                 'description' => 'Delai avant notification',
-                'help' => 'Delai avant de déclencher l\'envoi des notifications',
+                'help' => "Delai avant de déclencher l'envoi des notifications",
             ],
             'interval' => [
                 'description' => 'Intervalle de répétition',
@@ -102,7 +102,7 @@ return [
             ],
             'mute_alerts' => [
                 'description' => 'Silence',
-                'help' => 'Désactiver l\'envoi des notifications et conserver seulement l\'affichage GUI',
+                'help' => "Désactiver l'envoi des notifications et conserver seulement l'affichage GUI",
             ],
             'invert_rule_match' => [
                 'description' => 'Inverser la condition',
@@ -110,11 +110,11 @@ return [
             ],
             'recovery_alerts' => [
                 'description' => 'Notifier le rétablissement',
-                'help' => 'Générer une notification quand l\'alerte est désactivée',
+                'help' => "Générer une notification quand l'alerte est désactivée",
             ],
             'invert_map' => [
                 'description' => 'Tous les équipements sauf liste',
-                'help' => 'L\'alerte s\'appliquera à tous les équipements sauf ceux spécifiés dans la liste',
+                'help' => "L'alerte s'appliquera à tous les équipements sauf ceux spécifiés dans la liste",
             ],
         ],
         'alert' => [
@@ -130,7 +130,7 @@ return [
             ],
             'default_if_none' => [
                 'description' => 'Envoyer au contact par défaut si aucun contact',
-                'help' => 'Si aucun contact n\'est trouvé pour cette alerte, le contact par défaut est utilisé',
+                'help' => "Si aucun contact n'est trouvé pour cette alerte, le contact par défaut est utilisé",
             ],
             'default_mail' => [
                 'description' => 'Contact par défaut',
@@ -145,7 +145,7 @@ return [
             ],
             'fixed-contacts' => [
                 'description' => 'Ne pas mettre à jour les contacts',
-                'help' => 'Si cette option est active, tout changement sur sysContact ou sur un utilisateur sera ignoré tant que l\'alerte est active. ',
+                'help' => "Si cette option est active, tout changement sur sysContact ou sur un utilisateur sera ignoré tant que l'alerte est active. ",
             ],
             'globals' => [
                 'description' => 'Envoyer les alertes aux utilisateurs en lecture seule',
@@ -153,12 +153,12 @@ return [
             ],
             'syscontact' => [
                 'description' => 'Envoyer les alertes au `sysContact`',
-                'help' => 'Envoyer les alertes au `sysContact` recu de l\'équipement concerné',
+                'help' => "Envoyer les alertes au `sysContact` recu de l'équipement concerné",
             ],
             'transports' => [
                 'mail' => [
                     'description' => 'Activer les alertes par email',
-                    'help' => 'Transport Email, module d\'envoi d\'alertes par email',
+                    'help' => "Transport Email, module d'envoi d'alertes par email",
                 ],
             ],
             'tolerance_window' => [
@@ -171,34 +171,34 @@ return [
             ],
         ],
         'alert_log_purge' => [
-            'description' => 'Journaux d\'alertes plus anciens que',
+            'description' => "Journaux d'alertes plus anciens que",
             'help' => 'Nettoyage effectué par daily.sh',
         ],
         'allow_duplicate_sysName' => [
             'description' => 'Autoriser des `sysName` en doublons.',
-            'help' => 'Par défault, les `sysName` en double ne sont pas ajoutés, afin d\'éviter qu\'un équipement ayant plusieurs interfaces soit ajouté plusieurs fois.',
+            'help' => "Par défault, les `sysName` en double ne sont pas ajoutés, afin d'éviter qu'un équipement ayant plusieurs interfaces soit ajouté plusieurs fois.",
         ],
         'allow_unauth_graphs' => [
-            'description' => 'Autoriser l\'accès aux graphes sans login',
+            'description' => "Autoriser l'accès aux graphes sans login",
             'help' => 'Autoriser toutes les requêtes sans login pour les graphes',
         ],
         'allow_unauth_graphs_cidr' => [
-            'description' => 'Autoriser l\'accès aux graphes pour les réseaux suivants sans login',
-            'help' => '(ne s\'applique pas si l\'accès sans login est déjà permis)',
+            'description' => "Autoriser l'accès aux graphes pour les réseaux suivants sans login",
+            'help' => "(ne s'applique pas si l'accès sans login est déjà permis)",
         ],
         'apps' => [
             'powerdns-recursor' => [
                 'api-key' => [
-                    'description' => 'Clef d\'API pour PowerDNS Recursor',
+                    'description' => "Clef d'API pour PowerDNS Recursor",
                     'help' => 'en cas de connexion directe',
                 ],
                 'https' => [
                     'description' => 'Activer HTTPs',
-                    'help' => 'Utiliser HTTPs au lieu de HTTP pour l\'application PowerDNS Recursor app en cas de connexion directe',
+                    'help' => "Utiliser HTTPs au lieu de HTTP pour l'application PowerDNS Recursor app en cas de connexion directe",
                 ],
                 'port' => [
                     'description' => 'Port de connexion TCP',
-                    'help' => 'Port TCP pour l\'application PowerDNS Recursor app en cas de connexion directe',
+                    'help' => "Port TCP pour l'application PowerDNS Recursor app en cas de connexion directe",
                 ],
             ],
         ],
@@ -218,7 +218,7 @@ return [
             'help' => 'Filtre Active Directory pour la sélection des groupes',
         ],
         'auth_ad_groups' => [
-            'description' => 'Table d\'accès des groupes',
+            'description' => "Table d'accès des groupes",
             'help' => 'Correspondance entre les groupes et les droits associés',
         ],
         'auth_ad_user_filter' => [
@@ -227,8 +227,8 @@ return [
         ],
         'auth_ldap_attr' => [
             'uid' => [
-                'description' => 'Champ contenant le nom d\'utilisateur',
-                'help' => 'Définition de la propriété à utiliser comme `nom d\'utilisateur`',
+                'description' => "Champ contenant le nom d'utilisateur",
+                'help' => "Définition de la propriété à utiliser comme `nom d'utilisateur`",
             ],
         ],
         'auth_ldap_binddn' => [
@@ -241,7 +241,7 @@ return [
         ],
         'auth_ldap_binduser' => [
             'description' => 'Utilisateur LDAP "bind"',
-            'help' => 'Utilisé pour questionner l\'AD quand aucun autre utilisateur n\'est dans le contexte (alerts, API, etc)',
+            'help' => "Utilisé pour questionner l'AD quand aucun autre utilisateur n'est dans le contexte (alerts, API, etc)",
         ],
         'auth_ad_binddn' => [
             'description' => 'DN de AD "bind" (remplace le nom d\'utilisateur "bind")',
@@ -253,7 +253,7 @@ return [
         ],
         'auth_ad_binduser' => [
             'description' => 'Utilisateur AD "bind"',
-            'help' => 'Utilisé pour questionner l\'AD quand aucun autre utilisateur n\'est dans le contexte (alerts, API, etc)',
+            'help' => "Utilisé pour questionner l'AD quand aucun autre utilisateur n'est dans le contexte (alerts, API, etc)",
         ],
         'auth_ad_starttls' => [
             'description' => 'Utiliser STARTTLS',
@@ -270,33 +270,33 @@ return [
         ],
         'auth_ldap_debug' => [
             'description' => 'Affichage Debug',
-            'help' => 'Risque d\'affichage d\'informations sensibles. Ne pas laisser actif.',
+            'help' => "Risque d'affichage d'informations sensibles. Ne pas laisser actif.",
         ],
         'auth_ldap_emailattr' => [
-            'description' => 'Champ contenant l\'adresse email',
+            'description' => "Champ contenant l'adresse email",
         ],
         'auth_ldap_group' => [
             'description' => 'Access group DN',
-            'help' => 'Distinguished name d\'un groupe donnant les droits standards. Example: cn=groupname,ou=groups,dc=example,dc=com',
+            'help' => "Distinguished name d'un groupe donnant les droits standards. Example: cn=groupname,ou=groups,dc=example,dc=com",
         ],
         'auth_ldap_groupbase' => [
             'description' => 'Group base DN',
             'help' => 'Distinguished name de base pour la recherche des groupes. Example: ou=group,dc=example,dc=com',
         ],
         'auth_ldap_groupmemberattr' => [
-            'description' => 'Champ d\'appartenance aux groupes',
+            'description' => "Champ d'appartenance aux groupes",
         ],
         'auth_ldap_groupmembertype' => [
             'description' => 'Trouver les membres du groupe via',
             'options' => [
-                'username' => 'Nom d\'utilisateur',
+                'username' => "Nom d'utilisateur",
                 'fulldn' => 'DN complet (en utilisant préfixe et suffixe)',
                 'puredn' => 'Recherche DN (via le uid)',
             ],
         ],
         'auth_ldap_groups' => [
             'description' => 'Filtrage par Groupes',
-            'help' => 'Définition des groupes et de leur niveau d\'accès',
+            'help' => "Définition des groupes et de leur niveau d'accès",
         ],
         'auth_ldap_port' => [
             'description' => 'Port LDAP',
@@ -304,7 +304,7 @@ return [
         ],
         'auth_ldap_prefix' => [
             'description' => 'Préfixe de "username"',
-            'help' => 'Utilisé pour transformer un nom d\'utilisateur en Distinguished Name',
+            'help' => "Utilisé pour transformer un nom d'utilisateur en Distinguished Name",
         ],
         'auth_ldap_server' => [
             'description' => 'LDAP Server(s)',
@@ -321,18 +321,18 @@ return [
         ],
         'auth_ldap_suffix' => [
             'description' => 'Suffixe de "username"',
-            'help' => 'Utilisé pour transformer un nom d\'utilisateur en Distinguished Name',
+            'help' => "Utilisé pour transformer un nom d'utilisateur en Distinguished Name",
         ],
         'auth_ldap_timeout' => [
-            'description' => 'Délai d\'attente LDAP',
-            'help' => 'Si un (ou plusieurs) serveur(s) sont inactifs, un grand délai d\'attente causera des ralentissements. Un délai trop court peut poser souci sur certaines transactions',
+            'description' => "Délai d'attente LDAP",
+            'help' => "Si un (ou plusieurs) serveur(s) sont inactifs, un grand délai d'attente causera des ralentissements. Un délai trop court peut poser souci sur certaines transactions",
         ],
         'auth_ldap_uid_attribute' => [
             'description' => 'Unique ID',
             'help' => 'Champ LDAP pour identifier un utilisateur, doit être une valeur numérique',
         ],
         'auth_ldap_userdn' => [
-            'description' => 'Utiliser le DN d\'utilisateur complet',
+            'description' => "Utiliser le DN d'utilisateur complet",
             'help' => "Uses a user's full DN as the value of the member attribute in a group instead of member: username using the prefix and suffix. (it’s member: uid=username,ou=groups,dc=domain,dc=com)",
         ],
         'auth_ldap_version' => [
@@ -344,7 +344,7 @@ return [
             ],
         ],
         'auth_mechanism' => [
-            'description' => 'Source d\'Autentification/Autorisation (Attention!)',
+            'description' => "Source d'Autentification/Autorisation (Attention!)",
             'help' => "Attention, vous pourriez perdre accès à l\'application. Cette valeur peut être restaurée vers MYSQL en modifiant config.php avec la ligne suivante:  \$config['auth_mechanism'] = 'mysql';",
             'options' => [
                 'mysql' => 'MySQL (default)',
@@ -448,7 +448,7 @@ return [
                 'description' => 'Ports Stack',
             ],
             'printer-supplies' => [
-                'description' => 'Ressources d\'impression',
+                'description' => "Ressources d'impression",
             ],
             'processors' => [
                 'description' => 'Processeurs',
@@ -496,7 +496,7 @@ return [
         ],
         'distributed_poller_group' => [
             'description' => 'Groupe de sondeurs par défaut',
-            'help' => 'Le groupe que tous les sondeurs doivent surveiller si aucun n\'est configuré',
+            'help' => "Le groupe que tous les sondeurs doivent surveiller si aucun n'est configuré",
         ],
         'distributed_poller_memcached_host' => [
             'description' => 'Hôte Memcached',
@@ -504,7 +504,7 @@ return [
         ],
         'distributed_poller_memcached_port' => [
             'description' => 'Port Memcached',
-            'help' => 'Port d\'accès au service Memcached. Défaut: 11211',
+            'help' => "Port d'accès au service Memcached. Défaut: 11211",
         ],
         'email_auto_tls' => [
             'description' => 'Activer / Désactiver Auto TLS',
@@ -524,20 +524,20 @@ return [
         ],
         'email_from' => [
             'description' => 'Expéditeur (email)',
-            'help' => 'Adresse email pour l\'envoi (from)',
+            'help' => "Adresse email pour l'envoi (from)",
         ],
         'email_html' => [
             'description' => 'Utiliser les emails HTML',
             'help' => 'Envoyer les emails au format HTML',
         ],
         'email_sendmail_path' => [
-            'description' => 'Chemin vers l\'exécutable `sendmail`',
+            'description' => "Chemin vers l'exécutable `sendmail`",
         ],
         'email_smtp_auth' => [
-            'description' => 'Activer/Désactiver l\'authentification SMTP',
+            'description' => "Activer/Désactiver l'authentification SMTP",
         ],
         'email_smtp_host' => [
-            'description' => 'Relai SMTP pour l\'envoi des emails',
+            'description' => "Relai SMTP pour l'envoi des emails",
         ],
         'email_smtp_password' => [
             'description' => 'Mot de passe SMTP',
@@ -554,17 +554,17 @@ return [
             ],
         ],
         'email_smtp_timeout' => [
-            'description' => 'Réglage du délai d\'attente SMTP',
+            'description' => "Réglage du délai d'attente SMTP",
         ],
         'email_smtp_username' => [
-            'description' => 'Nom d\'utilisateur SMTP',
+            'description' => "Nom d'utilisateur SMTP",
         ],
         'email_user' => [
             'description' => 'Expéditeur (nom)',
             'help' => 'Nom utilisé dans le champ "from" de l\'adresse',
         ],
         'eventlog_purge' => [
-            'description' => 'Journaux d\'évenements plus anciens que',
+            'description' => "Journaux d'évenements plus anciens que",
             'help' => 'Nettoyage effectué par daily.sh',
         ],
         'favicon' => [
@@ -587,8 +587,8 @@ return [
                 'help' => 'Intervalle entre chaque ping (millisecondes)',
             ],
             'timeout' => [
-                'description' => 'Délai d\'attente fping',
-                'help' => 'Délai d\'attente avant de passer au test suivant (millisecondes)',
+                'description' => "Délai d'attente fping",
+                'help' => "Délai d'attente avant de passer au test suivant (millisecondes)",
             ],
         ],
         'geoloc' => [
@@ -609,16 +609,16 @@ return [
         'graylog' => [
             'base_uri' => [
                 'description' => 'URI Base',
-                'help' => 'Remplace l\'URI de base pour la configuration Graylog.',
+                'help' => "Remplace l'URI de base pour la configuration Graylog.",
             ],
             'device-page' => [
                 'loglevel' => [
-                    'description' => 'Filtrage par niveau pour la page d\'accueil',
-                    'help' => 'Règle le niveau maximum de criticité pour les journaux affichés sur la page d\'accueil.',
+                    'description' => "Filtrage par niveau pour la page d'accueil",
+                    'help' => "Règle le niveau maximum de criticité pour les journaux affichés sur la page d'accueil.",
                 ],
                 'rowCount' => [
-                    'description' => 'Nombre de lignes affichées sur la page d\'accueil',
-                    'help' => 'Règle le nombre de lignes de journaux affichées sur la page d\'accueil',
+                    'description' => "Nombre de lignes affichées sur la page d'accueil",
+                    'help' => "Règle le nombre de lignes de journaux affichées sur la page d'accueil",
                 ],
             ],
             'password' => [
@@ -634,11 +634,11 @@ return [
                 'help' => 'IP ou nom du serveur Graylog API',
             ],
             'timezone' => [
-                'description' => 'Fuseau horaire pour l\'affichage',
+                'description' => "Fuseau horaire pour l'affichage",
                 'help' => 'Graylog conserve les heures au fuseau GMT. Ce paramètre doit être un fuseau PHP valide.',
             ],
             'username' => [
-                'description' => 'Nom d\'utilisateur',
+                'description' => "Nom d'utilisateur",
                 'help' => 'Utilisateur pour accéder le serveur Graylog API.',
             ],
             'version' => [
@@ -648,7 +648,7 @@ return [
         ],
         'http_proxy' => [
             'description' => 'HTTP(s) Proxy',
-            'help' => 'Si les variables d\'environnement http_proxy ou https_proxy ne sont pas disponibles.',
+            'help' => "Si les variables d'environnement http_proxy ou https_proxy ne sont pas disponibles.",
         ],
         'ipmitool' => [
             'description' => 'Chemin vers `ipmtool`',
@@ -659,7 +659,7 @@ return [
         ],
         'mac_oui' => [
             'enabled' => [
-                'description' => 'Activer la recherche des préfixes OUI (prefixes d\'adresses mac par fournisseur)',
+                'description' => "Activer la recherche des préfixes OUI (prefixes d'adresses mac par fournisseur)",
                 'help' => 'Les données sont mises à jour via daily.sh',
             ],
         ],
@@ -671,18 +671,18 @@ return [
         ],
         'mydomain' => [
             'description' => 'Domaine principal',
-            'help' => 'Ce domaine est utilisé pour la découverte automatique de réseau et d\'autres processus. LibreNMS essaie de le concatener aux noms incomplets.',
+            'help' => "Ce domaine est utilisé pour la découverte automatique de réseau et d'autres processus. LibreNMS essaie de le concatener aux noms incomplets.",
         ],
         'nfdump' => [
             'description' => 'Chemin vers `nfdump`',
         ],
         'nfsen_enable' => [
             'description' => 'Activer NfSen',
-            'help' => 'Activer l\'intégration avec NfSen',
+            'help' => "Activer l'intégration avec NfSen",
         ],
         'nfsen_rrds' => [
             'description' => 'Chemin vers les RRDs NfSen',
-            'help' => 'Cette valeur indique l\'emplacement des fichiers RRDs pour NfSen.',
+            'help' => "Cette valeur indique l'emplacement des fichiers RRDs pour NfSen.",
         ],
         'nfsen_subdirlayout' => [
             'description' => 'Choisir la structure de répertoires NfSen',
@@ -722,8 +722,8 @@ return [
             'help' => 'This is a very important bit as device names in NfSen are limited to 21 characters. This means full domain names for devices can be very problematic to squeeze in, so therefor this chunk is usually removed.',
         ],
         'own_hostname' => [
-            'description' => 'Nom d\'hôte LibreNMS',
-            'help' => 'Doit être configuré avec le nom d\'hôte/IP du serveur LibreNMS.',
+            'description' => "Nom d'hôte LibreNMS",
+            'help' => "Doit être configuré avec le nom d'hôte/IP du serveur LibreNMS.",
         ],
         'oxidized' => [
             'default_group' => [
@@ -734,7 +734,7 @@ return [
             ],
             'features' => [
                 'versioning' => [
-                    'description' => 'Activer l\'accès aux versions de configurations',
+                    'description' => "Activer l'accès aux versions de configurations",
                     'help' => 'Active la conservation des versiones de configurations dans Oxidized (nécessite git)',
                 ],
             ],
@@ -742,10 +742,10 @@ return [
                 'description' => 'Envoyer les groupes à Oxidized',
             ],
             'reload_nodes' => [
-                'description' => 'Recharger Oxidized à chaque ajout d\'équipement',
+                'description' => "Recharger Oxidized à chaque ajout d'équipement",
             ],
             'url' => [
-                'description' => 'URL vers l\'API Oxidized',
+                'description' => "URL vers l'API Oxidized",
                 'help' => 'URL de Oxidized API (Par exemple: http://127.0.0.1:8888)',
             ],
         ],
@@ -758,7 +758,7 @@ return [
         'permission' => [
             'device_group' => [
                 'allow_dynamic' => [
-                    'description' => 'Activer les permissions par groupes d\'équipements dynamiques',
+                    'description' => "Activer les permissions par groupes d'équipements dynamiques",
                 ],
             ],
         ],
@@ -893,7 +893,7 @@ return [
                 'description' => 'xDSL',
             ],
             'printer-supplies' => [
-                'description' => 'Ressources d\'impression',
+                'description' => "Ressources d'impression",
             ],
         ],
         'ports_fdb_purge' => [
@@ -934,17 +934,17 @@ return [
         ],
         'rrd_rra' => [
             'description' => 'Format des RRDs',
-            'help' => 'Il est necessaire d\'effacer les fichiers RRDs existants en cas de changement de cette valeur. Peut avoir un impact sur les perfomances (taille des RRAs, ...).',
+            'help' => "Il est necessaire d'effacer les fichiers RRDs existants en cas de changement de cette valeur. Peut avoir un impact sur les perfomances (taille des RRAs, ...).",
         ],
         'rrdcached' => [
             'description' => 'Activer rrdcached (socket)',
-            'help' => 'Activer rrdcached en configurant l\'emplacement du rrdcached socket. Socket UNIX ou réseau (unix:/run/rrdcached.sock ou localhost:42217)',
+            'help' => "Activer rrdcached en configurant l'emplacement du rrdcached socket. Socket UNIX ou réseau (unix:/run/rrdcached.sock ou localhost:42217)",
         ],
         'rrdtool' => [
             'description' => 'Chemin vers `rrdtool`',
         ],
         'rrdtool_tune' => [
-            'description' => 'Configurer tous les RRDs d\'interfaces pour utiliser la valuer `max`',
+            'description' => "Configurer tous les RRDs d'interfaces pour utiliser la valuer `max`",
             'help' => 'Auto tune maximum value for rrd port files',
         ],
         'site_style' => [
@@ -967,7 +967,7 @@ return [
             ],
             'community' => [
                 'description' => 'Communautés (priorité)',
-                'help' => 'Entrer les communautés SNMP v1 et v2c dans l\'ordre où elles doivent être essayées.',
+                'help' => "Entrer les communautés SNMP v1 et v2c dans l'ordre où elles doivent être essayées.",
             ],
             'max_repeaters' => [
                 'description' => 'Max Repeaters',
@@ -979,7 +979,7 @@ return [
             ],
             'v3' => [
                 'description' => 'SNMP v3 Authentication (priorité)',
-                'help' => 'Configurer l\'authentification SNMP v3 et ordonner par préférences',
+                'help' => "Configurer l'authentification SNMP v3 et ordonner par préférences",
                 'auth' => 'Auth',
                 'crypto' => 'Crypto',
                 'fields' => [
@@ -1030,22 +1030,22 @@ return [
             'help' => 'Nettoyage effectué par daily.sh',
         ],
         'title_image' => [
-            'description' => 'Image d\'accueil',
-            'help' => 'Remplace le logo LibreNMS sur la page d\'accueil/authentification',
+            'description' => "Image d'accueil",
+            'help' => "Remplace le logo LibreNMS sur la page d'accueil/authentification",
         ],
         'traceroute' => [
             'description' => 'Chemin vers `traceroute`',
         ],
         'unix-agent' => [
             'connection-timeout' => [
-                'description' => 'Délai d\'attente de connexion Unix-agent',
+                'description' => "Délai d'attente de connexion Unix-agent",
             ],
             'port' => [
                 'description' => 'Port par défaut unix-agent',
                 'help' => 'Port par défaut unix-agent (check_mk)',
             ],
             'read-timeout' => [
-                'description' => 'Délai d\'attente read Unix-agent',
+                'description' => "Délai d'attente read Unix-agent",
             ],
         ],
         'update' => [
@@ -1059,8 +1059,8 @@ return [
             ],
         ],
         'uptime_warning' => [
-            'description' => 'Warning si l\'uptime est inférieur à (seconds)',
-            'help' => 'Afficher un Warning sur l\'équipement si l\'uptime est inférieur à la durée indiquée. Default 24h',
+            'description' => "Warning si l'uptime est inférieur à (seconds)",
+            'help' => "Afficher un Warning sur l'équipement si l'uptime est inférieur à la durée indiquée. Default 24h",
         ],
         'virsh' => [
             'description' => 'Chemin vers `virsh`',
@@ -1079,7 +1079,7 @@ return [
                 'help' => 'Sort devices and services by status',
             ],
             'availability_map_use_device_groups' => [
-                'description' => 'Activer le fitre par groupes d\'équipements',
+                'description' => "Activer le fitre par groupes d'équipements",
                 'help' => 'Enable usage of device groups filter',
             ],
             'default_dashboard_id' => [
@@ -1113,7 +1113,7 @@ return [
         ],
     ],
     'twofactor' => [
-        'description' => 'Activer l\'Autentification à deux facteurs',
+        'description' => "Activer l'Autentification à deux facteurs",
         'help' => 'Active le mécanisme interne à deux facteurs. Chaque compte utilisateur doit ensuite être configuré.',
     ],
     'units' => [
@@ -1122,13 +1122,13 @@ return [
         'seconds' => 'secondes',
     ],
     'validate' => [
-        'boolean' => ':value n\'est pas un booléen valide',
-        'color' => ':value n\'est pas un code couleur hexadécimal valide',
-        'email' => ':value n\'est pas une adresse email valide',
-        'integer' => ':value n\'est pas un entier',
+        'boolean' => ":value n'est pas un booléen valide",
+        'color' => ":value n'est pas un code couleur hexadécimal valide",
+        'email' => ":value n'est pas une adresse email valide",
+        'integer' => ":value n'est pas un entier",
         'password' => 'Le mot de passe est incorrect',
-        'select' => ':value n\'est pas une valeur autorisée',
-        'text' => ':value n\'est pas autorisé',
+        'select' => ":value n'est pas une valeur autorisée",
+        'text' => ":value n'est pas autorisé",
         'array' => 'Format invalide',
     ],
 ];

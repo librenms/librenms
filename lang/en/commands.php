@@ -28,15 +28,15 @@ return [
         ],
         'created' => 'Token created successfully.',
         'save-warning' => 'Save this token. It is not shown again.',
-        'user-not-found' => 'User \':username\' not found.',
+        'user-not-found' => "User ':username' not found.",
     ],
     'api:token-list' => [
         'description' => 'List API tokens for a user',
         'arguments' => [
             'username' => 'User to list tokens for',
         ],
-        'no-tokens' => 'No tokens found for user \':username\'.',
-        'user-not-found' => 'User \':username\' not found.',
+        'no-tokens' => "No tokens found for user ':username'.",
+        'user-not-found' => "User ':username' not found.",
     ],
     'api:token-revoke' => [
         'description' => 'Revoke an API token for a user',
@@ -44,9 +44,9 @@ return [
             'username' => 'User the token belongs to',
             'token-id' => 'ID of the token to revoke (see api:token-list)',
         ],
-        'revoked' => 'Token \':name\' (ID: :id) revoked.',
-        'token-not-found' => 'Token ID :id not found for user \':username\'.',
-        'user-not-found' => 'User \':username\' not found.',
+        'revoked' => "Token ':name' (ID: :id) revoked.",
+        'token-not-found' => "Token ID :id not found for user ':username'.",
+        'user-not-found' => "User ':username' not found.",
     ],
     'config:clear' => [
         'description' => 'Clear the config cache. The current config then includes all changes since the last full config load.',
@@ -65,7 +65,7 @@ return [
         'arguments' => [
             'search' => 'Search for a setting, matching config name or description',
         ],
-        'not_found' => 'No settings found matching \':search\'',
+        'not_found' => "No settings found matching ':search'",
     ],
     'config:set' => [
         'description' => 'Set configuration value (or unset)',
@@ -121,7 +121,7 @@ return [
             'output' => 'Write to this snmprec file instead of the standard fixture path (--model is not used)',
             'full' => 'Walk the whole device instead of running discovery and polling modules (requires --output; --model is not used)',
         ],
-        'device_not_found' => 'Device \':device\' not found.',
+        'device_not_found' => "Device ':device' not found.",
         'device_required' => 'Specify the device, for example lnms dev:collect-snmprec 42.',
         'no_devices' => 'There are no devices to collect data from. Add one with lnms device:add.',
         'ask_device' => 'Which device do you want to collect data from?',
@@ -131,7 +131,7 @@ return [
         'generic_device' => 'The device is detected as generic. Add detection for its OS first, then collect the test data. To get a full walk to work from, use --full --output=<file>.',
         'walk_failed' => 'SNMP walk failed: :error',
         'full_requires_output' => '--full requires --output, because a full walk is not saved as a test fixture.',
-        'existing_fixtures' => 'These test data files for \':os\' exist. Pick one to replace it, or type a new model to create a new file:',
+        'existing_fixtures' => "These test data files for ':os' exist. Pick one to replace it, or type a new model to create a new file:",
         'ask_model' => 'Which model is this device?',
         'ask_model_hint' => 'Type the device model (for example WRT54G) to create :os_<model>.snmprec, or pick existing test data to replace it.',
         'saving_as' => 'Saving as :file',
@@ -492,7 +492,7 @@ return [
         'reset_warning' => '--reset is not needed to remove test patches. It discards ALL local changes, including changes you made by hand.',
         'rollback_failed' => 'Could not roll back :migration. Newer migrations from the patch may already be rolled back, run lnms migrate to restore them',
         'rollback_prompt' => 'Roll back these migrations?',
-        'rollback_warning' => 'Rolling back runs the migrations\' down() method. It may delete data and is not guaranteed to restore your database to how it was before.',
+        'rollback_warning' => "Rolling back runs the migrations' down() method. It may delete data and is not guaranteed to restore your database to how it was before.",
     ],
     'plugin:disable' => [
         'description' => 'Disable all plugins with the given name',
@@ -543,7 +543,7 @@ return [
     'scan:network' => [
         'description' => 'Scan network for snmp hosts and add them to LibreNMS',
         'arguments' => [
-            'network' => 'CIDR noted IP-Range to scan. Can be specified multiple times. This argument is only required if \'nets\' config is not set',
+            'network' => "CIDR noted IP-Range to scan. Can be specified multiple times. This argument is only required if 'nets' config is not set",
         ],
         'options' => [
             'threads' => 'How many IPs to scan at a time. More will increase the scan speed, but could overload your system',
@@ -554,7 +554,7 @@ return [
             'ping-only' => 'Always add the device as an ICMP only device',
         ],
         'errors' => [
-            'no_network' => 'Network is required if \'nets\' is not set in the config',
+            'no_network' => "Network is required if 'nets' is not set in the config",
             'invalid_network' => 'Invalid network format :network',
             'invalid_excluded_network' => 'Invalid excluded network format :network',
             'missing_binary' => ':binary not found, install it',

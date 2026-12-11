@@ -43,7 +43,7 @@ final class RrdStoreTest extends TestCase
 
         (new Rrd)->write('test', ['a' => 5, 'unused' => 1], [], ['device' => $this->device, 'rrd_def' => $definition, 'rrd_step' => 60]);
 
-        $this->assertSame(300, $definition->getStep(), 'rrd_step must not change the caller\'s definition');
+        $this->assertSame(300, $definition->getStep(), "rrd_step must not change the caller's definition");
     }
 
     public function testValuesFollowDefinitionOrder(): void
