@@ -228,7 +228,7 @@ class IRCBot
     private function connectAlert(): bool
     {
         $container_dir = '/data';
-        if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
+        if (file_exists($container_dir) && posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
             $f = $container_dir . '/.ircbot.alert';
         } else {
             $f = $this->config['install_dir'] . '/.ircbot.alert';
@@ -301,7 +301,7 @@ class IRCBot
                 $severity = str_replace(['warning', 'critical', 'normal'], [$this->_color('Warning', 'yellow'), $this->_color('Critical', 'red'), $this->_color('Info', 'lightblue')], $alert['severity']) . $severity_extended . ' ';
             }
 
-            if ($alert['state'] == AlertState::RECOVERED and $this->config['irc_alert_utf8']) {
+            if ($alert['state'] == AlertState::RECOVERED && $this->config['irc_alert_utf8']) {
                 $severity = str_replace(['Warning', 'Critical'], ['̶W̶a̶r̶n̶i̶n̶g', '̶C̶r̶i̶t̶i̶c̶a̶l'], $severity);
             }
 
