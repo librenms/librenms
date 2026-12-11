@@ -22,6 +22,8 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
@@ -100,6 +102,9 @@ return RectorConfig::configure()
             __DIR__ . '/app/ConfigRepository.php', // $config is used by the included config.php
             __DIR__ . '/tests/Feature/GraphAuthorizationTest.php', // $vars is used by the required auth.inc.php
         ],
+        RemoveDefaultValueFromAssignedPropertyRector::class => [
+            __DIR__ . '/app/Plugins/PluginManager.php', // readonly $hooks would be narrowed by PHPStan to Collection<never, never>
+        ],
         ReturnTypeFromStrictTypedCallRector::class => [
             __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
         ],
@@ -152,6 +157,7 @@ return RectorConfig::configure()
         RemoveAlwaysElseRector::class,
         RemoveArgumentFromDefaultParentCallRector::class,
         RemoveConcatAutocastRector::class,
+        RemoveDefaultValueFromAssignedPropertyRector::class,
         RemoveDuplicatedCaseInSwitchRector::class,
         RemoveNextSameValueConditionRector::class,
         RemoveNullArgOnNullDefaultParamRector::class,
@@ -159,6 +165,7 @@ return RectorConfig::configure()
         RemoveUselessAliasInUseStatementRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
+        RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
         ReturnNullableTypeRector::class,
         ReturnTypeFromReturnCastRector::class,
