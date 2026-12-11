@@ -1,4 +1,8 @@
 os: f5
+nvd:
+    vendor: f5
+    product: tmos
+    part: o
 text: 'F5 Big IP'
 type: loadbalancer
 icon: f5
