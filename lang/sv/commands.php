@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Det gick inte att ansluta till databasen. Kontrollera att databastjänsten körs och anslutningsinställningar.',

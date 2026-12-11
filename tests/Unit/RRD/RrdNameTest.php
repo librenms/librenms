@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\RRD;
 
 use App\Facades\LibrenmsConfig;
@@ -22,13 +24,6 @@ class RrdNameTest extends TestCase
         $this->assertSame('pswcs07.wcs.network/storage-hrstorage-C___Label__Serial_Number_7e9e7a18.rrd', (string) $testpath);
         $this->assertSame((string) $testpath, $testpath->relativePath());
         $this->assertSame(rtrim(LibrenmsConfig::get('rrd_dir'), '/') . '/pswcs07.wcs.network/storage-hrstorage-C___Label__Serial_Number_7e9e7a18.rrd', $testpath->fullPath());
-    }
-
-    public function testProxmoxPath(): void
-    {
-        $testpath = Rrd::proxmoxName('my cluster', '101', 'tap101i0');
-        $this->assertSame('proxmox/my_cluster/101_netif_tap101i0.rrd', $testpath->relativePath());
-        $this->assertSame('proxmox/.._etc', RrdPath::proxmox('../etc')->relativePath());
     }
 
     public function testRenameFile(): void
@@ -104,7 +99,7 @@ class RrdNameTest extends TestCase
             $this->assertNotSame('', LibrenmsConfig::get('rrdcached'), 'rrdtool should not be queried without rrdcached');
             $file = explode(' ', $command)[1];
             if (! in_array($file, $remote_files)) {
-                throw new RrdNotFoundException("opening '$file': No such file or directory");
+                throw new RrdNotFoundException("rrdcached@rrdcached.example.com:42217: RRD Error: opening '$file': No such file or directory");
             }
 
             return '1798761600';
@@ -160,9 +155,6 @@ class RrdNameTest extends TestCase
         try {
             $this->assertTrue(RrdStore::checkDirExists(RrdPath::make('newhost')));
             $this->assertDirectoryExists("$rrd_dir/newhost");
-
-            $this->assertTrue(RrdStore::checkDirExists(RrdPath::proxmox('cluster1')));
-            $this->assertDirectoryExists("$rrd_dir/proxmox/cluster1");
         } finally {
             File::deleteDirectory($rrd_dir);
         }

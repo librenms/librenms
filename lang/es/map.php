@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'custom' => [
         'title' => [
             'edit_dialog' => 'Seleccionar mapa personalizado para editar',
-            'create' => 'Crear nuevo mapa personalizado',
             'view' => ':name | Mapa personalizado',
             'edit' => 'Editar mapa personalizado',
             'manage' => 'Gestionar mapas personalizados',

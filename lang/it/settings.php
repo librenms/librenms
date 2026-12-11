@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php, remove from config.php to enable.',

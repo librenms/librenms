@@ -3,8 +3,10 @@
 namespace App\Models\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 trait Filterable
 {
@@ -36,7 +38,7 @@ trait Filterable
     ];
 
     /**
-     * Apply filters from the request to the query.
+     * Apply filters from the request to the query, only on the fields listed in $filterable.
      *
      * @param  Builder<static>  $query
      * @param  array<string, array<string, mixed>>  $filters
@@ -44,8 +46,10 @@ trait Filterable
      */
     protected function scopeApplyFilters(Builder $query, array $filters): Builder
     {
+        $filterable = property_exists($this, 'filterable') ? $this->filterable : [];
+
         foreach ($filters as $field => $operators) {
-            if (! in_array($field, $this->filterable)) {
+            if (! in_array($field, $filterable)) {
                 Log::debug("Field '$field' not filterable in " . $this::class);
 
                 continue;
@@ -63,20 +67,7 @@ trait Filterable
                     continue;
                 }
 
-                $config = static::$operatorMap[$op];
-
-                // Check for Custom Filter Method (e.g., filterState)
-                $customMethod = 'filter' . Str::studly(str_replace('.', '_', $field));
-                if (method_exists($this, $customMethod)) {
-                    $this->$customMethod($query, $value, $config);
-                    continue;
-                }
-
-                if (str_contains((string) $field, '.')) {
-                    $this->applyRelationFilter($query, $field, $value, $config);
-                } else {
-                    $this->applyQueryLogic($query, $this->qualifyColumn($field), $value, $config);
-                }
+                $this->scopeApplyFilter($query, (string) $field, $op, $value);
             }
         }
 
@@ -84,11 +75,36 @@ trait Filterable
     }
 
     /**
-     * @param  array  $columns
+     * Apply one filter to a column, a relation column (relation.column) or a custom filter
+     * method such as filterSearch(). The field is not checked against $filterable, the
+     * caller decides which fields may be filtered, such as the v1 API resource fields.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     *
+     * @throws InvalidArgumentException when the operator is not supported
+     */
+    protected function scopeApplyFilter(Builder $query, string $field, string $operator, mixed $value): Builder
+    {
+        $config = static::$operatorMap[$operator] ?? throw new InvalidArgumentException("Invalid filter operator '$operator'");
+
+        // Check for Custom Filter Method (e.g., filterState)
+        $customMethod = 'filter' . Str::studly(str_replace('.', '_', $field));
+        if (method_exists($this, $customMethod)) {
+            $this->$customMethod($query, $value, $config);
+        } elseif (str_contains($field, '.')) {
+            $this->applyRelationFilter($query, $field, $value, $config);
+        } else {
+            $this->applyQueryLogic($query, $this->qualifyColumn($field), $value, $config);
+        }
+
+        return $query;
+    }
+
+    /**
      * @param  Builder<static>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
-     * @return void
      */
     protected function applyFilterSearch(array $columns, Builder $query, mixed $value, array $config): void
     {
@@ -126,12 +142,12 @@ trait Filterable
     }
 
     /**
-     * @param  Builder<static>  $query
-     * @param  string  $field
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyQueryLogic(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -164,11 +180,9 @@ trait Filterable
 
     /**
      * @param  Builder<static>  $query
-     * @param  string  $field
      * @param  scalar|scalar[]  $value
      * @param  array{operator?: string, wildcard?: string, not?: bool, null?: bool, set?: bool}  $config
      * @param  'and'|'or'  $boolean
-     * @return void
      */
     protected function applyRelationFilter(Builder $query, string $field, mixed $value, array $config, string $boolean = 'and'): void
     {
@@ -220,9 +234,10 @@ trait Filterable
                 'bail',
                 'array',
                 function ($attribute, $value, $fail): void {
-                    $operator = array_key_first($value);
-                    if (! isset(static::$operatorMap[$operator])) {
-                        $fail("The operator '$operator' is not supported.");
+                    foreach (array_keys($value) as $operator) {
+                        if (! isset(static::$operatorMap[$operator])) {
+                            $fail("The operator '$operator' is not supported.");
+                        }
                     }
                 },
             ],
@@ -232,7 +247,7 @@ trait Filterable
                 function ($attribute, $value, $fail): void {
                     // only set operators take a list, and only a flat list of scalars
                     $isSet = static::$operatorMap[Str::afterLast($attribute, '.')]['set'] ?? false;
-                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v) => ! is_scalar($v)))) : ! is_scalar($value)) {
+                    if (is_array($value) ? (! $isSet || ! empty(array_filter($value, fn ($v): bool => ! is_scalar($v)))) : ! is_scalar($value)) {
                         $fail("The $attribute value is invalid.");
                     }
                 },

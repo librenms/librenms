@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Configuración',
     'readonly' => 'Establecido en config.php, elimínelo de config.php para habilitarlo.',
@@ -1110,10 +1112,6 @@ return [
         'enable_libvirt' => [
             'description' => 'Enable Libvirt',
             'help' => 'Enables the libvirt page, which shows the virtual machines of devices.',
-        ],
-        'enable_proxmox' => [
-            'description' => 'Enable Proxmox',
-            'help' => 'Enables the Proxmox page, which shows the virtual machines of devices.',
         ],
         'enable_pseudowires' => [
             'description' => 'Enable Pseudowires',

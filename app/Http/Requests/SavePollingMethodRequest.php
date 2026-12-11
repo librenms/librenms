@@ -51,7 +51,7 @@ class SavePollingMethodRequest extends FormRequest
         ];
 
         $type = $this->pollingType();
-        if ($type === null) {
+        if (! $type instanceof PollingMethodType) {
             return $rules;
         }
 
@@ -90,7 +90,7 @@ class SavePollingMethodRequest extends FormRequest
             $type = $this->pollingType();
             $device = $this->route('device');
 
-            if ($type && $this->isCreating() && $device instanceof Device && $device->pollingMethod($type)) {
+            if ($type instanceof PollingMethodType && $this->isCreating() && $device instanceof Device && $device->pollingMethod($type) instanceof \App\Models\DevicePollingMethod) {
                 $validator->errors()->add('method_type', __('poller.method_exists'));
             }
         });
@@ -106,7 +106,7 @@ class SavePollingMethodRequest extends FormRequest
         $secretId = $this->input('secret_id');
         $type = $this->pollingType();
 
-        if (! is_array($secretData) || ! $secretId || $type === null) {
+        if (! is_array($secretData) || ! $secretId || ! $type instanceof PollingMethodType) {
             return;
         }
 

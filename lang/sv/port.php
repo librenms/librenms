@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'show_filter' => 'Visa filter',
     'show_header' => 'Visa rubrik',

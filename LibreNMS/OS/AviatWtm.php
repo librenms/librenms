@@ -49,9 +49,9 @@ class AviatWtm extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -77,9 +77,9 @@ class AviatWtm extends OS implements
      * Discover wireless tx or rx capacity. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -119,9 +119,9 @@ class AviatWtm extends OS implements
      * Discover wireless tx or rx RSL. This is in dbm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -148,9 +148,9 @@ class AviatWtm extends OS implements
      * Discover wireless SNR (CINR). This is in dbm. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
@@ -177,9 +177,9 @@ class AviatWtm extends OS implements
      * Discover wireless TX power. This is in dbm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();

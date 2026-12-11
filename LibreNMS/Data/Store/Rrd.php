@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Data\Store;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Eventlog;
@@ -35,10 +36,12 @@ use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
+use LibreNMS\Exceptions\RrdUnknownException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Rewrite;
 use Log;
+use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 
 class Rrd extends BaseDatastore
 {
@@ -82,14 +85,10 @@ class Rrd extends BaseDatastore
         $device_model = $this->getDevice($meta);
 
         $rrd_name = $meta['rrd_name'] ?? $measurement;
-        if (! empty($meta['rrd_oldname'])) {
-            self::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
-        }
-
-        if (isset($meta['rrd_proxmox_name'])) {
-            $pmxvars = $meta['rrd_proxmox_name'];
-            $rrd = self::proxmoxName($pmxvars['pmxcluster'], $pmxvars['vmid'], $pmxvars['vmport']);
-            self::checkDirExists(RrdPath::proxmox($pmxvars['pmxcluster']));
+        $metric = $meta['metric'] ?? null;
+        if ($metric instanceof MetricIdentity) {
+            self::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
+            $rrd = $this->metricName($metric);
         } else {
             $rrd = RrdPath::make($device_model->hostname, self::filenameString($rrd_name) . '.rrd');
         }
@@ -113,9 +112,22 @@ class Rrd extends BaseDatastore
         }
 
         try {
+            if (! empty($meta['rrd_oldname'])) {
+                self::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
+            }
+
             try {
                 $this->update($rrd, $values);
-            } catch (RrdNotFoundException) {
+            } catch (RrdException $e) {
+                // rrdcached can lose the stat errno while logging the failure.
+                if (! $e instanceof RrdNotFoundException && (
+                    ! isset($rrd_def)
+                    || ! preg_match('/^rrdcached@.+: stat failed with error 0\.?$/', $e->getMessage())
+                    || $this->checkRrdExists($rrd)
+                )) {
+                    throw $e;
+                }
+
                 if (isset($rrd_def)) {
                     $stat = Measurement::start('create');
                     $this->backend()->create($rrd, $rrd_def);
@@ -223,14 +235,6 @@ class Rrd extends BaseDatastore
     }
 
     /**
-     * Generates a filename for a proxmox cluster rrd
-     */
-    public function proxmoxName(string $pmxcluster, string $vmid, string $vmport): RrdPath
-    {
-        return RrdPath::proxmox($pmxcluster, $vmid . '_netif_' . $vmport . '.rrd');
-    }
-
-    /**
      * Get the name of the port rrd file.  For alternate rrd, specify the suffix.
      */
     public function portName(int $port_id, ?string $suffix = null): string
@@ -257,11 +261,10 @@ class Rrd extends BaseDatastore
                 Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
 
                 return true;
-            } else {
-                Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-                return false;
             }
+            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
+
+            return false;
         }
 
         // a remote rrdcached server cannot rename files, notify once (before the new file is created)
@@ -279,6 +282,41 @@ class Rrd extends BaseDatastore
     public function name(string $hostname, array|string $filename): RrdPath
     {
         return RrdPath::make($hostname, self::filenameString($filename) . '.rrd');
+    }
+
+    /**
+     * The rrd file of a metric: in the directory of its group, named after the measurement and the other tag values.
+     */
+    public function metricName(MetricIdentity $metric): RrdPath
+    {
+        return $this->name($metric->group(), [$metric->measurement, ...array_values($metric->tagsInGroup())]);
+    }
+
+    /**
+     * The rrd files a metric may be kept in, the one the poller writes to first.
+     * A metric whose identity was cleaned up may still be kept in the file it had before.
+     *
+     * @return list<RrdPath>
+     */
+    public function metricNames(MetricIdentity $metric): array
+    {
+        if ($metric->group() === '') {
+            return [];
+        }
+
+        $names = app(MetricNames::class);
+        $paths = [$this->metricName($metric)];
+
+        if ($legacy = $names->legacyOf($metric)) {
+            $legacyPath = $this->name($metric->group(), $legacy->rrdNameOf($metric) ?? $legacy->measurement);
+
+            // some metrics kept their file name when the identity was cleaned up
+            if ($legacyPath->relativePath() !== $paths[0]->relativePath()) {
+                $paths[] = $legacyPath;
+            }
+        }
+
+        return $names->isCanonical() ? $paths : array_reverse($paths);
     }
 
     /**
@@ -300,10 +338,10 @@ class Rrd extends BaseDatastore
             }
         } else {
             $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
-            $paths = array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+            $paths = array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
         }
 
-        $files = array_map(fn (RrdPath $path) => $path->relativePath(), $paths);
+        $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
 
         sort($files);
 
@@ -349,6 +387,8 @@ class Rrd extends BaseDatastore
 
     /**
      * Checks if the rrd file exists on the server
+     *
+     * @throws RrdException if the remote probe fails
      */
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
@@ -363,6 +403,8 @@ class Rrd extends BaseDatastore
             return true;
         } catch (RrdNotFoundException) {
             return false;
+        } catch (ProcessException $e) {
+            throw new RrdUnknownException('RRD existence probe failed: ' . $e->getMessage(), previous: $e);
         } finally {
             $this->recordStatistic($stat->end());
         }
@@ -428,7 +470,6 @@ class Rrd extends BaseDatastore
      * Remove invalid characters from the rrd description
      *
      * @param  string  $descr
-     * @return string
      */
     public static function safeDescr($descr): string
     {
@@ -440,7 +481,6 @@ class Rrd extends BaseDatastore
      *
      * @param  string  $descr  the string to escape
      * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
-     * @return string
      */
     public static function fixedSafeDescr($descr, $length): string
     {

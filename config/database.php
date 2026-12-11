@@ -154,7 +154,7 @@ return [
                     env('DB_HOST_W9', ''),
                 ],
             ],
-            'sticky' => env('DB_STICKY', null),
+            'sticky' => env('DB_STICKY'),
             'driver' => 'mysql',
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '3306'),
@@ -200,6 +200,8 @@ return [
             'database' => database_path('testing.sqlite'),
             'prefix' => '',
             'foreign_key_constraints' => true,
+            // throwaway test database; skipping fsync makes migrations ~20x faster
+            'synchronous' => 'off',
         ],
 
     ],

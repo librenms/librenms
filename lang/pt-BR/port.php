@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'groups' => [
         'updated' => 'Grupos de :port atualizados',

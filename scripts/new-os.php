@@ -5,7 +5,6 @@ use App\Facades\LibrenmsConfig;
 use LibreNMS\Modules\Core;
 use LibreNMS\Util\Debug;
 
-$init_modules = [''];
 require __DIR__ . '/../includes/init.php';
 
 $options = getopt('h:o:t:v:d::');
@@ -36,7 +35,7 @@ sysObjectID: $full_sysObjectID
 
         $os = Core::detectOS($device);
         $continue = 'n';
-        if ($os != 'generic') {
+        if ($os !== 'generic') {
             $continue = get_user_input("We already detect this device as OS $os type, do you want to continue to add sensors? (Y/n)");
         }
 
@@ -96,16 +95,16 @@ discovery:
         }
         preg_match('/(.* DEFINITIONS ::)/', $mib_data, $matches);
         [$mib_name] = explode(' ', $matches[0], 2);
-        if (file_exists(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/") == false) {
+        if (file_exists(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/") === false) {
             mkdir(LibrenmsConfig::get('install_dir') . "/mibs/$vendor/");
         }
         rename(LibrenmsConfig::get('temp_dir') . "/{$options['o']}.mib", LibrenmsConfig::get('install_dir') . "/mibs/$vendor/$mib_name");
     } elseif ($mib_name) {
-        $tmp_mib = explode('/', (string) $mib_name);
+        $tmp_mib = explode('/', $mib_name);
         $mib_name = array_pop($tmp_mib);
     }
 
-    $translate_cmd = resolve(\LibreNMS\Util\Binaries::class)->path('snmptranslate') . ' -M ' . LibrenmsConfig::get('mib_dir') . ':' . LibrenmsConfig::get('mib_dir') . "/$vendor -m $mib_name -TB '.*Table$' -Os";
+    $translate_cmd = resolve(LibreNMS\Util\Binaries::class)->path('snmptranslate') . ' -M ' . LibrenmsConfig::get('mib_dir') . ':' . LibrenmsConfig::get('mib_dir') . "/$vendor -m $mib_name -TB '.*Table$' -Os";
     $tables = shell_exec($translate_cmd);
     foreach (explode(PHP_EOL, $tables) as $table_name) {
         if ($table_name) {
@@ -180,7 +179,7 @@ Example:
     exit(1);
 }
 
-function get_user_input($msg)
+function get_user_input($msg): string
 {
     c_echo($msg . ' ');
     $handle = fopen('php://stdin', 'r');
