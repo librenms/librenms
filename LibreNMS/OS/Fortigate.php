@@ -51,8 +51,7 @@ class Fortigate extends OS implements
     WirelessClientsDiscovery,
     WirelessClientsPolling
 {
-    // fgWcInfoWtpSessions.0 and fgWcInfoStationCount.0. VDOM scoped; kept as sensor_oids so existing
-    // sensor rows do not change.
+    // VDOM scoped fgWcInfo scalars, kept as sensor_oids so existing sensors do not change
     private const string WTP_SESSIONS_OID = '.1.3.6.1.4.1.12356.101.14.2.5.0';
     private const string STATION_COUNT_OID = '.1.3.6.1.4.1.12356.101.14.2.7.0';
 
@@ -168,21 +167,13 @@ class Fortigate extends OS implements
     }
 
     /**
-     * Count the FortiAPs that hold a CAPWAP session, across every VDOM.
-     *
-     * fgWcInfoWtpSessions only counts the APs of the VDOM that answers the SNMP query, so it
-     * reports 0 when the APs are managed in another VDOM. fgWcWtpSessionTable is indexed by
-     * fgVdEntIndex and also lists the APs of other VDOMs, so count its rows that are not offLine.
-     * Devices without the ConnectionState column count every row. Some devices count an AP in
-     * the scalar that the table does not list, so report the higher of the two and never less
-     * than the scalar.
-     *
-     * @return int|null null when the device reports no wireless controller data
+     * The fgWcInfo scalars only count the VDOM that answers SNMP, fgWcWtpSessionTable lists every VDOM.
+     * Never report less than the scalar.
      */
     private function countConnectedAps(): ?int
     {
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoWtpSessions.0');
-        $response = SnmpQuery::cache()->enumStrings()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionConnectionState');
+        $response = SnmpQuery::enumStrings()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionConnectionState');
 
         if ($response->hasConnectionError()) {
             return $scalar;
@@ -200,13 +191,6 @@ class Fortigate extends OS implements
         return max(count($sessions), (int) $scalar);
     }
 
-    /**
-     * Count the wireless clients of every FortiAP, across every VDOM.
-     *
-     * fgWcInfoStationCount is VDOM scoped in the same way as fgWcInfoWtpSessions.
-     *
-     * @return int|null null when the device reports no wireless controller data
-     */
     private function countWirelessClients(): ?int
     {
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoStationCount.0');
@@ -220,8 +204,7 @@ class Fortigate extends OS implements
     }
 
     /**
-     * fgWcWtpSessionWtpStationCount per AP session, empty when the walk failed, so a walk cut
-     * short by a timeout never produces a partial count.
+     * Empty when the walk failed, so a timeout never gives a partial count.
      *
      * @return array<string, mixed>
      */
@@ -234,7 +217,7 @@ class Fortigate extends OS implements
 
     private function wirelessScalar(string $oid): ?int
     {
-        $value = SnmpQuery::cache()->get($oid)->value();
+        $value = SnmpQuery::get($oid)->value();
 
         return is_numeric($value) ? (int) $value : null;
     }
