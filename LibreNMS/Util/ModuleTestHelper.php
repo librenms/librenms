@@ -55,14 +55,13 @@ class ModuleTestHelper
 
     // Definitions
     // ignore these when dumping all modules
+    /**
+     * @var string[]
+     */
     private array $exclude_from_all = ['arp-table', 'availability', 'fdb-table'];
 
     /**
      * ModuleTester constructor.
-     *
-     * @param  ModuleList  $modules
-     * @param  string  $os
-     * @param  string  $variant
      */
     public function __construct(private readonly ModuleList $modules, string $os, string $variant = '')
     {
@@ -118,7 +117,7 @@ class ModuleTestHelper
         $cacheKey = 'os_modules_' . md5(implode(',', $modules) . '|' . ($os_filter ?? '') . '|' . $base_path);
         $dataPath = $base_path . '/tests/data';
 
-        return DataProviderCache::remember($cacheKey, $dataPath, function () use ($modules, $os_filter, $base_path) {
+        return DataProviderCache::remember($cacheKey, $dataPath, function () use ($modules, $os_filter, $base_path): array {
             $os_list = [];
 
             foreach (glob($base_path . '/tests/data/*.json') as $file) {
@@ -177,20 +176,19 @@ class ModuleTestHelper
 
         if (! str_contains($full_name, '_')) {
             return [$full_name, ''];
-        } elseif (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
-            return [$full_name, ''];
-        } else {
-            [$rvar, $ros] = explode('_', strrev($full_name), 2);
-
-            return [strrev($ros), strrev($rvar)];
         }
+        if (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
+            return [$full_name, ''];
+        }
+        [$rvar, $ros] = explode('_', strrev($full_name), 2);
+
+        return [strrev($ros), strrev($rvar)];
     }
 
     /**
      * Generate a module list.  Try to take dependencies into account.
      * Probably needs to be more robust
      *
-     * @param  array  $modules
      * @return array<string, bool|string[]>
      *
      * @throws InvalidModuleException
@@ -241,7 +239,7 @@ class ModuleTestHelper
         LibrenmsConfig::set('rrdtool_version', '1.7.2'); // don't detect rrdtool version, rrdtool is not install on ci
 
         // don't allow external DNS queries that could fail
-        app()->bind(AutonomousSystem::class, function ($app, $parameters) {
+        app()->bind(AutonomousSystem::class, function ($app, $parameters): AutonomousSystem {
             $asn = $parameters['asn'] ?? 0;
 
             return new class((int) $asn) extends AutonomousSystem
@@ -276,7 +274,7 @@ class ModuleTestHelper
             ]);
             $method = new DevicePollingMethod([
                 'method_type' => PollingMethodType::Snmp,
-                'settings' => ['transport' => 'udp', 'port' => $snmpSimPort],
+                'settings' => ['transport' => 'udp', 'port' => $snmpSimPort, 'max_repeaters' => 25],
                 'affects_availability' => true,
                 'last_check_successful' => true,
             ]);
@@ -311,7 +309,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new DiscoverDevice($device_id, $this->modules))->handle();
+        new DiscoverDevice($device_id, $this->modules)->handle();
 
         $this->discovery_output = ob_get_contents();
         if ($this->quiet) {
@@ -343,7 +341,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new PollDevice($device_id, $this->modules))->handle();
+        new PollDevice($device_id, $this->modules)->handle();
 
         $this->poller_output = ob_get_contents();
         if ($this->quiet) {
@@ -390,7 +388,6 @@ class ModuleTestHelper
     /**
      * @param  string  $output  poller or discovery output
      * @param  string  $type  poller|disco identified by "#### Load disco module" string
-     * @return array
      */
     private function extractModuleOutput(string $output, string $type): array
     {
@@ -481,16 +478,15 @@ class ModuleTestHelper
     public function getPollerOutput(?string $module = null): string
     {
         if ($module) {
-            if (isset($this->poller_module_output[$module])) {
-                return $this->poller_module_output[$module];
-            } else {
-                return "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
-            }
+            return $this->poller_module_output[$module] ?? "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
         }
 
         return $this->poller_output;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTestData(): array
     {
         return json_decode(file_get_contents($this->json_file), true);

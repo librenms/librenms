@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Horizon;
 
 use App\Horizon\JobMonitor;
@@ -23,7 +25,7 @@ final class JobMonitorTest extends TestCase
             $this->job('c', 'completed', 4),
         ]));
 
-        $monitored = (new JobMonitor($jobs, $tags, Mockery::mock(MasterSupervisorRepository::class)))->monitoredJobs('device:9');
+        $monitored = new JobMonitor($jobs, $tags, Mockery::mock(MasterSupervisorRepository::class))->monitoredJobs('device:9');
 
         $this->assertSame(['a' => 'pending', 'b' => 'retrying', 'c' => 'completed'], $monitored->pluck('status', 'id')->all());
         $this->assertSame('PollDevice', $monitored[0]['name']);

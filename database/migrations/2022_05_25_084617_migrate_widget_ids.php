@@ -7,13 +7,11 @@ use Illuminate\Support\Collection;
 
 return new class extends Migration
 {
-    /** @var Illuminate\Support\Collection<string, mixed> */
+    /** @var Collection<string, mixed> */
     private $map;
 
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

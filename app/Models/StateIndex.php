@@ -17,7 +17,7 @@ class StateIndex extends Model
     protected $primaryKey = 'state_index_id';
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Sensor, \App\Models\SensorToStateIndex, $this>
+     * @return HasManyThrough<Sensor, SensorToStateIndex, $this>
      */
     public function sensors(): HasManyThrough
     {
@@ -25,7 +25,7 @@ class StateIndex extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\StateTranslation, $this>
+     * @return HasMany<StateTranslation, $this>
      */
     public function translations(): HasMany
     {

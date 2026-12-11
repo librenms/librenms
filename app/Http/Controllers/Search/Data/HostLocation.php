@@ -28,18 +28,17 @@ namespace App\Http\Controllers\Search\Data;
 
 use App\Models\Port;
 use App\Models\PortsFdb;
-use App\Models\Vlan;
 use Carbon\Carbon;
 
-class HostLocation
+readonly class HostLocation
 {
     public function __construct(
-        public readonly string $mac,
-        public readonly int $portId,
-        public readonly ?Port $port,
-        public readonly ?Vlan $vlan,
-        public readonly int $macCount,
-        public readonly ?Carbon $updatedAt,
+        public string $mac,
+        public int $portId,
+        public ?Port $port,
+        public ?int $vlan,
+        public int $macCount,
+        public ?Carbon $updatedAt,
     ) {
     }
 
@@ -48,7 +47,7 @@ class HostLocation
      */
     public static function fromFdb(PortsFdb $entry): self
     {
-        return new self($entry->mac_address, (int) $entry->port_id, $entry->port, $entry->vlan, (int) $entry->mac_count, $entry->updated_at);
+        return new self($entry->mac_address, (int) $entry->port_id, $entry->port, $entry->vlan === null ? null : (int) $entry->vlan, (int) $entry->mac_count, $entry->updated_at);
     }
 
     public function isUplink(): bool
@@ -65,15 +64,12 @@ class HostLocation
         return $this->isUplink() || $this->port?->ifType === 'ieee8023adLag';
     }
 
-    /**
-     * direct: only MAC on the port, shared: several MACs, trunk: no port stands out
-     */
-    public function state(): string
+    public function state(): LocationState
     {
         return match (true) {
-            $this->isTrunk() => 'trunk',
-            $this->macCount === 1 => 'direct',
-            default => 'shared',
+            $this->isTrunk() => LocationState::Trunk,
+            $this->macCount === 1 => LocationState::Direct,
+            default => LocationState::Shared,
         };
     }
 
@@ -87,6 +83,6 @@ class HostLocation
      */
     public static function describePort(?Port $port): ?string
     {
-        return $port && $port->getDescription() != $port->getLabel() ? $port->getDescription() : null;
+        return $port instanceof Port && $port->getDescription() !== $port->getLabel() ? $port->getDescription() : null;
     }
 }

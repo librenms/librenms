@@ -86,7 +86,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -139,7 +139,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -187,9 +187,9 @@ class DevCollectSnmprec extends LnmsCommand
 
             $deviceSpec = suggest(
                 label: __('commands.dev:collect-snmprec.ask_device'),
-                options: fn (string $value) => $this->completeArgument('device', $value),
+                options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value) => $this->findDevice($value) === null
+                validate: fn (string $value): string|array|null => ! $this->findDevice($value) instanceof Device
                     ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
                     : null,
             );
@@ -197,7 +197,7 @@ class DevCollectSnmprec extends LnmsCommand
 
         $device = $this->findDevice($deviceSpec);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
         }
 
@@ -264,8 +264,8 @@ class DevCollectSnmprec extends LnmsCommand
 
         try {
             $this->runWithProgress(function () use ($device, $moduleList): void {
-                (new DiscoverDevice($device->device_id, $moduleList))->handle();
-                (new PollDevice($device->device_id, $moduleList))->handle();
+                new DiscoverDevice($device->device_id, $moduleList)->handle();
+                new PollDevice($device->device_id, $moduleList)->handle();
             }, __('commands.dev:collect-snmprec.capturing_data'));
         } finally {
             config(['logging.channels.stdout.level' => $previous_level]);
@@ -327,6 +327,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function convertSnmpToSnmprec(SnmpResponse $snmpData): array
     {
         $result = [];
+        $hexString = false;
 
         foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
             if ($line === '') {
@@ -335,9 +336,13 @@ class DevCollectSnmprec extends LnmsCommand
 
             if (preg_match('/^\.[.\d]+ =/', $line)) {
                 $parsed = $this->parseOidLine($line);
+                $hexString = $parsed !== null && preg_match('/^\.[.\d]+ = (Wrong Type \(should be [^)]+\): )?Hex-STRING:/', $line);
                 if ($parsed !== null) {
                     $result[] = $parsed;
                 }
+            } elseif ($hexString && preg_match('/^([\dA-Fa-f]{2} ?)+$/', $line)) {
+                // net-snmp wraps a Hex-STRING every 16 bytes, the next lines are more bytes, not text
+                $result[array_key_last($result)] .= str_replace(' ', '', $line);
             } else {
                 $this->appendContinuationLine($result, $line);
             }
@@ -443,7 +448,7 @@ class DevCollectSnmprec extends LnmsCommand
             }
 
             $this->cleanSnmprecData($newData);
-            uksort($newData, fn ($a, $b) => $this->compareOids((string) $a, (string) $b));
+            uksort($newData, fn ($a, $b): int => $this->compareOids((string) $a, (string) $b));
 
             if ($newData !== []) {
                 $results[$filename] = $newData;
@@ -575,7 +580,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function askModel(string $os): string
     {
         $fixtures = $this->fixtureNames()
-            ->filter(fn ($name) => ModuleTestHelper::extractVariant($name)[0] === $os)
+            ->filter(fn ($name): bool => ModuleTestHelper::extractVariant($name)[0] === $os)
             ->values()
             ->all();
 
@@ -596,7 +601,7 @@ class DevCollectSnmprec extends LnmsCommand
         };
 
         // suggest bare models, with the OS name standing in for the base fixture
-        $suggestions = array_map(function ($fixture) use ($os) {
+        $suggestions = array_map(function (string $fixture) use ($os) {
             $model = ModuleTestHelper::extractVariant($fixture)[1];
 
             return $model === '' ? $os : $model;
@@ -606,7 +611,7 @@ class DevCollectSnmprec extends LnmsCommand
             label: __('commands.dev:collect-snmprec.ask_model'),
             options: fn (string $value) => $this->filterCompletions($suggestions, $value)->all(),
             required: true,
-            validate: fn (string $value) => $this->validateModel($toModel($value)),
+            validate: fn (string $value): ?string => $this->validateModel($toModel($value)),
             hint: __('commands.dev:collect-snmprec.ask_model_hint', ['os' => $os]),
         ));
     }
@@ -619,7 +624,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureNames(): Collection
     {
         return collect(glob(base_path('tests/snmpsim/*.snmprec')))
-            ->map(fn ($file) => explode('@', basename($file, '.snmprec'), 2)[0])
+            ->map(fn ($file): string => explode('@', basename($file, '.snmprec'), 2)[0])
             ->unique()
             ->sort()
             ->values();
@@ -633,8 +638,8 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureModels(): array
     {
         return $this->fixtureNames()
-            ->map(fn ($name) => ModuleTestHelper::extractVariant($name)[1])
-            ->filter(fn ($model) => $model !== '')
+            ->map(fn ($name): string => ModuleTestHelper::extractVariant($name)[1])
+            ->filter(fn ($model): bool => $model !== '')
             ->unique()
             ->values()
             ->all();
@@ -655,8 +660,8 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         return collect($values)
-            ->filter(fn ($value) => stripos((string) $value, $partial) === 0)
-            ->map(fn ($value) => $prefix . $value)
+            ->filter(fn ($value): bool => stripos((string) $value, $partial) === 0)
+            ->map(fn ($value): string => $prefix . $value)
             ->sort()
             ->values();
     }

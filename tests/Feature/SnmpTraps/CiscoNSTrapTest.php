@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoNSTrapTest.php
  *
@@ -30,8 +32,6 @@ final class CiscoNSTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test Axis Video trap handlers
-     *
-     * @return void
      */
     public function testCiscoNSDBFull(): void
     {

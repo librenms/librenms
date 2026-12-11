@@ -78,7 +78,7 @@ class PhpRrd extends Rrdtool
         $arguments = [...$this->daemon(), ...$arguments, ...$this->noOverwrite($rrd)];
         Log::debug("PHPRRD[%gcreate $rrd " . implode(' ', $arguments) . '%n]', ['color' => true]);
 
-        if (! $this->inRrdDir(fn () => rrd_create($rrd->relativePath(), $arguments))) {
+        if (! $this->inRrdDir(fn (): bool => rrd_create($rrd->relativePath(), $arguments))) {
             throw RrdException::parse(rrd_error());
         }
     }
@@ -165,6 +165,35 @@ class PhpRrd extends Rrdtool
         }
 
         return $data['image'];
+    }
+
+    /**
+     * @param  string[]  $options
+     * @return array<string, array<int, float|null>>
+     *
+     * @throws RrdException
+     */
+    public function xport(array $options): array
+    {
+        $options = [...$this->daemon(), ...$options];
+        Log::debug('PHPRRD[%gxport ' . implode(' ', $options) . '%n]', ['color' => true]);
+
+        // php-rrd prints a message on failure
+        ob_start();
+        try {
+            $export = $this->inRrdDir(fn () => rrd_xport($options));
+        } finally {
+            ob_end_clean();
+        }
+
+        if (! is_array($export)) {
+            throw RrdException::parse(rrd_error());
+        }
+
+        return array_map(
+            fn (array $values): array => array_map(fn (float $value): ?float => is_finite($value) ? $value : null, $values),
+            array_column($export['data'], 'data', 'legend'),
+        );
     }
 
     /**

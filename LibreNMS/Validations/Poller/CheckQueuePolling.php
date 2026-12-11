@@ -18,7 +18,7 @@ use LibreNMS\ValidationResult;
 class CheckQueuePolling implements Validation
 {
     /** seconds without a completed DispatchPollingWork run before it is considered stopped */
-    private const DISPATCH_LATE = 120;
+    private const int DISPATCH_LATE = 120;
 
     /**
      * @inheritDoc
@@ -31,7 +31,7 @@ class CheckQueuePolling implements Validation
             return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $e->getMessage()]));
         }
 
-        if ($result !== null) {
+        if ($result instanceof ValidationResult) {
             return $result;
         }
 
@@ -58,11 +58,11 @@ class CheckQueuePolling implements Validation
     private function checkDispatcher(QueueStatus $status, FailedJobs $failedJobs): ?ValidationResult
     {
         $last = $status->lastDispatched();
-        if ($last !== null && $last->diffInSeconds(now()) <= self::DISPATCH_LATE) {
+        if ($last instanceof \Carbon\Carbon && $last->diffInSeconds(now()) <= self::DISPATCH_LATE) {
             return null;
         }
 
-        $result = $last === null
+        $result = ! $last instanceof \Carbon\Carbon
             ? ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.not_dispatched'))
             : ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.dispatch_stopped', ['time' => $last->diffForHumans()]));
 

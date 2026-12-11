@@ -42,15 +42,16 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\IPv6;
 
-class SubnetLookup
+readonly class SubnetLookup
 {
-    public function __construct(private readonly User $user)
+    public function __construct(private User $user)
     {
     }
 
-    public function find(HostRecord $host): HostSubnet
+    public function find(HostRecord $host, ?IP $searchedIp = null): HostSubnet
     {
-        $ips = collect($host->ips)
+        $hostIps = collect(! $searchedIp instanceof IP ? $host->ips : [$searchedIp]);
+        $ips = $hostIps
             ->reject(fn (IP $ip): bool => $ip->isLinkLocal()) // every interface has a link local subnet
             ->take(3)
             ->values();
@@ -58,7 +59,7 @@ class SubnetLookup
 
         $sameSubnet = $this->sameSubnet($host, $ips, $containing);
         // any device on the subnet can tell, not just those that have seen this host
-        $shared = $containing->flatMap(fn (array $addresses): array => $addresses)->concat($this->addressesWithIps(collect($host->ips)))->values();
+        $shared = $containing->flatMap(fn (array $addresses): array => $addresses)->concat($this->addressesWithIps($hostIps))->values();
         $gateways = $this->gateways($host, $shared);
 
         // the gateways are listed on their own, don't repeat them with the rest of the subnet
@@ -246,8 +247,8 @@ class SubnetLookup
     }
 
     /**
-     * For each port the address sharing the most leading bits with the IP. This doesn't rely on
-     * the prefix length, an interface may have several networks and not all devices report it correctly.
+     * For each port, choose the address sharing the most leading bits among subnets containing the IP.
+     * An ARP or ND entry alone does not mean the interface is on the host's subnet.
      *
      * @param  list<int>  $portIds
      * @return list<SubnetAddress>
@@ -261,7 +262,7 @@ class SubnetLookup
         $closest = [];
         foreach ($this->addressesLike($ip)->whereIn('port_id', $portIds)->get() as $row) {
             $address = SubnetAddress::from($row);
-            if ($address === null || $address->ip->isLinkLocal() || $address->ip->compressed() === $ip->compressed()) {
+            if (! $address instanceof SubnetAddress || $address->ip->isLinkLocal() || $address->ip->compressed() === $ip->compressed() || ! $ip->inNetwork($address->cidr())) {
                 continue;
             }
             $bits = $this->commonBits($ip, $address->ip);
@@ -294,7 +295,7 @@ class SubnetLookup
 
         $inSubnet = $query->limit(50)->get()->toBase()
             ->map(SubnetAddress::from(...))
-            ->filter(fn (?SubnetAddress $address): bool => $address !== null && $address->ip->compressed() !== $ip->compressed() && $ip->inNetwork($address->cidr()))
+            ->filter(fn (?SubnetAddress $address): bool => $address instanceof SubnetAddress && $address->ip->compressed() !== $ip->compressed() && $ip->inNetwork($address->cidr()))
             ->values();
 
         // ordered by prefix, only the most specific subnet is the host's own

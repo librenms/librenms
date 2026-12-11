@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Inställningar',
     'readonly' => 'Ställ in config.php, ta bort från config.php för att aktivera.',
@@ -1120,10 +1122,6 @@ return [
         'enable_libvirt' => [
             'description' => 'Aktivera Libvirt',
             'help' => 'Aktiverar sidan libvirt, som visar enheters virtuella maskiner.',
-        ],
-        'enable_proxmox' => [
-            'description' => 'Aktivera Proxmox',
-            'help' => 'Aktiverar Proxmox-sidan, som visar enheters virtuella maskiner.',
         ],
         'enable_pseudowires' => [
             'description' => 'Aktivera Pseudowires',
