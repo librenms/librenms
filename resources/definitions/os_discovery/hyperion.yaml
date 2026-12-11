@@ -8,10 +8,10 @@ modules:
         data:
             -
                 oid: MIB-SYSUTIL::sysutilStatusCpuLoadAverage10sec
-                value: MIB-SYSUTIL::sysutilStatusCpuLoadAverage10sec
                 num_oid: '.1.3.6.1.4.1.19829.1.24.1.3.1.3.{{ $index }}'
                 index: 'sysutilStatusCpuLoadAverage10sec.{{ $index }}'
                 descr: 'Load avg/10sec'
+                type: hyperion
     sensors:
         additional_oids:
             data:

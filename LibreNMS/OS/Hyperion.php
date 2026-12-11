@@ -21,6 +21,8 @@
  * @link       https://www.librenms.org
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
@@ -29,10 +31,38 @@ use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\LldpPortIdSubtype;
 use LibreNMS\OS;
+use LibreNMS\Util\Mac;
 use SnmpQuery;
 
 class Hyperion extends OS
 {
+    /**
+     * Populate per-index DDMI port labels from PortCache (offset by 1000000) without extra SNMP walks.
+     *
+     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
+     * @return array<string, array<int|string, mixed>>
+     */
+    protected function walkSensorYaml(array $yaml): array
+    {
+        $walked = parent::walkSensorYaml($yaml);
+
+        foreach ($walked['MIB-DDMI::ddmiStatusInterfaceTable'] ?? [] as $index => $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $portNumber = $entry['MIB-DDMI::ddmiStatusInterfaceIfIndex'] ?? null;
+            if (! is_numeric($portNumber)) {
+                continue;
+            }
+
+            $port = PortCache::getByIfIndex((int) $portNumber + 1000000, $this->getDeviceId());
+            $walked['hyperion_ddmi_port'][$index] = $port?->ifDescr ?: "Port $portNumber";
+        }
+
+        return $walked;
+    }
+
     /**
      * Hyperion firmware reports LLDP neighbors in the vendor MIB-LLDP only,
      * fall back to LLDP-MIB if that table is empty.
@@ -51,24 +81,26 @@ class Hyperion extends OS
      */
     private function discoverVendorLldpNeighbors(): Collection
     {
-        return SnmpQuery::hideMib()->walk('MIB-LLDP::lldpStatusNeighborsInformationTable')
-            ->mapTable(function (array $entry, $ifIndex = null, $medIndex = null): ?Neighbor {
-                if ($medIndex === null) {
+        return SnmpQuery::walk('MIB-LLDP::lldpStatusNeighborsInformationTable')
+            ->mapTable(function (array $entry, int|string|null $ifIndex = null, int|string|null $medIndex = null): ?Neighbor {
+                if ($ifIndex === null || $medIndex === null) {
                     return null; // invalid index
                 }
 
-                $portId = NeighborParser::parseText($entry['lldpStatusNeighborsInformationPortId'] ?? '');
-                $portMac = NeighborParser::parseMac($portId);
+                $portId = NeighborParser::parseText((string) ($entry['MIB-LLDP::lldpStatusNeighborsInformationPortId'] ?? ''));
+                $parsedPortMac = Mac::parse($portId);
+                $portMac = $parsedPortMac->isValid() && $parsedPortMac->hex() !== '000000000000' ? $parsedPortMac->hex() : null;
+                $chassisId = $entry['MIB-LLDP::lldpStatusNeighborsInformationChassisId'] ?? null;
 
                 return new Neighbor(
                     protocol: 'lldp',
-                    localPortId: PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()),
-                    sysName: NeighborParser::parseName($entry['lldpStatusNeighborsInformationSystemName'] ?? ''),
-                    sysDescr: NeighborParser::parseText($entry['lldpStatusNeighborsInformationSystemDescription'] ?? ''),
-                    chassisMac: NeighborParser::parseMac($entry['lldpStatusNeighborsInformationChassisId'] ?? null),
+                    localPortId: PortCache::getIdFromIfIndex((int) $ifIndex, $this->getDeviceId()),
+                    sysName: NeighborParser::parseName((string) ($entry['MIB-LLDP::lldpStatusNeighborsInformationSystemName'] ?? '')),
+                    sysDescr: NeighborParser::parseText((string) ($entry['MIB-LLDP::lldpStatusNeighborsInformationSystemDescription'] ?? '')),
+                    chassisMac: NeighborParser::parseMac(is_scalar($chassisId) ? (string) $chassisId : null),
                     portId: $portId,
                     portIdSubtype: $portMac === null ? LldpPortIdSubtype::InterfaceName : LldpPortIdSubtype::MacAddress,
-                    portDescr: NeighborParser::parseText($entry['lldpStatusNeighborsInformationPortDescription'] ?? ''),
+                    portDescr: NeighborParser::parseText((string) ($entry['MIB-LLDP::lldpStatusNeighborsInformationPortDescription'] ?? '')),
                     portMac: $portMac,
                 );
             })->filter()->values();
