@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $descr = 'Total Procs';
 $stat = 'total_processes';
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Available_Reservd_Space';
 $unitlen = 20;
 $bigdescrlen = 15;

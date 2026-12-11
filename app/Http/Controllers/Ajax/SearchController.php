@@ -50,7 +50,6 @@ abstract class SearchController
 
     /**
      * @param  \Illuminate\Database\Eloquent\Model  $item
-     * @return array
      */
     abstract public function formatItem($item): array;
 }

@@ -45,6 +45,9 @@ class RuckuswirelessSz extends OS implements
         }
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         // clients - Discover Per SSID Client Count
@@ -79,6 +82,9 @@ class RuckuswirelessSz extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount(): array
     {
         $apstatus = [];

@@ -42,9 +42,9 @@ class Ptp650 extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $transmit = '.1.3.6.1.4.1.17713.7.12.4.0'; //CAMBIUM-PTP650-MIB::transmitPower.0
         $receive = '.1.3.6.1.4.1.17713.7.12.12.0'; //CAMBIUM-PTP650ptp650-MIB::rawReceivePower.0
@@ -79,9 +79,9 @@ class Ptp650 extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $receive = '.1.3.6.1.4.1.17713.7.20.1.0'; //CAMBIUM-PTP650-MIB::receiveDataRate.0
         $transmit = '.1.3.6.1.4.1.17713.7.20.2.0'; //CAMBIUM-PTP650-MIB::transmitDataRate.0
@@ -129,8 +129,7 @@ class Ptp650 extends OS implements
                 $txModulation,
                 'ptp650-tx-mod',
                 0,
-                'PTP650 Transmit Modulation Rate',
-                null
+                'PTP650 Transmit Modulation Rate'
             ),
             new WirelessSensor(
                 WirelessSensorType::Rate,
@@ -138,8 +137,7 @@ class Ptp650 extends OS implements
                 $rxModulation,
                 'ptp650-rx-mod',
                 0,
-                'PTP650 Receive Modulation Rate',
-                null
+                'PTP650 Receive Modulation Rate'
             ),
         ];
     }
@@ -148,9 +146,9 @@ class Ptp650 extends OS implements
      * Discover wireless SSR.  This is in dB. Type is ssr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessSsr()
+    public function discoverWirelessSsr(): array
     {
         $ssr = '.1.3.6.1.4.1.17713.7.12.9.0'; // CAMBIUM-PTP650-MIB::signalStrengthRatio.0
 

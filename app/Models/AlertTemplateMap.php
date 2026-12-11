@@ -36,7 +36,7 @@ class AlertTemplateMap extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\AlertTemplate, $this>
+     * @return BelongsTo<AlertTemplate, $this>
      */
     public function template(): BelongsTo
     {

@@ -133,6 +133,6 @@ class SearchController extends Controller
         return redirect()->route('search', array_filter([
             'q' => $options['searchPhrase'] ?? $options['address'] ?? '',
             'filter' => $filter,
-        ], fn ($value) => $value !== []));
+        ], fn ($value): bool => $value !== []));
     }
 }
