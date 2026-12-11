@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 unset($port_stats);
 
 $sfp_stats = snmpwalk_group($device, 'ubntSfpsTable', 'UBNT-UFIBER-MIB');
