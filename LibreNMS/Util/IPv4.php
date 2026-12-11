@@ -90,7 +90,7 @@ class IPv4 extends IP
      *
      * @return int
      */
-    private function cidr2long($cidr)
+    private function cidr2long($cidr): int
     {
         return -1 << (32 - (int) $cidr);
     }
