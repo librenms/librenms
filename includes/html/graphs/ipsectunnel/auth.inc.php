@@ -1,14 +1,19 @@
 <?php
 
+use App\Facades\DeviceCache;
+use App\Models\IpsecTunnel;
+
 if (is_numeric($vars['id'])) {
-    $tunnel = dbFetchRow('SELECT * FROM `ipsec_tunnels` AS I, `devices` AS D WHERE I.tunnel_id = ? AND I.device_id = D.device_id', [$vars['id']]);
+    $tunnel = IpsecTunnel::with('device')->find($vars['id']);
 
-    if (is_numeric($tunnel['device_id']) && ($auth || device_permitted($tunnel['device_id']))) {
-        $device = device_by_id_cache($tunnel['device_id']);
+    if ($tunnel && ($auth || device_permitted($tunnel->device_id))) {
+        $device = DeviceCache::get($tunnel->device_id);
+        $rrd_filename = Rrd::name($device->hostname, $tunnel->rrdName());
 
-        $rrd_filename = Rrd::name($device['hostname'], ['ipsectunnel', $tunnel['peer_addr']]);
-
-        $title = ' :: IPSEC Tunnel :: ' . $tunnel['peer_addr'];
+        $title = ' :: IPSEC Tunnel :: ' . $tunnel->peer_addr;
+        if (! empty($tunnel->tunnel_name)) {
+            $title .= ' (' . $tunnel->tunnel_name . ')';
+        }
         $auth = true;
     }
 }
