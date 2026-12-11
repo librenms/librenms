@@ -279,9 +279,9 @@ class Pmp extends OS implements
      * Discover wireless bit/packet error ratio.  This is in percent. Type is error-ratio.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $rssi_oid = '.1.3.6.1.4.1.161.19.3.2.2.2.0';
 
@@ -292,8 +292,7 @@ class Pmp extends OS implements
                 $rssi_oid,
                 'pmp',
                 0,
-                'Cambium RSSI',
-                null
+                'Cambium RSSI'
             ),
         ];
     }
@@ -316,8 +315,7 @@ class Pmp extends OS implements
                 '.1.3.6.1.4.1.161.19.3.2.2.21.0', // WHISP-SM-MIB::radioDbmInt.0
                 'pmp-rx',
                 0,
-                'Cambium Receive Power',
-                null
+                'Cambium Receive Power'
             ),
         ];
     }
@@ -339,9 +337,9 @@ class Pmp extends OS implements
      * Formula: SNR = Signal or Rx Power - Noise Floor
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         if ($this->isAp()) {
             $snr_horizontal = '.1.3.6.1.4.1.161.19.3.1.4.1.84.2'; // WHISP-APS-MIB::signalToNoiseRatioHorizontal.2
@@ -358,8 +356,7 @@ class Pmp extends OS implements
                 $snr_horizontal,
                 'pmp-h',
                 0,
-                'Cambium SNR Horizontal',
-                null
+                'Cambium SNR Horizontal'
             ),
             new WirelessSensor(
                 WirelessSensorType::Snr,
@@ -367,8 +364,7 @@ class Pmp extends OS implements
                 $snr_vertical,
                 'pmp-v',
                 0,
-                'Cambium SNR Vertical',
-                null
+                'Cambium SNR Vertical'
             ),
         ];
     }
@@ -377,9 +373,9 @@ class Pmp extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $frequency = '.1.3.6.1.4.1.161.19.3.1.7.37.0'; //WHISP-APS-MIB::currentRadioFreqCarrier
 
@@ -402,9 +398,9 @@ class Pmp extends OS implements
      * Discover wireless utilization.  This is in %. Type is utilization.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessUtilization()
+    public function discoverWirelessUtilization(): array
     {
         $lowdownlink = '.1.3.6.1.4.1.161.19.3.1.12.1.1.0'; // WHISP-APS-MIB::frUtlLowTotalDownlinkUtilization
         $lowuplink = '.1.3.6.1.4.1.161.19.3.1.12.1.2.0'; // WHISP-APS-MIB::frUtlLowTotalUplinkUtilization
@@ -425,8 +421,7 @@ class Pmp extends OS implements
                 $lowdownlink,
                 'pmp-downlink',
                 0,
-                '1m Downlink Utilization',
-                null
+                '1m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -434,8 +429,7 @@ class Pmp extends OS implements
                 $lowuplink,
                 'pmp-uplink',
                 0,
-                '1m Uplink Utilization',
-                null
+                '1m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -443,8 +437,7 @@ class Pmp extends OS implements
                 $meddownlink,
                 'pmp-downlink',
                 1,
-                '5m Downlink Utilization',
-                null
+                '5m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -452,8 +445,7 @@ class Pmp extends OS implements
                 $meduplink,
                 'pmp-uplink',
                 1,
-                '5m Uplink Utilization',
-                null
+                '5m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -461,8 +453,7 @@ class Pmp extends OS implements
                 $highdownlink,
                 'pmp-downlink',
                 2,
-                '15m Downlink Utilization',
-                null
+                '15m Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -470,8 +461,7 @@ class Pmp extends OS implements
                 $highuplink,
                 'pmp-uplink',
                 2,
-                '15m Uplink Utilization',
-                null
+                '15m Uplink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -479,8 +469,7 @@ class Pmp extends OS implements
                 $muSectorDownlink,
                 'pmp-450m-sector-downlink',
                 0,
-                'MU-MIMO Downlink Sector utilization',
-                null
+                'MU-MIMO Downlink Sector utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -488,8 +477,7 @@ class Pmp extends OS implements
                 $muDownlink,
                 'pmp-450m-downlink',
                 0,
-                'MU-MIMO Downlink Utilization',
-                null
+                'MU-MIMO Downlink Utilization'
             ),
             new WirelessSensor(
                 WirelessSensorType::Utilization,
@@ -497,8 +485,7 @@ class Pmp extends OS implements
                 $suDownlink,
                 'pmp-450m-su-downlink',
                 0,
-                'SU-MIMO Downlink Utilization',
-                null
+                'SU-MIMO Downlink Utilization'
             ),
         ];
     }
@@ -507,9 +494,9 @@ class Pmp extends OS implements
      * Discover wireless SSR.  This is in dB. Type is ssr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessSsr()
+    public function discoverWirelessSsr(): array
     {
         if ($this->isAp()) {
             $ssr = '.1.3.6.1.4.1.161.19.3.1.4.1.86.2'; //WHISP-APS-MIB::signalStrengthRatio.2
@@ -524,18 +511,15 @@ class Pmp extends OS implements
                 $ssr,
                 'pmp',
                 0,
-                'Cambium Signal Strength Ratio',
-                null
+                'Cambium Signal Strength Ratio'
             ),
         ];
     }
 
     /**
      * Private method to declare if device is an AP
-     *
-     * @return bool
      */
-    private function isAp()
+    private function isAp(): bool
     {
         $device = $this->getDeviceArray();
 
@@ -577,9 +561,9 @@ class Pmp extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $registeredSM = '.1.3.6.1.4.1.161.19.3.1.7.1.0'; //WHISP-APS-MIB::regCount.0
 
@@ -590,8 +574,7 @@ class Pmp extends OS implements
                 $registeredSM,
                 'pmp',
                 0,
-                'Client Count',
-                null
+                'Client Count'
             ),
         ];
     }
@@ -600,9 +583,9 @@ class Pmp extends OS implements
      * Discover wireless bit errors.  This is in total bits. Type is errors.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessErrors()
+    public function discoverWirelessErrors(): array
     {
         $fecInErrorsCount = '.1.3.6.1.4.1.161.19.3.3.1.95.0';
         $fecOutErrorsCount = '.1.3.6.1.4.1.161.19.3.3.1.97.0';
@@ -615,8 +598,7 @@ class Pmp extends OS implements
                 $fecCRCError,
                 'pmp-fecCRCError',
                 0,
-                'CRC Errors',
-                null
+                'CRC Errors'
             ),
             new WirelessSensor(
                 WirelessSensorType::Errors,
@@ -624,8 +606,7 @@ class Pmp extends OS implements
                 $fecOutErrorsCount,
                 'pmp-fecOutErrorsCount',
                 0,
-                'Out Error Count',
-                null
+                'Out Error Count'
             ),
             new WirelessSensor(
                 WirelessSensorType::Errors,
@@ -633,8 +614,7 @@ class Pmp extends OS implements
                 $fecInErrorsCount,
                 'pmp-fecInErrorsCount',
                 0,
-                'In Error Count',
-                null
+                'In Error Count'
             ),
         ];
     }

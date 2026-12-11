@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * InfluxStoreTest.php *
  * -Description-
@@ -90,7 +92,7 @@ final class InfluxDBStoreTest extends TestCase
         $meta = ['device' => $device];
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device) {
+            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device): bool {
                 if (! is_array($points) || count($points) !== 1) {
                     return false;
                 }
@@ -105,6 +107,45 @@ final class InfluxDBStoreTest extends TestCase
         $influx->write($measurement, $fields, $tags, $meta);
     }
 
+    public function testNullFieldsAreSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() == ['ifIn' => 5.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['ifIn' => 5, 'ifInBroadcastPkts' => null], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testBooleanFieldsAreWrittenAsFloats(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['up' => 1.0, 'down' => 0.0]), 's')
+            ->once();
+        $influx->write('testmeasure', ['up' => true, 'down' => false], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testStringFieldsAreWrittenAndUnknownSkipped(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $mock->shouldReceive('exists')->andReturn(true);
+        $influx = new InfluxDB($mock);
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point
+                && $points[0]->getFields() === ['state' => '"online"']), 's')
+            ->once();
+        $influx->write('testmeasure', ['state' => 'online', 'unknown' => 'U', 'empty' => ''], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
     public function testMetricIdentityTagsReplaceTheDeviceHostname(): void
     {
         $mock = \Mockery::mock(\InfluxDB\Database::class);
@@ -113,7 +154,7 @@ final class InfluxDBStoreTest extends TestCase
         $metric = new MetricIdentity('vm.cpu', ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => 100]);
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(fn ($points) => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point && $points[0]->getTags() == ['cluster' => 'pve-cluster', 'type' => 'qemu', 'id' => '100']), 's')
             ->once();
         $influx->write($metric->measurement, ['usage' => 5.0], $metric->tags, ['device' => new Device(['hostname' => 'pve1']), 'metric' => $metric]);
         $influx->terminate();

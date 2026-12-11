@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alpha_space' => ':attribute får endast innehålla bokstäver, siffror, understreck och mellanslag.',
     'ip_or_hostname' => ':attribute måste ha en giltig IP-adress/nätverk eller värdnamn.',

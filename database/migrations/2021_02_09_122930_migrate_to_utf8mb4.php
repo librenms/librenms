@@ -7,8 +7,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -17,15 +15,13 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
         $this->migrateCharsetTo('utf8', 'utf8_unicode_ci');
     }
 
-    protected function migrateCharsetTo($charset, $collation)
+    protected function migrateCharsetTo($charset, $collation): void
     {
         if (LibreNMS\DB\Eloquent::getDriver() != 'mysql') {
             return;

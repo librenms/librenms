@@ -12,6 +12,9 @@ use App\Data\Graphing\SeriesStyle;
  */
 class PoeGraph extends PortGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->port()->metricIdentity('port_poe');

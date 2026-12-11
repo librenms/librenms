@@ -8,13 +8,13 @@ use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 
-class DeviceMtuTest
+readonly class DeviceMtuTest
 {
-    private readonly ?int $bytes;
-    private readonly IcmpPollingMethod $icmpMethod;
+    private ?int $bytes;
+    private IcmpPollingMethod $icmpMethod;
 
     public function __construct(
-        private readonly Fping $fping,
+        private Fping $fping,
         ?IcmpPollingMethod $icmpMethod = null,
     ) {
         $this->bytes = LibrenmsConfig::get('mtu_options.bytes');

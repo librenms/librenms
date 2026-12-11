@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $hzqtm_stats = snmpwalk_group($device, 'hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
 $hzqtm_stats = snmpwalk_group($device, 'hzQtmEnetPortStatsTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB', 1, $hzqtm_stats);
 $hzqtm_stats = snmpwalk_group($device, 'hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB', 1, $hzqtm_stats);

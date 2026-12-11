@@ -13,7 +13,7 @@ use LibreNMS\Util\Color;
 class PrinterSupplies extends Component
 {
     /**
-     * @var array<string, array<int, array{supply: \App\Models\PrinterSupply, percent: float, colors: array<string, string>}>>
+     * @var array<string, array<int, array{supply: PrinterSupply, percent: float, colors: array<string, string>}>>
      */
     public array $supplyGroups;
 

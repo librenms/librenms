@@ -124,7 +124,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
         // throws when the device did not answer, so the existing transceivers are kept
         foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
-            if (! $this->isYes($sfp['ifoSFPisPlugged'] ?? null)) {
+            if (! $this->isYes($sfp['IFOTEC-SMI::ifoSFPisPlugged'] ?? null)) {
                 continue;
             }
 
@@ -221,7 +221,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
             return $sensors;
         }
 
-        $table = SnmpQuery::hideMib()->walk('IFOTEC-SMI::ifoTemperatureTable')->throwIfConnectionError()->table(2);
+        $table = SnmpQuery::walk('IFOTEC-SMI::ifoTemperatureTable')->throwIfConnectionError()->table(2);
 
         // values read through the MIB are in degrees (DISPLAY-HINT d-1), the numeric OID polled is in tenths of degrees
         foreach ($table[$sysIndex] ?? [] as $tempIndex => $temp) {
@@ -229,17 +229,17 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                 'poller_type' => 'snmp',
                 'sensor_class' => 'temperature',
                 'sensor_oid' => self::TEMPERATURE_ENTRY_OID . ".5.$sysIndex.$tempIndex",
-                'sensor_index' => $temp['ifoTempName'] ?? $tempIndex, // each sensor id must be unique
+                'sensor_index' => $temp['IFOTEC-SMI::ifoTempName'] ?? $tempIndex, // each sensor id must be unique
                 'sensor_type' => 'ifotecSensor',
-                'sensor_descr' => $temp['ifoTempDescr'] ?? "Temperature $tempIndex",
+                'sensor_descr' => $temp['IFOTEC-SMI::ifoTempDescr'] ?? "Temperature $tempIndex",
                 'sensor_divisor' => 10,
                 'sensor_multiplier' => 1,
-                'sensor_limit_low' => (float) ($temp['ifoTempLowThldAlarm'] ?? 0),
-                'sensor_limit_low_warn' => (float) ($temp['ifoTempLowThldWarning'] ?? 0),
-                'sensor_limit_warn' => (float) ($temp['ifoTempHighThldWarning'] ?? 0),
-                'sensor_limit' => (float) ($temp['ifoTempHighThldAlarm'] ?? 0),
-                'sensor_current' => (float) ($temp['ifoTempValue'] ?? 0),
-                'entPhysicalIndex' => (int) ($temp['ifoTempEntPhysicalIndex'] ?? 0) ?: null, // 0 when not described
+                'sensor_limit_low' => (float) ($temp['IFOTEC-SMI::ifoTempLowThldAlarm'] ?? 0),
+                'sensor_limit_low_warn' => (float) ($temp['IFOTEC-SMI::ifoTempLowThldWarning'] ?? 0),
+                'sensor_limit_warn' => (float) ($temp['IFOTEC-SMI::ifoTempHighThldWarning'] ?? 0),
+                'sensor_limit' => (float) ($temp['IFOTEC-SMI::ifoTempHighThldAlarm'] ?? 0),
+                'sensor_current' => (float) ($temp['IFOTEC-SMI::ifoTempValue'] ?? 0),
+                'entPhysicalIndex' => (int) ($temp['IFOTEC-SMI::ifoTempEntPhysicalIndex'] ?? 0) ?: null, // 0 when not described
             ]));
         }
 
@@ -259,7 +259,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         $directions = ['rx' => ['Receive', 10], 'tx' => ['Transmit', 16]];
 
         foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
-            if (! $this->isYes($sfp['ifoSFPisPlugged'] ?? null) || ! in_array($this->sfpConnector($sfp), ['SC', 'LC'], true)) {
+            if (! $this->isYes($sfp['IFOTEC-SMI::ifoSFPisPlugged'] ?? null) || ! in_array($this->sfpConnector($sfp), ['SC', 'LC'], true)) {
                 continue;
             }
 
@@ -271,10 +271,10 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
             $ifName = PortCache::getNameFromIfIndex($ifIndex, $this->getDevice());
 
             foreach ($directions as $prefix => [$label, $valueColumn]) {
-                $value = $sfp['ifoSFP' . $prefix . 'PowerVal'] ?? null;
+                $value = $sfp['IFOTEC-SMI::ifoSFP' . $prefix . 'PowerVal'] ?? null;
                 $minusInfinity = is_numeric($value) && (float) $value < self::OPTICAL_POWER_MIN_VALID;
                 // minus infinity is an alarm on the received power, but only "not measured" on the transmit power
-                $unknown = ! is_numeric($value) || self::isNoData($sfp['ifoSFP' . $prefix . 'PowerStatus'] ?? null)
+                $unknown = ! is_numeric($value) || self::isNoData($sfp['IFOTEC-SMI::ifoSFP' . $prefix . 'PowerStatus'] ?? null)
                     || ($minusInfinity && $prefix === 'tx');
                 $sensorIndex = "ifoSFP{$prefix}PowerVal.$sfpIndex";
 
@@ -368,7 +368,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                     'sensor_index' => "$field.$sysIndex.$sfpIndex",
                     'sensor_type' => $stateName,
                     'sensor_descr' => "$ifName Transceiver $label",
-                    'sensor_current' => $this->stateValue($sfp[$field] ?? null, $map),
+                    'sensor_current' => $this->stateValue($sfp['IFOTEC-SMI::' . $field] ?? null, $map),
                     'entPhysicalIndex' => $ifIndex,
                     'entPhysicalIndex_measured' => 'ports',
                     'group' => 'transceiver',
@@ -390,7 +390,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
             return [];
         }
 
-        $response = SnmpQuery::cache()->hideMib()->walk('IFOTEC-SMI::ifoSFPTable');
+        $response = SnmpQuery::cache()->walk('IFOTEC-SMI::ifoSFPTable');
         if ($throwIfNoAnswer) {
             $response->throwIfConnectionError();
         }
@@ -469,7 +469,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
      */
     private function sfpIfIndex(array $sfp): ?int
     {
-        $name = $sfp['ifoSFPportName'] ?? null;
+        $name = $sfp['IFOTEC-SMI::ifoSFPportName'] ?? null;
         if (is_numeric($name)) {
             return (int) $name;
         }
@@ -484,7 +484,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
      */
     private function sfpConnector(array $sfp): ?string
     {
-        $connector = $sfp['ifoSFPConnectorType'] ?? null;
+        $connector = $sfp['IFOTEC-SMI::ifoSFPConnectorType'] ?? null;
 
         if (is_numeric($connector)) {
             return self::SFP_CONNECTORS[(int) $connector] ?? null;
@@ -510,7 +510,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         $thresholds = [];
 
         foreach (['ErrThsdLow', 'WrngThsdLow', 'WrngThsdHigh', 'ErrThsdHigh'] as $name) {
-            $value = $sfp['ifoSFP' . $direction . 'Power' . $name] ?? null;
+            $value = $sfp['IFOTEC-SMI::ifoSFP' . $direction . 'Power' . $name] ?? null;
             if (! is_numeric($value) || (float) $value < self::OPTICAL_POWER_MIN_VALID) {
                 return $none;
             }

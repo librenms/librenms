@@ -36,7 +36,7 @@ use Log;
 
 class InfluxDB extends BaseDatastore
 {
-    private $batchPoints = []; // Store points before writing
+    private array $batchPoints = []; // Store points before writing
     private $batchSize = 0; // Number of points to write at once
     private $measurements = []; // List of measurements to write
 
@@ -133,7 +133,7 @@ class InfluxDB extends BaseDatastore
     /**
      * Flush the batch to InfluxDB
      */
-    public function flushBatch()
+    public function flushBatch(): void
     {
         if (empty($this->batchPoints)) {
             // No points to write, nothing to do
@@ -143,7 +143,7 @@ class InfluxDB extends BaseDatastore
             Log::debug('Flushing InfluxDB batch of ' . count($this->batchPoints) . ' points');
         }
         try {
-            $this->connection->writePoints($this->batchPoints, \InfluxDB\Database::PRECISION_SECONDS); // Added timestamps are in seconds
+            $this->connection->writePoints($this->batchPoints, Database::PRECISION_SECONDS); // Added timestamps are in seconds
         } catch (\InfluxDB\Exception $e) {
             Log::error('InfluxDB batch write failed: ' . $e->getMessage());
         }
@@ -176,19 +176,22 @@ class InfluxDB extends BaseDatastore
         return @$client->selectDB($db);
     }
 
-    private function forceType($data)
+    /**
+     * It is not trivial to detect if something is a float or an integer, and
+     * therefore may cause breakages on inserts.
+     * Just setting every number to a float gets around this, but may introduce
+     * inefficiencies.
+     */
+    private function forceType(int|float|string|bool|null $data): float|string|null
     {
-        /*
-         * It is not trivial to detect if something is a float or an integer, and
-         * therefore may cause breakages on inserts.
-         * Just setting every number to a float gets around this, but may introduce
-         * inefficiencies.
-         */
-
         if (is_numeric($data)) {
             return floatval($data);
         }
 
-        return $data === 'U' ? null : $data;
+        if (is_bool($data)) {
+            return (float) $data;
+        }
+
+        return $data === 'U' || $data === '' ? null : $data;
     }
 }

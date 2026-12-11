@@ -35,6 +35,9 @@ class Ipv6Addresses implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -65,7 +68,7 @@ class Ipv6Addresses implements Module
         }
 
         // reject localhost and populate ipv6 networks
-        $ips = $ips->reject(function (Ipv6Address $ip) {
+        $ips = $ips->reject(function (Ipv6Address $ip): bool {
             if (! $ip->port_id) {
                 Log::debug("Skipping $ip->ipv6_compressed due to no matching port");
 
@@ -127,7 +130,7 @@ class Ipv6Addresses implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -149,7 +152,7 @@ class Ipv6Addresses implements Module
                 ->enumStrings()
                 ->walk([
                     'IP-MIB::ipAddressTable',
-                ])->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins) {
+                ])->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
                     if (! in_array($ipAddressAddrType, ['ipv6', 'ipv6z'])) {
                         return null;
                     }
@@ -185,7 +188,7 @@ class Ipv6Addresses implements Module
             $ips = $ips->merge(SnmpQuery::walk([
                 'IPV6-MIB::ipv6AddrPfxLength',
                 'IPV6-MIB::ipv6AddrType',
-            ])->mapTable(function ($data, $ipv6IfIndex = 0, $ipv6AddrAddress = '') use ($context_name, $device) {
+            ])->mapTable(function ($data, $ipv6IfIndex = 0, $ipv6AddrAddress = '') use ($context_name, $device): ?Ipv6Address {
                 try {
                     $ip = IPv6::parse($ipv6AddrAddress);
                     $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
@@ -231,6 +234,9 @@ class Ipv6Addresses implements Module
         return IPv6::fromHexString($cleanHexIp);
     }
 
+    /**
+     * @param  array<string, mixed>  $snmpRowData
+     */
     private function parsePrefixLen(array $snmpRowData, string $ipAddressAddrType, IP $ip, string $context_name, ?array &$prefixOrigins): int
     {
         $prefix = $snmpRowData['IP-MIB::ipAddressPrefix'] ?? '';

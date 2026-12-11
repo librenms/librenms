@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DocsTest.php
  *
@@ -33,7 +35,7 @@ use Symfony\Component\Yaml\Yaml;
 
 final class DocsTest extends TestCase
 {
-    private $hidden_pages = [
+    private array $hidden_pages = [
     ];
 
     #[Group('docs')]
