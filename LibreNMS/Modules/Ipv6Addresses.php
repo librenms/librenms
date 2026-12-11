@@ -170,8 +170,8 @@ class Ipv6Addresses implements Module
                             'ipv6_origin' => $data['IP-MIB::ipAddressOrigin'] ?? 'unknown',
                             'context_name' => $context_name,
                         ]);
-                    } catch (InvalidIpException $e) {
-                        Log::error('Failed to parse IP: ' . $e->getMessage());
+                    } catch (InvalidIpException $invalidIpException) {
+                        Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                         return null;
                     }
@@ -206,8 +206,8 @@ class Ipv6Addresses implements Module
                         'ipv6_origin' => $origin,
                         'context_name' => $context_name,
                     ]);
-                } catch (InvalidIpException $e) {
-                    Log::error('Failed to parse IP: ' . $e->getMessage());
+                } catch (InvalidIpException $invalidIpException) {
+                    Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                     return null;
                 }

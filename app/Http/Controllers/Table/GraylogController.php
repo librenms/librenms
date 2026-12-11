@@ -95,8 +95,8 @@ class GraylogController extends SimpleTableController
                 count($messages),
                 $data['total_results'] ?? 0,
             );
-        } catch (\Exception $se) {
-            $error = $se->getMessage();
+        } catch (\Exception $exception) {
+            $error = $exception->getMessage();
         }
 
         return response()->json([

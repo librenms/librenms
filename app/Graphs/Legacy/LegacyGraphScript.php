@@ -136,10 +136,10 @@ final readonly class LegacyGraphScript
                 'noagg' => ! $params->visible('aggregate'),
                 'rrd_options' => [],
             ]);
-        } catch (GraphException $e) {
-            $e->graphTitle ??= $legacyParams->title ?: null;
+        } catch (GraphException $graphException) {
+            $graphException->graphTitle ??= $legacyParams->title ?: null;
 
-            throw $e;
+            throw $graphException;
         }
 
         return new LegacyGraphResult(

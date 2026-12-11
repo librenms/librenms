@@ -145,8 +145,8 @@ class Rrdtool implements RrdBackendInterface
     {
         try {
             $output = $this->run('last', $rrd->relativePath());
-        } catch (RrdNotFoundException $e) {
-            throw $this->remoteFallbackError($e, $rrd);
+        } catch (RrdNotFoundException $rrdNotFoundException) {
+            throw $this->remoteFallbackError($rrdNotFoundException, $rrd);
         }
 
         if (! ctype_digit($output)) {
@@ -196,8 +196,8 @@ class Rrdtool implements RrdBackendInterface
             $process = app(RrdProcess::class, ['timeout' => 300, 'timezone' => $timezone]);
 
             return $process->run('"' . implode('" "', ['graph', '-', ...$options]) . '"');
-        } catch (RrdException $e) {
-            throw new RrdGraphException($e->getMessage(), 'Error');
+        } catch (RrdException $rrdException) {
+            throw new RrdGraphException($rrdException->getMessage(), 'Error');
         }
     }
 

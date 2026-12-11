@@ -111,9 +111,9 @@ readonly class AlertRules
 
         try {
             $rows = DB::select($sql, [$this->device->device_id]);
-        } catch (PDOException $e) {
-            Log::error('%RError: %n' . $e->getMessage(), ['color' => true]);
-            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $e->getMessage(), $this->device, 'alert', Severity::Error);
+        } catch (PDOException $pdoException) {
+            Log::error('%RError: %n' . $pdoException->getMessage(), ['color' => true]);
+            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $pdoException->getMessage(), $this->device, 'alert', Severity::Error);
 
             return;
         }

@@ -58,8 +58,8 @@ class EnvHelper
             }
 
             return $new_content;
-        } catch (ErrorException $e) {
-            throw new FileWriteFailedException($file, 0, $e);
+        } catch (ErrorException $errorException) {
+            throw new FileWriteFailedException($file, 0, $errorException);
         }
     }
 
@@ -144,8 +144,8 @@ class EnvHelper
             }
 
             return false;
-        } catch (ErrorException $e) {
-            throw new FileWriteFailedException($env_file, 0, $e);
+        } catch (ErrorException $errorException) {
+            throw new FileWriteFailedException($env_file, 0, $errorException);
         }
     }
 

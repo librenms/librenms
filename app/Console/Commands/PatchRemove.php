@@ -119,8 +119,8 @@ class PatchRemove extends LnmsCommand
     {
         try {
             $preview = $manager->resetPreview();
-        } catch (PatchException $e) {
-            $this->error($e->getMessage());
+        } catch (PatchException $patchException) {
+            $this->error($patchException->getMessage());
 
             return false;
         }
