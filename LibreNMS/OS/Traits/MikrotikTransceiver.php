@@ -116,7 +116,7 @@ trait MikrotikTransceiver
         $value = trim((string) $value);
 
         // enumStrings() yields names like sfp/lc; bare integers are unresolved → null
-        if ($value === '' || $value === 'unknown' || $value === '0' || ctype_digit($value)) {
+        if (in_array($value, ['', 'unknown', '0'], true) || ctype_digit($value)) {
             return null;
         }
 
