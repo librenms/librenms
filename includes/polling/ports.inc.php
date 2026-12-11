@@ -301,7 +301,10 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         if ($bad_if_x_entry || $if_x_unavailable || $nt24k_if_x_incomplete) {
             if (! $bad_if_x_entry && $nt24k_if_x_incomplete) {
                 // Discard partial IF-X rows before falling back for affected NT24K firmware.
-                $port_stats = [];
+                $port_stats = array_map(
+                    fn ($row): array => array_intersect_key((array) $row, array_flip(['ifName', 'ifAlias'])),
+                    $port_stats,
+                );
             }
 
             $ifEntrySnmpFlags = ['-OQUst'];
