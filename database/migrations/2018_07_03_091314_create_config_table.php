@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('config', function (Blueprint $table) {
+        Schema::create('config', function (Blueprint $table): void {
             $table->increments('config_id');
             $table->string('config_name')->unique();
             $table->string('config_value', 512);
@@ -29,8 +27,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

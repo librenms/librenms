@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // https://www.iana.org/assignments/bgp-parameters/bgp-parameters.xhtml#bgp-parameters-3
 return [
     'error_codes' => [
@@ -24,14 +26,14 @@ return [
             1 => 'Unsupported Version Number',
             2 => 'Bad Peer AS',
             3 => 'Bad BGP Identifier',
-            4 => 'Unsuported Optional Parameter',
+            4 => 'Unsupported Optional Parameter',
             5 => '[Deprecated]',
             6 => 'Unacceptable Hold Time',
             7 => 'Role Mismatch (Temporary BGP Draft)',
         ],
         3 => [
             0 => 'Unspecific',
-            1 => 'Malformted Attribute List',
+            1 => 'Malformed Attribute List',
             2 => 'Unrecognized Well-known Attribute',
             3 => 'Missing Well-known Attribute',
             4 => 'Attribute Flags Error',

@@ -36,12 +36,14 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
 {
     public function register(): void
     {
-        $this->app->singleton(PluginManagerInterface::class, fn ($app) => new \App\Plugins\PluginManager);
+        $this->app->singleton(PluginManagerInterface::class, fn ($app): \App\Plugins\PluginManager => new \App\Plugins\PluginManager);
     }
 
     public function boot(): void
     {
-        $this->loadLocalPlugins($this->app->make(PluginManagerInterface::class));
+        if (! $this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+            $this->loadLocalPlugins($this->app->make(PluginManagerInterface::class));
+        }
     }
 
     public function provides(): array
@@ -61,7 +63,7 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
         foreach (glob(base_path('app/Plugins/*/*.php')) as $file) {
             if (preg_match('#^(.*/([^/]+))/([^/.]+)\.php#', $file, $matches)) {
                 $plugin_name = $matches[2]; // containing directory name
-                if ($plugin_name == 'Hooks') {
+                if ($plugin_name === 'Hooks') {
                     continue;  // don't load the hooks :D
                 }
 
@@ -82,9 +84,6 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Check if a hook is extended by the given class.
-     *
-     * @param  string  $class
-     * @return string
      *
      * @throws PluginDoesNotImplementHookException
      */

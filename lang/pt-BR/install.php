@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'checks' => [
         'comment' => 'Comentário',
@@ -27,14 +29,12 @@ return [
         'config_not_required' => 'Este arquivo não é necessário. Este é o padrão.',
         'config_not_written' => 'Não foi possível escrever o arquivo config.php',
         'config_written' => 'Arquivo config.php escrito',
-        'copied' => 'Copiado para a área de transferência',
         'dashboard' => 'Painel',
         'env_manual' => 'Atualize manualmente :file com o seguinte conteúdo',
         'env_not_written' => 'Não foi possível escrever o arquivo .env',
         'env_written' => 'Arquivo .env escrito',
         'failed' => 'Falha ao salvar arquivo .env',
         'finish' => 'Finalizar Instalação',
-        'manual_copy' => 'Pressione Ctrl-C para copiar',
         'retry' => 'Tentar Novamente',
         'settings' => 'Configurações Adicionais',
         'success' => 'Instalação Completa',

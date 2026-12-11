@@ -31,12 +31,12 @@ use LDAP\Connection;
 
 trait ActiveDirectoryCommon
 {
-    protected function getUseridFromSid($sid)
+    protected function getUseridFromSid($sid): ?string
     {
         return preg_replace('/.*-(\d+)$/', '$1', (string) $sid);
     }
 
-    protected function sidFromLdap($sid)
+    protected function sidFromLdap($sid): string
     {
         $sidUnpacked = unpack('H*hex', (string) $sid);
         $sidHex = array_shift($sidUnpacked);
@@ -54,7 +54,7 @@ trait ActiveDirectoryCommon
         return 'S-' . $revLevel . '-' . $authIdent . '-' . implode('-', $subAuths);
     }
 
-    protected function getCn($dn)
+    protected function getCn($dn): string
     {
         $dn = str_replace('\\,', '~C0mmA~', $dn);
         preg_match('/[^,]*/', $dn, $matches, PREG_OFFSET_CAPTURE, 3);
@@ -75,15 +75,16 @@ trait ActiveDirectoryCommon
         $entries = ldap_get_entries($link_identifier, $result);
         if ((int) $entries['count'] > 0) {
             return $entries[0]['dn'];
-        } else {
-            return '';
         }
+
+        return '';
     }
 
-    protected function userFilter($username)
+    protected function userFilter($username): string
     {
+        $escaped_username = ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER);
         // don't return disabled users
-        $user_filter = "(&(samaccountname=$username)(!(useraccountcontrol:1.2.840.113556.1.4.803:=2))";
+        $user_filter = "(&(samaccountname=$escaped_username)(!(useraccountcontrol:1.2.840.113556.1.4.803:=2))";
 
         $extra = LibrenmsConfig::get('auth_ad_user_filter');
         if ($extra) {
@@ -94,9 +95,10 @@ trait ActiveDirectoryCommon
         return $user_filter;
     }
 
-    protected function groupFilter($groupname)
+    protected function groupFilter($groupname): string
     {
-        $group_filter = "(samaccountname=$groupname)";
+        $escaped_groupname = ldap_escape((string) $groupname, '', LDAP_ESCAPE_FILTER);
+        $group_filter = "(samaccountname=$escaped_groupname)";
 
         $extra = LibrenmsConfig::get('auth_ad_group_filter');
         if ($extra) {
@@ -126,7 +128,10 @@ trait ActiveDirectoryCommon
         return $membername;
     }
 
-    public function getGroupList()
+    /**
+     * @return mixed[]
+     */
+    public function getGroupList(): array
     {
         $ldap_groups = [];
 
@@ -157,9 +162,9 @@ trait ActiveDirectoryCommon
      * @internal
      *
      * @param  array  $entry
-     * @return array
+     * @return array<string, mixed>
      */
-    protected function userFromAd($entry)
+    protected function userFromAd($entry): array
     {
         return [
             'user_id' => $this->getUseridFromSid($this->sidFromLdap($entry['objectsid'][0])),
@@ -176,7 +181,8 @@ trait ActiveDirectoryCommon
         $connection = $this->getConnection();
         $domain_sid = $this->getDomainSid();
 
-        $search_filter = "(&(objectcategory=person)(objectclass=user)(objectsid=$domain_sid-$user_id))";
+        $escaped_user_id = ldap_escape((string) $user_id, '', LDAP_ESCAPE_FILTER);
+        $search_filter = "(&(objectcategory=person)(objectclass=user)(objectsid=$domain_sid-$escaped_user_id))";
         $attributes = ['samaccountname', 'displayname', 'objectsid', 'mail'];
         $search = ldap_search($connection, LibrenmsConfig::get('auth_ad_base_dn'), $search_filter, $attributes);
 

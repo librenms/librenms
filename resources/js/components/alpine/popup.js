@@ -1,3 +1,5 @@
+import { createPopper } from '@popperjs/core';
+
 // Alpine.js Popup Component
 export default function popup(url = '', options = {}) {
     // Extract parameters from options
@@ -27,6 +29,10 @@ export default function popup(url = '', options = {}) {
         cache: new Map(),
         popperInstance: null,
         popupElement: null,
+        onPopupShown: null,
+        onDocumentClick: null,
+        abortController: null,
+        destroyed: false,
 
         init() {
             // Create popup element and append to body
@@ -36,16 +42,12 @@ export default function popup(url = '', options = {}) {
             this.setupEventListeners();
 
             // Listen for global popup events
-            window.addEventListener('librenms-popup-shown', (e) => {
+            this.onPopupShown = (e) => {
                 if (e.detail !== this.$el) {
                     this.hide(0);
                 }
-            });
-
-            // Cleanup on destroy
-            this.$el.addEventListener('alpine:destroyed', () => {
-                this.destroy();
-            });
+            };
+            window.addEventListener('librenms-popup-shown', this.onPopupShown);
         },
 
         createPopupElement() {
@@ -77,11 +79,12 @@ export default function popup(url = '', options = {}) {
             });
 
             // Click away to close
-            document.addEventListener('click', (e) => {
+            this.onDocumentClick = (e) => {
                 if (!this.$el.contains(e.target) && !this.popupElement.contains(e.target)) {
                     this.hide(0);
                 }
-            });
+            };
+            document.addEventListener('click', this.onDocumentClick);
         },
 
         async show(timeout = 0) {
@@ -95,6 +98,10 @@ export default function popup(url = '', options = {}) {
                 // Load content if URL is provided and not cached
                 else if (this.url && !this.content && !this.loading) {
                     await this.loadContent();
+
+                    if (this.destroyed) {
+                        return;
+                    }
                 }
 
                 // Show popup
@@ -140,10 +147,12 @@ export default function popup(url = '', options = {}) {
             this.loading = true;
             this.error = false;
             this.renderLoadingState();
+            this.abortController = new AbortController();
 
             try {
                 const response = await fetch(this.url, {
                     method: 'GET',
+                    signal: this.abortController.signal,
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'text/html,application/json',
@@ -170,6 +179,10 @@ export default function popup(url = '', options = {}) {
                 this.renderContent();
 
             } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+
                 console.error('Popup AJAX error:', error);
                 this.error = true;
                 this.content = '';
@@ -237,51 +250,24 @@ export default function popup(url = '', options = {}) {
         positionPopup() {
             if (!this.popupElement) return;
 
-            // Use Popper.js if available
-            if (typeof Popper !== 'undefined' && Popper.createPopper) {
-                this.popperInstance = Popper.createPopper(this.$el, this.popupElement, {
-                    placement: 'top',
-                    modifiers: [
-                        {
-                            name: 'offset',
-                            options: { offset: [0, 8] }
-                        },
-                        {
-                            name: 'preventOverflow',
-                            options: { padding: 8 }
-                        },
-                        {
-                            name: 'flip',
-                            options: { fallbackPlacements: ['bottom', 'right', 'left'] }
-                        }
-                    ]
-                });
-            } else {
-                // Fallback manual positioning
-                this.manualPosition();
-            }
-        },
-
-        manualPosition() {
-            const targetRect = this.$el.getBoundingClientRect();
-            const popupRect = this.popupElement.getBoundingClientRect();
-
-            let top = targetRect.top - popupRect.height - 8;
-            let left = targetRect.left + (targetRect.width / 2) - (popupRect.width / 2);
-
-            // Adjust for viewport boundaries
-            if (top < 8) {
-                top = targetRect.bottom + 8;
-            }
-            if (left < 8) {
-                left = 8;
-            }
-            if (left + popupRect.width > window.innerWidth - 8) {
-                left = window.innerWidth - popupRect.width - 8;
-            }
-
-            this.popupElement.style.top = `${top}px`;
-            this.popupElement.style.left = `${left}px`;
+            this.popperInstance = createPopper(this.$el, this.popupElement, {
+                placement: 'top',
+                strategy: 'fixed',
+                modifiers: [
+                    {
+                        name: 'offset',
+                        options: { offset: [0, 8] }
+                    },
+                    {
+                        name: 'preventOverflow',
+                        options: { padding: 8 }
+                    },
+                    {
+                        name: 'flip',
+                        options: { fallbackPlacements: ['bottom', 'right', 'left'] }
+                    }
+                ]
+            });
         },
 
         // Public methods
@@ -302,6 +288,15 @@ export default function popup(url = '', options = {}) {
 
         // Cleanup
         destroy() {
+            this.destroyed = true;
+
+            if (this.abortController) {
+                this.abortController.abort();
+            }
+
+            window.removeEventListener('librenms-popup-shown', this.onPopupShown);
+            document.removeEventListener('click', this.onDocumentClick);
+
             clearTimeout(this.showTimeout);
             clearTimeout(this.hideTimeout);
 

@@ -12,8 +12,6 @@ class DevicePolicy
 
     /**
      * Determine whether the user can view any devices.
-     *
-     * @param  User  $user
      */
     public function viewAny(User $user): bool
     {
@@ -34,21 +32,25 @@ class DevicePolicy
 
     /**
      * Determine whether the user can view the device.
+     *
+     * Without a device, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Device $device): bool
+    public function view(User $user, ?Device $device = null): bool
     {
+        if ($user->can('global-read')) {
+            return true;
+        }
+
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($device, $user);
+            && (! $device instanceof Device || Permissions::canAccessDevice($device, $user));
     }
 
     /**
      * Determine whether the user can create devices.
-     *
-     * @param  User  $user
      */
     public function create(User $user): bool
     {
@@ -57,27 +59,39 @@ class DevicePolicy
 
     /**
      * Determine whether the user can update the device.
+     * Without a device, whether the user can update the ones they can view.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?Device $device = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $device);
     }
 
     /**
      * Determine whether the user can delete the device.
+     * Without a device, whether the user can delete the ones they can view.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?Device $device = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $device);
     }
 
     /**
-     * Determine whether the user can view the stored configuration of the device
-     * from Oxidized or Rancid
+     * Determine whether the user can view configuration backups for the device.
      */
-    public function showConfig(User $user, Device $device): bool
+    public function configBackupView(User $user, Device $device): bool
     {
-        return $this->hasGlobalPermission($user, 'showConfig')
+        return $user->checkPermissionTo('config-backup.view') // avoid can to skip Gate::before check
+            && $this->view($user, $device);
+    }
+
+    /**
+     * Determine whether the user can trigger a configuration backup for the device.
+     */
+    public function configBackupRefresh(User $user, Device $device): bool
+    {
+        return $user->can('config-backup.refresh')
             && $this->view($user, $device);
     }
 

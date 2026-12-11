@@ -22,6 +22,8 @@ $descr_len ??= 12;
 $unitlen ??= 0;
 $units ??= '';
 $unit_text ??= '';
+$multiplier ??= null;
+$divider ??= null;
 $rrd_optionsb = [];
 
 if ($nototal) {
@@ -29,7 +31,7 @@ if ($nototal) {
     $unitlen += '2';
 }
 
-$rrd_options[] = 'COMMENT:' . \LibreNMS\Data\Store\Rrd::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
+$rrd_options[] = 'COMMENT:' . LibreNMS\Data\Store\Rrd::fixedSafeDescr($unit_text, $descr_len) . "      Now      Min      Max     Avg\l";
 
 $i = 0;
 $iter = 0;
@@ -39,10 +41,10 @@ foreach ($rrd_list ?? [] as $rrd) {
     if (isset($rrd['colour'])) {
         $colour = $rrd['colour'];
     } else {
-        if (! \App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter")) {
+        if (! App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter")) {
             $iter = 0;
         }
-        $colour = \App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter");
+        $colour = App\Facades\LibrenmsConfig::get("graph_colours.$colours.$iter");
         $iter++;
     }
 
@@ -53,7 +55,7 @@ foreach ($rrd_list ?? [] as $rrd) {
     $ds = $rrd['ds'];
     $filename = $rrd['filename'];
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr'], $descr_len);
 
     $id = 'ds' . $i;
 
@@ -65,6 +67,18 @@ foreach ($rrd_list ?? [] as $rrd) {
     } else {
         $rrd_options[] = 'DEF:' . $id . "min=$filename:$ds:MIN";
         $rrd_options[] = 'DEF:' . $id . "max=$filename:$ds:MAX";
+    }
+
+    if (is_numeric($multiplier)) {
+        foreach (['', 'min', 'max'] as $suffix) {
+            $rrd_options[] = 'CDEF:' . $id . '_cdef' . $suffix . '=' . $id . $suffix . ',' . $multiplier . ',*';
+        }
+        $id .= '_cdef';
+    } elseif (is_numeric($divider)) {
+        foreach (['', 'min', 'max'] as $suffix) {
+            $rrd_options[] = 'CDEF:' . $id . '_cdef' . $suffix . '=' . $id . $suffix . ',' . $divider . ',/';
+        }
+        $id .= '_cdef';
     }
 
     if (! empty($rrd['invert'])) {

@@ -29,6 +29,8 @@
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
+use App\Models\BgpPeer;
+use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\MplsLsp;
@@ -39,13 +41,19 @@ use App\Models\MplsSdpBind;
 use App\Models\MplsService;
 use App\Models\MplsTunnelArHop;
 use App\Models\MplsTunnelCHop;
+use App\Models\PortsFdb;
 use App\Models\PortVlan;
 use App\Models\Transceiver;
 use App\Models\Vlan;
+use App\Models\Vrf;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\Neighbors\Neighbor;
+use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MplsDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessChannelDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
@@ -58,10 +66,13 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
+use LibreNMS\Util\Mac;
+use LibreNMS\Util\RouteDistinguisher;
 use SnmpQuery;
 
-class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscovery, VlanDiscovery, WirelessPowerDiscovery, WirelessSnrDiscovery, WirelessRsrqDiscovery, WirelessRssiDiscovery, WirelessRsrpDiscovery, WirelessChannelDiscovery
+class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, MplsPolling, TransceiverDiscovery, VlanDiscovery, WirelessPowerDiscovery, WirelessSnrDiscovery, WirelessRsrqDiscovery, WirelessRssiDiscovery, WirelessRsrpDiscovery, WirelessChannelDiscovery
 {
     public function discoverOS(Device $device): void
     {
@@ -87,7 +98,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
      * ALU-MICROWAVE-MIB::aluMwRadioLocalRxMainPower
      * ALU-MICROWAVE-MIB::aluMwRadioLocalTxPower
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -146,7 +157,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         // implement other encapsulation values
         $map = sprintf('%032b', $tmnxEncapVal);
 
-        if (substr($map, -32, 20) == '00000000000000000000') { // 12-bit IEEE 802.1Q VLAN ID
+        if (substr($map, -32, 20) === '00000000000000000000') { // 12-bit IEEE 802.1Q VLAN ID
             if ($tmnxEncapVal == 4095) {
                 return '*';
             }
@@ -163,7 +174,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -188,7 +199,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathLastChange',
-        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps) {
+        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps): ?MplsLspPath {
             $lsp = $lsps->where('lsp_oid', $lsp_oid)->firstWhere('vrf_oid', $vrf_oid);
             $lsp_id = $lsp?->lsp_id;
 
@@ -223,7 +234,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
      */
     public function discoverMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'] ?? null,
@@ -249,7 +260,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SERV-MIB::svcBaseInfoTable',
             'TIMETRA-SERV-MIB::svcTlsInfoTable',
-        ])->mapTable(function ($value) {
+        ])->mapTable(function ($value): ?MplsService {
             // Workaround, remove some default entries we do not want to see
             if (preg_match('/^\w* Service for internal purposes only/', (string) $value['svcDescription'])) {
                 return null;
@@ -287,7 +298,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
-        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs) {
+        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs): ?MplsSap {
             // Workaround, there are some oids not covered by actual MIB, try to filter them
             // i.e. sapBaseInfoEntry.300.118208001.1342177283.10
             if (! isset($value['sapDescription'])) {
@@ -333,7 +344,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->numericIndex()->abortOnFailure()->walk([
             'TIMETRA-SDP-MIB::sdpBindTable',
             'TIMETRA-SDP-MIB::sdpBindBaseStatsTable',
-        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs) {
+        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs): ?MplsSdpBind {
             $bind_id = str_replace(' ', '', $value['sdpBindId'] ?? '');
             $sdp_oid = hexdec(substr($bind_id, 0, 8));
             $svc_oid = hexdec(substr($bind_id, 8, 8));
@@ -375,7 +386,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'MPLS-TE-MIB::mplsTunnelARHopTable',
             'TIMETRA-MPLS-MIB::vRtrMplsTunnelARHopTable',
-        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths) {
+        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths): ?MplsTunnelArHop {
             $lsp_path_id = $paths->firstWhere('mplsLspPathTunnelARHopListIndex', $mplsTunnelARHopListIndex)?->lsp_path_id;
 
             if (isset($mplsTunnelARHopListIndex, $mplsTunnelARHopIndex, $lsp_path_id)) {
@@ -425,7 +436,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
 
         return SnmpQuery::hideMib()
             ->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($lsp_ids): MplsTunnelCHop {
                 $lsp_path_id = $lsp_ids->get($mplsTunnelCHopListIndex);
 
                 return new MplsTunnelCHop([
@@ -452,7 +463,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
             'TIMETRA-MPLS-MIB::vRtrMplsLspTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspLastChange',
             'TIMETRA-MPLS-MIB::vRtrMplsLspStatTable',
-        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid) => new MplsLsp([
+        ])->mapTable(fn ($value, $vrf_oid, $lsp_oid): MplsLsp => new MplsLsp([
             'vrf_oid' => $vrf_oid,
             'lsp_oid' => $lsp_oid,
             'device_id' => $this->getDeviceId(),
@@ -487,7 +498,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathTable',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathLastChange',
             'TIMETRA-MPLS-MIB::vRtrMplsLspPathStatTable',
-        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps) {
+        ])->mapTable(function ($value, $vrf_oid, $lsp_oid, $path_oid) use ($lsps): ?MplsLspPath {
             $lsp = $lsps->where('lsp_oid', $lsp_oid)->firstWhere('vrf_oid', $vrf_oid);
             $lsp_id = $lsp?->lsp_id;
 
@@ -525,7 +536,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
      */
     public function pollMplsSdps(): Collection
     {
-        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value) => new MplsSdp([
+        return SnmpQuery::hideMib()->enumStrings()->walk('TIMETRA-SDP-MIB::sdpInfoTable')->mapTable(fn ($value): MplsSdp => new MplsSdp([
             'sdp_oid' => $value['sdpId'],
             'device_id' => $this->getDeviceId(),
             'sdpRowStatus' => $value['sdpRowStatus'],
@@ -551,7 +562,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SERV-MIB::svcBaseInfoTable',
             'TIMETRA-SERV-MIB::svcTlsInfoTable',
-        ])->mapTable(function ($value) {
+        ])->mapTable(function ($value): ?MplsService {
             // Workaround, remove some default entries we do not want to see
             if (preg_match('/^\w* Service for internal purposes only/', (string) $value['svcDescription'])) {
                 return null;
@@ -592,7 +603,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
-        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs, $ifIndexNames) {
+        ])->mapTable(function ($value, $svcId, $sapPortId, $sapEncapValue) use ($svcs, $ifIndexNames): ?MplsSap {
             // Workaround, there are some oids not covered by actual MIB, try to filter them
             // i.e. sapBaseInfoEntry.300.118208001.1342177283.10
             if (! isset($value['sapDescription'])) {
@@ -667,7 +678,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->numericIndex()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SDP-MIB::sdpBindTable',
             'TIMETRA-SDP-MIB::sdpBindBaseStatsTable',
-        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs) {
+        ])->mapTable(function ($value, $svcId) use ($sdps, $svcs): ?MplsSdpBind {
             $bind_id = str_replace(' ', '', $value['sdpBindId'] ?? '');
             $sdp_oid = hexdec(substr($bind_id, 0, 8));
             $svc_oid = hexdec(substr($bind_id, 8, 8));
@@ -709,7 +720,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return SnmpQuery::hideMib()->abortOnFailure()->walk([
             'MPLS-TE-MIB::mplsTunnelARHopTable',
             'TIMETRA-MPLS-MIB::vRtrMplsTunnelARHopTable',
-        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths) {
+        ])->mapTable(function ($value, $mplsTunnelARHopListIndex, $mplsTunnelARHopIndex) use ($paths): ?MplsTunnelArHop {
             $firstPath = $paths->firstWhere('mplsLspPathTunnelARHopListIndex', $mplsTunnelARHopListIndex);
             if (! isset($firstPath)) {
                 return null;
@@ -761,7 +772,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         $path_ids = $paths->pluck('lsp_path_id', 'mplsLspPathTunnelCHopListIndex');
 
         return SnmpQuery::hideMib()->walk('TIMETRA-MPLS-MIB::vRtrMplsTunnelCHopTable')
-            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids) {
+            ->mapTable(function ($value, $mplsTunnelCHopListIndex, $mplsTunnelCHopIndex) use ($path_ids): MplsTunnelCHop {
                 $lsp_path_id = $path_ids[$mplsTunnelCHopListIndex] ?? null;
 
                 return new MplsTunnelCHop([
@@ -779,6 +790,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
             });
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $sensors = [];
@@ -805,6 +819,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrq(): array
     {
         $sensors = [];
@@ -829,6 +846,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $sensors = [];
@@ -853,6 +873,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrp(): array
     {
         $sensors = [];
@@ -877,6 +900,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessChannel(): array
     {
         $sensors = [];
@@ -964,7 +990,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
 
         // Fallback: Extract VLANs from SAP encapsulation values
         return SnmpQuery::hideMib()->walk('TIMETRA-SAP-MIB::sapBaseInfoTable')
-            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) {
+            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue): ?Vlan {
                 $vlanNumber = $this->extractVlanFromEncapValue($sapEncapValue);
 
                 if ($vlanNumber < 1 || $vlanNumber > 4094) {
@@ -997,7 +1023,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
 
         // Fallback: Extract VLAN-Port associations from SAP encapsulation values
         return SnmpQuery::hideMib()->walk('TIMETRA-SAP-MIB::sapBaseInfoTable')
-            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) use ($vlans) {
+            ->mapTable(function ($data, $svcId, $sapPortId, $sapEncapValue) use ($vlans): ?PortVlan {
                 $vlanNumber = $this->extractVlanFromEncapValue($sapEncapValue);
 
                 if ($vlanNumber < 1 || $vlanNumber > 4094) {
@@ -1019,7 +1045,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
                     'vlan' => $vlanNumber,
                     'state' => 'tagged',
                 ]);
-            })->filter()->unique(fn ($item) => $item->port_id . '-' . $item->vlan)->values();
+            })->filter()->unique(fn ($item): string => $item->port_id . '-' . $item->vlan)->values();
     }
 
     /**
@@ -1041,6 +1067,9 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
         return $encapVal & 0x0FFF;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function parseIpField(array $data, string $ngField): ?string
     {
         if (isset($data[$ngField])) {
@@ -1076,7 +1105,7 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
             'TIMETRA-PORT-MIB::tmnxPortTransceiverLaserWaveLen',
             'TIMETRA-PORT-MIB::tmnxPortTransceiverDiagCapable',
             'TIMETRA-PORT-MIB::tmnxPortTransceiverModelNumber',
-        ])->mapTable(function ($data, $chassisIndex, $portId) {
+        ])->mapTable(function ($data, $chassisIndex, $portId): ?Transceiver {
             // Skip ports that are not inService (inService)
             if (($data['TIMETRA-PORT-MIB::tmnxPortAdminStatus'] ?? '') !== 'inService') {
                 return null;
@@ -1170,5 +1199,228 @@ class Timos extends OS implements MplsDiscovery, MplsPolling, TransceiverDiscove
                 'channels' => (int) ($data['TIMETRA-PORT-MIB::tmnxPortSFPNumLanes'] ?? 1),
             ]);
         })->filter();
+    }
+
+    /**
+     * Decode TmnxEncapVal to extract VLAN ID(s)
+     *
+     * @param  int|string  $encapVal  The encoded encapsulation value
+     * @return array{outer: int, inner: int|null} Outer VLAN, and inner VLAN when QinQ
+     *
+     * @see TIMETRA-TC-MIB::TmnxEncapVal
+     */
+    public static function decodeEncapValue($encapVal): array
+    {
+        $encapVal = (int) $encapVal;
+
+        // Null encapsulation
+        if ($encapVal === 0) {
+            return ['outer' => 0, 'inner' => null];
+        }
+
+        // Check for QinQ: if upper 16 bits have a value (ignoring special bits)
+        $innerVlan = ($encapVal >> 16) & 0x0FFF;  // Upper 12 bits of upper 16 bits
+        $outerVlan = $encapVal & 0x0FFF;          // Lower 12 bits
+
+        if ($innerVlan > 0) {
+            // QinQ encapsulation
+            return ['outer' => $outerVlan, 'inner' => $innerVlan];
+        }
+
+        // Simple dot1q encapsulation - VLAN is in lower 12 bits
+        return ['outer' => $outerVlan, 'inner' => null];
+    }
+
+    /**
+     * Format TmnxEncapVal for display (Nokia-friendly format)
+     *
+     * @param  int|string  $encapVal  The encoded encapsulation value
+     * @return string Formatted encap value (e.g., "500" or "100.200" for QinQ)
+     */
+    public static function formatEncapValue($encapVal): string
+    {
+        $decoded = self::decodeEncapValue($encapVal);
+
+        if ($decoded['inner'] !== null) {
+            // QinQ format: outer.inner
+            return $decoded['outer'] . '.' . $decoded['inner'];
+        }
+
+        if ($decoded['outer'] == 4095) {
+            return '*';  // Wildcard
+        }
+
+        return (string) $decoded['outer'];
+    }
+
+    /**
+     * TiMOS has its own copy of the LLDP-MIB indexed by ifIndex
+     *
+     * @return Collection<int, Neighbor>
+     */
+    protected function discoverLldpNeighbors(): Collection
+    {
+        return SnmpQuery::hideMib()->walk('TIMETRA-LLDP-MIB::tmnxLldpRemTable')
+            ->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null): ?Neighbor {
+                if ($remIndex === null) {
+                    return null; // invalid index
+                }
+
+                $lldpEntry = [];
+                foreach ($entry as $column => $value) {
+                    $lldpEntry[str_replace('tmnxLldpRem', 'lldpRem', $column)] = $value;
+                }
+
+                return NeighborParser::fromLldpRemEntry($lldpEntry, PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()));
+            })->filter()->values();
+    }
+
+    /**
+     * Virtual routers (Base, VPRN and IES services) are indexed by vRtrID
+     */
+    public function discoverVrfs(): Collection
+    {
+        return SnmpQuery::hideMib()->walk([
+            'TIMETRA-VRTR-MIB::vRtrName',
+            'TIMETRA-VRTR-MIB::vRtrDescription',
+            'TIMETRA-VRTR-MIB::vRtrAS4Byte',
+            'TIMETRA-VRTR-MIB::vRtrRouteDistinguisher',
+        ])->throwIfConnectionError()->mapTable(fn ($data, $vRtrID): Vrf => new Vrf([
+            'vrf_oid' => (string) $vRtrID,
+            'vrf_name' => $data['vRtrName'] ?? '',
+            'bgpLocalAs' => ($data['vRtrAS4Byte'] ?? 0) ?: null,
+            'mplsVpnVrfRouteDistinguisher' => RouteDistinguisher::parse($data['vRtrRouteDistinguisher'] ?? null),
+            'mplsVpnVrfDescription' => $data['vRtrDescription'] ?? '',
+        ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '')->values();
+    }
+
+    /**
+     * vRtrIfIndex is only unique within a virtual router and IF-MIB only contains
+     * the Base router (vRtrID 1) interfaces, so other virtual routers can't be mapped to ports
+     */
+    public function discoverVrfPorts(Collection $vrfs): Collection
+    {
+        $interfaces = SnmpQuery::hideMib()->walk('TIMETRA-VRTR-MIB::vRtrIfName.1')->throwIfConnectionError()->table(2);
+        $members = array_fill_keys(array_keys($interfaces[1] ?? []), 1);
+
+        return $this->vrfMemberPorts($members, $vrfs);
+    }
+
+    /**
+     * Sessions of every virtual router are listed in the default context, indexed by vRtrID
+     *
+     * @return Collection<int, BgpPeer>
+     */
+    public function discoverBgpPeers(): Collection
+    {
+        $peers = collect($this->walkBgpTable('', 'TIMETRA-BGP-MIB', [
+            'bgpPeerRemoteAs' => 'tBgpPeerNgPeerAS4Byte',
+            'bgpPeerState' => 'tBgpPeerNgConnState',
+            'bgpPeerAdminStatus' => 'tBgpPeerNgShutdown',
+            'bgpLocalAddr' => 'tBgpPeerNgLocalAddress',
+            'bgpPeerDescr' => 'tBgpPeerNgDescription',
+            'bgpPeerLastError' => 'tBgpPeerNgOperLastError',
+            'bgpPeerFsmEstablishedTime' => 'tBgpPeerFsmEstablishedTime',
+            'bgpPeerInUpdates' => 'tBgpPeerNgOperInUpdates',
+            'bgpPeerOutUpdates' => 'tBgpPeerNgOperOutUpdates',
+            'bgpPeerInTotalMessages' => 'tBgpPeerNgOperInTotalMessages',
+            'bgpPeerOutTotalMessages' => 'tBgpPeerNgOperOutTotalMessages',
+        ]))->map(function (array $row, int|string $index): ?BgpPeer {
+            $parts = explode('.', (string) $index);
+            $vrfId = $this->bgpVrfId(array_shift($parts));
+            if (isset($row['bgpPeerAdminStatus'])) {
+                $row['bgpPeerAdminStatus'] = in_array($row['bgpPeerAdminStatus'], ['1', 'true']) ? 'stop' : 'start';
+            }
+
+            return $this->makeBgpPeer(Bgp::shiftInetAddress($parts), null, '', $vrfId, $row);
+        })->filter()->values();
+
+        return $peers->isNotEmpty() ? $peers : $this->discoverBgp4MibPeers('');
+    }
+
+    public function discoverBgpLocalAs(): ?int
+    {
+        return $this->bgpLocalAsFallback(parent::discoverBgpLocalAs(), 'TIMETRA-BGP-MIB::tBgpPeerNgLocalAS4Byte');
+    }
+
+    /**
+     * Unicast prefix counts of IPv4 and IPv6 sessions are separate columns of the session table
+     *
+     * @return Collection<int, BgpPeerCbgp>
+     */
+    public function discoverBgpAddressFamilies(Collection $peers): Collection
+    {
+        $families = new Collection;
+
+        foreach (['ipv4' => '', 'ipv6' => 'V6'] as $afi => $column) {
+            $rows = $this->walkBgpTable('', 'TIMETRA-BGP-MIB', [
+                'AcceptedPrefixes' => "tBgpPeerNgOper{$column}ReceivedPrefixes",
+                'AdvertisedPrefixes' => "tBgpPeerNgOper{$column}SentPrefixes",
+            ]);
+
+            foreach ($rows as $index => $counters) {
+                $parts = explode('.', (string) $index);
+                array_shift($parts); // vRtrID
+                $address = Bgp::shiftInetAddress($parts);
+                if ($address?->getFamily() == $afi) {
+                    $families->push($this->makeBgpAddressFamily($address, null, '', $afi, 'unicast', $counters));
+                }
+            }
+        }
+
+        return $families->filter()->values();
+    }
+
+    /**
+     * TIMETRA-SERV-MIB::tlsFdbInfoTable is indexed by svcId and tlsFdbMacAddr.
+     * Only entries where tlsFdbLocale is sap(1) are used, as these are the local learned MACs.
+     * Other locales: sdp(2), cpm(3), endpoint(4), vxlan(5), evpnMpls(6), blackhole(7)
+     *
+     * tlsFdbPortId is a TmnxPortID, which equals ifIndex for physical ports.
+     * tlsFdbEncapValue is a TmnxEncapVal, see decodeEncapValue().
+     * Nokia SAP identifier format: ServiceID:PortId:EncapValue (e.g., 100:1/1/1:500)
+     */
+    public function discoverFdbTable(): Collection
+    {
+        // Walk only the required FDB columns for best performance
+        // Testing showed: 5 columns = 388s, 3 columns = 144s, full table entry = 10+ min
+        // The selective approach is fastest because tlsFdbInfoEntry has 25+ columns we don't need
+        $fdb = SnmpQuery::walk([
+            'TIMETRA-SERV-MIB::tlsFdbLocale',
+            'TIMETRA-SERV-MIB::tlsFdbPortId',
+            'TIMETRA-SERV-MIB::tlsFdbEncapValue',
+        ])->mapTable(function ($data, $svcId, $mac): ?PortsFdb {
+            if (($data['TIMETRA-SERV-MIB::tlsFdbLocale'] ?? null) != 1) {
+                return null;
+            }
+
+            $tmnxPortId = $data['TIMETRA-SERV-MIB::tlsFdbPortId'] ?? 0;
+            $port_id = PortCache::getIdFromIfIndex($tmnxPortId, $this->getDeviceId());
+            if (! $port_id) {
+                Log::debug("Could not find port for TmnxPortID $tmnxPortId (MAC: $mac, service: $svcId)");
+
+                return null;
+            }
+
+            $encapValue = $data['TIMETRA-SERV-MIB::tlsFdbEncapValue'] ?? 0;
+            $vlan = self::decodeEncapValue($encapValue)['outer']; // Use outer VLAN for FDB lookup
+
+            // Skip if no valid VLAN (null encap or wildcard)
+            if ($vlan == 0 || $vlan == 4095) {
+                Log::debug("Skipping MAC $mac - no valid VLAN (encap: $encapValue, decoded: $vlan)");
+
+                return null;
+            }
+
+            Log::debug("SAP $svcId:$tmnxPortId:" . self::formatEncapValue($encapValue) . " mac $mac vlan $vlan port $port_id");
+
+            return new PortsFdb([
+                'port_id' => $port_id,
+                'mac_address' => Mac::parse($mac)->hex(),
+                'vlan' => $vlan,
+            ]);
+        })->filter();
+
+        return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
     }
 }

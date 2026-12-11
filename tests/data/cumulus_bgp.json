@@ -21281,7 +21281,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196608,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196608",
                     "processor_index": "196608",
@@ -21292,7 +21291,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196609,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196609",
                     "processor_index": "196609",
@@ -21303,7 +21301,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196610,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196610",
                     "processor_index": "196610",
@@ -21314,7 +21311,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196611,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196611",
                     "processor_index": "196611",
@@ -21325,7 +21321,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196612,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196612",
                     "processor_index": "196612",
@@ -21336,7 +21331,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196613,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196613",
                     "processor_index": "196613",
@@ -21347,7 +21341,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196614,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196614",
                     "processor_index": "196614",
@@ -21358,7 +21351,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196615,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196615",
                     "processor_index": "196615",
@@ -21489,8 +21481,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100011001",
                     "sensor_index": "100011001",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Fan1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 10393,
@@ -21514,8 +21508,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100011002",
                     "sensor_index": "100011002",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Fan2",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 10517,
@@ -21539,8 +21535,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100011003",
                     "sensor_index": "100011003",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Fan3",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 10393,
@@ -21564,8 +21562,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100011004",
                     "sensor_index": "100011004",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "PSU1Fan1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 14912,
@@ -21589,8 +21589,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100011005",
                     "sensor_index": "100011005",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "PSU2Fan1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 15072,
@@ -21614,8 +21616,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000001",
                     "sensor_index": "100000001",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 1 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21639,8 +21643,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000002",
                     "sensor_index": "100000002",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 2 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21664,8 +21670,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000003",
                     "sensor_index": "100000003",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 3 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21689,8 +21697,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000004",
                     "sensor_index": "100000004",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 4 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21714,8 +21724,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000005",
                     "sensor_index": "100000005",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 5 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21739,8 +21751,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000006",
                     "sensor_index": "100000006",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 6 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21764,8 +21778,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000007",
                     "sensor_index": "100000007",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 7 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21789,8 +21805,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000008",
                     "sensor_index": "100000008",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 8 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21814,8 +21832,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000009",
                     "sensor_index": "100000009",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 9 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21839,8 +21859,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100000010",
                     "sensor_index": "100000010",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Temperature Sensor 0 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21864,8 +21886,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100011001",
                     "sensor_index": "100011001",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Fan 1 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21889,8 +21913,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100011002",
                     "sensor_index": "100011002",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Fan 2 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21914,8 +21940,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100011003",
                     "sensor_index": "100011003",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Fan 3 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21939,8 +21967,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100011004",
                     "sensor_index": "100011004",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Fan 4 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21964,8 +21994,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.100011005",
                     "sensor_index": "100011005",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Fan 5 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -21989,8 +22021,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.110000001",
                     "sensor_index": "110000001",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Power Supply 1 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -22014,8 +22048,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.5.110000002",
                     "sensor_index": "110000002",
                     "sensor_type": "cumulus_hardware_state",
+                    "sensor_source": "cumulus-hardware-state",
                     "sensor_descr": "Power Supply 2 State",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -22039,8 +22075,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000001",
                     "sensor_index": "100000001",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "PSU1Temp1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 39,
@@ -22064,8 +22102,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000002",
                     "sensor_index": "100000002",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "PSU2Temp1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 36,
@@ -22089,8 +22129,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000003",
                     "sensor_index": "100000003",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp1",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 46,
@@ -22114,8 +22156,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000004",
                     "sensor_index": "100000004",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp2",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 46,
@@ -22139,8 +22183,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000005",
                     "sensor_index": "100000005",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp3",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 46,
@@ -22164,8 +22210,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000006",
                     "sensor_index": "100000006",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp4",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 46,
@@ -22189,8 +22237,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000007",
                     "sensor_index": "100000007",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp5",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 46,
@@ -22214,8 +22264,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000008",
                     "sensor_index": "100000008",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp6",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 39.6,
@@ -22239,8 +22291,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000009",
                     "sensor_index": "100000009",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp7",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 33.5,
@@ -22264,8 +22318,10 @@
                     "sensor_oid": ".1.3.6.1.2.1.99.1.1.1.4.100000010",
                     "sensor_index": "100000010",
                     "sensor_type": "entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Temp8",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": 71,
@@ -22413,47 +22469,47 @@
         "discovery": {
             "ipv6_nd": [
                 {
-                    "mac_address": "02:2d:4e:a4:a2:2c",
+                    "mac_address": "022d4ea4a22c",
                     "ipv6_address": "fe80:0000:0000:0000:002d:4eff:fea4:a22c",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "02:2d:4e:a4:a2:2c",
+                    "mac_address": "022d4ea4a22c",
                     "ipv6_address": "fe80:0000:0000:0000:002d:4eff:fea4:a22c",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "02:2d:4e:a4:a2:2c",
+                    "mac_address": "022d4ea4a22c",
                     "ipv6_address": "fe80:0000:0000:0000:002d:4eff:fea4:a22c",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "02:2d:4e:a4:a2:2c",
+                    "mac_address": "022d4ea4a22c",
                     "ipv6_address": "fe80:0000:0000:0000:002d:4eff:fea4:a22c",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "06:d3:38:d9:07:aa",
+                    "mac_address": "06d338d907aa",
                     "ipv6_address": "fe80:0000:0000:0000:04d3:38ff:fed9:07aa",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "06:d3:38:d9:07:aa",
+                    "mac_address": "06d338d907aa",
                     "ipv6_address": "fe80:0000:0000:0000:04d3:38ff:fed9:07aa",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "0e:f3:6b:74:61:1a",
+                    "mac_address": "0ef36b74611a",
                     "ipv6_address": "fe80:0000:0000:0000:0cf3:6bff:fe74:611a",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "0e:f3:6b:74:61:1a",
+                    "mac_address": "0ef36b74611a",
                     "ipv6_address": "fe80:0000:0000:0000:0cf3:6bff:fe74:611a",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "0e:f3:6b:74:61:1a",
+                    "mac_address": "0ef36b74611a",
                     "ipv6_address": "fe80:0000:0000:0000:0cf3:6bff:fe74:611a",
                     "context_name": ""
                 },
@@ -22478,117 +22534,117 @@
                     "context_name": ""
                 },
                 {
-                    "mac_address": "32:f2:7a:10:64:0b",
+                    "mac_address": "32f27a10640b",
                     "ipv6_address": "fe80:0000:0000:0000:30f2:7aff:fe10:640b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "32:f2:7a:10:64:0b",
+                    "mac_address": "32f27a10640b",
                     "ipv6_address": "fe80:0000:0000:0000:30f2:7aff:fe10:640b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "36:cf:51:98:34:69",
+                    "mac_address": "36cf51983469",
                     "ipv6_address": "fe80:0000:0000:0000:34cf:51ff:fe98:3469",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "4e:ad:36:8d:24:e0",
+                    "mac_address": "4ead368d24e0",
                     "ipv6_address": "fe80:0000:0000:0000:4cad:36ff:fe8d:24e0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:b2:13:4f:87:a1",
+                    "mac_address": "56b2134f87a1",
                     "ipv6_address": "fe80:0000:0000:0000:54b2:13ff:fe4f:87a1",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:b2:13:4f:87:a1",
+                    "mac_address": "56b2134f87a1",
                     "ipv6_address": "fe80:0000:0000:0000:54b2:13ff:fe4f:87a1",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:b2:13:4f:87:a1",
+                    "mac_address": "56b2134f87a1",
                     "ipv6_address": "fe80:0000:0000:0000:54b2:13ff:fe4f:87a1",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:b2:13:4f:87:a1",
+                    "mac_address": "56b2134f87a1",
                     "ipv6_address": "fe80:0000:0000:0000:54b2:13ff:fe4f:87a1",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:e6:a5:d9:b2:75",
+                    "mac_address": "56e6a5d9b275",
                     "ipv6_address": "fe80:0000:0000:0000:54e6:a5ff:fed9:b275",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:e6:a5:d9:b2:75",
+                    "mac_address": "56e6a5d9b275",
                     "ipv6_address": "fe80:0000:0000:0000:54e6:a5ff:fed9:b275",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:e6:a5:d9:b2:75",
+                    "mac_address": "56e6a5d9b275",
                     "ipv6_address": "fe80:0000:0000:0000:54e6:a5ff:fed9:b275",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "56:e6:a5:d9:b2:75",
+                    "mac_address": "56e6a5d9b275",
                     "ipv6_address": "fe80:0000:0000:0000:54e6:a5ff:fed9:b275",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "58:a2:e1:b3:6c:04",
+                    "mac_address": "58a2e1b36c04",
                     "ipv6_address": "fe80:0000:0000:0000:5aa2:e1ff:feb3:6c04",
                     "context_name": ""
                 },
@@ -22603,22 +22659,22 @@
                     "context_name": ""
                 },
                 {
-                    "mac_address": "6e:e7:84:fc:82:37",
+                    "mac_address": "6ee784fc8237",
                     "ipv6_address": "fe80:0000:0000:0000:6ce7:84ff:fefc:8237",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "6e:e7:84:fc:82:37",
+                    "mac_address": "6ee784fc8237",
                     "ipv6_address": "fe80:0000:0000:0000:6ce7:84ff:fefc:8237",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "6e:e7:84:fc:82:37",
+                    "mac_address": "6ee784fc8237",
                     "ipv6_address": "fe80:0000:0000:0000:6ce7:84ff:fefc:8237",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "6e:e7:84:fc:82:37",
+                    "mac_address": "6ee784fc8237",
                     "ipv6_address": "fe80:0000:0000:0000:6ce7:84ff:fefc:8237",
                     "context_name": ""
                 },
@@ -22633,127 +22689,127 @@
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "7a:28:07:8b:34:a0",
+                    "mac_address": "7a28078b34a0",
                     "ipv6_address": "fe80:0000:0000:0000:7828:07ff:fe8b:34a0",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9a:f7:12:5d:5f:9f",
+                    "mac_address": "9af7125d5f9f",
                     "ipv6_address": "fe80:0000:0000:0000:98f7:12ff:fe5d:5f9f",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9c:05:91:3c:f5:50",
+                    "mac_address": "9c05913cf550",
                     "ipv6_address": "fe80:0000:0000:0000:9e05:91ff:fe3c:f550",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "9c:05:91:45:5b:50",
+                    "mac_address": "9c0591455b50",
                     "ipv6_address": "fe80:0000:0000:0000:9e05:91ff:fe45:5b50",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "ae:3a:32:72:cc:7b",
+                    "mac_address": "ae3a3272cc7b",
                     "ipv6_address": "fe80:0000:0000:0000:ac3a:32ff:fe72:cc7b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "ae:3a:32:72:cc:7b",
+                    "mac_address": "ae3a3272cc7b",
                     "ipv6_address": "fe80:0000:0000:0000:ac3a:32ff:fe72:cc7b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "ae:3a:32:72:cc:7b",
+                    "mac_address": "ae3a3272cc7b",
                     "ipv6_address": "fe80:0000:0000:0000:ac3a:32ff:fe72:cc7b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "ae:3a:32:72:cc:7b",
+                    "mac_address": "ae3a3272cc7b",
                     "ipv6_address": "fe80:0000:0000:0000:ac3a:32ff:fe72:cc7b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:28",
+                    "mac_address": "b0cf0e245128",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:5128",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "b0:cf:0e:24:51:fd",
+                    "mac_address": "b0cf0e2451fd",
                     "ipv6_address": "fe80:0000:0000:0000:b2cf:0eff:fe24:51fd",
                     "context_name": ""
                 },
@@ -22768,82 +22824,82 @@
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d2:15:eb:62:1d:68",
+                    "mac_address": "d215eb621d68",
                     "ipv6_address": "fe80:0000:0000:0000:d015:ebff:fe62:1d68",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:16:7c:d2:46:0b",
+                    "mac_address": "d6167cd2460b",
                     "ipv6_address": "fe80:0000:0000:0000:d416:7cff:fed2:460b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:16:7c:d2:46:0b",
+                    "mac_address": "d6167cd2460b",
                     "ipv6_address": "fe80:0000:0000:0000:d416:7cff:fed2:460b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:9d:58:f8:c5:fc",
+                    "mac_address": "d69d58f8c5fc",
                     "ipv6_address": "fe80:0000:0000:0000:d49d:58ff:fef8:c5fc",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:9d:58:f8:c5:fc",
+                    "mac_address": "d69d58f8c5fc",
                     "ipv6_address": "fe80:0000:0000:0000:d49d:58ff:fef8:c5fc",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:9d:58:f8:c5:fc",
+                    "mac_address": "d69d58f8c5fc",
                     "ipv6_address": "fe80:0000:0000:0000:d49d:58ff:fef8:c5fc",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "d6:9d:58:f8:c5:fc",
+                    "mac_address": "d69d58f8c5fc",
                     "ipv6_address": "fe80:0000:0000:0000:d49d:58ff:fef8:c5fc",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "e6:82:78:a6:11:a8",
+                    "mac_address": "e68278a611a8",
                     "ipv6_address": "fe80:0000:0000:0000:e482:78ff:fea6:11a8",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "e6:82:78:a6:11:a8",
+                    "mac_address": "e68278a611a8",
                     "ipv6_address": "fe80:0000:0000:0000:e482:78ff:fea6:11a8",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "e6:82:78:a6:11:a8",
+                    "mac_address": "e68278a611a8",
                     "ipv6_address": "fe80:0000:0000:0000:e482:78ff:fea6:11a8",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "e6:82:78:a6:11:a8",
+                    "mac_address": "e68278a611a8",
                     "ipv6_address": "fe80:0000:0000:0000:e482:78ff:fea6:11a8",
                     "context_name": ""
                 },
@@ -22858,62 +22914,62 @@
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f2:2c:3d:97:bc:a2",
+                    "mac_address": "f22c3d97bca2",
                     "ipv6_address": "fe80:0000:0000:0000:f02c:3dff:fe97:bca2",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f2:2c:3d:97:bc:a2",
+                    "mac_address": "f22c3d97bca2",
                     "ipv6_address": "fe80:0000:0000:0000:f02c:3dff:fe97:bca2",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f2:50:93:ad:cd:ff",
+                    "mac_address": "f25093adcdff",
                     "ipv6_address": "fe80:0000:0000:0000:f050:93ff:fead:cdff",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f2:50:93:ad:cd:ff",
+                    "mac_address": "f25093adcdff",
                     "ipv6_address": "fe80:0000:0000:0000:f050:93ff:fead:cdff",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f6:22:eb:f1:54:ac",
+                    "mac_address": "f622ebf154ac",
                     "ipv6_address": "fe80:0000:0000:0000:f422:ebff:fef1:54ac",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "f6:22:eb:f1:54:ac",
+                    "mac_address": "f622ebf154ac",
                     "ipv6_address": "fe80:0000:0000:0000:f422:ebff:fef1:54ac",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fa:16:3e:32:67:6b",
+                    "mac_address": "fa163e32676b",
                     "ipv6_address": "fe80:0000:0000:0000:f816:3eff:fe32:676b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fa:16:3e:32:67:6b",
+                    "mac_address": "fa163e32676b",
                     "ipv6_address": "fe80:0000:0000:0000:f816:3eff:fe32:676b",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fe:49:74:35:54:73",
+                    "mac_address": "fe4974355473",
                     "ipv6_address": "fe80:0000:0000:0000:fc49:74ff:fe35:5473",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fe:49:74:35:54:73",
+                    "mac_address": "fe4974355473",
                     "ipv6_address": "fe80:0000:0000:0000:fc49:74ff:fe35:5473",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fe:49:74:35:54:73",
+                    "mac_address": "fe4974355473",
                     "ipv6_address": "fe80:0000:0000:0000:fc49:74ff:fe35:5473",
                     "context_name": ""
                 },
                 {
-                    "mac_address": "fe:49:74:35:54:73",
+                    "mac_address": "fe4974355473",
                     "ipv6_address": "fe80:0000:0000:0000:fc49:74ff:fe35:5473",
                     "context_name": ""
                 }

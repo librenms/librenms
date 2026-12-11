@@ -25,7 +25,28 @@
             }
         },
         "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+                "audiovisual",
+                "collaboration",
+                "environment",
+                "firewall",
+                "iot",
+                "loadbalancer",
+                "management",
+                "network",
+                "optical",
+                "power",
+                "printer",
+                "security",
+                "server",
+                "storage",
+                "surveillance",
+                "timing",
+                "voice",
+                "wireless",
+                "workstation"
+            ]
         },
         "discovery": {
             "type": "array",
@@ -59,6 +80,24 @@
         },
         "icon": {
             "type": "string"
+        },
+        "nvd": {
+            "description": "Maps this OS to an NVD CPE vendor:product so CVEs can be looked up for a device's version. part defaults to 'o' (operating system).",
+            "type": "object",
+            "properties": {
+                "part": {
+                    "type": "string",
+                    "enum": ["a", "o", "h"]
+                },
+                "vendor": {
+                    "type": "string"
+                },
+                "product": {
+                    "type": "string"
+                }
+            },
+            "required": ["vendor", "product"],
+            "additionalProperties": false
         },
         "config_highlighting": {
             "description": "Configuration highlighting Prism.js grammar name override. Guesses based on os name by default.",
@@ -107,9 +146,6 @@
                     "type": "boolean"
                 },
                 "cisco-vpdn": {
-                    "type": "boolean"
-                },
-                "cisco-vrf-lite": {
                     "type": "boolean"
                 },
                 "core": {
@@ -287,9 +323,6 @@
                     "type": "boolean"
                 },
                 "cisco-qfp": {
-                    "type": "boolean"
-                },
-                "cisco-vrf-lite": {
                     "type": "boolean"
                 },
                 "core": {

@@ -53,12 +53,12 @@ class TwoFactorController extends Controller
 
         // token validated
         if (session('twofactorremove')) {
-            UserPref::forgetPref(auth()->user(), 'twofactor');
+            UserPref::forgetPref($request->user(), 'twofactor');
             $request->session()->forget(['twofactor', 'twofactorremove']);
 
             $toast->info(__('TwoFactor auth removed.'));
 
-            return redirect('preferences');
+            return redirect()->route('preferences.index');
         }
 
         $request->session()->put('twofactor', true);
@@ -99,7 +99,6 @@ class TwoFactorController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function create(Request $request)
@@ -107,6 +106,11 @@ class TwoFactorController extends Controller
         $this->validate($request, [
             'twofactor' => Rule::in('time', 'counter'),
         ]);
+
+        // Already enabled in the DB, or mid-setup in session - don't generate a new secret
+        if (UserPref::getPref($request->user(), 'twofactor') || Session::has('twofactoradd')) {
+            return redirect()->intended();
+        }
 
         $key = TwoFactor::genKey();
 
@@ -126,7 +130,6 @@ class TwoFactorController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Request $request)
@@ -140,7 +143,6 @@ class TwoFactorController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function cancelAdd(Request $request)
@@ -157,7 +159,7 @@ class TwoFactorController extends Controller
      *
      * @throws AuthenticationException
      */
-    private function checkToken($user, $token, ToastInterface $toast)
+    private function checkToken($user, $token, ToastInterface $toast): bool
     {
         if (! $token) {
             throw new AuthenticationException(__('No Two-Factor Token entered.'));
@@ -168,6 +170,19 @@ class TwoFactorController extends Controller
 
         if (empty($twoFactorSettings)) {
             throw new AuthenticationException(__('No Two-Factor settings, how did you get here?'));
+        }
+
+        // lockout check
+        if (isset($twoFactorSettings['fails']) && $twoFactorSettings['fails'] >= 3) {
+            $lockout_time = LibrenmsConfig::get('twofactor_lock', 0);
+
+            if (! $lockout_time) {
+                auth()->logout();
+                throw new AuthenticationException(__('Too many two-factor failures, please contact administrator.'));
+            }
+            if ((time() - ($twoFactorSettings['last'] ?? 0)) < $lockout_time) {
+                throw new AuthenticationException(__('Too many two-factor failures, please wait :time seconds', ['time' => $lockout_time]));
+            }
         }
 
         if (($server_count = TwoFactor::verifyHOTP($twoFactorSettings['key'], $token, $twoFactorSettings['counter'])) === false) {

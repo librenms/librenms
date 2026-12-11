@@ -30,6 +30,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string|null $error
+ * @property string|null $label
+ * @property string|null $type
+ */
 class Component extends DeviceRelatedModel
 {
     use HasFactory;
@@ -40,45 +45,45 @@ class Component extends DeviceRelatedModel
 
     // ---- Accessors/Mutators ----
 
-    public function setStatusAttribute($status)
+    public function setStatusAttribute($status): void
     {
         $this->attributes['status'] = (int) $status;
     }
 
-    public function setDisabledAttribute($disabled)
+    public function setDisabledAttribute($disabled): void
     {
         $this->attributes['disabled'] = (int) $disabled;
     }
 
-    public function setIgnoreAttribute($ignore)
+    public function setIgnoreAttribute($ignore): void
     {
         $this->attributes['ignore'] = (int) $ignore;
     }
 
-    public function error(): Attribute
+    protected function error(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
-    public function label(): Attribute
+    protected function label(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
-    public function type(): Attribute
+    protected function type(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 50),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 50),
         );
     }
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ComponentStatusLog, $this>
+     * @return HasMany<ComponentStatusLog, $this>
      */
     public function logs(): HasMany
     {
@@ -86,7 +91,7 @@ class Component extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ComponentPref, $this>
+     * @return HasMany<ComponentPref, $this>
      */
     public function prefs(): HasMany
     {

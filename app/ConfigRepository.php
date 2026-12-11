@@ -27,7 +27,6 @@
 namespace App;
 
 use App\Events\SettingChanged;
-use App\Models\Callback;
 use App\Models\GraphType;
 use Exception;
 use Illuminate\Database\QueryException;
@@ -35,13 +34,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\DB\Eloquent;
+use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Debug;
-use LibreNMS\Util\Version;
 use Log;
 use Symfony\Component\Yaml\Yaml;
 
 class ConfigRepository
 {
+    /** @var array<string, mixed> */
     private array $config;
 
     /**
@@ -49,11 +49,22 @@ class ConfigRepository
      *
      * return &array
      */
-    public function __construct()
+    public function __construct(private readonly bool $loadUserConfiguration = true)
     {
+        if (! $this->loadUserConfiguration) {
+            $this->config = [];
+            $this->loadPreUserConfigDefaults();
+            $this->loadAllOsDefinitions();
+            $this->loadPostUserConfigDefaults();
+
+            $this->loadRuntimeSettings();
+
+            return;
+        }
+
         // load config settings that can be cached
         $cache_ttl = config('librenms.config_cache_ttl');
-        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember('librenms-config', $cache_ttl, function () {
+        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function (): array {
             $this->config = [];
             // merge all config sources together config_definitions.json & os defs > db config > config.php
             $this->loadPreUserConfigDefaults();
@@ -72,7 +83,7 @@ class ConfigRepository
     /**
      * Get the config setting definitions
      *
-     * @return array
+     * @return array<string, array<string, mixed>>
      */
     public function getDefinitions(): array
     {
@@ -81,10 +92,8 @@ class ConfigRepository
 
     /**
      * Load the user config from config.php
-     *
-     * @param  array  $config  (this should be $this->config)
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(array &$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
@@ -98,7 +107,6 @@ class ConfigRepository
      *
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function get($key, $default = null): mixed
     {
@@ -117,7 +125,7 @@ class ConfigRepository
      * Unset a config setting
      * or multiple
      *
-     * @param  string|array  $key
+     * @param  string|array<string>  $key
      */
     public function forget($key): void
     {
@@ -129,11 +137,10 @@ class ConfigRepository
      * fall back to the global config setting prefixed by $global_prefix
      * The key must be the same for the global setting and the device setting.
      *
-     * @param  array  $device  Device array
+     * @param  array<string, mixed>  $device  Device array
      * @param  string  $key  Name of setting to fetch
      * @param  string  $global_prefix  specify where the global setting lives in the global config
      * @param  mixed  $default  will be returned if the setting is not set on the device or globally
-     * @return mixed
      */
     public function getDeviceSetting($device, $key, $global_prefix = null, $default = null): mixed
     {
@@ -154,7 +161,6 @@ class ConfigRepository
      * @param  string|null  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function getOsSetting($os, $key, $default = null): mixed
     {
@@ -173,8 +179,8 @@ class ConfigRepository
      * @param  string|null  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  string  $global_prefix  prefix for global setting
-     * @param  array  $default  optional array to return if the setting is not set
-     * @return array
+     * @param  array<array-key, mixed>  $default  optional array to return if the setting is not set
+     * @return array<array-key, mixed>
      */
     public function getCombined(?string $os, string $key, string $global_prefix = '', array $default = []): array
     {
@@ -279,7 +285,6 @@ class ConfigRepository
      * Check if a setting is set
      *
      * @param  string  $key  period separated config variable name
-     * @return bool
      */
     public function has($key): bool
     {
@@ -296,8 +301,6 @@ class ConfigRepository
 
     /**
      * Serialise the whole configuration to json for use in external processes.
-     *
-     * @return string
      */
     public function toJson(): string
     {
@@ -307,7 +310,7 @@ class ConfigRepository
     /**
      * Get the full configuration array
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getAll(): array
     {
@@ -321,7 +324,15 @@ class ConfigRepository
      */
     public function invalidateCache(): void
     {
-        Cache::driver('file')->forget('librenms-config');
+        Cache::driver('file')->forget($this->cacheKey());
+    }
+
+    /**
+     * The config includes database settings, keep each database's apart (the test suite shares the file cache)
+     */
+    private function cacheKey(): string
+    {
+        return 'librenms-config-' . config('database.default');
     }
 
     /**
@@ -347,7 +358,10 @@ class ConfigRepository
         $this->loadGraphsFromDb($this->config);
     }
 
-    private function loadGraphsFromDb(&$config): void
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function loadGraphsFromDb(array &$config): void
     {
         try {
             $graph_types = GraphType::all()->toArray();
@@ -386,10 +400,6 @@ class ConfigRepository
                 Arr::set($this->config, $path, $def['default']);
             }
         }
-
-        // load macros from json
-        $macros = json_decode(file_get_contents($this->get('install_dir') . '/resources/definitions/macros.json'), true);
-        Arr::set($this->config, 'alert.macros.rule', $macros);
 
         Arr::set($this->config, 'log_dir', $this->get('install_dir') . '/logs');
         Arr::set($this->config, 'distributed_poller_name', php_uname('n'));
@@ -451,24 +461,7 @@ class ConfigRepository
                 $display_value = '{{ $sysName_fallback }}';
             }
 
-            $this->persist('device_display_default', $display_value);
-        }
-
-        // make sure we have full path to binaries in case PATH isn't set
-        foreach (['fping', 'fping6', 'snmpgetnext', 'rrdtool', 'traceroute'] as $bin) {
-            if (! is_executable($this->get($bin))) {
-                $this->persist($bin, $this->locateBinary($bin));
-            }
-        }
-
-        if (! $this->has('rrdtool_version')) {
-            $this->persist('rrdtool_version', (new Version($this))->rrdtool());
-        }
-        if (! $this->has('snmp.unescape')) {
-            $this->persist('snmp.unescape', version_compare((new Version($this))->netSnmp(), '5.8.0', '<'));
-        }
-        if (! $this->has('reporting.usage')) {
-            $this->persist('reporting.usage', (bool) Callback::get('enabled'));
+            $this->persistDefault('device_display_default', $display_value);
         }
 
         // populate legacy DB credentials, just in case something external uses them.  Maybe remove this later
@@ -494,29 +487,32 @@ class ConfigRepository
     /**
      * Set default values for defaults that depend on other settings, if they are not already loaded
      *
-     * @param  string  $key
      * @param  string  $value  value to set to key or vsprintf() format string for values below
-     * @param  array  $format_values  array of keys to send to vsprintf()
+     * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault($key, $value, $format_values = []): void
+    private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
+    }
+
+    private function persistDefault(string $key, mixed $value): void
+    {
+        if ($this->loadUserConfiguration) {
+            $this->persist($key, $value);
+
+            return;
+        }
+
+        $this->set($key, $value);
     }
 
     /**
      * Copy data from old variables to new ones.
-     *
-     * @param  string  $old
-     * @param  string  $new
      */
-    private function deprecatedVariable($old, $new): void
+    private function deprecatedVariable(string $old, string $new): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {
@@ -530,22 +526,16 @@ class ConfigRepository
      * Locate the actual path of a binary
      *
      * @param  string  $binary
-     * @return mixed
+     *
+     * @deprecated use LibreNMS\Util\Binaries
      */
     public function locateBinary($binary): mixed
     {
-        if (! Str::contains($binary, '/')) {
-            $output = shell_exec("whereis -b $binary");
-            $list = trim(substr((string) $output, strpos((string) $output, ':') + 1));
-            $targets = explode(' ', $list);
-            foreach ($targets as $target) {
-                if (is_executable($target) && ! is_dir($target)) {
-                    return $target;
-                }
-            }
+        if (Str::contains($binary, '/')) {
+            return $binary;
         }
 
-        return $binary;
+        return resolve(Binaries::class)->path($binary);
     }
 
     private function populateTime(): void

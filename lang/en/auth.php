@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -15,5 +17,5 @@ return [
 
     'title' => 'Auth',
 
-    'disabled' => 'Your Account is disabled, please contact Admin.',
+    'disabled' => 'Your account is disabled. Contact your administrator.',
 ];

@@ -25,10 +25,16 @@ class AlertOperation extends BaseModel
         'notifications_suppressed',
     ];
 
-    protected $casts = [
-        'default_operation_step_duration_seconds' => 'integer',
-        'notifications_suppressed' => 'boolean',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'default_operation_step_duration_seconds' => 'integer',
+            'notifications_suppressed' => 'boolean',
+        ];
+    }
 
     /**
      * @return HasMany<AlertOperationSegment, $this>
@@ -41,9 +47,9 @@ class AlertOperation extends BaseModel
     /**
      * Rules using this operation (for delete guard).
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertRule, $this>
+     * @return HasMany<AlertRule, $this>
      */
-    public function alertRules(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function alertRules(): HasMany
     {
         return $this->hasMany(AlertRule::class, 'alert_operation_id');
     }
@@ -63,7 +69,7 @@ class AlertOperation extends BaseModel
             'name' => $this->name,
             'default_operation_step_duration_seconds' => $this->default_operation_step_duration_seconds,
             'notifications_suppressed' => (bool) $this->notifications_suppressed,
-            'segments' => $this->segments->map(static fn (AlertOperationSegment $s) => $s->toApiArray())->values()->all(),
+            'segments' => $this->segments->map(static fn (AlertOperationSegment $s): array => $s->toApiArray())->values()->all(),
         ];
     }
 }

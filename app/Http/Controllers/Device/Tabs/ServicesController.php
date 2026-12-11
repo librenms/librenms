@@ -56,6 +56,34 @@ class ServicesController implements DeviceTab
 
     public function data(Device $device, Request $request): array
     {
-        return [];
+        Gate::authorize('view', $device);
+        abort_if(Gate::none(['service.view', 'service.viewAll']), 403);
+
+        $validated = $request->validate([
+            'view' => 'nullable|string|in:basic,details',
+        ]);
+        $view = $validated['view'] ?? 'basic';
+
+        $services = $device->services()
+            ->hasAccess($request->user())
+            ->ordered()
+            ->get();
+
+        $options = [
+            'basic' => [
+                'text' => __('Basic'),
+                'link' => route('device.services', ['device' => $device, 'view' => 'basic']),
+            ],
+            'details' => [
+                'text' => __('Details'),
+                'link' => route('device.services', ['device' => $device, 'view' => 'details']),
+            ],
+        ];
+
+        return [
+            'view' => $view,
+            'options' => $options,
+            'services' => $services,
+        ];
     }
 }

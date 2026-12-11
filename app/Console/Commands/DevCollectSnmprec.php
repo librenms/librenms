@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\DynamicInputOption;
 use App\Console\LnmsCommand;
 use App\Events\SnmpQueryExecuted;
 use App\Facades\DeviceCache;
@@ -9,200 +10,284 @@ use App\Facades\LibrenmsConfig;
 use App\Jobs\DiscoverDevice;
 use App\Jobs\PollDevice;
 use App\Models\Device;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Source\SnmpResponse;
-use LibreNMS\Exceptions\InvalidModuleException;
+use Illuminate\Support\Str;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Util\Debug;
 use LibreNMS\Util\Mac;
+use LibreNMS\Util\Module;
 use LibreNMS\Util\ModuleList;
+use LibreNMS\Util\ModuleTestHelper;
 use SnmpQuery;
 use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+
+use function Laravel\Prompts\spin;
+use function Laravel\Prompts\suggest;
 
 class DevCollectSnmprec extends LnmsCommand
 {
     protected $name = 'dev:collect-snmprec';
     protected bool $developer = true;
+    private bool $isRequerying = false;
 
     public function __construct()
     {
         parent::__construct();
 
-        $this->addArgument('device', mode: InputArgument::REQUIRED);
-        $this->addOption('variant', null, InputOption::VALUE_REQUIRED);
-        $this->addOption('modules', 'm', InputOption::VALUE_OPTIONAL);
-        $this->addOption('prefer-new', null, InputOption::VALUE_NONE);
-        $this->addOption('os', 'o', InputOption::VALUE_OPTIONAL);
-        $this->addOption('file', 'f', InputOption::VALUE_OPTIONAL);
-        $this->addOption('debug', 'd', InputOption::VALUE_NONE);
+        $this->addArgument('device', mode: InputArgument::OPTIONAL);
+        $this->addOption('model', 'M', InputOption::VALUE_REQUIRED);
+        $this->addOption('modules', 'm', InputOption::VALUE_REQUIRED);
+        $this->addOption('output', null, InputOption::VALUE_REQUIRED);
         $this->addOption('full', null, InputOption::VALUE_NONE);
+        $this->setHelp(__('commands.dev:collect-snmprec.help'));
     }
 
     public function handle(): int
     {
+        $output = $this->option('output') ?: null;
+
+        if ($this->option('full')) {
+            return $this->handleFullWalk($output);
+        }
+
+        // --output picks the file, so no model is used
+        $model = $output === null ? $this->option('model') : null;
+        if ($output === null && $model === null && ! $this->input->isInteractive()) {
+            $this->error(__('commands.dev:collect-snmprec.model_required'));
+
+            return 1;
+        }
+
+        if ($model !== null) {
+            $model = strtolower(trim($model));
+            if ($error = $this->validateModel($model)) {
+                $this->error($error);
+
+                return 1;
+            }
+        }
+
+        $modules = $this->commaSeparatedOption('modules');
+
+        // before any prompts
+        foreach ($modules as $module) {
+            $moduleName = explode('/', $module, 2)[0];
+            if (! Module::exists($moduleName)) {
+                $this->error(__('commands.dev:collect-snmprec.invalid_module', ['module' => $moduleName]));
+
+                return 1;
+            }
+        }
+
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
-        $variant = $this->option('variant');
-        if ($variant === null) {
-            $this->error(__('commands.dev:collect-snmprec.variant_required'));
+        DeviceCache::setPrimary($device->device_id);
 
-            return 1;
-        }
-
-        if (str_contains($variant, '_')) {
-            $this->error(__('commands.dev:collect-snmprec.variant_underscore'));
+        // modules collect only what the OS asks for, so a generic device would leave data out
+        if ($device->os === 'generic') {
+            $this->error(__('commands.dev:collect-snmprec.generic_device'));
 
             return 1;
         }
 
-        $targetOs = $device->os !== 'generic' ? $device->os : $this->option('os');
-        if (! $targetOs) {
-            $this->error(__('commands.dev:collect-snmprec.os_required'));
+        $fixture = $output === null ? ModuleTestHelper::fixtureName($device->os, $model ?? $this->askModel($device->os)) : null;
+        $snmprecFile = $output ?? ModuleTestHelper::snmprecFilepath($fixture);
 
-            return 1;
-        }
-
-        Debug::set((bool) $this->option('debug'));
-
-        $modulesInput = $this->option('modules');
-        $modules = ($modulesInput === null || $modulesInput === '') ? [] : explode(',', $modulesInput);
-        $modulesInput = $modulesInput ?: 'all';
-
-        $this->line("OS: $targetOs");
-        $this->line("Module(s): $modulesInput");
-        if ($variant !== '') {
-            $this->line("Variant: $variant");
-        }
+        $this->line(__('commands.dev:collect-snmprec.modules', [
+            'modules' => $modules === [] ? __('commands.dev:collect-snmprec.default_modules') : implode(',', $modules),
+        ]));
+        $this->printSavingAs($snmprecFile);
         $this->newLine();
 
-        try {
-            $moduleList = ModuleList::fromUserOverrides($modules);
-            $snmprecFile = $this->getSnmprecFilePath($targetOs, $variant);
-
-            $this->captureData(
-                $device,
-                $moduleList,
-                $snmprecFile,
-                (bool) $this->option('prefer-new'),
-                (bool) $this->option('full'),
-            );
-
-            $this->newLine();
-            $this->info(__('commands.dev:collect-snmprec.verify_private_data'));
-        } catch (InvalidModuleException $e) {
-            $this->error($e->getMessage());
-
+        if (! $this->captureData($device, ModuleList::fromUserOverrides($modules), $snmprecFile)) {
             return 1;
+        }
+
+        $this->newLine();
+        $this->info(__('commands.dev:collect-snmprec.verify_private_data'));
+        if ($fixture !== null) {
+            $this->info(__('commands.dev:collect-snmprec.next_step', ['fixture' => $fixture]));
         }
 
         return 0;
     }
 
+    /**
+     * Walk the whole device into --output. No modules run, so the OS and model are not used.
+     */
+    private function handleFullWalk(?string $snmprecFile): int
+    {
+        if ($this->option('modules') !== null) {
+            $this->error('--full and --modules cannot be used together because a full walk does not run modules.');
+
+            return 1;
+        }
+
+        if ($snmprecFile === null) {
+            $this->error(__('commands.dev:collect-snmprec.full_requires_output'));
+
+            return 1;
+        }
+
+        $device = $this->resolveDevice();
+        if (! $device instanceof Device) {
+            return 1;
+        }
+
+        $this->printSavingAs($snmprecFile);
+
+        $data = $this->runWithProgress(
+            fn () => SnmpQuery::device($device)->options(['-OUneb', '-Ih'])->walk('.'),
+            __('commands.dev:collect-snmprec.capturing_data')
+        );
+        if ($data->getExitCode() !== 0) {
+            $this->error(__('commands.dev:collect-snmprec.walk_failed', ['error' => $data->getErrorMessage()]));
+
+            return 1;
+        }
+
+        if (! $this->saveSnmprec($snmprecFile, ['' => [$this->convertSnmpToSnmprec($data)]])) {
+            return 1;
+        }
+
+        $this->newLine();
+        $this->info(__('commands.dev:collect-snmprec.verify_private_data'));
+
+        return 0;
+    }
+
+    /**
+     * The device from the argument, or asked for when it is omitted
+     */
     private function resolveDevice(): ?Device
     {
         $deviceSpec = $this->argument('device');
 
-        try {
-            $device = DeviceCache::get($deviceSpec);
-        } catch (\Exception) {
-            $device = null;
+        if ($deviceSpec === null) {
+            if (! $this->input->isInteractive()) {
+                $this->error(__('commands.dev:collect-snmprec.device_required'));
+
+                return null;
+            }
+
+            if (! Device::query()->exists()) {
+                $this->error(__('commands.dev:collect-snmprec.no_devices'));
+
+                return null;
+            }
+
+            $deviceSpec = suggest(
+                label: __('commands.dev:collect-snmprec.ask_device'),
+                options: fn (string $value): array|false => $this->completeArgument('device', $value),
+                required: true,
+                validate: fn (string $value): string|array|null => ! $this->findDevice($value) instanceof Device
+                    ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
+                    : null,
+            );
         }
 
-        if (! $device || ! $device->exists) {
-            $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
+        $device = $this->findDevice($deviceSpec);
 
-            return null;
+        if (! $device instanceof Device) {
+            $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
         }
 
         return $device;
     }
 
-    private function getSnmprecFilePath(string $os, string $variant): string
+    private function findDevice(string $deviceSpec): ?Device
     {
-        if ($customFile = $this->option('file')) {
-            return (string) $customFile;
+        try {
+            $device = DeviceCache::get(trim($deviceSpec));
+        } catch (\Exception) {
+            return null;
         }
 
-        $variantSuffix = strtolower($variant) ? '_' . strtolower($variant) : '';
-        $installDir = LibrenmsConfig::get('install_dir');
-
-        return "$installDir/tests/snmpsim/" . $os . $variantSuffix . '.snmprec';
+        return $device->exists ? $device : null;
     }
 
-    private function captureData(Device $device, ModuleList $moduleList, string $snmprecFile, bool $preferNew, bool $full): void
+    private function printSavingAs(string $file): void
     {
-        if ($full) {
-            $this->output->write(__('commands.dev:collect-snmprec.capturing_data') . ' .');
-            $data = SnmpQuery::options(['-OUneb', '-Ih'])->walk('.');
-            if ($data->getExitCode() === 0) {
-                $this->saveSnmprec($snmprecFile, [$this->convertSnmpToSnmprec($data)], '', $preferNew);
-            }
+        $this->line(__('commands.dev:collect-snmprec.saving_as', ['file' => $this->displayPath($file)]) . ' '
+            . __(is_file($file) ? 'commands.dev:collect-snmprec.file_replaced' : 'commands.dev:collect-snmprec.file_new'));
+    }
 
-            return;
-        }
+    private function displayPath(string $file): string
+    {
+        return Str::replaceStart(base_path() . '/', '', $file);
+    }
 
+    private function captureData(Device $device, ModuleList $moduleList, string $snmprecFile): bool
+    {
         $snmprecDataByContext = [];
 
-        // Always capture sysDescr.0 and sysObjectID.0 first
-        foreach (['sysDescr.0', 'sysObjectID.0'] as $oid) {
-            $data = SnmpQuery::options(['-OUneb', '-Ih', '-m', '+SNMPv2-MIB'])->get($oid);
-            if ($data->getExitCode() === 0) {
-                $snmprecDataByContext[''][] = $this->convertSnmpToSnmprec($data);
-            }
-        }
-
-        $isRequerying = false;
-        $listener = function (SnmpQueryExecuted $event) use (&$snmprecDataByContext, $device, &$isRequerying): void {
-            if ($isRequerying || $event->response->getExitCode() !== 0) { // @phpstan-ignore booleanOr.leftAlwaysFalse
+        Event::listen(SnmpQueryExecuted::class, function (SnmpQueryExecuted $event) use (&$snmprecDataByContext, $device): void {
+            if ($this->isRequerying || $event->response->getExitCode() !== 0) {
                 return;
             }
 
-            foreach ($event->oids as $oid) {
-                $this->output->write(' ' . $oid);
+            if ($this->output->isVerbose()) {
+                foreach ($event->oids as $oid) {
+                    $this->output->writeln($oid);
+                }
             }
 
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
-            // If the captured response could not be parsed into snmprec lines (e.g. non-numeric OID format or missing type info),
-            // re-query the device with optimal options (-OUneb -Ih -m +MIB)
+            // Re-query if bulk response couldn't be parsed into numeric snmprec lines
             if (empty($parsed) && ! empty($event->oids)) {
-                $isRequerying = true;
+                $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
-                $isRequerying = false;
+                $this->isRequerying = false;
 
                 return;
             }
 
             if (! empty($parsed)) {
-                $snmprecDataByContext[$event->context][] = $parsed;
+                $snmprecDataByContext[$event->options->context][] = $parsed;
             }
-        };
-
-        $this->output->write(__('commands.dev:collect-snmprec.capturing_data'));
-
-        DeviceCache::setPrimary($device->device_id);
-
-        Event::listen(SnmpQueryExecuted::class, $listener);
+        });
 
         $previous_level = config('logging.channels.stdout.level');
         if (! Debug::isEnabled()) {
             config(['logging.channels.stdout.level' => 'emergency']);
         }
 
-        (new DiscoverDevice($device->device_id, $moduleList))->handle();
-        (new PollDevice($device->device_id, $moduleList))->handle();
-
-        config(['logging.channels.stdout.level' => $previous_level]);
-
-        Event::forget(SnmpQueryExecuted::class);
-
-        foreach ($snmprecDataByContext as $context => $snmprecData) {
-            $this->saveSnmprec($snmprecFile, $snmprecData, $context, $preferNew);
+        try {
+            $this->runWithProgress(function () use ($device, $moduleList): void {
+                new DiscoverDevice($device->device_id, $moduleList)->handle();
+                new PollDevice($device->device_id, $moduleList)->handle();
+            }, __('commands.dev:collect-snmprec.capturing_data'));
+        } finally {
+            config(['logging.channels.stdout.level' => $previous_level]);
+            Event::forget(SnmpQueryExecuted::class);
         }
+
+        return $this->saveSnmprec($snmprecFile, $snmprecDataByContext);
+    }
+
+    private function runWithProgress(\Closure $callback, string $message): mixed
+    {
+        if ($this->output->getVerbosity() === OutputInterface::VERBOSITY_QUIET) {
+            return $callback();
+        }
+
+        if ($this->output->isVerbose()) {
+            $this->line($message);
+
+            return $callback();
+        }
+
+        return spin($callback, $message);
     }
 
     /**
@@ -212,14 +297,14 @@ class DevCollectSnmprec extends LnmsCommand
      */
     private function requeryOids(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
     {
-        $mibOption = ! empty($event->mibs) ? '+' . implode(':', $event->mibs) : 'ALL';
+        $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
         foreach ($event->oids as $oid) {
             $query = SnmpQuery::device($device)
                 ->options($snmpOptions)
-                ->context($event->context)
-                ->mibDir($event->mibDir);
+                ->context($event->options->context)
+                ->mibDir(implode(':', $event->options->mibDirs));
 
             $data = match ($event->method) {
                 'snmpget' => $query->get($oid),
@@ -230,7 +315,7 @@ class DevCollectSnmprec extends LnmsCommand
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
                 if (! empty($reParsed)) {
-                    $snmprecDataByContext[$event->context][] = $reParsed;
+                    $snmprecDataByContext[$event->options->context][] = $reParsed;
                 }
             }
         }
@@ -242,17 +327,22 @@ class DevCollectSnmprec extends LnmsCommand
     private function convertSnmpToSnmprec(SnmpResponse $snmpData): array
     {
         $result = [];
+        $hexString = false;
 
-        foreach (explode(PHP_EOL, $snmpData->getRawWithoutBadLines()) as $line) {
-            if (empty($line)) {
+        foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
+            if ($line === '') {
                 continue;
             }
 
             if (preg_match('/^\.[.\d]+ =/', $line)) {
                 $parsed = $this->parseOidLine($line);
+                $hexString = $parsed !== null && preg_match('/^\.[.\d]+ = (Wrong Type \(should be [^)]+\): )?Hex-STRING:/', $line);
                 if ($parsed !== null) {
                     $result[] = $parsed;
                 }
+            } elseif ($hexString && preg_match('/^([\dA-Fa-f]{2} ?)+$/', $line)) {
+                // net-snmp wraps a Hex-STRING every 16 bytes, the next lines are more bytes, not text
+                $result[array_key_last($result)] .= str_replace(' ', '', $line);
             } else {
                 $this->appendContinuationLine($result, $line);
             }
@@ -270,7 +360,7 @@ class DevCollectSnmprec extends LnmsCommand
         $oid = ltrim($oid, '.');
         $rawData = trim($rawData);
 
-        if (empty($rawData) || $rawData == '""') {
+        if ($rawData === '' || $rawData === '""') {
             return "$oid|4|";
         }
 
@@ -281,7 +371,7 @@ class DevCollectSnmprec extends LnmsCommand
 
         $type = $this->getSnmprecType($rawType);
         if ($type === null) {
-            Log::debug('Skipped line, bad type: ' . $line);
+            Log::debug("Skipped line, bad type: $line");
 
             return null;
         }
@@ -313,9 +403,9 @@ class DevCollectSnmprec extends LnmsCommand
             return;
         }
 
-        [$oid, $type, $data] = array_pad(explode('|', (string) $result[$lastKey], 3), 3, '');
+        [$oid, $type, $data] = array_pad(explode('|', $result[$lastKey], 3), 3, '');
 
-        $result[$lastKey] = $type == '4x'
+        $result[$lastKey] = $type === '4x'
             ? $result[$lastKey] . bin2hex(PHP_EOL . $line)
             : "$oid|4x|" . bin2hex($data . PHP_EOL . $line);
     }
@@ -334,48 +424,60 @@ class DevCollectSnmprec extends LnmsCommand
             'Gauge32' => '66',
             'Opaque' => '68',
             'Counter64' => '70',
-            default => null
+            default => null,
         };
     }
 
     /**
-     * @param  array<int, array<int, string>>  $data
+     * Write the snmprec file and its @context files. They are rewritten, never merged with data from earlier runs.
+     *
+     * @param  array<string, array<int, array<int, string>>>  $dataByContext
+     * @return bool false when nothing was saved
      */
-    private function saveSnmprec(string $baseFile, array $data, ?string $context, bool $preferNew): void
+    private function saveSnmprec(string $baseFile, array $dataByContext): bool
     {
-        $filename = $baseFile;
+        $stem = str_replace('.snmprec', '', $baseFile);
+        $results = [];
+        foreach ($dataByContext as $context => $data) {
+            $filename = $context === '' ? $baseFile : "$stem@$context.snmprec";
 
-        if ($context) {
-            $filename = str_replace('.snmprec', '', $filename) . "@$context.snmprec";
+            // keyed by OID, the last value wins
+            $newData = [];
+            foreach (array_merge(...$data) as $line) {
+                $newData[explode('|', $line, 2)[0]] = $line;
+            }
+
+            $this->cleanSnmprecData($newData);
+            uksort($newData, fn ($a, $b): int => $this->compareOids((string) $a, (string) $b));
+
+            if ($newData !== []) {
+                $results[$filename] = $newData;
+            }
         }
 
-        $existingData = is_file($filename) ? $this->indexSnmprec(explode(PHP_EOL, file_get_contents($filename))) : [];
+        // keep the existing files when nothing was collected
+        if ($results === []) {
+            $this->error(__('commands.dev:collect-snmprec.no_data'));
 
-        $newData = [];
-        foreach ($data as $part) {
-            $newData = array_merge($newData, $this->indexSnmprec($part));
+            return false;
         }
 
-        $this->cleanSnmprecData($newData);
+        File::delete([$baseFile, ...(glob("$stem@*.snmprec") ?: [])]);
 
-        $results = $preferNew ? array_merge($existingData, $newData) : array_merge($newData, $existingData);
+        foreach ($results as $filename => $lines) {
+            if (file_put_contents($filename, implode(PHP_EOL, $lines) . PHP_EOL) === false) {
+                $this->error(__('commands.dev:collect-snmprec.save_failed', ['file' => $this->displayPath($filename)]));
 
-        uksort($results, fn ($a, $b) => $this->compareOids((string) $a, (string) $b));
+                return false;
+            }
 
-        if (empty($results)) {
-            $this->info(__('commands.dev:collect-snmprec.no_data', ['file' => $filename]));
-
-            return;
+            $this->newLine();
+            $this->info(__('commands.dev:collect-snmprec.saved_snmprec', ['file' => $this->displayPath($filename)]));
         }
 
-        $this->newLine();
-        $this->info(__('commands.dev:collect-snmprec.saved_snmprec', ['file' => $filename]));
-        file_put_contents($filename, implode(PHP_EOL, $results) . PHP_EOL);
+        return true;
     }
 
-    /**
-     * Compare two dotted-decimal OIDs numerically, segment by segment.
-     */
     private function compareOids(string $a, string $b): int
     {
         $aParts = explode('.', $a);
@@ -386,31 +488,13 @@ class DevCollectSnmprec extends LnmsCommand
                 return 1;
             }
 
-            $cmp = $part <=> $bParts[$index];
+            $cmp = (int) $part <=> (int) $bParts[$index];
             if ($cmp !== 0) {
                 return $cmp;
             }
         }
 
         return count($aParts) <=> count($bParts);
-    }
-
-    /**
-     * @param  array<int, string>  $snmprecData
-     * @return array<string, string>
-     */
-    private function indexSnmprec(array $snmprecData): array
-    {
-        $result = [];
-
-        foreach ($snmprecData as $line) {
-            if (! empty($line)) {
-                [$oid] = explode('|', (string) $line, 2);
-                $result[$oid] = $line;
-            }
-        }
-
-        return $result;
     }
 
     /**
@@ -434,7 +518,7 @@ class DevCollectSnmprec extends LnmsCommand
 
         foreach ($data as $oid => $oidData) {
             if (str_starts_with((string) $oid, '1.3.6.1.2.1.2.2.1.6.')) {
-                $parts = explode('|', (string) $oidData, 3);
+                $parts = explode('|', $oidData, 3);
                 $mac = Mac::parse($parts[2])->hex();
                 if ($mac) {
                     $parts[2] = $mac;
@@ -462,5 +546,123 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         return false;
+    }
+
+    /**
+     * @return Collection<int, string>|null
+     */
+    public function completeOptionValue(DynamicInputOption $option, string $current, ?InputInterface $input = null): ?Collection
+    {
+        return match ($option->getName()) {
+            'model' => $this->filterCompletions($this->fixtureModels(), $current),
+            'modules' => $this->filterCompletions(
+                array_values(array_unique(array_merge(
+                    array_keys(LibrenmsConfig::get('discovery_modules', [])),
+                    array_keys(LibrenmsConfig::get('poller_modules', [])),
+                ))),
+                $current,
+                commaDelimited: true
+            ),
+            default => null,
+        };
+    }
+
+    private function validateModel(string $model): ?string
+    {
+        return preg_match('/^[a-z0-9.+-]*$/', $model) ? null : __('commands.dev:collect-snmprec.model_invalid');
+    }
+
+    /**
+     * Ask for the model, suggesting the existing fixtures of the OS.
+     * Input may be a full fixture name (linksys_wrt54g), the bare OS for the base fixture (linksys),
+     * or just a model (wrt54g).
+     */
+    private function askModel(string $os): string
+    {
+        $fixtures = $this->fixtureNames()
+            ->filter(fn ($name): bool => ModuleTestHelper::extractVariant($name)[0] === $os)
+            ->values()
+            ->all();
+
+        if ($fixtures) {
+            $this->line(__('commands.dev:collect-snmprec.existing_fixtures', ['os' => $os]));
+            foreach ($fixtures as $fixture) {
+                $this->line("- $fixture.snmprec");
+            }
+            $this->newLine();
+        }
+
+        $toModel = function (string $value) use ($os): string {
+            // accept file names as listed (linksys_wrt54g.snmprec)
+            $value = preg_replace('/\.snmprec$/i', '', trim($value));
+            [$valueOs, $model] = ModuleTestHelper::extractVariant($value);
+
+            return strtolower(strcasecmp($valueOs, $os) === 0 ? $model : $value);
+        };
+
+        // suggest bare models, with the OS name standing in for the base fixture
+        $suggestions = array_map(function (string $fixture) use ($os) {
+            $model = ModuleTestHelper::extractVariant($fixture)[1];
+
+            return $model === '' ? $os : $model;
+        }, $fixtures);
+
+        return $toModel(suggest(
+            label: __('commands.dev:collect-snmprec.ask_model'),
+            options: fn (string $value) => $this->filterCompletions($suggestions, $value)->all(),
+            required: true,
+            validate: fn (string $value): ?string => $this->validateModel($toModel($value)),
+            hint: __('commands.dev:collect-snmprec.ask_model_hint', ['os' => $os]),
+        ));
+    }
+
+    /**
+     * Fixture names in tests/snmpsim without extension or @context
+     *
+     * @return Collection<int, string>
+     */
+    private function fixtureNames(): Collection
+    {
+        return collect(glob(base_path('tests/snmpsim/*.snmprec')))
+            ->map(fn ($file): string => explode('@', basename($file, '.snmprec'), 2)[0])
+            ->unique()
+            ->sort()
+            ->values();
+    }
+
+    /**
+     * Models of the existing fixtures
+     *
+     * @return array<int, string>
+     */
+    private function fixtureModels(): array
+    {
+        return $this->fixtureNames()
+            ->map(fn ($name): string => ModuleTestHelper::extractVariant($name)[1])
+            ->filter(fn ($model): bool => $model !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<int, string>  $values
+     * @return Collection<int, string>
+     */
+    private function filterCompletions(array $values, string $current, bool $commaDelimited = false): Collection
+    {
+        $prefix = '';
+        $partial = $current;
+        if ($commaDelimited && str_contains($current, ',')) {
+            $position = strrpos($current, ',') + 1;
+            $prefix = substr($current, 0, $position);
+            $partial = substr($current, $position);
+        }
+
+        return collect($values)
+            ->filter(fn ($value): bool => stripos((string) $value, $partial) === 0)
+            ->map(fn ($value): string => $prefix . $value)
+            ->sort()
+            ->values();
     }
 }

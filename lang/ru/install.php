@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'checks' => [
         'comment' => 'Комментарий',
@@ -27,14 +29,12 @@ return [
         'config_not_required' => 'Этот файл не требуется. Вот значение по умолчанию.',
         'config_not_written' => 'Не удалось записать config.php',
         'config_written' => 'Файл config.php записан',
-        'copied' => 'Скопировано в буфер обмена',
         'dashboard' => 'Панель управления',
         'env_manual' => 'Обновите вручную :file с следующим содержимым',
         'env_not_written' => 'Не удалось записать файл .env',
         'env_written' => 'Файл .env записан',
         'failed' => 'Не удалось сохранить .env',
         'finish' => 'Завершить установку',
-        'manual_copy' => 'Нажмите Ctrl-C для копирования',
         'retry' => 'Повторить',
         'settings' => 'Дополнительные настройки',
         'success' => 'Установка завершена',

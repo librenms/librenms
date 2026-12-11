@@ -15,7 +15,7 @@
             <ul class="nav navbar-nav">
 {{-- Overview --}}
                 <li class="dropdown">
-                    <a href="{{ url('overview') }}" class="dropdown-toggle" data-hover="dropdown"
+                    <a href="{{ route('overview') }}" class="dropdown-toggle" data-hover="dropdown"
                        data-toggle="dropdown"><i class="fa fa-home fa-fw fa-lg fa-nav-icons"
                                                  aria-hidden="true"></i> <span
                             class="tw:md:hidden tw:2xl:inline-block">{{ __('Overview') }}</span></a>
@@ -26,6 +26,7 @@
                                 @foreach($dashboards as $dashboard)
                                 <li><a href="{{ route('overview', ['dashboard' => $dashboard->dashboard_id]) }}"><i class="fa fa-tv fa-fw fa-lg" aria-hidden="true"></i> {{ $dashboard->dashboard_name }}</a></li>
                                 @endforeach
+                                @if($is_dashboard)
                                 <li role="presentation" class="divider"></li>
                                 <li>
                                     <a onclick="toggleDashboardEditor()">
@@ -33,9 +34,14 @@
                                         <span id="toggle-dashboard-editor-text">@if ($hide_dashboard_editor) {{ __('Show Dashboard Editor') }} @else {{ __('Hide Dashboard Editor') }}@endif</span>
                                     </a>
                                 </li>
+                                @endif
                             </ul>
                         </li>
                         <li role="presentation" class="divider"></li>
+                        @can('viewAny', \App\Models\Port::class)
+                        <li><a href="{{ route('search') }}"><i class="fa fa-magnifying-glass fa-fw fa-lg" aria-hidden="true"></i> {{ __('search.title') }}</a></li>
+                        <li role="presentation" class="divider"></li>
+                        @endcan
                         @if(Gate::allows('plugin.admin') || $has_v1_plugins || $has_v2_plugins)
                         <li class="dropdown-submenu">
                             <a><i class="fa fa-plug fa-fw fa-lg" aria-hidden="true"></i> {{ __('Plugins') }}</a>
@@ -62,7 +68,7 @@
                                                                aria-hidden="true"></i> {{ __('Tools') }}</a>
                             <ul class="dropdown-menu">
                                 @can('tools.ripe')
-                                <li><a href="{{ url('ripenccapi') }}"><i class="fa fa-star fa-fw fa-lg"
+                                <li><a href="{{ route('tool.ripe') }}"><i class="fa fa-star fa-fw fa-lg"
                                                                          aria-hidden="true"></i> {{ __('RIPE NCC API') }}
                                     </a></li>
                                 @endcan
@@ -79,53 +85,36 @@
                                     @endcan
                                 @endconfig
                                 @config('oxidized.enabled')
-                                <li><a href="{{ url('oxidized') }}"><i class="fa fa-stack-overflow fa-fw fa-lg"
+                                <li><a href="{{ route('oxidized') }}"><i class="fa fa-stack-overflow fa-fw fa-lg"
                                                                        aria-hidden="true"></i> {{ __('Oxidized') }}</a>
                                 </li>
                                 @endconfig
                                 @can('viewAny', \App\Models\SslCertificate::class)
-                                <li><a href="{{ url('ssl-certificates') }}"><i class="fa fa-lock fa-fw fa-lg fa-nav-icons"
+                                <li><a href="{{ route('ssl-certificates.index') }}"><i class="fa fa-lock fa-fw fa-lg fa-nav-icons"
                                     aria-hidden="true"></i> {{ __('SSL Certificates') }}</a>
                                 </li>
                                 @endcan
                             </ul>
                         </li>
                         <li role="presentation" class="divider"></li>
-                        <li><a href="{{ url('eventlog') }}"><i class="fa fa-bookmark fa-fw fa-lg"
+                        <li><a href="{{ route('eventlog') }}"><i class="fa fa-bookmark fa-fw fa-lg"
                                                                aria-hidden="true"></i> {{ __('Eventlog') }}</a></li>
                         @config('enable_syslog')
-                        <li><a href="{{ url('syslog') }}"><i class="fa fa-clone fa-fw fa-lg"
+                        <li><a href="{{ route('syslog') }}"><i class="fa fa-clone fa-fw fa-lg"
                                                              aria-hidden="true"></i> {{ __('syslog.title') }}</a></li>
                         @endconfig
                         @config('graylog.server')
-                        <li><a href="{{ url('graylog') }}"><i class="fa fa-clone fa-fw fa-lg"
+                        <li><a href="{{ route('graylog') }}"><i class="fa fa-clone fa-fw fa-lg"
                                                               aria-hidden="true"></i> {{ __('Graylog') }}</a></li>
                         @endconfig
 
                         <li><a href="{{ route('inventory') }}"><i class="fa fa-cube fa-fw fa-lg"
                                                                 aria-hidden="true"></i> {{ __('Inventory') }}</a></li>
-                        @if($package_count)
-                            <li><a href="{{ url('search/search=packages') }}"><i class="fa fa-archive fa-fw fa-lg"
-                                                                                 aria-hidden="true"></i> {{ __('Packages') }}
+                        @if($has_packages)
+                            <li><a href="{{ route('packages.index') }}"><i class="fa fa-archive fa-fw fa-lg"
+                                                                          aria-hidden="true"></i> {{ __('Packages') }}
                                 </a></li>
                         @endif
-
-                        <li role="presentation" class="divider"></li>
-                        <li><a href="{{ url('search/search=ipv4') }}"><i class="fa fa-search fa-fw fa-lg"
-                                                                         aria-hidden="true"></i> {{ __('IPv4 Address') }}
-                            </a></li>
-                        <li><a href="{{ url('search/search=ipv6') }}"><i class="fa fa-search fa-fw fa-lg"
-                                                                         aria-hidden="true"></i> {{ __('IPv6 Address') }}
-                            </a></li>
-                        <li><a href="{{ url('search/search=mac') }}"><i class="fa fa-search fa-fw fa-lg"
-                                                                        aria-hidden="true"></i> {{ __('MAC Address') }}</a>
-                        </li>
-                        <li><a href="{{ url('search/search=arp') }}"><i class="fa fa-search fa-fw fa-lg"
-                                                                        aria-hidden="true"></i> {{ __('ARP Tables') }}</a>
-                        </li>
-                        <li><a href="{{ url('search/search=fdb') }}"><i class="fa fa-search fa-fw fa-lg"
-                                                                        aria-hidden="true"></i> {{ __('FDB Tables') }}</a>
-                        </li>
                     </ul>
                 </li>
 {{-- Devices --}}
@@ -142,7 +131,7 @@
                         @if($device_types->isNotEmpty())
                         <ul class="dropdown-menu scrollable-menu">
                         @foreach($device_types as $type => $icon)
-                            <li><a href="{{ route('devices', ['filter' => ['type' => ['eq' => $type]]]) }}"><i class="fa fa-{{ $icon }} fa-fw fa-lg" aria-hidden="true"></i> {{ ucfirst($type) }}</a></li>
+                            <li><a href="{{ route('devices', ['filter' => ['type' => ['eq' => $type]]]) }}"><i class="fa fa-{{ $icon }} fa-fw fa-lg" aria-hidden="true"></i> {{ \LibreNMS\Enum\DeviceType::labelFor($type) }}</a></li>
                         @endforeach
                         </ul>
                         @endif
@@ -163,9 +152,9 @@
                     @can('viewAny', \App\Models\Location::class)
                     @if($locations->isNotEmpty())
                         <li class="dropdown-submenu">
-                            <a href="{{ url('locations') }}"><i class="fa fa-map-marker fa-fw fa-lg" aria-hidden="true"></i> {{ __('Geo Locations') }}</a>
+                            <a href="{{ route('locations.index') }}"><i class="fa fa-map-marker fa-fw fa-lg" aria-hidden="true"></i> {{ __('Geo Locations') }}</a>
                             <ul class="dropdown-menu scrollable-menu">
-                                <li><a href="{{ url('locations') }}"><i class="fa fa-map-marker fa-fw fa-lg" aria-hidden="true"></i> {{ __('All Locations') }}</a></li>
+                                <li><a href="{{ route('locations.index') }}"><i class="fa fa-map-marker fa-fw fa-lg" aria-hidden="true"></i> {{ __('All Locations') }}</a></li>
                             @foreach($locations as $location)
                                     <li><a href="{{ route('devices', ['filter' => ['location_id' => ['eq' => $location->id]]]) }}"><i class="fa fa-building fa-fw fa-lg" aria-hidden="true"></i> {{ $location->display() }}</a></li>
                             @endforeach
@@ -182,22 +171,26 @@
                         <li role="presentation" class="divider"></li>
                         @endif
                         @can('viewAny', \App\Models\DeviceGroup::class)
-                            <li><a href="{{ url('device-groups') }}"><i class="fa fa-th fa-fw fa-lg"
+                            <li><a href="{{ route('device-groups.index') }}"><i class="fa fa-th fa-fw fa-lg"
                                                                         aria-hidden="true"></i> {{ __('Manage Groups') }}
                                 </a></li>
                         @endcan
                         @can('device.update')
-                        <li><a href="{{ url('device-dependencies') }}"><i class="fa fa-group fa-fw fa-lg"></i> {{ __('Device Dependencies') }}</a></li>
+                        <li><a href="{{ route('device-dependencies.index') }}"><i class="fa fa-group fa-fw fa-lg"></i> {{ __('Device Dependencies') }}</a></li>
                         @endcan
                         @if($show_vmwinfo)
-                            <li><a href="{{ url('vminfo') }}"><i
+                            <li><a href="{{ route('vminfo.index') }}"><i
                                         class="fa fa-cog fa-fw fa-lg"></i> {{ __('Virtual Machines') }}</a></li>
+                        @endif
+                        @if($show_vulnerabilities)
+                            <li><a href="{{ route('vulnerabilities.index') }}"><i
+                                        class="fa fa-shield fa-fw fa-lg"></i> {{ __('Vulnerabilities') }}</a></li>
                         @endif
                         @canany(['device.create', 'device.delete'])
                         <li role="presentation" class="divider"></li>
                         @endcanany
                         @can('device.create')
-                        <li><a href="{{ url('addhost') }}"><i class="fa fa-plus fa-fw fa-lg"
+                        <li><a href="{{ route('device.add') }}"><i class="fa fa-plus fa-fw fa-lg"
                                                               aria-hidden="true"></i> {{ __('Add Device') }}</a></li>
                         @endcan
                         @can('device.delete')
@@ -209,16 +202,16 @@
             @endif
 {{-- Maps --}}
                 <li class="dropdown">
-                    <a href="{{ url('services') }}" class="dropdown-toggle" data-hover="dropdown"
+                    <a href="{{ route('services.index') }}" class="dropdown-toggle" data-hover="dropdown"
                        data-toggle="dropdown"><i class="fa fa-map fa-fw fa-lg fa-nav-icons"
                                                  aria-hidden="true"></i> <span
                             class="tw:md:hidden tw:lg:inline-block">{{ __('Maps') }}</span></a>
                     <ul class="dropdown-menu">
-                        <li><a href="{{ url('availability-map') }}"><i class="fa fa-arrow-circle-up fa-fw fa-lg"
+                        <li><a href="{{ route('maps.availability') }}"><i class="fa fa-arrow-circle-up fa-fw fa-lg"
                                                                        aria-hidden="true"></i> {{ __('Availability') }}
                             </a></li>
                         @if($device_dependencies)
-                        <li><a href="{{ url('maps/devicedependency') }}"><i class="fa fa-chain fa-fw fa-lg"
+                        <li><a href="{{ route('maps.devicedependency') }}"><i class="fa fa-chain fa-fw fa-lg"
                                                                             aria-hidden="true"></i> {{ __('Device Dependency') }}</a></li>
                         @endif
                         @if($device_group_dependencies)
@@ -227,17 +220,17 @@
                                 </a>
                                 <ul class="dropdown-menu scrollable-menu">
                                     @foreach($device_groups as $group)
-                                        <li><a href="{{ url("maps/devicedependency?group=$group->id") }}" title="{{ $group->desc }}"><i class="fa fa-chain fa-fw fa-lg" aria-hidden="true"></i>
+                                        <li><a href="{{ route('maps.devicedependency', ['group' => $group->id]) }}" title="{{ $group->desc }}"><i class="fa fa-chain fa-fw fa-lg" aria-hidden="true"></i>
                                                 {{ ucfirst($group->name) }}
                                             </a></li>
                                     @endforeach
                                 </ul></li>
                         @endif
                         @if($links)
-                        <li><a href="{{ url('map') }}"><i class="fa fa-sitemap fa-fw fa-lg"
+                        <li><a href="{{ route('maps.network') }}"><i class="fa fa-sitemap fa-fw fa-lg"
                                                           aria-hidden="true"></i> {{ __('Network') }}</a></li>
                         @endif
-                        <li><a href="{{ url('fullscreenmap') }}"><i class="fa fa-expand fa-fw fa-lg"
+                        <li><a href="{{ route('maps.fullscreen') }}"><i class="fa fa-expand fa-fw fa-lg"
                                                                     aria-hidden="true"></i> {{ __('Geographical') }}
                             </a></li>
                         <li><a href="{{ route('maps.custom.index') }}">
@@ -249,7 +242,7 @@
                                 </a>
                                 <ul class="dropdown-menu scrollable-menu">
                                     @foreach($device_groups as $group)
-                                        <li><a href="{{ url("map/group=$group->id") }}" title="{{ $group->desc }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i>
+                                        <li><a href="{{ route('maps.network', ['group' => $group->id]) }}" title="{{ $group->desc }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i>
                                                 {{ ucfirst($group->name) }}
                                             </a></li>
                                     @endforeach
@@ -336,15 +329,17 @@
                         @endcan
 
                         @can('viewAny', \App\Models\Bill::class)
-                        <li><a href="{{ url('bills') }}"><i class="fa fa-money fa-fw fa-lg"
+                        <li><a href="{{ route('bills.index') }}"><i class="fa fa-money fa-fw fa-lg"
                                                             aria-hidden="true"></i> {{ __('Traffic Bills') }}</a></li>
                         @endCan
 
-                        @if($port_counts['pseudowire'] > 0)
-                            <li><a href="{{ url('pseudowires') }}"><i class="fa fa-arrows-alt fa-fw fa-lg"
-                                                                      aria-hidden="true"></i> {{ __('Pseudowires') }}</a>
-                            </li>
-                        @endif
+                        @can('viewAny', \App\Models\Pseudowire::class)
+                            @if($port_counts['pseudowire'] > 0)
+                                <li><a href="{{ route('pseudowires') }}"><i class="fa fa-arrows-alt fa-fw fa-lg"
+                                                                          aria-hidden="true"></i> {{ __('Pseudowires') }}</a>
+                                </li>
+                            @endif
+                        @endcan
 
                         @can('viewAny', \App\Models\Port::class)
                             <li><a href="{{ route('port-security.index') }}"><i class="fa fa-shield fa-fw fa-lg"
@@ -353,14 +348,14 @@
 
                             @if($port_nac)
                                 <li role="presentation" class="divider"></li>
-                                <li><a href="{{ url('nac') }}"><i class="fa fa-lock fa-fw fa-lg"
+                                <li><a href="{{ route('nac') }}"><i class="fa fa-lock fa-fw fa-lg"
                                                                   aria-hidden="true"></i> NAC</a></li>
                             @endif
 
                             @if($port_groups_exist)
                                 <li role="presentation" class="divider"></li>
                                 @config('int_customers')
-                                <li><a href="{{ url('customers') }}"><i class="fa fa-users fa-fw fa-lg"
+                                <li><a href="{{ route('customers') }}"><i class="fa fa-users fa-fw fa-lg"
                                                                         aria-hidden="true"></i> {{ __('Customers') }}</a>
                                 </li>
                                 @endconfig
@@ -390,17 +385,17 @@
                                 </li>
                                 @endconfig
                                 @foreach($custom_port_descr as $custom_descr)
-                                    <li><a href="{{ route('porttype.graph', [urlencode($custom_descr['name'])]) }}"><i class="fa {{$custom_descr['icon']}} fa-fw fa-lg" aria-hidden="true"></i> {{ ucwords($custom_descr['name']) }}</a></li>
+                                    <li><a href="{{ route('porttype.graph', [$custom_descr['name']]) }}"><i class="fa {{$custom_descr['icon']}} fa-fw fa-lg" aria-hidden="true"></i> {{ ucwords($custom_descr['name']) }}</a></li>
                                 @endforeach
                             @endif
 
                             <li role="presentation" class="divider"></li>
                             @can('manage', \App\Models\PortGroup::class)
-                            <li><a href="{{ url('port-groups') }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i> {{ __('Manage Groups') }} </a></li>
+                            <li><a href="{{ route('port-groups.index') }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i> {{ __('Manage Groups') }} </a></li>
                             @endcan
                             @if($port_groups->isNotEmpty())
                                 <li class="dropdown-submenu">
-                                <a href="{{ url('port-groups') }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i> {{ __('Port Groups') }}</a>
+                                <a href="{{ route('port-groups.index') }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i> {{ __('Port Groups') }}</a>
                                 <ul class="dropdown-menu scrollable-menu">
                                 @foreach($port_groups as $group)
                                     <li><a href="{{ route('ports', ['filter' => ['groups.id' => ['eq' => $group->id]]]) }}" title="{{ $group->desc }}"><i class="fa fa-th fa-fw fa-lg" aria-hidden="true"></i> {{ ucfirst($group->name) }}</a></li>
@@ -439,28 +434,28 @@
 {{-- Sensors --}}
                 @if($show_health_menu)
                 <li class="dropdown">
-                    <a href="{{ url('health') }}" class="dropdown-toggle" data-hover="dropdown"
+                    <a href="{{ route('sensor.index') }}" class="dropdown-toggle" data-hover="dropdown"
                        data-toggle="dropdown"><i class="fa fa-heartbeat fa-fw fa-lg fa-nav-icons"
                                                  aria-hidden="true"></i> <span class="tw:md:hidden tw:lg:inline-block">{{ __('Health') }}</span></a>
                     <ul class="dropdown-menu">
                         @can('viewAny', \App\Models\Sensor::class)
-                        <li><a href="{{ url('health/metric=all?status=alert') }}"><i class="fas fa-bell fa-fw fa-lg"
+                        <li><a href="{{ route('sensor.index', ['metric' => 'all', 'status' => 'alert']) }}"><i class="fas fa-bell fa-fw fa-lg"
                                                                             aria-hidden="true"></i> {{ __('Alerts') }}</a>
                         </li>
                         <li role="presentation" class="divider"></li>
                         @endcan
                         @can('viewAny', \App\Models\Mempool::class)
-                        <li><a href="{{ url('health/metric=mempool') }}"><i class="fas fa-memory fa-fw fa-lg"
+                        <li><a href="{{ route('sensor.index', ['metric' => 'mempool']) }}"><i class="fas fa-memory fa-fw fa-lg"
                                                                             aria-hidden="true"></i> {{ __('Memory') }}</a>
                         </li>
                         @endcan
                         @can('viewAny', \App\Models\Processor::class)
-                        <li><a href="{{ url('health/metric=processor') }}"><i class="fa fa-microchip fa-fw fa-lg"
+                        <li><a href="{{ route('sensor.index', ['metric' => 'processor']) }}"><i class="fa fa-microchip fa-fw fa-lg"
                                                                               aria-hidden="true"></i> {{ __('Processor') }}
                             </a></li>
                         @endcan
                         @can('viewAny', \App\Models\Storage::class)
-                        <li><a href="{{ url('health/metric=storage') }}"><i class="fa fa-database fa-fw fa-lg"
+                        <li><a href="{{ route('sensor.index', ['metric' => 'storage']) }}"><i class="fa fa-database fa-fw fa-lg"
                                                                             aria-hidden="true"></i> {{ __('Storage') }}</a>
                         </li>
                         @endcan
@@ -471,7 +466,7 @@
                                 @if($loop->first)
                                     <li role="presentation" class="divider"></li>
                                 @endif
-                                <li><a href="{{ url('health/metric=' . $sensor_menu_entry['class']) }}"><i class="fa fa-{{ $sensor_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $sensor_menu_entry['descr'] }}</a></li>
+                                <li><a href="{{ route('sensor.index', ['metric' => $sensor_menu_entry['class']]) }}"><i class="fa fa-{{ $sensor_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $sensor_menu_entry['descr'] }}</a></li>
                             @endforeach
                         @endforeach
                         @endcan
@@ -482,13 +477,13 @@
                 @can('viewAny', \App\Models\WirelessSensor::class)
                 @if($wireless_menu->isNotEmpty())
                     <li class="dropdown">
-                        <a href="{{ url('wireless') }}" class="dropdown-toggle" data-hover="dropdown"
+                        <a href="{{ route('wireless.index') }}" class="dropdown-toggle" data-hover="dropdown"
                            data-toggle="dropdown"><i class="fa fa-wifi fa-fw fa-lg fa-nav-icons"
                                                      aria-hidden="true"></i> <span
                                 class="tw:md:hidden tw:2xl:inline-block">{{ __('wireless.title') }}</span></a>
                         <ul class="dropdown-menu">
                         @foreach($wireless_menu as $wireless_menu_entry)
-                                <li><a href="{{ url('wireless/metric=' . $wireless_menu_entry->sensor_class->value) }}"><i class="fa fa-{{ $wireless_menu_entry->icon() }} fa-fw fa-lg" aria-hidden="true"></i> {{ $wireless_menu_entry->classDescr() }}</a></li>
+                                <li><a href="{{ route('wireless.index', ['metric' => $wireless_menu_entry['class']]) }}"><i class="fa fa-{{ $wireless_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $wireless_menu_entry['descr'] }}</a></li>
                         @endforeach
                         </ul>
                     </li>
@@ -498,12 +493,12 @@
         @config('show_services')
             @can('viewAny', \App\Models\Service::class)
             <li class="dropdown">
-                <a href="{{ url('services') }}" class="dropdown-toggle" data-hover="dropdown"
+                <a href="{{ route('services.index') }}" class="dropdown-toggle" data-hover="dropdown"
                    data-toggle="dropdown"><i class="fa fa-cogs fa-fw fa-lg fa-nav-icons"
                                              aria-hidden="true"></i> <span
                         class="tw:md:hidden tw:2xl:inline-block">{{ __('Services') }}</span></a>
                 <ul class="dropdown-menu">
-                    <li><a href="{{ url('services') }}"><i class="fa fa-cogs fa-fw fa-lg" aria-hidden="true"></i> {{ __('All Services') }}</a>
+                    <li><a href="{{ route('services.index') }}"><i class="fa fa-cogs fa-fw fa-lg" aria-hidden="true"></i> {{ __('All Services') }}</a>
                     </li>
                     @can('viewAny', \App\Models\ServiceTemplate::class)
                     <li><a href="{{ route('services.templates.index') }}"><span class="fa-stack" aria-hidden="true" style="font-size: 12px">
@@ -515,13 +510,13 @@
                     @if($service_counts['warning'] || $service_counts['critical'])
                         <li role="presentation" class="divider"></li>
                         @if($service_counts['warning'])
-                            <li><a href="{{ url('services/state=warning') }}"><i
+                            <li><a href="{{ route('services.index', ['state' => 'warning']) }}"><i
                                         class="fa fa-bell text-warning fa-fw fa-lg"
                                         aria-hidden="true"></i> {{ __('Warning :service_count', ['service_count' => $service_counts['warning']]) }}
                                 </a></li>
                         @endif
                         @if($service_counts['critical'])
-                            <li><a href="{{ url('services/state=critical') }}"><i
+                            <li><a href="{{ route('services.index', ['state' => 'critical']) }}"><i
                                         class="fa fa-bell text-danger fa-fw fa-lg"
                                         aria-hidden="true"></i> {{ __('Critical :service_count', ['service_count' => $service_counts['critical']]) }}
                                 </a></li>
@@ -529,7 +524,7 @@
                     @endif
                     @can('service.create')
                     <li role="presentation" class="divider"></li>
-                    <li><a href="{{ url('addsrv') }}"><i class="fa fa-plus fa-fw fa-lg"
+                    <li><a href="{{ route('services.index') }}#create-service"><i class="fa fa-plus fa-fw fa-lg"
                                                          aria-hidden="true"></i> {{ __('Add Service') }}</a></li>
                     @endcan
                 </ul>
@@ -539,25 +534,26 @@
 {{-- App --}}
                 @if(Gate::allows('viewAny', \App\Models\Application::class) && $app_menu->isNotEmpty())
                     <li class="dropdown">
-                        <a href="{{ url('apps') }}" class="dropdown-toggle" data-hover="dropdown"
+                        <a href="{{ route('apps.index') }}" class="dropdown-toggle" data-hover="dropdown"
                            data-toggle="dropdown"><i class="fa fa-tasks fa-fw fa-lg fa-nav-icons"
                                                      aria-hidden="true"></i> <span
                                 class="tw:md:hidden tw:2xl:inline-block">{{ __('Apps') }}</span></a>
                         <ul class="dropdown-menu">
-                            <li><a href="{{ url('apps') }}"><i class="fa fa-object-group fa-fw fa-lg"
+                            <li><a href="{{ route('apps.index') }}"><i class="fa fa-object-group fa-fw fa-lg"
                                                                aria-hidden="true"></i> {{ __('Overview') }}</a></li>
                             @foreach($app_menu as $app_type => $app_instances)
-                                @if($app_instances->filter->app_instance->isNotEmpty())
+                                @php($instances = $app_instances->pluck('app_instance')->filter(fn ($instance) => filled($instance))->unique())
+                                @if($instances->isNotEmpty())
                                     <li class="dropdown-submenu">
-                                        <a href="{{ url('apps/app=' . $app_type) }}"><i class="fa fa-server fa-fw fa-lg" aria-hidden="true"></i> {{ $app_instances->first()->displayName() }}</a>
+                                        <a href="{{ route('apps.index', ['app' => $app_type]) }}"><i class="fa fa-server fa-fw fa-lg" aria-hidden="true"></i> {{ $app_instances->first()->displayName() }}</a>
                                         <ul class="dropdown-menu scrollable-menu">
-                                            @foreach($app_instances as $app_instance)
-                                            <li><a href="{{ url("apps/app=$app_type/instance=$app_instance->app_instance") }}"><i class="fa fa-angle-double-right fa-fw fa-lg" aria-hidden="true"></i> {{ ucfirst($app_instance->app_instance) }}</a></li>
+                                            @foreach($instances as $instance)
+                                                <li><a href="{{ route('apps.index', ['app' => $app_type, 'instance' => $instance]) }}"><i class="fa fa-angle-double-right fa-fw fa-lg" aria-hidden="true"></i> {{ $instance }}</a></li>
                                             @endforeach
                                         </ul>
                                     </li>
                                 @else
-                                    <li><a href="{{ url('apps/app=' . $app_type) }}"><i class="fa fa-angle-double-right fa-fw fa-lg" aria-hidden="true"></i> {{ $app_instances->first()->displayName() }}</a></li>
+                                    <li><a href="{{ route('apps.index', ['app' => $app_type]) }}"><i class="fa fa-angle-double-right fa-fw fa-lg" aria-hidden="true"></i> {{ $app_instances->first()->displayName() }}</a></li>
                                 @endif
                             @endforeach
                         </ul>
@@ -566,7 +562,7 @@
 {{-- Routing --}}
                 @if($routing_menu)
                     <li class="dropdown">
-                        <a href="{{ url('routing') }}" class="dropdown-toggle" data-hover="dropdown"
+                        <a href="{{ route('routing.index') }}" class="dropdown-toggle" data-hover="dropdown"
                            data-toggle="dropdown"><i class="fa fa-random fa-fw fa-lg fa-nav-icons"
                                                      aria-hidden="true"></i> <span
                                 class="tw:md:hidden tw:2xl:inline-block">{{ __('Routing') }}</span></a>
@@ -576,13 +572,13 @@
                                 <li role="presentation" class="divider"></li>
                             @endif
                             @foreach($routing_menu_group as $routing_menu_entry)
-                                <li><a href="{{ url('routing/protocol=' . $routing_menu_entry['url']) }}"><i class="fa fa-{{ $routing_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $routing_menu_entry['text'] }}</a></li>
+                                <li><a href="{{ $routing_menu_entry['url'] }}"><i class="fa fa-{{ $routing_menu_entry['icon'] }} fa-fw fa-lg" aria-hidden="true"></i> {{ $routing_menu_entry['text'] }}</a></li>
                             @endforeach
                         @endforeach
 
                         @if($bgp_alerts)
                             <li role="presentation" class="divider"></li>
-                                <li><a href="{{ url('routing/protocol=bgp/adminstatus=start/state=down') }}"><i
+                                <li><a href="{{ route('routing.bgp', ['adminstatus' => 'start', 'state' => 'down']) }}"><i
                                             class="fa fa-exclamation-circle fa-fw fa-lg"
                                             aria-hidden="true"></i> {{ __('Alerted BGP :alert_count', ['alert_count' => $bgp_alerts]) }}
                                     </a></li>
@@ -590,7 +586,7 @@
                         @can('peering-db.view')
                             @if($show_peeringdb)
                                 <li role="presentation" class="divider"></li>
-                                <li><a href="{{ url('peering') }}"><i class="fa fa-hand-o-right fa-fw fa-lg"
+                                <li><a href="{{ route('peering.index') }}"><i class="fa fa-hand-o-right fa-fw fa-lg"
                                                                       aria-hidden="true"></i> {{ __('PeeringDB') }}</a>
                                 </li>
                             @endif
@@ -601,24 +597,24 @@
 {{-- Alerts --}}
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown">
-                        <i class="fa fa-exclamation-circle text-{{ $alert_menu_class }} fa-fw fa-lg" aria-hidden="true"></i>
-                    @if ($alert_count > 0)<span class="badge badge-navbar-user count-notif badge-{{ $alert_menu_class }}">{{ $alert_count }}</span>@endif
-                    <span class="tw:md:hidden tw:2xl:inline-block">{{ __('Alerts') }}</span>
+                        <i class="fa fa-exclamation-circle text-{{ $alert_menu_class }} fa-fw fa-lg" aria-hidden="true"></i> {{ __('Alerts') }}
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a href="{{ url('alerts') }}"><i class="fa fa-bell fa-fw fa-lg"
-                                                             aria-hidden="true"></i> {{ __('Notifications') }}</a></li>
-                        @can('viewAny', \App\Models\AlertLog::class)
-                        <li><a href="{{ url('alert-log') }}"><i class="fa fa-file-text fa-fw fa-lg"
-                                                                aria-hidden="true"></i> {{ __('Alert History') }}</a></li>
+                        @can('viewAny', \App\Models\Alert::class)
+                        <li><a href="{{ route('faults') }}"><i class="fa fa-bell fa-fw fa-lg"
+                                                             aria-hidden="true"></i> {{ __('Faults') }}</a></li>
                         @endcan
-                        <li><a href="{{ url('alert-stats') }}"><i class="fa fa-bar-chart fa-fw fa-lg"
-                                                                  aria-hidden="true"></i> {{ __('Statistics') }}</a></li>
+                        @can('viewAny', \App\Models\AlertLog::class)
+                        <li><a href="{{ route('alert-log') }}"><i class="fa fa-file-text fa-fw fa-lg"
+                                                                aria-hidden="true"></i> {{ __('Alert History') }}</a></li>
+                        <li><a href="{{ route('alert-stats') }}"><i class="fa fa-bar-chart fa-fw fa-lg"
+                                                                      aria-hidden="true"></i> {{ __('Statistics') }}</a></li>
+                        @endcan
                         @if($show_alert_divider)
                         <li role="presentation" class="divider"></li>
                         @endif
                         @can('viewAny', \App\Models\AlertRule::class)
-                        <li><a href="{{ url('alert-rules') }}"><i class="fa fa-list fa-fw fa-lg"
+                        <li><a href="{{ route('alert-rules.index') }}"><i class="fa fa-list fa-fw fa-lg"
                                                                   aria-hidden="true"></i> {{ __('Alert Rules') }}</a></li>
                         @endcan
                         @can('viewAny', \App\Models\AlertOperation::class)
@@ -626,17 +622,17 @@
                                                                        aria-hidden="true"></i> {{ __('Operations') }}</a></li>
                         @endcan
                         @can('viewAny', \App\Models\AlertSchedule::class)
-                        <li><a href="{{ url('alert-schedule') }}"><i class="fa fa-calendar fa-fw fa-lg"
+                        <li><a href="{{ route('alert-schedule.index') }}"><i class="fa fa-calendar fa-fw fa-lg"
                                                                      aria-hidden="true"></i> {{ __('Scheduled Maintenance') }}
                             </a></li>
                         @endcan
                         @can('viewAny', \App\Models\AlertTemplate::class)
-                        <li><a href="{{ url('templates') }}"><i class="fa fa-file fa-fw fa-lg"
+                        <li><a href="{{ route('alert-templates.index') }}"><i class="fa fa-file fa-fw fa-lg"
                                                                 aria-hidden="true"></i> {{ __('Alert Templates') }}</a>
                         </li>
                         @endcan
                         @can('viewAny', \App\Models\AlertTransport::class)
-                        <li><a href="{{ url('alert-transports') }}"><i class="fa fa-bus fa-fw fa-lg"
+                        <li><a href="{{ route('alert-transports.index') }}"><i class="fa fa-bus fa-fw fa-lg"
                                                                        aria-hidden="true"></i> {{ __('Alert Transports') }}
                             </a></li>
                         @endcan
@@ -649,26 +645,33 @@
                  @keydown.escape="close()" @click.outside="close()">
                 <div class="form-group">
                     <input class="form-control" type="search" id="gsearch" name="gsearch" autocomplete="off"
-                           placeholder="{{ __('Type / to search') }}"
+                           placeholder="{{ __('search.placeholder') }}"
                            x-model="query" x-ref="input"
                            @input.debounce.250ms="run()" @focus="open = flat.length > 0"
-                           @keydown="onKey($event)">
+                           @keydown.down.prevent="move(1)"
+                           @keydown.up.prevent="move(-1)"
+                           @keydown.enter.prevent="goOrRun()">
                 </div>
-                <div x-show="open" x-cloak
-                     class="global-search-dropdown tw:absolute tw:right-0 tw:mt-1 tw:w-[50rem] tw:max-w-[90vw] tw:max-h-[70vh] tw:overflow-y-auto tw:bg-white tw:dark:bg-dark-gray-400 tw:border tw:border-gray-200 tw:dark:border-dark-gray-200 tw:rounded-lg tw:shadow-xl tw:z-50">
+                <div x-show="open" x-cloak x-ref="dropdown"
+                     class="global-search-dropdown tw:absolute tw:right-0 tw:mt-1 tw:min-w-70 tw:max-w-[90vw] tw:max-h-[70vh] tw:overflow-y-auto tw:bg-white tw:dark:bg-dark-gray-400 tw:border tw:border-gray-200 tw:dark:border-dark-gray-200 tw:rounded-lg tw:shadow-xl tw:z-50">
                     <div x-show="loading && flat.length === 0" class="tw:px-4 tw:py-3 tw:text-gray-500 tw:dark:text-dark-white-400">
-                        <i class="fa fa-spinner fa-spin"></i> {{ __('Searching...') }}
+                        <i class="fa fa-spinner fa-spin"></i> {{ __('search.searching') }}
                     </div>
                     <div x-show="!loading && flat.length === 0" class="tw:px-4 tw:py-3 tw:text-gray-500 tw:dark:text-dark-white-400">
-                        {{ __('No results') }}
+                        {{ __('search.no_results') }}
                     </div>
                     <template x-for="group in groups" :key="group.type">
                         <div>
-                            <div class="tw:px-4 tw:py-1.5 tw:bg-gray-100 tw:dark:bg-dark-gray-200 tw:text-gray-600 tw:dark:text-dark-white-300 tw:text-xs tw:font-bold tw:uppercase" x-text="group.label"></div>
-                            <template x-for="item in group.results" :key="group.type + item.url">
-                                <a :href="item.url" @mouseenter="active = item.url"
+                            <div class="tw:flex tw:items-center tw:justify-between tw:px-4 tw:py-1.5 tw:bg-gray-100 tw:dark:bg-dark-gray-200 tw:text-gray-600 tw:dark:text-dark-white-300 tw:text-xs">
+                                <span class="tw:font-bold tw:uppercase" x-text="group.label"></span>
+                                {{-- a button, so keyboard navigation over the result links skips it --}}
+                                <button type="button" x-show="group.url" @click="navigate(group.url)"
+                                        class="tw:text-blue-600 tw:dark:text-blue-400 tw:hover:underline">{{ __('search.view_all') }} ›</button>
+                            </div>
+                            <template x-for="(item, index) in group.results" :key="index">
+                                <a :href="item.url" x-ref="item" @mouseenter="activeIndex = flat.findIndex(i => i === item)"
                                    class="tw:flex tw:items-center tw:gap-2.5 tw:px-4 tw:py-2 tw:no-underline tw:text-gray-800 tw:dark:text-dark-white-100 tw:hover:bg-gray-50 tw:dark:hover:bg-dark-gray-300"
-                                   :class="(active === item.url ? 'tw:bg-gray-100 tw:dark:bg-dark-gray-300 ' : '') + (item.status ? 'tw:border-l-5 ' + item.status : '')">
+                                   :class="(flat[activeIndex] === item ? 'tw:bg-gray-100 tw:dark:bg-dark-gray-300 ' : '') + (item.status ? 'tw:border-l-5 ' + item.status : '')">
                                     <template x-if="item.image">
                                         <img :src="item.image" class="tw:h-7 tw:w-7 tw:shrink-0 tw:object-contain tw:dark:bg-gray-50 tw:dark:rounded tw:dark:p-0.5">
                                     </template>
@@ -687,14 +690,14 @@
             </div>
             <ul class="nav navbar-nav navbar-right">
                 <li class="dropdown">
-                    <a href="#" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown">
+                    <a href="#" class="dropdown-toggle tw:whitespace-nowrap" data-hover="dropdown" data-toggle="dropdown">
                         <i class="fa fa-user fa-fw fa-lg fa-nav-icons" aria-hidden="true"></i>
                         <span class="badge badge-navbar-user count-notif {{ $notification_count ? 'badge-danger' : 'badge-default' }}">{{ $notification_count ?: '' }}</span>
                         <span class="tw:md:hidden tw:2xl:inline-block"><small>{{ Auth::user()->username }}</small></span>
                         <span class="visible-xs-inline-block">{{ __('User') }}</span>
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a href="{{ url('notifications') }}"><span
+                        <li><a href="{{ route('notifications.index') }}"><span
                                     class="badge count-notif">{{ $notification_count }}</span> {{ __('Notifications') }}
                             </a></li>
                         <li><a href="{{ route('preferences.index') }}"><i class="fa fa-cog fa-fw fa-lg"
@@ -717,9 +720,9 @@
                         <span class="visible-xs-inline-block">{{ __('settings.title') }}</span></a>
                     <ul class="dropdown-menu">
                         @canany(['settings.view', 'settings.update'])
-                        <li><a href="{{ url('settings') }}"><i class="fa fa-cogs fa-fw fa-lg"
+                        <li><a href="{{ route('settings') }}"><i class="fa fa-cogs fa-fw fa-lg"
                                                                aria-hidden="true"></i> {{ __('Global Settings') }}</a></li>
-                        <li><a href="{{ url('validate') }}"><i class="fa fa-check-circle fa-fw fa-lg"
+                        <li><a href="{{ route('validate') }}"><i class="fa fa-check-circle fa-fw fa-lg"
                                                                aria-hidden="true"></i> {{ __('Validate Config') }}</a></li>
                         @endcanany
                         @can('viewAny', \App\Models\User::class)
@@ -727,6 +730,9 @@
                         <li><a href="{{ route('users.index') }}"><i class="fa fa-user-circle-o fa-fw fa-lg"
                                                                     aria-hidden="true"></i> {{ __('Manage Users') }}</a>
                         </li>
+                        @endcan
+                        @can('viewAny', \App\Models\Secret::class)
+                            <li><a href="{{ route('secrets.index') }}"><i class="fa fa-key fa-fw fa-lg" aria-hidden="true"></i> {{ __('Secrets') }}</a></li>
                         @endcan
                         @can('auth-log.view')
                         <li><a href="{{ route('auth-log') }}"><i class="fa fa-shield fa-fw fa-lg"
@@ -750,6 +756,16 @@
                                 <li><a href="{{ route('poller.performance') }}"><i class="fa fa-line-chart fa-fw fa-lg" aria-hidden="true"></i> {{ __('Performance') }}</a></li>
                                 <li><a href="{{ route('poller.log') }}"><i class="fa fa-file-text fa-fw fa-lg" aria-hidden="true"></i> {{ __('Log') }}</a></li>
                                 @endcan
+                                @if(\App\Queue\QueueStatus::showPages())
+                                @can('worker.view')
+                                <li><a href="{{ route('poller.queues') }}"><i class="fa fa-tasks fa-fw fa-lg" aria-hidden="true"></i> {{ __('Queues') }}</a></li>
+                                @endcan
+                                @if(\App\Horizon\Supervisors::supported())
+                                @can('worker.horizon')
+                                <li><a href="{{ route('horizon.index') }}" target="_blank"><i class="fa fa-external-link fa-fw fa-lg" aria-hidden="true"></i> {{ __('Horizon') }}</a></li>
+                                @endcan
+                                @endif
+                                @endif
                             </ul>
                         </li>
                         @endif
@@ -757,13 +773,17 @@
                         <li role="presentation" class="divider"></li>
                         <li class="dropdown-submenu">
                             <a href="#"><i class="fa fa-code fa-fw fa-lg" aria-hidden="true"></i> {{ __('API') }}</a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu tw:w-max">
                                 <li><a href="{{ route('api-access.index') }}"><i class="fa fa-cog fa-fw fa-lg"
                                                                          aria-hidden="true"></i> {{ __('API Tokens') }}
                                     </a></li>
                                 <li><a href="https://docs.librenms.org/API/" target="_blank" rel="noopener"><i
-                                            class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> {{ __('API Docs') }}</a>
+                                            class="fa fa-book fa-fw fa-lg" aria-hidden="true"></i> {{ __('API v0 Docs') }}</a>
                                 </li>
+                                @config('api.v1.enabled')
+                                    <li><a href="{{ route('api-docs.v1.index') }}"><i class="fa fa-book fa-fw fa-lg"
+                                                aria-hidden="true"></i> {{ __('API v1 Reference') }}</a></li>
+                                @endconfig
                             </ul>
                         </li>
                         @endcan
@@ -776,7 +796,7 @@
                             </ul>
                         </li>
                         <li role="presentation" class="divider" id="countdown_timer_divider" style="display: none"></li>
-                        <li><a href="{{ url('about') }}"><i class="fa-solid fa-circle-info fa-fw fa-lg"
+                        <li><a href="{{ route('about') }}"><i class="fa-solid fa-circle-info fa-fw fa-lg"
                                                             aria-hidden="true"></i> {{ __('About :project_name', ['project_name' => $project_name]) }}
                             </a></li>
                     </ul>
@@ -853,70 +873,121 @@
     document.addEventListener('alpine:init', () => {
         window.Alpine.data('globalSearch', () => ({
             query: '',
-            groups: [],
-            flat: [],
+            results: [], // groups returned by each endpoint, indexed like endpoints, unset while pending
             open: false,
-            loading: false,
-            active: '',
+            navigateOnLoad: false,
+            lastRunQuery: '',
+            activeIndex: -1,
             seq: 0,
             controllers: [],
             endpoints: @js([
                 route('ajax.search.devices'),
                 route('ajax.search.ports'),
+                route('ajax.search.fdb'),
+                route('ajax.search.arp'),
                 route('ajax.search.health'),
                 route('ajax.search.routing'),
                 route('ajax.search.logs'),
             ]),
-            order: ['devices', 'ports', 'sensors', 'wireless', 'storage', 'mempools', 'processors', 'bgp', 'eventlog'],
+            get groups() { return this.results.flat(); },
+            get flat() { return this.groups.flatMap(g => g.results); },
+            get pendingIndex() { return this.endpoints.findIndex((url, i) => this.results[i] === undefined); },
+            get loading() { return this.pendingIndex !== -1; },
             run() {
                 let q = this.query.trim();
                 if (q === '') { this.reset(); return; }
+                if (q === this.lastRunQuery) { this.open = true; return; }
+                this.search(q);
+            },
+            search(q, devicesFirst = false) {
+                this.cancel();
+                this.lastRunQuery = q;
                 this.open = true;
-                this.loading = true;
-                this.active = '';
-                this.groups = [];
-                this.flat = [];
-                this.controllers.forEach(c => c.abort());
-                this.controllers = [];
-                let seq = ++this.seq;
-                let collected = {};
-                let pending = this.endpoints.length;
-                this.endpoints.forEach(url => {
+                this.navigateOnLoad = false;
+                this.activeIndex = 0;
+                this.results = [];
+                let seq = this.seq;
+                let all = this.endpoints.map((url, i) => i);
+                if (!devicesFirst) {
+                    this.fetchEndpoints(q, seq, all);
+                    return;
+                }
+                // devices are what Enter almost always wants, only search everything else if there are none
+                this.fetchEndpoints(q, seq, [0]).then(() => {
+                    if (seq === this.seq && this.flat.length === 0) { this.fetchEndpoints(q, seq, all.slice(1)); }
+                });
+            },
+            fetchEndpoints(q, seq, indexes) {
+                return Promise.all(indexes.map(i => {
                     let controller = new AbortController();
                     this.controllers.push(controller);
-                    fetch(url + '?search=' + encodeURIComponent(q), {
+                    return fetch(this.endpoints[i] + '?search=' + encodeURIComponent(q), {
                         signal: controller.signal,
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }
                     })
                         .then(r => r.json())
-                        .then(data => {
+                        .then(data => data.groups || [])
+                        .catch(() => [])
+                        .then(groups => {
                             if (seq !== this.seq) { return; }
-                            (data.groups || []).forEach(g => { collected[g.type] = g; });
-                            this.groups = this.order.filter(t => collected[t]).map(t => collected[t]);
-                            this.flat = this.groups.flatMap(g => g.results);
-                        })
-                        .catch(() => {})
-                        .finally(() => { pending--; if (seq === this.seq && pending === 0) { this.loading = false; } });
-                });
+                            this.results[i] = groups;
+                            if (this.navigateOnLoad) { this.navigateIfReady(); }
+                        });
+                }));
             },
-            onKey(e) {
-                if (e.key === 'ArrowDown') { e.preventDefault(); this.move(1); }
-                else if (e.key === 'ArrowUp') { e.preventDefault(); this.move(-1); }
-                else if (e.key === 'Enter') { e.preventDefault(); this.go(); }
+            // navigate to the top result once every higher priority endpoint has answered
+            navigateIfReady() {
+                let pending = this.pendingIndex;
+                let settled = pending === -1 ? this.results : this.results.slice(0, pending);
+                let first = settled.flat().flatMap(g => g.results)[0];
+                if (first) {
+                    this.navigate(first.url);
+                } else if (pending === -1) {
+                    this.navigateOnLoad = false;
+                }
+            },
+            goOrRun() {
+                let q = this.query.trim();
+                if (q === '') { return; }
+                if (this.flat[this.activeIndex]) {
+                    this.navigate(this.flat[this.activeIndex].url);
+                    return;
+                }
+                if (q !== this.lastRunQuery) { this.search(q, true); }
+                this.open = true;
+                this.navigateOnLoad = true;
+                this.navigateIfReady();
             },
             move(dir) {
                 if (this.flat.length === 0) { return; }
                 this.open = true;
-                let i = this.flat.findIndex(it => it.url === this.active);
-                i = (i + dir + this.flat.length) % this.flat.length;
-                this.active = this.flat[i].url;
+
+                if (this.activeIndex === -1) {
+                    this.activeIndex = dir > 0 ? 0 : this.flat.length - 1;
+                } else {
+                    this.activeIndex = (this.activeIndex + dir + this.flat.length) % this.flat.length;
+                }
+
+                this.$nextTick(() => {
+                    let dropdown = this.$refs.dropdown;
+                    if (!dropdown) { return; }
+                    let items = dropdown.querySelectorAll('a');
+                    let activeEl = items[this.activeIndex];
+                    if (activeEl) {
+                        activeEl.scrollIntoView({ block: 'nearest' });
+                    }
+                });
             },
-            go() {
-                let url = this.active || (this.flat[0] && this.flat[0].url);
-                if (url) { window.location.href = url; }
+            navigate(url) {
+                if (!url) { return; }
+                // free up connections still held by slower searches so the page request isn't queued behind them
+                this.cancel();
+                this.navigateOnLoad = false;
+                window.location.href = url;
             },
-            close() { this.open = false; },
-            reset() { this.controllers.forEach(c => c.abort()); this.controllers = []; this.groups = []; this.flat = []; this.open = false; this.active = ''; this.loading = false; },
+            cancel() { this.seq++; this.controllers.forEach(c => c.abort()); this.controllers = []; },
+            close() { this.open = false; this.navigateOnLoad = false; },
+            reset() { this.cancel(); this.results = []; this.open = false; this.activeIndex = -1; this.navigateOnLoad = false; this.lastRunQuery = ''; },
         }));
     });
 

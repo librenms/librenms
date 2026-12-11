@@ -37,9 +37,10 @@ class ConfigBackupManager
      * @var list<class-string<ConfigBackupProvider>>
      */
     public static array $providers = [
-        \App\ConfigBackup\Providers\UnimusProvider::class,
-        \App\ConfigBackup\Providers\OxidizedProvider::class,
-        // future: RancidProvider::class
+        Providers\UnimusProvider::class,
+        Providers\OxidizedProvider::class,
+        Providers\RancidProvider::class,
+        // \App\ConfigBackup\Providers\FakeConfigBackupProvider::class,
     ];
 
     public function providerFor(Device $device): ?ConfigBackupProvider
@@ -60,6 +61,6 @@ class ConfigBackupManager
 
     public function handles(Device $device): bool
     {
-        return $this->providerFor($device) !== null;
+        return $this->providerFor($device) instanceof ConfigBackupProvider;
     }
 }

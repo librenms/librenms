@@ -49,8 +49,8 @@ class Openwrt extends OS implements
      */
     public function discoverOS(Device $device): void
     {
-        [, $device->version] = explode(' ', snmp_get($this->getDeviceArray(), 'NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."distro"', '-Osqnv'));
-        $device->hardware = snmp_get($this->getDeviceArray(), 'NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."hardware"', '-Osqnv');
+        [, $device->version] = explode(' ', \SnmpQuery::get('NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."distro"')->value());
+        $device->hardware = \SnmpQuery::get('NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."hardware"')->value();
     }
 
     /**
@@ -59,10 +59,10 @@ class Openwrt extends OS implements
      *
      * @return array Interfaces
      */
-    private function getInterfaces()
+    private function getInterfaces(): array
     {
         // Need to use PHP_EOL, found newline (\n) not near as reliable / consistent! And this is as PHP says it should be done.
-        $interfaces = explode(PHP_EOL, snmp_get($this->getDeviceArray(), 'NET-SNMP-EXTEND-MIB::nsExtendOutputFull."interfaces"', '-Osqnv'));
+        $interfaces = explode(PHP_EOL, \SnmpQuery::get('NET-SNMP-EXTEND-MIB::nsExtendOutputFull."interfaces"')->value());
         $arrIfaces = [];
         foreach ($interfaces as $interface) {
             [$k, $v] = explode(',', $interface);
@@ -80,9 +80,9 @@ class Openwrt extends OS implements
      * stats - boolean, flag denoting that statistics are to be retrieved (min, max, avg)
      * NOTE: system and stats are assumed to be mutually exclusive (at least for now!)
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    private function getSensorData(WirelessSensorType $type, $query = '', $system = false, $stats = false)
+    private function getSensorData(WirelessSensorType $type, string $query = '', bool $system = false, bool $stats = false): array
     {
         // Initialize needed variables, and get interfaces (actual network name, and LibreNMS name)
         $sensors = [];
@@ -120,7 +120,7 @@ class Openwrt extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         return $this->getSensorData(WirelessSensorType::Clients, '', true, false);
     }
@@ -131,7 +131,7 @@ class Openwrt extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         return $this->getSensorData(WirelessSensorType::Frequency, '', false, false);
     }
@@ -142,7 +142,7 @@ class Openwrt extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         return $this->getSensorData(WirelessSensorType::NoiseFloor, '', false, false);
     }
@@ -150,10 +150,8 @@ class Openwrt extends OS implements
     /**
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $txrate = $this->getSensorData(WirelessSensorType::Rate, '-tx', false, true);
         $rxrate = $this->getSensorData(WirelessSensorType::Rate, '-rx', false, true);
@@ -164,10 +162,8 @@ class Openwrt extends OS implements
     /**
      * Discover wireless snr. This is in dB. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessSNR()
+    public function discoverWirelessSNR(): array
     {
         return $this->getSensorData(WirelessSensorType::Snr, '', false, true);
     }

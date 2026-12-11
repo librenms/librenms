@@ -11,6 +11,7 @@
         "blank_line_before_statement": {
             "statements": ["return"]
         },
+        "blank_line_between_import_groups": true,
         "blank_lines_before_namespace": true,
         "cast_spaces": true,
         "class_attributes_separation": {
@@ -29,6 +30,9 @@
         "elseif": true,
         "encoding": true,
         "full_opening_tag": true,
+        "fully_qualified_strict_types": {
+            "import_symbols": false
+        },
         "function_declaration": true,
         "general_phpdoc_tag_rename": true,
         "heredoc_to_nowdoc": true,
@@ -75,17 +79,7 @@
         "no_trailing_comma_in_singleline": true,
         "no_trailing_whitespace": true,
         "no_trailing_whitespace_in_comment": true,
-        "no_unneeded_control_parentheses": {
-            "statements": [
-                "break",
-                "clone",
-                "continue",
-                "echo_print",
-                "return",
-                "switch_case",
-                "yield"
-            ]
-        },
+        "no_unneeded_control_parentheses": true,
         "no_unreachable_default_argument_value": true,
         "no_unused_imports": true,
         "no_useless_return": true,
@@ -108,7 +102,7 @@
         "phpdoc_no_useless_inheritdoc": true,
         "phpdoc_scalar": true,
         "phpdoc_separation": {
-            "groups": [["template"], ["param", "return"]],
+            "groups": [["template"], ["param", "return"], ["link"], ["copyright", "author", "license"]],
             "skip_unlisted_annotations": true
         },
         "phpdoc_single_line_var_spacing": true,
@@ -153,9 +147,11 @@
         "app",
         "config",
         "database",
+        "lang",
         "resources",
         "routes",
         "tests",
-        "LibreNMS"
+        "LibreNMS",
+        "includes"
     ]
 }

@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use AcmePhp\Ssl\Exception\CertificateParsingException;
+use App\Facades\LibrenmsConfig;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Jalle19\CertificateParser\Parser;
@@ -45,7 +45,7 @@ use Jalle19\CertificateParser\Provider\StreamSocketProvider;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read Device|null $device
  */
-class SslCertificate extends Model
+class SslCertificate extends BaseModel
 {
     use SoftDeletes;
 
@@ -77,6 +77,9 @@ class SslCertificate extends Model
         'disabled',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -98,7 +101,7 @@ class SslCertificate extends Model
      * @param  Builder<SslCertificate>  $query
      * @return Builder<SslCertificate>
      */
-    public function scopeEnabled(Builder $query): Builder
+    protected function scopeEnabled(Builder $query): Builder
     {
         return $query->where('disabled', false);
     }
@@ -107,24 +110,22 @@ class SslCertificate extends Model
      * @param  Builder<SslCertificate>  $query
      * @return Builder<SslCertificate>
      */
-    public function scopeDisabled(Builder $query): Builder
+    protected function scopeDisabled(Builder $query): Builder
     {
         return $query->where('disabled', true);
     }
 
     /**
-     * Scope to certificates the user is allowed to see (linked to device they have access to, or no device).
+     * Certificates on devices the user can reach, and certificates not on a device, see applyAccessRule().
      *
      * @param  Builder<SslCertificate>  $query
-     * @param  mixed  $user
      * @return Builder<SslCertificate>
      */
-    public function scopeHasAccess(Builder $query, $user): Builder
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        return $query->where(function (Builder $q) use ($user): void {
-            $q->whereNull('device_id')
-                ->orWhereIn('device_id', Device::hasAccess($user)->select('device_id'));
-        });
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => \Permissions::canAccessAllDevices($user) ? $query : $query
+            ->where(fn (Builder $query): Builder => $query->whereNull($this->qualifyColumn('device_id'))
+                ->orWhereIntegerInRaw($this->qualifyColumn('device_id'), \Permissions::devicesForUser($user))));
     }
 
     public function isExpired(): bool
@@ -142,6 +143,16 @@ class SslCertificate extends Model
     }
 
     /**
+     * Check whether the certificate is within the configured warning expiry window.
+     */
+    public function isWithinWarningWindow(): bool
+    {
+        $warning = (int) LibrenmsConfig::get('ssl_certificates.days_until_expiry_warning', 30);
+
+        return $this->expiresWithinDays($warning);
+    }
+
+    /**
      * Get a formatted string of changes for tracked attributes.
      */
     public function getTrackedChanges(): string
@@ -149,18 +160,34 @@ class SslCertificate extends Model
         $dirty = $this->getDirty();
         $parts = [];
         $fields = ['subject', 'issuer', 'valid_to', 'valid_from', 'fingerprint', 'days_until_expiry'];
+        $warning = (int) LibrenmsConfig::get('ssl_certificates.days_until_expiry_warning', 30);
+        $danger = (int) LibrenmsConfig::get('ssl_certificates.days_until_expiry_danger', 0);
 
         foreach ($fields as $field) {
-            if (array_key_exists($field, $dirty)) {
-                $o = $this->getOriginal($field);
-                $n = $this->getAttribute($field);
-
-                $oStr = $o instanceof \DateTimeInterface ? $o->format('Y-m-d H:i:s') : (string) $o;
-                $nStr = $n instanceof \DateTimeInterface ? $n->format('Y-m-d H:i:s') : (string) $n;
-
-                if ($oStr !== $nStr) {
-                    $parts[] = "{$field} ({$oStr} → {$nStr})";
+            if (! array_key_exists($field, $dirty)) {
+                continue;
+            }
+            if ($field === 'days_until_expiry') {
+                $days = $this->getAttribute($field);
+                $oldDays = $this->getOriginal($field);
+                if (! is_int($days) || ! is_int($oldDays)) {
+                    continue;
                 }
+                $crossedWarning = $oldDays > $warning && $this->isWithinWarningWindow();
+                $crossedDanger = $oldDays > $danger && $days <= $danger;
+                if (! $crossedWarning && ! $crossedDanger) {
+                    continue;
+                }
+            }
+
+            $o = $this->getOriginal($field);
+            $n = $this->getAttribute($field);
+
+            $oStr = $o instanceof \DateTimeInterface ? $o->format('Y-m-d H:i:s') : (string) $o;
+            $nStr = $n instanceof \DateTimeInterface ? $n->format('Y-m-d H:i:s') : (string) $n;
+
+            if ($oStr !== $nStr) {
+                $parts[] = "{$field} ({$oStr} → {$nStr})";
             }
         }
 

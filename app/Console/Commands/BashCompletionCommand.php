@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Device;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -55,11 +54,18 @@ class BashCompletionCommand extends Command
                     // ignore?
                 }
 
-                // check if the command can complete arguments
-                if (method_exists($command, 'completeArgument')) {
+                $optionPrevious = $this->optionPreviousFromLine($current, $previous, end($words));
+                $option = $this->optionExpectsValue($current, $optionPrevious, $command_def);
+
+                // check if the command can complete arguments (not when completing an option value)
+                if (! $option && method_exists($command, 'completeArgument')) {
                     foreach ($input->getArguments() as $name => $value) {
-                        if ($current == $value) {
-                            $values = $command->completeArgument($name, $value, $previous);
+                        // array arguments complete their last (current) element
+                        $isCurrent = is_array($value)
+                            ? $current === '' || end($value) === $current
+                            : $current == $value;
+                        if ($isCurrent) {
+                            $values = $command->completeArgument($name, $current, $previous);
                             if (! empty($values)) {
                                 echo implode(PHP_EOL, $values);
 
@@ -70,17 +76,21 @@ class BashCompletionCommand extends Command
                     }
                 }
 
-                if ($option = $this->optionExpectsValue($current, $previous, $command_def)) {
+                if ($option) {
                     $command_completions = null;
+                    [$optionPrefix, $optionCurrent] = $this->splitOptionValue($current);
                     if (method_exists($command, 'completeOptionValue')) {
-                        $command_completions = $command->completeOptionValue($option, $current);
+                        $command_completions = $command->completeOptionValue($option, $optionCurrent, $input);
                     }
 
-                    $completions = $command_completions ?? $this->completeOptionValue($option, $current);
+                    $completions = $command_completions ?? $this->completeOptionValue($option, $optionCurrent);
+                    if ($optionPrefix !== '') {
+                        $completions = $completions->map(fn ($completion): string => $optionPrefix . $completion);
+                    }
                 } else {
                     $completions = new Collection();
                     if (! Str::startsWith($previous, '-')) {
-                        $completions = $this->completeArguments($command_name, $current, end($words));
+                        $completions = $this->completeArguments($command_name, end($words));
                     }
                     $completions = $completions->merge($this->completeOption($command_def, $current, $this->getPreviousOptions($words)));
                 }
@@ -96,11 +106,10 @@ class BashCompletionCommand extends Command
 
     /**
      * @param  string  $current
-     * @param  string  $previous
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */
-    private function optionExpectsValue($current, $previous, $command_def)
+    private function optionExpectsValue(string|array|bool $current, string $previous, $command_def)
     {
         // handle long option =
         if (Str::startsWith($current, '--') && Str::contains($current, '=')) {
@@ -121,7 +130,10 @@ class BashCompletionCommand extends Command
         return false;
     }
 
-    private function parseOption(InputOption $def)
+    /**
+     * @return string[]
+     */
+    private function parseOption(InputOption $def): array
     {
         $opts = [];
 
@@ -142,15 +154,15 @@ class BashCompletionCommand extends Command
      * @param  string  $partial
      * @return Collection<int, string>
      */
-    private function completeCommand($partial)
+    private function completeCommand(string|array|bool $partial)
     {
-        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd) => $cmd != 'list:bash-completion');
+        $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd): bool => $cmd != 'list:bash-completion');
 
-        $completions = $all_commands->filter(fn ($cmd) => empty($partial) || Str::startsWith($cmd, $partial));
+        $completions = $all_commands->filter(fn ($cmd): bool => empty($partial) || Str::startsWith($cmd, $partial));
 
         // handle : silliness
         if (Str::contains($partial, ':')) {
-            $completions = $completions->map(fn ($cmd) => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
+            $completions = $completions->map(fn ($cmd): string => substr((string) $cmd, strpos((string) $cmd, ':') + 1));
         }
 
         return $completions;
@@ -164,7 +176,7 @@ class BashCompletionCommand extends Command
      * @param  array  $prev_options  Previous words in the command
      * @return Collection<int, string>
      */
-    private function completeOption($command, $partial, $prev_options)
+    private function completeOption($command, string|array|bool $partial, $prev_options)
     {
         // default options
         $options = collect([
@@ -184,7 +196,7 @@ class BashCompletionCommand extends Command
 
         if ($command) {
             $options = collect($command->getOptions())
-                ->flatMap(function ($option) use ($prev_options) {
+                ->flatMap(function ($option) use ($prev_options): array {
                     $option_flags = $this->parseOption($option);
                     // don't return previously specified options
                     if (array_intersect($option_flags, $prev_options)) {
@@ -195,10 +207,10 @@ class BashCompletionCommand extends Command
                 })->merge($options);
         }
 
-        return $options->filter(fn ($option) => empty($partial) || Str::startsWith($option, $partial));
+        return $options->filter(fn ($option): bool => empty($partial) || Str::startsWith($option, $partial));
     }
 
-    private function getPreviousOptions($words)
+    private function getPreviousOptions(array $words): mixed
     {
         return array_reduce($words, function ($result, $word) {
             if (Str::startsWith($word, '-')) {
@@ -221,8 +233,8 @@ class BashCompletionCommand extends Command
     {
         if ($option && preg_match('/\[(.+)\]/', $option->getDescription(), $values)) {
             return collect(explode(',', $values[1]))
-                ->map(fn ($value) => trim($value))
-                ->filter(fn ($value) => empty($partial) || Str::startsWith($value, $partial));
+                ->map(fn ($value): string => trim($value))
+                ->filter(fn ($value): bool => empty($partial) || Str::startsWith($value, $partial));
         }
 
         return new Collection();
@@ -232,26 +244,39 @@ class BashCompletionCommand extends Command
      * Complete commands with arguments
      *
      * @param  string  $command  Name of the current command
-     * @param  string  $partial
-     * @param  string  $current_word
      * @return Collection<int, string>
      */
-    private function completeArguments($command, $partial, $current_word)
+    private function completeArguments(string|bool $command, string $current_word)
     {
-        switch ($command) {
-            case 'device:remove':
-                // fall through
-            case 'device:rename':
-                $device_query = Device::select('hostname')->limit(5)->orderBy('hostname');
-                if ($partial) {
-                    $device_query->where('hostname', 'like', $partial . '%');
-                }
+        return match ($command) {
+            'help' => $this->completeCommand($current_word),
+            default => new Collection(),
+        };
+    }
 
-                return $device_query->pluck('hostname');
-            case 'help':
-                return $this->completeCommand($current_word);
-            default:
-                return new Collection();
+    /**
+     * @return array{string, string}
+     */
+    private function splitOptionValue(string $current): array
+    {
+        if (str_starts_with($current, '--') && str_contains($current, '=')) {
+            [$name, $value] = explode('=', $current, 2);
+
+            return ["$name=", $value];
         }
+
+        return ['', $current];
+    }
+
+    private function optionPreviousFromLine(string $current, string $previous, string|false $lineToken): string
+    {
+        if (is_string($lineToken) && str_starts_with($lineToken, '--') && str_contains($lineToken, '=')) {
+            [$option, $value] = explode('=', $lineToken, 2);
+            if (! str_contains($current, '=') && $current === $value) {
+                return $option;
+            }
+        }
+
+        return $previous;
     }
 }

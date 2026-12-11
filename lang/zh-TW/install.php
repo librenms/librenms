@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'checks' => [
         'comment' => '備註',
         'item' => '項目',
+        'not_found' => '找不到',
         'php_required' => '需要 :version 或更高版本',
         'status' => '狀態',
         'title' => '安裝前檢查',
@@ -14,7 +17,7 @@ return [
         'host_placeholder' => '若使用 Unix-Socket 請輸入 localhost',
         'name' => '資料庫名稱',
         'password' => '密碼',
-        'port' => '通訊埠',
+        'port' => '連接埠',
         'port_placeholder' => '若使用 Unix-Socket 可留空',
         'socket' => 'Unix Socket',
         'socket_placeholder' => '僅在使用自訂 Socket 路徑時填寫',
@@ -23,18 +26,20 @@ return [
         'username' => '使用者名稱',
     ],
     'finish' => [
+        'app_key_description' => 'LibreNMS 需要此金鑰才能解密儲存的加密資料。若遺失此金鑰，加密資料將無法復原。請將此金鑰保存並備份在安全的位置。',
+        'app_key_title' => '應用程式金鑰（APP_KEY）',
+        'app_key_warning' => '重要：請備份您的 .env 檔案！APP_KEY 用來加密資料庫中儲存的認證資訊與機密資料。沒有它，資料庫備份將無法解密敏感資料。',
         'config_exists' => 'config.php 檔案已存在',
         'config_not_required' => '此檔案非必須，下方為預設內容。',
         'config_not_written' => '無法寫入 config.php',
         'config_written' => '已寫入 config.php 檔案',
-        'copied' => '已複製到剪貼簿',
+        'copy_key' => '複製到剪貼簿',
         'dashboard' => '資訊看板',
         'env_manual' => '請手動將以下內容更新至 :file',
         'env_not_written' => '無法寫入 .env 檔案',
         'env_written' => '已寫入 .env 檔案',
         'failed' => '儲存 .env 失敗',
         'finish' => '完成安裝',
-        'manual_copy' => '按下 Ctrl-C 複製',
         'retry' => '重試',
         'settings' => '其他設定',
         'success' => '安裝完成',

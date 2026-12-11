@@ -29,7 +29,6 @@ use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
 use LibreNMS\Util\Http;
-use LibreNMS\Util\Url;
 
 class Alertmanager extends Transport
 {
@@ -45,7 +44,7 @@ class Alertmanager extends Transport
         $alertmanager_msg = strip_tags((string) $alert_data['msg']);
         $data = [[
             $alertmanager_status => date('c'),
-            'generatorURL' => Url::deviceUrl($alert_data['device_id']),
+            'generatorURL' => route('device.overview', ['device' => $alert_data['device_id']]),
             'annotations' => [
                 'summary' => $alert_data['name'],
                 'title' => $alert_data['title'],
@@ -58,7 +57,7 @@ class Alertmanager extends Transport
             ],
         ]];
 
-        $alertmanager_opts = $this->parseUserOptions($this->config['alertmanager-options']);
+        $alertmanager_opts = $this->parseUserOptions($this->config['alertmanager-options'] ?? '');
         foreach ($alertmanager_opts as $label => $value) {
             if (str_starts_with((string) $label, 'stc_')) {
                 // Static label: strip the stc_ prefix and use the value as-is
@@ -68,7 +67,7 @@ class Alertmanager extends Transport
                 // Dynamic label: try to resolve value from alert data, faults, or fall back to literal
                 $resolved = $alert_data[$value] ?? current(array_filter(
                     array_column($alert_data['faults'] ?? [], $value),
-                    fn ($v) => ! empty($v)
+                    fn ($v): bool => ! empty($v)
                 )) ?: $value;
 
                 $data[0]['labels'][$label] = strip_tags((string) $resolved);
@@ -83,7 +82,7 @@ class Alertmanager extends Transport
 
         $client = Http::client()->timeout(2);
 
-        $responses = $client->pool(fn (Pool $pool) => array_map(function (string $baseUrl) use ($pool, $username, $password, $data) {
+        $responses = $client->pool(fn (Pool $pool): array => array_map(function (string $baseUrl) use ($pool, $username, $password, $data) {
             $req = $pool;
             if ($username !== '' && $password !== '') {
                 $req = $req->withBasicAuth($username, $password);

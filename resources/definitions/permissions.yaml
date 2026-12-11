@@ -54,7 +54,15 @@ groups:
         - bill.delete
 
     component:
+        - component.viewAll
+        - component.view
+        - component.create
         - component.update
+        - component.delete
+
+    config-backup:
+        - config-backup.view
+        - config-backup.refresh
 
     custom-map:
         - custom-map.viewAll
@@ -75,7 +83,6 @@ groups:
         - device.update
         - device.delete
         - device.debug
-        - device.showConfig
         - device.updateNotes
 
     device-group:
@@ -86,16 +93,23 @@ groups:
         - device-group.delete
 
     diskio:
+        - diskio.viewAll
         - diskio.view
 
     eventlog:
         - eventlog.viewAll
         - eventlog.view
+        - eventlog.create
 
     inventory:
         - inventory.viewAll
         - inventory.view
         - inventory.purge
+
+    irc:
+        - irc.join
+        - irc.quit
+        - irc.reload
 
     link:
         - link.viewAll
@@ -109,20 +123,20 @@ groups:
         - location.delete
 
     mempool:
+        - mempool.viewAll
         - mempool.view
         - mempool.update
 
     notification:
-        - notification.update
         - notification.create
+        - notification.update
+        - notification.delete
 
     outage:
         - outage.viewAll
         - outage.view
 
     oxidized:
-        - oxidized.list
-        - oxidized.refresh
         - oxidized.search
 
     peering-db:
@@ -173,6 +187,19 @@ groups:
         - routing.view
         - routing.update
 
+    sensor:
+        - sensor.viewAll
+        - sensor.view
+        - sensor.update
+
+    secret:
+        - secret.viewAll
+        - secret.view
+        - secret.create
+        - secret.update
+        - secret.delete
+        - secret.unmask
+
     service:
         - service.viewAll
         - service.view
@@ -191,6 +218,7 @@ groups:
         - settings.update
 
     ssl-certificate:
+        - ssl-certificate.viewAll
         - ssl-certificate.view
         - ssl-certificate.create
         - ssl-certificate.update
@@ -225,13 +253,49 @@ groups:
         - vminfo.view
         - vminfo.update
 
+    vulnerability:
+        - vulnerability.view
+
     wireless-sensor:
+        - wireless-sensor.viewAll
+        - wireless-sensor.view
         - wireless-sensor.update
         - wireless-sensor.delete
 
+    worker:
+        - worker.view
+        - worker.update
+        - worker.horizon
+
 hidden:
-    - customoid.update
-    - customoid.create
-    - customoid.delete
+    - customoid.viewAll
     - customoid.view
+    - customoid.create
+    - customoid.update
+    - customoid.delete
+    - user.updatePassword
+
+# Grant with care: these allow running code or queries, reading secrets, or gaining more access.
+# The reason is shown next to the permission, from the "risk" text in lang/en/permissions.php.
+risky:
+    - alert-rule.create
+    - alert-rule.update
+    - alert-template.create
+    - alert-template.update
+    - alert-transport.create
+    - alert-transport.update
+    - config-backup.view
+    - device.debug
+    - plugin.admin
+    - role.create
+    - role.update
+    - secret.unmask
+    - service.create
+    - service.update
+    - service-template.create
+    - service-template.update
+    - settings.update
+    - user.create
+    - user.update
+    - user.manage
     - user.updatePassword

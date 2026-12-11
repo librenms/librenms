@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'settings_page' => ':plugin: 設定',
     'admin_page' => '外掛管理',

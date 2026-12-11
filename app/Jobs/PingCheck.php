@@ -29,7 +29,6 @@ namespace App\Jobs;
 use App\Action;
 use App\Actions\Alerts\RunAlertRulesAction;
 use App\Actions\Device\SetDeviceAvailability;
-use App\Actions\Device\UpdateDeviceOutage;
 use App\Models\Device;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -41,6 +40,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
+use LibreNMS\Enum\PollingMethodType;
 
 class PingCheck implements ShouldQueue
 {
@@ -71,8 +71,6 @@ class PingCheck implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {
@@ -111,7 +109,7 @@ class PingCheck implements ShouldQueue
         $ordered_device_list = new Collection;
 
         // start with root nodes (no parents)
-        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d) => $d->parents_count === 0);
+        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d): bool => $d->parents_count === 0);
 
         // recurse down until no children are found
         while ($current_tier_devices->isNotEmpty()) {
@@ -142,8 +140,9 @@ class PingCheck implements ShouldQueue
         }
 
         $query = Device::canPing()
-            ->select(['devices.device_id', 'hostname', 'overwrite_ip', 'status', 'status_reason', 'last_ping', 'last_ping_timetaken'])
+            ->select(['devices.device_id', 'hostname', 'overwrite_ip', 'status', 'status_reason'])
             ->with([
+                'pollingMethods',
                 'parents' => function ($q): void {
                     $q->canPing()->select('devices.device_id');
                 },
@@ -184,12 +183,16 @@ class PingCheck implements ShouldQueue
             }
         }
 
-        // mark up only if snmp is not down too
-        $changed = app(SetDeviceAvailability::class)->execute($device, ['icmp' => $response->isAlive()]);
-        $device->save();
-        if ($changed) {
-            app(UpdateDeviceOutage::class)->execute($device);
+        // update ICMP polling method state
+        $icmpMethod = $device->pollingMethod(PollingMethodType::Icmp);
+        if ($icmpMethod !== null) {
+            $icmpMethod->last_check_successful = $response->isAlive();
+            $icmpMethod->last_check_message = $response->isAlive() ? null : (string) $response;
+            $icmpMethod->save(); // only written when the result changed
         }
+
+        // mark up only if other availability methods are not down too
+        $changed = app(SetDeviceAvailability::class)->execute($device);
 
         // mark as processed
         $this->processed->put($device->device_id, true);
@@ -249,7 +252,7 @@ class PingCheck implements ShouldQueue
                     if ($alert_child) {
                         Log::debug("Deferred device $child_id triggered by $device_id");
 
-                        Action::execute(RunAlertRulesAction::class, device: $this->devices->get($child_id));
+                        Action::execute(RunAlertRulesAction::class, device: $this->devices->firstWhere('device_id', $child_id));
                         $this->deferred->pull($child_id);
                     }
                 }

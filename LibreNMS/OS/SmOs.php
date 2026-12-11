@@ -28,7 +28,12 @@ class SmOs extends OS implements
     private $radioLabels;
     private $linkLabels;
 
-    public function discoverWirelessRate()
+    protected function useEntLogicalIndexAsIfIndex(): bool
+    {
+        return true;
+    }
+
+    public function discoverWirelessRate(): array
     {
         $oids = snmpwalk_group($this->getDeviceArray(), 'linkTxETHCapacity', 'SIAE-RADIO-SYSTEM-MIB', 2);
         $oids = snmpwalk_group($this->getDeviceArray(), 'linkRxETHCapacity', 'SIAE-RADIO-SYSTEM-MIB', 2, $oids);
@@ -124,6 +129,9 @@ class SmOs extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi()
     {
         $sensors[] = new WirelessSensor(
@@ -138,7 +146,7 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioPrx', [], 'SIAE-RADIO-SYSTEM-MIB');
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioPtx', $oids, 'SIAE-RADIO-SYSTEM-MIB');
@@ -172,7 +180,7 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioTxFrequency', [], 'SIAE-RADIO-SYSTEM-MIB');
         $sensors = [];
@@ -206,7 +214,10 @@ class SmOs extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessMse()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessMse(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'radioNormalizedMse', [], 'SIAE-RADIO-SYSTEM-MIB');
         $sensors = [];
@@ -230,9 +241,9 @@ class SmOs extends OS implements
      * Discover wireless SNR.  This is in dB. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $radioStatusTable = SnmpQuery::hideMib()->walk('SIAE-RADIO-SYSTEM-MIB::radioStatusTable')->table(1);
         $sensors = [];
@@ -258,8 +269,9 @@ class SmOs extends OS implements
     public function discoverTransceivers(): Collection
     {
         $ifIndexToPortId = $this->getDevice()->ports()->pluck('port_id', 'ifIndex');
+        $ifIndexToEntPhysicalIndex = array_flip($this->getIfIndexEntPhysicalMap());
 
-        return SnmpQuery::cache()->walk('SIAE-SFP-MIB::sfpSerialIdTable')->mapTable(function ($data, $ifIndex) use ($ifIndexToPortId) {
+        return SnmpQuery::cache()->walk('SIAE-SFP-MIB::sfpSerialIdTable')->mapTable(function ($data, $ifIndex) use ($ifIndexToPortId, $ifIndexToEntPhysicalIndex): Transceiver {
             $distance = null;
             if ($data['SIAE-SFP-MIB::sfpLinkLength9u'] > 0) {
                 $distance = $data['SIAE-SFP-MIB::sfpLinkLength9u'];
@@ -274,7 +286,7 @@ class SmOs extends OS implements
             return new Transceiver([
                 'port_id' => $ifIndexToPortId->get($ifIndex, 0),
                 'index' => $ifIndex,
-                'entity_physical_index' => $ifIndex,
+                'entity_physical_index' => $ifIndexToEntPhysicalIndex[$ifIndex] ?? null,
                 'type' => null,
                 'vendor' => $data['SIAE-SFP-MIB::sfpVendorName'] ?? null,
                 'date' => $data['SIAE-SFP-MIB::sfpVendorDateCode'] ?? null,
@@ -289,18 +301,14 @@ class SmOs extends OS implements
 
     public function getRadioLabel($index)
     {
-        if (is_null($this->radioLabels)) {
-            $this->radioLabels = snmpwalk_group($this->getDeviceArray(), 'radioLabel', 'SIAE-RADIO-SYSTEM-MIB');
-        }
+        $this->radioLabels ??= snmpwalk_group($this->getDeviceArray(), 'radioLabel', 'SIAE-RADIO-SYSTEM-MIB');
 
         return $this->radioLabels[$index]['radioLabel'] ?? $index;
     }
 
     public function getLinkLabel($index)
     {
-        if (is_null($this->linkLabels)) {
-            $this->linkLabels = snmpwalk_group($this->getDeviceArray(), 'linkLabel', 'SIAE-RADIO-SYSTEM-MIB');
-        }
+        $this->linkLabels ??= snmpwalk_group($this->getDeviceArray(), 'linkLabel', 'SIAE-RADIO-SYSTEM-MIB');
 
         return $this->linkLabels[$index]['linkLabel'] ?? $index;
     }

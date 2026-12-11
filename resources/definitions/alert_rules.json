@@ -54,7 +54,7 @@
     "default": true
   },
   {
-    "builder": {"condition":"AND","rules":[{"id":"devices.last_ping_timetaken","field":"devices.last_ping_timetaken","type":"string","input":"text","operator":"greater","value":"10"}],"valid":true},
+    "builder": {"condition":"AND","rules":[{"id":"device_stats.ping_rtt_last","field":"device_stats.ping_rtt_last","type":"string","input":"text","operator":"greater","value":"10"}],"valid":true},
     "name": "Ping Latency",
     "default": true
   },
@@ -1102,5 +1102,10 @@
     "name": "Zebra Printer Trap: Critical",
     "severity": "critical",
     "builder": {"condition":"AND","rules":[{"id":"eventlog.type","field":"eventlog.type","type":"string","input":"text","operator":"equal","value":"trap"},{"id":"eventlog.severity","field":"eventlog.severity","type":"string","input":"text","operator":"equal","value":"5"},{"id":"devices.os","field":"devices.os","type":"string","input":"text","operator":"equal","value":"zebra"},{"id":"eventlog.datetime","field":"eventlog.datetime","type":"datetime","input":"text","operator":"greater_or_equal","value":"`DATE_SUB(NOW(),INTERVAL 5 MINUTE)`"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "Critical and high vulnerabilities found",
+    "severity": "critical",
+    "builder": {"condition":"AND","rules":[{"condition":"OR","rules":[{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"critical"},{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"high"}]},{"id":"macros.device","field":"macros.device","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   }
 ]
