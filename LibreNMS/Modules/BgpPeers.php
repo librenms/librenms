@@ -276,7 +276,7 @@ class BgpPeers implements Module
 
     private function logStateChange(BgpPeer $peer, Device $device): void
     {
-        if (! $peer->bgpPeerFsmEstablishedTime || ! ($peer->isDirty('bgpPeerState') || $peer->bgpPeerFsmEstablishedTime < $peer->getOriginal('bgpPeerFsmEstablishedTime'))) {
+        if (! $peer->bgpPeerFsmEstablishedTime || (! $peer->isDirty('bgpPeerState') && ! ($peer->bgpPeerFsmEstablishedTime < $peer->getOriginal('bgpPeerFsmEstablishedTime')))) {
             return;
         }
 
