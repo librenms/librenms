@@ -1917,7 +1917,7 @@
                     "poller_type": "snmp",
                     "sensor_oid": ".1.3.6.1.4.1.186.1.19.2.6.6.7.2.1.0",
                     "sensor_index": "upsBatteryStatus",
-                    "sensor_type": "upsBatteryStatus",
+                    "sensor_type": "remoteye5BatteryStatus",
                     "sensor_source": "yaml",
                     "sensor_descr": "Battery Status",
                     "group": null,
@@ -1936,7 +1936,7 @@
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
-                    "state_name": "upsBatteryStatus"
+                    "state_name": "remoteye5BatteryStatus"
                 },
                 {
                     "sensor_deleted": 0,
@@ -1944,7 +1944,7 @@
                     "poller_type": "snmp",
                     "sensor_oid": ".1.3.6.1.4.1.186.1.19.2.6.6.3.2.1.0",
                     "sensor_index": "upsOutputSource",
-                    "sensor_type": "upsOutputSource",
+                    "sensor_type": "remoteye5OutputSource",
                     "sensor_source": "yaml",
                     "sensor_descr": "Output Source",
                     "group": null,
@@ -1963,7 +1963,7 @@
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
-                    "state_name": "upsOutputSource"
+                    "state_name": "remoteye5OutputSource"
                 },
                 {
                     "sensor_deleted": 0,
@@ -1971,7 +1971,7 @@
                     "poller_type": "snmp",
                     "sensor_oid": ".1.3.6.1.4.1.186.1.19.2.6.6.7.3.2.0",
                     "sensor_index": "upsTestBatteryResult",
-                    "sensor_type": "upsTestBatteryResult",
+                    "sensor_type": "remoteye5TestBatteryResult",
                     "sensor_source": "yaml",
                     "sensor_descr": "Battery Test Result",
                     "group": null,
@@ -1990,7 +1990,7 @@
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
-                    "state_name": "upsTestBatteryResult"
+                    "state_name": "remoteye5TestBatteryResult"
                 },
                 {
                     "sensor_deleted": 0,
@@ -2589,109 +2589,109 @@
             ],
             "state_indexes": [
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "unknown",
                     "state_value": 1,
                     "state_generic_value": 3
                 },
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "batteryNormal",
                     "state_value": 2,
                     "state_generic_value": 0
                 },
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "batteryLow",
                     "state_value": 3,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "batteryDepleted",
                     "state_value": 4,
                     "state_generic_value": 2
                 },
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "batteryDischarging",
                     "state_value": 5,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsBatteryStatus",
+                    "state_name": "remoteye5BatteryStatus",
                     "state_descr": "batteryTestFailure",
                     "state_value": 6,
                     "state_generic_value": 2
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "other",
                     "state_value": 1,
                     "state_generic_value": 3
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "shutdown",
                     "state_value": 2,
                     "state_generic_value": 2
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "normal",
                     "state_value": 3,
                     "state_generic_value": 0
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "bypass",
                     "state_value": 4,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "battery",
                     "state_value": 5,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "batteryTest",
                     "state_value": 6,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "preCharge",
                     "state_value": 7,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsOutputSource",
+                    "state_name": "remoteye5OutputSource",
                     "state_descr": "gateCheck",
                     "state_value": 8,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsTestBatteryResult",
+                    "state_name": "remoteye5TestBatteryResult",
                     "state_descr": "pass",
                     "state_value": 1,
                     "state_generic_value": 0
                 },
                 {
-                    "state_name": "upsTestBatteryResult",
+                    "state_name": "remoteye5TestBatteryResult",
                     "state_descr": "failed",
                     "state_value": 2,
                     "state_generic_value": 2
                 },
                 {
-                    "state_name": "upsTestBatteryResult",
+                    "state_name": "remoteye5TestBatteryResult",
                     "state_descr": "inProgress",
                     "state_value": 3,
                     "state_generic_value": 1
                 },
                 {
-                    "state_name": "upsTestBatteryResult",
+                    "state_name": "remoteye5TestBatteryResult",
                     "state_descr": "none",
                     "state_value": 4,
                     "state_generic_value": 3

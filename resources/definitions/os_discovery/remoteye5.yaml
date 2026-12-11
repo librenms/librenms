@@ -284,7 +284,7 @@ modules:
                     num_oid: '.1.3.6.1.4.1.186.1.19.2.6.6.7.2.1.{{ $index }}'
                     index: upsBatteryStatus
                     descr: 'Battery Status'
-                    state_name: upsBatteryStatus
+                    state_name: remoteye5BatteryStatus
                     states:
                         - { value: 1, descr: unknown, generic: 3 }
                         - { value: 2, descr: batteryNormal, generic: 0 }
@@ -297,7 +297,7 @@ modules:
                     num_oid: '.1.3.6.1.4.1.186.1.19.2.6.6.3.2.1.{{ $index }}'
                     index: upsOutputSource
                     descr: 'Output Source'
-                    state_name: upsOutputSource
+                    state_name: remoteye5OutputSource
                     states:
                         - { value: 1, descr: other, generic: 3 }
                         - { value: 2, descr: shutdown, generic: 2 }
@@ -312,7 +312,7 @@ modules:
                     num_oid: '.1.3.6.1.4.1.186.1.19.2.6.6.7.3.2.{{ $index }}'
                     index: upsTestBatteryResult
                     descr: 'Battery Test Result'
-                    state_name: upsTestBatteryResult
+                    state_name: remoteye5TestBatteryResult
                     states:
                         - { value: 1, descr: pass, generic: 0 }
                         - { value: 2, descr: failed, generic: 2 }
