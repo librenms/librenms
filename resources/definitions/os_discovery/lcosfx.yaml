@@ -1,14 +1,7 @@
 modules:
     os:
         hardware: RSCS-LICENSE::licenseType.0
-
-    mempools:
-        data:
-            -
-                total: RSCS-SYSTEM::memorySizeBytes.0
-                used: RSCS-SYSTEM::memoryUsageBytes.0
-                descr: 'System Memory'
-                index: 0
+        hardware_regex: '/^(?<hardware>\S+)\s*(?<features>.*)$/'
 
     sensors:
         count:
