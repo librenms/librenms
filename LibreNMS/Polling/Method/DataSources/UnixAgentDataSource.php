@@ -161,7 +161,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
                 continue;
             }
 
-            if ($package = $this->parsePackageLine($manager, $line)) {
+            if (($package = $this->parsePackageLine($manager, $line)) instanceof Package) {
                 $packages->push($package);
             }
         }
@@ -219,7 +219,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
      *
      * @return Collection<int, Sensor>
      */
-    public function discoverSensors(): Collection
+    public function discoverSensors(array $types): Collection
     {
         $sensors = new Collection;
 

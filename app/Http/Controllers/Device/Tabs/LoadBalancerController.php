@@ -92,7 +92,7 @@ class LoadBalancerController extends Controller implements DeviceTab
         $link = fn (LoadBalancerSection $section, array $params = []): string => $this->link($device, $section, $params);
         $source = $this->source($device);
         $counts = $source?->counts() ?? [];
-        $sections = array_filter(LoadBalancerSection::cases(), fn (LoadBalancerSection $section) => isset($counts[$section->value]));
+        $sections = array_filter(LoadBalancerSection::cases(), fn (LoadBalancerSection $section): bool => isset($counts[$section->value]));
         $request->validate([
             'type' => 'nullable|string',
             'id' => 'nullable|integer',
@@ -107,7 +107,7 @@ class LoadBalancerController extends Controller implements DeviceTab
         $data = [
             'device' => $device,
             'section' => $section ? $section->value : null,
-            'options' => collect($sections)->mapWithKeys(fn (LoadBalancerSection $option) => [$option->value => [
+            'options' => collect($sections)->mapWithKeys(fn (LoadBalancerSection $option): array => [$option->value => [
                 'text' => $option->title() . ' (' . $counts[$option->value] . ')',
                 'link' => $link($option),
             ]])->all(),
@@ -116,7 +116,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'graphVars' => [],
         ];
 
-        if ($source === null || ! $section) {
+        if (! $source instanceof LoadBalancerSource || ! $section) {
             return view('device.tabs.loadbalancer', $data);
         }
 
@@ -150,7 +150,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'page' => 'list',
             'table' => $this->table($device, $items, $section, $source->columns($section), $sorting),
             'rowGraph' => $rowGraph,
-            'rowGraphOptions' => empty($itemGraphs) ? [] : collect(['' => 'None'] + $itemGraphs)->map(fn (string $title, string $graph) => [
+            'rowGraphOptions' => empty($itemGraphs) ? [] : collect(['' => 'None'] + $itemGraphs)->map(fn (string $title, string $graph): array => [
                 'text' => __($title),
                 'link' => $link($section, ['graph' => $graph, 'sort' => $sorting['sort'], 'order' => $sorting['order']]),
             ])->all(),
@@ -192,17 +192,17 @@ class LoadBalancerController extends Controller implements DeviceTab
      */
     private function table(Device $device, Collection $items, LoadBalancerSection $section, array $columnTitles, ?array $sorting = null, bool $showPool = true): array
     {
-        $address = $items->contains(fn (LoadBalancerItem $item) => $item->address !== null);
-        $pool = $showPool && $items->contains(fn (LoadBalancerItem $item) => $item->pool !== null);
-        $columns = array_filter($columnTitles, fn (string $key) => $items->contains(fn (LoadBalancerItem $item) => isset($item->columns[$key])), ARRAY_FILTER_USE_KEY);
+        $address = $items->contains(fn (LoadBalancerItem $item): bool => $item->address !== null);
+        $pool = $showPool && $items->contains(fn (LoadBalancerItem $item): bool => $item->pool !== null);
+        $columns = array_filter($columnTitles, fn (string $key) => $items->contains(fn (LoadBalancerItem $item): bool => isset($item->columns[$key])), ARRAY_FILTER_USE_KEY);
 
         /** @var array<string, array{string, Closure(LoadBalancerItem): mixed}> $fields sort key => [title, the value to sort an item by] */
-        $fields = ['name' => [__('Name'), fn (LoadBalancerItem $item) => $item->name]];
+        $fields = ['name' => [__('Name'), fn (LoadBalancerItem $item): string => $item->name]];
         if ($address) {
-            $fields['address'] = [__('Address'), fn (LoadBalancerItem $item) => $item->address];
+            $fields['address'] = [__('Address'), fn (LoadBalancerItem $item): ?string => $item->address];
         }
         if ($pool) {
-            $fields['pool'] = [__('Pool'), fn (LoadBalancerItem $item) => $item->pool];
+            $fields['pool'] = [__('Pool'), fn (LoadBalancerItem $item): ?string => $item->pool];
         }
         foreach ($columns as $key => $title) {
             $fields[$key] = [$title, fn (LoadBalancerItem $item) => $item->sortValues[$key] ?? $item->columns[$key] ?? null];
@@ -213,7 +213,7 @@ class LoadBalancerController extends Controller implements DeviceTab
         if ($sort) {
             $value = $fields[$sort][1];
             $direction = $sorting['order'] == 'desc' ? -1 : 1;
-            $items = $items->sort(fn (LoadBalancerItem $a, LoadBalancerItem $b) => $direction * $this->compare($value($a), $value($b)));
+            $items = $items->sort(fn (LoadBalancerItem $a, LoadBalancerItem $b): int => $direction * $this->compare($value($a), $value($b)));
         }
 
         return [
@@ -222,7 +222,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'address' => $address,
             'pool' => $pool,
             'columns' => $columns,
-            'headers' => collect($fields)->map(fn (array $field, string $key) => [
+            'headers' => collect($fields)->map(fn (array $field, string $key): array => [
                 'title' => $field[0],
                 'link' => $sorting ? $this->link($device, $section, [
                     'graph' => $sorting['graph'],

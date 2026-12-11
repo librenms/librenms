@@ -10,7 +10,7 @@
 
     @foreach($graphs as $graphType => $graphTitle)
         <x-panel :title="__($graphTitle)">
-            <x-graph-row :type="$graphType" :device="$device" :vars="$graphVars" columns="responsive" />
+            <x-graph-row :type="$graphType" :device="$device" :vars="$graphVars" columns="responsive" legend="yes" />
         </x-panel>
     @endforeach
 </x-device.page>

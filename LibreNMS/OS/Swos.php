@@ -23,11 +23,15 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\MikrotikPowerEthernet;
 use LibreNMS\OS\Traits\MikrotikTransceiver;
 
-class Swos extends OS implements TransceiverDiscovery
+class Swos extends OS implements TransceiverDiscovery, PoeDiscovery, PoePolling
 {
+    use MikrotikPowerEthernet;
     use MikrotikTransceiver;
 }

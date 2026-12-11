@@ -29,17 +29,17 @@ namespace App\Http\Controllers\Search\Data;
 use App\Models\Port;
 use LibreNMS\Util\IP;
 
-class NeighborEntry
+readonly class NeighborEntry
 {
     /**
      * @param  string  $source  ARP or ND
      */
     public function __construct(
-        public readonly string $source,
-        public readonly IP $ip,
-        public readonly string $mac,
-        public readonly ?Port $port,
-        public readonly string $context,
+        public string $source,
+        public IP $ip,
+        public string $mac,
+        public ?Port $port,
+        public string $context,
     ) {
     }
 

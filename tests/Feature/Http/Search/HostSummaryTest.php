@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http\Search;
 
 use App\Facades\LibrenmsConfig;
@@ -366,7 +368,7 @@ class HostSummaryTest extends SearchTestCase
 
         $this->results(['q' => 'dns-elsewhere.example.test'])
             ->assertJson(['mode' => 'list', 'total' => 1])
-            ->assertJsonPath('html', fn ($html) => str_contains($html, '198.51.100.21'));
+            ->assertJsonPath('html', fn ($html): bool => str_contains($html, '198.51.100.21'));
     }
 
     public function testResolvedHostnameNothingKnowsSaysWhatItResolvedTo(): void

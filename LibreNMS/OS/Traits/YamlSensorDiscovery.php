@@ -36,28 +36,36 @@ use LibreNMS\Enum\SensorType;
 trait YamlSensorDiscovery
 {
     /**
+     * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
      */
-    public function discoverYamlSensors(): Collection
+    public function discoverYamlSensors(array $types): Collection
     {
         $yaml = $this->getDiscovery('sensors');
         $sensors = new Collection;
 
-        if (empty($yaml)) {
+        $sections = [];
+        foreach ($types as $type) {
+            if (! empty($yaml[$type->value]['data'])) {
+                $sections[$type->value] = $yaml[$type->value];
+            }
+        }
+
+        if (empty($sections)) {
             return $sensors;
         }
 
         // items may use data walked for other items and sensor classes
-        $walked = $this->walkSensorYaml($yaml);
+        $walked = $this->walkSensorYaml($sections);
 
-        foreach (SensorType::cases() as $type) {
-            $section = $yaml[$type->value] ?? [];
-            if (empty($section['data'])) {
+        foreach ($types as $type) {
+            $section = $sections[$type->value] ?? null;
+            if ($section === null) {
                 continue;
             }
 
             // the value of an item defaults to its oid
-            $section['data'] = array_map(fn (array $item) => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $section['data']);
+            $section['data'] = array_map(fn (array $item): array => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $section['data']);
 
             $sensors = $sensors->merge(new SensorYamlDiscoveryDefinition($type, $section['options'] ?? [])->discover($section, [
                 'poller_type' => 'snmp',

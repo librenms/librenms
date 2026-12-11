@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Data\Graphing\Legacy;
 
 use App\Data\Graphing\GraphOptions;

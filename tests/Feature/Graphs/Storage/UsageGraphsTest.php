@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Storage;
 
 use App\Data\Graphing\GraphParameters;
@@ -85,7 +87,7 @@ class UsageGraphsTest extends TestCase
     {
         $storage = Storage::factory()->for(Device::factory())->create();
         $this->actingAs(User::factory()->create());
-        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($model) => $model instanceof Storage && $model->is($storage)))->once()->andReturn(false);
+        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($model): bool => $model instanceof Storage && $model->is($storage)))->once()->andReturn(false);
 
         $this->assertFalse(new StorageUsageGraph(new GraphParameters(['type' => 'storage_usage', 'id' => $storage->storage_id]))->authorize());
     }

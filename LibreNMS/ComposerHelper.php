@@ -244,7 +244,6 @@ class ComposerHelper
     /**
      * @param  string[]  $command
      * @param  array<string, string|int|float>  $env
-     * @return int
      */
     private static function execComposerCommand(array $command, array $env = []): int
     {

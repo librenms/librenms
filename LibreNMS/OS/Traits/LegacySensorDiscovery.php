@@ -31,6 +31,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
 
 /**
@@ -43,13 +44,16 @@ trait LegacySensorDiscovery
     private ?array $legacyPreCacheData = null;
 
     /**
-     * The sensors discovered by legacy includes, in the order they ran before.
+     * The sensors of the classes discovered by legacy includes, in the order they ran before.
      *
+     * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
+     *
+     * @throws SnmpConnectionException when the device did not answer a walk of the yaml pre-cache data
      */
-    protected function discoverLegacySensors(): Collection
+    protected function discoverLegacySensors(array $types): Collection
     {
-        $files = $this->legacySensorFiles();
+        $files = $this->legacySensorFiles($types);
         if (empty($files)) {
             return new Collection;
         }
@@ -87,6 +91,8 @@ trait LegacySensorDiscovery
      * Data of the legacy sensor pre-cache include, optionally with the data of all yaml modules
      *
      * @return array<string, mixed>
+     *
+     * @throws SnmpConnectionException when the device did not answer a walk of the yaml data
      */
     protected function legacySensorPreCache(bool $withYaml = false): array
     {
@@ -105,7 +111,7 @@ trait LegacySensorDiscovery
         }
         $this->legacyPreCacheData = $pre_cache;
 
-        if ($withYaml && $this->getName() !== 'avtech') {
+        if ($withYaml) {
             $sections = [];
             foreach ($this->getDiscovery()['modules'] ?? [] as $data) {
                 foreach ($data as $key => $section) {
@@ -124,19 +130,22 @@ trait LegacySensorDiscovery
     }
 
     /**
+     * The includes of the sensor classes, they only discover sensors of their class
+     *
+     * @param  list<SensorType>  $types
      * @return list<string>
      */
-    private function legacySensorFiles(): array
+    private function legacySensorFiles(array $types): array
     {
         $device = $this->getDeviceArray();
         $dir = base_path('includes/discovery/sensors');
         $files = [];
 
-        foreach (SensorType::values() as $class) {
+        foreach ($types as $type) {
             if (! empty($device['os_group'])) {
-                $files[] = "$dir/$class/{$device['os_group']}.inc.php";
+                $files[] = "$dir/$type->value/{$device['os_group']}.inc.php";
             }
-            $files[] = "$dir/$class/{$device['os']}.inc.php";
+            $files[] = "$dir/$type->value/{$device['os']}.inc.php";
         }
 
         return array_values(array_filter($files, is_file(...)));

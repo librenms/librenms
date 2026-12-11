@@ -60,7 +60,7 @@
                 @foreach($dataSources($service) as $ds => $title)
                     <tr>
                         <td colspan="8" class="tw:p-2.5 tw:bg-gray-50 tw:dark:bg-dark-gray-500">
-                            <x-graph-row type="service_graph" :device="$service->device_id" :title="$title" :vars="['id' => $service->service_id, 'ds' => $ds]" columns="responsive" />
+                            <x-graph-row type="service_graph" :device="$service->device_id" :title="$title" :vars="['id' => $service->service_id, 'ds' => $ds]" columns="responsive" legend="yes" />
                         </td>
                     </tr>
                 @endforeach

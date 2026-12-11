@@ -261,11 +261,10 @@ class Rrd extends BaseDatastore
                 Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
 
                 return true;
-            } else {
-                Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-                return false;
             }
+            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
+
+            return false;
         }
 
         // a remote rrdcached server cannot rename files, notify once (before the new file is created)
@@ -339,10 +338,10 @@ class Rrd extends BaseDatastore
             }
         } else {
             $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
-            $paths = array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+            $paths = array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
         }
 
-        $files = array_map(fn (RrdPath $path) => $path->relativePath(), $paths);
+        $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
 
         sort($files);
 
@@ -471,7 +470,6 @@ class Rrd extends BaseDatastore
      * Remove invalid characters from the rrd description
      *
      * @param  string  $descr
-     * @return string
      */
     public static function safeDescr($descr): string
     {
@@ -483,7 +481,6 @@ class Rrd extends BaseDatastore
      *
      * @param  string  $descr  the string to escape
      * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
-     * @return string
      */
     public static function fixedSafeDescr($descr, $length): string
     {
