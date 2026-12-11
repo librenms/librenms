@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Util;
 
 use LibreNMS\Util\StringHelpers;
@@ -220,6 +222,9 @@ final class StringHelperBitsToIndicesTest extends TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return array<string, int[][]|string[]>
+     */
     public static function hexDataProvider(): array
     {
         return [

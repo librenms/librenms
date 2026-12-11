@@ -30,7 +30,7 @@
  */
 $seh_walk = function (string $base): array {
     $out = [];
-    foreach (\SnmpQuery::numeric()->walk($base)->values() as $oid => $val) {
+    foreach (SnmpQuery::numeric()->walk($base)->values() as $oid => $val) {
         $out[substr($oid, strlen($base) + 1)] = trim((string) $val, "\" \t");
     }
 

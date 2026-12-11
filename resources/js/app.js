@@ -6,8 +6,8 @@ import "../css/app.css";
 import "./bootstrap";
 
 // Gridstack (bundled by Vite)
-import 'gridstack/dist/gridstack.min.css';
-import {GridStack} from 'gridstack';
+import "gridstack/dist/gridstack.min.css";
+import {GridStack} from "gridstack";
 
 // // Alpine Components
 import Alpine from "alpinejs";
@@ -23,18 +23,20 @@ import filterBarComponent from "./components/alpine/filterBarComponent.js";
 import remoteDropdown from "./components/alpine/remoteDropdown.js";
 import dateRangePicker from "./components/alpine/dateRangePicker.js";
 import {
-    settingsPage,
-    librenmsSetting,
     librenmsSelect,
+    librenmsSetting,
     settingArray,
+    settingArrayDynamic,
     settingArraySubKeyed,
     settingGroupRoleMap,
     settingOxidizedMaps,
-    settingSnmp3auth,
+    settingsPage
 } from "./components/alpine/settings.js";
 import LibreNMSDate from "./datetime.js";
 import LibreNMSUrl from "./url.js";
 import LibreNMSNumber from "./number.js";
+import LibreNMSClipboard from "./clipboard.js";
+import initGraphPopups from "./graphPopup.js";
 
 window.GridStack = GridStack;
 
@@ -42,6 +44,7 @@ window.LibreNMS = window.LibreNMS || {};
 window.LibreNMS.Date = LibreNMSDate;
 window.LibreNMS.Url = LibreNMSUrl;
 window.LibreNMS.Number = LibreNMSNumber;
+window.LibreNMS.Clipboard = LibreNMSClipboard;
 
 Alpine.plugin(intersect);
 Alpine.plugin(collapse);
@@ -60,12 +63,14 @@ Alpine.data("settingArray", settingArray);
 Alpine.data("settingArraySubKeyed", settingArraySubKeyed);
 Alpine.data("settingGroupRoleMap", settingGroupRoleMap);
 Alpine.data("settingOxidizedMaps", settingOxidizedMaps);
-Alpine.data("settingSnmp3auth", settingSnmp3auth);
+Alpine.data("settingArrayDynamic", settingArrayDynamic);
 
 window.Alpine = Alpine;
 
 if (document.querySelector('[data-config-backups]')) {
     window.LibreNMS.loadConfigHighlight = () => import("./configHighlight.js");
 }
+
+initGraphPopups();
 
 Alpine.start();

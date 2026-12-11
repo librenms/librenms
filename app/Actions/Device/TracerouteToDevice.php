@@ -4,13 +4,15 @@ namespace App\Actions\Device;
 
 use App\Models\Device;
 use LibreNMS\Enum\AddressFamily;
+use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use LibreNMS\Util\Binaries;
 use Symfony\Component\Process\Process;
 
-class TracerouteToDevice
+readonly class TracerouteToDevice
 {
     public function __construct(
-        private readonly Binaries $binaries,
+        private Binaries $binaries,
+        private IcmpPollingMethod $icmp,
     ) {
     }
 
@@ -18,7 +20,7 @@ class TracerouteToDevice
     {
         $command = [$this->binaries->path('traceroute'), '-q', '1', '-w', '1', '-I', $device->pollerTarget()];
 
-        if ($device->ipFamily() == AddressFamily::IPv6) {
+        if ($this->icmp->resolveAddressFamily($device) === AddressFamily::IPv6) {
             $command[] = '-6';
         }
 

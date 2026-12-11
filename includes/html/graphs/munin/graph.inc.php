@@ -30,11 +30,11 @@ foreach ($dbq as $ds) {
 
     if ($ds['ds_graph'] == 'yes') {
         if (empty($ds['colour'])) {
-            $colour = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$c_i");
+            $colour = App\Facades\LibrenmsConfig::get("graph_colours.mixed.$c_i");
 
             if (! $colour) {
                 $c_i = 0;
-                $colour = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$c_i");
+                $colour = App\Facades\LibrenmsConfig::get("graph_colours.mixed.$c_i");
             }
 
             $c_i++;
@@ -42,7 +42,7 @@ foreach ($dbq as $ds) {
             $colour = $ds['colour'];
         }
 
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($ds['ds_label'], $descr_len);
+        $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($ds['ds_label'], $descr_len);
 
         $rrd_options[] = $ds['ds_draw'] . ':' . $ds_name . '#' . $colour . ':' . $descr;
         $rrd_options[] = 'GPRINT:' . $ds_name . ':LAST:%6.2lf%s';

@@ -65,7 +65,6 @@ class FinalizeController extends InstallationController implements InstallerStep
 
         $this->saveSetting('update_channel', $request->input('update_channel', 'master'));
         $this->saveSetting('site_style', $request->input('site_style'));
-        $this->saveSetting('reporting.error', $request->has('error_reporting'));
         $this->saveSetting('reporting.usage', $request->has('usage_reporting'));
 
         $env = '';
@@ -104,7 +103,7 @@ class FinalizeController extends InstallationController implements InstallerStep
         ]);
     }
 
-    private function writeEnvFile()
+    private function writeEnvFile(): string
     {
         $env = EnvHelper::writeEnv(
             $this->envVars(),
@@ -121,7 +120,10 @@ class FinalizeController extends InstallationController implements InstallerStep
         return $env;
     }
 
-    private function envVars()
+    /**
+     * @return array<string, mixed>
+     */
+    private function envVars(): array
     {
         $this->configureDatabase();
         $connection = config('database.default', $this->connection);
@@ -142,7 +144,7 @@ class FinalizeController extends InstallationController implements InstallerStep
     /**
      * @throws FileWriteFailedException
      */
-    private function writeConfigFile()
+    private function writeConfigFile(): void
     {
         $config_file = base_path('config.php');
         if (file_exists($config_file)) {
@@ -154,12 +156,12 @@ class FinalizeController extends InstallationController implements InstallerStep
         }
     }
 
-    private function getConfigFileContents()
+    private function getConfigFileContents(): string|false
     {
         return file_get_contents(base_path('config.php.default'));
     }
 
-    private function getEnvFileContents()
+    private function getEnvFileContents(): string
     {
         return EnvHelper::setEnv(
             file_get_contents(base_path('.env')),
@@ -169,9 +171,7 @@ class FinalizeController extends InstallationController implements InstallerStep
     }
 
     /**
-     * @param  string  $name
      * @param  mixed  $value
-     * @return void
      */
     private function saveSetting(string $name, $value): void
     {

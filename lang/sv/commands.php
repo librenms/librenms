@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Det gick inte att ansluta till databasen. Kontrollera att databastjänsten körs och anslutningsinställningar.',
@@ -72,8 +74,6 @@ return [
             'file' => 'Filnamnet (endast basnamn) för snmprec-filen som ska uppdateras eller läggas till i LibreNMS. Om filen inte anges kommer ingen enhet att läggas till eller uppdateras.',
         ],
         'options' => [
-            'multiple' => 'Använd gemenskapsnamn för värdnamn istället för snmpsim',
-            'remove' => 'Ta bort enheten efter att ha stoppats',
         ],
         'added' => 'Enhet :hostname (:id) har lagts till',
         'exit' => 'Ctrl-C för att stoppa',

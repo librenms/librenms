@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * OSDiscoveryTest.php
  *
@@ -53,8 +55,8 @@ final class OSDiscoveryTest extends TestCase
         $glob = self::basePath('tests/snmpsim/*.snmprec');
 
         self::$unchecked_files = array_flip(array_filter(
-            array_map(fn ($file) => basename($file, '.snmprec'), glob($glob)),
-            fn ($file) => ! Str::contains($file, '@') && ! in_array($file, ['snmpquerymock_regression', 'snmprec_regression'], true)
+            array_map(fn ($file): string => basename($file, '.snmprec'), glob($glob)),
+            fn (string $file): bool => ! Str::contains($file, '@') && ! in_array($file, ['snmpquerymock_regression', 'snmprec_regression'], true)
         ));
     }
 
@@ -62,9 +64,9 @@ final class OSDiscoveryTest extends TestCase
     {
         parent::setUp();
 
-        if (! getenv('SNMPSIM')) {
-            $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
-        }
+        // read the snmprec files directly, detection does not need a real snmp agent
+        // and starting a net-snmp process for every query makes this test several times slower
+        $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
     }
 
     #[TestDox('Valid OS names')]
@@ -72,7 +74,7 @@ final class OSDiscoveryTest extends TestCase
     {
         $os = array_keys(self::osProvider());
 
-        $invalid_os_name = array_filter($os, fn ($os_name) => preg_match('/[^a-z0-9\-]/', (string) $os_name));
+        $invalid_os_name = array_filter($os, fn (int|string $os_name): int|false => preg_match('/[^a-z0-9\-]/', (string) $os_name));
 
         // DO NOT ADD ANY OS HERE!
         $exceptions = [
@@ -149,13 +151,12 @@ final class OSDiscoveryTest extends TestCase
      * @param  string  $expected_os  The os we should get back from getHostOS()
      * @param  string  $filename  the name of the snmprec file to use
      */
-    private function checkOS($expected_os, $filename = null)
+    private function checkOS($expected_os, $filename = null): void
     {
         $start = microtime(true);
 
         $community = $filename ?: $expected_os;
         $os = Core::detectOS($this->genDevice($community));
-
         if ($os !== $expected_os) {
             // Re-run with full debug output only on mismatch to capture diagnostics
             $log_driver = Log::getDefaultDriver();
@@ -187,16 +188,37 @@ final class OSDiscoveryTest extends TestCase
      */
     private function genDevice($community): Device
     {
-        return new Device([
+        $device = new Device([
             'hostname' => $this->getSnmpsimIp(),
-            'snmpver' => 'v2c',
-            'port' => $this->getSnmpsimPort(),
-            'timeout' => 3,
-            'retries' => 0,
-            'snmp_max_repeaters' => 10,
-            'community' => $community,
             'os' => 'generic',
         ]);
+
+        $device->setRelation('pollingMethods', collect([
+            new \App\Models\DevicePollingMethod([
+                'method_type' => \LibreNMS\Enum\PollingMethodType::Snmp,
+                'enabled' => true,
+                'affects_availability' => true,
+            ]),
+        ]));
+
+        $secret = new \App\Models\Secret([
+            'secret_type' => \LibreNMS\Enum\SecretType::SnmpCommunity,
+            'data' => [
+                'community' => $community,
+            ],
+        ]);
+        $snmpMethod = $device->pollingMethods->first();
+        if ($snmpMethod) {
+            $snmpMethod->setRelation('secret', $secret);
+            $snmpMethod->settings = [
+                'port' => $this->getSnmpsimPort(),
+                'timeout' => 3,
+                'retries' => 0,
+                'max_repeaters' => 25,
+            ];
+        }
+
+        return $device;
     }
 
     /**
@@ -220,8 +242,8 @@ final class OSDiscoveryTest extends TestCase
         ];
         $filtered_os = array_diff($config_os, $excluded_os);
 
-        $snmprecFiles = array_map(fn ($f) => basename($f, '.snmprec'), glob(self::basePath('tests/snmpsim/*.snmprec')));
-        $snmprecFiles = array_filter($snmprecFiles, fn ($f) => ! str_contains($f, '@'));
+        $snmprecFiles = array_map(fn ($f): string => basename($f, '.snmprec'), glob(self::basePath('tests/snmpsim/*.snmprec')));
+        $snmprecFiles = array_filter($snmprecFiles, fn (string $f): bool => ! str_contains($f, '@'));
 
         $all_os = [];
         foreach ($filtered_os as $os) {

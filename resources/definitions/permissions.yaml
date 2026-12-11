@@ -99,6 +99,7 @@ groups:
     eventlog:
         - eventlog.viewAll
         - eventlog.view
+        - eventlog.create
 
     inventory:
         - inventory.viewAll
@@ -191,6 +192,14 @@ groups:
         - sensor.view
         - sensor.update
 
+    secret:
+        - secret.viewAll
+        - secret.view
+        - secret.create
+        - secret.update
+        - secret.delete
+        - secret.unmask
+
     service:
         - service.viewAll
         - service.view
@@ -209,6 +218,7 @@ groups:
         - settings.update
 
     ssl-certificate:
+        - ssl-certificate.viewAll
         - ssl-certificate.view
         - ssl-certificate.create
         - ssl-certificate.update
@@ -249,6 +259,11 @@ groups:
         - wireless-sensor.update
         - wireless-sensor.delete
 
+    worker:
+        - worker.view
+        - worker.update
+        - worker.horizon
+
 hidden:
     - customoid.viewAll
     - customoid.view
@@ -271,6 +286,7 @@ risky:
     - plugin.admin
     - role.create
     - role.update
+    - secret.unmask
     - service.create
     - service.update
     - service-template.create

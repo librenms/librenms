@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'show_filter' => '필터 표시',
     'show_header' => '헤더 표시',

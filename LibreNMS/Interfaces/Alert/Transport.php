@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Transport.php
  *
@@ -43,15 +45,10 @@ interface Transport
      */
     public function deliverAlert(array $alert_data): bool;
 
-    /**
-     * @return array
-     */
     public static function configTemplate(): array;
 
     /**
      * Display the configuration details of this alert transport
-     *
-     * @return string
      */
     public function displayDetails(): string;
 }

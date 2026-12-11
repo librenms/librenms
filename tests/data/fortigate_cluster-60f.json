@@ -5234,18 +5234,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
-                    "hrDeviceIndex": 0,
-                    "processor_oid": ".1.3.6.1.4.1.12356.101.4.1.3.0",
-                    "processor_index": "0",
-                    "processor_type": "fortigate-fixed",
-                    "processor_usage": 4,
-                    "processor_descr": "System Cpu Usage",
-                    "processor_precision": 1,
-                    "processor_perc_warn": 75
-                },
-                {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.1",
                     "processor_index": "1",
@@ -5256,7 +5244,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.2",
                     "processor_index": "2",
@@ -5267,7 +5254,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.3",
                     "processor_index": "3",
@@ -5278,7 +5264,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.4",
                     "processor_index": "4",
@@ -5289,7 +5274,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.5",
                     "processor_index": "5",
@@ -5300,7 +5284,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.6",
                     "processor_index": "6",
@@ -5311,7 +5294,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.7",
                     "processor_index": "7",
@@ -5322,13 +5304,22 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.101.4.4.2.1.2.8",
                     "processor_index": "8",
                     "processor_type": "fortigate-core",
                     "processor_usage": 0,
                     "processor_descr": "CPU Core 8",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                },
+                {
+                    "hrDeviceIndex": 0,
+                    "processor_oid": ".1.3.6.1.4.1.12356.101.4.1.3.0",
+                    "processor_index": "0",
+                    "processor_type": "fortigate-fixed",
+                    "processor_usage": 4,
+                    "processor_descr": "System Cpu Usage",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
                 }
@@ -5373,6 +5364,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.13.2.1.1.1",
                     "sensor_index": "fgHaStatsIndex",
                     "sensor_type": "clusterState",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Cluster State",
                     "group": null,
                     "category": null,
@@ -5399,6 +5391,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.12.2.3.1.6.1",
                     "sensor_index": "fgVpnSslStatsActiveTunnels.1",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "SSL VPN Active tunnels",
                     "group": "VPN",
                     "category": null,
@@ -5425,6 +5418,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.12.2.3.1.2.1",
                     "sensor_index": "fgVpnSslStatsLoginUsers.1",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "SSL VPN Logged users",
                     "group": "VPN",
                     "category": null,
@@ -5451,6 +5445,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.12.1.1.0",
                     "sensor_index": "fgVpnTunnelUpCount.0",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "IPSEC VPN tunnels",
                     "group": "VPN",
                     "category": null,
@@ -5477,6 +5472,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.8.0",
                     "sensor_index": "fgSysSesCount.0",
                     "sensor_type": "sessions",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Session count",
                     "group": null,
                     "category": null,
@@ -5503,6 +5499,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.11.0",
                     "sensor_index": "fgSysSesRate1.0",
                     "sensor_type": "sessions",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Sessions/sec 1m avg",
                     "group": null,
                     "category": null,
@@ -5529,6 +5526,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.12.0",
                     "sensor_index": "fgSysSesRate10.0",
                     "sensor_type": "sessions",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Sessions/sec 10m avg",
                     "group": null,
                     "category": null,
@@ -5555,6 +5553,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.13.0",
                     "sensor_index": "fgSysSesRate30.0",
                     "sensor_type": "sessions",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Sessions/sec 30m avg",
                     "group": null,
                     "category": null,
@@ -5581,6 +5580,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.14.0",
                     "sensor_index": "fgSysSesRate60.0",
                     "sensor_type": "sessions",
+                    "sensor_source": "legacy",
                     "sensor_descr": "Sessions/sec 60m avg",
                     "group": null,
                     "category": null,
@@ -5607,6 +5607,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.13.2.1.1.12.1",
                     "sensor_index": "1",
                     "sensor_type": "fgHaStatsSyncStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "HA sync status redacted",
                     "group": "HA",
                     "category": null,
@@ -5633,6 +5634,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.13.2.1.1.12.2",
                     "sensor_index": "2",
                     "sensor_type": "fgHaStatsSyncStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "HA sync status redacted",
                     "group": "HA",
                     "category": null,
@@ -5659,6 +5661,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.4.1",
                     "sensor_index": "fgHwSensorEntIndex.1",
                     "sensor_type": "fgHwSensors",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CPU ON-DIE Temperature",
                     "group": null,
                     "category": null,
@@ -5685,6 +5688,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.4.2",
                     "sensor_index": "fgHwSensorEntIndex.2",
                     "sensor_type": "fgHwSensors",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50182 Temperature",
                     "group": null,
                     "category": null,
@@ -5711,6 +5715,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.4.3",
                     "sensor_index": "fgHwSensorEntIndex.3",
                     "sensor_type": "fgHwSensors",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50210_1 Temperature",
                     "group": null,
                     "category": null,
@@ -5737,6 +5742,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.4.4",
                     "sensor_index": "fgHwSensorEntIndex.4",
                     "sensor_type": "fgHwSensors",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50210_2 Temperature",
                     "group": null,
                     "category": null,
@@ -5763,6 +5769,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.12.2.3.1.1.1",
                     "sensor_index": "fgVpnSslState.1",
                     "sensor_type": "fgVpnSslState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "SSL-VPN Status",
                     "group": "SSL VPN",
                     "category": null,
@@ -5789,6 +5796,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.3.1",
                     "sensor_index": "fgHwSensorEntIndex.1",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CPU ON-DIE Temperature",
                     "group": null,
                     "category": null,
@@ -5815,6 +5823,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.3.2",
                     "sensor_index": "fgHwSensorEntIndex.2",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50182 Temperature",
                     "group": null,
                     "category": null,
@@ -5841,6 +5850,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.3.3",
                     "sensor_index": "fgHwSensorEntIndex.3",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50210_1 Temperature",
                     "group": null,
                     "category": null,
@@ -5867,6 +5877,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.3.2.1.3.4",
                     "sensor_index": "fgHwSensorEntIndex.4",
                     "sensor_type": "fortigate",
+                    "sensor_source": "yaml",
                     "sensor_descr": "B50210_2 Temperature",
                     "group": null,
                     "category": null,

@@ -29,53 +29,95 @@ namespace LibreNMS;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGraph;
+use App\Models\Mempool;
+use App\Models\Sensor;
 use DeviceCache;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
-use LibreNMS\Device\YamlDiscovery;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\SnmpOidOutput;
+use LibreNMS\Enum\SnmpQuickPrint;
+use LibreNMS\Enum\SnmpStringOutput;
+use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Interfaces\Discovery\BgpPeerDiscovery;
 use LibreNMS\Interfaces\Discovery\EntityPhysicalDiscovery;
+use LibreNMS\Interfaces\Discovery\FdbTableDiscovery;
+use LibreNMS\Interfaces\Discovery\MefDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\NeighborDiscovery;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
+use LibreNMS\Interfaces\Discovery\PackagesDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
+use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Interfaces\Discovery\StorageDiscovery;
 use LibreNMS\Interfaces\Discovery\StpInstanceDiscovery;
 use LibreNMS\Interfaces\Discovery\StpPortDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Discovery\VrfDiscovery;
+use LibreNMS\Interfaces\Discovery\VrfPortDiscovery;
+use LibreNMS\Interfaces\Polling\MefPolling;
+use LibreNMS\Interfaces\Polling\MempoolsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\IcmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\IpForwardNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\IpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
+use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\StpInstancePolling;
 use LibreNMS\Interfaces\Polling\StpPortPolling;
 use LibreNMS\OS\Generic;
+use LibreNMS\OS\Traits\Bgp4Mib;
 use LibreNMS\OS\Traits\BridgeMib;
 use LibreNMS\OS\Traits\EntityMib;
+use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
+use LibreNMS\OS\Traits\LegacySensorDiscovery;
+use LibreNMS\OS\Traits\LegacySensorPolling;
 use LibreNMS\OS\Traits\LldpMib;
+use LibreNMS\OS\Traits\MefUniEvcMib;
+use LibreNMS\OS\Traits\MplsVpnMib;
 use LibreNMS\OS\Traits\NetstatsPolling;
 use LibreNMS\OS\Traits\QBridgeMib;
 use LibreNMS\OS\Traits\UcdResources;
+use LibreNMS\OS\Traits\UpsMib;
 use LibreNMS\OS\Traits\YamlMempoolsDiscovery;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
+use LibreNMS\OS\Traits\YamlProcessorDiscovery;
+use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
+use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\StringHelpers;
+use ReflectionClass;
+use Throwable;
 
 class OS implements
+    BgpPeerDiscovery,
     ProcessorDiscovery,
     OSDiscovery,
+    SensorsDiscovery,
+    SensorsPolling,
     MempoolsDiscovery,
+    MempoolsPolling,
+    PackagesDiscovery,
     StpInstanceDiscovery,
     StpPortDiscovery,
     EntityPhysicalDiscovery,
+    FdbTableDiscovery,
     IcmpNetstatsPolling,
     NeighborDiscovery,
     IpNetstatsPolling,
     IpForwardNetstatsPolling,
+    MefDiscovery,
+    MefPolling,
     SnmpNetstatsPolling,
     StorageDiscovery,
     StpInstancePolling,
@@ -83,7 +125,9 @@ class OS implements
     TcpNetstatsPolling,
     UdpNetstatsPolling,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    VrfDiscovery,
+    VrfPortDiscovery
 {
     use HostResources {
         HostResources::discoverProcessors as discoverHrProcessors;
@@ -97,26 +141,40 @@ class OS implements
     }
     use YamlOSDiscovery;
     use YamlMempoolsDiscovery;
+    use YamlProcessorDiscovery;
     use YamlStorageDiscovery;
+    use YamlSensorDiscovery;
+    use LegacySensorDiscovery;
+    use LegacySensorPolling;
+    use UpsMib;
     use NetstatsPolling;
+    use Bgp4Mib;
     use BridgeMib;
     use EntityMib;
+    use EntitySensorMib;
     use LldpMib;
+    use MefUniEvcMib;
+    use MplsVpnMib;
     use QBridgeMib;
 
     /**
      * @var float|null
      */
     public $stpTimeFactor; // for stp time quirks
-    private $device; // annoying use of references to make sure this is in sync with global $device variable
-    private $graphs; // stores device graphs
+    private ?array $device = null; // annoying use of references to make sure this is in sync with global $device variable
+    private array $graphs; // stores device graphs
     private $cache; // data cache
-    private $pre_cache; // pre-fetch data cache
+    private ?PerDeviceMethodResults $methodResults = null;
 
     protected ?string $entityVendorTypeMib = null;
 
+    /** @var array<class-string<OS>, array<string, DiscoversSensors>> */
+    private static array $sensorDiscoveryMethods = [];
+
     /**
      * OS constructor. Not allowed to be created directly.  Use OS::make()
+     *
+     * @param  array<string, mixed>  $device
      */
     protected function __construct(array &$device)
     {
@@ -129,17 +187,15 @@ class OS implements
      *
      * @return array
      */
-    public function &getDeviceArray()
+    public function &getDeviceArray(): ?array
     {
         return $this->device;
     }
 
     /**
      * Get the device_id of the device that owns this OS instance
-     *
-     * @return int
      */
-    public function getDeviceId()
+    public function getDeviceId(): int
     {
         return (int) $this->device['device_id'];
     }
@@ -155,11 +211,63 @@ class OS implements
     }
 
     /**
+     * The polling method results of the current poll or discovery
+     */
+    public function getMethodResults(): PerDeviceMethodResults
+    {
+        return $this->methodResults ??= new PerDeviceMethodResults($this->getDevice());
+    }
+
+    public function setMethodResults(PerDeviceMethodResults $methodResults): void
+    {
+        $this->methodResults = $methodResults;
+    }
+
+    /**
+     * The sources of a module's data for this device: the data sources of the polling methods,
+     * then this OS when it implements the interface, most of its data is read with SNMP.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $interface
+     * @return list<T>
+     */
+    public function dataSources(string $interface): array
+    {
+        $sources = $this->getMethodResults()->dataSources($interface);
+        $os = $this->dataSource(PollingMethodType::Snmp, $interface);
+
+        if ($os !== null) {
+            $sources[] = $os;
+        }
+
+        return $sources;
+    }
+
+    /**
+     * The source of a module's data from one polling method, for modules that prefer one method. SNMP data comes from this OS.
+     * Null when the method is not available or does not have data for the interface.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $interface
+     * @return T|null
+     */
+    public function dataSource(PollingMethodType $type, string $interface): ?object
+    {
+        if ($type !== PollingMethodType::Snmp) {
+            return $this->getMethodResults()->dataSource($type, $interface);
+        }
+
+        return $this instanceof $interface && $this->getMethodResults()->isAvailable($type) ? $this : null;
+    }
+
+    /**
      * Enable a graph for this device
      *
      * @param  string  $name
      */
-    public function enableGraph($name)
+    public function enableGraph($name): void
     {
         $this->graphs[$name] = true;
     }
@@ -175,14 +283,7 @@ class OS implements
         }
 
         // create missing graphs
-        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph) => new DeviceGraph(['graph' => $graph])));
-    }
-
-    public function preCache()
-    {
-        $this->pre_cache ??= YamlDiscovery::preCache($this);
-
-        return $this->pre_cache;
+        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
     }
 
     /**
@@ -194,6 +295,8 @@ class OS implements
      * @param  string  $mib  mib for this oid
      * @param  string  $snmpflags  snmpflags for this oid
      * @return array|null array indexed by the snmp index with the value as the data returned by snmp
+     *
+     * @deprecated Please use SnmpQuery instead
      */
     public function getCacheByIndex($oid, $mib = null, $snmpflags = '-OQUs')
     {
@@ -220,6 +323,8 @@ class OS implements
      * @param  string  $mib  mib for this oid (optional)
      * @param  int  $depth  depth for snmpwalk_group (optional)
      * @return array|null array indexed by the snmp index with the value as the data returned by snmp
+     *
+     * @deprecated Use SnmpQuery
      */
     public function getCacheTable($oid, $mib = null, $depth = 1)
     {
@@ -238,9 +343,10 @@ class OS implements
      * Check if an OID has been cached
      *
      * @param  string  $oid
-     * @return bool
+     *
+     * @deprecated Only applies to getCacheByIndex(), use SnmpQuery::cache() instead
      */
-    public function isCached($oid)
+    public function isCached($oid): bool
     {
         return isset($this->cache['cache_oid'][$oid]);
     }
@@ -249,6 +355,8 @@ class OS implements
      * OS Factory, returns an instance of the OS for this device
      * If no specific OS is found, Try the OS group.
      * Otherwise, returns Generic
+     *
+     * @param  array<string, mixed>  $device
      */
     public static function make(array &$device): OS
     {
@@ -287,7 +395,7 @@ class OS implements
             return $this->device['os'];
         }
 
-        $rf = new \ReflectionClass($this);
+        $rf = new ReflectionClass($this);
         $name = $rf->getShortName();
         preg_match_all('/[A-Z][a-z]*/', $name, $segments);
 
@@ -299,9 +407,8 @@ class OS implements
      *
      * @param  array  $sensors
      * @param  callable  $callback  Function to modify the value before converting it to a frequency
-     * @return array
      */
-    protected function pollWirelessChannelAsFrequency($sensors, $callback = null)
+    protected function pollWirelessChannelAsFrequency($sensors, $callback = null): array
     {
         if (empty($sensors)) {
             return [];
@@ -332,19 +439,23 @@ class OS implements
 
     /**
      * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
+     * Returns a Collection of Processor models that have been discovered
      *
-     * @return array Processors
+     * @return Collection<int, \App\Models\Processor>
      */
-    public function discoverProcessors()
+    public function discoverProcessors(): Collection
     {
-        $processors = $this->discoverHrProcessors();
-
-        if (empty($processors)) {
-            $processors = $this->discoverUcdProcessors();
+        $processors = $this->discoverYamlProcessors();
+        if ($processors->isNotEmpty()) {
+            return $processors;
         }
 
-        return $processors;
+        $processors = $this->discoverHrProcessors();
+        if ($processors->isNotEmpty()) {
+            return collect($processors);
+        }
+
+        return $this->discoverUcdProcessors();
     }
 
     public function discoverMempools()
@@ -359,6 +470,30 @@ class OS implements
         }
 
         return $this->discoverUcdMempools();
+    }
+
+    /**
+     * Read the OIDs set when the mempools were discovered.
+     */
+    public function pollMempools(EloquentCollection $mempools): EloquentCollection
+    {
+        $oids = $mempools->map->only(['mempool_perc_oid', 'mempool_used_oid', 'mempool_free_oid', 'mempool_total_oid'])
+            ->flatten()->filter()->unique()->values()->all();
+
+        if (empty($oids)) {
+            return $mempools;
+        }
+
+        $data = \SnmpQuery::numeric()->get($oids)->values();
+
+        return $mempools->each(function (Mempool $mempool) use ($data): void {
+            $mempool->fillUsage(
+                $data[(string) $mempool->mempool_used_oid] ?? null,
+                $data[(string) $mempool->mempool_total_oid] ?? null,
+                $data[(string) $mempool->mempool_free_oid] ?? null,
+                $data[(string) $mempool->mempool_perc_oid] ?? null
+            );
+        });
     }
 
     public function discoverStorage(): Collection
@@ -376,6 +511,130 @@ class OS implements
         }
 
         return $this->discoverUcdStorage();
+    }
+
+    /**
+     * Sensors from the methods that have the DiscoversSensors attribute and one of the given classes, those of parent classes first,
+     * then the legacy includes and the yaml sensors. A sensor replaces earlier sensors of the same class, type and index.
+     * Each sensor is tagged with its source, a source that fails returns its existing sensors so they are kept.
+     *
+     * @param  list<SensorType>  $types
+     * @return Collection<int, Sensor>
+     */
+    public function discoverSensors(array $types): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
+            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
+            if (empty($sourceTypes)) {
+                continue;
+            }
+
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
+                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
+                    $sensors->push($sensor);
+                } else {
+                    Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");
+                }
+            }
+        }
+
+        return $sensors
+            ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
+    }
+
+    /**
+     * The sensors of a source tagged with its name. A source throws when its data would be partial, such as a walk that
+     * timed out, then its existing sensors are returned instead, along with untagged sensors of its classes,
+     * those were discovered before sensors had a source.
+     *
+     * @param  list<SensorType>  $types
+     * @param  callable(): Collection<int, Sensor>  $discover
+     * @return Collection<int, Sensor>
+     */
+    private function discoverSensorSource(string $source, array $types, callable $discover): Collection
+    {
+        try {
+            return $discover()->each(fn (Sensor $sensor): string => $sensor->sensor_source = $source);
+        } catch (SnmpConnectionException $e) {
+            Log::warning("Device did not answer sensor source $source, keeping its sensors: " . $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error("Sensor source $source failed, keeping its sensors: " . class_basename($e) . ' ' . $e->getMessage());
+            report($e);
+        }
+
+        return $this->getDevice()->sensors()->with('translations')
+            ->where('poller_type', 'snmp')
+            ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
+            ->where(fn ($query) => $query->where('sensor_source', $source)->orWhereNull('sensor_source'))
+            ->get()->toBase();
+    }
+
+    /**
+     * The methods of the class that have the DiscoversSensors attribute, the methods of parent classes first.
+     *
+     * @param  class-string<OS>  $class
+     * @return array<string, DiscoversSensors>
+     */
+    private static function sensorDiscoveryMethods(string $class): array
+    {
+        if (isset(self::$sensorDiscoveryMethods[$class])) {
+            return self::$sensorDiscoveryMethods[$class];
+        }
+
+        $parent = get_parent_class($class);
+        $methods = $parent ? self::sensorDiscoveryMethods($parent) : [];
+
+        foreach (new ReflectionClass($class)->getMethods() as $method) {
+            $attribute = $method->getAttributes(DiscoversSensors::class)[0] ?? null;
+            if ($attribute !== null) {
+                $methods[$method->getName()] = $attribute->newInstance();
+            }
+        }
+
+        return self::$sensorDiscoveryMethods[$class] = $methods;
+    }
+
+    /**
+     * The legacy pre-cache data is available to the yaml until the pre-cache includes are converted.
+     */
+    protected function walkSensorYaml(array $yaml): array
+    {
+        return $this->legacySensorPreCache() + YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
+    }
+
+    /**
+     * Get the oids of the sensors, some devices answer for the oid with .0 appended.
+     *
+     * @throws SnmpConnectionException when the device did not answer
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        $oids = $sensors->pluck('sensor_oid')->filter()->unique()->values()->all();
+        if (empty($oids)) {
+            return $this->pollLegacySensors($sensors, [], []);
+        }
+
+        $data = \SnmpQuery::options(new SnmpQueryOptions(
+            oidFormat: SnmpOidOutput::Numeric,
+            numericEnums: true,
+            numericTimeticks: true,
+            printUnits: false,
+            stringFormat: SnmpStringOutput::Ascii, // strings as ascii, some devices end numbers with a null byte
+            quickPrint: SnmpQuickPrint::Equals,
+        ))->get($oids)->throwIfConnectionError()->values();
+        $values = [];
+
+        foreach ($sensors as $sensor) {
+            $value = $data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? null;
+            if ($value !== null) {
+                $values[$sensor->sensor_id] = trim(str_replace('"', '', (string) $value));
+            }
+        }
+
+        return $this->pollLegacySensors($sensors, $values, $data);
     }
 
     public function getDiscovery($module = null)
