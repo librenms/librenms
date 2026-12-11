@@ -2,44 +2,37 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortRows;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class Wavence extends Generic
 {
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        $ports = parent::pollPorts($knownPorts, $selected);
+        $rows = parent::pollPortRows($ports, $selected);
         $map = ['ifHCInOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRCO', 'ifHCOutOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTTO',
             'ifInErrors' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRSEF', 'ifInDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTDF', 'ifOutDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTDF'];
         $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
-        foreach ($ports as &$port) {
-            if (($port['ifType'] ?? '') === 'ethernetCsmacd') {
-                $port = PortRows::mapFields($counters[$port['ifIndex']] ?? [], $map) + $port;
+        foreach ($rows as $index => &$row) {
+            if ($ports->get($index)?->ifType === 'ethernetCsmacd') {
+                $row = IfMibRow::map($counters[$index] ?? [], $map) + $row;
             }
         }
 
-        return $ports;
+        return $rows;
     }
 
-    /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @return array<array-key, array<string, mixed>>
-     */
-    protected function transformPortRows(array $ports): array
+    protected function transformPortRows(array $rows): array
     {
-        foreach ($ports as &$port) {
+        foreach ($rows as &$row) {
             foreach (['ifName', 'ifAlias'] as $field) {
-                if (($port[$field] ?? '') === 'NULL') {
-                    unset($port[$field]);
+                if (($row[$field] ?? '') === 'NULL') {
+                    unset($row[$field]);
                 }
             }
         }
 
-        return $ports;
+        return $rows;
     }
 }

@@ -29,7 +29,7 @@ namespace LibreNMS\OS;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\RRD\RrdDefinition;
 use SnmpQuery;
 
@@ -109,7 +109,7 @@ class F5 extends OS implements OSPolling
             ->walk('F5-BIGIP-SYSTEM-MIB::sysIfxStat')->throwIfFailed()->valuesByIndex();
         foreach ($ports as &$port) {
             $name = $port['ifDescr'] ?? '';
-            $port = PortRows::mapFields($interfaces[$name] ?? $interfaces['"' . $name . '"'] ?? [], [
+            $port = IfMibRow::map($interfaces[$name] ?? $interfaces['"' . $name . '"'] ?? [], [
                 'ifName' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatName',
                 'ifHighSpeed' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHighSpeed',
                 'ifHCInOctets' => 'F5-BIGIP-SYSTEM-MIB::sysIfxStatHcInOctets',

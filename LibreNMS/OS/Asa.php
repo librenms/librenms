@@ -60,20 +60,17 @@ class Asa extends Shared\Cisco
         return [];
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        return SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()
-            ->mapTable(function (array $row, string $index, string ...$extraIndexes): ?array {
-                if ($extraIndexes !== [] || ! ctype_digit($index)) {
-                    return null;
+        $rows = [];
+        foreach (SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex() as $index => $values) {
+            if (ctype_digit((string) $index)) {
+                foreach ($values as $oid => $value) {
+                    $rows[(int) $index][substr($oid, strlen('IF-MIB::'))] = $value;
                 }
+            }
+        }
 
-                $port = [];
-                foreach ($row as $oid => $value) {
-                    $port[substr($oid, strlen('IF-MIB::'))] = $value;
-                }
-
-                return ['ifIndex' => (int) $index] + $port;
-            })->filter()->values()->all();
+        return $rows;
     }
 }

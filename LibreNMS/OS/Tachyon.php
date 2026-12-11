@@ -32,8 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
-use LibreNMS\Util\Mac;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class Tachyon extends OS implements
@@ -267,14 +266,13 @@ class Tachyon extends OS implements
         return $sensors;
     }
 
-    protected function transformPortRows(array $ports): array
+    protected function transformPortRows(array $rows): array
     {
-        $peerPorts = SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
-            ->mapTable(function (array $row, string ...$indexes) {
-                $index = 1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT);
-                $status = ($row['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
-
-                return ['ifIndex' => $index] + PortRows::mapFields($row, [
+        $peers = [];
+        SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
+            ->mapTable(function (array $values, string ...$indexes) use (&$peers): void {
+                $status = ($values['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
+                $peers[1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT)] = IfMibRow::map($values, [
                     'ifName' => 'TACHYON-MIB::wirelessPeerName',
                     'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
                     'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
@@ -283,13 +281,13 @@ class Tachyon extends OS implements
                     'ifOutUcastPkts' => 'TACHYON-MIB::wirelessPeerTxPackets',
                 ]) + [
                     'ifType' => 'ieee80211',
-                    'ifSpeed' => ($row['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
-                    'ifPhysAddress' => Mac::parseSnmp($row['TACHYON-MIB::wirelessPeerMac'] ?? '')->hex(),
+                    'ifSpeed' => ($values['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
+                    'ifPhysAddress' => $values['TACHYON-MIB::wirelessPeerMac'] ?? '',
                     'ifOperStatus' => $status,
                     'ifAdminStatus' => $status,
                 ];
-            })->all();
+            });
 
-        return array_values(array_column([...$ports, ...$peerPorts], null, 'ifIndex'));
+        return array_replace($rows, $peers);
     }
 }

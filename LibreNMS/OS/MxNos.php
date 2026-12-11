@@ -2,44 +2,37 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortMeasurement;
-use LibreNMS\Ports\PortRows;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class MxNos extends Generic
 {
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
-        $rows = SnmpQuery::walk('MOXA-PORT-MIB::portConfigDescription')->throwIfFailed()->valuesByIndex();
+        $rows = parent::discoverPortRows();
+        $moxa = SnmpQuery::walk('MOXA-PORT-MIB::portConfigDescription')->throwIfFailed()->valuesByIndex();
 
-        return $this->withMoxaPortData($ports, $rows);
+        return $this->withMoxaPortData($rows, $moxa);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
+        $rows = parent::pollPortRows($ports, $selected);
+        $moxa = SnmpQuery::walk(['MOXA-TCST-MIB::tcstStatGroupTable', 'MOXA-PORT-MIB::portConfigDescription'])->throwIfFailed()->valuesByIndex();
 
-        $ports = parent::pollPorts($knownPorts, $selected);
-        $oids = ['MOXA-TCST-MIB::tcstStatGroupTable', 'MOXA-PORT-MIB::portConfigDescription'];
-
-        $rows = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex();
-
-        return PortRows::forKnownPorts($this->withMoxaPortData($ports, $rows), $knownPorts);
+        return $this->withMoxaPortData($rows, $moxa);
     }
 
     /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @param  array<array-key, array<string, mixed>>  $rows
-     * @return array<array-key, array<string, mixed>>
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<array-key, array<string, mixed>>  $moxa
+     * @return array<int, array<string, mixed>>
      */
-    private function withMoxaPortData(array $ports, array $rows): array
+    private function withMoxaPortData(array $rows, array $moxa): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        foreach ($rows as $index => $row) {
-            $vendor = PortRows::mapFields($row, [
+        foreach ($moxa as $index => $values) {
+            $vendor = IfMibRow::map($values, [
                 'ifInOctets' => 'MOXA-TCST-MIB::tcstStatRxTotalOctets',
                 'ifInUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxUnicastPackets',
                 'ifInNUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxNonUnicastPackets',
@@ -57,12 +50,12 @@ class MxNos extends Generic
                 'ifAlias' => 'MOXA-PORT-MIB::portConfigDescription',
             ]);
             // Prefer TCST when reported. Some MX-NOS interfaces expose frozen IF-MIB counters.
-            foreach (array_intersect_key(PortMeasurement::HIGH_CAPACITY_COUNTERS, $vendor) as $hc) {
-                unset($ports[$index][$hc]);
+            foreach (array_intersect_key(IfMibRow::HIGH_CAPACITY_COUNTERS, $vendor) as $highCapacity) {
+                unset($rows[$index][$highCapacity]);
             }
-            $ports[$index] = ['ifIndex' => (int) $index] + $vendor + ($ports[$index] ?? []);
+            $rows[$index] = $vendor + ($rows[$index] ?? []);
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

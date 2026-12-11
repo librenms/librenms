@@ -49,7 +49,7 @@ use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS\Traits\EntityMib;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -608,37 +608,36 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      * @author     Ruslan Magomedov <rmagomedov.iam@yahoo.com>
      * @copyright  2019 Ruslan Magomedov
      */
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
-        $rows = SnmpQuery::enumStrings()
+        $rows = parent::discoverPortRows();
+        $chassis = SnmpQuery::enumStrings()
             ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOperStatus')->throwIfFailed()->valuesByIndex();
 
-        return $this->withVirtualChassisPorts($ports, $rows);
+        return $this->withVirtualChassisPorts($rows, $chassis);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        $ports = parent::pollPorts($knownPorts, $selected);
-        $rows = SnmpQuery::enumStrings()
+        $rows = parent::pollPortRows($ports, $selected);
+        $chassis = SnmpQuery::enumStrings()
             ->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable')->throwIfFailed()->valuesByIndex();
 
-        return PortRows::forKnownPorts($this->withVirtualChassisPorts($ports, $rows), $knownPorts);
+        return $this->withVirtualChassisPorts($rows, $chassis);
     }
 
-    private function withVirtualChassisPorts(array $ports, array $rows): array
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<array-key, array<string, mixed>>  $chassis
+     * @return array<int, array<string, mixed>>
+     */
+    private function withVirtualChassisPorts(array $rows, array $chassis): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        foreach ($rows as $key => $row) {
+        foreach ($chassis as $key => $values) {
             $key = str_replace('"', '', $key);
             if (preg_match('#^(\d{1,2})\.vcp-255/(\d)/(\d{1,2})$#', $key, $match)) {
-                $index = sprintf('100%02d%d%02d', $match[1], $match[2], $match[3]);
-                $ports[$index] = ['ifIndex' => (int) $index, 'ifName' => "fpc$key", 'ifDescr' => "fpc$key", 'ifType' => 'vcp']
-                    + PortRows::mapFields($row, [
+                $rows[(int) sprintf('100%02d%d%02d', $match[1], $match[2], $match[3])] = ['ifName' => "fpc$key", 'ifDescr' => "fpc$key", 'ifType' => 'vcp']
+                    + IfMibRow::map($values, [
                         'ifHCInOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInOctets',
                         'ifHCOutOctets' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortOutOctets',
                         'ifHCInUcastPkts' => 'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInPkts',
@@ -652,6 +651,6 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             }
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

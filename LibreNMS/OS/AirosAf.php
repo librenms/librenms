@@ -26,6 +26,7 @@
 
 namespace LibreNMS\OS;
 
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
@@ -34,7 +35,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class AirosAf extends OS implements
@@ -126,27 +127,28 @@ class AirosAf extends OS implements
         ];
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        return $this->withRadioStats(parent::discoverPorts(), ['UBNT-AirFIBER-MIB::rxOctetsOK']);
+        return $this->withRadioStats(parent::discoverPortRows(), ['UBNT-AirFIBER-MIB::rxOctetsOK']);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        return $this->withRadioStats(parent::pollPorts($knownPorts, $selected), 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry');
+        return $this->withRadioStats(parent::pollPortRows($ports, $selected), 'UBNT-AirFIBER-MIB::airFiberStatisticsEntry');
     }
 
-    private function withRadioStats(array $ports, string|array $oids): array
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  string|list<string>  $oids
+     * @return array<int, array<string, mixed>>
+     */
+    private function withRadioStats(array $rows, string|array $oids): array
     {
         $radio = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex()[1] ?? [];
         if (isset($radio['UBNT-AirFIBER-MIB::rxOctetsOK'])) {
-            foreach ($ports as &$port) {
-                if (($port['ifDescr'] ?? '') === 'eth0') {
-                    $port = ['ifOperStatus' => 'up'] + PortRows::mapFields($radio, [
+            foreach ($rows as &$row) {
+                if (($row['ifDescr'] ?? '') === 'eth0') {
+                    $row = ['ifOperStatus' => 'up'] + IfMibRow::map($radio, [
                         'ifHCInOctets' => 'UBNT-AirFIBER-MIB::rxOctetsOK',
                         'ifHCOutOctets' => 'UBNT-AirFIBER-MIB::txOctetsOK',
                         'ifInErrors' => 'UBNT-AirFIBER-MIB::rxErroredFrames',
@@ -157,11 +159,11 @@ class AirosAf extends OS implements
                         'ifOutMulticastPkts' => 'UBNT-AirFIBER-MIB::txValidMulticastFrames',
                         'ifInUcastPkts' => 'UBNT-AirFIBER-MIB::rxValidUnicastFrames',
                         'ifOutUcastPkts' => 'UBNT-AirFIBER-MIB::txValidUnicastFrames',
-                    ]) + $port;
+                    ]) + $row;
                 }
             }
         }
 
-        return $ports;
+        return $rows;
     }
 }

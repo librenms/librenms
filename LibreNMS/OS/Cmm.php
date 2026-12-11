@@ -2,45 +2,41 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\PortRows;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class Cmm extends Generic
 {
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
-        $rows = SnmpQuery::walk(['CMM3-MIB::portNumber', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
+        $rows = parent::discoverPortRows();
+        $switch = SnmpQuery::walk(['CMM3-MIB::portNumber', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
 
-        return $this->withSwitchPorts($ports, $rows);
+        return $this->withSwitchPorts($rows, $switch);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
+        $rows = parent::pollPortRows($ports, $selected);
+        $switch = SnmpQuery::walk(['CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
 
-        $ports = parent::pollPorts($knownPorts, $selected);
-        $rows = SnmpQuery::walk(['CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
-
-        return PortRows::forKnownPorts($this->withSwitchPorts($ports, $rows), $knownPorts);
+        return $this->withSwitchPorts($rows, $switch);
     }
 
     /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @param  array<array-key, array<string, mixed>>  $rows
-     * @return array<array-key, array<string, mixed>>
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<array-key, array<string, mixed>>  $switch
+     * @return array<int, array<string, mixed>>
      */
-    private function withSwitchPorts(array $ports, array $rows): array
+    private function withSwitchPorts(array $rows, array $switch): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        foreach (array_values($rows) as $index => $row) {
-            if (! isset($row['CMM3-MIB::portNumber'])) {
+        foreach (array_values($switch) as $index => $values) {
+            if (! isset($values['CMM3-MIB::portNumber'])) {
                 continue;
             }
-            $name = 'CMM Port ' . $row['CMM3-MIB::portNumber'];
-            $ports[$index] = ($ports[$index] ?? []) + PortRows::mapFields($row, [
+            $name = 'CMM Port ' . $values['CMM3-MIB::portNumber'];
+            $rows[$index] = ($rows[$index] ?? []) + IfMibRow::map($values, [
                 'ifInOctets' => 'CMM3-MIB::rxOctets',
                 'ifOutOctets' => 'CMM3-MIB::txOctets',
                 'ifInUcastPkts' => 'CMM3-MIB::rxUnicastPkts',
@@ -52,16 +48,15 @@ class Cmm extends Generic
                 'ifInMulticastPkts' => 'CMM3-MIB::rxMulticastPkts',
                 'ifOutMulticastPkts' => 'CMM3-MIB::txMulticastPkts',
             ]) + [
-                'ifIndex' => $index,
                 'ifDescr' => $name,
                 'ifName' => $name,
                 'ifType' => 'ethernetCsmacd',
-                'ifDuplex' => ($row['CMM3-MIB::duplexStatus'] ?? 0) == 1 ? 'fullDuplex' : 'halfDuplex',
-                'ifSpeed' => ($row['CMM3-MIB::linkSpeed'] ?? 0) == 1 ? 100000000 : 10000000,
-                'ifOperStatus' => ($row['CMM3-MIB::linkStatus'] ?? 0) == 1 ? 'up' : 'down',
+                'ifDuplex' => ($values['CMM3-MIB::duplexStatus'] ?? 0) == 1 ? 'fullDuplex' : 'halfDuplex',
+                'ifSpeed' => ($values['CMM3-MIB::linkSpeed'] ?? 0) == 1 ? 100000000 : 10000000,
+                'ifOperStatus' => ($values['CMM3-MIB::linkStatus'] ?? 0) == 1 ? 'up' : 'down',
             ];
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

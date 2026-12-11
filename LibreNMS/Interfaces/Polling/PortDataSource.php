@@ -3,22 +3,25 @@
 namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\Port;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\PortSample;
 
 interface PortDataSource
 {
     /**
-     * Return interface identities and properties, including speed and duplex.
+     * Discover the interfaces as unsaved ports, including speed and duplex.
+     * Leave out an attribute that is not reported, so the stored value is kept.
      * Throw when a failed or incomplete read makes it unsafe to retire missing ports.
      *
-     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     * @return Collection<int, Port>
      */
-    public function discoverPorts(): array;
+    public function discoverPorts(): Collection;
 
     /**
-     * Return measurements for discovered interfaces and their current identities.
+     * Measure discovered interfaces and report their current names.
      *
-     * @param  list<Port>  $ports  Enabled ports.
-     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     * @param  Collection<int, Port>  $ports  Enabled ports, keyed by ifIndex
+     * @return array<int, PortSample> Keyed by ifIndex
      */
-    public function pollPorts(array $ports, bool $selected): array;
+    public function pollPorts(Collection $ports, bool $selected): array;
 }

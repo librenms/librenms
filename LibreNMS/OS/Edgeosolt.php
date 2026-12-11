@@ -27,7 +27,8 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
-use LibreNMS\Ports\PortRows;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class Edgeosolt extends \LibreNMS\OS
@@ -45,31 +46,32 @@ class Edgeosolt extends \LibreNMS\OS
         }
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
         return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpName']);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        return PortRows::forKnownPorts($this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']), $knownPorts);
+        return $this->sfpPortRows(['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName']);
     }
 
+    /**
+     * @param  list<string>  $columns
+     * @return array<int, array<string, mixed>>
+     */
     private function sfpPortRows(array $columns): array
     {
-        return SnmpQuery::walk($columns)->throwIfFailed()
-            ->mapTable(fn (array $row, int $index) => [
-                'ifIndex' => 1000 + $index,
-            ] + PortRows::mapFields($row, [
+        $rows = [];
+        foreach (SnmpQuery::walk($columns)->throwIfFailed()->valuesByIndex() as $index => $values) {
+            $rows[1000 + (int) $index] = IfMibRow::map($values, [
                 'ifName' => 'UBNT-UFIBER-MIB::ubntSfpName',
                 'ifDescr' => 'UBNT-UFIBER-MIB::ubntSfpName',
                 'ifInOctets' => 'UBNT-UFIBER-MIB::ubntSfpRxBytes',
                 'ifOutOctets' => 'UBNT-UFIBER-MIB::ubntSfpTxBytes',
-            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($row['UBNT-UFIBER-MIB::ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'])
-            ->all();
+            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($values['UBNT-UFIBER-MIB::ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'];
+        }
+
+        return $rows;
     }
 }

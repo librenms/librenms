@@ -74,7 +74,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1715,46 +1715,28 @@ class Cisco extends OS implements
         };
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
-        $cisco = $this->discoverCiscoPortData();
-
-        foreach ($ports as &$port) {
-            $port += $cisco[$port['ifIndex']] ?? [];
-        }
-
-        return $this->withCiscoPortData($ports);
-    }
-
-    /** @return array<array-key, array<string, mixed>> */
-    private function discoverCiscoPortData(): array
-    {
-        return SnmpQuery::enumStrings()->walk([
+        $rows = parent::discoverPortRows();
+        $cisco = SnmpQuery::enumStrings()->walk([
             'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
             'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
             'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
         ])->throwIfFailed()->valuesByIndex();
-    }
 
-    /**
-     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $ports
-     * @return list<array{ifIndex: int, ...<string, mixed>}>
-     */
-    private function withCiscoPortData(array $ports): array
-    {
-        foreach ($ports as &$port) {
-            if (isset($port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
-                $encapsulation = $port['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
-                $port['ifTrunk'] = $encapsulation === 'notApplicable' ? null : $encapsulation;
-                if ($port['ifTrunk'] !== null && isset($port['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'])) {
-                    $port['ifVlan'] = $port['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'];
+        foreach ($rows as $index => &$row) {
+            $values = $cisco[$index] ?? [];
+            if (isset($values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
+                $encapsulation = $values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
+                $row['ifTrunk'] = $encapsulation === 'notApplicable' ? null : $encapsulation;
+                if ($row['ifTrunk'] !== null && isset($values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'])) {
+                    $row['ifVlan'] = $values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'];
                 }
             }
-            if (isset($port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
-                $port['ifVlan'] = $port['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
+            if (isset($values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
+                $row['ifVlan'] = $values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
             }
-            $port += PortRows::mapFields($port, [
+            $row = IfMibRow::map($values, [
                 'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
                 'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
                 'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',
@@ -1764,13 +1746,13 @@ class Cisco extends OS implements
                 'pagpEthcOperationMode' => 'CISCO-PAGP-MIB::pagpEthcOperationMode',
                 'pagpDeviceId' => 'CISCO-PAGP-MIB::pagpDeviceId',
                 'pagpGroupIfIndex' => 'CISCO-PAGP-MIB::pagpGroupIfIndex',
-            ]);
+            ]) + $row;
             // Only pagpOn runs the protocol. Clear the stored mode for manual and off.
-            if (($port['pagpEthcOperationMode'] ?? 'pagpOn') !== 'pagpOn') {
-                $port['pagpOperationMode'] = null;
+            if (($row['pagpEthcOperationMode'] ?? 'pagpOn') !== 'pagpOn') {
+                $row['pagpOperationMode'] = null;
             }
         }
 
-        return $ports;
+        return $rows;
     }
 }

@@ -22,11 +22,11 @@ final class PortDescription
             && str_ends_with($file, '.php') && is_file($file) ? $file : null;
     }
 
-    /** @param array<string, mixed> $row */
-    public function apply(Port $port, Device $device, array $row, ?string $override): void
+    public function apply(Port $port, Device $device): void
     {
         if ($this->file !== null) {
-            $parsed = $this->parse($port, $device, $row, $override);
+            $override = $device->getAttrib('ifName:' . $port->ifName);
+            $parsed = $this->parse($port, $device, $override === null ? null : (string) $override);
             foreach (['type', 'descr', 'circuit', 'speed', 'notes'] as $key) {
                 $port->{'port_descr_' . $key} = $parsed[$key] ?? null;
             }
@@ -34,18 +34,15 @@ final class PortDescription
         $port->port_descr_speed = $device->getAttrib('port_descr_speed:' . $port->ifName, $port->port_descr_speed);
     }
 
-    /**
-     * @param  array<string, mixed>  $row
-     * @return array<string, mixed>
-     */
-    private function parse(Port $model, Device $deviceModel, array $row, ?string $override): array
+    /** @return array<string, mixed> */
+    private function parse(Port $model, Device $deviceModel, ?string $override): array
     {
         if (! $this->callback) {
             // Variables exposed to procedural parsers. A callable parser is loaded once per discovery.
             $port = $model->getAttributes();
             $port_id = $model->port_id;
             $device = $deviceModel->getAttributes();
-            $this_port = $port + $row;
+            $this_port = $port;
             $ifAlias_override = $override;
             $port_ifAlias = [];
             $parser = include $this->file;

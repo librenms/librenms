@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessErrorsDiscovery;
@@ -10,7 +11,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class HorizonQuantum extends OS implements
@@ -170,35 +171,35 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
-        $rows = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable'])->throwIfFailed()->valuesByIndex();
+        $rows = parent::discoverPortRows();
+        $ethernet = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable'])->throwIfFailed()->valuesByIndex();
 
-        return $this->withEthernetPorts($ports, $rows);
+        return $this->withEthernetPorts($rows, $ethernet);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
+        $rows = parent::pollPortRows($ports, $selected);
+        $ethernet = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable'])->throwIfFailed()->valuesByIndex();
 
-        $ports = parent::pollPorts($knownPorts, $selected);
-        $rows = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable'])->throwIfFailed()->valuesByIndex();
-
-        return PortRows::forKnownPorts($this->withEthernetPorts($ports, $rows), $knownPorts);
+        return $this->withEthernetPorts($rows, $ethernet);
     }
 
-    private function withEthernetPorts(array $ports, array $rows): array
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<array-key, array<string, mixed>>  $ethernet
+     * @return array<int, array<string, mixed>>
+     */
+    private function withEthernetPorts(array $rows, array $ethernet): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        foreach ($rows as $row) {
+        foreach ($ethernet as $row) {
             if (! isset($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'])) {
                 continue;
             }
-            $index = $row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'];
-            $ports[$index] = ['ifIndex' => (int) $index] + PortRows::mapFields($row, [
+            $index = (int) $row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'];
+            $rows[$index] = IfMibRow::map($row, [
                 'ifName' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
                 'ifDescr' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
                 'ifMtu' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortMaxFrameSize',
@@ -217,9 +218,9 @@ class HorizonQuantum extends OS implements
                 'ifOperStatus' => ($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortLinkStatus'] ?? 0) == 2 ? 'up' : 'down',
                 'ifAdminStatus' => ($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortAdminState'] ?? 0) == 1 ? 'up' : 'down',
                 'ifHighSpeed' => [1 => 10, 100, 1000, 1000][$row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortSpeed'] ?? 0] ?? null,
-            ] + ($ports[$index] ?? []);
+            ] + ($rows[$index] ?? []);
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

@@ -20,7 +20,9 @@ final class IfMibTest extends TestCase
         ksort($methods);
 
         $this->assertSame([
+            'discoverPortRows' => 'protected',
             'discoverPorts' => 'public',
+            'pollPortRows' => 'protected',
             'pollPorts' => 'public',
             'transformPortRows' => 'protected',
         ], $methods);

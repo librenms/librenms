@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\IfOperStatus;
+use LibreNMS\Interfaces\Models\Keyable;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\Rewrite;
 
@@ -24,7 +25,7 @@ use LibreNMS\Util\Rewrite;
  * @property IfOperStatus|null $ifAdminStatus
  * @property IfOperStatus|null $ifAdminStatus_prev
  */
-class Port extends DeviceRelatedModel
+class Port extends DeviceRelatedModel implements Keyable
 {
     use HasFactory;
     use Filterable;
@@ -124,6 +125,14 @@ class Port extends DeviceRelatedModel
     }
 
     // ---- Helper Functions ----
+
+    /**
+     * A port is identified by its ID. An unsaved port is identified by its ifIndex.
+     */
+    public function getCompositeKey(): string|int
+    {
+        return $this->port_id ?? 'ifIndex:' . $this->ifIndex;
+    }
 
     public function metricIdentity(string $measurement): MetricIdentity
     {

@@ -65,7 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1445,40 +1445,39 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
     ];
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        return $this->withVrfPorts(parent::discoverPorts(), self::VRF_PORT_METADATA);
+        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        $ports = parent::pollPorts($knownPorts, $selected);
         $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true, 'ifSpeed' => true]) + self::VRF_PORT_COUNTERS;
 
-        return PortRows::forKnownPorts($this->withVrfPorts($ports, $map), $knownPorts);
+        return $this->withVrfPorts(parent::pollPortRows($ports, $selected), $map);
     }
 
-    private function withVrfPorts(array $ports, array $map): array
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, string>  $map
+     * @return array<int, array<string, mixed>>
+     */
+    private function withVrfPorts(array $rows, array $map): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        $rows = SnmpQuery::enumStrings()
+        $interfaces = SnmpQuery::enumStrings()
             ->walk(array_values($map))->throwIfFailed()->valuesByIndex();
-        foreach ($rows as $key => $row) {
+        foreach ($interfaces as $key => $values) {
             if (! str_starts_with((string) $key, '1.')) {
                 continue;
             }
-            $index = substr($key, 2);
-            $vrf = PortRows::mapFields($row, $map);
+            $index = (int) substr($key, 2);
+            $vrf = IfMibRow::map($values, $map);
             if (empty($vrf['ifDescr'])) {
                 $vrf['ifDescr'] = $vrf['ifName'] ?? '';
             }
-            $ports[$index] = ($ports[$index] ?? ['ifIndex' => (int) $index]) + $vrf;
+            $rows[$index] = ($rows[$index] ?? []) + $vrf;
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

@@ -3,94 +3,90 @@
 namespace LibreNMS\OS;
 
 use App\Facades\LibrenmsConfig;
-use LibreNMS\Ports\PortMeasurement;
-use LibreNMS\Ports\PortRows;
+use Brick\Math\BigInteger;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\PortSample;
 use SnmpQuery;
 
 class NokiaIsam extends Generic
 {
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
+        $rows = parent::discoverPortRows();
         $ihub = $this->ihubPortRows(['IF-MIB::ifDescr', 'IF-MIB::ifName', 'IF-MIB::ifAlias', 'IF-MIB::ifType', 'IF-MIB::ifOperStatus', 'IF-MIB::ifSpeed', 'IF-MIB::ifHighSpeed']);
 
-        return $this->withCustomerAliases($this->mergeIhubPorts($ports, $ihub ?? []));
+        return $this->withCustomerAliases($this->mergeIhubPorts($rows, $ihub));
+    }
+
+    protected function pollPortRows(Collection $ports, bool $selected): array
+    {
+        $rows = parent::pollPortRows($ports, $selected);
+        $rows = $this->withCustomerAliases($this->mergeIhubPorts($rows, $this->ihubPortRows($this->ihubPollingOids())));
+        foreach ($rows as &$row) {
+            foreach ($row as $field => &$value) {
+                if (str_starts_with($field, 'ifHC') && is_string($value) && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)) {
+                    $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
+                }
+            }
+        }
+
+        return $rows;
     }
 
     /**
-     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $ports
+     * @param  array<int, array<string, mixed>>  $rows
      * @param  array<array-key, array<string, mixed>>  $ihub
-     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     * @return array<int, array<string, mixed>>
      */
-    private function mergeIhubPorts(array $ports, array $ihub): array
+    private function mergeIhubPorts(array $rows, array $ihub): array
     {
-        $ports = array_column($ports, null, 'ifIndex');
-        foreach ($ihub as $index => $row) {
+        foreach ($ihub as $index => $values) {
             if (! ctype_digit((string) $index)) {
                 continue;
             }
 
             $fields = [];
-            foreach ($row as $oid => $value) {
-                $field = str_starts_with($oid, 'IF-MIB::') ? substr($oid, 8) : $oid;
-                $fields[$field] = $value;
+            foreach ($values as $oid => $value) {
+                $fields[str_starts_with($oid, 'IF-MIB::') ? substr($oid, 8) : $oid] = $value;
             }
-            $ports[$index] = ['ifIndex' => (int) $index] + $fields + ($ports[$index] ?? []);
+            $rows[$index] = $fields + ($rows[$index] ?? []);
         }
 
-        return array_values($ports);
+        return $rows;
     }
 
     /**
-     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $ports
-     * @return list<array{ifIndex: int, ...<string, mixed>}>
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
      */
-    private function withCustomerAliases(array $ports): array
+    private function withCustomerAliases(array $rows): array
     {
-        $rows = SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->valuesByIndex();
-        foreach ($ports as &$port) {
-            $alias = $rows[$port['ifIndex']]['ITF-MIB-EXT::asamIfExtCustomerId'] ?? null;
+        $aliases = SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => &$row) {
+            $alias = $aliases[$index]['ITF-MIB-EXT::asamIfExtCustomerId'] ?? null;
             if ($alias !== null) {
-                $port['ifAlias'] = $alias;
+                $row['ifAlias'] = $alias;
             }
         }
 
-        return $ports;
+        return $rows;
     }
 
     /**
+     * Some ISAMs expose no ihub context.
+     *
      * @param  array<int, string>  $oids
-     * @return array<array-key, array<string, mixed>>|null
+     * @return array<array-key, array<string, mixed>>
      */
-    private function ihubPortRows(array $oids): ?array
+    private function ihubPortRows(array $oids): array
     {
-        // Some ISAMs expose no ihub context.
         $context = SnmpQuery::context('ihub')->enumStrings()->walk($oids);
         if ($context->hasConnectionError() || $context->exitCode !== 0) {
-            return null;
-        }
-
-        return $context->valuesByIndex();
-    }
-
-    public function pollPorts(array $knownPorts, bool $selected): array
-    {
-        if ($knownPorts === []) {
             return [];
         }
 
-        $ports = parent::pollPorts($knownPorts, $selected);
-        $ihub = $this->ihubPortRows($this->ihubPollingOids());
-        $ports = $this->withCustomerAliases($this->mergeIhubPorts($ports, $ihub ?? []));
-        foreach ($ports as &$port) {
-            foreach ($port as $field => &$value) {
-                if (str_starts_with($field, 'ifHC') && is_string($value) && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)) {
-                    $value = (string) \Brick\Math\BigInteger::fromBase(str_replace(' ', '', $value), 16);
-                }
-            }
-        }
-
-        return PortRows::forKnownPorts($ports, $knownPorts);
+        return $context->valuesByIndex();
     }
 
     /** @return list<string> */
@@ -99,9 +95,9 @@ class NokiaIsam extends Generic
         $device = $this->getDevice();
         $brokenHardware = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.broken_hardware', []);
         $brokenIfX = array_any($brokenHardware, fn ($model) => strcasecmp($model, $device->hardware ?? '') === 0);
-        $columns = ['ifName', 'ifDescr', 'ifAlias', 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', ...PortMeasurement::COUNTERS];
+        $columns = ['ifName', 'ifDescr', 'ifAlias', 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', ...PortSample::COUNTERS];
         if (! $brokenIfX && $device->polling()->snmp()->version !== 'v1') {
-            array_push($columns, 'ifHighSpeed', ...array_values(PortMeasurement::HIGH_CAPACITY_COUNTERS));
+            array_push($columns, 'ifHighSpeed', ...array_values(IfMibRow::HIGH_CAPACITY_COUNTERS));
         }
         $excluded = (array) LibrenmsConfig::getOsSetting($device->os, 'ports.ifXTable.unsupported_columns', []);
 

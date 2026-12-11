@@ -6,20 +6,20 @@ use SnmpQuery;
 
 class Slms extends Generic
 {
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = array_column(parent::discoverPorts(), null, 'ifIndex');
+        $rows = parent::discoverPortRows();
         $physical = [];
-        $rows = SnmpQuery::enumStrings()
+        $translations = SnmpQuery::enumStrings()
             ->walk('ZHONE-INTERFACE-TRANSLATION-MIB::zhonePhysicalIfIndex')->throwIfFailed()->valuesByIndex();
-        foreach ($rows as $key => $data) {
+        foreach ($translations as $key => $data) {
             $parts = explode('.', $key);
             $index = $data['ZHONE-INTERFACE-TRANSLATION-MIB::zhonePhysicalIfIndex'];
-            if (isset($ports[$index], $parts[5])) {
-                $physical[$index] = ['ifType' => $parts[4] === 'other' ? $parts[5] : $parts[4]] + $ports[$index];
+            if (isset($rows[$index], $parts[5])) {
+                $physical[$index] = ['ifType' => $parts[4] === 'other' ? $parts[5] : $parts[4]] + $rows[$index];
             }
         }
 
-        return array_values($physical);
+        return $physical;
     }
 }

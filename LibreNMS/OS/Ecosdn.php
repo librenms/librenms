@@ -4,23 +4,18 @@ namespace LibreNMS\OS;
 
 class Ecosdn extends Generic
 {
-    /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @return array<array-key, array<string, mixed>>
-     */
-    protected function transformPortRows(array $ports): array
+    protected function transformPortRows(array $rows): array
     {
         $aliases = \SnmpQuery::numeric()->walk('.1.3.6.1.4.1.45555.3.2.1.10')->throwIfConnectionError()->values();
-        foreach ($ports as &$port) {
-            $index = $port['ifIndex'];
-            $oid = ".1.3.6.1.4.1.45555.3.2.1.10.$index";
-            if (isset($aliases[$oid])) {
-                $port['ifAlias'] = $aliases[$oid];
+        foreach ($rows as $index => &$row) {
+            $alias = $aliases[".1.3.6.1.4.1.45555.3.2.1.10.$index"] ?? null;
+            if ($alias === null) {
+                unset($row['ifAlias']); // Keep the stored alias.
             } else {
-                $port['keepStoredAlias'] = true;
+                $row['ifAlias'] = $alias;
             }
         }
 
-        return $ports;
+        return $rows;
     }
 }

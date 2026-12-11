@@ -6,20 +6,16 @@ use SnmpQuery;
 
 class Cnmatrix extends Generic
 {
-    /**
-     * @param  array<array-key, array<string, mixed>>  $ports
-     * @return array<array-key, array<string, mixed>>
-     */
-    protected function transformPortRows(array $ports): array
+    protected function transformPortRows(array $rows): array
     {
-        $rows = SnmpQuery::walk('ARICENT-CFA-MIB::ifMainDesc')->throwIfFailed()->valuesByIndex();
-        foreach ($ports as &$port) {
-            $alias = $rows[$port['ifIndex']]['ARICENT-CFA-MIB::ifMainDesc'] ?? null;
+        $aliases = SnmpQuery::walk('ARICENT-CFA-MIB::ifMainDesc')->throwIfFailed()->valuesByIndex();
+        foreach ($rows as $index => &$row) {
+            $alias = $aliases[$index]['ARICENT-CFA-MIB::ifMainDesc'] ?? null;
             if ($alias !== null) {
-                $port['ifAlias'] = $alias;
+                $row['ifAlias'] = $alias;
             }
         }
 
-        return $ports;
+        return $rows;
     }
 }

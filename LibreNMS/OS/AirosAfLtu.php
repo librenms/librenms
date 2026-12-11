@@ -2,6 +2,7 @@
 
 namespace LibreNMS\OS;
 
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
@@ -11,7 +12,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\PortRows;
+use LibreNMS\Ports\IfMibRow;
 use SnmpQuery;
 
 class AirosAfLtu extends OS implements
@@ -128,22 +129,18 @@ class AirosAfLtu extends OS implements
         return $sensors;
     }
 
-    public function discoverPorts(): array
+    protected function discoverPortRows(): array
     {
-        $ports = parent::discoverPorts();
+        $rows = parent::discoverPortRows();
         $ethernet = SnmpQuery::enumStrings()
             ->walk('UBNT-AFLTU-MIB::afLTUethConnected')->throwIfFailed()->valuesByIndex()[0] ?? [];
 
-        return $this->withEthernetStats($ports, $ethernet);
+        return $this->withEthernetStats($rows, $ethernet);
     }
 
-    public function pollPorts(array $knownPorts, bool $selected): array
+    protected function pollPortRows(Collection $ports, bool $selected): array
     {
-        if ($knownPorts === []) {
-            return [];
-        }
-
-        $ports = parent::pollPorts($knownPorts, $selected);
+        $rows = parent::pollPortRows($ports, $selected);
         $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
         if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
             $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
@@ -152,27 +149,33 @@ class AirosAfLtu extends OS implements
         $ethernet = SnmpQuery::enumStrings()->get($oids)
             ->throwIfConnectionError()->valuesByIndex()[0] ?? [];
 
-        return $this->withEthernetStats($ports, $ethernet);
+        return $this->withEthernetStats($rows, $ethernet);
     }
 
-    private function withEthernetStats(array $ports, array $ethernet): array
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $ethernet
+     * @return array<int, array<string, mixed>>
+     */
+    private function withEthernetStats(array $rows, array $ethernet): array
     {
-        foreach ($ports as $index => &$port) {
-            if (($port['ifDescr'] ?? '') !== 'eth0') {
+        foreach ($rows as $index => $row) {
+            if (($row['ifDescr'] ?? '') !== 'eth0') {
                 continue;
             }
             if (! isset($ethernet['UBNT-AFLTU-MIB::afLTUethConnected'])) {
-                unset($ports[$index]);
+                unset($rows[$index]);
                 continue;
             }
-            $port = PortRows::mapFields($ethernet, [
+            $rows[$index] = [
+                'ifOperStatus' => $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down',
+                'ifHighSpeed' => 1000,
+            ] + IfMibRow::map($ethernet, [
                 'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
-            ]) + $port;
-            $port['ifOperStatus'] = $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down';
-            $port['ifHighSpeed'] = 1000;
+            ]) + $row;
             break;
         }
 
-        return array_values($ports);
+        return $rows;
     }
 }

@@ -31,10 +31,11 @@ use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Port;
 use App\Models\PortGroup;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -45,12 +46,13 @@ use LibreNMS\Ports\PortDescription;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\Ports\PortIdentity;
 use LibreNMS\Ports\PortMeasurement;
+use LibreNMS\Ports\PortSample;
 use LibreNMS\Traits\RequiresPollingMethod;
-use LibreNMS\Util\Mac;
 
 class Ports extends LegacyModule
 {
     use RequiresPollingMethod;
+    use SyncsModels;
 
     public function __construct()
     {
@@ -104,16 +106,16 @@ class Ports extends LegacyModule
 
         $time = now()->timestamp;
         $association = $device->polling()->snmp()->portAssociationMode;
-        $rows = $this->source($os)?->pollPorts($ports->values()->all(), $device->selectedPortPolling()->isEnabled()) ?? [];
-        $rows = $this->associateSamples($device, $ports, $rows, $association);
-        if ($rows === []) {
+        $samples = $this->source($os)?->pollPorts($ports, $device->selectedPortPolling()->isEnabled()) ?? [];
+        $samples = $this->associateSamples($device, $ports, $samples, $association);
+        if ($samples === []) {
             return;
         }
 
-        $samples = DB::transaction(fn () => $this->recordSamples($device, $ports, $rows, $time));
+        $recorded = DB::transaction(fn () => $this->recordSamples($device, $ports, $samples, $time));
         $measurement = new PortMeasurement;
-        foreach ($samples as $index => $counters) {
-            $measurement->store($datastore, $device, $ports[$index], $counters, $rows[$index]);
+        foreach ($recorded as $index => $counters) {
+            $measurement->store($datastore, $device, $ports[$index], $counters, $samples[$index]->drops);
         }
     }
 
@@ -139,88 +141,72 @@ class Ports extends LegacyModule
         return $ports->isEmpty() ? [] : ['ports' => $ports->all()];
     }
 
-    /** @param list<array{ifIndex: int, ...<string, mixed>}> $rows */
-    private function syncPorts(Device $device, array $rows): void
+    /** @param Collection<array-key, Port> $discovered */
+    private function syncPorts(Device $device, Collection $discovered): void
     {
-        if (! array_any($rows, fn (array $row) => implode('', PortIdentity::normalize($row)) !== '')) {
+        $discovered = $discovered->keyBy('ifIndex');
+        $reported = $discovered->map(PortIdentity::reported(...));
+        if ($reported->every(PortIdentity::isEmpty(...))) {
             return;
         }
         $association = $device->polling()->snmp()->portAssociationMode;
-        $rows = array_column($rows, null, 'ifIndex');
 
-        $faster = DB::transaction(function () use ($device, $rows, $association): array {
+        $faster = DB::transaction(function () use ($device, $discovered, $reported, $association): array {
             Device::whereKey($device->device_id)->lockForUpdate()->firstOrFail(['device_id']);
-            $ports = $device->ports()->orderByDesc('deleted')->orderBy('port_id')->get();
-            $byIndex = $ports->keyBy('ifIndex');
-            $byName = $ports->keyBy('ifName');
-            $missing = $ports->where('deleted', false)->keyBy('port_id');
-            $byIdentity = $association === 'ifIndex' ? null : $ports->groupBy($association)
+            $existing = $device->ports()->orderByDesc('deleted')->orderBy('port_id')->get();
+            $byIndex = $existing->keyBy('ifIndex');
+            $byName = $existing->keyBy('ifName');
+            $missing = $existing->where('deleted', false)->keyBy('port_id');
+            $byIdentity = $association === 'ifIndex' ? null : $existing->groupBy($association)
                 ->map(fn ($group) => $group->keyBy('ifIndex'));
             $filter = new PortFilter($device->os);
-            $parser = new PortDescription;
-            $groupId = LibrenmsConfig::get('ports.default_group');
-            $group = $groupId ? PortGroup::find($groupId) : null;
             $skipUnmappable = LibrenmsConfig::getOsSetting($device->os, 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false));
-            $identities = $overrides = $faster = [];
-            foreach ($rows as $row) {
-                $index = $row['ifIndex'];
-                $identity = PortIdentity::normalize($row);
-                if ($identity['ifName'] === '' && $identity['ifDescr'] === '' && $identity['ifAlias'] === '') {
+            $identities = [];
+            foreach ($discovered as $index => $port) {
+                if (PortIdentity::isEmpty($reported[$index])) {
                     $missing->forget($byIndex->get($index)?->port_id);
                     continue;
                 }
-                if (! $filter->accepts($identity + $row)) {
-                    continue;
+                if ($filter->accepts($reported[$index] + $port->getAttributes())) {
+                    $identities[$index] = PortIdentity::resolve($device, $reported[$index], $byName);
                 }
-                $identity = PortIdentity::withFallbacks($identity);
-                $name = $identity['ifName'];
-                $namedPort = $byName->get($name);
-                [$alias, $override] = PortIdentity::localAlias($device, $name, $namedPort, empty($row['keepStoredAlias']) ? null : $namedPort);
-                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
-                $identities[$index] = $identity;
-                $overrides[$index] = $override;
-            }
-            $seen = [];
-            foreach ($identities as $index => $identity) {
-                $row = $rows[$index];
-                $key = $identity[$association] ?? $index;
-                $port = ($byIdentity === null || $key === '') ? $byIndex->get($index)
-                    : $this->matchIdentity($byIdentity->get($key), $index, $key, $identities, $association);
-                if ($port && isset($seen[$port->port_id])) {
-                    $port = null;
-                }
-                if (! $port && $key === '' && $skipUnmappable) {
-                    continue;
-                }
-                $port ??= new Port(['device_id' => $device->device_id]);
-                $port->fill($identity + ['ifIndex' => $row['ifIndex']] + $this->metadata($device, $identity['ifName'], $row));
-                if ($port->exists) {
-                    if ($port->ifSpeed > $port->getRawOriginal('ifSpeed')) {
-                        $faster[] = $port;
-                    }
-                    foreach (Arr::only($port->getDirty(), ['ifSpeed', 'ifDuplex']) as $field => $value) {
-                        Eventlog::log("$field: " . ($port->getRawOriginal($field) ?? 'NULL') . " -> $value", $device, 'interface', Severity::Notice, $port->port_id);
-                    }
-                    if ($port->deleted) {
-                        $port->deleted = false;
-                    }
-                } else {
-                    $port->fill(Arr::only($row, ['ifOperStatus', 'ifAdminStatus']));
-                    $port->save(); // Custom parsers can request the assigned port ID.
-                    $group?->ports()->attach($port->port_id);
-                }
-                $parser->apply($port, $device, $row, $overrides[$index]);
-                if ($port->isDirty()) {
-                    $port->save();
-                }
-                $seen[$port->port_id] = true;
-                $missing->forget($port->port_id);
-            }
-            if ($missing->isNotEmpty()) {
-                $device->ports()->whereIntegerInRaw('port_id', $missing->keys())->update(['deleted' => true]);
             }
 
-            return $faster;
+            $models = new Collection;
+            $claimed = [];
+            foreach ($identities as $index => $identity) {
+                $key = $identity[$association] ?? $index;
+                $match = ($byIdentity === null || $key === '') ? $byIndex->get($index)
+                    : $this->matchIdentity($byIdentity->get($key), $index, $key, $identities, $association);
+                if ($match && isset($claimed[$match->port_id])) {
+                    $match = null;
+                }
+                if (! $match && $key === '' && $skipUnmappable) {
+                    continue;
+                }
+                $port = $discovered[$index]->fill($identity);
+                $speed = PortMeasurement::speed($device, $identity['ifName'], $port->ifSpeed);
+                if ($speed !== null) {
+                    $port->ifSpeed = $speed;
+                }
+                if ($match) {
+                    // Polling owns the link status of known ports.
+                    unset($port->ifOperStatus, $port->ifAdminStatus);
+                    // deleted is a 0/1 column; ints keep it out of the dirty check when unchanged.
+                    $port->fill(['port_id' => $match->port_id, 'deleted' => 0]);
+                    $claimed[$match->port_id] = true;
+                    $missing->forget($match->port_id);
+                }
+                $models->push($port);
+            }
+            foreach ($missing as $port) {
+                $models->push(new Port(['port_id' => $port->port_id, 'deleted' => 1]));
+            }
+
+            // Every stored port given to the sync has a model, so none is deleted.
+            $synced = $this->syncModels($device, 'ports', $models, $existing->whereIn('port_id', $models->pluck('port_id')));
+
+            return $this->afterSync($device, $synced);
         });
 
         foreach ($faster as $port) {
@@ -229,10 +215,47 @@ class Ports extends LegacyModule
     }
 
     /**
-     * @param  SupportCollection<int, Port>|null  $candidates
+     * Log link changes, describe the ports and add new ones to the default group.
+     *
+     * @param  Collection<array-key, Port>  $ports
+     * @return list<Port> The ports that became faster
+     */
+    private function afterSync(Device $device, Collection $ports): array
+    {
+        $groupId = LibrenmsConfig::get('ports.default_group');
+        $group = $groupId ? PortGroup::find($groupId) : null;
+        $parser = new PortDescription;
+        $faster = [];
+        foreach ($ports as $port) {
+            if ($port->deleted) {
+                continue;
+            }
+            if ($port->wasRecentlyCreated) {
+                $group?->ports()->attach($port->port_id);
+            } else {
+                $previous = $port->getPrevious();
+                foreach (['ifSpeed', 'ifDuplex'] as $field) {
+                    if ($port->wasChanged($field)) {
+                        Eventlog::log("$field: " . ($previous[$field] ?? 'NULL') . ' -> ' . $port->getRawOriginal($field), $device, 'interface', Severity::Notice, $port->port_id);
+                    }
+                }
+                if ($port->wasChanged('ifSpeed') && $port->ifSpeed > ($previous['ifSpeed'] ?? 0)) {
+                    $faster[] = $port;
+                }
+            }
+            // Custom parsers can read the assigned port ID.
+            $parser->apply($port, $device);
+            $port->save();
+        }
+
+        return $faster;
+    }
+
+    /**
+     * @param  Collection<int, Port>|null  $candidates
      * @param  array<int, array<string, string>>  $identities
      */
-    private function matchIdentity(?SupportCollection $candidates, int $index, string $key, array $identities, string $association): ?Port
+    private function matchIdentity(?Collection $candidates, int $index, string $key, array $identities, string $association): ?Port
     {
         if ($candidates === null || $candidates->has($index)) {
             return $candidates?->get($index);
@@ -252,85 +275,50 @@ class Ports extends LegacyModule
     }
 
     /**
-     * @param  array<string, mixed>  $row
-     * @return array<model-property<Port>, mixed>
+     * @param  EloquentCollection<int, Port>  $ports
+     * @param  array<int, PortSample>  $samples
+     * @return array<int, PortSample>
      */
-    private function metadata(Device $device, string $ifName, array $row): array
+    private function associateSamples(Device $device, EloquentCollection $ports, array $samples, string $association): array
     {
-        $data = Arr::only($row, ['ifType', 'ifMtu', 'ifPhysAddress', 'ifConnectorPresent',
-            'ifDuplex', 'ifTrunk', 'ifVlan', 'pagpOperationMode', 'pagpPortState', 'pagpPartnerDeviceId', 'pagpPartnerLearnMethod',
-            'pagpPartnerIfIndex', 'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex']);
-        $speed = PortMeasurement::speed($device, $ifName, $row);
-        if ($speed !== null) {
-            $data['ifSpeed'] = $speed;
-        }
-        if (isset($row['EtherLike-MIB::dot3StatsDuplexStatus'])) {
-            $data['ifDuplex'] = $row['EtherLike-MIB::dot3StatsDuplexStatus'];
-        }
-        if (! is_numeric($data['ifMtu'] ?? null)) {
-            unset($data['ifMtu']);
-        }
-        if (isset($data['ifPhysAddress'])) {
-            $data['ifPhysAddress'] = Mac::parseSnmp($data['ifPhysAddress'])->hex();
-        }
-        if (isset($data['ifConnectorPresent']) && ! in_array($data['ifConnectorPresent'], ['true', 'false'], true)) {
-            $data['ifConnectorPresent'] = null;
+        $samples = array_intersect_key($samples, $ports->all());
+        if ($association === 'ifIndex' || $samples === []) {
+            return $samples;
         }
 
-        return $data;
-    }
-
-    /**
-     * @param  Collection<int, Port>  $ports
-     * @param  list<array{ifIndex: int, ...<string, mixed>}>  $rows
-     * @return array<int, array{ifIndex: int, ...<string, mixed>}>
-     */
-    private function associateSamples(Device $device, Collection $ports, array $rows, string $association): array
-    {
-        $rows = array_intersect_key(array_column($rows, null, 'ifIndex'), $ports->all());
-        if ($association === 'ifIndex' || $rows === []) {
-            return $rows;
-        }
-
-        $portsByName = $association === 'ifAlias' ? $ports->keyBy('ifName') : null;
+        $portsByName = $ports->keyBy('ifName');
 
         // An ifIndex can be reused between discoveries. Wait for discovery to associate the new interface.
-        return array_filter($rows, function (array $row) use ($device, $ports, $portsByName, $association): bool {
-            $port = $ports[$row['ifIndex']];
-            $identity = PortIdentity::withFallbacks(PortIdentity::normalize($row));
-            if ($portsByName !== null) {
-                $keepStoredAlias = ! empty($row['keepStoredAlias']) && $port->ifName === $identity['ifName'];
-                [$alias] = PortIdentity::localAlias($device, $identity['ifName'], $portsByName->get($identity['ifName']), $keepStoredAlias ? $port : null);
-                $identity['ifAlias'] = $alias ?? $identity['ifAlias'];
-            }
+        return array_filter($samples, function (PortSample $sample, int $index) use ($device, $ports, $portsByName, $association): bool {
+            $identity = PortIdentity::resolve($device, PortIdentity::reported($sample), $portsByName);
 
-            return $identity[$association] === (string) $port->getRawOriginal($association);
-        });
+            return $identity[$association] === (string) $ports[$index]->getRawOriginal($association);
+        }, ARRAY_FILTER_USE_BOTH);
     }
 
     /**
-     * @param  Collection<int, Port>  $ports
-     * @param  array<int, array<string, mixed>>  $rows
+     * @param  EloquentCollection<int, Port>  $ports
+     * @param  array<int, PortSample>  $samples
      * @return array<int, array<string, float|int|string|null>>
      */
-    private function recordSamples(Device $device, Collection $ports, array $rows, int $time): array
+    private function recordSamples(Device $device, EloquentCollection $ports, array $samples, int $time): array
     {
         $existing = $device->ports()->pluck('port_id')->flip();
-        $base = $extended = $samples = [];
+        $base = $extended = $recorded = [];
         foreach ($ports as $index => $port) {
-            $row = $rows[$index] ?? null;
-            if (! $row || ! $existing->has($port->port_id) || $port->poll_time >= $time) {
+            $sample = $samples[$index] ?? null;
+            if (! $sample || ! $existing->has($port->port_id) || $port->poll_time >= $time) {
                 continue;
             }
-            $hasCounters = empty($row['skipCounters']) && PortMeasurement::hasCounters($row);
-            PortMeasurement::updateLink($device, $port, $row);
-            if (! $hasCounters) {
+            PortMeasurement::updateLink($device, $port, $sample);
+            $counters = $sample->counters();
+            if ($counters === []) {
                 continue;
             }
-            [$counters, $statistics] = PortMeasurement::sample($port, $row, $time);
-            $base[] = ['port_id' => $port->port_id] + $counters;
+            [$main, $statistics] = PortMeasurement::sample($port, $counters, $time);
+            $base[] = ['port_id' => $port->port_id] + $main;
             $extended[] = ['port_id' => $port->port_id] + $statistics;
-            $samples[$index] = $counters + $statistics;
+            $recorded[$index] = $main + $statistics;
         }
         foreach (['ports' => $base, 'ports_statistics' => $extended] as $table => $values) {
             foreach (array_chunk($values, 200) as $chunk) {
@@ -338,7 +326,7 @@ class Ports extends LegacyModule
             }
         }
 
-        return $samples;
+        return $recorded;
     }
 
     private function useNewModule(): bool
