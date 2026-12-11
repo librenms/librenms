@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Browser\Pages;
 
 use Laravel\Dusk\Page as BasePage;
