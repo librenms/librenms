@@ -1,6 +1,8 @@
 modules:
     os:
         version: .1.0.8802.1.1.2.1.3.4.0
+        serial: ENTITY-MIB::entPhysicalSerialNum.1
+        serial_regex: '/^(?!System MAC)(?<serial>.+)$/' # some firmware puts the system MAC address here
 
     processors:
         data:

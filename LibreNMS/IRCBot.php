@@ -140,7 +140,7 @@ class IRCBot
 
     //end __construct()
 
-    private function loadExternal()
+    private function loadExternal(): bool
     {
         if (! $this->config['irc_external']) {
             return true;

@@ -71,6 +71,7 @@ class PageTabs extends Component
         'nac' => \App\Http\Controllers\Device\Tabs\NacController::class,
         'notes' => \App\Http\Controllers\Device\Tabs\NotesController::class,
         'capture' => \App\Http\Controllers\Device\Tabs\CaptureController::class,
+        'vulnerabilities' => \App\Http\Controllers\Device\Tabs\VulnerabilitiesController::class,
     ];
 
     public function __construct(

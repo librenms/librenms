@@ -1364,6 +1364,10 @@ modules:
                             oid: index
                             op: '!='
                             value: '1.1'
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAVoltage.1'
+                            op: exists
+                            value: true
                 -
                     oid: PowerNet-MIB::atsInputPhaseTable
                     value: PowerNet-MIB::atsInputVoltage
@@ -1376,6 +1380,10 @@ modules:
                             oid: index
                             op: '!='
                             value: '2.1'
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAVoltage.1'
+                            op: exists
+                            value: true
                 -
                     oid: PowerNet-MIB::atsOutputPhaseTable
                     value: PowerNet-MIB::atsOutputVoltage
@@ -1522,6 +1530,18 @@ modules:
                     descr: 'Output - Phase {{ $index }} L-N'
                     divisor: 10
                     skip_values: -1
+                -
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
+                    value: PowerNet-MIB::ats5gSwitchSourceAVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.19.{{ $index }}'
+                    descr: Input Feed A
+                    index: '3.3.1.3.1'
+                -
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
+                    value: PowerNet-MIB::ats5gSwitchSourceBVoltage
+                    num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.20.{{ $index }}'
+                    descr: Input Feed B
+                    index: '3.3.1.3.2'
         current:
             data:
                 -
@@ -1729,6 +1749,10 @@ modules:
                             oid: index
                             op: '!='
                             value: 1
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAFrequency.1'
+                            op: exists
+                            value: true
                 -
                     oid: PowerNet-MIB::atsInputTable
                     value: PowerNet-MIB::atsInputFrequency
@@ -1740,6 +1764,10 @@ modules:
                             oid: index
                             op: '!='
                             value: 2
+                        -
+                            oid: 'PowerNet-MIB::ats5gSwitchSourceAFrequency.1'
+                            op: exists
+                            value: true
                 -
                     oid: PowerNet-MIB::atsOutputTable
                     value: PowerNet-MIB::atsOutputFrequency
@@ -1793,6 +1821,18 @@ modules:
                     descr: 'System Output'
                     divisor: 10
                     skip_values: -1
+                -
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
+                    value: PowerNet-MIB::ats5gSwitchSourceAFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.24.{{ $index }}'
+                    descr: Input Feed A
+                    index: '3.2.1.4.1'
+                -
+                    oid: PowerNet-MIB::ats5gDeviceSwitchTable
+                    value: PowerNet-MIB::ats5gSwitchSourceBFrequency
+                    num_oid: '.1.3.6.1.4.1.318.1.1.33.3.1.25.{{ $index }}'
+                    descr: Input Feed B
+                    index: '3.2.1.4.2'
         power:
             data:
                 -

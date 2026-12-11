@@ -638,6 +638,17 @@ custom_map_node_images:
     - { Field: name, Type: varchar(255), 'Null': false, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [custom_map_node_image_id], Unique: true, Type: BTREE }
+cves:
+  Columns:
+    - { Field: cve_id, Type: varchar(24), 'Null': false, Extra: '' }
+    - { Field: cvss_score, Type: double, 'Null': true, Extra: '' }
+    - { Field: severity, Type: varchar(16), 'Null': false, Extra: '', Default: unscored }
+    - { Field: summary, Type: text, 'Null': true, Extra: '' }
+    - { Field: published_at, Type: date, 'Null': true, Extra: '' }
+    - { Field: created_at, Type: timestamp, 'Null': true, Extra: '' }
+    - { Field: updated_at, Type: timestamp, 'Null': true, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [cve_id], Unique: true, Type: BTREE }
 dashboards:
   Columns:
     - { Field: dashboard_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
@@ -720,6 +731,19 @@ devices_perms:
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
     devices_perms_user_id_index: { Name: devices_perms_user_id_index, Columns: [user_id], Unique: false, Type: BTREE }
+device_cve:
+  Columns:
+    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: cve_id, Type: varchar(24), 'Null': false, Extra: '' }
+    - { Field: matched_version, Type: varchar(128), 'Null': true, Extra: '' }
+    - { Field: created_at, Type: timestamp, 'Null': true, Extra: '' }
+    - { Field: updated_at, Type: timestamp, 'Null': true, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [device_id, cve_id], Unique: true, Type: BTREE }
+    device_cve_cve_id_foreign: { Name: device_cve_cve_id_foreign, Columns: [cve_id], Unique: false, Type: BTREE }
+  Constraints:
+    device_cve_cve_id_foreign: { name: device_cve_cve_id_foreign, foreign_key: cve_id, table: cves, key: cve_id, extra: 'ON DELETE CASCADE' }
+    device_cve_device_id_foreign: { name: device_cve_device_id_foreign, foreign_key: device_id, table: devices, key: device_id, extra: 'ON DELETE CASCADE' }
 device_graphs:
   Columns:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }

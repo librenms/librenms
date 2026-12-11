@@ -6,6 +6,7 @@ namespace LibreNMS\Tests\Feature\Api\V1;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use App\Models\DeviceGroup;
 use App\Models\Location;
 use App\Models\Port;
 use App\Models\User;
@@ -169,6 +170,36 @@ final class DeviceApiTest extends DBTestCase
         $this->getJson("/api/v1/devices/$hidden->device_id/ports")->assertForbidden();
     }
 
+    public function testGroupsRelationshipListsTheDeviceGroups(): void
+    {
+        $device = Device::factory()->create();
+        $groups = DeviceGroup::factory()->count(2)->create();
+        $device->groups()->attach($groups->modelKeys());
+        DeviceGroup::factory()->create()->devices()->attach(Device::factory()->create());
+        $this->actingAsAdmin();
+
+        $response = $this->getJson("/api/v1/devices/$device->device_id/groups")
+            ->assertOk()
+            ->assertJsonPath('data.0.type', 'device-groups');
+
+        $this->assertEqualsCanonicalizing(array_map(strval(...), $groups->modelKeys()), array_column($response->json('data'), 'id'));
+    }
+
+    public function testGroupsRelationshipNeedsDeviceGroupPermission(): void
+    {
+        $device = Device::factory()->create();
+        DeviceGroup::factory()->create()->devices()->attach($device);
+        $user = User::factory()->create();
+        foreach (['api.access', 'device.view'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $user->devicesOwned()->attach($device->device_id);
+        Sanctum::actingAs($user);
+
+        $this->getJson("/api/v1/devices/$device->device_id")->assertOk();
+        $this->getJson("/api/v1/devices/$device->device_id/groups")->assertForbidden();
+    }
+
     public function testLocationRelationship(): void
     {
         $location = Location::factory()->create(['location' => 'Data Centre 1']);
@@ -274,6 +305,6 @@ final class DeviceApiTest extends DBTestCase
             'lastDiscoveryDuration',
             'createdAt',
         ], array_keys($data['attributes']));
-        $this->assertSame(['location', 'ports'], array_keys($data['relationships']));
+        $this->assertSame(['location', 'ports', 'groups'], array_keys($data['relationships']));
     }
 }
