@@ -29,6 +29,30 @@ traphandle default /opt/librenms/snmptrap.php
 snmptrapd needs the MIBs in the service for a correct parse of the
 traps.
 
+### Permissions for the trap handler
+
+`snmptrap.php` runs as the same user as snmptrapd. That is often not
+`librenms`: the Debian and Ubuntu snmptrapd package runs it as
+`Debian-snmp` (`User=Debian-snmp` in its systemd unit). Check yours with
+`systemctl show snmptrapd -p User`.
+
+That user must be able to read all of the LibreNMS code under
+`/opt/librenms`. If one code folder is closed to it, every trap fails, for example with
+`Failed to open stream: Permission denied` and then `Invalid route action`.
+Nothing shows in the web UI; the errors are only in the snmptrapd log
+(`journalctl -u snmptrapd`). A problem can stay hidden until the route
+cache is cleared, for example by `lnms patch:apply` or `optimize:clear`.
+
+To check, list any code that user cannot read (no output means all is well):
+
+```bash
+cd /opt/librenms && sudo -u Debian-snmp find app bootstrap config database includes lang LibreNMS resources routes vendor ! -readable ! -path '*/__pycache__/*' -print
+```
+
+If it cannot write to `/opt/librenms/storage/framework/cache`, each trap
+also logs a `file_put_contents ... Permission denied` warning. The trap is
+still processed.
+
 ### Option 1
 
 Make the folder `/etc/systemd/system/snmptrapd.service.d/` and edit
