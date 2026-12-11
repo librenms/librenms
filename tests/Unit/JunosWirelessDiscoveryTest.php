@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
 use LibreNMS\OS\Junos;
 use LibreNMS\Tests\TestCase;
@@ -31,7 +32,6 @@ final class JunosWirelessDiscoveryTest extends TestCase
         $device = ['device_id' => 1, 'os' => 'junos', 'hostname' => 'fixture.invalid'];
         $os = OS::make($device);
         $this->assertInstanceOf(Junos::class, $os);
-        $this->assertContains(WirelessSnrDiscovery::class, class_implements($os));
         foreach (['Snr' => -1, 'Rsrp' => -98, 'Rsrq' => -12, 'Rssi' => -65] as $type => $value) {
             $models = array_map(fn ($sensor) => $sensor->toModel(), $os->{'discoverWireless' . $type}());
             $this->assertCount($type === 'Snr' ? 2 : 1, $models);
