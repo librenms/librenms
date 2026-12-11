@@ -70,7 +70,7 @@ class ConfigRepository
             $this->loadPreUserConfigDefaults();
             $this->loadAllOsDefinitions();
             $this->loadDB();
-            $this->loadUserConfigFile();
+            $this->loadUserConfigFile($this->config);
             $this->loadPostUserConfigDefaults();
 
             return $this->config;
@@ -93,7 +93,7 @@ class ConfigRepository
     /**
      * Load the user config from config.php
      */
-    private function loadUserConfigFile(): void
+    private function loadUserConfigFile(&$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
