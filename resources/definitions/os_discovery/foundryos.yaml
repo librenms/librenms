@@ -52,7 +52,6 @@ modules:
                     group: 'Power Supply Status'
                     state_name: snChasPwrSupplyOperStatus
                     states:
-                        - { value: 1, descr: other, generic: 3 }
                         - { value: 2, descr: normal, generic: 0 }
                         - { value: 3, descr: failure, generic: 2 }
                 -
