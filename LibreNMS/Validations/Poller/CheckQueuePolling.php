@@ -62,9 +62,9 @@ class CheckQueuePolling implements Validation
             return null;
         }
 
-        $result = ! $last instanceof \Carbon\Carbon
-            ? ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.not_dispatched'))
-            : ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.dispatch_stopped', ['time' => $last->diffForHumans()]));
+        $result = $last instanceof \Carbon\Carbon
+            ? ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.dispatch_stopped', ['time' => $last->diffForHumans()]))
+            : ValidationResult::fail(trans('validation.validations.poller.CheckQueuePolling.not_dispatched'));
 
         $failed = $failedJobs->list(job: DispatchPollingWork::class, limit: 1)->first();
         if ($failed !== null) {
