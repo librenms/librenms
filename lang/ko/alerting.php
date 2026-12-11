@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'maintenance' => [
         'maintenance' => '유지보수',

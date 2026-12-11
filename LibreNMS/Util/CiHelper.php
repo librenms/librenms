@@ -34,16 +34,25 @@ class CiHelper
     private ?array $changed = null;
     private ?array $os = null;
     private array $unitEnv = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $duskEnv = ['APP_ENV' => 'testing'];
     private ?array $excludedPhpunitGroups = null;
     private ?Snmpsim $snmpsim = null;
 
+    /**
+     * @var array<string, bool>
+     */
     private array $completedChecks = [
         'lint' => false,
         'style' => false,
         'unit' => false,
         'web' => false,
     ];
+    /**
+     * @var array<string, array<string, bool>>
+     */
     private array $ciDefaults = [
         'quiet' => [
             'lint' => true,
@@ -52,6 +61,9 @@ class CiHelper
             'web' => false,
         ],
     ];
+    /**
+     * @var array<string, bool>
+     */
     private array $flags = [
         'lint_enable' => true,
         'style_enable' => true,
@@ -95,7 +107,7 @@ class CiHelper
 
     public function enableSnmpsim(): void
     {
-        if ($this->snmpsim === null) {
+        if (! $this->snmpsim instanceof Snmpsim) {
             $this->snmpsim = new Snmpsim('127.1.6.2', 1162);
             $this->snmpsim->setupVenv();
             $this->snmpsim->start();
@@ -141,9 +153,8 @@ class CiHelper
 
             if ($this->flags['fail-fast'] && $ret !== 0 && $ret !== 250) {
                 return $ret;
-            } else {
-                $return += $ret;
             }
+            $return += $ret;
         }
 
         return $return;
@@ -151,12 +162,10 @@ class CiHelper
 
     /**
      * Confirm that all possible checks have been completed
-     *
-     * @return bool
      */
     public function allChecksComplete(): bool
     {
-        return array_reduce($this->completedChecks, fn ($result, $check) => $result && $check, false);
+        return array_reduce($this->completedChecks, fn (bool $result, $check): bool => $result && $check, false);
     }
 
     /**
@@ -271,7 +280,7 @@ class CiHelper
             $server->setTimeout(3600)
                 ->setIdleTimeout(3600)
                 ->start();
-            $server->waitUntil(fn ($type, $output) => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
+            $server->waitUntil(fn ($type, $output): bool => str_contains((string) $output, 'Development Server (http://127.0.0.1:8000) started'));
             if ($server->isRunning()) {
                 echo "Started server http://127.0.0.1:8000\n";
             }
@@ -342,7 +351,7 @@ class CiHelper
      * @param  string  $type  type of check lint, style, or unit
      * @return int the return value from the check (0 = success)
      */
-    private function runCheck($type): int
+    private function runCheck(int|string $type): int
     {
         if ($method = $this->canCheck($type)) {
             $ret = $this->$method();
@@ -362,7 +371,7 @@ class CiHelper
      * @param  string  $type
      * @return false|string the method name to run
      */
-    private function canCheck($type)
+    private function canCheck(string|int $type): false|string
     {
         if ($this->flags["{$type}_skip"] || $this->completedChecks[$type]) {
             return false;
@@ -380,12 +389,10 @@ class CiHelper
      * Run a check command
      *
      * @param  string  $name  name for status output
-     * @param  array  $command
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
-     * @return int
      */
-    private function execute(string $name, $command, $silence = false, $env = null): int
+    private function execute(string $name, array $command, bool $silence = false, $env = null): int
     {
         $start = microtime(true);
         $proc = new Process($command, base_path(), $env);

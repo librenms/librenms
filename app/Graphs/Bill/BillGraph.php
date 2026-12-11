@@ -8,6 +8,7 @@ use App\Data\Graphing\GraphImage;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\AbstractGraph;
 use App\Models\Bill;
+use LibreNMS\Billing;
 use LibreNMS\Enum\ImageFormat;
 use LibreNMS\Exceptions\GraphException;
 use LibreNMS\Util\Number;
@@ -30,7 +31,7 @@ abstract class BillGraph extends AbstractGraph
     {
         $bill = $this->bill();
 
-        return $bill !== null && $this->canView($bill);
+        return $bill instanceof Bill && $this->canView($bill);
     }
 
     public function getTitle(): string
@@ -121,7 +122,7 @@ abstract class BillGraph extends AbstractGraph
         $graph = $this->newGraph($graph_data['graph_name'], __('graph.bill.bytes_transferred'));
         $graph->title->SetFont(FF_FONT2, FS_BOLD, 10);
         $graph->xaxis->SetTickLabels($graph_data['ticklabels']);
-        $graph->yaxis->SetLabelFormatCallback(fn ($value) => Number::formatBase($value, LibrenmsConfig::get('billing.base'), 1, 0));
+        $graph->yaxis->SetLabelFormatCallback(fn ($value): string => Number::formatBase($value, LibrenmsConfig::get('billing.base'), 1, 0));
 
         return $graph;
     }
@@ -139,7 +140,7 @@ abstract class BillGraph extends AbstractGraph
         $total->SetColor('darkgray');
         $total->SetFillColor('lightgray@0.4');
         $total->value->Show();
-        $total->value->SetFormatCallback('\LibreNMS\Billing::formatBytesShort');
+        $total->value->SetFormatCallback(Billing::class . '::formatBytesShort');
 
         $in = new BarPlot($graph_data['in_data']);
         $in->SetLegend(__('graph.bill.traffic_in'));

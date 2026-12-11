@@ -70,7 +70,7 @@ class Ios extends Cisco implements
         if (preg_match('/^port-(\d+)-(\d+)$/', $portId, $matches)) {
             $port = $this->lldpLocalPorts()->byName(sprintf('Gi%d/%d', $matches[2] + 1, $matches[1]));
 
-            if ($port) {
+            if ($port instanceof \App\Models\Port) {
                 return $port->port_id;
             }
         }

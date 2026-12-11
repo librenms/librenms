@@ -21,7 +21,7 @@ class RoutingSearchController extends GroupedSearchController
                 ->orWhere('bgpPeerIdentifier', 'like', $like)
                 ->orWhere('bgpPeerRemoteAs', 'like', $like))
             ->orderBy('astext')->limit($limit)->get()
-            ->map(fn (BgpPeer $bgpPeer) => [
+            ->map(fn (BgpPeer $bgpPeer): array => [
                 'name' => $bgpPeer->bgpPeerIdentifier,
                 'subtitle' => implode(' · ', array_filter([
                     $bgpPeer->device?->display,

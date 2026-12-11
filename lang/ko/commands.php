@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => '데이터베이스 연결에 실패했습니다. 데이터베이스 서비스가 실행 중인지, 연결 설정을 확인하세요.',

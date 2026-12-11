@@ -41,7 +41,7 @@ class Netgear extends OS implements NeighborPortResolution, TransceiverDiscovery
 {
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::walk('NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFiberPortsOpticsInfoTable')->throwIfConnectionError()->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::walk('NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFiberPortsOpticsInfoTable')->throwIfConnectionError()->mapTable(function ($data, $ifIndex): Transceiver {
             $type = $this->cleanString($data['NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFiberPortsOpticsInfoCompliance'] ?? null);
             // link lengths are the raw SFF-8472 values, in units of 10 m
             $length50 = (int) ($data['NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFiberPortsOpticsInfoLinkLength50um'] ?? 0);
@@ -86,7 +86,7 @@ class Netgear extends OS implements NeighborPortResolution, TransceiverDiscovery
     public function findNeighborPort(Neighbor $neighbor, PortFinder $ports): ?Port
     {
         if ($this->getDevice()->sysDescr == 'GS108T'
-            && $neighbor->sysDescr == 'Smart Switch'
+            && $neighbor->sysDescr === 'Smart Switch'
             && preg_match('/^g(\d+)$/', $neighbor->portId, $matches)) {
             return $ports->byIfIndex($matches[1]);
         }

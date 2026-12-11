@@ -11,7 +11,10 @@ use LibreNMS\OS;
 
 class Ciscosat extends OS implements WirelessErrorsDiscovery, WirelessRssiDiscovery, WirelessSnrDiscovery
 {
-    public function discoverWirelessErrors()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessErrors(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'satSignalUncorErrCnt', [], 'CISCO-DMN-DSG-TUNING-MIB', null, '-Ob');
         $sensors = [];
@@ -29,7 +32,10 @@ class Ciscosat extends OS implements WirelessErrorsDiscovery, WirelessRssiDiscov
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'satSignalLevel', [], 'CISCO-DMN-DSG-TUNING-MIB', null, '-Ob');
         $sensors = [];
@@ -47,7 +53,10 @@ class Ciscosat extends OS implements WirelessErrorsDiscovery, WirelessRssiDiscov
         return $sensors;
     }
 
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
 

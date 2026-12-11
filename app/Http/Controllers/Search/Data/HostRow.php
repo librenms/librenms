@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HostRow.php
  *
@@ -28,13 +30,13 @@ namespace App\Http\Controllers\Search\Data;
 
 use Carbon\Carbon;
 
-class HostRow
+readonly class HostRow
 {
     public function __construct(
-        public readonly ?HostMac $mac,
-        public readonly ?HostLocation $location,
-        public readonly ?Carbon $seen,
-        public readonly bool $stale,
+        public ?HostMac $mac,
+        public ?HostLocation $location,
+        public ?Carbon $seen,
+        public bool $stale,
     ) {
     }
 }

@@ -66,7 +66,7 @@ class Updates extends BaseValidation
         // check if users on master update channel are up to date
         if (LibrenmsConfig::get('update_channel') == 'master') {
             $git = Git::make();
-            if ($git->commitHash() != $git->remoteHash()) {
+            if ($git->commitHash() !== $git->remoteHash()) {
                 if (! $git->commitDate()) {
                     $process = new Process([resolve(Binaries::class)->path('git'), 'show', '--quiet', '--pretty=%H|%ct'], base_path());
                     $process->run();
@@ -89,13 +89,13 @@ class Updates extends BaseValidation
             }
 
             $branch = $git->branch();
-            if ($branch != 'master') {
-                if ($branch == 'php53') {
+            if ($branch !== 'master') {
+                if ($branch === 'php53') {
                     $validator->warn(
                         'You are on the PHP 5.3 support branch, this will prevent automatic updates.',
                         'Update to PHP 5.6.4 or newer (PHP ' . Php::PHP_RECOMMENDED_VERSION . ' recommended) to continue to receive updates.'
                     );
-                } elseif ($branch == 'php56') {
+                } elseif ($branch === 'php56') {
                     $validator->warn(
                         'You are on the PHP 5.6/7.0 support branch, this will prevent automatic updates.',
                         'Update to PHP ' . Php::PHP_MIN_VERSION . ' or newer (PHP ' . Php::PHP_RECOMMENDED_VERSION . ' recommended) to continue to receive updates.'
@@ -119,10 +119,10 @@ class Updates extends BaseValidation
                 'You have pull requests applied for testing, they will prevent automatic updates that change the same files.',
                 'When you are done testing, remove them with: lnms patch:remove'
             );
-            $result->setList('Pull requests', array_map(fn (Patch $patch) => $patch->label() . " ($patch->state)", array_values($patches)));
+            $result->setList('Pull requests', array_map(fn (Patch $patch): string => $patch->label() . " ($patch->state)", array_values($patches)));
             $validator->result($result);
 
-            $patchedFiles = array_merge(...array_map(fn (Patch $patch) => $patch->paths(), array_values($patches)));
+            $patchedFiles = array_merge(...array_map(fn (Patch $patch): array => $patch->paths(), array_values($patches)));
         }
 
         // check for modified files

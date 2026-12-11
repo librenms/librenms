@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Error al conectar con la base de datos. Verifique que el servicio de base de datos esté en ejecución y revise la configuración de conexión.',
