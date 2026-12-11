@@ -48,7 +48,7 @@ class User extends BaseValidation
         $lnms_username = \config('librenms.user');
         $lnms_groupname = \config('librenms.group');
 
-        if (! (SystemUser::isRoot() || $username === $lnms_username)) {
+        if (! SystemUser::isRoot() && $username !== $lnms_username) {
             if (App::runningInConsole()) {
                 $validator->fail("You need to run this script as '$lnms_username' or root");
             } elseif (function_exists('posix_getgrnam')) {
