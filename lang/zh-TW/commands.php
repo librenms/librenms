@@ -561,7 +561,7 @@ return [
     'scan:network' => [
         'description' => '掃描網路中的 SNMP 主機並新增到 LibreNMS',
         'arguments' => [
-            'network' => '要掃描的 IP 範圍（CIDR 表示法），可指定多次。僅在未設定 \'nets\' 時才需要此引數',
+            'network' => "要掃描的 IP 範圍（CIDR 表示法），可指定多次。僅在未設定 'nets' 時才需要此引數",
         ],
         'options' => [
             'threads' => '同時掃描的 IP 數量。數量越多掃描越快，但可能使系統負載過重',
@@ -572,7 +572,7 @@ return [
             'ping-only' => '一律將裝置新增為僅 ICMP 裝置',
         ],
         'errors' => [
-            'no_network' => '設定中未設定 \'nets\' 時，必須指定網路',
+            'no_network' => "設定中未設定 'nets' 時，必須指定網路",
             'invalid_network' => '網路格式無效 :network',
             'invalid_excluded_network' => '排除的網路格式無效 :network',
             'missing_binary' => '找不到 :binary，請安裝',
