@@ -50,7 +50,7 @@ readonly class SubnetLookup
 
     public function find(HostRecord $host, ?IP $searchedIp = null): HostSubnet
     {
-        $hostIps = collect(! $searchedIp instanceof IP ? $host->ips : [$searchedIp]);
+        $hostIps = collect($searchedIp instanceof IP ? [$searchedIp] : $host->ips);
         $ips = $hostIps
             ->reject(fn (IP $ip): bool => $ip->isLinkLocal()) // every interface has a link local subnet
             ->take(3)

@@ -189,9 +189,9 @@ class DevCollectSnmprec extends LnmsCommand
                 label: __('commands.dev:collect-snmprec.ask_device'),
                 options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value): string|array|null => ! $this->findDevice($value) instanceof Device
-                    ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
-                    : null,
+                validate: fn (string $value): string|array|null => $this->findDevice($value) instanceof Device
+                    ? null
+                    : __('commands.dev:collect-snmprec.device_not_found', ['device' => $value]),
             );
         }
 

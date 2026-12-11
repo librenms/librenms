@@ -33,7 +33,7 @@ class GraphTheme
      */
     public function next(?SeriesRole $role, bool $stacked = false): string
     {
-        $colors = ! $role instanceof SeriesRole ? $this->configPalette($this->palette) : $this->shades($role)[$stacked ? 'areas' : 'lines'];
+        $colors = $role instanceof SeriesRole ? $this->shades($role)[$stacked ? 'areas' : 'lines'] : $this->configPalette($this->palette);
         $key = $role->name ?? '';
         $index = ($this->drawn[$key] ?? 0) % count($colors);
         $this->drawn[$key] = $index + 1;
@@ -46,7 +46,7 @@ class GraphTheme
      */
     public function fill(?SeriesRole $role, string $line): string
     {
-        $fill = ! $role instanceof SeriesRole ? null : $this->shades($role)['fill'];
+        $fill = $role instanceof SeriesRole ? $this->shades($role)['fill'] : null;
 
         return $fill === null ? $line . '20' : $this->translucent($fill);
     }
@@ -56,7 +56,7 @@ class GraphTheme
      */
     public function maxFill(?SeriesRole $role, string $line): string
     {
-        $fill = ! $role instanceof SeriesRole ? null : $this->shades($role)['maxFill'];
+        $fill = $role instanceof SeriesRole ? $this->shades($role)['maxFill'] : null;
 
         return $fill === null ? $line . '10' : $this->translucent($fill);
     }
