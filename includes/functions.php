@@ -211,7 +211,7 @@ function lock_and_purge_query($table, $sql, $msg): int
     $purge_name = $table . '_purge';
 
     $purge_duration = LibrenmsConfig::get($purge_name);
-    if (! (is_numeric($purge_duration) && $purge_duration > 0)) {
+    if (! is_numeric($purge_duration) || ! ($purge_duration > 0)) {
         return -2;
     }
     $lock = Cache::lock($purge_name, 86000);
