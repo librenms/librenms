@@ -108,8 +108,6 @@ class EnvHelper
     /**
      * Copy the example .env file and set APP_KEY
      *
-     * @return bool|string
-     *
      * @throws FileWriteFailedException
      */
     public static function init(): string|false|null

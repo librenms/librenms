@@ -493,12 +493,8 @@ class ConfigRepository
     private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
     }
 

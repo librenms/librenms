@@ -29,6 +29,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Date;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -79,18 +80,15 @@ class AlertSchedule extends Model
 
     // ---- Accessors/Mutators ----
 
-    public function getRecurringDayAttribute(): array
+    /**
+     * @return Attribute<string[], string[]|int[]|string|null>
+     */
+    protected function recurringDay(): Attribute
     {
-        if (empty($this->attributes['recurring_day'])) {
-            return [];
-        }
-
-        return explode(',', str_replace(array_values($this->days), array_keys($this->days), $this->attributes['recurring_day']));
-    }
-
-    public function setRecurringDayAttribute($days): void
-    {
-        $this->attributes['recurring_day'] = is_array($days) ? implode(',', $days) : $days;
+        return Attribute::make(
+            get: fn (?string $days): array => empty($days) ? [] : explode(',', str_replace(array_values($this->days), array_keys($this->days), $days)),
+            set: fn (array|string|null $days): ?string => is_array($days) ? implode(',', $days) : $days,
+        );
     }
 
     public function getStartAttribute()

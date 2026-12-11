@@ -126,9 +126,6 @@ final class TestConfigCommands extends InMemoryDbTestCase
             ->assertExitCode(2);
     }
 
-    /**
-     * @param  mixed  $expected
-     */
     private function assertCliSets(string $setting, string|bool|array $expected): void
     {
         $this->assertCliGets($setting, null);

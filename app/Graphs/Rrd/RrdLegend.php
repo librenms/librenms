@@ -103,7 +103,7 @@ class RrdLegend
      */
     public function header(): array
     {
-        $headings = array_map(fn (string|int $column): string|array|null => is_string($column)
+        $headings = array_map(fn (string|int $column): string => is_string($column)
             ? __("graph.legend.$column")
             : __('graph.legend.percentile', ['percentile' => $this->options->percentiles[$column]]), $this->columns);
 

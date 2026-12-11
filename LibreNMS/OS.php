@@ -173,6 +173,8 @@ class OS implements
 
     /**
      * OS constructor. Not allowed to be created directly.  Use OS::make()
+     *
+     * @param  array<string, mixed>  $device
      */
     protected function __construct(array &$device)
     {

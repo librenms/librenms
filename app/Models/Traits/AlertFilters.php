@@ -51,7 +51,7 @@ trait AlertFilters
                 'key' => 'rule.severity',
                 'label' => __('Severity'),
                 'type' => 'select',
-                'options' => array_combine(self::SEVERITIES, array_map(fn (string $s): string|array|null => __(ucfirst($s)), self::SEVERITIES)),
+                'options' => array_combine(self::SEVERITIES, array_map(fn (string $s): string => __(ucfirst($s)), self::SEVERITIES)),
             ],
             [
                 'key' => 'rule_id',

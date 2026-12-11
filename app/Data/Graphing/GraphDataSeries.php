@@ -98,7 +98,7 @@ readonly class GraphDataSeries
                 $periods[$periodOf($time)][] = $base->avg[$index];
             }
         }
-        $averages = array_map(fn (array $values): int|float => array_sum($values) / count($values), $periods);
+        $averages = array_map(fn (array $values): float => array_sum($values) / count($values), $periods);
 
         return new self(
             key: "$base->key.$average->name",

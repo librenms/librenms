@@ -233,7 +233,7 @@ class SnmpResponse implements \Stringable
      * Useful when dealing with numeric oids
      * (By default this counts from right to left, using a negative index count will count from left to right)
      *
-     * @param  array<string, mixed>  $array
+     * @param  array<array-key, mixed>  $array
      */
     public function groupByIndex(int $index_count = 1, array &$array = []): array
     {
@@ -252,7 +252,7 @@ class SnmpResponse implements \Stringable
      * Separate the index from the OID name
      * Insert into array as index => oidName
      *
-     * @param  array<string, mixed>  $array
+     * @param  array<array-key, mixed>  $array
      */
     public function valuesByIndex(array &$array = []): array
     {

@@ -21,7 +21,6 @@ class SettingsController
      * @param  string  $tab
      * @param  string  $section
      * @param  string  $setting
-     * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
     public function index(DynamicConfig $dynamicConfig, $tab = 'alerting', $section = '', $setting = ''): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {

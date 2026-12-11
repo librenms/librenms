@@ -55,9 +55,6 @@ class LoadUserPreferences
         }
     }
 
-    /**
-     * @param  callable  $callable
-     */
     private function setPreference(Request $request, string $pref, Closure $callable): void
     {
         $value = $request->session()->get("preferences.$pref");

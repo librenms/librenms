@@ -997,7 +997,7 @@ class IRCBot
 
     //end _status()
 
-    private function _color($text, ?string $fg_color, null $bg_color = null, $other = null): string
+    private function _color($text, ?string $fg_color, ?string $bg_color = null, $other = null): string
     {
         $colors = [
             'white' => '00',
@@ -1044,7 +1044,7 @@ class IRCBot
 
     // end _color
 
-    private function _html2irc(string $string): string|array|null
+    private function _html2irc(string $string): ?string
     {
         $string = urldecode($string);
         $string = preg_replace('#<b>#i', chr(2), $string);

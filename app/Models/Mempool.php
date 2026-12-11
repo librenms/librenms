@@ -70,14 +70,14 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
             $used = Number::correctIntegerOverflow($used, $total);
             $free = Number::correctIntegerOverflow($free, $total);
 
-            [$this->mempool_total, $this->mempool_used, $this->mempool_free, $this->mempool_perc] = Number::fillMissingRatio(
+            [$this->mempool_total, $this->mempool_used, $this->mempool_free, $this->mempool_perc] = array_map(intval(...), Number::fillMissingRatio(
                 $total,
                 $used,
                 $free,
                 $percent,
                 0,
                 $multiplier,
-            );
+            ));
         } catch (InsufficientDataException|UncorrectableNegativeException $e) {
             Log::info($e::class);
             Log::debug($e->getMessage());

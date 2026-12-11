@@ -35,7 +35,6 @@ class Clean
      * Does not make the string safe for javascript or sql!
      *
      * @param  string  $file
-     * @return string|string[]|null
      */
     public static function fileName($file): ?string
     {

@@ -76,7 +76,7 @@ class Stats
     }
 
     /**
-     * @return array<string, mixed[]|Collection|string>
+     * @return array{uuid: string, data: array<string, Collection|array<int, array<string, mixed>>>, info: Collection}
      */
     private function collectData(): array
     {
@@ -100,7 +100,7 @@ class Stats
     }
 
     /**
-     * @return array<string, mixed[][]|Collection>
+     * @return array<string, Collection|array<int, array<string, mixed>>>
      */
     private function collectStats(): array
     {
@@ -239,7 +239,7 @@ class Stats
 
     /**
      * @param  string|int|float  $value
-     * @return array[]
+     * @return array<int, array<string, mixed>>
      */
     private function selectStatic($value, string $name = 'version'): array
     {
