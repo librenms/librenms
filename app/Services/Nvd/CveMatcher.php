@@ -128,7 +128,9 @@ class CveMatcher
             ??= $this->fetch($part, $cpeBase, $installed);
 
         $records = [];
-        $critical = $high = $medium = 0;
+        $critical = 0;
+        $high = 0;
+        $medium = 0;
 
         foreach ($vulnerabilities as $vulnerability) {
             $cve = $vulnerability['cve'] ?? [];
