@@ -44,9 +44,9 @@ class Ray3 extends OS implements
      * Discover wireless frequency. This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         return [
             // RAY3-MIB::txFreq.0 (kHz)
@@ -60,9 +60,9 @@ class Ray3 extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         return [
             // RAY3-MIB::rfPowerCurrent.0
@@ -76,9 +76,9 @@ class Ray3 extends OS implements
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.33555.4.3.2.1.0'; // RAY3-MIB::rss.0
 
@@ -91,9 +91,9 @@ class Ray3 extends OS implements
      * Discover wireless MSE. This is in dB. Type is mse.
      * RAy3 has no SNR/CINR object; RAY3-MIB::mse replaces it.
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessMse()
+    public function discoverWirelessMse(): array
     {
         $oid = '.1.3.6.1.4.1.33555.4.3.2.12.0'; // RAY3-MIB::mse.0
 
@@ -108,9 +108,9 @@ class Ray3 extends OS implements
      * Radio bitrates only — RAy3 already exposes IF-MIB HC octet counters
      * for Ethernet traffic, so eth*Throughput gauges are not duplicated here.
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         return [
             // RAY3-MIB::netBitrate.0 (kbps)

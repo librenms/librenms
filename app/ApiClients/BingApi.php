@@ -71,6 +71,8 @@ class BingApi extends BaseApi implements Geocoder
 
     /**
      * Checks if the request was a success
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function checkResponse(Response $response, array $data): bool
     {

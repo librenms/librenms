@@ -1,6 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 return [
+    'annotations' => [
+        'title' => 'Events & Logs',
+        'all_sources' => 'Show all log sources',
+        'entries' => 'Log entries',
+        'selected_entries' => 'Selected log entries',
+        'view_entries' => 'View log entries',
+        'eventlog' => 'Event log',
+        'syslog' => 'Syslog',
+        'alert_log' => 'Alert log',
+        'loading' => 'Loading log entries…',
+        'empty' => 'No matching log entries in this time range.',
+        'error' => 'Could not load log entries.',
+        'retry' => 'Retry',
+        'limited' => 'Only the most recent entries are shown for busy sources. Zoom in to see earlier entries.',
+    ],
     'interactive' => 'Interactive graphs',
     'image_only' => 'This graph can only be drawn as an image',
     'loading' => 'Loading',

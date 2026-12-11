@@ -33,13 +33,13 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Polling\ModuleStatus;
 
-class ModuleList
+readonly class ModuleList
 {
     /**
      * @param  array<string, bool|array<string>>  $overrides
      */
     public function __construct(
-        public readonly array $overrides = [],
+        public array $overrides = [],
     ) {
     }
 
@@ -49,7 +49,7 @@ class ModuleList
     public static function fromUserOverrides(array $overrides): self
     {
         $modules = [];
-        $flattened = array_merge(...array_map(fn ($item) => explode(',', $item), $overrides));
+        $flattened = array_merge(...array_map(fn (string $item): array => explode(',', $item), $overrides));
 
         foreach ($flattened as $module) {
             $enabled = true;
@@ -81,7 +81,7 @@ class ModuleList
     public function printOverrides(ProcessType $type): void
     {
         if ($this->hasOverride()) {
-            $modules = array_map(fn ($module, $status) => $module . (is_array($status) ? '(' . implode(',', $status) . ')' : ''), array_keys($this->overrides), array_values($this->overrides));
+            $modules = array_map(fn ($module, $status): string => $module . (is_array($status) ? '(' . implode(',', $status) . ')' : ''), array_keys($this->overrides), array_values($this->overrides));
 
             Log::debug(sprintf('Override %s modules: %s', $type->name, implode(', ', $modules)));
         }

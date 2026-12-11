@@ -41,10 +41,9 @@ trait SyncsModels
      * Sync several models for a device's relationship
      * Model must implement \LibreNMS\Interfaces\Models\Keyable interface
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parentModel
+     * @param  Model  $parentModel
      * @param  string  $relationship
-     * @param  \Illuminate\Support\Collection<Keyable>  $models  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
+     * @param  Collection<Keyable>  $models  \LibreNMS\Interfaces\Models\Keyable
      */
     protected function syncModels($parentModel, $relationship, $models, $existing = null): Collection
     {
@@ -89,7 +88,7 @@ trait SyncsModels
      * Sync models of a module that walks VRF contexts.
      * Rows of contexts that were not walked (disabled or not answering) are kept until the VRF is gone.
      *
-     * @param  \Illuminate\Support\Collection<Keyable>  $models
+     * @param  Collection<Keyable>  $models
      */
     protected function syncVrfContextModels(Device $device, string $relationship, Collection $models): Collection
     {
@@ -137,7 +136,6 @@ trait SyncsModels
      *
      * @param  Collection  $existing  \LibreNMS\Interfaces\Models\Keyable
      * @param  Collection  $discovered  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
      */
     protected function fillNew(Collection $existing, Collection $discovered): Collection
     {

@@ -36,7 +36,7 @@ class CustomMapBackground extends BaseModel
     protected $primaryKey = 'custom_map_background_id';
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMap, $this>
+     * @return BelongsTo<CustomMap, $this>
      */
     public function map(): BelongsTo
     {

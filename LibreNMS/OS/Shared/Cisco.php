@@ -468,7 +468,10 @@ class Cisco extends OS implements
         return $slas;
     }
 
-    private function getSlaTag($data): string
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function getSlaTag(array $data): string
     {
         if (! empty($data['rttMonCtrlAdminTag'])) {
             return $data['rttMonCtrlAdminTag'];
@@ -499,7 +502,7 @@ class Cisco extends OS implements
         $devices = SnmpQuery::walk('CISCO-FLASH-MIB::ciscoFlashDeviceName')->pluck();
 
         return SnmpQuery::walk('CISCO-FLASH-MIB::ciscoFlashPartitionTable')
-            ->mapTable(function ($data, $ciscoFlashDeviceIndex, $ciscoFlashPartitionIndex) use ($devices) {
+            ->mapTable(function ($data, $ciscoFlashDeviceIndex, $ciscoFlashPartitionIndex) use ($devices): Storage {
                 $index = "$ciscoFlashDeviceIndex.$ciscoFlashPartitionIndex";
                 $size = $data['CISCO-FLASH-MIB::ciscoFlashPartitionSize'] == 4294967295
                     ? $data['CISCO-FLASH-MIB::ciscoFlashPartitionSizeExtended']
@@ -530,13 +533,13 @@ class Cisco extends OS implements
             });
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 
         $portAuthSessionEntry = snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx');
         if (! empty($portAuthSessionEntry)) {
-            $cafSessionMethodsInfoEntry = collect(snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionMethodsInfoEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx'))->mapWithKeys(function ($item, $key) {
+            $cafSessionMethodsInfoEntry = collect(snmpwalk_cache_oid($this->getDeviceArray(), 'cafSessionMethodsInfoEntry', [], 'CISCO-AUTH-FRAMEWORK-MIB', null, '-OQUsx'))->mapWithKeys(function ($item, $key): array {
                 $key_parts = explode('.', $key);
                 $key = implode('.', array_slice($key_parts, 0, 2)); // remove the auth method
 
@@ -718,9 +721,11 @@ class Cisco extends OS implements
 
         if (! empty($serial_output[1]['entPhysicalSerialNum'])) {
             return $serial_output[1]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1000]['entPhysicalSerialNum'])) {
             return $serial_output[1000]['entPhysicalSerialNum'];
-        } elseif (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
+        }
+        if (! empty($serial_output[1001]['entPhysicalSerialNum'])) {
             return $serial_output[1001]['entPhysicalSerialNum'];
         }
 
@@ -753,7 +758,7 @@ class Cisco extends OS implements
             }
 
             $snmpData = collect(SnmpQuery::hideMib()->mibs(['IF-MIB'])->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(1, $snmpData));
-            $sfpCages = $snmpData->filter(fn ($ent) => isset($ent['entPhysicalVendorType']) && in_array($ent['entPhysicalVendorType'], $arrayOfContainers));
+            $sfpCages = $snmpData->filter(fn ($ent): bool => isset($ent['entPhysicalVendorType']) && in_array($ent['entPhysicalVendorType'], $arrayOfContainers));
             $dataFilter = $snmpData->filter(fn ($ent) => $sfpCages->has($ent['entPhysicalContainedIn'] ?? null));
             $data = $dataFilter->map(function ($e, $e_index) use ($snmpData) {
                 $e['entPhysicalIndex'] = $e_index;
@@ -761,7 +766,7 @@ class Cisco extends OS implements
                     $e['ifIndex'] = preg_replace('/^.*ifIndex[.[](\d+).*$/', '$1', (string) $e['entAliasMappingIdentifier'][0]);
                 } else {
                     // Lets try to find the 1st subentity with an ifIndex below this one and use it. Some (most?) ISR and ASR on IOSXE at least are behaving like this.
-                    $sibling = $snmpData->filter(fn ($ent, $ent_index) => ($ent['entPhysicalContainedIn'] == $e_index) && isset($ent['entAliasMappingIdentifier'][0]))->first();
+                    $sibling = $snmpData->filter(fn ($ent, $ent_index): bool => ($ent['entPhysicalContainedIn'] == $e_index) && isset($ent['entAliasMappingIdentifier'][0]))->first();
                     // If we found one, let's use this ifindex
                     if ($sibling) {
                         $ifIndexTmp = $sibling['entAliasMappingIdentifier'][0];
@@ -775,7 +780,7 @@ class Cisco extends OS implements
             });
         }
 
-        return $data->map(function ($ent, $index) {
+        return $data->map(function ($ent, $index): Transceiver {
             $ifIndex = $ent['ifIndex'] ?? null;
 
             return new Transceiver([
@@ -897,7 +902,7 @@ class Cisco extends OS implements
         return $qos;
     }
 
-    public function setQosParents($qos)
+    public function setQosParents($qos): void
     {
         $qos->each(function (Qos $thisQos, int $key) use ($qos): void {
             $parent_idx = $this->qosIdxToParent->get($thisQos->snmp_idx);
@@ -919,7 +924,7 @@ class Cisco extends OS implements
         });
     }
 
-    public function pollQos($qos)
+    public function pollQos($qos): void
     {
         $poll_time = time();
         $snmp_data = SnmpQuery::hideMib()->walk([
@@ -1006,7 +1011,7 @@ class Cisco extends OS implements
         $ignore_vlans = (array) LibrenmsConfig::getOsSetting($os, 'ignore_vlans');
 
         return SnmpQuery::enumStrings()->walk('CISCO-VTP-MIB::vtpVlanTable')
-            ->mapTable(function ($vlan, $vtpdomain_id, $vlan_id) use ($vtpdomains, &$current_domain, $ignore_vlans) {
+            ->mapTable(function ($vlan, $vtpdomain_id, $vlan_id) use ($vtpdomains, &$current_domain, $ignore_vlans): ?Vlan {
                 // Skip VLANs configured to be ignored
                 if (in_array($vlan_id, $ignore_vlans)) {
                     return null;
@@ -1112,7 +1117,7 @@ class Cisco extends OS implements
 
             if ($vlan->vlan_state && $vlan_id) {
                 // collect BRIDGE-MIB in vlan context
-                $vlanContext = $vlan_id == 1 ? '' : (string) $vlan_id;
+                $vlanContext = $vlan_id === 1 ? '' : (string) $vlan_id;
                 $tmp_vlan_data = SnmpQuery::context($vlanContext, 'vlan-')
                     ->enumStrings()
                     ->abortOnFailure()
@@ -1166,11 +1171,11 @@ class Cisco extends OS implements
         $vrfs = parent::discoverVrfs();
 
         if ($vrfs->isEmpty()) {
-            $vrfs = SnmpQuery::cache()->hideMib()->walk('CISCO-VRF-MIB::cvVrfName')->throwIfConnectionError()->mapTable(fn ($data, $cvVrfIndex) => new Vrf([
+            $vrfs = SnmpQuery::cache()->hideMib()->walk('CISCO-VRF-MIB::cvVrfName')->throwIfConnectionError()->mapTable(fn ($data, $cvVrfIndex): Vrf => new Vrf([
                 'vrf_oid' => (string) $cvVrfIndex,
                 'vrf_name' => $data['cvVrfName'] ?? '',
                 'mplsVpnVrfDescription' => '',
-            ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '' && ! str_contains($vrf->vrf_name, 'Platform_iVRF'))->values();
+            ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '' && ! str_contains($vrf->vrf_name, 'Platform_iVRF'))->values();
         }
 
         return $this->addVrfContexts($vrfs);
@@ -1218,7 +1223,7 @@ class Cisco extends OS implements
             }
 
             $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
-                ?? $vrfs->first(fn (Vrf $vrf) => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
+                ?? $vrfs->first(fn (Vrf $vrf): bool => strcasecmp((string) $vrf->vrf_name, $vrfName) === 0);
 
             if ($vrf === null) {
                 $vrf = new Vrf(['vrf_oid' => $vrfName, 'vrf_name' => $vrfName, 'mplsVpnVrfDescription' => '']);
@@ -1296,7 +1301,7 @@ class Cisco extends OS implements
     public function discoverMacAccounting(): Collection
     {
         return SnmpQuery::walk('CISCO-IP-STAT-MIB::cipMacSwitchedBytes')
-            ->mapTable(function (array $data, int $ifIndex, string $direction, string $mac) {
+            ->mapTable(function (array $data, int $ifIndex, string $direction, string $mac): ?MacAccounting {
                 $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
 
                 if ($port_id === null) {
@@ -1310,7 +1315,7 @@ class Cisco extends OS implements
                     'bps_in' => 0,
                     'bps_out' => 0,
                 ]);
-            })->filter()->unique(fn (MacAccounting $m) => $m->getCompositeKey());
+            })->filter()->unique(fn (MacAccounting $m): string => $m->getCompositeKey());
     }
 
     /**
@@ -1390,8 +1395,8 @@ class Cisco extends OS implements
             $parts = explode('.', (string) $index);
             $zone = null;
             $address = $typedAddress ? Bgp::shiftInetAddress($parts, 2, $zone) : Bgp::shiftIp($parts, 2);
-            $family = count($parts) == 2 ? $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters) : null;
-            if ($family === null) {
+            $family = count($parts) === 2 ? $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters) : null;
+            if (! $family instanceof BgpPeerCbgp) {
                 continue;
             }
 
@@ -1409,7 +1414,7 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Count)]
+    #[DiscoversSensors('cisco-count', SensorType::Count)]
     protected function discoverCiscoCountSensors(): Collection
     {
         $sensors = new Collection;
@@ -1418,7 +1423,7 @@ class Cisco extends OS implements
             ['CISCO-WAN-3G-MIB::c3gGsmNumberOfNearbyCell', '.1.3.6.1.4.1.9.9.661.1.3.4.1.1.5', 'Nearby cells'],
             ['CISCO-WAN-CELL-EXT-MIB::cwceLteCurrOperatingBand', '.1.3.6.1.4.1.9.9.817.1.1.1.1.1.6', 'Cellular operating band'],
         ] as [$oid, $numOid, $descr]) {
-            foreach (SnmpQuery::walk($oid)->pluck() as $index => $value) {
+            foreach (SnmpQuery::walk($oid)->throwIfConnectionError()->pluck() as $index => $value) {
                 $sensors->push(new Sensor([
                     'sensor_class' => 'count',
                     'sensor_oid' => "$numOid.$index",
@@ -1437,12 +1442,12 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Temperature)]
+    #[DiscoversSensors('cisco-temperature', SensorType::Temperature)]
     protected function discoverCiscoTemperatureSensors(): Collection
     {
         $sensors = new Collection;
 
-        $data = SnmpQuery::hideMib()->enumStrings()->walk('CISCO-ENVMON-MIB::ciscoEnvMonTemperatureStatusTable')->valuesByIndex();
+        $data = SnmpQuery::hideMib()->enumStrings()->walk('CISCO-ENVMON-MIB::ciscoEnvMonTemperatureStatusTable')->throwIfConnectionError()->valuesByIndex();
         foreach ($data as $index => $entry) {
             if (isset($entry['ciscoEnvMonTemperatureStatusValue']) && ($entry['ciscoEnvMonTemperatureState'] ?? null) != 'notPresent' && ! empty($entry['ciscoEnvMonTemperatureStatusDescr'])) {
                 $sensors->push(new Sensor([
@@ -1458,7 +1463,7 @@ class Cisco extends OS implements
             }
         }
 
-        foreach (SnmpQuery::walk('CISCO-WAN-3G-MIB::c3gModemTemperature')->pluck() as $index => $value) {
+        foreach (SnmpQuery::walk('CISCO-WAN-3G-MIB::c3gModemTemperature')->throwIfConnectionError()->pluck() as $index => $value) {
             $sensors->push(new Sensor([
                 'sensor_class' => 'temperature',
                 'sensor_oid' => ".1.3.6.1.4.1.9.9.661.1.1.1.12.$index",
@@ -1476,14 +1481,14 @@ class Cisco extends OS implements
     /**
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cisco-state', SensorType::State)]
     protected function discoverCiscoStateSensors(): Collection
     {
         $sensors = new Collection;
         $stack = ['CISCO-STACKWISE-MIB::cswGlobals', 'CISCO-STACKWISE-MIB::cswSwitchRole', 'CISCO-STACKWISE-MIB::cswSwitchState', 'CISCO-STACKWISE-MIB::cswStackPortOperStatus'];
         // some 15.x switches report stacking when they are not stacked
-        $skipStack = SnmpQuery::enumStrings()->get('CISCO-STACKWISE-MIB::cswRingRedundant.0')->value() == 'false'
-            && count(SnmpQuery::walk('CISCO-STACKWISE-MIB::cswSwitchRole')->values()) <= 1;
+        $skipStack = SnmpQuery::enumStrings()->get('CISCO-STACKWISE-MIB::cswRingRedundant.0')->throwIfConnectionError()->value() == 'false'
+            && count(SnmpQuery::walk('CISCO-STACKWISE-MIB::cswSwitchRole')->throwIfConnectionError()->values()) <= 1;
         $switchRole = 0;
         $switchState = 0;
 
@@ -1512,7 +1517,7 @@ class Cisco extends OS implements
                 continue;
             }
 
-            $data = SnmpQuery::hideMib()->walk($oid)->valuesByIndex();
+            $data = SnmpQuery::hideMib()->walk($oid)->throwIfConnectionError()->valuesByIndex();
             if (empty($data)) {
                 continue;
             }
@@ -1524,12 +1529,12 @@ class Cisco extends OS implements
             }
 
             // StackWise Virtual always reports false for cswRingRedundant, it has no meaning there
-            if (($data[0]['cswRingRedundant'] ?? null) == 2 && SnmpQuery::get('ENTITY-MIB::entPhysicalName.1')->value() == 'Virtual Stack') {
+            if (($data[0]['cswRingRedundant'] ?? null) == 2 && SnmpQuery::get('ENTITY-MIB::entPhysicalName.1')->throwIfConnectionError()->value() == 'Virtual Stack') {
                 continue;
             }
 
             foreach ($data as $index => $entry) {
-                if ($state == 'ciscoEnvMonTemperatureState' && empty($entry[$descr])) {
+                if ($state === 'ciscoEnvMonTemperatureState' && empty($entry[$descr])) {
                     continue;
                 }
 
@@ -1554,7 +1559,7 @@ class Cisco extends OS implements
                     'sensor_oid' => "$numOid.$index",
                     'sensor_index' => $index,
                     'sensor_type' => $state,
-                    'sensor_descr' => trim((string) $name),
+                    'sensor_descr' => trim($name),
                     'sensor_current' => $entry[$state] ?? null,
                     'entPhysicalIndex' => $index,
                     'group' => $group,

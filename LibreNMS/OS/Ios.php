@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessChannelDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
@@ -52,6 +53,7 @@ class Ios extends Cisco implements
     WirelessRsrpDiscovery,
     WirelessSnrDiscovery,
     PortSecurityPolling,
+    PoeDiscovery,
     PoePolling
 {
     use CiscoCellular;
@@ -68,7 +70,7 @@ class Ios extends Cisco implements
         if (preg_match('/^port-(\d+)-(\d+)$/', $portId, $matches)) {
             $port = $this->lldpLocalPorts()->byName(sprintf('Gi%d/%d', $matches[2] + 1, $matches[1]));
 
-            if ($port) {
+            if ($port instanceof \App\Models\Port) {
                 return $port->port_id;
             }
         }

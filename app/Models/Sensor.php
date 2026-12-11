@@ -34,6 +34,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
         'sensor_oid',
         'sensor_index',
         'sensor_type',
+        'sensor_source',
         'sensor_descr',
         'sensor_divisor',
         'sensor_current',
@@ -162,7 +163,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Eventlog, $this>
+     * @return MorphMany<Eventlog, $this>
      */
     public function events(): MorphMany
     {
@@ -170,7 +171,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOneThrough<\App\Models\StateIndex, \App\Models\SensorToStateIndex, $this>
+     * @return HasOneThrough<StateIndex, SensorToStateIndex, $this>
      */
     public function stateIndex(): HasOneThrough
     {
@@ -178,7 +179,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\StateTranslation, $this>
+     * @return BelongsToMany<StateTranslation, $this>
      */
     public function translations(): BelongsToMany
     {

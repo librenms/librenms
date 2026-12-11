@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphing;
 
 use App\Data\Graphing\GraphParameters;
@@ -48,7 +50,7 @@ class LegacyGraphTest extends TestCase
         $device = Device::factory()->create();
 
         $this->assertFalse($this->deviceGraph($device)->authorize());
-        $this->assertTrue(app(GraphAccess::class)->trusted(fn () => $this->deviceGraph($device)->authorize()));
+        $this->assertTrue(app(GraphAccess::class)->trusted(fn (): bool => $this->deviceGraph($device)->authorize()));
     }
 
     public function test_users_need_permission_to_the_device(): void

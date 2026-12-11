@@ -40,66 +40,101 @@ class Availability extends Component
     {
         $days = 90;
         $now = Time::now();
-        $start = $now->copy()->subDays($days);
+        $nowTs = $now->getTimestamp();
+        $startTs = $now->copy()->subDays($days)->getTimestamp();
         $outages = $this->device->outages()
-            ->where(fn ($query) => $query->whereNull('up_again')->orWhere('up_again', '>', $start->timestamp))
+            ->toBase()
+            ->where(fn ($query) => $query->whereNull('up_again')->orWhere('up_again', '>', $startTs))
             ->orderBy('going_down')
             ->get(['going_down', 'up_again']);
-        $deviceCreated = $this->device->inserted?->timestamp;
+        $deviceCreated = $this->device->inserted?->getTimestamp();
         $okThreshold = (float) LibrenmsConfig::get('availablity.threshold_ok', 99.9);
         $warningThreshold = (float) LibrenmsConfig::get('availablity.threshold_warning', 95);
+        $dateFormat = (string) LibrenmsConfig::get('dateformat.date', 'Y-m-d');
+        $timeFormat = (string) LibrenmsConfig::get('dateformat.time', 'H:i:s');
+
         $currentDay = $now->copy()->subDays($days - 1)->startOfDay();
-        $dayData = [];
+        $dayStarts = [];
+        $dayEnds = [];
+        $dayDates = [];
+        $dayOutageSeconds = array_fill(0, $days, 0);
+        $dayOutageLines = array_fill(0, $days, []);
 
         for ($day = 0; $day < $days; $day++) {
-            $dayStart = $currentDay->timestamp;
-            $dayEnd = $currentDay->addDay()->timestamp;
-            $outageSeconds = 0;
-            $outageLines = [];
+            $dayStarts[$day] = $currentDay->getTimestamp();
+            $dayDates[$day] = $currentDay->format($dateFormat);
+            $dayEnds[$day] = $currentDay->addDay()->getTimestamp();
+        }
 
-            foreach ($outages as $outage) {
-                $down = max($outage->going_down, $dayStart);
-                $up = min($outage->up_again ?: $now->timestamp, $dayEnd);
+        $timeFormatter = $now->copy();
+        $outageAtTemplate = __('Outage at :time · :duration');
+        $outageTemplate = __('Outage · :duration');
+        $durationCache = [];
+        $totalOutage = 0;
+        $firstDayIndex = 0;
+
+        foreach ($outages as $outage) {
+            $goingDown = (int) $outage->going_down;
+            $upAgain = $outage->up_again ? (int) $outage->up_again : $nowTs;
+
+            $totalDown = max($goingDown, $startTs);
+            $totalUp = min($upAgain, $nowTs);
+            if ($totalUp > $totalDown) {
+                $totalOutage += $totalUp - $totalDown;
+            }
+
+            while ($firstDayIndex < $days && $dayEnds[$firstDayIndex] <= $goingDown) {
+                $firstDayIndex++;
+            }
+
+            for ($day = $firstDayIndex; $day < $days && $dayStarts[$day] < $upAgain; $day++) {
+                $down = max($goingDown, $dayStarts[$day]);
+                $up = min($upAgain, $dayEnds[$day]);
                 if ($up <= $down) {
                     continue;
                 }
 
                 $duration = $up - $down;
-                $outageSeconds += $duration;
-                $durationText = CarbonInterval::seconds($duration)->cascade()->forHumans(['short' => true, 'parts' => 2]);
-                $outageLines[] = $outage->going_down >= $dayStart
-                    ? __('Outage at :time · :duration', ['time' => Time::format($outage->going_down, 'time'), 'duration' => $durationText])
-                    : __('Outage · :duration', ['duration' => $durationText]);
-            }
+                $dayOutageSeconds[$day] += $duration;
 
-            $period = min(86400, $now->timestamp - $dayStart);
-            $availability = $period <= 0 ? 100.0 : max(0, min(100, 100 - ($outageSeconds / $period * 100)));
-            if ($deviceCreated !== null && $dayStart < $deviceCreated) {
+                if ($deviceCreated !== null && $dayStarts[$day] < $deviceCreated) {
+                    continue;
+                }
+
+                $durationText = $durationCache[$duration] ??= CarbonInterval::seconds($duration)->cascade()->forHumans(['short' => true, 'parts' => 2]);
+                $dayOutageLines[$day][] = $goingDown >= $dayStarts[$day]
+                    ? str_replace([':time', ':duration'], [$timeFormatter->setTimestamp($goingDown)->format($timeFormat), $durationText], $outageAtTemplate)
+                    : str_replace(':duration', $durationText, $outageTemplate);
+            }
+        }
+
+        $dayData = [];
+        for ($day = 0; $day < $days; $day++) {
+            $period = min(86400, $nowTs - $dayStarts[$day]);
+            $availability = $period <= 0 ? 100.0 : max(0, min(100, 100 - ($dayOutageSeconds[$day] / $period * 100)));
+            if ($deviceCreated !== null && $dayStarts[$day] < $deviceCreated) {
                 $color = 'tw:bg-gray-300';
-                $outageLines = null;
+                $lines = null;
             } elseif ($availability >= $okThreshold) {
                 $color = 'tw:bg-green-400';
+                $lines = $dayOutageLines[$day];
             } elseif ($availability >= $warningThreshold) {
                 $color = 'tw:bg-orange-400';
+                $lines = $dayOutageLines[$day];
             } else {
                 $color = 'tw:bg-red-500';
+                $lines = $dayOutageLines[$day];
             }
 
             $dayData[] = [
-                'date' => Time::format($dayStart, 'date'),
+                'date' => $dayDates[$day],
                 'availability' => round($availability, 2),
                 'color' => $color,
-                'outages' => $outageLines,
+                'outages' => $lines,
             ];
         }
 
-        $totalOutage = $outages->sum(function ($outage) use ($start, $now): int {
-            $down = max($outage->going_down, $start->timestamp);
-            $up = min($outage->up_again ?: $now->timestamp, $now->timestamp);
-
-            return max(0, $up - $down);
-        });
-        $total = round(max(0, min(100, 100 - ($totalOutage / ($now->timestamp - $start->timestamp) * 100))), 3);
+        $total = round(max(0, min(100, 100 - ($totalOutage / ($nowTs - $startTs) * 100))), 3);
 
         return [
             'days' => $dayData,

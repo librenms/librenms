@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'Інформація про екземпляр STP',
     'stp_ports' => 'Порти STP',

@@ -32,7 +32,10 @@ use Illuminate\Support\Arr;
 
 class HandleCors extends \Illuminate\Http\Middleware\HandleCors
 {
-    private $map = [
+    /**
+     * @var array<string, string>
+     */
+    private array $map = [
         'allowmethods' => 'allowed_methods',
         'origin' => 'allowed_origins',
         'allowheaders' => 'allowed_headers',

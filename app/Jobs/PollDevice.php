@@ -49,12 +49,8 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
     /**
      * @var OS|OS\Generic
      */
-    private $os;
+    private ?OS $os = null;
 
-    /**
-     * @param  int  $device_id
-     * @param  ModuleList  $moduleList
-     */
     public function __construct(
         public int $device_id,
         public ModuleList $moduleList,

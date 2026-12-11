@@ -44,9 +44,9 @@ class Ray extends OS implements
      * Discover wireless frequency. This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $data = SnmpQuery::numeric()->get([
             '.1.3.6.1.4.1.33555.1.2.1.4.0', // RAY-MIB::txFreq.0 (kHz)
@@ -63,9 +63,9 @@ class Ray extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $data = SnmpQuery::numeric()->get([
             '.1.3.6.1.4.1.33555.1.2.1.17.0', // RAY-MIB::rfPowerCurrent.0
@@ -82,9 +82,9 @@ class Ray extends OS implements
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.33555.1.3.2.1.0'; // RAY-MIB::rss.0
         $data = SnmpQuery::numeric()->get($oid)->values();
@@ -98,9 +98,9 @@ class Ray extends OS implements
      * Discover wireless SNR.  This is in dB. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.33555.1.3.2.2.0'; // RAY-MIB::snr.0
         $data = SnmpQuery::numeric()->get($oid)->values();
@@ -116,9 +116,9 @@ class Ray extends OS implements
      * RAy2 exposes no IF-MIB 32-bit octet counters and SNMPv1 cannot fetch
      * ifHC* Counter64 values, so ethernet throughput gauges are used for traffic.
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $oids = [
             '.1.3.6.1.4.1.33555.1.2.1.13.0', // RAY-MIB::netBitrate.0 (kbps)

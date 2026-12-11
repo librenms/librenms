@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Discovery;
 
 use App\Models\Sensor;
@@ -52,13 +54,21 @@ final class SensorDiscoveryMethodsTest extends TestCase
         $this->assertSame([], $os->called);
     }
 
+    public function testSensorsAreTaggedWithTheirSource(): void
+    {
+        $os = $this->makeOs();
+
+        $this->assertSame(['state-states', 'humidity-anything'], $os->discoverSensors([SensorType::State])
+            ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_source")->values()->all());
+    }
+
     /**
      * @param  list<SensorType>  $types
      * @return list<string>
      */
     private function discovered(OS $os, array $types): array
     {
-        return $os->discoverSensors($types)->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_type")->values()->all();
+        return $os->discoverSensors($types)->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_type")->values()->all();
     }
 
     /**
@@ -87,7 +97,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors(SensorType::State)]
+            #[DiscoversSensors('states', SensorType::State)]
             protected function discoverStates(): Collection
             {
                 $this->called[] = 'states';
@@ -98,7 +108,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors(SensorType::Temperature)]
+            #[DiscoversSensors('mislabeled', SensorType::Temperature)]
             protected function discoverMislabeled(): Collection
             {
                 $this->called[] = 'mislabeled';
@@ -109,7 +119,7 @@ final class SensorDiscoveryMethodsTest extends TestCase
             /**
              * @return Collection<int, Sensor>
              */
-            #[DiscoversSensors]
+            #[DiscoversSensors('anything')]
             protected function discoverAnything(): Collection
             {
                 $this->called[] = 'anything';

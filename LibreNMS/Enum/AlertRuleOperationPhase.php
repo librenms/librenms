@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Operation lists: Operations (problem), Recovery operations, Update operations.
  */

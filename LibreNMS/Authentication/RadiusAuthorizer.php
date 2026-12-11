@@ -26,7 +26,7 @@ class RadiusAuthorizer extends MysqlAuthorizer
         $this->radius = new Radius(LibrenmsConfig::get('radius.hostname'), LibrenmsConfig::get('radius.secret'), LibrenmsConfig::get('radius.suffix'), LibrenmsConfig::get('radius.timeout'), LibrenmsConfig::get('radius.port'));
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         if (empty($credentials['username'])) {
             throw new AuthenticationException('Username is required');
