@@ -8,15 +8,15 @@ this development state.
 
 ## Tokens
 
-Endpoints require authentication using an API access token. You can create and manage tokens
-in the LibreNMS web interface by navigating to **Settings (gear icon) → API Settings → API Access** (or `/api-access/`).
+Endpoints require an API token. Create or manage tokens under
+**Gear menu → API → API Tokens** (`/api-access`).
 
 To create a token:
 
 - Click **Create API access token**.
 - Enter an optional description.
 - Select a token expiration (e.g. Never, 7 days, 30 days, 90 days, 1 year, or a custom number of days).
-- Click **Create**.
+- Click **Create API token**.
 - Copy the generated API token immediately. For security, tokens are stored as SHA-256 hashes and will only be displayed once upon creation or reset.
 
 API tokens are generated in the format `{id}|{secret}` (for example: `1|abc123...`).

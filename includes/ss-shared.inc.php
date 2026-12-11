@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // Global variable used by the ss application to
 // build graphs, rrd names and descriptions, and
 // parse the ss.py script results.

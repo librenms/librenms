@@ -39,7 +39,7 @@ use LibreNMS\Exceptions\HostUnreachableException;
 
 readonly class AddFoundDevice
 {
-    private const LOCK_SECONDS = 300; // longer than adding a device takes
+    private const int LOCK_SECONDS = 300; // longer than adding a device takes
 
     public function __construct(
         private ValidateDeviceAndCreate $create,
@@ -60,7 +60,7 @@ readonly class AddFoundDevice
     ): AddFoundDeviceResult {
         try {
             return Cache::lock('add-device:' . strtolower((string) $device->hostname), self::LOCK_SECONDS)
-                ->block(self::LOCK_SECONDS, fn () => $this->create($device, $pollingMethods, $uncheckedMethods));
+                ->block(self::LOCK_SECONDS, fn (): AddFoundDeviceResult => $this->create($device, $pollingMethods, $uncheckedMethods));
         } catch (LockTimeoutException) {
             return new AddFoundDeviceResult(DeviceAddOutcome::Error, "Timed out waiting for another add of $device->hostname");
         }

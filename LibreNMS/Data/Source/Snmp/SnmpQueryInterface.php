@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpQueryInterface.php
  *
@@ -116,7 +118,6 @@ interface SnmpQueryInterface
      * Try to avoid setting options this way to keep the API generic.
      *
      * @param  SnmpQueryOptions|string[]|string|null  $options
-     * @return $this
      */
     public function options(SnmpQueryOptions|array|string|null $options = []): SnmpQueryInterface;
 
@@ -125,7 +126,6 @@ interface SnmpQueryInterface
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse;
 
@@ -134,7 +134,6 @@ interface SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse;
 
@@ -143,7 +142,6 @@ interface SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse;
 

@@ -26,18 +26,18 @@
 
 namespace App\Providers;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use LibreNMS\Authentication\LegacyAuth;
+use LibreNMS\Authentication\MysqlAuthorizer;
 use LibreNMS\Exceptions\AuthenticationException;
 use LibreNMS\Util\Debug;
 use Log;
 use Request;
-use Session;
 
 class LegacyUserProvider implements UserProvider
 {
@@ -74,7 +74,6 @@ class LegacyUserProvider implements UserProvider
      *
      * @param  mixed  $identifier
      * @param  string  $token
-     * @return Authenticatable|null
      */
     public function retrieveByToken($identifier, $token): ?Authenticatable
     {
@@ -91,7 +90,7 @@ class LegacyUserProvider implements UserProvider
 
         $rememberToken = $user->getRememberToken();
         if ($rememberToken && hash_equals($rememberToken, $token)) {
-            if (LegacyAuth::get()->userExists($user->username)) {
+            if ($this->isLocalFallbackUser($user) || LegacyAuth::get()->userExists($user->username)) {
                 return $user;
             }
         }
@@ -102,9 +101,7 @@ class LegacyUserProvider implements UserProvider
     /**
      * Update the "remember me" token for the given user in storage.
      *
-     * @param  Authenticatable  $user
      * @param  string  $token
-     * @return void
      */
     public function updateRememberToken(Authenticatable $user, $token): void
     {
@@ -119,13 +116,11 @@ class LegacyUserProvider implements UserProvider
     /**
      * Validate a user against the given credentials.
      *
-     * @param  Authenticatable  $user
-     * @param  array  $credentials
      * @return bool
      */
     public function validateCredentials(Authenticatable $user, array $credentials)
     {
-        $authorizer = LegacyAuth::get();
+        $authorizer = $user instanceof User && $this->isLocalFallbackUser($user) ? MysqlAuthorizer::asFallback() : LegacyAuth::get();
 
         try {
             // try authentication methods
@@ -140,63 +135,95 @@ class LegacyUserProvider implements UserProvider
             return true;
         } catch (AuthenticationException $ae) {
             $auth_message = $ae->getMessage();
+            // the auth log only records that the credentials were rejected, keep the reason for diagnosis
+            Log::warning("Auth Error: [{$credentials['username']}] $auth_message from " . Request::ip());
             if (Debug::isEnabled()) {
                 $auth_message .= '<br /> ' . $ae->getFile() . ': ' . $ae->getLine();
             }
             toast()->error($auth_message);
-
-            $username = Session::get('username', $credentials['username']);
-
-            DB::table('authlog')->insert(['user' => $username, 'address' => Request::ip(), 'result' => $auth_message]);
         }
 
         return false;
     }
 
+    private function localFallbackEnabled(): bool
+    {
+        // external auth (http-auth, sso, ...) already identified the user, there is no password to check
+        return LibrenmsConfig::get('auth_fallback_local')
+            && LegacyAuth::getType() !== 'mysql'
+            && ! LegacyAuth::get()->authIsExternal();
+    }
+
+    private function isLocalFallbackUser(User $user): bool
+    {
+        return $user->auth_type === 'mysql' && $this->localFallbackEnabled();
+    }
+
     /**
      * Retrieve a user by the given credentials.
      *
-     * @param  array  $credentials
      * @return Authenticatable|null
      */
     public function retrieveByCredentials(array $credentials)
     {
         $auth = LegacyAuth::get();
         $type = LegacyAuth::getType();
-
-        // ldap based auth we should bind before using, otherwise searches may fail due to anonymous bind
-        if (method_exists($auth, 'bind')) {
-            $auth->bind($credentials);
-        }
-
         $username = $credentials['username'] ?? null;
-        $auth_id = $auth->getUserid($username);
-        $new_user = $auth->getUser($auth_id);
+        $localFallback = $this->localFallbackEnabled();
 
-        if (empty($new_user)) {
-            // some legacy auth create users in the authenticate method, if it doesn't exist yet, lets try authenticate (Laravel calls retrieveByCredentials first)
-            try {
-                $auth->authenticate($credentials);
-                $auth_id = $auth->getUserid($username);
-                $new_user = $auth->getUser($auth_id);
-            } catch (AuthenticationException $ae) {
-                toast()->error($ae->getMessage());
+        $auth_id = null;
+        $new_user = null;
+        $auth_error = null;
+
+        try {
+            // ldap based auth we should bind before using, otherwise searches may fail due to anonymous bind
+            if (method_exists($auth, 'bind')) {
+                $auth->bind($credentials);
             }
+
+            $auth_id = $auth->getUserid($username);
+            $new_user = $auth->getUser($auth_id);
 
             if (empty($new_user)) {
-                Log::error("Auth Error ($type): No user ($auth_id) [$username] from " . Request::ip());
-
-                return null;
+                // some legacy auth create users in the authenticate method, if it doesn't exist yet, lets try authenticate (Laravel calls retrieveByCredentials first)
+                try {
+                    $auth->authenticate($credentials);
+                    $auth_id = $auth->getUserid($username);
+                    $new_user = $auth->getUser($auth_id);
+                } catch (AuthenticationException $ae) {
+                    $auth_error = $ae->getMessage();
+                }
             }
+        } catch (\Throwable $e) {
+            if (! $localFallback) {
+                throw $e;
+            }
+            // an unreachable server can surface as any error type
+            Log::error("Auth Error ($type): lookup of [$username] failed, trying local users", ['exception' => $e]);
+        }
+
+        if (empty($new_user)) {
+            $local = $localFallback ? User::where('auth_type', 'mysql')->firstWhere('username', $username) : null;
+            if ($local) {
+                return $local;
+            }
+
+            if ($auth_error !== null) {
+                toast()->error($auth_error);
+            }
+            Log::error("Auth Error ($type): No user ($auth_id) [$username] from " . Request::ip());
+
+            return null;
         }
 
         unset($new_user['user_id']);
 
         // remove null fields
-        $new_user = array_filter($new_user, fn ($var) => ! is_null($var));
+        $new_user = array_filter($new_user, fn ($var): bool => ! is_null($var));
 
         // always create an entry in the users table, but separate by type
-        $user = User::thisAuth()->firstOrNew(['username' => $username], $new_user);
+        // look up the username the authorizer resolved, it can differ from the login (http_auth_guest)
+        $user = User::thisAuth()->firstOrNew(['username' => $new_user['username'] ?? $username], $new_user);
         /** @var User $user */
         $user->fill($new_user); // fill all attributes
         $user->auth_type = $type; // doing this here in case it was null (legacy)
@@ -215,10 +242,10 @@ class LegacyUserProvider implements UserProvider
     /**
      * @inheritDoc
      */
-    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false)
+    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false): void
     {
         // TODO: NEEDS TO BE VERIFIED CORRECT SOLUTION
-        if (! isset($credentials['password']) || empty($user->getAuthPassword())) {
+        if (! $user instanceof User || ! isset($credentials['password']) || empty($user->getAuthPassword())) {
             return;
         }
         $hasher = app(HasherContract::class);
@@ -227,8 +254,7 @@ class LegacyUserProvider implements UserProvider
             return;
         }
 
-        $user->forceFill([
-            $user->getAuthPasswordName() => $hasher->make($credentials['password']),
-        ])->save();
+        $user->setAttribute($user->getAuthPasswordName(), $hasher->make($credentials['password']));
+        $user->save();
     }
 }

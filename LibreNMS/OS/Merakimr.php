@@ -13,39 +13,42 @@
  */
 
 namespace LibreNMS\OS;
+
 use App\Models\Port;
+use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\PortFinder;
-use LibreNMS\Interfaces\Discovery\NeighborPortResolution;
-
-use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Discovery\NeighborPortResolution;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessFrequencyPolling;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Merakimr extends OS implements
+    NeighborPortResolution,
     WirelessFrequencyDiscovery,
-    WirelessFrequencyPolling,
-    NeighborPortResolution
+    WirelessFrequencyPolling
 {
     public function findNeighborPort(Neighbor $neighbor, PortFinder $ports): ?Port
     {
-        // Meraki MR APs advertise Ethernet port 0 as eth0,
-        // while SNMP identifies the interface as wired0.
-        if (
-            in_array($neighbor->portId, ['0', 'Port 0'], true)
-            && $neighbor->portDescr === 'eth0'
-        ) {
-            return $ports->byName('wired0');
+        if (preg_match('/^eth(\d+)$/', $neighbor->portDescr, $matches)) {
+            return $ports->byName('wired' . $matches[1]);
+        }
+
+        if ($neighbor->portDescr === '' && preg_match('/^(?:Port\s+)?(\d+)$/', $neighbor->portId, $matches)) {
+            return $ports->byName('wired' . $matches[1]);
         }
 
         return null;
     }
-    
-public function discoverWirelessFrequency()
+
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
-        $mrRadioChannelOper = $this->getCacheByIndex('dot11CurrentChannel', 'IEEE802dot11-MIB');
+        $mrRadioChannelOper = SnmpQuery::walk('IEEE802dot11-MIB::dot11CurrentChannel')->pluck();
         $sensors = [];
         $lastChannel = null;
 
@@ -67,7 +70,7 @@ public function discoverWirelessFrequency()
         return $sensors;
     }
 
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }

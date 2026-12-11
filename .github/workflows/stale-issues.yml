@@ -1,4 +1,4 @@
-name: Close stale issues
+name: Close stale issues and PRs
 
 on:
   schedule:
@@ -8,6 +8,7 @@ on:
 permissions:
   actions: write
   issues: write
+  pull-requests: write
 
 jobs:
   stale:
@@ -25,7 +26,14 @@ jobs:
             This issue was closed because it had no activity for 14 days after the stale warning.
           close-issue-reason: 'not_planned'
 
-          # do not touch PRs
-          days-before-pr-stale: -1
-          days-before-pr-close: -1
+          # only PRs a maintainer marked as waiting on the author, never PRs waiting on review
+          only-pr-labels: 'awaiting-author'
+          days-before-pr-stale: 30
+          days-before-pr-close: 14
+          stale-pr-label: 'Stale'
+          stale-pr-message: >
+            This PR has been waiting on changes from the author for 30 days. Add a comment to keep it open.
+            If there is no activity in 14 days, it will be closed. You can reopen it at any time.
+          close-pr-message: >
+            This PR was closed because it had no activity for 14 days after the stale warning. Feel free to reopen it when you continue.
           # debug-only: true

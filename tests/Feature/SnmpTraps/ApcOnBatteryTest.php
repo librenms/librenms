@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcOnBatteryTest.php
  *
@@ -31,8 +33,6 @@ final class ApcOnBatteryTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcOnBattery handle
-     *
-     * @return void
      */
     public function testApcOnBattery(): void
     {

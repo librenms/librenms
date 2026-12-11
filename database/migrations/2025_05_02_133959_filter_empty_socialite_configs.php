@@ -11,8 +11,8 @@ return new class extends Migration
     public function up(): void
     {
         $configs = LibrenmsConfig::get('auth.socialite.configs', []);
-        $configs = array_filter($configs, function ($key) {
-            if (is_string($key) && strlen(trim($key)) == 0) {
+        $configs = array_filter($configs, function ($key): bool {
+            if (is_string($key) && strlen(trim($key)) === 0) {
                 return false;
             }
 

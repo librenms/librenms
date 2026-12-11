@@ -12,7 +12,7 @@
                     "features": null,
                     "location": "<private>",
                     "os": "nios",
-                    "type": "appliance",
+                    "type": "network",
                     "serial": "0805201904700392",
                     "icon": "infoblox.svg"
                 }
@@ -2014,6 +2014,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.7779.3.1.1.2.1.12.0",
                     "sensor_index": "ibGridStatus.0",
                     "sensor_type": "ibGridStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Grid Status",
                     "group": null,
                     "category": null,
@@ -2040,6 +2041,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.7779.3.1.1.2.1.13.0",
                     "sensor_index": "ibHaStatus.0",
                     "sensor_type": "ibHaStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "HA Status",
                     "group": null,
                     "category": null,

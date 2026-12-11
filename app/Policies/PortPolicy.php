@@ -31,15 +31,17 @@ class PortPolicy
 
     /**
      * Determine whether the user can view the port.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Port $port): bool
+    public function view(User $user, ?Port $port = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($port->device_id, $user)
+            && (! $port instanceof Port || Permissions::canAccessDevice($port->device_id, $user)
                 || Permissions::canAccessPort($port, $user));
     }
 
@@ -49,8 +51,7 @@ class PortPolicy
     public function update(User $user, Port $port): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && (Permissions::canAccessDevice($port->device_id, $user)
-                || Permissions::canAccessPort($port, $user));
+            && $this->view($user, $port);
     }
 
     /**
@@ -59,8 +60,7 @@ class PortPolicy
     public function delete(User $user, Port $port): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && (Permissions::canAccessDevice($port->device_id, $user)
-                || Permissions::canAccessPort($port, $user));
+            && $this->view($user, $port);
     }
 
     /**

@@ -74,7 +74,7 @@ class SecretController extends Controller
         ]);
 
         $secretType = SecretType::tryFromKnown($validated['secret_type']);
-        if (! $secretType) {
+        if (! $secretType instanceof SecretType) {
             abort(400, 'Invalid secret type.');
         }
 

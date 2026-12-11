@@ -13,8 +13,6 @@ class UserCreated
 
     /**
      * Create a new event instance.
-     *
-     * @param  User  $user
      */
     public function __construct(User $user)
     {

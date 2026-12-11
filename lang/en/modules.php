@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'slas' => [
         'types' => [
@@ -15,6 +17,8 @@ return [
             'http' => 'HTTP',
             'HttpGet' => 'HTTP Get',
             'HttpGetMetadata' => 'HTTP Get Metadata',
+            'icmpAppl' => 'ICMP Application',
+            'icmpEcho' => 'ICMP Echo',
             'IcmpEcho' => 'ICMP Echo',
             'icmpjitter' => 'ICMP Jitter',
             'IcmpTimeStamp' => 'ICMP TimeStamp',
@@ -28,6 +32,7 @@ return [
             'rtp' => 'RTP',
             'script' => 'Script',
             'tcpConnect' => 'TCP Connect',
+            'twamp' => 'TWAMP',
             'udpEcho' => 'UDP Ping',
             'UdpTimestamp' => 'UDP Timestamp',
             'voip' => 'VoIP',
