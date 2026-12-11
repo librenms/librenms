@@ -79,7 +79,7 @@ class Fortigate extends OS implements
      */
     protected function bgp4MibPeerAddress(array $parts): ?IP
     {
-        return Bgp::shiftIp($parts, count($parts) == 5 ? 1 : 0);
+        return Bgp::shiftIp($parts, count($parts) === 5 ? 1 : 0);
     }
 
     public function pollOS(DataStorageInterface $datastore): void
@@ -116,7 +116,7 @@ class Fortigate extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         return [
             new WirelessSensor(
@@ -135,7 +135,7 @@ class Fortigate extends OS implements
      * @param  array<int, \App\Models\WirelessSensor>  $sensors
      * @return array<int, int>
      */
-    public function pollWirelessClients(array $sensors)
+    public function pollWirelessClients(array $sensors): array
     {
         return $this->fillSensors($sensors, $this->countWirelessClients());
     }
@@ -143,7 +143,7 @@ class Fortigate extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessApCount()
+    public function discoverWirelessApCount(): array
     {
         return [
             new WirelessSensor(
@@ -162,7 +162,7 @@ class Fortigate extends OS implements
      * @param  array<int, \App\Models\WirelessSensor>  $sensors
      * @return array<int, int>
      */
-    public function pollWirelessApCount(array $sensors)
+    public function pollWirelessApCount(array $sensors): array
     {
         return $this->fillSensors($sensors, $this->countConnectedAps());
     }

@@ -180,7 +180,7 @@ class AlertTemplateController extends Controller
             ])->save();
 
             $template->map()->delete();
-            $template->map()->createMany(array_map(fn (int $rule) => ['alert_rule_id' => $rule], $validated['rules'] ?? []));
+            $template->map()->createMany(array_map(fn (int $rule): array => ['alert_rule_id' => $rule], $validated['rules'] ?? []));
         });
 
         return $template;

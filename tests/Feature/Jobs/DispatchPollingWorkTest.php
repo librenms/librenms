@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Jobs;
 
 use App\Jobs\DiscoverDevice;
@@ -34,9 +36,9 @@ final class DispatchPollingWorkTest extends DBTestCase
         new DispatchPollingWork(poll: false, discover: true)->handle();
 
         if ($expected) {
-            Queue::assertPushed(DiscoverDevice::class, fn (DiscoverDevice $job) => $job->device_id == $device->device_id);
+            Queue::assertPushed(DiscoverDevice::class, fn (DiscoverDevice $job): bool => $job->device_id == $device->device_id);
         } else {
-            Queue::assertNotPushed(DiscoverDevice::class, fn (DiscoverDevice $job) => $job->device_id == $device->device_id);
+            Queue::assertNotPushed(DiscoverDevice::class, fn (DiscoverDevice $job): bool => $job->device_id == $device->device_id);
         }
     }
 
@@ -64,10 +66,10 @@ final class DispatchPollingWorkTest extends DBTestCase
 
         new DispatchPollingWork(poll: true, discover: true)->handle();
 
-        Queue::assertPushedOn('poll', PollDevice::class, fn (PollDevice $job) => $job->device_id == $default->device_id);
-        Queue::assertPushedOn('discovery', DiscoverDevice::class, fn (DiscoverDevice $job) => $job->device_id == $default->device_id);
-        Queue::assertPushedOn('poll-3', PollDevice::class, fn (PollDevice $job) => $job->device_id == $grouped->device_id);
-        Queue::assertPushedOn('discovery-3', DiscoverDevice::class, fn (DiscoverDevice $job) => $job->device_id == $grouped->device_id);
+        Queue::assertPushedOn('poll', PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $default->device_id);
+        Queue::assertPushedOn('discovery', DiscoverDevice::class, fn (DiscoverDevice $job): bool => $job->device_id == $default->device_id);
+        Queue::assertPushedOn('poll-3', PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $grouped->device_id);
+        Queue::assertPushedOn('discovery-3', DiscoverDevice::class, fn (DiscoverDevice $job): bool => $job->device_id == $grouped->device_id);
     }
 
     public function testUnworkedPollerGroupIsNotQueued(): void
@@ -79,8 +81,8 @@ final class DispatchPollingWorkTest extends DBTestCase
 
         new DispatchPollingWork(poll: true, discover: false)->handle();
 
-        Queue::assertPushedOn('poll-1', PollDevice::class, fn (PollDevice $job) => $job->device_id == $worked->device_id);
-        Queue::assertNotPushed(PollDevice::class, fn (PollDevice $job) => $job->device_id == $unworked->device_id);
+        Queue::assertPushedOn('poll-1', PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $worked->device_id);
+        Queue::assertNotPushed(PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $unworked->device_id);
     }
 
     public function testEverythingIsQueuedWhenNoWorkerHasReported(): void
@@ -91,7 +93,7 @@ final class DispatchPollingWorkTest extends DBTestCase
 
         new DispatchPollingWork(poll: true, discover: false)->handle();
 
-        Queue::assertPushedOn('poll-2', PollDevice::class, fn (PollDevice $job) => $job->device_id == $device->device_id);
+        Queue::assertPushedOn('poll-2', PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $device->device_id);
     }
 
     public function testScheduledOnSchedulerQueue(): void
@@ -111,7 +113,7 @@ final class DispatchPollingWorkTest extends DBTestCase
         new DispatchPollingWork(poll: false, discover: true)->handle();
 
         // due 3 seconds early, at 21597 seconds
-        Queue::assertPushed(DiscoverDevice::class, fn (DiscoverDevice $job) => $job->device_id == $device->device_id && $job->delay >= 4 && $job->delay <= 6);
+        Queue::assertPushed(DiscoverDevice::class, fn (DiscoverDevice $job): bool => $job->device_id == $device->device_id && $job->delay >= 4 && $job->delay <= 6);
     }
 
     /**
@@ -132,9 +134,9 @@ final class DispatchPollingWorkTest extends DBTestCase
         new DispatchPollingWork(poll: true, discover: false)->handle();
 
         if ($expected) {
-            Queue::assertPushed(PollDevice::class, fn (PollDevice $job) => $job->device_id == $device->device_id);
+            Queue::assertPushed(PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $device->device_id);
         } else {
-            Queue::assertNotPushed(PollDevice::class, fn (PollDevice $job) => $job->device_id == $device->device_id);
+            Queue::assertNotPushed(PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $device->device_id);
         }
     }
 
@@ -168,7 +170,7 @@ final class DispatchPollingWorkTest extends DBTestCase
         new DispatchPollingWork(poll: true, discover: false)->handle();
 
         // due 3 seconds early, at 297 seconds
-        Queue::assertPushed(PollDevice::class, fn (PollDevice $job) => $job->device_id == $device->device_id && $job->delay >= 4 && $job->delay <= 6);
+        Queue::assertPushed(PollDevice::class, fn (PollDevice $job): bool => $job->device_id == $device->device_id && $job->delay >= 4 && $job->delay <= 6);
     }
 
     /**

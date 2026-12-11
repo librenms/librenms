@@ -40,7 +40,7 @@ class Swos extends OS implements TransceiverDiscovery, PoeDiscovery, PoePolling
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             $wavelength = $data['MIKROTIK-MIB::mtxrOpticalWavelength'];
             $wavelength = isset($wavelength) && $wavelength != '.00' && $wavelength != '42949671.68' ? Number::cast($wavelength) : null;
 

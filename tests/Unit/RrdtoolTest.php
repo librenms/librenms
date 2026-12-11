@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * RrdtoolTest.php
  *
@@ -53,7 +55,7 @@ final class RrdtoolTest extends TestCase
         LibrenmsConfig::set('rrd.heartbeat', 600);
 
         $process = Mockery::mock(RrdProcess::class);
-        $process->shouldReceive('run')->andReturnUsing(function (string $command) {
+        $process->shouldReceive('run')->andReturnUsing(function (string $command): string {
             $this->commands[] = $command;
 
             return '';

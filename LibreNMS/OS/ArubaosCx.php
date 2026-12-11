@@ -37,7 +37,7 @@ class ArubaosCx extends \LibreNMS\OS implements NacPolling, TransceiverDiscovery
 {
     protected ?string $entityVendorTypeMib = 'ARUBAWIRED-NETWORKING-OID';
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 
@@ -75,7 +75,7 @@ class ArubaosCx extends \LibreNMS\OS implements NacPolling, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('ARUBAWIRED-PM-MIB::arubaWiredPmXcvrTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk('ARUBAWIRED-PM-MIB::arubaWiredPmXcvrTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $type = ! empty($data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDescription']) ?
                     $data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDescription'] :
                     ($data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrCableType'] . ' (' . $data['ARUBAWIRED-PM-MIB::arubaWiredPmXcvrConnectorType'] . ')');
@@ -121,6 +121,6 @@ class ArubaosCx extends \LibreNMS\OS implements NacPolling, TransceiverDiscovery
             $values[$sensor->sensor_id] = $states[$values[$sensor->sensor_id] ?? ''] ?? $values[$sensor->sensor_id] ?? null;
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
     }
 }

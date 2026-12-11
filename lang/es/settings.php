@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Configuración',
     'readonly' => 'Establecido en config.php, elimínelo de config.php para habilitarlo.',

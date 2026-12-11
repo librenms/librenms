@@ -43,7 +43,7 @@ class Edgeswitch extends OS implements ProcessorDiscovery, ProcessorPolling, Arp
     public function discoverArpTable(): Collection
     {
         return \SnmpQuery::walk('EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingTable')
-            ->mapTable(fn ($data) => new Ipv4Mac([
+            ->mapTable(fn ($data): Ipv4Mac => new Ipv4Mac([
                 'port_id' => (int) PortCache::getIdFromIfIndex($data['EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingIfIndex'], $this->getDevice()),
                 'mac_address' => Mac::parse($data['EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingMacAddr'])->hex(),
                 'ipv4_address' => $data['EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingIpAddr'],
@@ -56,7 +56,7 @@ class Edgeswitch extends OS implements ProcessorDiscovery, ProcessorPolling, Arp
     public function discoverFdbTable(): Collection
     {
         return \SnmpQuery::walk('EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingTable')
-            ->mapTable(fn ($data, $mac) => new PortsFdb([
+            ->mapTable(fn ($data, $mac): PortsFdb => new PortsFdb([
                 'port_id' => PortCache::getIdFromIfIndex($data['EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingIfIndex'] ?? null, $this->getDeviceId()) ?? 0,
                 'mac_address' => Mac::parse($mac)->hex(),
                 'vlan' => (int) ($data['EdgeSwitch-SWITCHING-MIB::agentDynamicDsBindingVlanId'] ?? 0) ?: null,

@@ -31,7 +31,7 @@ use App\Models\Port;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
 
-class HostRecord
+readonly class HostRecord
 {
     /**
      * @param  list<IP>  $ips
@@ -41,19 +41,19 @@ class HostRecord
      * @param  bool  $severalMacs  devices report different MACs for an address in the same context, a device only keeps the latest so this can't tell if they are in use at the same time
      */
     public function __construct(
-        public readonly array $ips,
-        public readonly array $macs,
-        public readonly array $locations,
-        public readonly array $entries,
-        public readonly ?Port $interface,
-        public readonly ?Device $device,
-        public readonly bool $severalMacs,
+        public array $ips,
+        public array $macs,
+        public array $locations,
+        public array $entries,
+        public ?Port $interface,
+        public ?Device $device,
+        public bool $severalMacs,
     ) {
     }
 
     public function isNotSeen(): bool
     {
-        return $this->entries === [] && $this->locations === [] && $this->interface === null && $this->device === null;
+        return $this->entries === [] && $this->locations === [] && ! $this->interface instanceof Port && ! $this->device instanceof Device;
     }
 
     /**
@@ -66,7 +66,7 @@ class HostRecord
 
     public function isMonitored(): bool
     {
-        return $this->interface !== null || $this->device !== null;
+        return $this->interface instanceof Port || $this->device instanceof Device;
     }
 
     public function interfaceDescription(): ?string
@@ -138,7 +138,7 @@ class HostRecord
     {
         $best = $this->bestLocation();
 
-        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location) => $location->portId !== $best?->portId));
+        return array_values(array_filter($this->currentLocations(), fn (HostLocation $location): bool => $location->portId !== $best?->portId));
     }
 
     /**
@@ -156,7 +156,7 @@ class HostRecord
      */
     public function alsoLearnedOn(): array
     {
-        return $this->interface ? $this->currentLocations() : $this->otherLocations();
+        return $this->interface instanceof Port ? $this->currentLocations() : $this->otherLocations();
     }
 
     public function showsAlsoLearned(): bool

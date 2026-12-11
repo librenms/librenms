@@ -74,9 +74,9 @@ class DeviceTypeController extends WidgetController
         }
 
         if ($data['sort_order'] == 'name') {
-            usort($device_types, fn ($item1, $item2) => strcasecmp(DeviceType::labelFor($item1['type']), DeviceType::labelFor($item2['type'])));
+            usort($device_types, fn (array $item1, array $item2): int => strcasecmp(DeviceType::labelFor($item1['type']), DeviceType::labelFor($item2['type'])));
         } else {
-            usort($device_types, fn ($item1, $item2) => $item2['count'] <=> $item1['count']);
+            usort($device_types, fn (array $item1, array $item2): int => $item2['count'] <=> $item1['count']);
         }
 
         $data['device_types'] = $device_types;

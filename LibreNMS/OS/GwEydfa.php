@@ -117,7 +117,7 @@ class GwEydfa extends OS
             $limitDivisor = $limitOid === $oid ? $divisor : 1;
             $entry = $limits[count(explode('.', trim($limitOid, '.'))) . $limitOid] ?? [];
             [$lowLimit, $lowWarnLimit, $warnLimit, $highLimit] = array_map(
-                fn (string $name) => is_numeric($limit = $entry["NSCRTV-HFCEMS-PROPERTY-MIB::$name"] ?? null) ? $limit / $limitDivisor : null,
+                fn (string $name): int|float|null => is_numeric($limit = $entry["NSCRTV-HFCEMS-PROPERTY-MIB::$name"] ?? null) ? $limit / $limitDivisor : null,
                 ['analogAlarmLOLO', 'analogAlarmLO', 'analogAlarmHI', 'analogAlarmHIHI'],
             );
 

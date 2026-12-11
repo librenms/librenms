@@ -13,6 +13,9 @@ class NetstatIpGraph extends DeviceGraph
         return __('graph.device.netstat_ip.title', ['device' => $this->device()->display]);
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('netstats-ip');
