@@ -109,29 +109,37 @@ class ResourceRequest extends FormRequest
     }
 
     /**
-     * The related resource of a to-one relationship, if the user may view both models.
-     * An empty relationship is null data, as JSON:API requires, such as the port of an
-     * entry learned on an unknown or purged port. A missing required relationship, such
-     * as the device of an orphaned port, is not found.
+     * The related resources of a relationship, if the user may view the parent. To-many
+     * relationships are a list of the related resources the user may view. An empty to-one
+     * relationship is null data, as JSON:API requires, such as the port of an entry learned
+     * on an unknown or purged port. A missing required relationship, such as the device of
+     * an orphaned port, is not found.
      *
-     * @param  class-string<JsonApiResource>  $resource  the parent's resource, its toRelationships() names the related resource
+     * @param  class-string<JsonApiResource>  $resource  the parent's resource, its relationships() name the related resource
      */
-    public function related(string $resource, Model $parent, string $relationship): JsonApiResource|JsonResponse
+    public function related(string $resource, Model $parent, string $name): JsonApiResource|ResourceCollection|JsonResponse
     {
         Gate::forUser($this->user())->authorize('view', $parent);
-        $parentResource = new $resource($parent);
-        $relatedResource = $parentResource->relatedResource($this, $relationship);
+        $relationship = $resource::relationship($name);
 
-        $related = $parent->getRelationValue($relationship);
-        if ($related instanceof Model) {
-            return $this->single($relatedResource, $related);
+        if ($relationship->toMany) {
+            $relation = $parent->$name();
+            $key = $relation->getRelated()->getQualifiedKeyName();
+
+            return $this->collection($relationship->resource, $relation->getRelated()->newQuery()
+                ->whereIn($key, $relation->getQuery()->select($key)));
         }
 
-        if ($parentResource->isRequired($relationship)) {
+        $related = $parent->getRelationValue($name);
+        if ($related instanceof Model) {
+            return $this->single($relationship->resource, $related);
+        }
+
+        if ($relationship->required) {
             abort(404);
         }
 
-        $this->validateIncludes(new $relatedResource($parent->$relationship()->getRelated()));
+        $this->validateIncludes(new $relationship->resource($parent->$name()->getRelated()));
 
         return response()->json([
             'links' => ['self' => $this->fullUrl()],

@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\DeviceGroup;
 use Illuminate\Http\Request;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Http\Request;
  */
 class DeviceGroupResource extends JsonApiResource
 {
+    public static string $model = DeviceGroup::class;
+
     public function toType(Request $request): string
     {
         return 'device-groups';
@@ -28,14 +31,12 @@ class DeviceGroupResource extends JsonApiResource
     }
 
     /**
-     * Devices is a to-many relationship, it has a related link but may not be included.
-     *
-     * @return array<string, string>
+     * @return list<Relationship>
      */
-    protected function toRelationshipLinks(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'devices' => route('api.v1.device-groups.devices', $this->id),
+            Relationship::toMany('devices', DeviceResource::class),
         ];
     }
 }

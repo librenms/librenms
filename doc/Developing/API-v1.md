@@ -42,7 +42,27 @@ public function fields(): array
 
 `Field::boolean()` and `Field::mac()` convert filter values to the stored form, and
 `inverted` flips the value, filter and sort together. A computed field has no column,
-so it can't be sorted or filtered. Includes are the keys of `toRelationships()`.
+so it can't be sorted or filtered.
+
+A resource lists its relationships once in `relationships()`, with the model it
+serves in `$model`. The name is also the Eloquent relation name. The related link,
+its route and controller, includes and the relationship key filter all come from that
+one line:
+
+```php
+public static string $model = Device::class;
+
+public static function relationships(): array
+{
+    return [
+        Relationship::toOne('location', LocationResource::class),
+        Relationship::toMany('ports', PortResource::class),
+    ];
+}
+```
+
+Mark a to-one relationship that every record has with `->required()`, such as a
+port's device.
 
 Controllers hand the resource class to `ResourceRequest`:
 
@@ -109,10 +129,10 @@ result with `php artisan route:list --path=api/v1`.
   like every other path segment: `/alerts/{id}/acknowledge`,
   `/devices/{id}/acknowledge-alerts`.
 - Register a resource with the `jsonApiResource` route macro:
-  `Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ['device', 'port'])`.
-  It adds the index and show routes and a related route for each listed to-one
-  relationship, served by the controller's `related()` method. Resource links are
-  built from these route names, so a route name always matches the resource `type`.
+  `Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ArpEntryResource::class)`.
+  It adds the index and show routes and a related route for each of the resource's
+  relationships, served by `RelationshipController`. Resource links are built from
+  these route names, so a route name always matches the resource `type`.
 - Related resources may be grouped under a section prefix with a route group, in
   kebab-case, such as the routing resources under `/routing`. Only the URI carries
   the section (`/api/v1/routing/isis-adjacencies`); the `type` and route names do
@@ -127,9 +147,8 @@ result with `php artisan route:list --path=api/v1`.
   included with `include`. A to-many relationship is not includable, its related
   link is a paginated endpoint such as `/devices/{id}/ports`.
 - An empty to-one relationship is `200` with null data, such as the port of an entry
-  learned on an unknown port. A missing required relationship is a `404`: every
-  model belongs to a device, so a missing device is a broken record. See
-  `JsonApiResource::isRequired()`.
+  learned on an unknown port. A missing `required()` relationship is a `404`: every
+  model belongs to a device, so a missing device is a broken record.
 - Included resources are authorized with their own policy, so a relationship
   never shows a record its own endpoint would refuse.
 
