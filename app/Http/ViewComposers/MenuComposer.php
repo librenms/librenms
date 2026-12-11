@@ -108,7 +108,7 @@ class MenuComposer
             Location::hasAccess($user)->where('location', '!=', '')->orderBy('location')->get(['location', 'id']) :
             new Collection();
         $vars['show_vmwinfo'] = $user->can('viewAny', Vminfo::class) && Vminfo::hasAccess($user)->exists();
-        $vars['show_vulnerabilities'] = $user->can('vulnerability.view')
+        $vars['show_vulnerabilities'] = $user->can('vulnerability.view');
         $vars['show_device_extra_divider'] = $vars['show_vmwinfo']
             || $user->can('viewAny', DeviceGroup::class)
             || $user->can('device.update');
