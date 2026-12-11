@@ -31,9 +31,6 @@ class PortLink extends Component
      * @var array|array[]
      */
     public $graphs;
-    /**
-     * @var string
-     */
     public string $status;
     public bool $lazyPopup = false;
 

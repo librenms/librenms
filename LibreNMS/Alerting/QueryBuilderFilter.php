@@ -54,7 +54,7 @@ class QueryBuilderFilter implements \JsonSerializable
     ];
 
     private array $filter = [];
-    private ?Schema $schema = null;
+    private ?Schema $schema;
 
     /**
      * QueryBuilderFilter constructor.

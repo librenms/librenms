@@ -38,7 +38,7 @@ use Log;
 class PluginManager implements PluginManagerInterface
 {
     /** @var Collection<string, Collection<int, array{plugin_name: string, instance: object}>> */
-    private ?Collection $hooks = null;
+    private ?Collection $hooks;
     /** @var Collection<string, Plugin> */
     private $plugins;
 
