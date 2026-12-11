@@ -26,47 +26,80 @@ declare(strict_types=1);
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\OS;
 use LibreNMS\Util\Mac;
+use LibreNMS\Util\Number;
 use SnmpQuery;
 
 class Hyperion extends OS
 {
     /**
-     * Populate per-index DDMI port labels from PortCache (offset by 1000000) without extra SNMP walks.
-     *
-     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return Collection<int, Sensor>
      */
-    protected function walkSensorYaml(array $yaml): array
+    #[DiscoversSensors('ddmi', SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverDdmiSensors(): Collection
     {
-        $walked = parent::walkSensorYaml($yaml);
+        $sensors = new Collection;
+        $table = SnmpQuery::walk('MIB-DDMI::ddmiStatusInterfaceTable')->throwIfConnectionError()->table(1);
 
-        foreach ($walked['MIB-DDMI::ddmiStatusInterfaceTable'] ?? [] as $index => $entry) {
-            if (! is_array($entry)) {
+        foreach ($table as $index => $entry) {
+            if (! in_array($entry['MIB-DDMI::ddmiStatusInterfaceA0SfpDetected'] ?? null, [1, '1', 'true'], true)) {
                 continue;
             }
 
-            $portNumber = $entry['MIB-DDMI::ddmiStatusInterfaceIfIndex'] ?? null;
-            if (! is_numeric($portNumber)) {
-                continue;
-            }
+            $portNumber = $entry['MIB-DDMI::ddmiStatusInterfaceIfIndex'] ?? $index;
+            $ifIndex = (int) $portNumber + 1000000;
+            $portLabel = PortCache::getByIfIndex($ifIndex, $this->getDeviceId())?->ifDescr ?: "Port $portNumber";
 
-            $port = PortCache::getByIfIndex((int) $portNumber + 1000000, $this->getDeviceId());
-            $walked['hyperion_ddmi_port'][$index] = $port?->ifDescr ?: "Port $portNumber";
+            $metrics = [
+                [SensorType::Current, 1013, 'ddmiStatusInterfaceA2CurrentTxBias', "ddmiStatusInterfaceA2CurrentTxBias.$index", "$portLabel SFP current", null, 1000, 'TxBias'],
+                [SensorType::Dbm, 1018, 'ddmiStatusInterfaceA2CurrentTxPower', "ddmiStatusInterfaceA2CurrentTxPower.$index", 'TX Power', $portLabel, 1, 'TxPower'],
+                [SensorType::Dbm, 1023, 'ddmiStatusInterfaceA2CurrentRxPower', "ddmiStatusInterfaceA2CurrentRxPower.$index", 'RX Power', $portLabel, 1, 'RxPower'],
+                [SensorType::Temperature, 1003, 'ddmiStatusInterfaceA2CurrentTemperature', "ddmiStatusInterfaceA2CurrentTemperature.$index", $portLabel, 'Optic Module Temperature', 1, 'Temperature'],
+                [SensorType::Voltage, 1008, 'ddmiStatusInterfaceA2CurrentVoltage', "ddmiVoltage.$index", "$portLabel SFP Voltage", null, 1, 'Voltage'],
+            ];
+
+            $scaleLimit = fn (string $limitOid, int $divisor): int|float|null => preg_match('/-?\d*\.?\d+/', (string) ($entry["MIB-DDMI::$limitOid"] ?? ''), $m)
+                ? Number::cast((float) $m[0] / $divisor)
+                : null;
+
+            foreach ($metrics as [$type, $oidCol, $valueCol, $sensorIndex, $descr, $group, $divisor, $limitPrefix]) {
+                if (! preg_match('/-?\d*\.?\d+/', (string) ($entry["MIB-DDMI::$valueCol"] ?? ''), $m)) {
+                    continue;
+                }
+
+                $sensors->push(new Sensor([
+                    'poller_type' => 'snmp',
+                    'sensor_class' => $type->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.19829.1.121.1.3.2.1.$oidCol.$index",
+                    'sensor_index' => $sensorIndex,
+                    'sensor_type' => 'hyperion',
+                    'sensor_descr' => $descr,
+                    'group' => $group,
+                    'sensor_divisor' => $divisor,
+                    'sensor_multiplier' => 1,
+                    'sensor_limit_low' => $scaleLimit("ddmiStatusInterfaceA2{$limitPrefix}LowAlarmThreshold", $divisor),
+                    'sensor_limit_low_warn' => $scaleLimit("ddmiStatusInterfaceA2{$limitPrefix}LowWarnThreshold", $divisor),
+                    'sensor_limit_warn' => $scaleLimit("ddmiStatusInterfaceA2{$limitPrefix}HighWarnThreshold", $divisor),
+                    'sensor_limit' => $scaleLimit("ddmiStatusInterfaceA2{$limitPrefix}HighAlarmThreshold", $divisor),
+                    'sensor_current' => Number::cast((float) $m[0] / $divisor),
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
         }
 
-        return $walked;
+        return $sensors;
     }
 
     /**
-     * Hyperion firmware reports LLDP neighbors in the vendor MIB-LLDP only,
-     * fall back to LLDP-MIB if that table is empty.
-     *
      * @return Collection<int, Neighbor>
      */
     public function discoverNeighbors(): Collection
@@ -84,7 +117,7 @@ class Hyperion extends OS
         return SnmpQuery::walk('MIB-LLDP::lldpStatusNeighborsInformationTable')
             ->mapTable(function (array $entry, int|string|null $ifIndex = null, int|string|null $medIndex = null): ?Neighbor {
                 if ($ifIndex === null || $medIndex === null) {
-                    return null; // invalid index
+                    return null;
                 }
 
                 $portId = NeighborParser::parseText((string) ($entry['MIB-LLDP::lldpStatusNeighborsInformationPortId'] ?? ''));

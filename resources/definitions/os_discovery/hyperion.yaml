@@ -18,58 +18,6 @@ modules:
                 -
                     oid:
                         - IF-MIB::ifDescr
-        current:
-            data:
-                -
-                    oid: MIB-DDMI::ddmiStatusInterfaceTable
-                    value: MIB-DDMI::ddmiStatusInterfaceA2CurrentTxBias
-                    num_oid: '.1.3.6.1.4.1.19829.1.121.1.3.2.1.1013.{{ $index }}'
-                    index: 'ddmiStatusInterfaceA2CurrentTxBias.{{ $index }}'
-                    descr: '{{ hyperion_ddmi_port }} SFP current'
-                    divisor: 1000
-                    low_limit: MIB-DDMI::ddmiStatusInterfaceA2TxBiasLowAlarmThreshold
-                    low_warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TxBiasLowWarnThreshold
-                    warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TxBiasHighWarnThreshold
-                    high_limit: MIB-DDMI::ddmiStatusInterfaceA2TxBiasHighAlarmThreshold
-                    skip_values:
-                        -
-                            oid: MIB-DDMI::ddmiStatusInterfaceA0SfpDetected
-                            op: '!='
-                            value: 1
-        dbm:
-            data:
-                -
-                    oid: MIB-DDMI::ddmiStatusInterfaceTable
-                    value: MIB-DDMI::ddmiStatusInterfaceA2CurrentTxPower
-                    num_oid: '.1.3.6.1.4.1.19829.1.121.1.3.2.1.1018.{{ $index }}'
-                    index: 'ddmiStatusInterfaceA2CurrentTxPower.{{ $index }}'
-                    descr: 'TX Power'
-                    group: '{{ hyperion_ddmi_port }}'
-                    low_limit: MIB-DDMI::ddmiStatusInterfaceA2TxPowerLowAlarmThreshold
-                    low_warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TxPowerLowWarnThreshold
-                    warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TxPowerHighWarnThreshold
-                    high_limit: MIB-DDMI::ddmiStatusInterfaceA2TxPowerHighAlarmThreshold
-                    skip_values:
-                        -
-                            oid: MIB-DDMI::ddmiStatusInterfaceA0SfpDetected
-                            op: '!='
-                            value: 1
-                -
-                    oid: MIB-DDMI::ddmiStatusInterfaceTable
-                    value: MIB-DDMI::ddmiStatusInterfaceA2CurrentRxPower
-                    num_oid: '.1.3.6.1.4.1.19829.1.121.1.3.2.1.1023.{{ $index }}'
-                    index: 'ddmiStatusInterfaceA2CurrentRxPower.{{ $index }}'
-                    descr: 'RX Power'
-                    group: '{{ hyperion_ddmi_port }}'
-                    low_limit: MIB-DDMI::ddmiStatusInterfaceA2RxPowerLowAlarmThreshold
-                    low_warn_limit: MIB-DDMI::ddmiStatusInterfaceA2RxPowerLowWarnThreshold
-                    warn_limit: MIB-DDMI::ddmiStatusInterfaceA2RxPowerHighWarnThreshold
-                    high_limit: MIB-DDMI::ddmiStatusInterfaceA2RxPowerHighAlarmThreshold
-                    skip_values:
-                        -
-                            oid: MIB-DDMI::ddmiStatusInterfaceA0SfpDetected
-                            op: '!='
-                            value: 1
         state:
             data:
                 -
@@ -104,42 +52,9 @@ modules:
         temperature:
             data:
                 -
-                    oid: MIB-DDMI::ddmiStatusInterfaceTable
-                    value: MIB-DDMI::ddmiStatusInterfaceA2CurrentTemperature
-                    num_oid: '.1.3.6.1.4.1.19829.1.121.1.3.2.1.1003.{{ $index }}'
-                    index: 'ddmiStatusInterfaceA2CurrentTemperature.{{ $index }}'
-                    descr: '{{ hyperion_ddmi_port }}'
-                    group: Optic Module Temperature
-                    low_limit: MIB-DDMI::ddmiStatusInterfaceA2TemperatureLowAlarmThreshold
-                    low_warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TemperatureLowWarnThreshold
-                    warn_limit: MIB-DDMI::ddmiStatusInterfaceA2TemperatureHighWarnThreshold
-                    high_limit: MIB-DDMI::ddmiStatusInterfaceA2TemperatureHighAlarmThreshold
-                    skip_values:
-                        -
-                            oid: MIB-DDMI::ddmiStatusInterfaceA0SfpDetected
-                            op: '!='
-                            value: 1
-                -
                     oid: MIB-THERMAL-PROTECTION::thermalProtectionStatusInterfaceTable
                     value: MIB-THERMAL-PROTECTION::thermalProtectionStatusInterfaceTemperature
                     num_oid: '.1.3.6.1.4.1.19829.1.78.1.3.1.1.2.{{ $index }}'
                     index: 'thermalProtectionStatusInterfaceTemperature.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }}'
                     group: Interface Temperature
-        voltage:
-            data:
-                -
-                    oid: MIB-DDMI::ddmiStatusInterfaceTable
-                    value: MIB-DDMI::ddmiStatusInterfaceA2CurrentVoltage
-                    num_oid: '.1.3.6.1.4.1.19829.1.121.1.3.2.1.1008.{{ $index }}'
-                    index: 'ddmiVoltage.{{ $index }}'
-                    descr: '{{ hyperion_ddmi_port }} SFP Voltage'
-                    low_limit: MIB-DDMI::ddmiStatusInterfaceA2VoltageLowAlarmThreshold
-                    low_warn_limit: MIB-DDMI::ddmiStatusInterfaceA2VoltageLowWarnThreshold
-                    warn_limit: MIB-DDMI::ddmiStatusInterfaceA2VoltageHighWarnThreshold
-                    high_limit: MIB-DDMI::ddmiStatusInterfaceA2VoltageHighAlarmThreshold
-                    skip_values:
-                        -
-                            oid: MIB-DDMI::ddmiStatusInterfaceA0SfpDetected
-                            op: '!='
-                            value: 1
