@@ -1,7 +1,7 @@
 os: piktime-oba
 text: 'PIKTIME OBA'
 type: network
-icon: piktime-oba
+icon: piktime
 mib_dir: piktime
 over:
     - { graph: device_temperature, text: 'Device Temperature' }
