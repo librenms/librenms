@@ -154,6 +154,16 @@ final class ArpEntryApiTest extends DBTestCase
         $this->getJson(self::URI . '?include=bogus')->assertStatus(400);
     }
 
+    public function testIncludeKeepsTheRelationshipOrder(): void
+    {
+        $entry = $this->entryOnDevice(Device::factory()->create());
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $relationships = $this->getJson(self::URI . '/' . $entry->getKey() . '?include=port')->assertOk()->json('data.relationships');
+
+        $this->assertSame(['device', 'port'], array_keys($relationships));
+    }
+
     public function testFilterByIdDeviceAndPort(): void
     {
         $device = Device::factory()->create();
