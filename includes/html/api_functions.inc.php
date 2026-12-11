@@ -132,7 +132,7 @@ function api_not_found(): JsonResponse
     return api_error(404, "This API route doesn't exist.");
 }
 
-function api_get_graph(Request $request, array $additional = [])
+function api_get_graph(Request $request, array $additional = []): JsonResponse|Illuminate\Contracts\Routing\ResponseFactory|Illuminate\Http\Response
 {
     try {
         $vars = $request->only([
@@ -216,10 +216,10 @@ function get_graph_by_port_hostname(Request $request, $ifname = null, $type = 'p
         $port_field => $vars['port'],
     ])->value('port_id');
 
-    return check_port_permission($vars['id'], $device_id, fn () => api_get_graph($request, $vars));
+    return check_port_permission($vars['id'], $device_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
 }
 
-function get_port_stats_by_port_hostname(Illuminate\Http\Request $request)
+function get_port_stats_by_port_hostname(Request $request)
 {
     $ifName = $request->route('ifname');
 
@@ -243,7 +243,7 @@ function get_port_stats_by_port_hostname(Illuminate\Http\Request $request)
         ->isNotDeleted()
         ->first()?->toArray();
 
-    return check_port_permission($port['port_id'], $device->device_id, function () use ($request, $port) {
+    return check_port_permission($port['port_id'], $device->device_id, function () use ($request, $port): JsonResponse {
         $in_rate = $port['ifInOctets_rate'] * 8;
         $out_rate = $port['ifOutOctets_rate'] * 8;
         $port['in_rate'] = Number::formatSi($in_rate, 2, 0, 'bps');
@@ -290,7 +290,7 @@ function get_graph_generic_by_hostname(Request $request)
     }
     $vars['device'] = $device->device_id;
 
-    return check_device_permission($device->device_id, fn () => api_get_graph($request, $vars));
+    return check_device_permission($device->device_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
 }
 
 function get_graph_by_service(Request $request)
@@ -307,10 +307,10 @@ function get_graph_by_service(Request $request)
     }
     $vars['device'] = $device->device_id;
 
-    return check_device_permission($device->device_id, fn () => api_get_graph($request, $vars));
+    return check_device_permission($device->device_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
 }
 
-function list_locations()
+function list_locations(): JsonResponse
 {
     $locations = Location::hasAccess(Auth::user())->whereNotNull('location')->toBase()->get()->all();
     $total_locations = count($locations);
@@ -321,7 +321,7 @@ function list_locations()
     return api_success($locations, 'locations');
 }
 
-function get_device(Illuminate\Http\Request $request)
+function get_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -337,7 +337,7 @@ function get_device(Illuminate\Http\Request $request)
     return api_success([DeviceResource::make($device)->resolve()], 'devices');
 }
 
-function list_devices(Illuminate\Http\Request $request): JsonResponse
+function list_devices(Request $request): JsonResponse
 {
     $query = $request->input('query');
     $type = $request->input('type');
@@ -378,7 +378,7 @@ function list_devices(Illuminate\Http\Request $request): JsonResponse
     return api_success(DeviceResource::collection($devices)->resolve(), 'devices');
 }
 
-function add_device(Illuminate\Http\Request $request)
+function add_device(Request $request): JsonResponse
 {
     if ($request->user()->cannot('create', Device::class)) {
         return api_error(403, 'Insufficient permissions to create a device');
@@ -394,16 +394,16 @@ function add_device(Illuminate\Http\Request $request)
         return api_error(400, 'Missing the device hostname');
     }
 
-    if (! \LibreNMS\Util\Validate::hostname($data['hostname']) && ! IP::isValid($data['hostname'])) {
+    if (! LibreNMS\Util\Validate::hostname($data['hostname']) && ! IP::isValid($data['hostname'])) {
         return api_error(400, 'Invalid hostname or IP: ' . $data['hostname']);
     }
 
     // port association mode used to be stored as an id
     if (isset($data['port_association_mode']) && is_numeric($data['port_association_mode'])) {
-        $data['port_association_mode'] = \LibreNMS\Enum\PortAssociationMode::getName((int) $data['port_association_mode']) ?? $data['port_association_mode'];
+        $data['port_association_mode'] = LibreNMS\Enum\PortAssociationMode::getName((int) $data['port_association_mode']) ?? $data['port_association_mode'];
     }
 
-    $snmpRules = app(\LibreNMS\Polling\Method\PollingMethodRegistry::class)->get(\LibreNMS\Enum\PollingMethodType::Snmp)->definition()->rules();
+    $snmpRules = app(LibreNMS\Polling\Method\PollingMethodRegistry::class)->get(LibreNMS\Enum\PollingMethodType::Snmp)->definition()->rules();
     $v = Validator::make($data, Arr::only($snmpRules, ['port', 'transport', 'port_association_mode']));
     if ($v->fails()) {
         return api_error(422, $v->messages());
@@ -412,12 +412,12 @@ function add_device(Illuminate\Http\Request $request)
     try {
         $locationId = null;
         if (! empty($data['location'])) {
-            $locationId = \App\Models\Location::firstOrCreate(['location' => $data['location']])->id;
+            $locationId = Location::firstOrCreate(['location' => $data['location']])->id;
         } elseif (! empty($data['location_id'])) {
             $locationId = (int) $data['location_id'];
         }
 
-        $creator = new \App\Actions\Device\LegacyDeviceCreator(
+        $creator = new App\Actions\Device\LegacyDeviceCreator(
             hostname: (string) $data['hostname'],
             display_template: $data['display_template'] ?? null,
             poller_group: (int) ($data['poller_group'] ?? 0),
@@ -445,7 +445,7 @@ function add_device(Illuminate\Http\Request $request)
 
         $device = $creator->getDevice();
         $creator->execute();
-    } catch (\LibreNMS\Exceptions\HostExistsException|\LibreNMS\Exceptions\HostUnreachableException|\LibreNMS\Exceptions\SnmpVersionUnsupportedException|\LibreNMS\Exceptions\MissingSecretException $e) {
+    } catch (LibreNMS\Exceptions\HostExistsException|LibreNMS\Exceptions\HostUnreachableException|\LibreNMS\Exceptions\SnmpVersionUnsupportedException|LibreNMS\Exceptions\MissingSecretException $e) {
         return api_error(400, $e->getMessage());
     } catch (Exception $e) {
         report($e);
@@ -462,7 +462,7 @@ function add_device(Illuminate\Http\Request $request)
     return api_success([DeviceResource::make($device)->resolve()], 'devices', $message);
 }
 
-function del_device(Illuminate\Http\Request $request)
+function del_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
 
@@ -489,7 +489,7 @@ function del_device(Illuminate\Http\Request $request)
     return api_success([$deviceData], 'devices', "Removed device $device->hostname\n");
 }
 
-function maintenance_device(Illuminate\Http\Request $request)
+function maintenance_device(Request $request): JsonResponse
 {
     $data = $request->json()->all();
 
@@ -518,21 +518,21 @@ function maintenance_device(Illuminate\Http\Request $request)
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
 
-    $alert_schedule = new \App\Models\AlertSchedule([
+    $alert_schedule = new App\Models\AlertSchedule([
         'title' => $title,
         'notes' => $notes,
         'behavior' => $behavior,
         'recurring' => 0,
     ]);
 
-    $start = $data['start'] ?? \Carbon\Carbon::now()->format('Y-m-d H:i:00');
+    $start = $data['start'] ?? Carbon\Carbon::now()->format('Y-m-d H:i:00');
     $alert_schedule->start = $start;
 
     $duration = $data['duration'];
 
     if (Str::contains($duration, ':')) {
         [$duration_hour, $duration_min] = explode(':', (string) $duration);
-        $alert_schedule->end = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
+        $alert_schedule->end = Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
             ->addHours((float) $duration_hour)->addMinutes((float) $duration_min)
             ->format('Y-m-d H:i:00');
     }
@@ -552,7 +552,7 @@ function maintenance_device(Illuminate\Http\Request $request)
     return api_success_noresult(201, "Device {$device->hostname} ({$device->device_id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
-function device_under_maintenance(Illuminate\Http\Request $request)
+function device_under_maintenance(Request $request)
 {
     // return whether or not a device is in an active maintenance window
 
@@ -567,10 +567,10 @@ function device_under_maintenance(Illuminate\Http\Request $request)
         return api_error(404, "Device $hostname not found");
     }
 
-    return check_device_permission($device->device_id, fn () => api_success($device->isUnderMaintenance(), 'is_under_maintenance'));
+    return check_device_permission($device->device_id, fn (): JsonResponse => api_success($device->isUnderMaintenance(), 'is_under_maintenance'));
 }
 
-function device_availability(Illuminate\Http\Request $request)
+function device_availability(Request $request)
 {
     // return availability per device
 
@@ -582,7 +582,7 @@ function device_availability(Illuminate\Http\Request $request)
 
     $device = DeviceCache::get($hostname);
 
-    return check_device_permission($device->device_id, function () use ($device) {
+    return check_device_permission($device->device_id, function () use ($device): JsonResponse {
         $availabilities = $device->availability()
             ->select('duration', 'availability_perc')
             ->orderBy('duration', 'ASC');
@@ -591,7 +591,7 @@ function device_availability(Illuminate\Http\Request $request)
     });
 }
 
-function device_outages(Illuminate\Http\Request $request)
+function device_outages(Request $request)
 {
     // return outages per device
 
@@ -603,7 +603,7 @@ function device_outages(Illuminate\Http\Request $request)
 
     $device = DeviceCache::get($hostname);
 
-    return check_device_permission($device->device_id, function () use ($device) {
+    return check_device_permission($device->device_id, function () use ($device): JsonResponse {
         $outages = $device->outages()
             ->select(['going_down', 'up_again'])
             ->orderBy('going_down', 'DESC');
@@ -612,7 +612,7 @@ function device_outages(Illuminate\Http\Request $request)
     });
 }
 
-function get_vlans(Illuminate\Http\Request $request)
+function get_vlans(Request $request)
 {
     $hostname = $request->route('hostname');
 
@@ -626,7 +626,7 @@ function get_vlans(Illuminate\Http\Request $request)
         return api_error(404, "Device $hostname not found");
     }
 
-    return check_device_permission($device->device_id, function () use ($device) {
+    return check_device_permission($device->device_id, function () use ($device): JsonResponse {
         $vlans = $device->vlans()
             ->select(['vlan_vlan', 'vlan_domain', 'vlan_name', 'vlan_type', 'vlan_state'])
             ->toBase()->get()->all();
@@ -635,12 +635,12 @@ function get_vlans(Illuminate\Http\Request $request)
     });
 }
 
-function show_endpoints(Illuminate\Http\Request $request, Router $router)
+function show_endpoints(Request $request, Router $router)
 {
     $output = [];
     $base = str_replace('api/v0', '', $request->url());
     foreach ($router->getRoutes() as $route) {
-        /** @var \Illuminate\Routing\Route $route */
+        /** @var Illuminate\Routing\Route $route */
         if (Str::startsWith($route->getPrefix(), 'api/v0') && $route->getName()) {
             $output[$route->getName()] = $base . $route->uri();
         }
@@ -651,7 +651,7 @@ function show_endpoints(Illuminate\Http\Request $request, Router $router)
     return response()->json($output, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 }
 
-function list_bgp(Illuminate\Http\Request $request)
+function list_bgp(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
     $asn = $request->input('asn');
@@ -699,7 +699,7 @@ function list_bgp(Illuminate\Http\Request $request)
     return api_success($bgp_sessions, 'bgp_sessions');
 }
 
-function get_bgp(Illuminate\Http\Request $request)
+function get_bgp(Request $request): JsonResponse
 {
     $bgpPeerId = $request->route('id');
     if (! is_numeric($bgpPeerId)) {
@@ -721,7 +721,7 @@ function get_bgp(Illuminate\Http\Request $request)
     return api_success([$bgp_session], 'bgp_session');
 }
 
-function edit_bgp_descr(Illuminate\Http\Request $request)
+function edit_bgp_descr(Request $request): JsonResponse
 {
     $bgp_descr = $request->json('bgp_descr');
     if (! $bgp_descr) {
@@ -754,7 +754,7 @@ function edit_bgp_descr(Illuminate\Http\Request $request)
     return api_error(500, 'Failed to update existing bgp');
 }
 
-function list_cbgp(Illuminate\Http\Request $request)
+function list_cbgp(Request $request)
 {
     $hostname = $request->input('hostname');
     $device = DeviceCache::get($hostname);
@@ -781,7 +781,7 @@ function list_cbgp(Illuminate\Http\Request $request)
     return api_success($bgp_counters, 'bgp_counters');
 }
 
-function list_ospf(Illuminate\Http\Request $request)
+function list_ospf(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
     $device = DeviceCache::get($hostname);
@@ -799,7 +799,7 @@ function list_ospf(Illuminate\Http\Request $request)
     return api_success($ospf_neighbours, 'ospf_neighbours');
 }
 
-function list_ospf_ports(Illuminate\Http\Request $request)
+function list_ospf_ports(Request $request): JsonResponse
 {
     $ospf_ports = OspfPort::hasAccess(Auth::user())
               ->get();
@@ -810,10 +810,10 @@ function list_ospf_ports(Illuminate\Http\Request $request)
     return api_success($ospf_ports, 'ospf_ports', null, 200, $ospf_ports->count());
 }
 
-function list_ospfv3(Illuminate\Http\Request $request)
+function list_ospfv3(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
-    $device_id = \App\Facades\DeviceCache::get($hostname)->device_id;
+    $device_id = DeviceCache::get($hostname)->device_id;
 
     $ospf_neighbours = Ospfv3Nbr::hasAccess(Auth::user())
         ->when($device_id, fn ($q) => $q->where('device_id', $device_id))
@@ -827,10 +827,10 @@ function list_ospfv3(Illuminate\Http\Request $request)
     return api_success($ospf_neighbours, 'ospfv3_neighbours', count: $ospf_neighbours->count());
 }
 
-function list_ospfv3_ports(Illuminate\Http\Request $request)
+function list_ospfv3_ports(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
-    $device_id = \App\Facades\DeviceCache::get($hostname)->device_id;
+    $device_id = DeviceCache::get($hostname)->device_id;
 
     $ospf_ports = Ospfv3Port::hasAccess(Auth::user())
         ->when($device_id, fn ($q) => $q->where('device_id', $device_id))
@@ -842,7 +842,7 @@ function list_ospfv3_ports(Illuminate\Http\Request $request)
     return api_success($ospf_ports, 'ospfv3_ports', count: $ospf_ports->count());
 }
 
-function get_graph_by_portgroup(Request $request)
+function get_graph_by_portgroup(Request $request): JsonResponse|Illuminate\Contracts\Routing\ResponseFactory|Illuminate\Http\Response
 {
     $id = $request->route('id');
 
@@ -860,7 +860,7 @@ function get_graph_by_portgroup(Request $request)
     ]);
 }
 
-function get_components(Illuminate\Http\Request $request)
+function get_components(Request $request)
 {
     $hostname = $request->route('hostname');
 
@@ -880,7 +880,7 @@ function get_components(Illuminate\Http\Request $request)
     // use hostname as device_id if it's all digits
     $device_id = DeviceCache::get($hostname)->device_id;
 
-    return check_device_permission($device_id, function ($device_id) use ($options) {
+    return check_device_permission($device_id, function ($device_id) use ($options): JsonResponse {
         $COMPONENT = new LibreNMS\Component();
         $components = $COMPONENT->getComponents($device_id, $options);
 
@@ -888,7 +888,7 @@ function get_components(Illuminate\Http\Request $request)
     });
 }
 
-function add_components(Illuminate\Http\Request $request)
+function add_components(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $ctype = $request->route('type');
@@ -909,7 +909,7 @@ function add_components(Illuminate\Http\Request $request)
     return api_success($component, 'components');
 }
 
-function edit_components(Illuminate\Http\Request $request)
+function edit_components(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $data = json_decode($request->getContent(), true);
@@ -923,7 +923,7 @@ function edit_components(Illuminate\Http\Request $request)
         return api_error(400, 'Invalid JSON data');
     }
 
-    $components = \App\Models\Component::where('device_id', $device->device_id)
+    $components = App\Models\Component::where('device_id', $device->device_id)
         ->whereIntegerInRaw('id', array_keys($data))
         ->get();
 
@@ -940,11 +940,11 @@ function edit_components(Illuminate\Http\Request $request)
     return api_success_noresult(200);
 }
 
-function delete_components(Illuminate\Http\Request $request)
+function delete_components(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
-    $component = \App\Models\Component::where('device_id', $device->device_id)->find($request->route('component'));
+    $component = App\Models\Component::where('device_id', $device->device_id)->find($request->route('component'));
 
     if ($component === null) {
         return api_error(404, 'Component not found on this device');
@@ -962,14 +962,14 @@ function delete_components(Illuminate\Http\Request $request)
     return api_error(500, 'Components could not be deleted.');
 }
 
-function get_graphs(Illuminate\Http\Request $request)
+function get_graphs(Request $request)
 {
     $hostname = $request->route('hostname');
 
     // use hostname as device_id if it's all digits
     $device_id = DeviceCache::get($hostname)->device_id;
 
-    return check_device_permission($device_id, function ($device_id) {
+    return check_device_permission($device_id, function ($device_id): JsonResponse {
         $graphs = [];
         $graphs[] = [
             'desc' => 'Poller Time',
@@ -991,7 +991,7 @@ function get_graphs(Illuminate\Http\Request $request)
     });
 }
 
-function trigger_device_discovery(Illuminate\Http\Request $request)
+function trigger_device_discovery(Request $request)
 {
     // return details of a single device
     $hostname = $request->route('hostname');
@@ -1003,7 +1003,7 @@ function trigger_device_discovery(Illuminate\Http\Request $request)
         return api_error(404, "Device $hostname does not exist");
     }
 
-    return check_device_permission($device->device_id, function () use ($device) {
+    return check_device_permission($device->device_id, function () use ($device): JsonResponse {
         $device->last_discovered = null;
         $update = $device->save();
         $message = $update ? 'Device will be rediscovered' : 'Error rediscovering device';
@@ -1012,11 +1012,11 @@ function trigger_device_discovery(Illuminate\Http\Request $request)
     });
 }
 
-function list_available_health_graphs(Illuminate\Http\Request $request)
+function list_available_health_graphs(Request $request)
 {
     $device = DeviceCache::get($request->route('hostname'));
 
-    return check_device_permission($device->device_id, function () use ($request, $device) {
+    return check_device_permission($device->device_id, function () use ($request, $device): JsonResponse {
         $input_type = $request->route('type');
         $type = $input_type ? preg_replace('/^device_/', '', $input_type) : null;
         $sensor_id = $request->route('sensor_id');
@@ -1058,12 +1058,12 @@ function list_available_health_graphs(Illuminate\Http\Request $request)
     });
 }
 
-function list_available_wireless_graphs(Illuminate\Http\Request $request)
+function list_available_wireless_graphs(Request $request)
 {
     $hostname = $request->route('hostname');
     $device_id = DeviceCache::get($hostname)->device_id;
 
-    return check_device_permission($device_id, function ($device_id) use ($request) {
+    return check_device_permission($device_id, function ($device_id) use ($request): JsonResponse {
         $input_type = $request->route('type');
         if ($input_type) {
             [, , $type] = explode('_', $input_type);
@@ -1096,9 +1096,9 @@ function list_available_wireless_graphs(Illuminate\Http\Request $request)
 }
 
 /**
- * @throws \LibreNMS\Exceptions\ApiException
+ * @throws LibreNMS\Exceptions\ApiException
  */
-function get_device_ports(Illuminate\Http\Request $request): JsonResponse
+function get_device_ports(Request $request): JsonResponse
 {
     $device = DeviceCache::get($request->route('hostname'));
     $columns = validate_column_list($request->input('columns'), 'ports', ['ifName']);
@@ -1129,12 +1129,12 @@ function get_device_ports(Illuminate\Http\Request $request): JsonResponse
     return api_success($ports, 'ports');
 }
 
-function get_device_wireless_sensors(Illuminate\Http\Request $request): JsonResponse
+function get_device_wireless_sensors(Request $request): JsonResponse
 {
     $device = DeviceCache::get($request->route('hostname'));
     $class = $request->input('class');
 
-    if ($class && ! in_array($class, \LibreNMS\Enum\WirelessSensorType::values(), true)) {
+    if ($class && ! in_array($class, LibreNMS\Enum\WirelessSensorType::values(), true)) {
         return api_error(400, "Invalid wireless sensor class '$class'");
     }
 
@@ -1187,13 +1187,13 @@ function get_device_wireless_sensors(Illuminate\Http\Request $request): JsonResp
     return api_success($wireless_sensors, 'wireless_sensors', count: $wireless_sensors->count());
 }
 
-function get_device_ip_addresses(Illuminate\Http\Request $request)
+function get_device_ip_addresses(Request $request)
 {
     $hostname = $request->route('hostname');
     // use hostname as device_id if it's all digits
     $device_id = DeviceCache::get($hostname)->device_id;
 
-    return check_device_permission($device_id, function ($device_id) {
+    return check_device_permission($device_id, function ($device_id): JsonResponse {
         $ipv4 = dbFetchRows('SELECT `ipv4_addresses`.* FROM `ipv4_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv4_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ipv6 = dbFetchRows('SELECT `ipv6_addresses`.* FROM `ipv6_addresses` JOIN `ports` ON `ports`.`port_id`=`ipv6_addresses`.`port_id` WHERE `ports`.`device_id` = ? AND `deleted` = 0', [$device_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
@@ -1205,11 +1205,11 @@ function get_device_ip_addresses(Illuminate\Http\Request $request)
     });
 }
 
-function get_port_ip_addresses(Illuminate\Http\Request $request)
+function get_port_ip_addresses(Request $request)
 {
     $port_id = $request->route('portid');
 
-    return check_port_permission($port_id, null, function ($port_id) {
+    return check_port_permission($port_id, null, function ($port_id): JsonResponse {
         $ipv4 = dbFetchRows('SELECT * FROM `ipv4_addresses` WHERE `port_id` = ?', [$port_id]);
         $ipv6 = dbFetchRows('SELECT * FROM `ipv6_addresses` WHERE `port_id` = ?', [$port_id]);
         $ip_addresses_count = count(array_merge($ipv4, $ipv6));
@@ -1221,11 +1221,11 @@ function get_port_ip_addresses(Illuminate\Http\Request $request)
     });
 }
 
-function get_port_fdb(Illuminate\Http\Request $request)
+function get_port_fdb(Request $request)
 {
     $port_id = $request->route('portid');
 
-    return check_port_permission($port_id, null, function ($port_id) {
+    return check_port_permission($port_id, null, function ($port_id): JsonResponse {
         $fdb = PortsFdb::where('port_id', $port_id)->get();
 
         if ($fdb->isEmpty()) {
@@ -1236,7 +1236,7 @@ function get_port_fdb(Illuminate\Http\Request $request)
     });
 }
 
-function get_network_ip_addresses(Illuminate\Http\Request $request)
+function get_network_ip_addresses(Request $request): JsonResponse
 {
     $network_id = $request->route('id');
     $ipv4 = Ipv4Address::hasAccess($request->user())->where('ipv4_network_id', $network_id)->get()->toArray();
@@ -1249,22 +1249,22 @@ function get_network_ip_addresses(Illuminate\Http\Request $request)
     return api_success(array_merge($ipv4, $ipv6), 'addresses');
 }
 
-function get_port_transceiver(Illuminate\Http\Request $request)
+function get_port_transceiver(Request $request)
 {
     $port_id = $request->route('portid');
 
-    return check_port_permission($port_id, null, function ($port_id) {
+    return check_port_permission($port_id, null, function ($port_id): JsonResponse {
         $transceivers = Port::find($port_id)->transceivers()->get();
 
         return api_success($transceivers, 'transceivers');
     });
 }
 
-function get_port_info(Illuminate\Http\Request $request)
+function get_port_info(Request $request)
 {
     $port_id = $request->route('portid');
 
-    return check_port_permission($port_id, null, function ($port_id) {
+    return check_port_permission($port_id, null, function ($port_id): JsonResponse {
         $with = request()->input('with');
         $allowed = ['vlans', 'device', 'statistics'];
         $port = Port::where('port_id', $port_id)
@@ -1275,7 +1275,7 @@ function get_port_info(Illuminate\Http\Request $request)
     });
 }
 
-function update_port_description(Illuminate\Http\Request $request)
+function update_port_description(Request $request): JsonResponse
 {
     $port_id = $request->route('portid');
     $port = Port::hasAccess(Auth::user())
@@ -1316,7 +1316,7 @@ function update_port_description(Illuminate\Http\Request $request)
     return api_success_noresult(200, 'Port description updated.');
 }
 
-function get_port_description(Illuminate\Http\Request $request)
+function get_port_description(Request $request): JsonResponse
 {
     $port_id = $request->route('portid');
     $port = Port::hasAccess(Auth::user())
@@ -1331,9 +1331,9 @@ function get_port_description(Illuminate\Http\Request $request)
 }
 
 /**
- * @throws \LibreNMS\Exceptions\ApiException
+ * @throws LibreNMS\Exceptions\ApiException
  */
-function search_ports(Illuminate\Http\Request $request): JsonResponse
+function search_ports(Request $request): JsonResponse
 {
     $columns = validate_column_list($request->input('columns'), 'ports', ['device_id', 'port_id', 'ifIndex', 'ifName', 'ifAlias']);
     $field = $request->route('field');
@@ -1364,9 +1364,9 @@ function search_ports(Illuminate\Http\Request $request): JsonResponse
 }
 
 /**
- * @throws \LibreNMS\Exceptions\ApiException
+ * @throws LibreNMS\Exceptions\ApiException
  */
-function get_all_ports(Illuminate\Http\Request $request): JsonResponse
+function get_all_ports(Request $request): JsonResponse
 {
     $columns = validate_column_list($request->input('columns'), 'ports', ['port_id', 'ifName']);
 
@@ -1378,21 +1378,21 @@ function get_all_ports(Illuminate\Http\Request $request): JsonResponse
     return api_success($ports, 'ports');
 }
 
-function get_port_stack(Illuminate\Http\Request $request)
+function get_port_stack(Request $request)
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
 
-    return check_device_permission($device->device_id, fn () => api_success($device->portsStack, 'mappings'));
+    return check_device_permission($device->device_id, fn (): JsonResponse => api_success($device->portsStack, 'mappings'));
 }
 
-function get_port_security(Illuminate\Http\Request $request)
+function get_port_security(Request $request)
 {
     $hostname = $request->route('hostname') ?? null;
     $port_id = $request->route('portid') ?? null;
 
     if ($port_id) {
-        return check_port_permission($port_id, null, function ($port_id) {
+        return check_port_permission($port_id, null, function ($port_id): JsonResponse {
             $port = PortSecurity::where('port_id', $port_id)->get()->toArray();
 
             return api_success($port, 'port');
@@ -1401,7 +1401,7 @@ function get_port_security(Illuminate\Http\Request $request)
     if ($hostname) {
         $device = DeviceCache::get($hostname);
 
-        return check_device_permission($device->device_id, function () use ($device) {
+        return check_device_permission($device->device_id, function () use ($device): JsonResponse {
             $port = PortSecurity::where('device_id', $device->device_id)->get()->toArray();
 
             return api_success($port, 'port');
@@ -1412,7 +1412,7 @@ function get_port_security(Illuminate\Http\Request $request)
     return api_success($port, 'port');
 }
 
-function update_device_port_notes(Illuminate\Http\Request $request): JsonResponse
+function update_device_port_notes(Request $request): JsonResponse
 {
     $portid = $request->route('portid');
 
@@ -1434,12 +1434,12 @@ function update_device_port_notes(Illuminate\Http\Request $request): JsonRespons
     return api_error(500, 'Port ' . $field . ' field failed to be updated');
 }
 
-function list_alert_rules(Illuminate\Http\Request $request)
+function list_alert_rules(Request $request): JsonResponse
 {
     $id = $request->route('id');
 
-    $rules = \App\Http\Resources\AlertRule::collection(
-        \App\Models\AlertRule::when($id, fn ($query) => $query->where('id', $id))
+    $rules = App\Http\Resources\AlertRule::collection(
+        App\Models\AlertRule::when($id, fn ($query) => $query->where('id', $id))
         ->with([
             'devices:device_id',
             'groups:id',
@@ -1452,7 +1452,7 @@ function list_alert_rules(Illuminate\Http\Request $request)
     return api_success($rules->toArray($request), 'rules');
 }
 
-function list_alert_templates(Illuminate\Http\Request $request)
+function list_alert_templates(Request $request): JsonResponse
 {
     $id = $request->route('id');
 
@@ -1462,7 +1462,7 @@ function list_alert_templates(Illuminate\Http\Request $request)
     return api_success($templates->toArray($request), 'alert_templates');
 }
 
-function add_edit_alert_template(Illuminate\Http\Request $request)
+function add_edit_alert_template(Request $request)
 {
     $vars = json_decode($request->getContent(), true);
 
@@ -1521,7 +1521,7 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
         $status = 'ok';
     } else {
         // Create template
-        if ($name != 'Default Alert Template') {
+        if ($name !== 'Default Alert Template') {
             $template = new AlertTemplate;
             $template->template = $vars['template'];
             $template->name = $vars['name'];
@@ -1574,9 +1574,9 @@ function add_edit_alert_template(Illuminate\Http\Request $request)
 }
 
 /**
- * @throws \LibreNMS\Exceptions\ApiException
+ * @throws LibreNMS\Exceptions\ApiException
  */
-function list_alerts(Illuminate\Http\Request $request): JsonResponse
+function list_alerts(Request $request): JsonResponse
 {
     $id = $request->route('id');
     $severity = $request->input('severity');
@@ -1611,6 +1611,9 @@ function list_alerts(Illuminate\Http\Request $request): JsonResponse
     return api_success($alerts, 'alerts');
 }
 
+/**
+ * @return array<int, list<int>>
+ */
 function api_parse_transport_targets(array $transports): array
 {
     $single = [];
@@ -1644,9 +1647,12 @@ function api_parse_transport_targets(array $transports): array
     return [array_values(array_unique($single)), array_values(array_unique($group))];
 }
 
+/**
+ * @return array<int, mixed>
+ */
 function api_default_transport_targets(): array
 {
-    $single = \App\Models\AlertTransport::where('is_default', true)
+    $single = App\Models\AlertTransport::where('is_default', true)
         ->pluck('transport_id')
         ->map(static fn ($id): int => (int) $id)
         ->all();
@@ -1655,13 +1661,13 @@ function api_default_transport_targets(): array
 }
 
 /**
- * Legacy API: build one global {@see \App\Models\AlertOperation} from the operations array and assign to the rule.
+ * Legacy API: build one global {@see App\Models\AlertOperation} from the operations array and assign to the rule.
  *
  * @param  array<int, array<string, mixed>>  $operations
  */
 function api_assign_rule_alert_operation_from_legacy_api(int $ruleId, array $operations, string $ruleName, ?int $defaultStepSeconds = null, bool $notificationsSuppressed = false): void
 {
-    $rule = \App\Models\AlertRule::find($ruleId);
+    $rule = App\Models\AlertRule::find($ruleId);
     if (! $rule) {
         return;
     }
@@ -1675,7 +1681,7 @@ function api_assign_rule_alert_operation_from_legacy_api(int $ruleId, array $ope
 
     $name = mb_substr(trim($ruleName) !== '' ? $ruleName : 'Rule #' . $ruleId, 0, 200) . ' — API';
 
-    $op = \App\Models\AlertOperation::create([
+    $op = App\Models\AlertOperation::create([
         'name' => $name,
         'default_operation_step_duration_seconds' => $defaultStepSeconds !== null ? max(0, $defaultStepSeconds) : null,
         'notifications_suppressed' => $notificationsSuppressed,
@@ -1705,19 +1711,19 @@ function api_assign_rule_alert_operation_from_legacy_api(int $ruleId, array $ope
         [$single, $group] = api_parse_transport_targets((array) ($operation['transports'] ?? []));
         if (empty($single) && empty($group)) {
             $op->delete();
-            throw new \InvalidArgumentException('Each operation must include at least one transport or transport group.');
+            throw new InvalidArgumentException('Each operation must include at least one transport or transport group.');
         }
         $anyTransports = true;
 
         foreach ($single as $transportId) {
-            \App\Models\AlertOperationTransportMap::create([
+            App\Models\AlertOperationTransportMap::create([
                 'segment_id' => $seg->id,
                 'transport_or_group_id' => $transportId,
                 'target_type' => 'single',
             ]);
         }
         foreach ($group as $groupId) {
-            \App\Models\AlertOperationTransportMap::create([
+            App\Models\AlertOperationTransportMap::create([
                 'segment_id' => $seg->id,
                 'transport_or_group_id' => $groupId,
                 'target_type' => 'group',
@@ -1727,14 +1733,14 @@ function api_assign_rule_alert_operation_from_legacy_api(int $ruleId, array $ope
 
     if (! $anyTransports) {
         $op->delete();
-        throw new \InvalidArgumentException('Each operation must include at least one transport or transport group.');
+        throw new InvalidArgumentException('Each operation must include at least one transport or transport group.');
     }
 
     $rule->alert_operation_id = $op->id;
     $rule->save();
 }
 
-function add_edit_rule(Illuminate\Http\Request $request)
+function add_edit_rule(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -1816,11 +1822,11 @@ function add_edit_rule(Illuminate\Http\Request $request)
     }
 
     if (! isset($rule_id)) {
-        if (\App\Models\AlertRule::query()->where('name', $name)->exists()) {
+        if (App\Models\AlertRule::query()->where('name', $name)->exists()) {
             return api_error(500, 'Addition failed : Name has already been used');
         }
     } else {
-        if (\App\Models\AlertRule::query()->where('name', $name)->where('id', '!=', $rule_id)->exists()) {
+        if (App\Models\AlertRule::query()->where('name', $name)->where('id', '!=', $rule_id)->exists()) {
             return api_error(500, 'Update failed : Invalid rule id');
         }
     }
@@ -1907,7 +1913,7 @@ function add_edit_rule(Illuminate\Http\Request $request)
     }
 
     if (is_numeric($rule_id)) {
-        $alertRule = \App\Models\AlertRule::find($rule_id);
+        $alertRule = App\Models\AlertRule::find($rule_id);
         if (! $alertRule) {
             return api_error(500, 'Failed to update existing alert rule');
         }
@@ -1917,7 +1923,7 @@ function add_edit_rule(Illuminate\Http\Request $request)
             return api_error(500, 'Failed to update existing alert rule');
         }
     } else {
-        $alertRule = \App\Models\AlertRule::create($saveData);
+        $alertRule = App\Models\AlertRule::create($saveData);
         if (! $alertRule?->id) {
             return api_error(500, 'Failed to create new alert rule');
         }
@@ -1929,8 +1935,8 @@ function add_edit_rule(Illuminate\Http\Request $request)
     $alertRule->locations()->sync($locations);
 
     if (array_key_exists('default_operation_step_duration', $data) && $alertRule->alert_operation_id) {
-        $opSec = $defaultOperationStepDuration !== null ? max(0, (int) $defaultOperationStepDuration) : null;
-        \App\Models\AlertOperation::query()->whereKey($alertRule->alert_operation_id)->update([
+        $opSec = $defaultOperationStepDuration !== null ? max(0, $defaultOperationStepDuration) : null;
+        App\Models\AlertOperation::query()->whereKey($alertRule->alert_operation_id)->update([
             'default_operation_step_duration_seconds' => $opSec,
         ]);
     }
@@ -1938,9 +1944,9 @@ function add_edit_rule(Illuminate\Http\Request $request)
     if (! array_key_exists('alert_operation_id', $data) && is_array($operations)) {
         try {
             api_assign_rule_alert_operation_from_legacy_api((int) $rule_id, $operations, $name, $defaultOperationStepDuration, $operationNotificationsSuppressed);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             return api_error(400, $e->getMessage());
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return api_error(500, 'Failed to save alert rule operations');
         }
     }
@@ -1948,11 +1954,11 @@ function add_edit_rule(Illuminate\Http\Request $request)
     return api_success_noresult(200);
 }
 
-function delete_rule(Illuminate\Http\Request $request)
+function delete_rule(Request $request): JsonResponse
 {
     $rule_id = $request->route('id');
     if (is_numeric($rule_id)) {
-        $rule = \App\Models\AlertRule::find($rule_id);
+        $rule = App\Models\AlertRule::find($rule_id);
         if ($rule && $rule->delete()) {
             return api_success_noresult(200, 'Alert rule has been removed');
         }
@@ -1964,11 +1970,11 @@ function delete_rule(Illuminate\Http\Request $request)
 }
 
 /**
- * @return \Illuminate\Support\Collection<int, AlertFault>
+ * @return Illuminate\Support\Collection<int, AlertFault>
  */
-function api_alert_fault_action_targets(int $fault_id, int $device_id, int $rule_id): \Illuminate\Support\Collection
+function api_alert_fault_action_targets(int $fault_id, int $device_id, int $rule_id): Illuminate\Support\Collection
 {
-    $rule = \App\Models\AlertRule::query()->find($rule_id);
+    $rule = App\Models\AlertRule::query()->find($rule_id);
     if ($rule !== null && AlertUtil::shouldNotifyPerEntity(
         $rule,
         AlertUtil::openEntityCountForRuleDevice($rule_id, $device_id)
@@ -1983,7 +1989,7 @@ function api_alert_fault_action_targets(int $fault_id, int $device_id, int $rule
         ->get();
 }
 
-function ack_alert(Illuminate\Http\Request $request)
+function ack_alert(Request $request): JsonResponse
 {
     $fault_id = $request->route('id');
     $data = json_decode($request->getContent(), true);
@@ -1997,7 +2003,7 @@ function ack_alert(Illuminate\Http\Request $request)
         return api_success_noresult(200, 'No Alert by that ID');
     }
 
-    if ($request->user()->cannot('update', \App\Models\Alert::firstOrNew(['rule_id' => $fault->rule_id, 'device_id' => $fault->device_id]))) {
+    if ($request->user()->cannot('update', Alert::firstOrNew(['rule_id' => $fault->rule_id, 'device_id' => $fault->device_id]))) {
         return api_error(403, 'Insufficient permissions to update this alert');
     }
 
@@ -2020,7 +2026,7 @@ function ack_alert(Illuminate\Http\Request $request)
     }
 
     if ($updated) {
-        $rule = \App\Models\AlertRule::query()->find($fault->rule_id);
+        $rule = App\Models\AlertRule::query()->find($fault->rule_id);
         if ($rule !== null) {
             new AlertRules($fault->device_id)->syncAlertState($rule);
         }
@@ -2031,7 +2037,7 @@ function ack_alert(Illuminate\Http\Request $request)
     return api_success_noresult(200, 'No Alert by that ID');
 }
 
-function unmute_alert(Illuminate\Http\Request $request)
+function unmute_alert(Request $request): JsonResponse
 {
     $fault_id = $request->route('id');
     $data = json_decode($request->getContent(), true);
@@ -2045,7 +2051,7 @@ function unmute_alert(Illuminate\Http\Request $request)
         return api_success_noresult(200, 'No alert by that ID');
     }
 
-    if ($request->user()->cannot('update', \App\Models\Alert::firstOrNew(['rule_id' => $fault->rule_id, 'device_id' => $fault->device_id]))) {
+    if ($request->user()->cannot('update', Alert::firstOrNew(['rule_id' => $fault->rule_id, 'device_id' => $fault->device_id]))) {
         return api_error(403, 'Insufficient permissions to update this alert');
     }
 
@@ -2065,7 +2071,7 @@ function unmute_alert(Illuminate\Http\Request $request)
     }
 
     if ($updated) {
-        $rule = \App\Models\AlertRule::query()->find($fault->rule_id);
+        $rule = App\Models\AlertRule::query()->find($fault->rule_id);
         if ($rule !== null) {
             new AlertRules($fault->device_id)->syncAlertState($rule);
         }
@@ -2076,13 +2082,13 @@ function unmute_alert(Illuminate\Http\Request $request)
     return api_success_noresult(200, 'No alert by that ID');
 }
 
-function get_inventory(Illuminate\Http\Request $request)
+function get_inventory(Request $request)
 {
     $hostname = $request->route('hostname');
     // use hostname as device_id if it's all digits
     $device = DeviceCache::get($hostname);
 
-    return check_device_permission($device->device_id, function () use ($request, $device) {
+    return check_device_permission($device->device_id, function () use ($request, $device): JsonResponse {
         $sql = '';
         $params = [];
         if ($request->input('entPhysicalClass')) {
@@ -2108,13 +2114,13 @@ function get_inventory(Illuminate\Http\Request $request)
     });
 }
 
-function get_inventory_for_device(Illuminate\Http\Request $request)
+function get_inventory_for_device(Request $request)
 {
     $hostname = $request->route('hostname');
     // use hostname as device_id if it's all digits
     $device_id = DeviceCache::get($hostname)->device_id;
 
-    return check_device_permission($device_id, function ($device_id) {
+    return check_device_permission($device_id, function ($device_id): JsonResponse {
         $params = [];
         $sql = 'SELECT * FROM `entPhysical` WHERE device_id = ?';
         $params[] = $device_id;
@@ -2124,10 +2130,10 @@ function get_inventory_for_device(Illuminate\Http\Request $request)
     });
 }
 
-function search_oxidized(Illuminate\Http\Request $request)
+function search_oxidized(Request $request): JsonResponse
 {
     $search_in_conf_textbox = $request->route('searchstring');
-    $result = new \App\ApiClients\Oxidized()->searchConfigs($search_in_conf_textbox);
+    $result = new App\ApiClients\Oxidized()->searchConfigs($search_in_conf_textbox);
 
     if (! $result) {
         return api_error(404, 'Received no data from Oxidized');
@@ -2136,7 +2142,7 @@ function search_oxidized(Illuminate\Http\Request $request)
     return api_success($result, 'nodes');
 }
 
-function get_oxidized_config(Illuminate\Http\Request $request)
+function get_oxidized_config(Request $request): JsonResponse
 {
     $hostname = $request->route('device_name');
     $device = DeviceCache::get($hostname);
@@ -2144,8 +2150,8 @@ function get_oxidized_config(Illuminate\Http\Request $request)
         return api_error(403, 'Insufficient permissions');
     }
 
-    $node_info = json_decode(new \App\ApiClients\Oxidized()->getContent('/node/show/' . $hostname . '?format=json'), true);
-    $result = json_decode(new \App\ApiClients\Oxidized()->getContent('/node/fetch/' . $node_info['full_name'] . '?format=json'), true);
+    $node_info = json_decode(new App\ApiClients\Oxidized()->getContent('/node/show/' . $hostname . '?format=json'), true);
+    $result = json_decode(new App\ApiClients\Oxidized()->getContent('/node/fetch/' . $node_info['full_name'] . '?format=json'), true);
     if (! $result) {
         return api_error(404, 'Received no data from Oxidized');
     }
@@ -2153,7 +2159,7 @@ function get_oxidized_config(Illuminate\Http\Request $request)
     return api_success($result, 'config');
 }
 
-function list_oxidized(Illuminate\Http\Request $request)
+function list_oxidized(Request $request)
 {
     $return = [];
     $devices = Device::query()
@@ -2224,7 +2230,7 @@ function list_oxidized(Illuminate\Http\Request $request)
     return response()->json($return, 200, [], JSON_PRETTY_PRINT);
 }
 
-function list_bills(Illuminate\Http\Request $request)
+function list_bills(Request $request): JsonResponse
 {
     $bills = [];
     $bill_id = $request->route('bill_id');
@@ -2246,7 +2252,7 @@ function list_bills(Illuminate\Http\Request $request)
     } else {
         $sql = '1';
     }
-    if (Gate::denies('viewAll', \App\Models\Bill::class)) {
+    if (Gate::denies('viewAll', App\Models\Bill::class)) {
         $sql .= ' AND `bill_id` IN (SELECT `bill_id` FROM `bill_perms` WHERE `user_id` = ?)';
         $param[] = Auth::id();
     }
@@ -2276,7 +2282,7 @@ function list_bills(Illuminate\Http\Request $request)
         $percent = '';
         $overuse = '';
 
-        if (strtolower((string) $bill['bill_type']) == 'cdr') {
+        if (strtolower((string) $bill['bill_type']) === 'cdr') {
             $allowed = Number::formatSi($bill['bill_cdr'], 2, 0, '') . 'bps';
             $used = Number::formatSi($rate_data['rate_95th'], 2, 0, '') . 'bps';
             if ($bill['bill_cdr'] > 0) {
@@ -2286,7 +2292,7 @@ function list_bills(Illuminate\Http\Request $request)
             }
             $overuse = $rate_data['rate_95th'] - $bill['bill_cdr'];
             $overuse = (($overuse <= 0) ? '-' : Number::formatSi($overuse, 2, 0, ''));
-        } elseif (strtolower((string) $bill['bill_type']) == 'quota') {
+        } elseif (strtolower((string) $bill['bill_type']) === 'quota') {
             $allowed = Billing::formatBytes($bill['bill_quota']);
             $used = Billing::formatBytes($rate_data['total_data']);
             if ($bill['bill_quota'] > 0) {
@@ -2310,7 +2316,7 @@ function list_bills(Illuminate\Http\Request $request)
     return api_success($bills, 'bills');
 }
 
-function get_bill_graph(Illuminate\Http\Request $request)
+function get_bill_graph(Request $request)
 {
     $bill_id = $request->route('bill_id');
     $graph_type = $request->route('graph_type');
@@ -2323,14 +2329,14 @@ function get_bill_graph(Illuminate\Http\Request $request)
         'id' => $bill_id,
     ];
 
-    return check_bill_permission($bill_id, fn () => api_get_graph($request, $vars));
+    return check_bill_permission($bill_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
 }
 
-function get_bill_graphdata(Illuminate\Http\Request $request)
+function get_bill_graphdata(Request $request)
 {
     $bill_id = $request->route('bill_id');
 
-    return check_bill_permission($bill_id, function ($bill_id) use ($request) {
+    return check_bill_permission($bill_id, function ($bill_id) use ($request): JsonResponse {
         $graph_type = $request->route('graph_type');
         if ($graph_type == 'bits') {
             $from = $request->input('from', time() - 60 * 60 * 24);
@@ -2350,18 +2356,18 @@ function get_bill_graphdata(Illuminate\Http\Request $request)
     });
 }
 
-function get_bill_history(Illuminate\Http\Request $request)
+function get_bill_history(Request $request)
 {
     $bill_id = $request->route('bill_id');
 
-    return check_bill_permission($bill_id, function ($bill_id) {
+    return check_bill_permission($bill_id, function ($bill_id): JsonResponse {
         $result = dbFetchRows('SELECT * FROM `bill_history` WHERE `bill_id` = ? ORDER BY `bill_datefrom` DESC LIMIT 24', [$bill_id]);
 
         return api_success($result, 'bill_history');
     });
 }
 
-function get_bill_history_graph(Illuminate\Http\Request $request)
+function get_bill_history_graph(Request $request)
 {
     $bill_id = $request->route('bill_id');
     $bill_hist_id = $request->route('bill_hist_id');
@@ -2389,14 +2395,14 @@ function get_bill_history_graph(Illuminate\Http\Request $request)
             return api_error(400, "Unknown Graph Type $graph_type");
     }
 
-    return check_bill_permission($bill_id, fn () => api_get_graph($request, $vars));
+    return check_bill_permission($bill_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
 }
 
-function get_bill_history_graphdata(Illuminate\Http\Request $request)
+function get_bill_history_graphdata(Request $request)
 {
     $bill_id = $request->route('bill_id');
 
-    return check_bill_permission($bill_id, function ($bill_id) use ($request) {
+    return check_bill_permission($bill_id, function ($bill_id) use ($request): JsonResponse {
         $bill_hist_id = $request->route('bill_hist_id');
         $graph_type = $request->route('graph_type');
 
@@ -2418,7 +2424,7 @@ function get_bill_history_graphdata(Illuminate\Http\Request $request)
     });
 }
 
-function delete_bill(Illuminate\Http\Request $request)
+function delete_bill(Request $request): JsonResponse
 {
     $bill_id = $request->route('bill_id');
 
@@ -2426,7 +2432,7 @@ function delete_bill(Illuminate\Http\Request $request)
         return api_error(400, 'Could not remove bill with id ' . $bill_id . '. Invalid id');
     }
 
-    $bill = \App\Models\Bill::find($bill_id);
+    $bill = App\Models\Bill::find($bill_id);
     if ($bill === null) {
         return api_error(400, 'Could not remove bill with id ' . $bill_id);
     }
@@ -2435,12 +2441,12 @@ function delete_bill(Illuminate\Http\Request $request)
         return api_error(403, 'Insufficient permissions to delete this bill');
     }
 
-    $res = \App\Models\Bill::where('bill_id', $bill_id)->delete();
+    $res = App\Models\Bill::where('bill_id', $bill_id)->delete();
     if ($res == 1) {
-        \App\Models\BillPort::where('bill_id', $bill_id)->delete();
-        \App\Models\BillData::where('bill_id', $bill_id)->delete();
-        \App\Models\BillHistory::where('bill_id', $bill_id)->delete();
-        \App\Models\BillPerm::where('bill_id', $bill_id)->delete();
+        App\Models\BillPort::where('bill_id', $bill_id)->delete();
+        App\Models\BillData::where('bill_id', $bill_id)->delete();
+        App\Models\BillHistory::where('bill_id', $bill_id)->delete();
+        App\Models\BillPerm::where('bill_id', $bill_id)->delete();
 
         return api_success_noresult(200, 'Bill has been removed');
     }
@@ -2448,7 +2454,7 @@ function delete_bill(Illuminate\Http\Request $request)
     return api_error(400, 'Could not remove bill with id ' . $bill_id);
 }
 
-function check_bill_key_value($bill_key, $bill_value)
+function check_bill_key_value($bill_key, $bill_value): JsonResponse|true
 {
     $bill_types = ['quota', 'cdr'];
 
@@ -2479,7 +2485,7 @@ function check_bill_key_value($bill_key, $bill_value)
     return true;
 }
 
-function create_edit_bill(Illuminate\Http\Request $request)
+function create_edit_bill(Request $request)
 {
     $data = json_decode($request->getContent(), true);
     if (! $data) {
@@ -2509,7 +2515,7 @@ function create_edit_bill(Illuminate\Http\Request $request)
 
     // update existing bill
     if (is_array($bills) && count($bills) === 1) {
-        if ($request->user()->cannot('update', \App\Models\Bill::find($bill_id))) {
+        if ($request->user()->cannot('update', App\Models\Bill::find($bill_id))) {
             return api_error(403, 'Insufficient permissions to update this bill');
         }
 
@@ -2604,7 +2610,7 @@ function create_edit_bill(Illuminate\Http\Request $request)
 
     // set previously checked ports
     if (is_array($ports_add)) {
-        \App\Models\BillPort::where('bill_id', $bill_id)->delete();
+        App\Models\BillPort::where('bill_id', $bill_id)->delete();
         if (count($ports_add) > 0) {
             foreach ($ports_add as $port_id) {
                 dbInsert(['bill_id' => $bill_id, 'port_id' => $port_id, 'bill_port_autoadded' => 0], 'bill_ports');
@@ -2615,7 +2621,7 @@ function create_edit_bill(Illuminate\Http\Request $request)
     return api_success($bill_id, 'bill_id');
 }
 
-function update_device(Illuminate\Http\Request $request)
+function update_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -2681,7 +2687,7 @@ function update_device(Illuminate\Http\Request $request)
     return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
 }
 
-function rename_device(Illuminate\Http\Request $request)
+function rename_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -2696,7 +2702,7 @@ function rename_device(Illuminate\Http\Request $request)
     if ($request->user()->cannot('update', $device)) {
         return api_error(403, 'Insufficient permissions to update this device');
     }
-    if (! \LibreNMS\Util\Validate::hostname($new_hostname) && ! IP::isValid($new_hostname)) {
+    if (! LibreNMS\Util\Validate::hostname($new_hostname) && ! IP::isValid($new_hostname)) {
         return api_error(400, 'Invalid hostname or IP: ' . $new_hostname);
     }
     try {
@@ -2704,14 +2710,14 @@ function rename_device(Illuminate\Http\Request $request)
         $device->save();
     } catch (HostRenameException $e) {
         return api_error(500, $e->getMessage());
-    } catch (\Throwable) {
+    } catch (Throwable) {
         return api_error(500, 'Device failed to be renamed');
     }
 
     return api_success_noresult(200, 'Device has been renamed');
 }
 
-function add_port_group(Illuminate\Http\Request $request)
+function add_port_group(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -2733,7 +2739,7 @@ function add_port_group(Illuminate\Http\Request $request)
     return api_success($portGroup->id, 'id', 'Port group ' . $portGroup->name . ' created', 201);
 }
 
-function get_port_groups(Illuminate\Http\Request $request)
+function get_port_groups(Request $request): JsonResponse
 {
     $groups = PortGroup::hasAccess(Auth::user())->orderBy('name')->get();
 
@@ -2744,7 +2750,7 @@ function get_port_groups(Illuminate\Http\Request $request)
     return api_success($groups->makeHidden('pivot')->toArray(), 'groups', 'Found ' . $groups->count() . ' port groups');
 }
 
-function get_ports_by_group(Illuminate\Http\Request $request)
+function get_ports_by_group(Request $request): JsonResponse
 {
     $name = $request->route('name');
     if (! $name) {
@@ -2770,7 +2776,7 @@ function get_ports_by_group(Illuminate\Http\Request $request)
     return api_success($ports->makeHidden('pivot')->toArray(), 'ports');
 }
 
-function assign_port_group(Illuminate\Http\Request $request)
+function assign_port_group(Request $request): JsonResponse
 {
     $port_group_id = $request->route('port_group_id');
     $data = json_decode($request->getContent(), true);
@@ -2794,7 +2800,7 @@ function assign_port_group(Illuminate\Http\Request $request)
     return api_success(200, 'Port Ids ' . implode(', ', $port_id_list) . ' have been added to Port Group Id ' . $port_group_id);
 }
 
-function remove_port_group(Illuminate\Http\Request $request)
+function remove_port_group(Request $request): JsonResponse
 {
     $port_group_id = $request->route('port_group_id');
     $data = json_decode($request->getContent(), true);
@@ -2818,7 +2824,7 @@ function remove_port_group(Illuminate\Http\Request $request)
     return api_success(200, 'Port Ids ' . implode(', ', $port_id_list) . ' have been removed from Port Group Id ' . $port_group_id);
 }
 
-function add_device_group(Illuminate\Http\Request $request)
+function add_device_group(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -2859,7 +2865,7 @@ function add_device_group(Illuminate\Http\Request $request)
     return api_success($deviceGroup->id, 'id', 'Device group ' . $deviceGroup->name . ' created', 201);
 }
 
-function update_device_group(Illuminate\Http\Request $request)
+function update_device_group(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -2912,14 +2918,14 @@ function update_device_group(Illuminate\Http\Request $request)
 
     try {
         $deviceGroup->save();
-    } catch (\Illuminate\Database\QueryException) {
+    } catch (Illuminate\Database\QueryException) {
         return api_error(500, 'Failed to save changes device group');
     }
 
     return api_success_noresult(200, "Device group $name updated");
 }
 
-function delete_device_group(Illuminate\Http\Request $request)
+function delete_device_group(Request $request): JsonResponse
 {
     $name = $request->route('name');
     if (! $name) {
@@ -2941,7 +2947,7 @@ function delete_device_group(Illuminate\Http\Request $request)
     return api_success_noresult(200, "Device group $name deleted");
 }
 
-function update_device_group_add_devices(Illuminate\Http\Request $request)
+function update_device_group_add_devices(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -2978,7 +2984,7 @@ function update_device_group_add_devices(Illuminate\Http\Request $request)
     return api_success_noresult(200, 'Devices added');
 }
 
-function update_device_group_remove_devices(Illuminate\Http\Request $request)
+function update_device_group_remove_devices(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (json_last_error() || ! is_array($data)) {
@@ -3015,7 +3021,7 @@ function update_device_group_remove_devices(Illuminate\Http\Request $request)
     return api_success_noresult(200, 'Devices removed');
 }
 
-function get_device_groups(Illuminate\Http\Request $request)
+function get_device_groups(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
 
@@ -3038,7 +3044,7 @@ function get_device_groups(Illuminate\Http\Request $request)
     return api_success($groups->makeHidden('pivot')->toArray(), 'groups', 'Found ' . $groups->count() . ' device groups');
 }
 
-function maintenance_devicegroup(Illuminate\Http\Request $request)
+function maintenance_devicegroup(Request $request): JsonResponse
 {
     $data = $request->json()->all();
 
@@ -3066,21 +3072,21 @@ function maintenance_devicegroup(Illuminate\Http\Request $request)
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
 
-    $alert_schedule = new \App\Models\AlertSchedule([
+    $alert_schedule = new App\Models\AlertSchedule([
         'title' => $title,
         'notes' => $notes,
         'behavior' => $behavior,
         'recurring' => 0,
     ]);
 
-    $start = $data['start'] ?? \Carbon\Carbon::now()->format('Y-m-d H:i:00');
+    $start = $data['start'] ?? Carbon\Carbon::now()->format('Y-m-d H:i:00');
     $alert_schedule->start = $start;
 
     $duration = $data['duration'];
 
     if (Str::contains($duration, ':')) {
         [$duration_hour, $duration_min] = explode(':', (string) $duration);
-        $alert_schedule->end = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
+        $alert_schedule->end = Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
             ->addHours((float) $duration_hour)->addMinutes((float) $duration_min)
             ->format('Y-m-d H:i:00');
     }
@@ -3095,7 +3101,7 @@ function maintenance_devicegroup(Illuminate\Http\Request $request)
     return api_success_noresult(201, "Device group {$device_group->name} ({$device_group->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
-function get_devices_by_group(Illuminate\Http\Request $request)
+function get_devices_by_group(Request $request): JsonResponse
 {
     $name = $request->route('name');
     if (! $name) {
@@ -3128,7 +3134,7 @@ function get_devices_by_group(Illuminate\Http\Request $request)
     return api_success($devices->makeHidden('pivot')->toArray(), 'devices');
 }
 
-function list_vrf(Illuminate\Http\Request $request)
+function list_vrf(Request $request)
 {
     $hostname = $request->input('hostname');
     $vrfname = $request->input('vrfname');
@@ -3156,7 +3162,7 @@ function list_vrf(Illuminate\Http\Request $request)
     return api_success($vrfs, 'vrfs');
 }
 
-function get_vrf(Illuminate\Http\Request $request)
+function get_vrf(Request $request): JsonResponse
 {
     $vrfId = $request->route('id');
     if (! is_numeric($vrfId)) {
@@ -3175,7 +3181,7 @@ function get_vrf(Illuminate\Http\Request $request)
     return api_success([$vrf], 'vrf');
 }
 
-function list_mpls_services(Illuminate\Http\Request $request)
+function list_mpls_services(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
     $device = DeviceCache::get($hostname);
@@ -3192,7 +3198,7 @@ function list_mpls_services(Illuminate\Http\Request $request)
     return api_success($mpls_services, 'mpls_services', null, 200, $mpls_services->count());
 }
 
-function list_mpls_saps(Illuminate\Http\Request $request)
+function list_mpls_saps(Request $request): JsonResponse
 {
     $hostname = $request->input('hostname');
     $device = DeviceCache::get($hostname);
@@ -3209,7 +3215,7 @@ function list_mpls_saps(Illuminate\Http\Request $request)
     return api_success($mpls_saps, 'saps', null, 200, $mpls_saps->count());
 }
 
-function list_ipsec(Illuminate\Http\Request $request)
+function list_ipsec(Request $request)
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -3217,14 +3223,14 @@ function list_ipsec(Illuminate\Http\Request $request)
         return api_error(400, 'No valid hostname or device ID provided');
     }
 
-    return check_device_permission($device->device_id, function ($device_id) {
+    return check_device_permission($device->device_id, function ($device_id): JsonResponse {
         $ipsec = dbFetchRows('SELECT `D`.`hostname`, `I`.* FROM `ipsec_tunnels` AS `I`, `devices` AS `D` WHERE `I`.`device_id`=? AND `D`.`device_id` = `I`.`device_id`', [$device_id]);
 
         return api_success($ipsec, 'ipsec');
     });
 }
 
-function list_vlans(Illuminate\Http\Request $request)
+function list_vlans(Request $request)
 {
     $hostname = $request->input('hostname');
     $device = DeviceCache::get($hostname);
@@ -3250,7 +3256,7 @@ function list_vlans(Illuminate\Http\Request $request)
     return api_success($vlans, 'vlans');
 }
 
-function list_links(Illuminate\Http\Request $request)
+function list_links(Request $request)
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -3275,7 +3281,7 @@ function list_links(Illuminate\Http\Request $request)
     return api_success($links, 'links');
 }
 
-function get_link(Illuminate\Http\Request $request)
+function get_link(Request $request): JsonResponse
 {
     $linkId = $request->route('id');
     if (! is_numeric($linkId)) {
@@ -3294,7 +3300,7 @@ function get_link(Illuminate\Http\Request $request)
     return api_success([$link], 'link');
 }
 
-function get_fdb(Illuminate\Http\Request $request)
+function get_fdb(Request $request)
 {
     $hostname = $request->route('hostname');
 
@@ -3308,10 +3314,10 @@ function get_fdb(Illuminate\Http\Request $request)
         return api_error(404, "Device $hostname not found");
     }
 
-    return check_device_permission($device->device_id, fn () => api_success($device->portsFdb, 'ports_fdb'));
+    return check_device_permission($device->device_id, fn (): JsonResponse => api_success($device->portsFdb, 'ports_fdb'));
 }
 
-function get_nac(Illuminate\Http\Request $request)
+function get_nac(Request $request)
 {
     $hostname = $request->route('hostname');
 
@@ -3319,19 +3325,19 @@ function get_nac(Illuminate\Http\Request $request)
         return api_error(500, 'No hostname has been provided');
     }
 
-    $device = \App\Facades\DeviceCache::get($hostname);
+    $device = DeviceCache::get($hostname);
     if (! $device->exists) {
         return api_error(404, "Device $hostname not found");
     }
 
-    return check_device_permission($device, function () use ($device) {
+    return check_device_permission($device, function () use ($device): JsonResponse {
         $nac = $device->portsNac;
 
         return api_success($nac, 'ports_nac');
     });
 }
 
-function get_transceivers(Illuminate\Http\Request $request)
+function get_transceivers(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
 
@@ -3348,7 +3354,7 @@ function get_transceivers(Illuminate\Http\Request $request)
     return api_success($device->transceivers()->hasAccess($request->user())->get(), 'transceivers');
 }
 
-function list_fdb(Illuminate\Http\Request $request)
+function list_fdb(Request $request): JsonResponse
 {
     $mac = $request->route('mac');
 
@@ -3363,7 +3369,7 @@ function list_fdb(Illuminate\Http\Request $request)
     return api_success($fdb, 'ports_fdb');
 }
 
-function list_fdb_detail(Illuminate\Http\Request $request)
+function list_fdb_detail(Request $request): JsonResponse
 {
     $macAddress = Mac::parse($request->route('mac'));
 
@@ -3395,7 +3401,7 @@ function list_fdb_detail(Illuminate\Http\Request $request)
     return api_success($fdb, 'ports_fdb', null, 200, count($fdb), $extras);
 }
 
-function list_nac(Illuminate\Http\Request $request)
+function list_nac(Request $request): JsonResponse
 {
     $mac = $request->route('mac');
 
@@ -3410,7 +3416,7 @@ function list_nac(Illuminate\Http\Request $request)
     return api_success($nac, 'ports_nac');
 }
 
-function list_sensors()
+function list_sensors(): JsonResponse
 {
     $sensors = Sensor::hasAccess(Auth::user())->get();
     $total_sensors = $sensors->count();
@@ -3421,7 +3427,7 @@ function list_sensors()
     return api_success($sensors, 'sensors');
 }
 
-function list_ip_addresses(Illuminate\Http\Request $request)
+function list_ip_addresses(Request $request)
 {
     $address_family = $request->route('address_family');
 
@@ -3447,7 +3453,7 @@ function list_ip_addresses(Illuminate\Http\Request $request)
         $ipv4_addresses = Ipv4Address::hasAccess($request->user())->get()->toArray();
         $ipv6_addresses = Ipv6Address::hasAccess($request->user())->get()->toArray();
         $ip_addresses_count = count(array_merge($ipv4_addresses, $ipv6_addresses));
-        if ($ip_addresses_count == 0) {
+        if ($ip_addresses_count === 0) {
             return api_error(404, 'IP addresses do not exist');
         }
 
@@ -3455,7 +3461,7 @@ function list_ip_addresses(Illuminate\Http\Request $request)
     }
 }
 
-function list_ip_networks(Illuminate\Http\Request $request)
+function list_ip_networks(Request $request)
 {
     $address_family = $request->route('address_family');
 
@@ -3479,7 +3485,7 @@ function list_ip_networks(Illuminate\Http\Request $request)
         $ipv4_networks = Ipv4Network::hasAccess($request->user())->get()->toArray();
         $ipv6_networks = Ipv6Network::hasAccess($request->user())->get()->toArray();
         $ip_networks_count = count(array_merge($ipv4_networks, $ipv6_networks));
-        if ($ip_networks_count == 0) {
+        if ($ip_networks_count === 0) {
             return api_error(404, 'IP networks do not exist');
         }
 
@@ -3487,7 +3493,7 @@ function list_ip_networks(Illuminate\Http\Request $request)
     }
 }
 
-function list_arp(Illuminate\Http\Request $request)
+function list_arp(Request $request): JsonResponse
 {
     $query = $request->route('query');
     $cidr = $request->route('cidr');
@@ -3523,7 +3529,7 @@ function list_arp(Illuminate\Http\Request $request)
     return api_success($arp, 'arp');
 }
 
-function list_services(Illuminate\Http\Request $request)
+function list_services(Request $request): JsonResponse
 {
     if ($request->has('state') && ! is_numeric($request->input('state'))) {
         return api_error(400, 'No valid service state provided, valid option is 0=Ok, 1=Warning, 2=Critical');
@@ -3547,7 +3553,7 @@ function list_services(Illuminate\Http\Request $request)
     return api_success([$services], 'services'); // double array for backwards compat :(
 }
 
-function add_eventlog(Illuminate\Http\Request $request)
+function add_eventlog(Request $request)
 {
     // return details of a single device
     $hostname = $request->route('hostname');
@@ -3559,7 +3565,7 @@ function add_eventlog(Illuminate\Http\Request $request)
         return api_error(404, $hostname . ' device does not exist');
     }
 
-    return check_device_permission($device->device_id, function () use ($device, $hostname, $request) {
+    return check_device_permission($device->device_id, function () use ($device, $hostname, $request): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (array_key_exists('text', $data)) {
             Eventlog::log($data['text'], $device->device_id, $data['type'] ?? 'API', Severity::from($data['severity'] ?? 2), $data['reference'] ?? null);
@@ -3571,7 +3577,7 @@ function add_eventlog(Illuminate\Http\Request $request)
     });
 }
 
-function list_logs(Illuminate\Http\Request $request, Router $router)
+function list_logs(Request $request, Router $router): JsonResponse
 {
     $type = $router->current()->getName();
     $hostname = $request->route('hostname');
@@ -3612,7 +3618,7 @@ function list_logs(Illuminate\Http\Request $request, Router $router)
 }
 
 /**
- * @throws \LibreNMS\Exceptions\ApiException
+ * @throws LibreNMS\Exceptions\ApiException
  */
 function validate_column_list(?string $columns, string $table, array $default = []): array
 {
@@ -3621,7 +3627,7 @@ function validate_column_list(?string $columns, string $table, array $default = 
     }
 
     static $schema;
-    $schema ??= new \LibreNMS\DB\Schema();
+    $schema ??= new LibreNMS\DB\Schema();
 
     $column_names = is_array($columns) ? $columns : explode(',', $columns);
     $valid_columns = $schema->getColumns($table);
@@ -3634,7 +3640,7 @@ function validate_column_list(?string $columns, string $table, array $default = 
     return $column_names;
 }
 
-function missing_fields($required_fields, $data)
+function missing_fields($required_fields, $data): bool
 {
     foreach ($required_fields as $required) {
         if (empty($data[$required])) {
@@ -3645,7 +3651,7 @@ function missing_fields($required_fields, $data)
     return false;
 }
 
-function add_service_for_host(Illuminate\Http\Request $request)
+function add_service_for_host(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
     $device = DeviceCache::get($hostname);
@@ -3660,7 +3666,7 @@ function add_service_for_host(Illuminate\Http\Request $request)
     if (missing_fields(['type'], $data)) {
         return api_error(400, 'Required fields missing (hostname and type needed)');
     }
-    $available = \LibreNMS\Services::list();
+    $available = LibreNMS\Services::list();
     if (! in_array($data['type'], $available)) {
         return api_error(400, 'The service ' . $data['type'] . " does not exist.\n Available service types: " . implode(', ', $available));
     }
@@ -3671,7 +3677,7 @@ function add_service_for_host(Illuminate\Http\Request $request)
     $service_ignore = $data['ignore'] ? true : false; // Default false
     $service_disable = $data['disable'] ? true : false; // Default false
     $service_name = $data['name'] ?? '';
-    $service_id = \LibreNMS\Services::addService($device_id, $service_type, $service_desc, $service_ip, $service_param, (int) $service_ignore, (int) $service_disable, 0, $service_name);
+    $service_id = LibreNMS\Services::addService($device_id, $service_type, $service_desc, $service_ip, $service_param, (int) $service_ignore, (int) $service_disable, 0, $service_name);
     if ($service_id != false) {
         return api_success_noresult(201, "Service $service_type has been added to device $hostname (#$service_id)");
     }
@@ -3679,7 +3685,7 @@ function add_service_for_host(Illuminate\Http\Request $request)
     return api_error(500, 'Failed to add the service');
 }
 
-function add_parents_to_host(Illuminate\Http\Request $request)
+function add_parents_to_host(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     $device_id = $request->route('id');
@@ -3712,7 +3718,7 @@ function add_parents_to_host(Illuminate\Http\Request $request)
     return api_error(400, 'Check your parent and device IDs');
 }
 
-function del_parents_from_host(Illuminate\Http\Request $request)
+function del_parents_from_host(Request $request): JsonResponse
 {
     $device_id = $request->route('id');
     $device = DeviceCache::get($device_id);
@@ -3748,7 +3754,7 @@ function del_parents_from_host(Illuminate\Http\Request $request)
     return api_error(400, 'Device dependency cannot be deleted check device and parents ids');
 }
 
-function validateDeviceIds($ids)
+function validateDeviceIds($ids): bool
 {
     foreach ($ids as $id) {
         $invalidId = ! is_numeric($id) || $id < 1 || is_null(Device::find($id));
@@ -3760,14 +3766,14 @@ function validateDeviceIds($ids)
     return true;
 }
 
-function add_location(Illuminate\Http\Request $request)
+function add_location(Request $request): JsonResponse
 {
     $data = json_decode($request->getContent(), true);
     if (missing_fields(['location', 'lat', 'lng'], $data)) {
         return api_error(400, 'Required fields missing (location, lat and lng needed)');
     }
     // Set the location
-    $location = new \App\Models\Location($data);
+    $location = new Location($data);
     $location->fixed_coordinates = $data['fixed_coordinates'] ?? $location->coordinatesValid();
 
     if ($location->save()) {
@@ -3777,7 +3783,7 @@ function add_location(Illuminate\Http\Request $request)
     return api_error(500, 'Failed to add the location');
 }
 
-function edit_location(Illuminate\Http\Request $request)
+function edit_location(Request $request): JsonResponse
 {
     $location_input = $request->route('location_id_or_name');
     if (empty($location_input)) {
@@ -3802,7 +3808,7 @@ function edit_location(Illuminate\Http\Request $request)
     return api_error(500, 'Failed to update location');
 }
 
-function get_location(Illuminate\Http\Request $request)
+function get_location(Request $request): JsonResponse
 {
     $location_input = $request->route('location_id_or_name');
     if (empty($location_input)) {
@@ -3820,7 +3826,7 @@ function get_location(Illuminate\Http\Request $request)
     return api_success($location, 'get_location');
 }
 
-function del_location(Illuminate\Http\Request $request)
+function del_location(Request $request): JsonResponse
 {
     $location_input = $request->route('location');
     if (empty($location_input)) {
@@ -3845,7 +3851,7 @@ function del_location(Illuminate\Http\Request $request)
     return api_error(500, "Failed to delete the location $location");
 }
 
-function maintenance_location(Illuminate\Http\Request $request)
+function maintenance_location(Request $request): JsonResponse
 {
     $data = $request->json()->all();
 
@@ -3876,21 +3882,21 @@ function maintenance_location(Illuminate\Http\Request $request)
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
 
-    $alert_schedule = new \App\Models\AlertSchedule([
+    $alert_schedule = new App\Models\AlertSchedule([
         'title' => $title,
         'notes' => $notes,
         'behavior' => $behavior,
         'recurring' => 0,
     ]);
 
-    $start = $data['start'] ?? \Carbon\Carbon::now()->format('Y-m-d H:i:00');
+    $start = $data['start'] ?? Carbon\Carbon::now()->format('Y-m-d H:i:00');
     $alert_schedule->start = $start;
 
     $duration = $data['duration'];
 
     if (Str::contains($duration, ':')) {
         [$duration_hour, $duration_min] = explode(':', (string) $duration);
-        $alert_schedule->end = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
+        $alert_schedule->end = Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $start)
             ->addHours((float) $duration_hour)->addMinutes((float) $duration_min)
             ->format('Y-m-d H:i:00');
     }
@@ -3905,7 +3911,7 @@ function maintenance_location(Illuminate\Http\Request $request)
     return api_success_noresult(201, "Location {$location->location} ({$location->id}) moved into maintenance mode" . ($duration ? " for {$duration}h" : ''));
 }
 
-function get_poller_group(Illuminate\Http\Request $request)
+function get_poller_group(Request $request): JsonResponse
 {
     $poller_group = $request->route('poller_group_id_or_name');
     if (empty($poller_group)) {
@@ -3920,13 +3926,13 @@ function get_poller_group(Illuminate\Http\Request $request)
     return api_success($data, 'get_poller_group');
 }
 
-function del_service_from_host(Illuminate\Http\Request $request)
+function del_service_from_host(Request $request): JsonResponse
 {
     $service_id = $request->route('id');
     if (empty($service_id)) {
         return api_error(400, 'No service_id has been provided to delete');
     }
-    $service = \App\Models\Service::find($service_id);
+    $service = Service::find($service_id);
     if ($service !== null && $request->user()->cannot('delete', $service)) {
         return api_error(403, 'Insufficient permissions to delete this service');
     }
@@ -3938,7 +3944,7 @@ function del_service_from_host(Illuminate\Http\Request $request)
     return api_error(500, 'Failed to delete the service');
 }
 
-function search_by_mac(Illuminate\Http\Request $request)
+function search_by_mac(Request $request): JsonResponse
 {
     $macAddress = Mac::parse((string) $request->route('search'))->hex();
 
@@ -3969,11 +3975,11 @@ function search_by_mac(Illuminate\Http\Request $request)
 
     return api_success($ports, 'ports');
 }
-function edit_service_for_host(Illuminate\Http\Request $request)
+function edit_service_for_host(Request $request): JsonResponse
 {
     $service_id = $request->route('id');
     $data = json_decode($request->getContent(), true);
-    $service = \App\Models\Service::find($service_id);
+    $service = Service::find($service_id);
     if ($service !== null && $request->user()->cannot('update', $service)) {
         return api_error(403, 'Insufficient permissions to update this service');
     }
@@ -3990,7 +3996,7 @@ function edit_service_for_host(Illuminate\Http\Request $request)
 /**
  * recieve syslog messages via json https://github.com/librenms/librenms/pull/14424
  */
-function post_syslogsink(Illuminate\Http\Request $request)
+function post_syslogsink(Request $request): JsonResponse
 {
     $json = $request->json()->all();
 
@@ -4022,9 +4028,9 @@ function post_syslogsink(Illuminate\Http\Request $request)
 /**
  * Display Librenms Instance Info
  */
-function server_info()
+function server_info(): JsonResponse
 {
-    $version = \LibreNMS\Util\Version::get();
+    $version = LibreNMS\Util\Version::get();
 
     $versions = [
         'local_ver' => $version->name(),
@@ -4047,7 +4053,7 @@ function server_info()
 /**
  * List all pollers
  */
-function list_pollers()
+function list_pollers(): JsonResponse
 {
     $pollers = PollerCluster::with('stats')->get();
 
@@ -4061,7 +4067,7 @@ function list_pollers()
 /**
  * List poller log - devices with polling information
  */
-function list_poller_log(Illuminate\Http\Request $request)
+function list_poller_log(Request $request): JsonResponse
 {
     $user = Auth::user();
 

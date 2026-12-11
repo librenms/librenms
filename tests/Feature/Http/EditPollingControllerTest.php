@@ -943,8 +943,8 @@ final class EditPollingControllerTest extends DBTestCase
         $this->assertEquals([], $freshMethod->settings);
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
-        $this->assertEquals(6556, $config->port);
-        $this->assertEquals(10, $config->timeout);
+        $this->assertSame(6556, $config->port);
+        $this->assertSame(10, $config->timeout);
 
         // 2. Enable localhost and set a port
         $response2 = $this->actingAs($admin)->putJson(
@@ -968,7 +968,7 @@ final class EditPollingControllerTest extends DBTestCase
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
         $this->assertTrue($config->useLocalhost);
-        $this->assertEquals(6557, $config->port);
+        $this->assertSame(6557, $config->port);
 
         // 3. Clear both overrides
         $response3 = $this->actingAs($admin)->putJson(
@@ -992,7 +992,7 @@ final class EditPollingControllerTest extends DBTestCase
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
         $this->assertFalse($config->useLocalhost);
-        $this->assertEquals(6556, $config->port);
+        $this->assertSame(6556, $config->port);
     }
 
     public function testUnixAgentRejectsInvalidLocalhostSetting(): void

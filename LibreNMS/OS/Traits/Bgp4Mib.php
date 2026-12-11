@@ -104,7 +104,7 @@ trait Bgp4Mib
      */
     protected function bgpLocalAsFallback(?int $localAs, string $oid): ?int
     {
-        if ($localAs !== null && $localAs != Bgp::AS_TRANS) {
+        if ($localAs !== null && $localAs !== Bgp::AS_TRANS) {
             return $localAs;
         }
 
@@ -199,7 +199,7 @@ trait Bgp4Mib
             return null;
         }
 
-        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn ($value): bool => $value !== null));
+        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn (?int $value): bool => $value !== null));
         $family->bgpPeerIdentifier = $identifier;
         $family->context_name = $context;
         $family->afi = Bgp::afi($afi);
@@ -226,7 +226,7 @@ trait Bgp4Mib
     private function bgpPeerIdentifier(?IP $address, int|string|null $iface): ?string
     {
         if ($iface !== null && (! $address instanceof IP || $address->isLinkLocal())) {
-            return is_numeric($iface) ? PortCache::getNameFromIfIndex((int) $iface, $this->getDevice()) ?? (string) $iface : (string) $iface;
+            return is_numeric($iface) ? PortCache::getNameFromIfIndex((int) $iface, $this->getDevice()) ?? (string) $iface : $iface;
         }
 
         $identifier = $address?->compressed();

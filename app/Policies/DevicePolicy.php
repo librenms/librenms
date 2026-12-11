@@ -46,7 +46,7 @@ class DevicePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($device === null || Permissions::canAccessDevice($device, $user));
+            && (! $device instanceof Device || Permissions::canAccessDevice($device, $user));
     }
 
     /**

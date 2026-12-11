@@ -36,10 +36,8 @@ class JnxVpnIfUp implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $vpnType = $trap->getOidData($trap->findOid('JUNIPER-VPN-MIB::jnxVpnIfVpnType'));
         $vpnName = $trap->getOidData($trap->findOid('JUNIPER-VPN-MIB::jnxVpnIfVpnName'));

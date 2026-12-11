@@ -58,7 +58,7 @@ class RrdLegend
         array $series,
         private readonly Closure $percentileDef,
     ) {
-        $this->unitWidth = max([0, ...array_map(fn (DataSeries|SeriesSum $series) => mb_strlen($series->unit), $series)]);
+        $this->unitWidth = max([0, ...array_map(fn (DataSeries|SeriesSum $series): int => mb_strlen($series->unit), $series)]);
 
         $imageWidth = RrdOptionsBuilder::imageWidth($params);
         $this->lineWidth = intdiv(max(0, $imageWidth - self::LEFT_PIXELS - self::RIGHT_PIXELS), RrdOptionsBuilder::fontSize($params->width) - 1);
@@ -103,13 +103,13 @@ class RrdLegend
      */
     public function header(): array
     {
-        $headings = array_map(fn (string|int $column) => is_string($column)
+        $headings = array_map(fn (string|int $column): string|array|null => is_string($column)
             ? __("graph.legend.$column")
             : __('graph.legend.percentile', ['percentile' => $this->options->percentiles[$column]]), $this->columns);
 
         return [
             'COMMENT:' . Rrd::fixedSafeDescr($this->options->legendTitle, self::COLOR_BOX_WIDTH + $this->labelWidth),
-            'COMMENT:' . implode('', array_map(fn (string $heading) => mb_str_pad($heading, $this->columnWidth(), ' ', STR_PAD_LEFT), $headings)) . '\\l',
+            'COMMENT:' . implode('', array_map(fn (string $heading): string => mb_str_pad($heading, $this->columnWidth(), ' ', STR_PAD_LEFT), $headings)) . '\\l',
         ];
     }
 

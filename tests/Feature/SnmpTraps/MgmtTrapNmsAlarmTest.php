@@ -123,6 +123,9 @@ EKINOPS-MGNT2-NMS-MIB::mgnt2AlmLogChassisId {{ ip }}",
         );
     }
 
+    /**
+     * @return array<string, int|lowercase-string>
+     */
     public static function genEkiAlarm(): array
     {
         return [

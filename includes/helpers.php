@@ -38,7 +38,7 @@ if (! function_exists('d_echo')) {
     function d_echo($text, $no_debug_text = null): void
     {
         if (Laravel::isBooted()) {
-            \Log::debug(is_string($text) ? rtrim($text) : $text);
+            Log::debug(is_string($text) ? rtrim($text) : $text);
         } elseif (Debug::isEnabled()) {
             print_r($text);
         }
@@ -55,7 +55,7 @@ if (! function_exists('toast')) {
      */
     function toast(?string $title = null, ?string $message = null, string $level = 'info', ?array $options = null)
     {
-        $toast = app(\App\Http\Interfaces\ToastInterface::class);
+        $toast = app(App\Http\Interfaces\ToastInterface::class);
 
         if (! is_null($message)) {
             return $toast->message($title, $message, $level, $options);

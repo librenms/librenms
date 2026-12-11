@@ -89,7 +89,7 @@ class ObjectCache
 
     public static function sensors()
     {
-        return Cache::remember('ObjectCache:sensor_list:' . auth()->id(), self::$cache_time, function () {
+        return Cache::remember('ObjectCache:sensor_list:' . auth()->id(), self::$cache_time, function (): array {
             $user = auth()->user(); /** @var \App\Models\User $user */
             $sensor_classes = Sensor::hasAccess($user)->select('sensor_class')->distinct()->orderBy('sensor_class')->get();
 
@@ -163,7 +163,6 @@ class ObjectCache
     /**
      * @param  int  $device_id  device id of the device to get counts for, 0 means all
      * @param  array  $fields  array of counts to get. Valid options: total, up, down, ignored, shutdown, disabled, deleted, errored, pseudowire
-     * @return array
      */
     public static function portCounts($fields = ['total'], $device_id = 0): array
     {
@@ -197,7 +196,6 @@ class ObjectCache
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, up, down, ignored, disabled
-     * @return array
      */
     public static function deviceCounts($fields = ['total']): array
     {
@@ -226,7 +224,6 @@ class ObjectCache
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, ok, warning, critical, ignored, disabled
-     * @return array
      */
     public static function serviceCounts($fields = ['total'], $device_id = 0): array
     {
@@ -257,7 +254,6 @@ class ObjectCache
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, ok, critical, disable_notify
-     * @return array
      */
     public static function sensorCounts($fields = ['total'], $device_id = 0): array
     {

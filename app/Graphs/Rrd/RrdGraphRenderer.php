@@ -108,7 +108,7 @@ class RrdGraphRenderer
 
             return new GraphImage($this->params->imageFormat, $title, $image);
         } catch (RrdGraphException $e) {
-            if ($dataFilesMissing instanceof \Closure && $dataFilesMissing()) {
+            if ($dataFilesMissing instanceof Closure && $dataFilesMissing()) {
                 throw new NoGraphData(__('graph.errors.no_data_files'), $e);
             }
 

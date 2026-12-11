@@ -387,6 +387,9 @@ class MapDataController extends Controller
         return LibrenmsConfig::get("network_map_legend.$link_pct", '#000000');
     }
 
+    /**
+     * @return array<string, array<string, mixed>|null>
+     */
     protected function nodeDisabledStyle(): array
     {
         return [
@@ -401,6 +404,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function nodeHighlightStyle(): array
     {
         return [
@@ -414,6 +420,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, array<string, mixed>|null>
+     */
     protected function nodeDownStyle(): array
     {
         return [
@@ -747,8 +756,8 @@ class MapDataController extends Controller
         foreach (self::geoLinks($request) as $location) {
             $link = $location[0];
             $capacity = $location->sum(fn (Link $l) => $l->port->ifSpeed);
-            $inRate = $location->sum(fn (Link $l) => $l->port->ifInOctets_rate * 8);
-            $outRate = $location->sum(fn (Link $l) => $l->port->ifOutOctets_rate * 8);
+            $inRate = $location->sum(fn (Link $l): int|float => $l->port->ifInOctets_rate * 8);
+            $outRate = $location->sum(fn (Link $l): int|float => $l->port->ifOutOctets_rate * 8);
             if ($capacity > 0) {
                 $link_used = max($inRate / $capacity * 100, $outRate / $capacity * 100);
             } elseif ($inRate > 0 || $outRate > 0) {

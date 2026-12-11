@@ -12,7 +12,7 @@ class MergeSavedFilter
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(Request): (Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string  $filterName  The domain name of the filter (e.g., 'device.ports')
      */
     public function handle(Request $request, Closure $next, string $filterName): Response

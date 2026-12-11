@@ -37,7 +37,7 @@ use Log;
 
 class InfluxDBv2 extends BaseDatastore
 {
-    private $client;
+    private ?\InfluxDB2\WriteApi $client = null;
 
     public function __construct()
     {

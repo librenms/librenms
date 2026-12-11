@@ -40,7 +40,7 @@ class OverviewController extends Controller
     /**
      * @return \Illuminate\Contracts\View\View
      */
-    public function simple(Request $request)
+    public function simple(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Dashboard::class);
 

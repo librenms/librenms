@@ -66,7 +66,7 @@ if ($device['os'] == 'konica') {
         '.1.3.6.1.4.1.18334.1.1.1.5.7.2.2.1.5.2.2' => 'Total print color',
     ];
     foreach ($oids as $oid => $cntName) {
-        $value = intval(\SnmpQuery::get($oid)->value());
+        $value = intval(SnmpQuery::get($oid)->value());
         if ($value > 0) {
             $oidArray = explode('.', $oid);
             $maxKey = max(array_keys($oidArray));

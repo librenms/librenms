@@ -161,8 +161,8 @@ class OS implements
      * @var float|null
      */
     public $stpTimeFactor; // for stp time quirks
-    private $device; // annoying use of references to make sure this is in sync with global $device variable
-    private $graphs; // stores device graphs
+    private ?array $device = null; // annoying use of references to make sure this is in sync with global $device variable
+    private array $graphs; // stores device graphs
     private $cache; // data cache
     private ?PerDeviceMethodResults $methodResults = null;
 
@@ -185,17 +185,15 @@ class OS implements
      *
      * @return array
      */
-    public function &getDeviceArray()
+    public function &getDeviceArray(): ?array
     {
         return $this->device;
     }
 
     /**
      * Get the device_id of the device that owns this OS instance
-     *
-     * @return int
      */
-    public function getDeviceId()
+    public function getDeviceId(): int
     {
         return (int) $this->device['device_id'];
     }
@@ -267,7 +265,7 @@ class OS implements
      *
      * @param  string  $name
      */
-    public function enableGraph($name)
+    public function enableGraph($name): void
     {
         $this->graphs[$name] = true;
     }
@@ -343,11 +341,10 @@ class OS implements
      * Check if an OID has been cached
      *
      * @param  string  $oid
-     * @return bool
      *
      * @deprecated Only applies to getCacheByIndex(), use SnmpQuery::cache() instead
      */
-    public function isCached($oid)
+    public function isCached($oid): bool
     {
         return isset($this->cache['cache_oid'][$oid]);
     }
@@ -356,6 +353,8 @@ class OS implements
      * OS Factory, returns an instance of the OS for this device
      * If no specific OS is found, Try the OS group.
      * Otherwise, returns Generic
+     *
+     * @param  array<string, mixed>  $device
      */
     public static function make(array &$device): OS
     {
@@ -394,7 +393,7 @@ class OS implements
             return $this->device['os'];
         }
 
-        $rf = new \ReflectionClass($this);
+        $rf = new ReflectionClass($this);
         $name = $rf->getShortName();
         preg_match_all('/[A-Z][a-z]*/', $name, $segments);
 
@@ -406,9 +405,8 @@ class OS implements
      *
      * @param  array  $sensors
      * @param  callable  $callback  Function to modify the value before converting it to a frequency
-     * @return array
      */
-    protected function pollWirelessChannelAsFrequency($sensors, $callback = null)
+    protected function pollWirelessChannelAsFrequency($sensors, $callback = null): array
     {
         if (empty($sensors)) {
             return [];
@@ -541,8 +539,8 @@ class OS implements
         }
 
         return $sensors
-            ->merge($this->discoverSensorSource('legacy', $types, fn () => $this->discoverLegacySensors($types)))
-            ->merge($this->discoverSensorSource('yaml', $types, fn () => $this->discoverYamlSensors($types)));
+            ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
     }
 
     /**
@@ -557,7 +555,7 @@ class OS implements
     private function discoverSensorSource(string $source, array $types, callable $discover): Collection
     {
         try {
-            return $discover()->each(fn (Sensor $sensor) => $sensor->sensor_source = $source);
+            return $discover()->each(fn (Sensor $sensor): string => $sensor->sensor_source = $source);
         } catch (SnmpConnectionException $e) {
             Log::warning("Device did not answer sensor source $source, keeping its sensors: " . $e->getMessage());
         } catch (Throwable $e) {

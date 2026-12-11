@@ -83,7 +83,7 @@ if ($port_id_file) {
         }
     }
 
-    if ($fh != STDIN) {
+    if ($fh !== STDIN) {
         fclose($fh);
     }
 }

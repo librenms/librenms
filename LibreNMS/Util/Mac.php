@@ -211,6 +211,6 @@ class Mac implements \Stringable
 
     public function __toString(): string
     {
-        return (string) $this->readable();
+        return $this->readable();
     }
 }

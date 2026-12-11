@@ -9,7 +9,7 @@ use LibreNMS\Util\Html;
 
 class LocationController extends Controller
 {
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Location::class);
 

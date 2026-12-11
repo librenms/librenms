@@ -123,6 +123,9 @@ class RoleController
         return Yaml::parseFile(resource_path('definitions/permissions.yaml'));
     }
 
+    /**
+     * @return array<string, mixed[]|string>
+     */
     private function getPermissionData(): array
     {
         $definitions = $this->getDefinitions();

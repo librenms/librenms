@@ -44,7 +44,7 @@ class PortsFdb extends PortRelatedModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {
@@ -52,7 +52,7 @@ class PortsFdb extends PortRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ipv4Mac, $this>
+     * @return HasMany<Ipv4Mac, $this>
      */
     public function ipv4Addresses(): HasMany
     {
@@ -60,7 +60,7 @@ class PortsFdb extends PortRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ipv6Nd, $this>
+     * @return HasMany<Ipv6Nd, $this>
      */
     public function ipv6Addresses(): HasMany
     {

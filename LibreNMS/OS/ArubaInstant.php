@@ -152,7 +152,7 @@ class ArubaInstant extends OS implements
      * Discover wireless AP counts. Type is ap-count.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessApCount(): array
     {
@@ -284,7 +284,7 @@ class ArubaInstant extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors, $this->decodeChannel(...));
     }

@@ -39,6 +39,9 @@ abstract class SettingsHook implements \LibreNMS\Interfaces\Plugins\Hooks\Settin
         return true;
     }
 
+    /**
+     * @return array<string, mixed[]>
+     */
     public function data(array $settings): array
     {
         return [

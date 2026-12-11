@@ -61,7 +61,7 @@ class BitsGraph extends PortGraph
      */
     private function portSpeeds(int $in, int $out, bool $shown): array
     {
-        $label = fn (string $key, int $speed) => __($key, ['speed' => Number::formatSi($speed, 2, 0, 'bps')]);
+        $label = fn (string $key, int $speed): string|array|null => __($key, ['speed' => Number::formatSi($speed, 2, 0, 'bps')]);
 
         if ($in === $out) {
             return $in ? [new Threshold($in, $label('graph.legend.port_speed', $in), SeriesRole::PortSpeed, $shown, mirror: true)] : [];

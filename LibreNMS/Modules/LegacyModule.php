@@ -61,6 +61,9 @@ class LegacyModule implements Module, SupportsSubmodules
         return $this->module_deps[$this->name] ?? [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

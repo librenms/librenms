@@ -45,7 +45,7 @@ class IsisAdjacencyPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($isisAdjacency === null || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
+            && (! $isisAdjacency instanceof IsisAdjacency || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
                 || Permissions::canAccessPort($isisAdjacency->port_id, $user));
     }
 

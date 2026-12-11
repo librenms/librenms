@@ -611,7 +611,7 @@ class Routeros extends OS implements
         // walked numerically like the poller: by name the MIB display hint renders the HexInt as hex
         $cellIds = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.14988.1.1.16.1.1.5')->pluck('.1.3.6.1.4.1.14988.1.1.16.1.1.5');
 
-        return SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($cellIds) {
+        return SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($cellIds): ?WirelessSensor {
             $cellId = self::validCellId($cellIds[$ifIndex] ?? null);
 
             return $cellId === null ? null : new WirelessSensor(
@@ -844,7 +844,7 @@ class Routeros extends OS implements
         $this->qosIdxToParent = new Collection();
         $qos = new Collection();
 
-        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex): Qos => new Qos([
+        $qos = $qos->concat(SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex): Qos => new Qos([
             'device_id' => $this->getDeviceId(),
             'type' => 'routeros_simple',
             'title' => $data['MIKROTIK-MIB::mtxrQueueSimpleName'],
@@ -855,7 +855,8 @@ class Routeros extends OS implements
         ])));
 
         $this->qosIdxToParent->put('routeros_tree', new Collection());
-        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeTable')->mapTable(function ($data, $qosIndex) {
+
+        return $qos->concat(SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeTable')->mapTable(function ($data, $qosIndex): Qos {
             $thisQos = new Qos([
                 'device_id' => $this->getDeviceId(),
                 'port_id' => PortCache::getIdFromIfIndex(hexdec((string) $data['MIKROTIK-MIB::mtxrQueueTreeParentIndex']), $this->getDevice()),
@@ -872,8 +873,6 @@ class Routeros extends OS implements
 
             return $thisQos;
         }));
-
-        return $qos;
     }
 
     public function setQosParents($qos): void
@@ -907,20 +906,20 @@ class Routeros extends OS implements
     public function pollQos($qos): void
     {
         $poll_time = time();
-        $treeNames = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeName')->table(1);
-        $treeBytes = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeHCBytes')->table(1);
+        $treeNames = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeName')->table(1);
+        $treeBytes = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeHCBytes')->table(1);
         // Packet counters are not updating
         //$treePackets = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreePackets')->table(1);
-        $treeDrops = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeDropped')->table(1);
+        $treeDrops = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeDropped')->table(1);
 
-        $simpleNames = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleName')->table(1);
-        $simpleBytesIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesIn')->table(1);
-        $simpleBytesOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesOut')->table(1);
+        $simpleNames = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleName')->table(1);
+        $simpleBytesIn = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesIn')->table(1);
+        $simpleBytesOut = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesOut')->table(1);
         // Packet counters are not updating
         //$simplePacketsIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimplePacketsIn')->table(1);
         //$simplePacketsOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimplePacketsOut')->table(1);
-        $simpleDropsIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedIn')->table(1);
-        $simpleDropsOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedOut')->table(1);
+        $simpleDropsIn = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedIn')->table(1);
+        $simpleDropsOut = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedOut')->table(1);
 
         $qos->each(function (Qos $thisQos, int $key) use ($poll_time, $treeNames, $treeBytes, $treeDrops, $simpleNames, $simpleBytesIn, $simpleBytesOut, $simpleDropsIn, $simpleDropsOut): void {
             switch ($thisQos->type) {
@@ -977,7 +976,7 @@ class Routeros extends OS implements
 
     public function discoverTransceivers(): Collection
     {
-        return \SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             // RouterOS >= 7.24 lists every SFP cage, including empty ones
             if (isset($data['MIKROTIK-MIB::mtxrOpticalModulePresent'])) {
                 if (! in_array($data['MIKROTIK-MIB::mtxrOpticalModulePresent'], ['true', '1'], true)) {

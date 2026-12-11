@@ -59,7 +59,7 @@ class WebServer extends BaseValidation
 
                 if ($base_url == '/' && ! str_contains($actual_host, '/') || ! Str::startsWith($base_url, 'http')) {
                     $validator->warn('base_url could be more specific', "lnms config:set base_url $correct_base");
-                } elseif ($actual_host != $expected_host) {
+                } elseif ($actual_host !== $expected_host) {
                     $nginx = Str::startsWith(request()->server->get('SERVER_SOFTWARE'), 'nginx');
                     $server_name = $nginx ? 'server_name' : 'ServerName';
                     $fix = $nginx ? "server_name $actual_host;" : "ServerName $actual_host";

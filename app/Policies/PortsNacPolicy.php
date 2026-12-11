@@ -43,7 +43,7 @@ class PortsNacPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portsNac === null || Permissions::canAccessDevice($portsNac->device_id, $user)
+            && (! $portsNac instanceof PortsNac || Permissions::canAccessDevice($portsNac->device_id, $user)
                 || Permissions::canAccessPort($portsNac->port_id, $user));
     }
 

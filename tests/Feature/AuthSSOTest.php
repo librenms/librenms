@@ -40,7 +40,7 @@ final class AuthSSOTest extends DBTestCase
     use DatabaseTransactions;
 
     private $original_auth_mech;
-    private $server;
+    private array $server;
 
     protected function setUp(): void
     {
@@ -53,7 +53,7 @@ final class AuthSSOTest extends DBTestCase
     }
 
     // Set up an SSO config for tests
-    public function basicConfig()
+    public function basicConfig(): void
     {
         LibrenmsConfig::set('sso.mode', 'env');
         LibrenmsConfig::set('sso.create_users', true);
@@ -73,7 +73,7 @@ final class AuthSSOTest extends DBTestCase
     }
 
     // Set up $_SERVER in env mode
-    public function basicEnvironmentEnv()
+    public function basicEnvironmentEnv(): void
     {
         unset($_SERVER);
 
@@ -87,7 +87,7 @@ final class AuthSSOTest extends DBTestCase
     }
 
     // Set up $_SERVER in header mode
-    public function basicEnvironmentHeader()
+    public function basicEnvironmentHeader(): void
     {
         unset($_SERVER);
 

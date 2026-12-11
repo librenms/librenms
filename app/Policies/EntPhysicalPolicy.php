@@ -40,7 +40,7 @@ class EntPhysicalPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($entPhysical === null || Permissions::canAccessDevice($entPhysical->device_id, $user));
+            && (! $entPhysical instanceof EntPhysical || Permissions::canAccessDevice($entPhysical->device_id, $user));
     }
 
     public function purge(User $user): bool

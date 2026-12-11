@@ -100,7 +100,7 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        return Eloquent::DB()->update($sql, (array) $data);
+        return Eloquent::DB()->update($sql, $data);
     } catch (PDOException $pdoe) {
         dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
     }
@@ -228,12 +228,13 @@ function dbHandleException(QueryException $exception): void
  * These may be question marks, or ":email" type
  *
  * @param  array  $values
- * @return array
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
+ *
+ * @return string[]
  */
-function dbPlaceHolders(&$values)
+function dbPlaceHolders(&$values): array
 {
     $data = [];
     foreach ($values as $key => $value) {
@@ -283,7 +284,7 @@ function dbRawSqlExpression(array $value): ?string
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbGenPlaceholders($count)
+function dbGenPlaceholders($count): string
 {
     return '(' . implode(',', array_fill(0, $count, '?')) . ')';
 }

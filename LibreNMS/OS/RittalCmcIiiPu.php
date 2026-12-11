@@ -144,7 +144,7 @@ class RittalCmcIiiPu extends OS
 
             return $userFunc ? UserFuncHelper::apply($userFunc, $converted) : $converted;
         };
-        $limit = fn (string $varType) => isset($variables[$varType]['int']) ? $convert($variables[$varType]['int']) : null;
+        $limit = fn (string $varType): mixed => isset($variables[$varType]['int']) ? $convert($variables[$varType]['int']) : null;
 
         // logic looks like "0:Off / 1:On", there is none for Smoke and Access sensors
         $logic = match ($name) {

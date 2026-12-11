@@ -198,7 +198,7 @@ abstract class TableController extends PaginatedAjaxController
 
         // If formatItem returns an array, process it to remove HTML
         if (is_array($formatted)) {
-            return array_map(fn ($value) => is_string($value) ? trim(strip_tags($value)) : $value, $formatted);
+            return array_map(fn (int|float|string|bool $value): string|int|float|bool => is_string($value) ? trim(strip_tags($value)) : $value, $formatted);
         }
 
         return $item->toArray();

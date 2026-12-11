@@ -48,7 +48,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
         }
 
         // cannot write to bootstrap directory
-        if ($exception instanceof \Exception && $exception->getMessage() == 'The bootstrap/cache directory must be present and writable.') {
+        if ($exception instanceof \Exception && $exception->getMessage() === 'The bootstrap/cache directory must be present and writable.') {
             return new static();
         }
 
@@ -78,6 +78,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
 
     /**
      * @param  string  $log_file
+     * @return string[]
      */
     private function generateCommands($log_file): array
     {

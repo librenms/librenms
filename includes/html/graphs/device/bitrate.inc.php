@@ -23,6 +23,6 @@ declare(strict_types=1);
 * @author     Peca Nesovanovic <peca.nesovanovic@sattrakt.com>
 *
 */
-$class = \LibreNMS\Enum\SensorType::Bitrate;
+$class = LibreNMS\Enum\SensorType::Bitrate;
 
 require 'includes/html/graphs/device/sensor.inc.php';

@@ -23,7 +23,7 @@ class SettingsController
      * @param  string  $setting
      * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function index(DynamicConfig $dynamicConfig, $tab = 'alerting', $section = '', $setting = '')
+    public function index(DynamicConfig $dynamicConfig, $tab = 'alerting', $section = '', $setting = ''): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('settings.view');
 
@@ -58,9 +58,8 @@ class SettingsController
      * Update the specified resource in storage.
      *
      * @param  string  $id
-     * @return JsonResponse
      */
-    public function update(DynamicConfig $config, Request $request, $id)
+    public function update(DynamicConfig $config, Request $request, $id): JsonResponse
     {
         $this->authorize('settings.update');
 
@@ -88,9 +87,8 @@ class SettingsController
      * Remove the specified resource from storage.
      *
      * @param  string  $id
-     * @return JsonResponse
      */
-    public function destroy(DynamicConfig $config, $id)
+    public function destroy(DynamicConfig $config, $id): JsonResponse
     {
         $this->authorize('settings.update');
 
@@ -125,7 +123,7 @@ class SettingsController
                         'name' => (string) $section,
                         'text' => SettingPresenter::translateOrNull("settings.sections.$group.$section.name") ?? (string) $section,
                         'description' => SettingPresenter::translateOrNull("settings.sections.$group.$section.description"),
-                        'settings' => $sectionItems->sortBy(fn (DynamicConfigItem $item) => $item['order'] ?? PHP_INT_MAX)
+                        'settings' => $sectionItems->sortBy(fn (DynamicConfigItem $item): mixed => $item['order'] ?? PHP_INT_MAX)
                             ->map(fn (DynamicConfigItem $item) => $item->getName())->values()->all(),
                     ])->sortBy('text', SORT_NATURAL | SORT_FLAG_CASE)->values()->all(),
             ])->sortBy('text', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
@@ -136,9 +134,8 @@ class SettingsController
      * @param  string  $message
      * @param  mixed  $value
      * @param  int  $status
-     * @return JsonResponse
      */
-    protected function jsonResponse($id, $message, $value = null, $status = 200)
+    protected function jsonResponse($id, $message, $value = null, $status = 200): JsonResponse
     {
         return new JsonResponse([
             'message' => __($message, ['id' => $id]),

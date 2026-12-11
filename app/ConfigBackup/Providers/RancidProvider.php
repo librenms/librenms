@@ -402,7 +402,7 @@ class RancidProvider implements ConfigBackupProvider
                 }
 
                 $repo = ['path' => $bare['repo'], 'file' => ''];
-                $paths = array_map(fn ($name): string => $bare['prefix'] . $name, $names);
+                $paths = array_map(fn (string $name): string => $bare['prefix'] . $name, $names);
                 $tree = $this->git(['ls-tree', '--name-only', 'HEAD', '--', ...$paths], $repo);
                 if ($tree === null) {
                     $this->logFailure($device, $repo);

@@ -57,7 +57,7 @@ class HostSubnet
         }
 
         return $this->gateways->concat($this->peers)->skip($limit)
-            ->filter(fn (Gateway|SubnetAddress $item): bool => $item->port !== null && $item->ip->inNetwork($this->network))
+            ->filter(fn (Gateway|SubnetAddress $item): bool => $item->port instanceof \App\Models\Port && $item->ip->inNetwork($this->network))
             ->count();
     }
 }

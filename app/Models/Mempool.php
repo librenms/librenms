@@ -93,9 +93,8 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
      *
      * @param  string  $class
      * @param  string  $default
-     * @return Mempool
      */
-    public function setClass($class = null, $default = 'system')
+    public function setClass($class = null, $default = 'system'): static
     {
         if ($class) {
             $this->mempool_class = $class;
@@ -133,7 +132,7 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
         return $this;
     }
 
-    public function setMempoolPercAttribute($percent)
+    public function setMempoolPercAttribute($percent): void
     {
         $this->attributes['mempool_perc'] = is_numeric($percent) ? round($percent) : null;
     }

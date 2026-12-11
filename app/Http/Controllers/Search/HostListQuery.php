@@ -272,7 +272,7 @@ class HostListQuery
             return null;
         }
 
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): AnyBuilder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
 
         $query->join('ports', 'ports.port_id', '=', "$table.port_id");
 
@@ -291,7 +291,7 @@ class HostListQuery
         }
 
         $query = Port::hasAccess($this->user)->isNotDeleted()->whereNotNull('ports.ifPhysAddress')->where('ports.ifPhysAddress', '!=', '');
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): AnyBuilder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
         if ($this->isSourceSelected('neighbor')) {
             $this->exceptMacsWithIp($query, 'ports.ifPhysAddress');
         }
@@ -455,7 +455,7 @@ class HostListQuery
     private function orWhereMac(Builder $query, string $column, SearchTerm $term): void
     {
         if ($term->isAddressLike()) {
-            $query->orWhere(fn (Builder $mac): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($mac, $column, $term));
+            $query->orWhere(fn (Builder $mac): AnyBuilder => $this->whereMac($mac, $column, $term));
         }
     }
 

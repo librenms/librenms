@@ -22,7 +22,7 @@ use LibreNMS\Util\ProgressList;
  * The group name (key) will be prepended to each metric in that group, separated by an underscore
  * The special group "none" will not be prefixed.
  *
- * @param  \App\Models\Application  $app  app from the db, including app_id
+ * @param  App\Models\Application  $app  app from the db, including app_id
  * @param  string  $response  This should be the return state of Application polling
  * @param  array  $metrics  an array of additional metrics to store in the database for alerting
  * @param  string  $status  This is the current value for alerting
@@ -81,7 +81,7 @@ function update_application($app, $response, $metrics = [], $status = ''): void
                 $event_msg = 'has UNKNOWN state';
                 break;
         }
-        \App\Models\Eventlog::log('Application ' . $app->displayName() . ' ' . $event_msg, DeviceCache::getPrimary(), 'application', $severity);
+        App\Models\Eventlog::log('Application ' . $app->displayName() . ' ' . $event_msg, DeviceCache::getPrimary(), 'application', $severity);
     }
 
     $app->save();
@@ -146,7 +146,7 @@ function update_application($app, $response, $metrics = [], $status = ''): void
 
         // remove no longer existing metrics (generally should not happen
         foreach ($db_metrics as $db_metric) {
-            \App\Models\ApplicationMetric::where('app_id', $app['app_id'])
+            App\Models\ApplicationMetric::where('app_id', $app['app_id'])
                 ->where('metric', $db_metric['metric'])
                 ->delete();
             $progress->mark('-');

@@ -470,7 +470,7 @@ class Apc extends OS implements OSDiscovery
 
             // the filter alarm can be disabled, 1 is enabled
             $weeks = $values["PowerNet-MIB::$interval.0"] ?? null;
-            $alarm = $name != 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
+            $alarm = $name !== 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
 
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::Runtime->value,

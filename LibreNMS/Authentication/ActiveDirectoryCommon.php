@@ -31,12 +31,12 @@ use LDAP\Connection;
 
 trait ActiveDirectoryCommon
 {
-    protected function getUseridFromSid($sid)
+    protected function getUseridFromSid($sid): ?string
     {
         return preg_replace('/.*-(\d+)$/', '$1', (string) $sid);
     }
 
-    protected function sidFromLdap($sid)
+    protected function sidFromLdap($sid): string
     {
         $sidUnpacked = unpack('H*hex', (string) $sid);
         $sidHex = array_shift($sidUnpacked);
@@ -54,7 +54,7 @@ trait ActiveDirectoryCommon
         return 'S-' . $revLevel . '-' . $authIdent . '-' . implode('-', $subAuths);
     }
 
-    protected function getCn($dn)
+    protected function getCn($dn): string
     {
         $dn = str_replace('\\,', '~C0mmA~', $dn);
         preg_match('/[^,]*/', $dn, $matches, PREG_OFFSET_CAPTURE, 3);
@@ -80,7 +80,7 @@ trait ActiveDirectoryCommon
         return '';
     }
 
-    protected function userFilter($username)
+    protected function userFilter($username): string
     {
         $escaped_username = ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER);
         // don't return disabled users
@@ -95,7 +95,7 @@ trait ActiveDirectoryCommon
         return $user_filter;
     }
 
-    protected function groupFilter($groupname)
+    protected function groupFilter($groupname): string
     {
         $escaped_groupname = ldap_escape((string) $groupname, '', LDAP_ESCAPE_FILTER);
         $group_filter = "(samaccountname=$escaped_groupname)";
@@ -128,7 +128,10 @@ trait ActiveDirectoryCommon
         return $membername;
     }
 
-    public function getGroupList()
+    /**
+     * @return mixed[]
+     */
+    public function getGroupList(): array
     {
         $ldap_groups = [];
 
@@ -159,9 +162,9 @@ trait ActiveDirectoryCommon
      * @internal
      *
      * @param  array  $entry
-     * @return array
+     * @return array<string, mixed>
      */
-    protected function userFromAd($entry)
+    protected function userFromAd($entry): array
     {
         return [
             'user_id' => $this->getUseridFromSid($this->sidFromLdap($entry['objectsid'][0])),

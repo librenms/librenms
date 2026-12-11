@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * FunctionsTest.php
  *
@@ -45,7 +47,7 @@ final class FunctionsTest extends TestCase
     public function testSnmpHexstring(): void
     {
         $input = '4c 61 72 70 69 6e 67 20 34 20 55 00 0a';
-        $this->assertEquals("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
+        $this->assertSame("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
     }
 
     public function testDynamicDiscoveryGetValue(): void
@@ -168,6 +170,7 @@ final class FunctionsTest extends TestCase
 
     /**
      * @param  array<string, int>  $attribs
+     * @return array<string, mixed>
      */
     private function fakeDeviceWithAttribs(array $attribs): array
     {

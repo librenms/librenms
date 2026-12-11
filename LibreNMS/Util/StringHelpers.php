@@ -50,7 +50,6 @@ class StringHelpers
      * Convert a camel or studly case string to Title case (with spaces)
      *
      * @param  string  $string
-     * @return string
      */
     public static function camelToTitle($string): string
     {
@@ -78,7 +77,7 @@ class StringHelpers
         $charset = config('app.charset');
 
         if (($converted = @iconv((string) $charset, 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         // Detect GB multi-byte pattern: strict GB2312 range (0xA1-0xF7, 0xA1-0xFE)
@@ -91,17 +90,17 @@ class StringHelpers
             // GB pattern detected, prioritize GB family encodings
             foreach (['GB18030', 'GBK', 'GB2312'] as $encoding) {
                 if (($converted = @iconv($encoding, 'UTF-8', $string)) !== false) {
-                    return (string) $converted;
+                    return $converted;
                 }
             }
         }
 
         if ($charset !== 'Windows-1252' && ($converted = @iconv('Windows-1252', 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         if ($charset !== 'CP850' && ($converted = @iconv('CP850', 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         \Log::debug('Failed to convert string: ' . $string);

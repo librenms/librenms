@@ -321,7 +321,7 @@ class Linux extends Shared\Unix implements VminfoDiscovery
 
         if (preg_match('/(Linux).+(ntc)/', (string) $this->getDevice()->sysDescr)) {
             $powerStat = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116';
-            $values = SnmpQuery::numeric()->get(array_map(fn ($line): string => "$powerStat.$line", range(1, 8)))->throwIfConnectionError()->values();
+            $values = SnmpQuery::numeric()->get(array_map(fn (int $line): string => "$powerStat.$line", range(1, 8)))->throwIfConnectionError()->values();
             $chargerLimits = ['sensor_limit_low' => 3.8, 'sensor_limit_low_warn' => 3.8, 'sensor_limit_warn' => 6.3, 'sensor_limit' => 6.3];
             foreach ([
                 1 => [SensorType::Temperature, 'chip_axp209_temperature', 'AXP209 Temperature', ['sensor_limit_low' => -40, 'sensor_limit_low_warn' => -35, 'sensor_limit_warn' => 120, 'sensor_limit' => 130]],

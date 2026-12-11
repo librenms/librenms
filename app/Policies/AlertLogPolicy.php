@@ -33,6 +33,6 @@ class AlertLogPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($alertLog === null || Permissions::canAccessDevice($alertLog->device_id, $user));
+            && (! $alertLog instanceof AlertLog || Permissions::canAccessDevice($alertLog->device_id, $user));
     }
 }

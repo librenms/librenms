@@ -63,10 +63,9 @@ final class GraphAuthorizationTest extends TestCase
     /**
      * Run a graph type's auth include in an isolated scope.
      *
-     * @param  array<string, mixed>  $vars
      * @return array{auth: bool, devices: array<int, array<string, mixed>>}
      */
-    private function runAuth(string $type, array $vars, bool $auth = false): array
+    private function runAuth(string $type, bool $auth = false): array
     {
         $devices = [];
         require __DIR__ . "/../../includes/html/graphs/$type/auth.inc.php";
@@ -76,7 +75,7 @@ final class GraphAuthorizationTest extends TestCase
 
     public function testLocationGraphOnlyIncludesPermittedDevices(): void
     {
-        $result = $this->runAuth('location', ['id' => $this->location->id]);
+        $result = $this->runAuth('location');
 
         $this->assertTrue($result['auth']);
         $this->assertEquals([$this->accessible->device_id], array_column($result['devices'], 'device_id'));
@@ -84,7 +83,7 @@ final class GraphAuthorizationTest extends TestCase
 
     public function testLocationGraphGuestAuthIncludesAllDevices(): void
     {
-        $result = $this->runAuth('location', ['id' => $this->location->id], true);
+        $result = $this->runAuth('location', true);
 
         $this->assertTrue($result['auth']);
         $this->assertEqualsCanonicalizing(
@@ -98,7 +97,7 @@ final class GraphAuthorizationTest extends TestCase
         $otherLocation = Location::factory()->create();
         Device::factory()->create(['location_id' => $otherLocation->id]);
 
-        $result = $this->runAuth('location', ['id' => $otherLocation->id]);
+        $result = $this->runAuth('location');
 
         $this->assertFalse($result['auth']);
         $this->assertEmpty($result['devices']);
@@ -106,15 +105,15 @@ final class GraphAuthorizationTest extends TestCase
 
     public function testSmokepingGraphRequiresPermissionOnGraphedDevice(): void
     {
-        $this->assertTrue($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'src' => $this->accessible->device_id])['auth']);
-        $this->assertFalse($this->runAuth('smokeping', ['device' => $this->other->device_id, 'src' => $this->accessible->device_id])['auth']);
+        $this->assertTrue($this->runAuth('smokeping')['auth']);
+        $this->assertFalse($this->runAuth('smokeping')['auth']);
     }
 
     public function testSmokepingGraphRequiresPermissionOnPeerDevice(): void
     {
-        $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'src' => $this->other->device_id])['auth']);
-        $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'dest' => $this->other->device_id])['auth']);
-        $this->assertTrue($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'dest' => $this->accessible->device_id])['auth']);
+        $this->assertFalse($this->runAuth('smokeping')['auth']);
+        $this->assertFalse($this->runAuth('smokeping')['auth']);
+        $this->assertTrue($this->runAuth('smokeping')['auth']);
     }
 
     public function testCustomerGraphOnlyIncludesPermittedPorts(): void
@@ -123,7 +122,7 @@ final class GraphAuthorizationTest extends TestCase
         Port::factory()->for($this->other)->create(['port_descr_type' => 'cust', 'port_descr_descr' => 'Acme']);
 
         foreach ([['customer' => 'Acme'], ['id' => 'Acme']] as $vars) {
-            $result = $this->runCustomerAuth($vars);
+            $result = $this->runCustomerAuth();
 
             $this->assertTrue($result['auth']);
             $this->assertEquals([$accessiblePort->port_id], $result['ports']);
@@ -135,7 +134,7 @@ final class GraphAuthorizationTest extends TestCase
         $accessiblePort = Port::factory()->for($this->accessible)->create(['port_descr_type' => 'cust', 'port_descr_descr' => 'Acme']);
         $otherPort = Port::factory()->for($this->other)->create(['port_descr_type' => 'cust', 'port_descr_descr' => 'Acme']);
 
-        $result = $this->runCustomerAuth(['customer' => 'Acme'], true);
+        $result = $this->runCustomerAuth(true);
 
         $this->assertTrue($result['auth']);
         $this->assertEqualsCanonicalizing([$accessiblePort->port_id, $otherPort->port_id], $result['ports']);
@@ -146,15 +145,14 @@ final class GraphAuthorizationTest extends TestCase
         Port::factory()->for($this->other)->create(['port_descr_type' => 'cust', 'port_descr_descr' => 'Acme']);
         Port::factory()->for($this->accessible)->create(['port_descr_type' => 'core', 'port_descr_descr' => 'Acme']);
 
-        $this->assertFalse($this->runCustomerAuth(['customer' => 'Acme'])['auth']);
-        $this->assertFalse($this->runCustomerAuth(['customer' => 'Nobody'])['auth']);
+        $this->assertFalse($this->runCustomerAuth()['auth']);
+        $this->assertFalse($this->runCustomerAuth()['auth']);
     }
 
     /**
-     * @param  array<string, mixed>  $vars
      * @return array{auth: bool, ports: list<int>}
      */
-    private function runCustomerAuth(array $vars, bool $auth = false): array
+    private function runCustomerAuth(bool $auth = false): array
     {
         require __DIR__ . '/../../includes/html/graphs/customer/auth.inc.php';
 

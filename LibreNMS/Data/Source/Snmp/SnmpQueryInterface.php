@@ -118,7 +118,6 @@ interface SnmpQueryInterface
      * Try to avoid setting options this way to keep the API generic.
      *
      * @param  SnmpQueryOptions|string[]|string|null  $options
-     * @return $this
      */
     public function options(SnmpQueryOptions|array|string|null $options = []): SnmpQueryInterface;
 

@@ -468,6 +468,9 @@ class Cisco extends OS implements
         return $slas;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function getSlaTag(array $data): string
     {
         if (! empty($data['rttMonCtrlAdminTag'])) {
@@ -499,7 +502,7 @@ class Cisco extends OS implements
         $devices = SnmpQuery::walk('CISCO-FLASH-MIB::ciscoFlashDeviceName')->pluck();
 
         return SnmpQuery::walk('CISCO-FLASH-MIB::ciscoFlashPartitionTable')
-            ->mapTable(function ($data, $ciscoFlashDeviceIndex, $ciscoFlashPartitionIndex) use ($devices) {
+            ->mapTable(function ($data, $ciscoFlashDeviceIndex, $ciscoFlashPartitionIndex) use ($devices): Storage {
                 $index = "$ciscoFlashDeviceIndex.$ciscoFlashPartitionIndex";
                 $size = $data['CISCO-FLASH-MIB::ciscoFlashPartitionSize'] == 4294967295
                     ? $data['CISCO-FLASH-MIB::ciscoFlashPartitionSizeExtended']
@@ -1008,7 +1011,7 @@ class Cisco extends OS implements
         $ignore_vlans = (array) LibrenmsConfig::getOsSetting($os, 'ignore_vlans');
 
         return SnmpQuery::enumStrings()->walk('CISCO-VTP-MIB::vtpVlanTable')
-            ->mapTable(function ($vlan, $vtpdomain_id, $vlan_id) use ($vtpdomains, &$current_domain, $ignore_vlans) {
+            ->mapTable(function ($vlan, $vtpdomain_id, $vlan_id) use ($vtpdomains, &$current_domain, $ignore_vlans): ?Vlan {
                 // Skip VLANs configured to be ignored
                 if (in_array($vlan_id, $ignore_vlans)) {
                     return null;
@@ -1114,7 +1117,7 @@ class Cisco extends OS implements
 
             if ($vlan->vlan_state && $vlan_id) {
                 // collect BRIDGE-MIB in vlan context
-                $vlanContext = $vlan_id == 1 ? '' : (string) $vlan_id;
+                $vlanContext = $vlan_id === 1 ? '' : (string) $vlan_id;
                 $tmp_vlan_data = SnmpQuery::context($vlanContext, 'vlan-')
                     ->enumStrings()
                     ->abortOnFailure()
@@ -1220,7 +1223,7 @@ class Cisco extends OS implements
             }
 
             $vrf = $vrfs->firstWhere('vrf_name', $vrfName)
-                ?? $vrfs->first(fn (Vrf $vrf): bool => strcasecmp((string) $vrf->vrf_name, $vrfName) == 0);
+                ?? $vrfs->first(fn (Vrf $vrf): bool => strcasecmp((string) $vrf->vrf_name, $vrfName) === 0);
 
             if ($vrf === null) {
                 $vrf = new Vrf(['vrf_oid' => $vrfName, 'vrf_name' => $vrfName, 'mplsVpnVrfDescription' => '']);
@@ -1298,7 +1301,7 @@ class Cisco extends OS implements
     public function discoverMacAccounting(): Collection
     {
         return SnmpQuery::walk('CISCO-IP-STAT-MIB::cipMacSwitchedBytes')
-            ->mapTable(function (array $data, int $ifIndex, string $direction, string $mac) {
+            ->mapTable(function (array $data, int $ifIndex, string $direction, string $mac): ?MacAccounting {
                 $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
 
                 if ($port_id === null) {
@@ -1393,7 +1396,7 @@ class Cisco extends OS implements
             $zone = null;
             $address = $typedAddress ? Bgp::shiftInetAddress($parts, 2, $zone) : Bgp::shiftIp($parts, 2);
             $family = count($parts) === 2 ? $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters) : null;
-            if ($family === null) {
+            if (! $family instanceof BgpPeerCbgp) {
                 continue;
             }
 
@@ -1531,7 +1534,7 @@ class Cisco extends OS implements
             }
 
             foreach ($data as $index => $entry) {
-                if ($state == 'ciscoEnvMonTemperatureState' && empty($entry[$descr])) {
+                if ($state === 'ciscoEnvMonTemperatureState' && empty($entry[$descr])) {
                     continue;
                 }
 
@@ -1556,7 +1559,7 @@ class Cisco extends OS implements
                     'sensor_oid' => "$numOid.$index",
                     'sensor_index' => $index,
                     'sensor_type' => $state,
-                    'sensor_descr' => trim((string) $name),
+                    'sensor_descr' => trim($name),
                     'sensor_current' => $entry[$state] ?? null,
                     'entPhysicalIndex' => $index,
                     'group' => $group,

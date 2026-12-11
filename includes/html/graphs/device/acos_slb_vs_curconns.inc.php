@@ -19,12 +19,12 @@ $components = $components[$device['device_id']] ?? [];
 
 $comp = $components[$vars['id']] ?? null;
 if ($comp === null || $comp['type'] != 'acos-slb-vs') {
-    throw new \LibreNMS\Exceptions\RrdGraphException('Virtual Server not found');
+    throw new LibreNMS\Exceptions\RrdGraphException('Virtual Server not found');
 }
 
 $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $comp['label'], $comp['hash']]);
 if (! Rrd::checkRrdExists($rrd_filename)) {
-    throw new \LibreNMS\Exceptions\RrdGraphException('No Data');
+    throw new LibreNMS\Exceptions\RrdGraphException('No Data');
 }
 
 include 'includes/html/graphs/common.inc.php';

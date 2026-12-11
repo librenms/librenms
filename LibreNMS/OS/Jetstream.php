@@ -56,8 +56,8 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
 
     public function discoverIpv6Addresses(): Collection
     {
-        return \SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')
-            ->mapTable(function ($data, $ipv6ParaConfigIfIndex, $ipv6ParaConfigAddrType, $ipv6ParaConfigSourceType, $ipv6ParaConfigAddress) {
+        return SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')
+            ->mapTable(function ($data, $ipv6ParaConfigIfIndex, $ipv6ParaConfigAddrType, $ipv6ParaConfigSourceType, $ipv6ParaConfigAddress): ?Ipv6Address {
                 try {
                     $ip = IPv6::fromHexString($data['TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddress']);
 
@@ -88,8 +88,8 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
     public function discoverRoutes(): Collection
     {
         $routes = new Collection;
-        $routes = $routes->merge(\SnmpQuery::hideMib()->walk(['TPLINK-STATICROUTE-MIB::tpStaticRouteConfigTable'])
-        ->mapTable(function ($data) {
+        $routes = $routes->merge(SnmpQuery::hideMib()->walk(['TPLINK-STATICROUTE-MIB::tpStaticRouteConfigTable'])
+        ->mapTable(function ($data): ?Route {
             // iterface name "vlan[xxx]" where xxx=ifIndex
             if (preg_match('/^vlan([\d]+)$/i', (string) $data['tpStaticRouteItemInterfaceName'], $intName)) { //other TP-LINKs
                 $metric = $data['tpStaticRouteItemDistance'];
@@ -121,8 +121,8 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
             return null;
         }));
 
-        $routes = $routes->merge(\SnmpQuery::hideMib()->walk(['TPLINK-IPV6STATICROUTE-MIB::tpIPv6StaticRouteConfigTable'])
-        ->mapTable(function ($data) {
+        $routes = $routes->merge(SnmpQuery::hideMib()->walk(['TPLINK-IPV6STATICROUTE-MIB::tpIPv6StaticRouteConfigTable'])
+        ->mapTable(function ($data): ?Route {
             // iterface name "vlan[xxx]" where xxx=ifIndex
             if (preg_match('/^vlan([\d]+)$/i', (string) $data['tpIPv6StaticRouteItemInterfaceName'], $intName)) { //other TP-LINKs
                 $metric = $data['tpIPv6StaticRouteItemDistance'];
@@ -226,7 +226,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         $ports = $this->lldpLocalPorts();
 
         return SnmpQuery::hideMib()->walk('TPLINK-LLDPINFO-MIB::lldpNeighborInfoTable')
-            ->mapTable(function (array $entry, $ifIndex, $neighborIndex = null) use ($ports) {
+            ->mapTable(function (array $entry, $ifIndex, $neighborIndex = null) use ($ports): ?Neighbor {
                 if ($neighborIndex === null) {
                     return null; // invalid index
                 }
@@ -272,7 +272,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
     {
         $table = SnmpQuery::allowUnordered()->walk('Q-BRIDGE-MIB::dot1qTpFdbPort')->table(1);
 
-        return array_map(fn (array $data) => $this->fixFdbMacIndexes($data['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? []), $table) ?: parent::fdbBridgePorts();
+        return array_map(fn (array $data): array => $this->fixFdbMacIndexes($data['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? []), $table) ?: parent::fdbBridgePorts();
     }
 
     protected function fdbPortId(int|string $bridgePort, int|string $vlan): ?int

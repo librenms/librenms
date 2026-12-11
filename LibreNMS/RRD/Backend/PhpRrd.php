@@ -78,7 +78,7 @@ class PhpRrd extends Rrdtool
         $arguments = [...$this->daemon(), ...$arguments, ...$this->noOverwrite($rrd)];
         Log::debug("PHPRRD[%gcreate $rrd " . implode(' ', $arguments) . '%n]', ['color' => true]);
 
-        if (! $this->inRrdDir(fn () => rrd_create($rrd->relativePath(), $arguments))) {
+        if (! $this->inRrdDir(fn (): bool => rrd_create($rrd->relativePath(), $arguments))) {
             throw RrdException::parse(rrd_error());
         }
     }
@@ -181,7 +181,7 @@ class PhpRrd extends Rrdtool
         // php-rrd prints a message on failure
         ob_start();
         try {
-            $export = $this->inRrdDir(fn () => rrd_xport($options));
+            $export = $this->inRrdDir(fn (): array => rrd_xport($options));
         } finally {
             ob_end_clean();
         }

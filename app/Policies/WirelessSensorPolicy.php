@@ -41,7 +41,7 @@ class WirelessSensorPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($wirelessSensor === null || Permissions::canAccessDevice($wirelessSensor->device_id, $user));
+            && (! $wirelessSensor instanceof WirelessSensor || Permissions::canAccessDevice($wirelessSensor->device_id, $user));
     }
 
     /**

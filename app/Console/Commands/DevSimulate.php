@@ -106,7 +106,7 @@ class DevSimulate extends LnmsCommand
             progress(
                 label: trans('commands.dev:simulate.adding'),
                 steps: $files,
-                callback: fn (string $file, Progress $progress) => $progress->hint($this->addDevice($file)),
+                callback: fn (string $file, Progress $progress): Progress => $progress->hint($this->addDevice($file)),
             );
         } else {
             foreach ($files as $file) {

@@ -40,7 +40,7 @@ class StoragePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($storage === null || Permissions::canAccessDevice($storage->device_id, $user));
+            && (! $storage instanceof Storage || Permissions::canAccessDevice($storage->device_id, $user));
     }
 
     /**

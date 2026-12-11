@@ -33,6 +33,8 @@ class CiscoCef implements Module
 
     /**
      * @inheritDoc
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {

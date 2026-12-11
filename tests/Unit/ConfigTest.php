@@ -224,7 +224,7 @@ final class ConfigTest extends TestCase
      *
      * @param  callable  $function
      */
-    private function setConfig($function): void
+    private function setConfig(\Closure $function): void
     {
         $instance = $this->app->make('librenms-config');
         $config = $this->config->getValue($instance);

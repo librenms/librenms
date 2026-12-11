@@ -75,7 +75,7 @@ readonly class GraphDataSeries
             $drawn[] = $item;
             if (! $style->legendOnly) {
                 $averages = RollingAverage::forStyle($series[$key]->style, $theme, $range);
-                array_push($drawn, ...array_map(fn (RollingAverage $average): \App\Data\Graphing\GraphDataSeries => self::rollingAverage($item, $average, $data->timestamps), $averages));
+                array_push($drawn, ...array_map(fn (RollingAverage $average): GraphDataSeries => self::rollingAverage($item, $average, $data->timestamps), $averages));
             }
         }
 
@@ -98,7 +98,7 @@ readonly class GraphDataSeries
                 $periods[$periodOf($time)][] = $base->avg[$index];
             }
         }
-        $averages = array_map(fn (array $values) => array_sum($values) / count($values), $periods);
+        $averages = array_map(fn (array $values): int|float => array_sum($values) / count($values), $periods);
 
         return new self(
             key: "$base->key.$average->name",

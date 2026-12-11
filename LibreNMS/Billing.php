@@ -111,7 +111,7 @@ class Billing
         $oldestStart = new DateTime(self::getDates($bill->bill_day, 3, $now)[0]);
         $oldestEnd = $oldestStart->format('Y-m-d H:i:s');
         $latestEnd = min($currentStart, $now)->format('Y-m-d H:i:s');
-        if ($history === null) {
+        if (! $history instanceof Collection) {
             $history = $bill->history()
                 ->whereRaw('LOWER(bill_type) = ?', ['cdr'])
                 ->where('bill_dateto', '>=', $oldestEnd)
@@ -404,6 +404,9 @@ class Billing
         return $result;
     }
 
+    /**
+     * @return array<string, list|string>
+     */
     public static function getHistoricTransferGraphData($bill_id): array
     {
         $i = '0';
@@ -544,7 +547,7 @@ class Billing
 
             $ave_count = count($tot_data);
         } else {
-            throw new \InvalidArgumentException('Unknown graph type, expected day or hour');
+            throw new InvalidArgumentException('Unknown graph type, expected day or hour');
         }//end if
 
         $average = $ave_count ? ($average / $ave_count) : 0;

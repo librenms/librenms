@@ -60,7 +60,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
      *
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $user = $request->user();
 
@@ -156,7 +156,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         }
     }
 
-    private function getValidLocales()
+    private function getValidLocales(): mixed
     {
         return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function ($locales, $locale) {
             $locale = basename($locale);

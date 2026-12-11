@@ -37,9 +37,9 @@ class ConfigBackupManager
      * @var list<class-string<ConfigBackupProvider>>
      */
     public static array $providers = [
-        \App\ConfigBackup\Providers\UnimusProvider::class,
-        \App\ConfigBackup\Providers\OxidizedProvider::class,
-        \App\ConfigBackup\Providers\RancidProvider::class,
+        Providers\UnimusProvider::class,
+        Providers\OxidizedProvider::class,
+        Providers\RancidProvider::class,
         // \App\ConfigBackup\Providers\FakeConfigBackupProvider::class,
     ];
 
