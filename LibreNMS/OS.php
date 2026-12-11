@@ -41,6 +41,7 @@ use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\ProcessType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Enum\SnmpQuickPrint;
@@ -95,6 +96,7 @@ use LibreNMS\OS\Traits\YamlProcessorDiscovery;
 use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
+use LibreNMS\Util\ModuleList;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
 use Throwable;
@@ -437,6 +439,59 @@ class OS implements
         }
 
         return $data;
+    }
+
+    /**
+     * Fill version, serial and hardware from the ENTITY-MIB chassis entry
+     * when OS specific discovery did not set them.
+     */
+    public function discoverEntityMibOS(): void
+    {
+        $device = $this->getDevice();
+
+        // fields defined in the os discovery yaml belong to the OS, even if it found no value or is set to null
+        $osYaml = $this->getDiscovery('os');
+        $missing = array_filter([
+            'version' => 'entPhysicalSoftwareRev',
+            'serial' => 'entPhysicalSerialNum',
+            'hardware' => 'entPhysicalModelName',
+        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
+
+        if (empty($missing) || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
+            return;
+        }
+
+        // the walk is cached and reused by the entity-physical module, which runs after this one
+        $response = $this->entPhysicalTable();
+
+        // without the containment data a nested chassis could be picked, skip on a timeout
+        if ($response->hasConnectionError()) {
+            return;
+        }
+
+        // find the chassis, it is not always at index 1
+        $entities = $response->table(1);
+
+        $chassis = array_filter($entities, fn ($entity): bool => ($entity['entPhysicalClass'] ?? null) === 'chassis');
+
+        // prefer a top level chassis, then the lowest index stack member
+        // other chassis entries are often line cards in a slot, not the device
+        // some agents do not return entPhysicalContainedIn, treat a missing value as top level
+        $candidates = array_filter($chassis, fn ($entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
+            ?: array_filter($chassis, fn ($entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
+        if (empty($candidates)) {
+            return;
+        }
+
+        $index = min(array_keys($candidates));
+
+        foreach ($missing as $field => $column) {
+            $value = trim((string) ($entities[$index][$column] ?? ''));
+            // skip junk: binary (hex dumped, has control characters) or no letters or numbers (such as ".")
+            if (preg_match('/^[^\p{Cc}]*[\p{L}\p{N}][^\p{Cc}]*$/u', $value)) {
+                $device->$field = $value;
+            }
+        }
     }
 
     /**

@@ -168,6 +168,17 @@ collection, use `LibreNMS/OS/<os>.php`.
   enabled software features.
 - `serial` the main serial number of the device.
 
+##### ENTITY-MIB fallback
+
+If `version`, `serial` or `hardware` are empty and not defined in the OS
+discovery YAML, they are filled from the ENTITY-MIB chassis entry
+(`entPhysicalSoftwareRev`, `entPhysicalSerialNum`, `entPhysicalModelName`).
+This needs the `entity-physical` discovery module enabled.
+
+Only add these OIDs to your OS if the chassis values are wrong or need a
+regex. Override `discoverEntityMibOS()` in your OS class to change or
+disable the fallback.
+
 ##### Yaml based OS discovery
 
 - `sysDescr_regex` it applies one or more regular expressions to the

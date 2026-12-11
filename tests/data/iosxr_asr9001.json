@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "iosxr",
                     "type": "network",
-                    "serial": null,
+                    "serial": "FOC1939NDNZ",
                     "icon": "cisco.svg"
                 }
             ]

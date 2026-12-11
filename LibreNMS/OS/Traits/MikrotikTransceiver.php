@@ -38,7 +38,7 @@ trait MikrotikTransceiver
      */
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::enumStrings()->walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::enumStrings()->walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             $transceiver = $this->parseMikrotikTransceiver($data);
             if ($transceiver === null) {
                 return null;

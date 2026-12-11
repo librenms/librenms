@@ -8,7 +8,7 @@
                     "sysDescr": "Falcon-MX, firmware 7.4.4.24",
                     "sysContact": "<private>",
                     "version": "7.4.4.24 2018-08-01T19:15:34+03:00",
-                    "hardware": null,
+                    "hardware": "Jaguar2-cu8sfp16",
                     "features": null,
                     "location": "<private>",
                     "os": "fibrolan-falcon",
