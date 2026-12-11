@@ -17,6 +17,8 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
@@ -136,12 +138,14 @@ return RectorConfig::configure()
         RemoveAlwaysElseRector::class,
         RemoveArgumentFromDefaultParentCallRector::class,
         RemoveConcatAutocastRector::class,
+        RemoveDefaultValueFromAssignedPropertyRector::class,
         RemoveDuplicatedCaseInSwitchRector::class,
         RemoveNextSameValueConditionRector::class,
         RemoveNullArgOnNullDefaultParamRector::class,
         RemoveUnusedPrivateMethodParameterRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
+        RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
         ReturnNullableTypeRector::class,
         ReturnTypeFromReturnCastRector::class,
