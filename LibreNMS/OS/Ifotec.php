@@ -46,51 +46,8 @@ use SnmpQuery;
 
 class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 {
-    // IfotecSFPConnectorType (IFOTEC-SMI)
-    private const array SFP_CONNECTORS = [1 => 'undefined', 2 => 'SC', 3 => 'LC', 4 => 'RJ45', 5 => 'DAC'];
-
-    // -10000000 (-1000000.0 after the IfotecTenthDbm display hint) means minus infinity: no optical signal
-    public const float OPTICAL_POWER_MIN_VALID = -1000.0;
-
-    private const float OPTICAL_POWER_FLOOR = -40.0;
-
-    // the device reports minus infinity when the power is 3 dB under the low alarm threshold
-    private const float OPTICAL_POWER_INFINITY_MARGIN = 3.0;
-
-    // ifoTemperatureTable (IFOTEC-SMI) entry oid
-    private const string TEMPERATURE_ENTRY_OID = '.1.3.6.1.4.1.21362.101.2.1.1';
-
-    // ifoSFPTable (IFOTEC-SMI) entry oid
-    private const string SFP_ENTRY_OID = '.1.3.6.1.4.1.21362.101.5.1.1';
-
-    // ifoSFPTable: column of the power value (rx, tx) => column of its status
-    private const array POWER_STATUS_COLUMNS = [10 => 15, 16 => 21];
-
-    // IfotecYesNoType and IfotecDataStatus (IFOTEC-SMI): value => [name, generic state]
-    private const array YES_NO = [1 => ['yes', 0], 2 => ['no', 3]];
-
-    private const array DATA_STATUS = [
-        1 => ['noData', 3], 2 => ['ok', 0], 3 => ['warning', 1], 4 => ['warningLowThreshold', 1],
-        5 => ['warningHighThreshold', 1], 6 => ['error', 2], 7 => ['errorLowThreshold', 2],
-        8 => ['errorHighThreshold', 2], 9 => ['errorWrongData', 2], 10 => ['errorLowDataOverflow', 2],
-        11 => ['errorHighDataOverflow', 2],
-    ];
-
     private ?array $portIfIndexes = null;
 
-    private ?array $powerSensorCustoms = null;
-
-    /**
-     * Power to report for a minus infinity reading: 3 dB under the low alarm threshold, or -40 dBm without threshold.
-     */
-    public static function minusInfinityPower(float|string|null $lowLimit): float
-    {
-        return is_numeric($lowLimit) ? (float) $lowLimit - self::OPTICAL_POWER_INFINITY_MARGIN : self::OPTICAL_POWER_FLOOR;
-    }
-
-    /**
-     * Read the firmware, bootloader and serial number from IFOTEC-SMI, and the hardware from sysDescr.
-     */
     public function discoverOS(Device $device): void
     {
         if (Str::startsWith($device->sysObjectID, '.1.3.6.1.4.1.21362.100.')) {
@@ -109,20 +66,16 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
             }
         }
 
-        // sysDecr struct = (<product_reference> . ' : ' . <product_description>) OR (<product_reference>)
         [$device->hardware] = explode(' : ', $device->sysDescr, 2);
     }
 
     /**
-     * One transceiver for each plugged SFP whose port is known.
-     *
      * @return Collection<Transceiver>
      */
     public function discoverTransceivers(): Collection
     {
         $transceivers = new Collection;
 
-        // throws when the device did not answer, so the existing transceivers are kept
         foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
             if (! $this->isYes($sfp['IFOTEC-SMI::ifoSFPisPlugged'] ?? null)) {
                 continue;
@@ -149,17 +102,12 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         return $transceivers;
     }
 
-    /**
-     * A power value that is missing or whose status is noData is not a measure: it is returned empty, so that
-     * UserFuncHelper::ifotecOpticalPower() records it as unknown. The statuses are read in one get.
-     */
     public function pollSensors(EloquentCollection $sensors): array
     {
         $values = parent::pollSensors($sensors);
 
         $statusOids = [];
         foreach ($sensors->where('sensor_type', 'ifotecSfp') as $sensor) {
-            // no answer is unknown, not 0
             $values[$sensor->sensor_id] ??= '';
 
             $statusOid = $this->powerStatusOid((string) $sensor->sensor_oid);
@@ -187,29 +135,29 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         return $values;
     }
 
-    /**
-     * Numeric oid of the status of an optical power value, null when the oid is not an ifoSFPTable power value.
-     */
     private function powerStatusOid(string $sensorOid): ?string
     {
-        if (! str_starts_with($sensorOid, self::SFP_ENTRY_OID . '.')) {
+        $prefix = '.1.3.6.1.4.1.21362.101.5.1.1.';
+        if (! str_starts_with($sensorOid, $prefix)) {
             return null;
         }
 
-        $parts = explode('.', substr($sensorOid, strlen(self::SFP_ENTRY_OID) + 1));
+        $parts = explode('.', substr($sensorOid, strlen($prefix)));
         if (count($parts) !== 3) {
             return null;
         }
 
         [$column, $sysIndex, $sfpIndex] = $parts;
-        $statusColumn = self::POWER_STATUS_COLUMNS[(int) $column] ?? null;
+        $statusColumn = match ((int) $column) {
+            10 => 15,
+            16 => 21,
+            default => null,
+        };
 
-        return $statusColumn === null ? null : self::SFP_ENTRY_OID . ".$statusColumn.$sysIndex.$sfpIndex";
+        return $statusColumn === null ? null : "$prefix$statusColumn.$sysIndex.$sfpIndex";
     }
 
     /**
-     * Temperature sensors of ifoTemperatureTable for the device system.
-     *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors('ifotec-temperature', SensorType::Temperature)]
@@ -223,13 +171,12 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
         $table = SnmpQuery::walk('IFOTEC-SMI::ifoTemperatureTable')->throwIfConnectionError()->table(2);
 
-        // values read through the MIB are in degrees (DISPLAY-HINT d-1), the numeric OID polled is in tenths of degrees
         foreach ($table[$sysIndex] ?? [] as $tempIndex => $temp) {
             $sensors->push(new Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'temperature',
-                'sensor_oid' => self::TEMPERATURE_ENTRY_OID . ".5.$sysIndex.$tempIndex",
-                'sensor_index' => $temp['IFOTEC-SMI::ifoTempName'] ?? $tempIndex, // each sensor id must be unique
+                'sensor_oid' => ".1.3.6.1.4.1.21362.101.2.1.1.5.$sysIndex.$tempIndex",
+                'sensor_index' => $temp['IFOTEC-SMI::ifoTempName'] ?? $tempIndex,
                 'sensor_type' => 'ifotecSensor',
                 'sensor_descr' => $temp['IFOTEC-SMI::ifoTempDescr'] ?? "Temperature $tempIndex",
                 'sensor_divisor' => 10,
@@ -239,7 +186,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                 'sensor_limit_warn' => (float) ($temp['IFOTEC-SMI::ifoTempHighThldWarning'] ?? 0),
                 'sensor_limit' => (float) ($temp['IFOTEC-SMI::ifoTempHighThldAlarm'] ?? 0),
                 'sensor_current' => (float) ($temp['IFOTEC-SMI::ifoTempValue'] ?? 0),
-                'entPhysicalIndex' => (int) ($temp['IFOTEC-SMI::ifoTempEntPhysicalIndex'] ?? 0) ?: null, // 0 when not described
+                'entPhysicalIndex' => (int) ($temp['IFOTEC-SMI::ifoTempEntPhysicalIndex'] ?? 0) ?: null,
             ]));
         }
 
@@ -247,8 +194,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Receive and transmit optical power sensors of the plugged optical SFPs (SC or LC connector).
-     *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors('ifotec-sfp-power', SensorType::Dbm)]
@@ -272,25 +217,22 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
             foreach ($directions as $prefix => [$label, $valueColumn]) {
                 $value = $sfp['IFOTEC-SMI::ifoSFP' . $prefix . 'PowerVal'] ?? null;
-                $minusInfinity = is_numeric($value) && (float) $value < self::OPTICAL_POWER_MIN_VALID;
-                // minus infinity is an alarm on the received power, but only "not measured" on the transmit power
-                $unknown = ! is_numeric($value) || self::isNoData($sfp['IFOTEC-SMI::ifoSFP' . $prefix . 'PowerStatus'] ?? null)
+                $minusInfinity = is_numeric($value) && (float) $value < -1000.0;
+                $unknown = ! is_numeric($value)
+                    || self::isNoData($sfp['IFOTEC-SMI::ifoSFP' . $prefix . 'PowerStatus'] ?? null)
                     || ($minusInfinity && $prefix === 'tx');
-                $sensorIndex = "ifoSFP{$prefix}PowerVal.$sfpIndex";
 
-                // a sensor is created from a measure, an existing sensor is kept while its reading is unknown
-                if ($unknown && $this->powerSensorCustom($sensorIndex) === null) {
+                if ($unknown) {
                     continue;
                 }
 
                 [$limitLow, $limitLowWarn, $limitWarn, $limitHigh] = $this->sfpThresholds($sfp, $prefix);
 
-                // values read through the MIB are in dBm (DISPLAY-HINT d-1), the numeric OID polled is in tenths of dBm
-                $sensor = new Sensor([
+                $sensors->push(new Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => 'dbm',
-                    'sensor_oid' => self::SFP_ENTRY_OID . ".$valueColumn.$sysIndex.$sfpIndex",
-                    'sensor_index' => $sensorIndex,
+                    'sensor_oid' => ".1.3.6.1.4.1.21362.101.5.1.1.$valueColumn.$sysIndex.$sfpIndex",
+                    'sensor_index' => "ifoSFP{$prefix}PowerVal.$sfpIndex",
                     'sensor_type' => 'ifotecSfp',
                     'sensor_descr' => "$ifName Transceiver $label Power",
                     'sensor_divisor' => 10,
@@ -299,20 +241,12 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                     'sensor_limit_low_warn' => $limitLowWarn,
                     'sensor_limit_warn' => $limitWarn,
                     'sensor_limit' => $limitHigh,
-                    'sensor_current' => $unknown ? null : ($minusInfinity ? self::minusInfinityPower($limitLow) : (float) $value),
+                    'sensor_current' => $minusInfinity ? (is_numeric($limitLow) ? (float) $limitLow - 3.0 : -40.0) : (float) $value,
                     'user_func' => 'ifotecOpticalPower',
                     'entPhysicalIndex' => $ifIndex,
                     'entPhysicalIndex_measured' => 'ports',
                     'group' => 'transceiver',
-                ]);
-
-                // rejected thresholds (e.g. after a module change): drop the limits kept from the previous module,
-                // unless the user set them or the reading is unknown
-                if ($limitLow === null && ! $unknown && $this->powerSensorCustom($sensorIndex) === 'No') {
-                    $sensor->sensor_custom = 'Reset';
-                }
-
-                $sensors->push($sensor);
+                ]));
             }
         }
 
@@ -320,23 +254,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * sensor_custom of an existing optical power sensor, null when the sensor does not exist yet.
-     */
-    private function powerSensorCustom(string $sensorIndex): ?string
-    {
-        $this->powerSensorCustoms ??= Sensor::where('device_id', $this->getDevice()->device_id)
-            ->where('sensor_class', 'dbm')
-            ->where('sensor_type', 'ifotecSfp')
-            ->pluck('sensor_custom', 'sensor_index')
-            ->all();
-
-        return $this->powerSensorCustoms[$sensorIndex] ?? null;
-    }
-
-    /**
-     * Presence, signal and status sensors of each SFP cage, linked to the port entity.
-     * The state name is the sensor_type: ifoDataStatus is shared by three sensors of each SFP.
-     *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors('ifotec-sfp-state', SensorType::State)]
@@ -344,12 +261,19 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     {
         $stateSensors = new Collection;
         $sysIndex = $this->sysProductIndex();
+        $yesNo = [1 => ['yes', 0], 2 => ['no', 3]];
+        $dataStatus = [
+            1 => ['noData', 3], 2 => ['ok', 0], 3 => ['warning', 1], 4 => ['warningLowThreshold', 1],
+            5 => ['warningHighThreshold', 1], 6 => ['error', 2], 7 => ['errorLowThreshold', 2],
+            8 => ['errorHighThreshold', 2], 9 => ['errorWrongData', 2], 10 => ['errorLowDataOverflow', 2],
+            11 => ['errorHighDataOverflow', 2],
+        ];
         $sensors = [
-            ['ifoSFPisPlugged', 4, 'ifoSFPisPlugged', 'Presence', self::YES_NO],
-            ['ifoSFPrxSignalDetect', 7, 'ifoSFPrxSignalDetect', 'Receive Signal', self::YES_NO],
-            ['ifoSFPAlarmeOptStatus', 9, 'ifoDataStatus', 'Optical Alarm', self::DATA_STATUS],
-            ['ifoSFPrxPowerStatus', 15, 'ifoDataStatus', 'Receive Power Status', self::DATA_STATUS],
-            ['ifoSFPtxPowerStatus', 21, 'ifoDataStatus', 'Transmit Power Status', self::DATA_STATUS],
+            ['ifoSFPisPlugged', 4, 'ifoSFPisPlugged', 'Presence', $yesNo],
+            ['ifoSFPrxSignalDetect', 7, 'ifoSFPrxSignalDetect', 'Receive Signal', $yesNo],
+            ['ifoSFPAlarmeOptStatus', 9, 'ifoDataStatus', 'Optical Alarm', $dataStatus],
+            ['ifoSFPrxPowerStatus', 15, 'ifoDataStatus', 'Receive Power Status', $dataStatus],
+            ['ifoSFPtxPowerStatus', 21, 'ifoDataStatus', 'Transmit Power Status', $dataStatus],
         ];
 
         foreach ($this->sfpRows(throwIfNoAnswer: true) as $sfpIndex => $sfp) {
@@ -364,7 +288,7 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
                 $stateSensors->push(new Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => 'state',
-                    'sensor_oid' => self::SFP_ENTRY_OID . ".$column.$sysIndex.$sfpIndex",
+                    'sensor_oid' => ".1.3.6.1.4.1.21362.101.5.1.1.$column.$sysIndex.$sfpIndex",
                     'sensor_index' => "$field.$sysIndex.$sfpIndex",
                     'sensor_type' => $stateName,
                     'sensor_descr' => "$ifName Transceiver $label",
@@ -379,10 +303,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         return $stateSensors;
     }
 
-    /**
-     * Rows of ifoSFPTable for the device system, indexed by SFP index.
-     * Sensor discovery throws when the device did not answer, so its sensors are kept.
-     */
     private function sfpRows(bool $throwIfNoAnswer = false): array
     {
         $sysIndex = $this->sysProductIndex($throwIfNoAnswer);
@@ -399,10 +319,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         return $table[$sysIndex] ?? [];
     }
 
-    /**
-     * First index of the IFOTEC-SMI tables, or null when the device does not report it.
-     * Sensor discovery throws when the device did not answer, so its sensors are kept.
-     */
     private function sysProductIndex(bool $throwIfNoAnswer = false): ?string
     {
         $response = SnmpQuery::cache()->get('IFOTEC-SMI::ifoSysProductIndex.0');
@@ -429,8 +345,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Numeric state value of an enum returned as a number or as its name, 0 when unknown.
-     *
      * @param  array<int, array{string, int}>  $map
      */
     private function stateValue(mixed $raw, array $map): int
@@ -448,24 +362,18 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         return 0;
     }
 
-    /**
-     * True for the noData value of IfotecDataStatus, returned as a number or as its name.
-     */
     private static function isNoData(mixed $status): bool
     {
         return $status === 'noData' || (is_numeric($status) && (int) $status === 1);
     }
 
-    /**
-     * True for the yes value of IfotecYesNoType, returned as a number or as its name.
-     */
     private function isYes(mixed $value): bool
     {
         return $value === 'yes' || (is_numeric($value) && (int) $value === 1);
     }
 
     /**
-     * ifoSFPportName is the number of the port, that is its ifIndex; any other name is looked up as an ifName.
+     * @param  array<string, mixed>  $sfp
      */
     private function sfpIfIndex(array $sfp): ?int
     {
@@ -480,17 +388,18 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Connector name from SFP_CONNECTORS, whether the enum is returned as a number or as its name.
+     * @param  array<string, mixed>  $sfp
      */
     private function sfpConnector(array $sfp): ?string
     {
+        $connectors = [1 => 'undefined', 2 => 'SC', 3 => 'LC', 4 => 'RJ45', 5 => 'DAC'];
         $connector = $sfp['IFOTEC-SMI::ifoSFPConnectorType'] ?? null;
 
         if (is_numeric($connector)) {
-            return self::SFP_CONNECTORS[(int) $connector] ?? null;
+            return $connectors[(int) $connector] ?? null;
         }
 
-        foreach (self::SFP_CONNECTORS as $name) {
+        foreach ($connectors as $name) {
             if (is_string($connector) && strcasecmp($name, $connector) === 0) {
                 return $name;
             }
@@ -500,9 +409,8 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
     }
 
     /**
-     * Thresholds come from the SFP and several modules report wrong ones: all null when they are not trusted.
-     *
      * @return array<int, float|null>
+     * @param  array<string, mixed>  $sfp
      */
     private function sfpThresholds(array $sfp, string $direction): array
     {
@@ -511,19 +419,19 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
 
         foreach (['ErrThsdLow', 'WrngThsdLow', 'WrngThsdHigh', 'ErrThsdHigh'] as $name) {
             $value = $sfp['IFOTEC-SMI::ifoSFP' . $direction . 'Power' . $name] ?? null;
-            if (! is_numeric($value) || (float) $value < self::OPTICAL_POWER_MIN_VALID) {
+            if (! is_numeric($value) || (float) $value < -1000.0) {
                 return $none;
             }
             $thresholds[] = (float) $value;
         }
 
         if (count(array_filter($thresholds)) === 0) {
-            return $none; // the agent reports 0 for absent thresholds
+            return $none;
         }
 
         for ($i = 1; $i < count($thresholds); $i++) {
             if ($thresholds[$i] <= $thresholds[$i - 1]) {
-                return $none; // not in strictly increasing order
+                return $none;
             }
         }
 
