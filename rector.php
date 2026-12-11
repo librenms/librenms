@@ -33,6 +33,9 @@ return RectorConfig::configure()
         ExportToReflectionFunctionRector::class => [
             __DIR__ . '/app/Http/Controllers/Table/Traits/SensorTrait.php', // Rector trait parent bug
         ],
+        DeclareStrictTypesTestsRector::class => [
+            __DIR__ . '/tests/Unit/FunctionsTest.php', // testNumberAsUnsigned() passes a numeric string on purpose
+        ],
     ])
     ->withPhpSets()
     ->withTypeCoverageLevel(0)
