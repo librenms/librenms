@@ -27,11 +27,11 @@
 namespace App\Models;
 
 use App\Models\Traits\Filterable;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 
 class Eventlog extends DeviceRelatedModel
@@ -56,10 +56,10 @@ class Eventlog extends DeviceRelatedModel
         $fields = [
             ['key' => 'search', 'label' => __('Message'), 'type' => 'text', 'search' => true],
             ['key' => 'type', 'label' => __('Type'), 'type' => 'select', 'endpoint' => route('ajax.select.eventlog'), 'params' => ['field' => 'type']],
-            ['key' => 'port', 'label' => __('Port'), 'type' => 'select', 'endpoint' => route('ajax.select.port'), 'params' => $device ? ['device' => $device->device_id] : []],
+            ['key' => 'port', 'label' => __('Port'), 'type' => 'select', 'endpoint' => route('ajax.select.port'), 'params' => $device instanceof Device ? ['device' => $device->device_id] : []],
         ];
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $fields[] = ['key' => 'device_id', 'label' => __('Device'), 'type' => 'select', 'endpoint' => route('ajax.select.device')];
         }
 
@@ -143,24 +143,17 @@ class Eventlog extends DeviceRelatedModel
      */
     public function _log(string $text, Device|int|null $device = null, ?string $type = null, Severity $severity = Severity::Info, int|string|null $reference = null): void
     {
-        $log = new static([
-            'reference' => $reference,
-            'type' => $type,
-            'datetime' => Carbon::now(),
-            'severity' => $severity,
-            'message' => $text,
-            'username' => (class_exists('\Auth') && Auth::check()) ? Auth::user()->username : '',
-        ]);
-
-        if (is_numeric($device)) {
-            $log->device_id = $device;
-        }
-
-        if ($device instanceof Device) {
-            $device->eventlogs()->save($log);
-        } else {
-            $log->save();
-        }
+        Log::channel('event')->log(
+            $severity->toLogLevel(),
+            $text,
+            [
+                'device_id' => $device instanceof Device ? $device->device_id : $device,
+                'type' => $type,
+                'severity' => $severity,
+                'reference' => $reference,
+                'username' => Auth::user()->username ?? '',
+            ],
+        );
     }
 
     // ---- Define Relationships ----

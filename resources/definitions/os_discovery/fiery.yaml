@@ -1,0 +1,5 @@
+modules:
+    os:
+        hardware: HOST-RESOURCES-MIB::hrDeviceDescr.1
+        hardware_regex: '/^(?<hardware>.+?)(?: with EFI Fiery Controller)?;?$/'
+        serial: Printer-MIB::prtGeneralSerialNumber.1

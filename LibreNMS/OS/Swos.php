@@ -26,16 +26,21 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\MikrotikPowerEthernet;
 use LibreNMS\Util\Number;
 use SnmpQuery;
 
-class Swos extends OS implements TransceiverDiscovery
+class Swos extends OS implements TransceiverDiscovery, PoeDiscovery, PoePolling
 {
+    use MikrotikPowerEthernet;
+
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             $wavelength = $data['MIKROTIK-MIB::mtxrOpticalWavelength'];
             $wavelength = isset($wavelength) && $wavelength != '.00' && $wavelength != '42949671.68' ? Number::cast($wavelength) : null;
 

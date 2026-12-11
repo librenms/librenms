@@ -21,12 +21,22 @@ abstract class PortGraph extends AbstractSeriesGraph
     {
         $port = $this->requestedPort();
 
-        return $port !== null && $port->device !== null && $this->canView($port);
+        return $port instanceof Port && $port->device !== null && $this->canView($port);
     }
 
     protected function port(): Port
     {
         return $this->requestedPort() ?? throw new NoGraphData;
+    }
+
+    /**
+     * The in and out fields, swapped when the graph is drawn from the other end of the link
+     *
+     * @return array{string, string}
+     */
+    protected function directions(string $in, string $out): array
+    {
+        return $this->params->inverse ? [$out, $in] : [$in, $out];
     }
 
     public function getTitle(): string

@@ -16,7 +16,7 @@ foreach ($powerTables as $ifIndex => $current) {
     // power-rx
     if (! empty($current['FS-SWITCH-V2-MIB::receivepowerCurrent']) && $current['FS-SWITCH-V2-MIB::receivepowerCurrent'] !== '0.00') {
         foreach (explode(',', (string) $current['FS-SWITCH-V2-MIB::receivepowerCurrent']) as $channel => $value) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'dbm',
                 'sensor_oid' => ".1.3.6.1.4.1.52642.1.37.1.10.6.1.5.$ifIndex",
@@ -41,7 +41,7 @@ foreach ($powerTables as $ifIndex => $current) {
     // power-tx
     if (! empty($current['FS-SWITCH-V2-MIB::transpowerCurrent']) && $current['FS-SWITCH-V2-MIB::transpowerCurrent'] !== '0.00') {
         foreach (explode(',', (string) $current['FS-SWITCH-V2-MIB::transpowerCurrent']) as $channel => $value) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'dbm',
                 'sensor_oid' => ".1.3.6.1.4.1.52642.1.37.1.10.5.1.5.$ifIndex",

@@ -27,6 +27,7 @@
 namespace App\Http\Controllers\Table\Traits;
 
 use App\Models\SensorModel;
+use App\Models\WirelessSensor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
@@ -40,6 +41,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 trait SensorTrait
 {
+    /**
+     * @return array<int, string>
+     */
     protected function sortFields(Request $request): array
     {
         return [
@@ -51,6 +55,9 @@ trait SensorTrait
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
     protected function searchFields(Request $request): array
     {
         return [
@@ -78,7 +85,9 @@ trait SensorTrait
         ];
 
         $hostname = Blade::render('<x-device-link :device="$device" />', ['device' => $model->device]);
-        $link = Url::sensorUrl($model);
+        $link = $model instanceof WirelessSensor
+            ? route('device.wireless', ['device' => $model->device_id, 'metric' => $model->sensor_class->value])
+            : route('device.health', ['device' => $model->device_id, 'metric' => $model->sensor_class]);
         $descr = Url::graphPopup($graph_array, htmlentities((string) $model->sensor_descr), $link);
         $mini_graph = Url::graphPopup($graph_array);
         $sensor_current = Html::severityToLabel($model->currentStatus(), $model->formatValue());
@@ -106,6 +115,8 @@ trait SensorTrait
 
     /**
      * Get headers for CSV export
+     *
+     * @return array<int, string>
      */
     protected function getExportHeaders(): array
     {
@@ -124,7 +135,7 @@ trait SensorTrait
      * Format a row for CSV export
      *
      * @param  TModel  $sensor
-     * @return array
+     * @return array<int, mixed>
      */
     protected function formatExportRow(Model $sensor): array
     {

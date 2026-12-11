@@ -60,11 +60,6 @@ class InstallationController extends Controller
         return redirect()->route('install.checks');
     }
 
-    public function invalid()
-    {
-        abort(404);
-    }
-
     public function stepsCompleted()
     {
         return response()->json($this->stepStatus());
@@ -75,7 +70,7 @@ class InstallationController extends Controller
      *
      * @return bool if all previous steps have been completed
      */
-    final protected function initInstallStep()
+    final protected function initInstallStep(): bool
     {
         $this->filterActiveSteps();
         $this->configureDatabase();
@@ -93,7 +88,7 @@ class InstallationController extends Controller
         return false;
     }
 
-    final protected function markStepComplete()
+    final protected function markStepComplete(): void
     {
         if (! $this->stepCompleted($this->step)) {
             session(["install.$this->step" => true]);
@@ -101,7 +96,7 @@ class InstallationController extends Controller
         }
     }
 
-    final protected function stepCompleted(string $step)
+    final protected function stepCompleted(string $step): bool
     {
         return (bool) session("install.$step");
     }
@@ -127,7 +122,7 @@ class InstallationController extends Controller
         return null;
     }
 
-    protected function configureDatabase()
+    protected function configureDatabase(): void
     {
         $db = session('db');
         if (! empty($db)) {
@@ -160,11 +155,11 @@ class InstallationController extends Controller
         return $this->steps;
     }
 
-    private function stepStatus()
+    private function stepStatus(): array
     {
         $this->hydrateControllers();
 
-        return array_map(fn (InstallerStep $controller) => [
+        return array_map(fn (InstallerStep $controller): array => [
             'enabled' => $controller->enabled(),
             'complete' => $controller->complete(),
         ], $this->steps);

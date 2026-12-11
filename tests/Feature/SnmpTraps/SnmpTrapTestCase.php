@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpTrapTestCase.php
  *
@@ -38,7 +40,7 @@ abstract class SnmpTrapTestCase extends TestCase
 {
     protected function assertTrapLogsMessage(string $rawTrap, string|array $log, string $failureMessage = '', array $args = [], ?Device $device = null): void
     {
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $device = Device::factory()->make(['display_template' => '{{ hostname }}']);
             $device->setRelation('location', Location::factory()->make());
         }
@@ -58,13 +60,18 @@ abstract class SnmpTrapTestCase extends TestCase
             $trap->shouldReceive('log')->once()->with(SimpleTemplate::parse($message, $template_variables), ...$call_args);
         }
 
-        $log_spy = \Log::spy();
+        // spy on the real logger so other channels (such as the eventlog) keep working
+        $log_spy = null;
+        if (! \Log::getFacadeRoot() instanceof Mockery\MockInterface) {
+            $log_spy = Mockery::spy(\Log::getFacadeRoot());
+            \Log::swap($log_spy);
+        }
 
         /** @var \LibreNMS\Snmptrap\Trap $trap */
         $this->assertTrue(Dispatcher::handle($trap), $failureMessage);
 
         // if the test set any log expectations, log_spy will be null
-        if ($log_spy != null) {
+        if ($log_spy !== null) {
             $log_spy->shouldNotHaveReceived('error');
             $log_spy->shouldNotHaveReceived('warning');
         }

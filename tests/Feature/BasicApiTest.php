@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BasicApiTest.php
  *
@@ -63,7 +65,7 @@ final class BasicApiTest extends DBTestCase
             ->assertJsonPath('nodes', $nodes)
             ->assertJsonPath('count', 1);
 
-        Http::assertSent(fn ($request) => $request->method() === 'POST'
+        Http::assertSent(fn ($request): bool => $request->method() === 'POST'
             && $request['search_in_conf_textbox'] === 'hostname');
     }
 
@@ -82,6 +84,32 @@ final class BasicApiTest extends DBTestCase
             ->assertJsonPath('message', 'Received no data from Oxidized');
 
         Http::assertSentCount(1);
+    }
+
+    public function testListOxidizedWithLocationMapAndDeviceWithoutLocation(): void
+    {
+        LibrenmsConfig::set('oxidized.group_support', true);
+        LibrenmsConfig::set('oxidized.maps', [
+            'group' => [
+                'location' => [
+                    ['match' => 'Server Room A', 'value' => 'server-room'],
+                ],
+            ],
+        ]);
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $location = Location::factory()->create(['location' => 'Server Room A']);
+        Device::factory()->create(['hostname' => 'with-location.example.com', 'location_id' => $location->id]);
+        Device::factory()->create(['hostname' => 'without-location.example.com', 'location_id' => null]);
+
+        $nodes = $this->json('GET', '/api/v0/oxidized', [], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->collect()
+            ->keyBy('hostname');
+
+        $this->assertSame('server-room', $nodes['with-location.example.com']['group'] ?? null);
+        $this->assertArrayHasKey('without-location.example.com', $nodes);
+        $this->assertArrayNotHasKey('group', $nodes['without-location.example.com']);
     }
 
     public function testListDevices(): void
@@ -176,7 +204,7 @@ final class BasicApiTest extends DBTestCase
         /** @var User $user */
         $user = User::factory()->admin()->create();
         $token = $user->createToken('test');
-        $device = Device::factory()->create();
+        Device::factory()->create();
 
         [$id, $secret] = explode('|', $token->plainTextToken, 2);
 
@@ -376,7 +404,7 @@ final class BasicApiTest extends DBTestCase
 
     public function testV1OnlyAcceptsBearerToken(): void
     {
-        \App\Facades\LibrenmsConfig::set('api.v1.enabled', true);
+        LibrenmsConfig::set('api.v1.enabled', true);
 
         /** @var User $user */
         $user = User::factory()->admin()->create();

@@ -2,11 +2,18 @@
 # Ignore all dotfiles #
 #######################
 .*
+!/.coderabbit.yaml
 !/.gitignore
 !/.git-blame-ignore-revs
 !/.editorconfig
 !/.php_cs
 !/.github/
+!/.agents/
+/.agents/skills/*
+!/.agents/skills/add-os-support/
+!/.agents/skills/librenms-review/
+!/.agents/skills/testing-best-practices/
+!/.ai/
 !/.github/linters/.yamllint.yml
 !/.mention-bot
 !/.env.example
