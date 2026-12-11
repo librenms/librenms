@@ -26,6 +26,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -34,6 +35,7 @@ use LibreNMS\Alerting\QueryBuilderFluentParser;
 
 class DeviceGroup extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $timestamps = false;
@@ -91,6 +93,14 @@ class DeviceGroup extends BaseModel
     public function getParser(): \LibreNMS\Alerting\QueryBuilderParser
     {
         return QueryBuilderFluentParser::fromJson($this->rules ?: []);
+    }
+
+    /**
+     * The v1 API search filter: name or description.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['name', 'desc'], $query, $value, $config);
     }
 
     // ---- Query Scopes ----
