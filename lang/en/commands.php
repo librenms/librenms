@@ -642,4 +642,10 @@ return [
         'success' => 'Successfully added user: :username',
         'wrong-auth' => 'Warning! You cannot log in with this user, because auth is not set to MySQL.',
     ],
+    'maintenance:nvd-cve-scan' => [
+        'description' => 'Scan devices against the NIST NVD for known CVEs affecting their software version',
+        'disabled' => 'NVD CVE scanning is disabled. Enable it by setting :setting to true.',
+        'no_devices' => 'No devices to scan.',
+        'done' => 'NVD CVE scan complete: :scanned device(s) scanned, :vulnerable with known CVEs.',
+    ],
 ];

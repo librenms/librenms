@@ -16,20 +16,71 @@ use LogicException;
 /**
  * Base for v1 resources.
  *
- * Attributes, sorts and filters come from fields(), includes and related links from
- * toRelationships(), and links from the route names, see the jsonApiResource route macro.
- * Every relationship gets a related link, its data is only present when it is included.
- * Included resources are authorized with their own policy's view ability, so a
- * relationship never reveals more than its own endpoint would.
+ * Attributes, sorts and filters come from fields(), includes, related links and their
+ * routes from relationships(), and links from the route names, see the jsonApiResource
+ * route macro. Every relationship gets a related link, its data is only present when it
+ * is included. Included resources are authorized with their own policy's view ability,
+ * so a relationship never reveals more than its own endpoint would.
  */
 abstract class JsonApiResource extends BaseJsonApiResource
 {
+    /**
+     * The model this resource serves, related links look up their parent with its route binding.
+     *
+     * @var class-string<Model>
+     */
+    public static string $model;
+
     /**
      * The resource's attributes, in output order.
      *
      * @return list<Field>
      */
     abstract public function fields(): array;
+
+    /**
+     * The resource's relationships, in output order.
+     *
+     * @return list<Relationship>
+     */
+    public static function relationships(): array
+    {
+        return [];
+    }
+
+    public static function relationship(string $name): Relationship
+    {
+        foreach (static::relationships() as $relationship) {
+            if ($relationship->name === $name) {
+                return $relationship;
+            }
+        }
+
+        throw new LogicException(static::class . " has no $name relationship");
+    }
+
+    /**
+     * The to-one relationships, Laravel loads and includes these.
+     *
+     * @return array<string, class-string<JsonApiResource>>
+     */
+    final public function toRelationships(Request $request): array
+    {
+        $relationships = [];
+        foreach (self::toOneRelationships() as $relationship) {
+            $relationships[$relationship->name] = $relationship->resource;
+        }
+
+        return $relationships;
+    }
+
+    /**
+     * @return list<Relationship>
+     */
+    private static function toOneRelationships(): array
+    {
+        return array_values(array_filter(static::relationships(), fn (Relationship $relationship): bool => ! $relationship->toMany));
+    }
 
     /**
      * Values are resolved lazily, so fields left out by a sparse fieldset are never computed.
@@ -70,7 +121,7 @@ abstract class JsonApiResource extends BaseJsonApiResource
      *
      * @return array<string, Field>
      */
-    public function filters(Request $request): array
+    public function filters(): array
     {
         $model = $this->model();
         $filters = ['id' => Field::attribute('id', $model->getKeyName())];
@@ -78,10 +129,10 @@ abstract class JsonApiResource extends BaseJsonApiResource
             $filters['search'] = Field::attribute('search', 'search');
         }
 
-        foreach ($this->includes($request) as $relation) {
-            $relationship = $model->$relation();
-            if ($relationship instanceof BelongsTo) {
-                $filters[$relation] = Field::attribute($relation, $relationship->getForeignKeyName());
+        foreach (self::toOneRelationships() as $relationship) {
+            $relation = $model->{$relationship->name}();
+            if ($relation instanceof BelongsTo) {
+                $filters[$relationship->name] = Field::attribute($relationship->name, $relation->getForeignKeyName());
             }
         }
 
@@ -99,9 +150,9 @@ abstract class JsonApiResource extends BaseJsonApiResource
      *
      * @return list<string>
      */
-    public function includes(Request $request): array
+    public function includes(): array
     {
-        return array_keys((array) $this->toRelationships($request));
+        return array_column(self::toOneRelationships(), 'name');
     }
 
     protected function model(): Model
@@ -122,58 +173,20 @@ abstract class JsonApiResource extends BaseJsonApiResource
     }
 
     /**
-     * Related resource links, keyed by relationship name. Every relationship has a
-     * related route, such as arp-entries.port.
-     *
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        $links = [];
-        foreach ($this->includes($request) as $relationship) {
-            $links[$relationship] = route('api.v1.' . $this->toType($request) . ".$relationship", $this->model()->getKey());
-        }
-
-        return $links;
-    }
-
-    /**
-     * Whether every record has this to-one relationship. Every v1 model belongs to a
-     * device, so a missing device is a broken record and its related link is not found.
-     * Other missing relationships are empty, null data.
-     */
-    public function isRequired(string $relationship): bool
-    {
-        return $relationship === 'device';
-    }
-
-    /**
-     * @return class-string<JsonApiResource>
-     */
-    public function relatedResource(Request $request, string $relationship): string
-    {
-        $resource = ((array) $this->toRelationships($request))[$relationship] ?? null;
-
-        if (! is_string($resource) || ! is_a($resource, self::class, true)) {
-            throw new LogicException(static::class . " has no $relationship relationship");
-        }
-
-        return $resource;
-    }
-
-    /**
      * @return array<string, mixed>
      */
     protected function resolveResourceRelationshipIdentifiers(JsonApiRequest $request): array
     {
-        $relationships = parent::resolveResourceRelationshipIdentifiers($request);
+        $included = parent::resolveResourceRelationshipIdentifiers($request);
+        $relationships = [];
 
-        foreach ($this->toRelationshipLinks($request) as $name => $url) {
-            $relationships[$name] = ['links' => ['related' => $url], ...$relationships[$name] ?? []];
+        $type = $this->resolveResourceType($request);
+        foreach (static::relationships() as $relationship) {
+            $url = route("api.v1.$type.$relationship->name", $this->model()->getKey());
+            $relationships[$relationship->name] = ['links' => ['related' => $url], ...$included[$relationship->name] ?? []];
         }
 
         // fieldsets select relationships too, Laravel only applies them to attributes
-        $type = $this->resolveResourceType($request);
         if ($this->usesRequestQueryString && $request->hasSparseFieldset($type)) {
             return Arr::only($relationships, $request->sparseFields($type));
         }

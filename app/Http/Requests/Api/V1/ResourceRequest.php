@@ -9,6 +9,7 @@ use App\Http\Resources\Api\V1\ResourceCollection;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
@@ -79,7 +80,7 @@ class ResourceRequest extends FormRequest
         $this->validateIncludes($prototype);
 
         $query->hasAccess($this->user()); // @phpstan-ignore method.notFound (every v1 model has the hasAccess scope)
-        $this->applyFilters($query, $prototype->filters($this));
+        $this->applyFilters($query, $prototype->filters());
         $this->applySorts($query, $prototype->sorts());
 
         $paginator = $query->paginate(
@@ -109,29 +110,34 @@ class ResourceRequest extends FormRequest
     }
 
     /**
-     * The related resource of a to-one relationship, if the user may view both models.
-     * An empty relationship is null data, as JSON:API requires, such as the port of an
-     * entry learned on an unknown or purged port. A missing required relationship, such
-     * as the device of an orphaned port, is not found.
+     * The related resources of a relationship, if the user may view the parent. To-many
+     * relationships are a list of the related resources the user may view. An empty to-one
+     * relationship is null data, as JSON:API requires, such as the port of an entry learned
+     * on an unknown or purged port. A missing required relationship, such as the device of
+     * an orphaned port, is not found.
      *
-     * @param  class-string<JsonApiResource>  $resource  the parent's resource, its toRelationships() names the related resource
+     * @param  class-string<JsonApiResource>  $resource  the parent's resource, its relationships() name the related resource
      */
-    public function related(string $resource, Model $parent, string $relationship): JsonApiResource|JsonResponse
+    public function related(string $resource, Model $parent, string $name): JsonApiResource|ResourceCollection|JsonResponse
     {
         Gate::forUser($this->user())->authorize('view', $parent);
-        $parentResource = new $resource($parent);
-        $relatedResource = $parentResource->relatedResource($this, $relationship);
+        $relationship = $resource::relationship($name);
 
-        $related = $parent->getRelationValue($relationship);
-        if ($related instanceof Model) {
-            return $this->single($relatedResource, $related);
+        if ($relationship->toMany) {
+            return $this->relatedCollection($relationship->resource, $parent->$name());
         }
 
-        if ($parentResource->isRequired($relationship)) {
+        $related = $parent->getRelationValue($name);
+        if ($related instanceof Model) {
+            return $this->single($relationship->resource, $related);
+        }
+
+        if ($relationship->required) {
             abort(404);
         }
 
-        $this->validateIncludes(new $relatedResource($parent->$relationship()->getRelated()));
+        $relatedModel = $relationship->resource::$model;
+        $this->validateIncludes(new $relationship->resource(new $relatedModel));
 
         return response()->json([
             'links' => ['self' => $this->fullUrl()],
@@ -140,9 +146,21 @@ class ResourceRequest extends FormRequest
         ]);
     }
 
+    /**
+     * @param  class-string<JsonApiResource>  $resource
+     * @param  Relation<Model, Model, mixed>  $relation
+     */
+    private function relatedCollection(string $resource, Relation $relation): ResourceCollection
+    {
+        $related = $relation->getRelated();
+        $key = $related->getQualifiedKeyName();
+
+        return $this->collection($resource, $related->newQuery()->whereIn($key, $relation->getQuery()->select($key)));
+    }
+
     private function validateIncludes(JsonApiResource $resource): void
     {
-        $unsupported = array_diff($this->listParameter('include'), $resource->includes($this));
+        $unsupported = array_diff($this->listParameter('include'), $resource->includes());
 
         if ($unsupported) {
             $this->badParameter('include', 'Unsupported include: ' . implode(', ', $unsupported));

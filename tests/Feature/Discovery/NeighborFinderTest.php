@@ -181,6 +181,14 @@ final class NeighborFinderTest extends DBTestCase
                 'Port 2 Gigabit Ethernet' => ['ifIndex' => 2],
             ],
         ],
+        'mr1.neighbor.test' => [
+            'os' => 'merakimr',
+            'sysName' => 'mr1',
+            'ports' => [
+                'wired0' => ['ifIndex' => 1],
+                'wired1' => ['ifIndex' => 2],
+            ],
+        ],
         '172.19.7.15' => [
             'sysName' => 'site1-core',
             'ip' => '172.19.7.15',
@@ -527,6 +535,31 @@ final class NeighborFinderTest extends DBTestCase
             'netgear g port from another model' => [
                 'neighbor' => ['sysName' => 'gs108t', 'sysDescr' => 'Some Other Switch', 'portId' => 'g2', 'portDescr' => 'Port #2'],
                 'device' => 'gs108t.neighbor.test',
+                'port' => null,
+            ],
+            'merakimr eth0 with numeric portId' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '0', 'portDescr' => 'eth0'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired0',
+            ],
+            'merakimr eth0 with Port 0 portId' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => 'Port 0', 'portDescr' => 'eth0'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired0',
+            ],
+            'merakimr eth1 port' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '1', 'portDescr' => 'eth1'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired1',
+            ],
+            'merakimr empty portDescr falls back to Port N' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => 'Port 1', 'portDescr' => ''],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired1',
+            ],
+            'merakimr non-ethernet portDescr does not map to wired' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '0', 'portDescr' => 'wifi0'],
+                'device' => 'mr1.neighbor.test',
                 'port' => null,
             ],
         ];

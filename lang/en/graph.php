@@ -181,6 +181,19 @@ return [
         'processor' => [
             'load' => 'Load %',
         ],
+        'sla' => [
+            'title' => 'SLA #:nr :tag',
+            'loss' => 'Packet loss',
+            'loss_axis' => 'Loss %',
+            'rtt' => 'Round trip time',
+            'min' => 'Minimum',
+            'max' => 'Maximum',
+            'avg' => 'Average',
+            'stddev' => 'Std deviation',
+            'jitter' => 'Jitter',
+            'jitter_rtt' => 'Round trip',
+            'peak_to_peak' => 'Peak to peak',
+        ],
         'uptime' => [
             'uptime' => 'Uptime',
             'days' => 'Days',
