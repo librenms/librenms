@@ -19,7 +19,7 @@ abstract class SlaMetricGraph extends DeviceGraph
 
     protected function isAuthorized(): bool
     {
-        return $this->findSla() !== null && parent::isAuthorized();
+        return $this->findSla() instanceof Sla && parent::isAuthorized();
     }
 
     public function getTitle(): string

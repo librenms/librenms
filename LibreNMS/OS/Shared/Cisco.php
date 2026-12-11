@@ -794,7 +794,7 @@ class Cisco extends OS implements
 
             // Same port-mounted modules, from the live walk. The module itself
             // has no alias mapping; its port parent does.
-            $portModules = $snmpData->filter(function ($ent, $ent_index) use ($snmpData) {
+            $portModules = $snmpData->filter(function ($ent, $ent_index) use ($snmpData): bool {
                 if (! $this->isEntPhysicalClass($ent['entPhysicalClass'] ?? null, 'module', 9)) {
                     return false;
                 }

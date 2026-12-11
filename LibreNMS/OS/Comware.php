@@ -143,7 +143,7 @@ class Comware extends OS implements
                 $this->getDeviceId(),
                 $oids,
                 'h3c-ssid',
-                'ssid-' . substr(sha1((string) $ssid), 0, 12),
+                'ssid-' . substr(sha1($ssid), 0, 12),
                 'SSID: ' . $ssid,
                 $total,
                 1,

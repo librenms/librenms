@@ -142,6 +142,8 @@ class Ray extends OS implements
 
     /**
      * Scale raw SNMP values the same way Wireless::discover() does via fillValue().
+     *
+     * @param  array<string, mixed>  $data
      */
     private function sensorValue(array $data, string $oid, int $multiplier = 1, int $divisor = 1): ?float
     {

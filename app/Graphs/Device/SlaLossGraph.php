@@ -13,6 +13,9 @@ use App\Data\Graphing\SeriesStyle;
  */
 class SlaLossGraph extends SlaMetricGraph
 {
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         $sla = $this->sla();

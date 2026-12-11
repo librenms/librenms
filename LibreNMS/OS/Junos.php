@@ -44,10 +44,10 @@ use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
-use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRsrpDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRsrqDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
+use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\Interfaces\Discovery\SlaDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
@@ -387,7 +387,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      */
     public static function rpmMetrics(array $result): array
     {
-        $us = fn (string $oid) => isset($result[$oid]) ? $result[$oid] / 1000 : null;
+        $us = fn (string $oid): int|float|null => isset($result[$oid]) ? $result[$oid] / 1000 : null;
         $sent = $result['jnxPingLastTestResultSentProbes'] ?? null;
         $responses = $result['jnxPingLastTestResultProbeResponses'] ?? null;
 

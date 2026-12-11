@@ -79,7 +79,7 @@ Schedule::command(MaintenanceFetchRSS::class)
 Schedule::command(MaintenanceNvdCveScan::class)
     ->dailyAt(Time::pseudoRandomBetween('04:00', '04:59'))
     ->onOneServer()
-    ->when(fn () => LibrenmsConfig::get('nvd.enabled') === true)
+    ->when(fn (): bool => LibrenmsConfig::get('nvd.enabled') === true)
     ->appendOutputTo($maintenance_log_file)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:nvd-cve-scan failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
