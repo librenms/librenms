@@ -155,7 +155,6 @@ class ResourceRequest extends FormRequest
         $related = $relation->getRelated();
         $key = $related->getQualifiedKeyName();
 
-        // a subquery, the pivot columns of a BelongsToMany join would clash with the related columns
         return $this->collection($resource, $related->newQuery()->whereIn($key, $relation->getQuery()->select($key)));
     }
 
