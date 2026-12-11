@@ -69,7 +69,7 @@ IF-MIB::ifType.$port->ifIndex ethernetCsmacd",
         );
 
         $port = $port->fresh();
-        $this->assertEquals(IfOperStatus::Up, $port->ifAdminStatus);
-        $this->assertEquals(IfOperStatus::Down, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifAdminStatus);
+        $this->assertSame(IfOperStatus::Down, $port->ifOperStatus);
     }
 }
