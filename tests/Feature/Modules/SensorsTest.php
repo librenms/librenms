@@ -100,7 +100,7 @@ EOT;
         ]);
         DeviceCache::setPrimary($this->device->device_id);
 
-        Process::fake(fn (PendingProcess $process) => in_array('sdr', (array) $process->command)
+        Process::fake(fn (PendingProcess $process): string => in_array('sdr', (array) $process->command)
             ? self::SDR_OUTPUT
             : self::SENSOR_OUTPUT);
     }
@@ -224,7 +224,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
@@ -514,7 +514,7 @@ EOT;
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
             ...$key,
-            ...($labels ? array_filter($label, fn ($value): bool => $value !== null) : []),
+            ...($labels ? array_filter($label, fn (?string $value): bool => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
@@ -656,7 +656,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         return $os;
     }

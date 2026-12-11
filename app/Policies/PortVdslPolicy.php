@@ -44,7 +44,7 @@ class PortVdslPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portVdsl === null || Permissions::canAccessPort($portVdsl->port_id, $user)
+            && (! $portVdsl instanceof PortVdsl || Permissions::canAccessPort($portVdsl->port_id, $user)
                 || ($portVdsl->port !== null && Permissions::canAccessDevice($portVdsl->port->device_id, $user)));
     }
 }

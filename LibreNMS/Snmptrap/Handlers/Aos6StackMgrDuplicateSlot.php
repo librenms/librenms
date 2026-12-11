@@ -41,10 +41,8 @@ class Aos6StackMgrDuplicateSlot implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $slot_nr = $trap->getOidData($trap->findOid('ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrSlotNINumber'));
         $trap->log("Stack member $slot_nr is duplicated.", Severity::Error);

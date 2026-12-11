@@ -78,7 +78,7 @@ class PhpRrd extends Rrdtool
         $arguments = [...$this->daemon(), ...$arguments, ...$this->noOverwrite($rrd)];
         Log::debug("PHPRRD[%gcreate $rrd " . implode(' ', $arguments) . '%n]', ['color' => true]);
 
-        if (! $this->inRrdDir(fn () => rrd_create($rrd->relativePath(), $arguments))) {
+        if (! $this->inRrdDir(fn (): bool => rrd_create($rrd->relativePath(), $arguments))) {
             throw RrdException::parse(rrd_error());
         }
     }

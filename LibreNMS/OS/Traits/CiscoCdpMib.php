@@ -60,7 +60,7 @@ trait CiscoCdpMib
                 managementIp: IP::fromHexString($entry['cdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['cdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor): bool => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor instanceof Neighbor && $neighbor->sysName !== '')
             ->values();
     }
 

@@ -44,6 +44,6 @@ class Ospfv3InstancePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ospfv3Instance === null || Permissions::canAccessDevice($ospfv3Instance->device_id, $user));
+            && (! $ospfv3Instance instanceof Ospfv3Instance || Permissions::canAccessDevice($ospfv3Instance->device_id, $user));
     }
 }

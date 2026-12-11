@@ -45,6 +45,8 @@ class Tachyon extends OS implements
 {
     /**
      * Discover wireless clients.
+     *
+     * @return WirelessSensor[]
      */
     public function discoverWirelessClients(): array
     {

@@ -70,7 +70,7 @@ class ConfigRepository
             $this->loadPreUserConfigDefaults();
             $this->loadAllOsDefinitions();
             $this->loadDB();
-            $this->loadUserConfigFile($this->config);
+            $this->loadUserConfigFile();
             $this->loadPostUserConfigDefaults();
 
             return $this->config;
@@ -92,10 +92,8 @@ class ConfigRepository
 
     /**
      * Load the user config from config.php
-     *
-     * @param  array<string, mixed>  $config  (this should be $this->config)
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
@@ -492,15 +490,11 @@ class ConfigRepository
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault(string $key, $value, $format_values = []): void
+    private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
     }
 

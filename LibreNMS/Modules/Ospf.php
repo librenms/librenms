@@ -55,6 +55,9 @@ class Ospf implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -129,7 +132,7 @@ class Ospf implements Module
             ModuleModelObserver::done();
             $instance_count = $ospf_instances->count();
             Log::info("Total processes: $instance_count");
-            if ($instance_count == 0) {
+            if ($instance_count === 0) {
                 // if there are no instances, don't check for areas, neighbors, and ports
                 continue;
             }
@@ -285,7 +288,7 @@ class Ospf implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery') {
+        if ($type === 'discovery') {
             return null;
         }
 

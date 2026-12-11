@@ -144,9 +144,8 @@ class ADAuthorizationAuthorizer extends MysqlAuthorizer
         $user_id = $this->authLdapSessionCacheGet('userid');
         if (isset($user_id)) {
             return $user_id;
-        } else {
-            $user_id = -1;
         }
+        $user_id = -1;
 
         $attributes = ['objectsid'];
         $search = ldap_search(

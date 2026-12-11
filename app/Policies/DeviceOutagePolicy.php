@@ -38,6 +38,6 @@ class DeviceOutagePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($deviceOutage === null || Permissions::canAccessDevice($deviceOutage->device_id, $user));
+            && (! $deviceOutage instanceof DeviceOutage || Permissions::canAccessDevice($deviceOutage->device_id, $user));
     }
 }

@@ -21,14 +21,14 @@ use App\Facades\LibrenmsConfig;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Laravel;
 
-function get_sensor_rrd_name($device, $sensor)
+function get_sensor_rrd_name($device, $sensor): array
 {
     // For IPMI, sensors tend to change order, and there is no index, so we prefer to use the description as key here.
     if (LibrenmsConfig::getOsSetting($device['os'], 'sensor_descr') || $sensor['poller_type'] == 'ipmi') {
         return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_descr']];
-    } else {
-        return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
     }
+
+    return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
 }
 
 function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
@@ -57,8 +57,8 @@ function c_echo($string, $enabled = true): void
     }
 
     if (Laravel::isCli()) {
-        if (\Illuminate\Support\Facades\Facade::getFacadeApplication() !== null) {
-            \Illuminate\Support\Facades\Log::info($string, ['color' => true, 'nlb' => true]);
+        if (Illuminate\Support\Facades\Facade::getFacadeApplication() !== null) {
+            Illuminate\Support\Facades\Log::info($string, ['color' => true, 'nlb' => true]);
         } else {
             // limited functionality for validate.php
             $search = [
@@ -91,10 +91,10 @@ function c_echo($string, $enabled = true): void
  * @return string Empty if not valid.
  */
 // Fuction is from https://php.net/manual/en/function.inet-ntop.php
-function inet6_ntop($ip)
+function inet6_ntop($ip): string|false
 {
     $l = strlen($ip);
-    if ($l == 4 or $l == 16) {
+    if ($l === 4 or $l === 16) {
         return inet_ntop(pack('A' . $l, $ip));
     }
 
@@ -112,7 +112,7 @@ function format_hostname($device): string
     $hostname_is_ip = IP::isValid($hostname);
     $sysName = empty($device['sysName']) ? $hostname : $device['sysName'];
 
-    return \App\View\SimpleTemplate::parse(empty($device['display']) ? LibrenmsConfig::get('device_display_default', '{{ $hostname }}') : $device['display'], [
+    return App\View\SimpleTemplate::parse(empty($device['display']) ? LibrenmsConfig::get('device_display_default', '{{ $hostname }}') : $device['display'], [
         'hostname' => $hostname,
         'sysName' => $sysName,
         'sysName_fallback' => $hostname_is_ip ? $sysName : $hostname,
@@ -127,9 +127,9 @@ function format_hostname($device): string
  *
  * @param  int  $device_id  ID of device to query ports for
  * @param  bool  $with_statistics  Query port statistics, too. (optional, default false)
- * @return array
+ * @return array<string, mixed[]>
  */
-function get_ports_mapped($device_id, $with_statistics = false)
+function get_ports_mapped($device_id, $with_statistics = false): array
 {
     $ports = [];
     $maps = [
@@ -192,7 +192,7 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
     $key = null;
     if (isset($port[$port_association_mode])) {
         $key = $port[$port_association_mode];
-    } elseif ($port_association_mode == 'ifName' && isset($port['ifDescr'])) {
+    } elseif ($port_association_mode === 'ifName' && isset($port['ifDescr'])) {
         $key = $port['ifDescr']; // port does not have ifName, try ifDescr otherwise ports will break
     }
 
@@ -207,7 +207,7 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function fahrenheit_to_celsius($value, $scale = 'fahrenheit')
+function fahrenheit_to_celsius($value, $scale = 'fahrenheit'): string
 {
     if ($scale === 'fahrenheit') {
         $value = ($value - 32) / 1.8;
@@ -224,7 +224,7 @@ function fahrenheit_to_celsius($value, $scale = 'fahrenheit')
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function celsius_to_fahrenheit($value, $scale = 'celsius')
+function celsius_to_fahrenheit($value, $scale = 'celsius'): string
 {
     if ($scale === 'celsius') {
         $value = ($value * 1.8) + 32;
@@ -241,7 +241,7 @@ function celsius_to_fahrenheit($value, $scale = 'celsius')
  * @param  string  $scale  fahrenheit or celsius
  * @return string (containing a float)
  */
-function kelvin_to_celsius($value, $scale = 'celsius')
+function kelvin_to_celsius($value, $scale = 'celsius'): string
 {
     if ($scale === 'celsius') {
         $value -= 273.15;
@@ -262,7 +262,7 @@ function string_to_float($value): string
  * Converts uW to dBm
  * $value must be positive
  */
-function uw_to_dbm($value)
+function uw_to_dbm($value): int|float|null
 {
     if ($value < 0) {
         return null;
@@ -279,7 +279,7 @@ function uw_to_dbm($value)
  * Converts mW to dBm
  * $value must be positive
  */
-function mw_to_dbm($value)
+function mw_to_dbm($value): int|float|null
 {
     if ($value < 0) {
         return null;
@@ -299,11 +299,14 @@ function set_null(mixed $value, mixed $default = null, ?int $min = null)
 {
     if (! is_numeric($value)) {
         return $default;
-    } elseif (is_nan($value)) {
+    }
+    if (is_nan($value)) {
         return $default;
-    } elseif (is_infinite($value)) {
+    }
+    if (is_infinite($value)) {
         return $default;
-    } elseif (isset($min) && $value < $min) {
+    }
+    if (isset($min) && $value < $min) {
         return $default;
     }
 
@@ -329,7 +332,7 @@ function set_numeric($value, $default = 0)
 /**
  * Converts ieee754 32-bit floating point decimal represenation to decimal
  */
-function ieee754_to_decimal($value)
+function ieee754_to_decimal($value): int|float
 {
     $hex = dechex($value);
     $binary = str_pad(base_convert($hex, 16, 2), 32, '0', STR_PAD_LEFT);
@@ -351,9 +354,8 @@ function ieee754_to_decimal($value)
  *
  * @param  array  $array
  * @param  string|int  $column
- * @return array
  */
-function array_by_column($array, $column)
+function array_by_column($array, $column): array
 {
     return array_combine(array_column($array, $column), $array);
 }

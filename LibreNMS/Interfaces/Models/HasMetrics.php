@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Models;
 
 use App\Data\TimeSeries\MetricIdentity;

@@ -11,10 +11,8 @@ class VeeamSobrOffloadFinished extends VeeamTrap implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $name = $trap->getOidData('VEEAM-MIB::repositoryName');
         $result = $trap->getOidData('VEEAM-MIB::repositoryStatus');

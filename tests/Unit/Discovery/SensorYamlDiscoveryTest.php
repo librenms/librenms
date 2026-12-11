@@ -104,7 +104,7 @@ final class SensorYamlDiscoveryTest extends TestCase
      */
     private function discover(SensorType $type, array $items, array $walked): Collection
     {
-        $items = array_map(fn (array $item) => $item + ['value' => $item['oid']], $items);
+        $items = array_map(fn (array $item): array => $item + ['value' => $item['oid']], $items);
 
         return new SensorYamlDiscoveryDefinition($type)->discover(['data' => $items], [
             'poller_type' => 'snmp',

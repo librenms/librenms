@@ -55,7 +55,7 @@ class OxidizedController extends Controller
             || $devices->has($result['node'] ?? ''));
 
         return response()->json([
-            'results' => array_map(function (array $result) use ($devices) {
+            'results' => array_map(function (array $result) use ($devices): array {
                 $device = $devices->get($result['node'] ?? '');
 
                 return $device

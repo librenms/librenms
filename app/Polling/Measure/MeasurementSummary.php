@@ -29,10 +29,10 @@ namespace App\Polling\Measure;
 class MeasurementSummary
 {
     private int $count = 0;
-    private $duration = 0.0;
+    private float $duration = 0.0;
 
-    private $checkpointCount = 0;
-    private $checkpointDuration = 0.0;
+    private int $checkpointCount = 0;
+    private float $checkpointDuration = 0.0;
 
     public function __construct(private readonly string $type)
     {
@@ -47,6 +47,8 @@ class MeasurementSummary
     /**
      * Get the measurement summary
      * ['count' => #, 'duration' => s]
+     *
+     * @return array<string, mixed>
      */
     public function get(): array
     {

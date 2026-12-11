@@ -303,7 +303,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
-            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex) {
+            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex): ?PortVlan {
                 $baseport = $this->bridgePortFromIfIndex($vpaIfIndex);
 
                 if (! $baseport) {
@@ -440,7 +440,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     public function discoverFdbTable(): Collection
     {
         $fdb = SnmpQuery::walk('ALCATEL-IND1-MAC-ADDRESS-MIB::slMacAddressGblManagement')
-            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac) => $subId == 0
+            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac): ?\App\Models\PortsFdb => $subId == 0
                 ? $this->alcatelFdbEntry($vlan, $mac, (int) $bridgePort, $this->bridgePortIfIndexes())
                 : null)
             ->filter();

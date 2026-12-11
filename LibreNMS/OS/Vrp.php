@@ -102,7 +102,7 @@ class Vrp extends OS implements
         $inventory = $this->discoverBaseEntityPhysical();
 
         // add additional data from Huawei MIBs
-        $extra = \SnmpQuery::walk([
+        $extra = SnmpQuery::walk([
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBoardType',
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
         ])->table(1);
@@ -128,7 +128,7 @@ class Vrp extends OS implements
         $entityToIfIndex = $this->getIfIndexEntPhysicalMap();
 
         // Walk through the MIB table for transceiver information
-        return \SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex) {
+        return SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex): ?Transceiver {
             // Skip inactive transceivers
             if (isset($data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType']) && $data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType'] === 'inactive') {
                 return null;
@@ -516,6 +516,9 @@ class Vrp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         $sensors = [];
@@ -721,7 +724,7 @@ class Vrp extends OS implements
                     if (! empty($vlanArray[$oid])) {
                         $vlansOnPort = StringHelpers::bitsToIndices($vlanArray[$oid]);
                         foreach ($vlansOnPort as $vlanIdOnPort) {
-                            $vlanIdOnPort = ($hilo == 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
+                            $vlanIdOnPort = ($hilo === 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
                             if ($vlans->contains('vlan_vlan', $vlanIdOnPort)) {
                                 $ports->push(new PortVlan([
                                     'vlan' => $vlanIdOnPort,
@@ -843,7 +846,7 @@ class Vrp extends OS implements
      */
     private function mergeVrpBgpSession(array &$sessions, ?string $instance, ?IP $address, array $row): void
     {
-        if ($instance === null || $address === null) {
+        if ($instance === null || ! $address instanceof IP) {
             return;
         }
 

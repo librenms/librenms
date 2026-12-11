@@ -94,7 +94,7 @@ if (! empty($entPhysical)) {
     }
 
     if (! empty($db_states)) {
-        \App\Models\EntityState::whereIn('entity_state_id', array_column($db_states, 'entity_state_id'))->delete();
+        EntityState::whereIn('entity_state_id', array_column($db_states, 'entity_state_id'))->delete();
     }
 
     $progress->end();

@@ -44,7 +44,7 @@ class PortVlanPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portVlan === null || Permissions::canAccessDevice($portVlan->device_id, $user)
+            && (! $portVlan instanceof PortVlan || Permissions::canAccessDevice($portVlan->device_id, $user)
                 || Permissions::canAccessPort($portVlan->port_id, $user));
     }
 }

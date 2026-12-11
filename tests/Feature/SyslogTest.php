@@ -67,6 +67,9 @@ final class SyslogTest extends DBTestCase
         $this->processor = new Processor;
     }
 
+    /**
+     * @param  array<string, mixed>  $resultDelta
+     */
     private function createExpected(string $line, array $resultDelta): Entry
     {
         [$host, $facility, $priority, $level, $tag, $timestamp, , $program] = explode('||', trim($line));

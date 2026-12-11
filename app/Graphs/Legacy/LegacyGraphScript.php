@@ -94,7 +94,7 @@ final readonly class LegacyGraphScript
             }
         }
 
-        if ($port === null && ($scope['port'] ?? null) instanceof Port) {
+        if (! $port instanceof Port && ($scope['port'] ?? null) instanceof Port) {
             $port = $scope['port'];
         }
 

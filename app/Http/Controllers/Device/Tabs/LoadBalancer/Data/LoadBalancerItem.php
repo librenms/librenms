@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LoadBalancerItem.php
  *
@@ -28,7 +30,7 @@ namespace App\Http\Controllers\Device\Tabs\LoadBalancer\Data;
 
 use LibreNMS\Enum\Severity;
 
-class LoadBalancerItem
+readonly class LoadBalancerItem
 {
     /**
      * @param  int  $id  the id graphs of this item use
@@ -40,16 +42,16 @@ class LoadBalancerItem
      * @param  array<string, int|float>  $sortValues  values to sort columns by when their text does not sort, by column key
      */
     public function __construct(
-        public readonly int $id,
-        public readonly string $name,
-        public readonly Severity $severity,
-        public readonly string $status,
-        public readonly ?string $address = null,
-        public readonly ?string $pool = null,
-        public readonly ?int $poolId = null,
-        public readonly array $columns = [],
-        public readonly array $details = [],
-        public readonly array $sortValues = [],
+        public int $id,
+        public string $name,
+        public Severity $severity,
+        public string $status,
+        public ?string $address = null,
+        public ?string $pool = null,
+        public ?int $poolId = null,
+        public array $columns = [],
+        public array $details = [],
+        public array $sortValues = [],
     ) {
     }
 }

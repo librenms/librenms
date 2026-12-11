@@ -166,12 +166,12 @@ class BitsGraphTest extends TestCase
         $this->port->update(['port_descr_speed' => '100M/20M']);
 
         $hidden = $this->graphOptions()->thresholds;
-        $this->assertSame([20000000.0, 100000000.0], array_map(fn ($threshold) => $threshold->value, $hidden));
-        $this->assertSame([false, false], array_map(fn ($threshold) => $threshold->shown, $hidden));
-        $this->assertSame([false, true], array_map(fn ($threshold) => $threshold->invert, $hidden), 'the out speed is a limit of the inverted series');
+        $this->assertSame([20000000.0, 100000000.0], array_map(fn (\App\Data\Graphing\Threshold $threshold): float => $threshold->value, $hidden));
+        $this->assertSame([false, false], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->shown, $hidden));
+        $this->assertSame([false, true], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->invert, $hidden), 'the out speed is a limit of the inverted series');
 
         LibrenmsConfig::set('graphs.port_speed_zoom', true);
-        $this->assertSame([true, true], array_map(fn ($threshold) => $threshold->shown, $this->graphOptions()->thresholds));
+        $this->assertSame([true, true], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->shown, $this->graphOptions()->thresholds));
     }
 
     public function test_one_port_speed_is_a_mirrored_threshold(): void

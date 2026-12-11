@@ -26,7 +26,7 @@ abstract class AbstractSeriesGraph extends AbstractGraph
     {
         $device = $this->getPageContext()->device;
 
-        return $device === null ? [] : [$device->device_id];
+        return ! $device instanceof \App\Models\Device ? [] : [$device->device_id];
     }
 
     protected function options(): GraphOptions

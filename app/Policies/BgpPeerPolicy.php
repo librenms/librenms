@@ -45,7 +45,7 @@ class BgpPeerPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($bgpPeer === null || Permissions::canAccessDevice($bgpPeer->device_id, $user));
+            && (! $bgpPeer instanceof BgpPeer || Permissions::canAccessDevice($bgpPeer->device_id, $user));
     }
 
     /**

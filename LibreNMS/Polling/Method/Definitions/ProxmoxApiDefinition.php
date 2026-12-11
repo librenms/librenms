@@ -11,6 +11,9 @@ final class ProxmoxApiDefinition extends PollingMethodDefinition
         return 'fa-cubes';
     }
 
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
         return [

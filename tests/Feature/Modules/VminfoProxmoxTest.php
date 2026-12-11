@@ -37,6 +37,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::preventStrayRequests();
         config(['app.key' => 'base64:' . base64_encode(random_bytes(32))]); // secret data is encrypted
 
         $this->device = Device::factory()->create(['os' => 'generic', 'hostname' => 'pve.example.com']);
@@ -134,7 +135,6 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
 
     public function testDiscoverySkipsTheAgentAndKeepsTheGuestOsWhileTheVmIsLocked(): void
     {
-        Http::preventStrayRequests();
         $this->fakeApi('backup');
         $vm = $this->createVmOn($this->device, self::CLUSTER, 100);
         $vm->update(['vmwVmGuestOS' => 'Arch Linux']);
@@ -150,7 +150,6 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
 
     public function testPollingSkipsTheAgentAndRecordsHostMetricsWhileTheVmIsLocked(): void
     {
-        Http::preventStrayRequests();
         $this->fakeApi('snapshot');
         $this->createVm('proxmox', 100, 'web');
         $written = [];
@@ -221,7 +220,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
-            self::API . 'cluster/resources?type=vm' => Http::response(null, 403),
+            self::API . 'nodes/localhost/qemu?full=1' => Http::response(null, 403),
         ]);
         $this->createVm('proxmox', 100, 'web');
 
@@ -693,7 +692,8 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
     {
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
-            self::API . 'cluster/resources?type=vm' => Http::response(null, 500),
+            self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
+            self::API . 'nodes/localhost/qemu?full=1' => Http::response(null, 500),
         ]);
         $this->device->update(['os' => 'linux']);
         LibrenmsConfig::set('enable_libvirt', true);

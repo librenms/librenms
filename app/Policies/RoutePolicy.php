@@ -38,7 +38,7 @@ class RoutePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($route === null || Permissions::canAccessDevice($route->device_id, $user)
+            && (! $route instanceof Route || Permissions::canAccessDevice($route->device_id, $user)
                 || Permissions::canAccessPort($route->port_id, $user));
     }
 }

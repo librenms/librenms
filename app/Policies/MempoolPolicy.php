@@ -40,7 +40,7 @@ class MempoolPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mempool === null || Permissions::canAccessDevice($mempool->device_id, $user));
+            && (! $mempool instanceof Mempool || Permissions::canAccessDevice($mempool->device_id, $user));
     }
 
     /**

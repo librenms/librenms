@@ -38,7 +38,7 @@ class Ipv6NetworkPolicy
      */
     public function view(User $user, ?Ipv6Network $ipv6Network = null): bool
     {
-        if ($ipv6Network === null) {
+        if (! $ipv6Network instanceof Ipv6Network) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

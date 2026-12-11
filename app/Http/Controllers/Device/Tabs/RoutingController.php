@@ -37,7 +37,7 @@ class RoutingController extends Controller implements DeviceTab
 {
     public function visible(Device $device): bool
     {
-        return ! empty(RoutingTabs::getRoutingTabs($device));
+        return RoutingTabs::hasAny($device);
     }
 
     public function slug(): string
@@ -77,10 +77,9 @@ class RoutingController extends Controller implements DeviceTab
 
         $options = $request->query();
 
-        $routingTabs = RoutingTabs::getRoutingTabs($device);
-        $tabKeys = array_keys($routingTabs);
+        $firstTab = RoutingTabs::firstTab($device);
 
-        $proto = $request->string('proto')->value() ?: $request->string('section')->value() ?: $tabKeys[0] ?? 'cef';
+        $proto = $request->string('proto')->value() ?: $request->string('section')->value() ?: $firstTab ?? 'cef';
 
         // Map any legacy names if needed (e.g. ipsec_tunnels -> ipsec-tunnels)
         $protoNormalized = str_replace('_', '-', $proto);
@@ -91,8 +90,8 @@ class RoutingController extends Controller implements DeviceTab
             return redirect()->route('device.routing.' . $protoNormalized, array_merge(['device' => $device], $queryParams));
         }
 
-        if (! empty($tabKeys) && Route::has('device.routing.' . $tabKeys[0])) {
-            return redirect()->route('device.routing.' . $tabKeys[0], array_merge(['device' => $device], $queryParams));
+        if ($firstTab !== null && Route::has('device.routing.' . $firstTab)) {
+            return redirect()->route('device.routing.' . $firstTab, array_merge(['device' => $device], $queryParams));
         }
 
         return redirect()->route('device.routing.cef', array_merge(['device' => $device], $queryParams));

@@ -57,8 +57,6 @@ class Plugins
 
     /**
      * Start loading active plugins
-     *
-     * @return bool
      */
     public static function start(): bool
     {
@@ -97,9 +95,8 @@ class Plugins
      *
      * @param  string  $file  Full path and filename of plugin
      * @param  string  $pluginName  Plugin name without any namespace
-     * @return object|null
      */
-    public static function load($file, $pluginName)
+    public static function load($file, $pluginName): ?object
     {
         chdir(LibrenmsConfig::get('install_dir') . '/html');
         $plugin = self::getInstance($file, $pluginName);
@@ -108,7 +105,7 @@ class Plugins
             $class = $plugin::class;
             $hooks = get_class_methods($class);
 
-            foreach ((array) $hooks as $hookName) {
+            foreach ($hooks as $hookName) {
                 if ($hookName[0] != '_') {
                     self::$plugins[$hookName][] = $plugin;
                 }
@@ -126,9 +123,8 @@ class Plugins
      *
      * @param  string  $file
      * @param  string  $pluginName
-     * @return object|null
      */
-    private static function getInstance($file, $pluginName)
+    private static function getInstance($file, $pluginName): ?object
     {
         $ns_prefix = 'LibreNMS\\Plugins\\';
         $ns_psr4 = $ns_prefix . $pluginName . '\\' . $pluginName;
@@ -157,7 +153,6 @@ class Plugins
      * Get all plugins implementing a specific hook.
      *
      * @param  string  $hook  Name of the hook to get count for
-     * @return int|bool
      */
     public static function countHooks($hook): int|bool
     {
@@ -165,9 +160,9 @@ class Plugins
         self::start();
         if (! empty(self::$plugins[$hook])) {
             return count(self::$plugins[$hook]);
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     /**
@@ -177,7 +172,7 @@ class Plugins
      * @param  array|false  $params  Optional array of parameters for hook
      * @return string
      */
-    public static function call($hook, $params = false)
+    public static function call($hook, $params = false): string|false
     {
         chdir(LibrenmsConfig::get('install_dir') . '/html');
         self::start();
@@ -212,8 +207,6 @@ class Plugins
 
     /**
      * Get count of hooks.
-     *
-     * @return int
      */
     public static function count(): int
     {

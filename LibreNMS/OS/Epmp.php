@@ -553,6 +553,9 @@ class Epmp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @param  array<string, mixed>  $entry
+     */
     private function formatSubscriberLabel(string $index, array $entry): string
     {
         $hostname = trim((string) ($entry['connectedSTAClickTHostName'] ?? ''));

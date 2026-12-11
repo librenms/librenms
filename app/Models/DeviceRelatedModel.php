@@ -39,7 +39,7 @@ class DeviceRelatedModel extends BaseModel
 
     // ---- Query Scopes ----
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): \Illuminate\Database\Eloquent\Builder
     {
         return $this->hasDeviceAccess($query, $user);
     }

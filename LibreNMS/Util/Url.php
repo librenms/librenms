@@ -147,7 +147,7 @@ class Url
 
         $contents .= '</div><br />';
 
-        foreach ((array) $graphs as $entry) {
+        foreach ($graphs as $entry) {
             $graph = $entry['graph'] ?? 'unknown';
             $graphhead = $entry['text'] ?? 'unknown';
             $contents .= '<div class="overlib-box">';
@@ -211,7 +211,8 @@ class Url
 
         if (! $overlib) {
             return $content;
-        } elseif (Gate::allows('view', $port)) {
+        }
+        if (Gate::allows('view', $port)) {
             return self::overlibLink($url ?? route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]), $text, $content, self::portLinkDisplayClass($port));
         }
 
@@ -343,7 +344,7 @@ class Url
         return $output;
     }
 
-    public static function overlibContent($graph_array, $text)
+    public static function overlibContent($graph_array, $text): string
     {
         $overlib_content = '<div class=overlib><span class=overlib-text>' . addslashes(e($text)) . '</span><br />';
 
@@ -388,11 +389,7 @@ class Url
         return '<img class="graph-image ' . $class . '" width="' . $width . '" height="' . $height . '" src="' . route('graph', $vars) . '">';
     }
 
-    /**
-     * @param  Device  $device
-     * @return string
-     */
-    private static function deviceLinkDisplayClass($device)
+    private static function deviceLinkDisplayClass(Device $device): string
     {
         return match ($device->getDeviceStatus()) {
             DeviceStatus::Disabled => 'list-device-disabled',
@@ -407,7 +404,6 @@ class Url
      * Get html class for a port using ifAdminStatus and ifOperStatus
      *
      * @param  Port  $port
-     * @return string
      */
     public static function portLinkDisplayClass($port): string
     {
@@ -425,8 +421,7 @@ class Url
     /**
      * Get html class for a sensor
      *
-     * @param  \App\Models\Sensor  $sensor
-     * @return string
+     * @param  Sensor  $sensor
      */
     public static function sensorLinkDisplayClass($sensor): string
     {
@@ -486,7 +481,6 @@ class Url
      * parse a legacy path (one without ? or &)
      *
      * @param  string  $path
-     * @return ParameterBag
      */
     public static function parseLegacyPath($path): ParameterBag
     {
@@ -573,7 +567,7 @@ class Url
         return $vars;
     }
 
-    private static function escapeBothQuotes($string)
+    private static function escapeBothQuotes(string $string): string
     {
         return str_replace(["'", '"'], "\'", $string);
     }

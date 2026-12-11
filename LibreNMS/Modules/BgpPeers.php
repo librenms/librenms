@@ -77,6 +77,9 @@ class BgpPeers implements Module
         return ['ports', 'vrf', 'ipv4-addresses', 'ipv6-addresses'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

@@ -37,8 +37,7 @@ class Git
 {
     use RuntimeClassCache;
 
-    /** @var string */
-    private $install_dir;
+    private string|bool $install_dir;
 
     public function __construct(int $cache = 0)
     {
@@ -70,7 +69,7 @@ class Git
 
     public function binaryExists(): bool
     {
-        return $this->cacheGet('binaryExists', fn () => $this->run('version', [])->isSuccessful());
+        return $this->cacheGet('binaryExists', fn (): bool => $this->run('version', [])->isSuccessful());
     }
 
     public function tag(): string
@@ -126,7 +125,7 @@ class Git
      */
     public function isOfficialCommits(): bool
     {
-        return $this->cacheGet('isOfficialCommits', function () {
+        return $this->cacheGet('isOfficialCommits', function (): bool {
             if (! $this->isAvailable()) {
                 return false;
             }
@@ -188,7 +187,7 @@ class Git
 
     private function headCommit(): array
     {
-        return $this->cacheGet('headCommit', function () {
+        return $this->cacheGet('headCommit', function (): array {
             if (! $this->isAvailable()) {
                 return [];
             }

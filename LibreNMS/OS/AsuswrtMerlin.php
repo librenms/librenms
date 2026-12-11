@@ -78,7 +78,7 @@ class AsuswrtMerlin extends OS implements
      * stats - boolean, flag denoting that statistics are to be retrieved (min, max, avg)
      * NOTE: system and stats are assumed to be mutually exclusive (at least for now!)
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     private function getSensorData(WirelessSensorType $type, string $query = '', bool $system = false, bool $stats = false): array
     {
@@ -118,7 +118,7 @@ class AsuswrtMerlin extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         return $this->getSensorData(WirelessSensorType::Clients, '', true, false);
     }
@@ -129,7 +129,7 @@ class AsuswrtMerlin extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         return $this->getSensorData(WirelessSensorType::Frequency, '', false, false);
     }
@@ -140,7 +140,7 @@ class AsuswrtMerlin extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         return $this->getSensorData(WirelessSensorType::NoiseFloor, '', false, false);
     }
@@ -148,8 +148,6 @@ class AsuswrtMerlin extends OS implements
     /**
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessRate(): array
     {
@@ -162,10 +160,8 @@ class AsuswrtMerlin extends OS implements
     /**
      * Discover wireless snr. This is in dB. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessSNR()
+    public function discoverWirelessSNR(): array
     {
         return $this->getSensorData(WirelessSensorType::Snr, '', false, true);
     }

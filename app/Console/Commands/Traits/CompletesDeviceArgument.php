@@ -13,7 +13,7 @@ trait CompletesDeviceArgument
      */
     public function completeArgument(string $name, ?string $value, mixed $previous = null): array|false
     {
-        if ($name == 'device spec') {
+        if ($name === 'device spec') {
             return Device::query()
                 ->when($value, fn ($query) => $query->where('hostname', 'like', "$value%"))
                 ->orderBy('hostname')

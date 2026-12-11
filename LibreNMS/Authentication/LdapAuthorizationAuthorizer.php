@@ -137,7 +137,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
         $roles = [];
 
         $escaped_membername = ldap_escape((string) $this->getMembername($username), '', LDAP_ESCAPE_FILTER);
-        $group_cns = array_map(fn ($g) => ldap_escape((string) $g, '', LDAP_ESCAPE_FILTER), array_keys(LibrenmsConfig::get('auth_ldap_groups', [])));
+        $group_cns = array_map(fn (int|string $g): string => ldap_escape((string) $g, '', LDAP_ESCAPE_FILTER), array_keys(LibrenmsConfig::get('auth_ldap_groups', [])));
 
         // Find all defined groups $username is in
         $filter = '(&(|(cn=' . implode(')(cn=', $group_cns) . '))(' . LibrenmsConfig::get('auth_ldap_groupmemberattr') . '=' . $escaped_membername . '))';
@@ -193,9 +193,8 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
             // no user or guest user, don't allow
             if ($guest_username) {
                 throw new AuthenticationException();
-            } else {
-                throw new AuthenticationException('Guest login allowed.');
             }
+            throw new AuthenticationException('Guest login allowed.');
         }
 
         $this->authLdapSessionCacheSet('userid', $user_id);
@@ -243,8 +242,6 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
      * Get the full dn with auth_ldap_prefix and auth_ldap_suffix
      *
      * @internal
-     *
-     * @return string
      */
     protected function getFullDn(string $username): string
     {

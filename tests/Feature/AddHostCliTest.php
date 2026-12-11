@@ -45,8 +45,7 @@ final class AddHostCliTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    /** @var string */
-    private $hostName = 'testHost';
+    private string $hostName = 'testHost';
 
     #[TestDox('CLI SNMP v1')]
     public function testCLIsnmpV1(): void

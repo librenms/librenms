@@ -96,8 +96,10 @@ class PageLinks extends Component
             ];
         }
 
+        $attribs = $device->attribs->pluck('attrib_value', 'attrib_type');
+
         // Web
-        $http_port = $device->attribs->firstWhere('attrib_type', 'override_device_http_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_http_port')->attrib_value : '';
+        $http_port = isset($attribs['override_device_http_port']) ? ':' . $attribs['override_device_http_port'] : '';
         $device_links['web'] = [
             'icon' => 'fa-globe',
             'url' => 'https://' . $device->hostname . $http_port,
@@ -121,7 +123,7 @@ class PageLinks extends Component
         }
 
         // SSH
-        $ssh_port = $device->attribs->firstWhere('attrib_type', 'override_device_ssh_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_ssh_port')->attrib_value : '';
+        $ssh_port = isset($attribs['override_device_ssh_port']) ? ':' . $attribs['override_device_ssh_port'] : '';
         $ssh_url = LibrenmsConfig::get('gateone.server')
             ? LibrenmsConfig::get('gateone.server') . '?ssh=ssh://' . (LibrenmsConfig::get('gateone.use_librenms_user') ? Auth::user()->username . '@' : '') . $device['hostname'] . '&location=' . $device['hostname']
             : 'ssh://' . $device->hostname . $ssh_port;
@@ -133,7 +135,7 @@ class PageLinks extends Component
         ];
 
         // Telnet
-        $telnet_port = $device->attribs->firstWhere('attrib_type', 'override_device_telnet_port') ? ':' . $device->attribs->firstWhere('attrib_type', 'override_device_telnet_port')->attrib_value : '';
+        $telnet_port = isset($attribs['override_device_telnet_port']) ? ':' . $attribs['override_device_telnet_port'] : '';
         $device_links['telnet'] = [
             'icon' => 'fa-terminal',
             'url' => 'telnet://' . $device->hostname . $telnet_port,
@@ -141,7 +143,7 @@ class PageLinks extends Component
             'external' => false,
         ];
 
-        if (Gate::allows('debug', \App\Models\Device::class)) {
+        if (Gate::allows('debug', Device::class)) {
             $device_links['capture'] = [
                 'icon' => 'fa-bug',
                 'url' => route('device.capture', ['device' => $device]),

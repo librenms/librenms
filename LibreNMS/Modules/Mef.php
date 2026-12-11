@@ -27,6 +27,9 @@ class Mef implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -39,7 +42,7 @@ class Mef implements Module
     {
         $mefs = $os->discoverMef();
 
-        if ($mefs === null) {
+        if (! $mefs instanceof \Illuminate\Support\Collection) {
             return;
         }
 
@@ -93,7 +96,7 @@ class Mef implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type != 'discovery') {
+        if ($type !== 'discovery') {
             return null;
         }
 
