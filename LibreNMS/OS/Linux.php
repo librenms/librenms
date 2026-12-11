@@ -46,8 +46,10 @@ class Linux extends Shared\Unix implements VminfoDiscovery
 {
     // NOTE: Only Linux specific stuff should go here, most things should be in Unix
 
-    use VminfoVmware, VminfoXcpNg {
+    use VminfoVmware {
         VminfoVmware::discoverVmInfo as discoverVmwareVminfo;
+    }
+    use VminfoXcpNg {
         VminfoXcpNg::discoverVmInfo as discoverXcpNgVminfo;
     }
 

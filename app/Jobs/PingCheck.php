@@ -44,7 +44,10 @@ use LibreNMS\Enum\PollingMethodType;
 
 class PingCheck implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /** @var Collection<string, Device> List of devices keyed by hostname */
     private Collection $devices;
