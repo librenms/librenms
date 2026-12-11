@@ -139,7 +139,10 @@ class PortsController extends TableController
         ];
 
         if ($this->withDiscards($request)) {
-            array_push($select, 'ports_statistics.ifInDiscards_delta', 'ports_statistics.ifOutDiscards_delta', 'ports_statistics.ifInDiscards', 'ports_statistics.ifOutDiscards');
+            $select[] = 'ports_statistics.ifInDiscards_delta';
+            $select[] = 'ports_statistics.ifOutDiscards_delta';
+            $select[] = 'ports_statistics.ifInDiscards';
+            $select[] = 'ports_statistics.ifOutDiscards';
         }
 
         if (array_key_exists('secondsIfLastChange', Arr::wrap($request->input('sort')))) {

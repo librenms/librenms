@@ -67,20 +67,28 @@ readonly class RrdOptionsBuilder
         if ($params->imageFormat === ImageFormat::Svg) {
             $options[] = '--imgformat=SVG';
             if ($params->width < self::MEDIUM) {
-                array_push($options, '-m', 0.75, '-R', 'light');
+                $options[] = '-m';
+                $options[] = 0.75;
+                $options[] = '-R';
+                $options[] = 'light';
             }
         }
 
         // set up fonts
         $font = LibrenmsConfig::get('mono_font');
-        array_push($options, '--font', 'TITLE:' . $this->fontSize . ':' . $font);
-        array_push($options, '--font', 'LEGEND:' . $this->fontSize . ':' . $font);
-        array_push($options, '--font', 'AXIS:' . ($this->fontSize - 1) . ':' . $font);
-        array_push($options, '--font-render-mode', 'normal');
+        $options[] = '--font';
+        $options[] = 'TITLE:' . $this->fontSize . ':' . $font;
+        $options[] = '--font';
+        $options[] = 'LEGEND:' . $this->fontSize . ':' . $font;
+        $options[] = '--font';
+        $options[] = 'AXIS:' . ($this->fontSize - 1) . ':' . $font;
+        $options[] = '--font-render-mode';
+        $options[] = 'normal';
 
         // set up colors
         foreach ($this->colors() as $name => $color) {
-            array_push($options, '-c', $name . '#' . $color);
+            $options[] = '-c';
+            $options[] = $name . '#' . $color;
         }
 
         // remove all text, height is too small
@@ -123,10 +131,12 @@ readonly class RrdOptionsBuilder
             $rigid ??= true;
         }
         if ($min !== null) {
-            array_push($options, '-l', $min);
+            $options[] = '-l';
+            $options[] = $min;
         }
         if ($max !== null) {
-            array_push($options, '-u', $max);
+            $options[] = '-u';
+            $options[] = $max;
         }
         if ($rigid) {
             $options[] = '--rigid';
@@ -146,12 +156,14 @@ readonly class RrdOptionsBuilder
             $options[] = '--alt-y-grid';
         }
         if ($graph->base !== null) {
-            array_push($options, '--base', $graph->base);
+            $options[] = '--base';
+            $options[] = $graph->base;
         }
         // rrdtool axis formats have no SI prefix, so axes with a unit show plain values
         $unitsExponent = $graph->unitsExponent ?? ($graph->axisUnit === null ? null : 0);
         if ($unitsExponent !== null) {
-            array_push($options, '--units-exponent', $unitsExponent);
+            $options[] = '--units-exponent';
+            $options[] = $unitsExponent;
         }
         if ($graph->logarithmic) {
             $options[] = '--logarithmic';
@@ -169,7 +181,8 @@ readonly class RrdOptionsBuilder
             array_push($options, '--left-axis-format', $this->escape($leftAxisFormat));
         }
         if ($graph->unitsLength !== null) {
-            array_push($options, '--units-length', $graph->unitsLength);
+            $options[] = '--units-length';
+            $options[] = $graph->unitsLength;
         }
         if ($graph->verticalLabel !== null) {
             array_push($options, '--vertical-label', $this->escape($graph->verticalLabel));
