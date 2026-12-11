@@ -799,7 +799,7 @@ class IRCBot
         if ($params[0] > 1) {
             $num = $params[0];
         }
-        if (strlen($params[1]) > 0) {
+        if ((string) $params[1] !== '') {
             $hostname = preg_replace("/[^A-z0-9\.\-]/", '', $params[1]);
         }
 
