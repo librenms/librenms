@@ -513,7 +513,7 @@ function maintenance_device(Request $request): JsonResponse
         return api_error(400, 'Duration not provided');
     }
 
-    empty($data['notes']) ? $notes = '' : $notes = $data['notes'];
+    $notes = empty($data['notes']) ? '' : $data['notes'];
     $title = $data['title'] ?? $device->display;
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
