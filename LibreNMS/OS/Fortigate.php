@@ -200,7 +200,7 @@ class Fortigate extends OS implements
      */
     private function wtpStationCounts(): array
     {
-        $response = SnmpQuery::cache()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount');
+        $response = SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount');
 
         return $response->hasConnectionError() ? [] : $response->values();
     }
