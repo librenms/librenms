@@ -1,4 +1,7 @@
 os: nxos
+nvd:
+    vendor: cisco
+    product: nx-os
 group: cisco
 text: 'Cisco NX-OS'
 type: network

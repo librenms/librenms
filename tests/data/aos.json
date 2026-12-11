@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "aos",
                     "type": "network",
-                    "serial": null,
+                    "serial": "J478A256",
                     "icon": "alcatellucent.svg"
                 }
             ]

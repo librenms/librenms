@@ -13,10 +13,13 @@ use App\Models\IsisAdjacency;
 use App\Models\Location;
 use App\Models\Port;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use JsonSchema\Validator;
@@ -101,6 +104,7 @@ final class ApiV1Test extends DBTestCase
             ['/devices', $this->getJson('/api/v1/devices?page[size]=0', $headers)->assertBadRequest()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=2', $headers)->assertOk()],
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
+            ['/devices/{device}/groups', $this->getJson("/api/v1/devices/$port->device_id/groups", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
             ['/devices', $this->getJson('/api/v1/devices?include=location', $headers)->assertOk()],
@@ -131,6 +135,46 @@ final class ApiV1Test extends DBTestCase
                 array_keys($response->json('data.attributes')),
                 "Documented attributes for $schema"
             );
+        }
+    }
+
+    /**
+     * Relationship routes come from the resources, the specification test covers their paths.
+     */
+    public function testRelationshipsMatchTheirRoutesAndModels(): void
+    {
+        $request = Request::create('/');
+        $relationships = 0;
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (! $route->named('api.v1.*') || ! isset($route->defaults['relationship'])) {
+                continue;
+            }
+
+            $resource = $route->defaults['resource'];
+            $relationship = $resource::relationship($route->defaults['relationship']);
+            $parent = new $resource::$model;
+            $relation = $parent->{$relationship->name}();
+            $description = $resource . ' ' . $relationship->name;
+            $relationships++;
+
+            $this->assertSame('api.v1.' . new $resource($parent)->toType($request) . ".$relationship->name", $route->getName(), "Route name of $description");
+            $this->assertInstanceOf($relationship->resource::$model, $relation->getRelated(), "Related model of $description");
+            $this->assertSame($relationship->toMany, ! $relation instanceof BelongsTo && ! $relation instanceof HasOne, "Cardinality of $description");
+        }
+
+        $this->assertGreaterThan(0, $relationships);
+    }
+
+    public function testEveryResourceSetsItsModel(): void
+    {
+        foreach (glob(app_path('Http/Resources/Api/V1/*Resource.php')) as $file) {
+            $resource = 'App\\Http\\Resources\\Api\\V1\\' . basename($file, '.php');
+            if (new \ReflectionClass($resource)->isAbstract()) {
+                continue;
+            }
+
+            $this->assertTrue(isset($resource::$model), "$resource sets \$model");
         }
     }
 
