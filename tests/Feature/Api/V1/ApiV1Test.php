@@ -104,6 +104,7 @@ final class ApiV1Test extends DBTestCase
             ['/devices', $this->getJson('/api/v1/devices?page[size]=0', $headers)->assertBadRequest()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=2', $headers)->assertOk()],
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
+            ['/devices/{device}/groups', $this->getJson("/api/v1/devices/$port->device_id/groups", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
             ['/devices', $this->getJson('/api/v1/devices?include=location', $headers)->assertOk()],

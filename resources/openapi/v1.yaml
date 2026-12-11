@@ -212,17 +212,17 @@ paths:
       tags: [Device Groups]
       operationId: listDeviceGroups
       summary: List device groups
-      description: |
+      description: &deviceGroupCollectionDescription |
         Returns the device groups visible to the token's user: every group with the view all
         permission, otherwise groups with a device the user can view and groups without
         devices. Supported filter fields are `id`, `search`, `name`, and `groupType`.
-      parameters:
+      parameters: &deviceGroupCollectionParameters
         - $ref: '#/components/parameters/DeviceGroupFields'
         - $ref: '#/components/parameters/DeviceGroupSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses:
+      responses: &deviceGroupCollectionResponses
         '200':
           description: A page of device groups.
           content:
@@ -276,6 +276,16 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /devices/{device}/groups:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    get:
+      tags: [Devices]
+      operationId: listDeviceDeviceGroups
+      summary: List a device's groups
+      description: *deviceGroupCollectionDescription
+      parameters: *deviceGroupCollectionParameters
+      responses: *deviceGroupCollectionResponses
   /locations:
     get:
       tags: [Locations]
@@ -1140,6 +1150,11 @@ components:
                     type: { type: string, const: locations }
                     id: { $ref: '#/components/schemas/ResourceId' }
             ports:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            groups:
               type: object
               required: [links]
               properties:

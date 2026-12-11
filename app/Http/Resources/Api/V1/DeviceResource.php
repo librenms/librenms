@@ -63,6 +63,7 @@ class DeviceResource extends JsonApiResource
         return [
             Relationship::toOne('location', LocationResource::class),
             Relationship::toMany('ports', PortResource::class),
+            Relationship::toMany('groups', DeviceGroupResource::class),
         ];
     }
 }
