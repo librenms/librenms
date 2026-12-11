@@ -2904,7 +2904,7 @@
                     "ipv6_address": "fc44:0005:0024:0000:0000:0000:0000:0098",
                     "ipv6_compressed": "fc44:5:24::98",
                     "ipv6_prefixlen": 120,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "manual",
                     "context_name": "",
                     "ipv6_network": "fc44:5:24::/120",
                     "ifIndex": 9
@@ -2913,7 +2913,7 @@
                     "ipv6_address": "fd00:0001:0254:0000:0000:0000:0000:0098",
                     "ipv6_compressed": "fd00:1:254::98",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "manual",
                     "context_name": "",
                     "ipv6_network": "fd00:1:254::/64",
                     "ifIndex": 10
@@ -2922,7 +2922,7 @@
                     "ipv6_address": "fe80:0000:0000:0000:2ec8:1bff:fe97:041b",
                     "ipv6_compressed": "fe80::2ec8:1bff:fe97:41b",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "linklayer",
                     "context_name": "",
                     "ipv6_network": null,
                     "ifIndex": 7
@@ -2931,7 +2931,7 @@
                     "ipv6_address": "fe80:0000:0000:0000:2ec8:1bff:fe97:041b",
                     "ipv6_compressed": "fe80::2ec8:1bff:fe97:41b",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "linklayer",
                     "context_name": "",
                     "ipv6_network": null,
                     "ifIndex": 8
@@ -2940,7 +2940,7 @@
                     "ipv6_address": "fe80:0000:0000:0000:2ec8:1bff:fe97:041b",
                     "ipv6_compressed": "fe80::2ec8:1bff:fe97:41b",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "linklayer",
                     "context_name": "",
                     "ipv6_network": null,
                     "ifIndex": 9
@@ -2949,7 +2949,7 @@
                     "ipv6_address": "fe80:0000:0000:0000:2ec8:1bff:fe97:041b",
                     "ipv6_compressed": "fe80::2ec8:1bff:fe97:41b",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "linklayer",
                     "context_name": "",
                     "ipv6_network": null,
                     "ifIndex": 10
@@ -2958,7 +2958,7 @@
                     "ipv6_address": "fe80:0000:0000:0000:2ec8:1bff:fe97:041c",
                     "ipv6_compressed": "fe80::2ec8:1bff:fe97:41c",
                     "ipv6_prefixlen": 64,
-                    "ipv6_origin": "other",
+                    "ipv6_origin": "linklayer",
                     "context_name": "",
                     "ipv6_network": null,
                     "ifIndex": 2
