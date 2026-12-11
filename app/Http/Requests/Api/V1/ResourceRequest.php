@@ -9,6 +9,7 @@ use App\Http\Resources\Api\V1\ResourceCollection;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
@@ -79,7 +80,7 @@ class ResourceRequest extends FormRequest
         $this->validateIncludes($prototype);
 
         $query->hasAccess($this->user()); // @phpstan-ignore method.notFound (every v1 model has the hasAccess scope)
-        $this->applyFilters($query, $prototype->filters($this));
+        $this->applyFilters($query, $prototype->filters());
         $this->applySorts($query, $prototype->sorts());
 
         $paginator = $query->paginate(
@@ -123,11 +124,7 @@ class ResourceRequest extends FormRequest
         $relationship = $resource::relationship($name);
 
         if ($relationship->toMany) {
-            $relation = $parent->$name();
-            $key = $relation->getRelated()->getQualifiedKeyName();
-
-            return $this->collection($relationship->resource, $relation->getRelated()->newQuery()
-                ->whereIn($key, $relation->getQuery()->select($key)));
+            return $this->relatedCollection($relationship->resource, $parent->$name());
         }
 
         $related = $parent->getRelationValue($name);
@@ -139,7 +136,8 @@ class ResourceRequest extends FormRequest
             abort(404);
         }
 
-        $this->validateIncludes(new $relationship->resource($parent->$name()->getRelated()));
+        $relatedModel = $relationship->resource::$model;
+        $this->validateIncludes(new $relationship->resource(new $relatedModel));
 
         return response()->json([
             'links' => ['self' => $this->fullUrl()],
@@ -148,9 +146,22 @@ class ResourceRequest extends FormRequest
         ]);
     }
 
+    /**
+     * @param  class-string<JsonApiResource>  $resource
+     * @param  Relation<Model, Model, mixed>  $relation
+     */
+    private function relatedCollection(string $resource, Relation $relation): ResourceCollection
+    {
+        $related = $relation->getRelated();
+        $key = $related->getQualifiedKeyName();
+
+        // a subquery, the pivot columns of a BelongsToMany join would clash with the related columns
+        return $this->collection($resource, $related->newQuery()->whereIn($key, $relation->getQuery()->select($key)));
+    }
+
     private function validateIncludes(JsonApiResource $resource): void
     {
-        $unsupported = array_diff($this->listParameter('include'), $resource->includes($this));
+        $unsupported = array_diff($this->listParameter('include'), $resource->includes());
 
         if ($unsupported) {
             $this->badParameter('include', 'Unsupported include: ' . implode(', ', $unsupported));

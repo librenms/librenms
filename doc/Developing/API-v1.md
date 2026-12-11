@@ -61,9 +61,6 @@ public static function relationships(): array
 }
 ```
 
-Mark a to-one relationship that every record has with `->required()`, such as a
-port's device.
-
 Controllers hand the resource class to `ResourceRequest`:
 
 ```php
@@ -147,8 +144,8 @@ result with `php artisan route:list --path=api/v1`.
   included with `include`. A to-many relationship is not includable, its related
   link is a paginated endpoint such as `/devices/{id}/ports`.
 - An empty to-one relationship is `200` with null data, such as the port of an entry
-  learned on an unknown port. A missing `required()` relationship is a `404`: every
-  model belongs to a device, so a missing device is a broken record.
+  learned on an unknown port. A missing `required()` relationship is a `404`, such
+  as a port's device: a missing device is a broken record.
 - Included resources are authorized with their own policy, so a relationship
   never shows a record its own endpoint would refuse.
 

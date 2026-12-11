@@ -7,7 +7,7 @@ use App\Models\DeviceGroup;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\DeviceGroup
+ * @mixin DeviceGroup
  */
 class DeviceGroupResource extends JsonApiResource
 {

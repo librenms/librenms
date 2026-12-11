@@ -67,13 +67,19 @@ abstract class JsonApiResource extends BaseJsonApiResource
     final public function toRelationships(Request $request): array
     {
         $relationships = [];
-        foreach (static::relationships() as $relationship) {
-            if (! $relationship->toMany) {
-                $relationships[$relationship->name] = $relationship->resource;
-            }
+        foreach (self::toOneRelationships() as $relationship) {
+            $relationships[$relationship->name] = $relationship->resource;
         }
 
         return $relationships;
+    }
+
+    /**
+     * @return list<Relationship>
+     */
+    private static function toOneRelationships(): array
+    {
+        return array_values(array_filter(static::relationships(), fn (Relationship $relationship): bool => ! $relationship->toMany));
     }
 
     /**
@@ -115,7 +121,7 @@ abstract class JsonApiResource extends BaseJsonApiResource
      *
      * @return array<string, Field>
      */
-    public function filters(Request $request): array
+    public function filters(): array
     {
         $model = $this->model();
         $filters = ['id' => Field::attribute('id', $model->getKeyName())];
@@ -123,10 +129,10 @@ abstract class JsonApiResource extends BaseJsonApiResource
             $filters['search'] = Field::attribute('search', 'search');
         }
 
-        foreach ($this->includes($request) as $relation) {
-            $relationship = $model->$relation();
-            if ($relationship instanceof BelongsTo) {
-                $filters[$relation] = Field::attribute($relation, $relationship->getForeignKeyName());
+        foreach (self::toOneRelationships() as $relationship) {
+            $relation = $model->{$relationship->name}();
+            if ($relation instanceof BelongsTo) {
+                $filters[$relationship->name] = Field::attribute($relationship->name, $relation->getForeignKeyName());
             }
         }
 
@@ -144,9 +150,9 @@ abstract class JsonApiResource extends BaseJsonApiResource
      *
      * @return list<string>
      */
-    public function includes(Request $request): array
+    public function includes(): array
     {
-        return array_keys($this->toRelationships($request));
+        return array_column(self::toOneRelationships(), 'name');
     }
 
     protected function model(): Model

@@ -7,7 +7,7 @@ use App\Models\Ipv4Mac;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\Ipv4Mac
+ * @mixin Ipv4Mac
  */
 class ArpEntryResource extends JsonApiResource
 {

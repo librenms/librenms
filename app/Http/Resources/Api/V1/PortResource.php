@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
- * @mixin \App\Models\Port
+ * @mixin Port
  */
 class PortResource extends JsonApiResource
 {

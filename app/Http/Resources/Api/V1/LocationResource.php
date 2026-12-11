@@ -7,7 +7,7 @@ use App\Models\Location;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\Location
+ * @mixin Location
  */
 class LocationResource extends JsonApiResource
 {

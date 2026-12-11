@@ -15,15 +15,15 @@ use Illuminate\Http\JsonResponse;
 class RelationshipController extends Controller
 {
     /**
-     * @param  string  $key  the parent's route key
-     * @param  class-string<JsonApiResource>  $resource  the parent's resource, a route default
-     * @param  string  $relationship  the relationship name, a route default
+     * @param  string  $key  the parent's route key, the resource and relationship are route defaults
      */
-    public function __invoke(ResourceRequest $request, string $key, string $resource, string $relationship): JsonApiResource|ResourceCollection|JsonResponse
+    public function __invoke(ResourceRequest $request, string $key): JsonApiResource|ResourceCollection|JsonResponse
     {
+        /** @var class-string<JsonApiResource> $resource */
+        $resource = $request->route('resource');
         $parent = (new $resource::$model)->resolveRouteBinding($key)
             ?? throw (new ModelNotFoundException)->setModel($resource::$model, [$key]);
 
-        return $request->related($resource, $parent, $relationship);
+        return $request->related($resource, $parent, $request->route('relationship'));
     }
 }

@@ -7,7 +7,7 @@ use App\Models\IsisAdjacency;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\IsisAdjacency
+ * @mixin IsisAdjacency
  */
 class IsisAdjacencyResource extends JsonApiResource
 {

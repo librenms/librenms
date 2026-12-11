@@ -7,7 +7,7 @@ use App\Models\Device;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\Device
+ * @mixin Device
  */
 class DeviceResource extends JsonApiResource
 {

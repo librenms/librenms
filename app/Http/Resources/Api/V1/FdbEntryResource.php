@@ -7,7 +7,7 @@ use App\Models\PortsFdb;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\PortsFdb
+ * @mixin PortsFdb
  */
 class FdbEntryResource extends JsonApiResource
 {
