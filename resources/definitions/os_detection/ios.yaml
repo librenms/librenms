@@ -1,5 +1,5 @@
 os: ios
-cpe:
+nvd:
     vendor: cisco
     product: ios
 group: cisco

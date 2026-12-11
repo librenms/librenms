@@ -1,5 +1,5 @@
 os: fortigate
-cpe:
+nvd:
     vendor: fortinet
     product: fortios
 text: 'Fortinet Fortigate'

@@ -1,5 +1,5 @@
 os: ocnos
-cpe:
+nvd:
     part: a
     vendor: ipinfusion
     product: ocnos

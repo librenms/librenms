@@ -1,5 +1,5 @@
 os: nxos
-cpe:
+nvd:
     vendor: cisco
     product: nx-os
 group: cisco

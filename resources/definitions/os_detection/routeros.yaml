@@ -1,5 +1,5 @@
 os: routeros
-cpe:
+nvd:
     vendor: mikrotik
     product: routeros
 text: 'Mikrotik RouterOS'

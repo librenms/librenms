@@ -1,5 +1,5 @@
 os: panos
-cpe:
+nvd:
     vendor: paloaltonetworks
     product: pan-os
 text: PanOS

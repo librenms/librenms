@@ -83,7 +83,7 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 mib_dir: juniper
 ```
 
-`cpe`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
+`nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
 up known CVEs for a device's version. See
 [CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
 feature. Set it only when the OS corresponds to a product in the
@@ -96,7 +96,7 @@ network OS under `a` (for example IP Infusion OcNOS is
 `cpe:2.3:a:ipinfusion:ocnos`), and the wrong part matches no records.
 
 ```yaml
-cpe:
+nvd:
     vendor: cisco
     product: ios
 ```
