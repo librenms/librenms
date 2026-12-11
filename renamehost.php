@@ -36,7 +36,7 @@ if ($argv[1] && $argv[2]) {
     } catch (HostRenameException $e) {
         echo $e->getMessage() . PHP_EOL;
         exit(1);
-    } catch (\Throwable) {
+    } catch (Throwable) {
         echo "Device failed to be renamed\n";
         exit(1);
     }

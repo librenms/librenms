@@ -445,7 +445,7 @@ function add_device(Request $request): JsonResponse
 
         $device = $creator->getDevice();
         $creator->execute();
-    } catch (LibreNMS\Exceptions\HostExistsException|LibreNMS\Exceptions\HostUnreachableException|\LibreNMS\Exceptions\SnmpVersionUnsupportedException|LibreNMS\Exceptions\MissingSecretException $e) {
+    } catch (LibreNMS\Exceptions\HostExistsException|LibreNMS\Exceptions\HostUnreachableException|LibreNMS\Exceptions\SnmpVersionUnsupportedException|LibreNMS\Exceptions\MissingSecretException $e) {
         return api_error(400, $e->getMessage());
     } catch (Exception $e) {
         report($e);
