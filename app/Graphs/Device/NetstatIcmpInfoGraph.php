@@ -13,6 +13,9 @@ class NetstatIcmpInfoGraph extends DeviceGraph
         return __('graph.device.netstat_icmp_info.title', ['device' => $this->device()->display]);
     }
 
+    /**
+     * @return array<string, \App\Data\Graphing\DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('netstats-icmp');

@@ -12,6 +12,9 @@ class NetstatIpForwardGraph extends DeviceGraph
         return __('graph.device.netstat_ip_forward.title', ['device' => $this->device()->display]);
     }
 
+    /**
+     * @return \App\Data\Graphing\DataSeries[]
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('netstats-ip_forward');

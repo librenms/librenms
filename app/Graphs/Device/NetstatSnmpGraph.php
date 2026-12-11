@@ -13,6 +13,9 @@ class NetstatSnmpGraph extends DeviceGraph
         return __('graph.device.netstat_snmp.title', ['device' => $this->device()->display]);
     }
 
+    /**
+     * @return array<string, \App\Data\Graphing\DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('netstats-snmp');
