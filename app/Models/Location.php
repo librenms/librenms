@@ -26,6 +26,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,6 +38,7 @@ use LibreNMS\Util\Dns;
  */
 class Location extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $fillable = ['location', 'lat', 'lng'];
@@ -165,6 +167,14 @@ class Location extends BaseModel
             ->where(fn (Builder $query): Builder => $query
                 ->whereIn('locations.id', Device::query()->reachableBy($user)->select('devices.location_id'))
                 ->orWhereDoesntHave('devices')));
+    }
+
+    /**
+     * The v1 API search filter: the location name.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['location'], $query, $value, $config);
     }
 
     public function scopeInDeviceGroup($query, $deviceGroup)
