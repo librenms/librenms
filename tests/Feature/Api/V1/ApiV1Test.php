@@ -158,7 +158,7 @@ final class ApiV1Test extends DBTestCase
             $description = $resource . ' ' . $relationship->name;
             $relationships++;
 
-            $this->assertSame('api.v1.' . (new $resource($parent))->toType($request) . ".$relationship->name", $route->getName(), "Route name of $description");
+            $this->assertSame('api.v1.' . new $resource($parent)->toType($request) . ".$relationship->name", $route->getName(), "Route name of $description");
             $this->assertInstanceOf($relationship->resource::$model, $relation->getRelated(), "Related model of $description");
             $this->assertSame($relationship->toMany, ! $relation instanceof BelongsTo && ! $relation instanceof HasOne, "Cardinality of $description");
         }
