@@ -583,11 +583,7 @@ class IRCBot
 
     private function doAuth(): bool
     {
-        if ($this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick)) {
-            return true;
-        }
-
-        return false;
+        return $this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick);
     }
 
     //end doAuth()
