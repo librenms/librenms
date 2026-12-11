@@ -105,7 +105,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
      */
     public function pollMempools(EloquentCollection $mempools): EloquentCollection
     {
-        return empty($this->meminfo) ? new EloquentCollection : $mempools->each($this->fill(...));
+        return $this->meminfo === [] ? new EloquentCollection : $mempools->each($this->fill(...));
     }
 
     /**

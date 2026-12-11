@@ -147,7 +147,7 @@ class QueryBuilderParser implements \JsonSerializable
      */
     public function toSql(bool $expand = true): ?string
     {
-        if (empty($this->builder) || ! array_key_exists('condition', $this->builder)) {
+        if ($this->builder === [] || ! array_key_exists('condition', $this->builder)) {
             return null;
         }
 
