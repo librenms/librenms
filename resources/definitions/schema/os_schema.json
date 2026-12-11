@@ -81,7 +81,7 @@
         "icon": {
             "type": "string"
         },
-        "cpe": {
+        "nvd": {
             "description": "Maps this OS to an NVD CPE vendor:product so CVEs can be looked up for a device's version. part defaults to 'o' (operating system).",
             "type": "object",
             "properties": {
