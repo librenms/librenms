@@ -49,11 +49,13 @@ class NetSnmpOptions
         }
 
         if ($config->timeout > 0 && $config->timeout != 1) {
-            array_push($cmd, '-t', (string) $config->timeout);
+            $cmd[] = '-t';
+            $cmd[] = (string) $config->timeout;
         }
 
         if ($config->retries !== 5) {
-            array_push($cmd, '-r', (string) $config->retries);
+            $cmd[] = '-r';
+            $cmd[] = (string) $config->retries;
         }
 
         $transport = $config->transport;
@@ -182,7 +184,8 @@ class NetSnmpOptions
             };
 
             if ($context) {
-                array_push($auth, '-n', $context);
+                $auth[] = '-n';
+                $auth[] = $context;
             }
 
             return $auth;

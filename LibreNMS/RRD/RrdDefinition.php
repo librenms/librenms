@@ -139,7 +139,8 @@ class RrdDefinition implements \Stringable
 
         $arguments = [];
         foreach (array_keys($sources) as $source) {
-            array_push($arguments, '--source', $source);
+            $arguments[] = '--source';
+            $arguments[] = $source;
         }
 
         return [...$arguments, ...$dataSources];

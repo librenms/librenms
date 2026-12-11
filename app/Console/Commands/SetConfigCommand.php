@@ -92,7 +92,7 @@ class SetConfigCommand extends LnmsCommand
                 return 2;
             }
 
-            array_push($sub_data, $value);
+            $sub_data[] = $value;
             $value = $sub_data;
         }
 

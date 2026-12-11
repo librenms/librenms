@@ -61,84 +61,66 @@ $stat_vars = [
 ];
 
 if (LibrenmsConfig::get('apps.oslv_monitor.linux_pg_memory_stats')) {
-    array_push(
-        $stat_vars,
-        'pgactivate',
-        'pgdeactivate',
-        'pglazyfree',
-        'pglazyfreed',
-        'pgrefill',
-        'pgscan',
-        'pgscan_direct',
-        'pgscan_khugepaged',
-        'pgscan_kswapd',
-        'pgsteal',
-        'pgsteal_direct',
-        'pgsteal_khugepaged',
-        'pgsteal_kswapd'
-    );
+    $stat_vars[] = 'pgactivate';
+    $stat_vars[] = 'pgdeactivate';
+    $stat_vars[] = 'pglazyfree';
+    $stat_vars[] = 'pglazyfreed';
+    $stat_vars[] = 'pgrefill';
+    $stat_vars[] = 'pgscan';
+    $stat_vars[] = 'pgscan_direct';
+    $stat_vars[] = 'pgscan_khugepaged';
+    $stat_vars[] = 'pgscan_kswapd';
+    $stat_vars[] = 'pgsteal';
+    $stat_vars[] = 'pgsteal_direct';
+    $stat_vars[] = 'pgsteal_khugepaged';
+    $stat_vars[] = 'pgsteal_kswapd';
 }
 if (LibrenmsConfig::get('apps.oslv_monitor.misc_linux_memory_stats')) {
-    array_push(
-        $stat_vars,
-        'anon',
-        'file',
-        'kernel',
-        'kernel_stack',
-        'pagetables',
-        'sec_pagetables',
-        'percpu',
-        'vmalloc',
-        'shmem',
-        'file_mapped',
-        'file_dirty',
-        'file_writeback',
-        'swapcached',
-        'anon_thp',
-        'file_thp',
-        'shmem_thp',
-        'inactive_anon',
-        'active_anon',
-        'slab_reclaimable',
-        'slab_unreclaimable',
-        'slab',
-    );
+    $stat_vars[] = 'anon';
+    $stat_vars[] = 'file';
+    $stat_vars[] = 'kernel';
+    $stat_vars[] = 'kernel_stack';
+    $stat_vars[] = 'pagetables';
+    $stat_vars[] = 'sec_pagetables';
+    $stat_vars[] = 'percpu';
+    $stat_vars[] = 'vmalloc';
+    $stat_vars[] = 'shmem';
+    $stat_vars[] = 'file_mapped';
+    $stat_vars[] = 'file_dirty';
+    $stat_vars[] = 'file_writeback';
+    $stat_vars[] = 'swapcached';
+    $stat_vars[] = 'anon_thp';
+    $stat_vars[] = 'file_thp';
+    $stat_vars[] = 'shmem_thp';
+    $stat_vars[] = 'inactive_anon';
+    $stat_vars[] = 'active_anon';
+    $stat_vars[] = 'slab_reclaimable';
+    $stat_vars[] = 'slab_unreclaimable';
+    $stat_vars[] = 'slab';
 }
 if (LibrenmsConfig::get('apps.oslv_monitor.zswap_size')) {
-    array_push(
-        $stat_vars,
-        'zswap',
-        'zswapped',
-    );
+    $stat_vars[] = 'zswap';
+    $stat_vars[] = 'zswapped';
 }
 if (LibrenmsConfig::get('apps.oslv_monitor.zswap_activity')) {
-    array_push(
-        $stat_vars,
-        'zswpin',
-        'zswpout',
-        'zswpwb',
-    );
+    $stat_vars[] = 'zswpin';
+    $stat_vars[] = 'zswpout';
+    $stat_vars[] = 'zswpwb';
 }
 if (LibrenmsConfig::get('apps.oslv_monitor.workingset_stats')) {
-    array_push(
-        $stat_vars,
-        'workingset_refault_anon',
-        'workingset_refault_file',
-        'workingset_activate_anon',
-        'workingset_activate_file',
-        'workingset_restore_anon',
-        'workingset_restore_file',
-        'workingset_nodereclaim',
-    );
+    $stat_vars[] = 'workingset_refault_anon';
+    $stat_vars[] = 'workingset_refault_file';
+    $stat_vars[] = 'workingset_activate_anon';
+    $stat_vars[] = 'workingset_activate_file';
+    $stat_vars[] = 'workingset_restore_anon';
+    $stat_vars[] = 'workingset_restore_file';
+    $stat_vars[] = 'workingset_nodereclaim';
 }
 if (LibrenmsConfig::get('apps.oslv_monitor.thp_activity')) {
-    array_push(
-        $stat_vars,
-        'thp_fault_alloc',
-        'thp_collapse_alloc',
-        'thp_swpout',
-        'thp_swpout_fallback',
-    );
+    $stat_vars[] = 'thp_fault_alloc';
+    $stat_vars[] = 'thp_collapse_alloc';
+    $stat_vars[] = 'thp_swpout';
+    $stat_vars[] = 'thp_swpout_fallback';
 }
 
 $gauge_rrd_def = RrdDefinition::make()

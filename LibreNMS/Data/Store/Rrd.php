@@ -377,7 +377,7 @@ class Rrd extends BaseDatastore
                 $filename = basename((string) $rrd, '.rrd');
                 $entry = explode($separator, $filename, 4 + $offset)[3 + $offset];
                 if ($entry) {
-                    array_push($entries, $entry);
+                    $entries[] = $entry;
                 }
             }
         }
