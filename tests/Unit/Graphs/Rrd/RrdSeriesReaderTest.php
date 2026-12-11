@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -40,7 +42,7 @@ class RrdSeriesReaderTest extends TestCase
             'DEF:ds1avg=localhost/traffic.rrd:out:AVERAGE', 'XPORT:ds1avg:ds1avg',
             'DEF:ds1min=localhost/traffic.rrd:out:MIN', 'XPORT:ds1min:ds1min',
             'DEF:ds1max=localhost/traffic.rrd:out:MAX', 'XPORT:ds1max:ds1max',
-        ])->andReturn(array_map(fn (array $values) => array_combine([1200, 1500, 1800], $values), [
+        ])->andReturn(array_map(fn (array $values): array => array_combine([1200, 1500, 1800], $values), [
             'ds0avg' => [2.0, null, 4.0], 'ds0min' => [1.0, null, 3.0], 'ds0max' => [3.0, null, 5.0],
             'ds1avg' => [20.0, null, 40.0], 'ds1min' => [10.0, null, 30.0], 'ds1max' => [30.0, null, 50.0],
         ]));
@@ -61,7 +63,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_rrdtool_converts_values_to_the_units_of_the_series(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, 6) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, 6) === [
             'DEF:ds0avgraw=localhost/traffic.rrd:bytes:AVERAGE', 'CDEF:ds0avg=ds0avgraw,8,*', 'XPORT:ds0avg:ds0avg',
             'DEF:ds0minraw=localhost/traffic.rrd:low:MIN', 'CDEF:ds0min=ds0minraw,8,*', 'XPORT:ds0min:ds0min',
             'DEF:ds0maxraw=localhost/traffic.rrd:bytes:MAX', 'CDEF:ds0max=ds0maxraw,8,*', 'XPORT:ds0max:ds0max',
@@ -85,7 +87,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_a_formula_has_only_its_average(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, 6) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, 6) === [
             'DEF:ds0avg0f=localhost/traffic.rrd:xmt:AVERAGE', 'DEF:ds0avg1f=localhost/traffic.rrd:rcv:AVERAGE',
             'CDEF:ds0avg=ds0avg0f,ds0avg1f,-', 'XPORT:ds0avg:ds0avg',
         ]))->andReturn(['ds0avg' => [1200 => 1.0]]);
@@ -97,7 +99,7 @@ class RrdSeriesReaderTest extends TestCase
 
     public function test_a_sum_adds_up_the_averages_of_its_series_that_have_data(): void
     {
-        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options) => array_slice($options, -2) === [
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, -2) === [
             'CDEF:ds2avg=ds1avg,ds0avg,ds1avg,ADDNAN,ADDNAN', 'XPORT:ds2avg:ds2avg',
         ]))->andReturn([
             'ds0avg' => [1200 => 1.0], 'ds0min' => [1200 => 1.0], 'ds0max' => [1200 => 1.0],
@@ -120,7 +122,7 @@ class RrdSeriesReaderTest extends TestCase
     public function test_rrdtool_is_asked_for_at_least_its_minimum_of_rows(): void
     {
         $this->backend->shouldReceive('xport')->once()
-            ->with(Mockery::on(fn (array $options) => array_slice($options, 4, 2) === ['--maxrows', '10']))
+            ->with(Mockery::on(fn (array $options): bool => array_slice($options, 4, 2) === ['--maxrows', '10']))
             ->andReturn([]);
 
         $data = $this->reader()->read(['in' => new DataSeries($this->metric, 'in', 'In')], 1000, 1900, 1);

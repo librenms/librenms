@@ -43,7 +43,7 @@ class YamlDiscoveryField
         public readonly int|string|null $default = null,
         public readonly ?\Closure $callback = null,
     ) {
-        $this->should_poll = fn (YamlDiscoveryDefinition $def) => false;
+        $this->should_poll = fn (YamlDiscoveryDefinition $def): bool => false;
     }
 
     public function calculateValue(array $yaml, array $data, string $index, int $count): void

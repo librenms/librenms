@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NeighborFinderTest.php
  *
@@ -593,7 +595,7 @@ final class NeighborFinderTest extends DBTestCase
         $foundDevice = $finder->findDevice($neighbor);
         $this->assertSame($device, $foundDevice?->hostname, 'Found the wrong device');
 
-        $foundPort = $foundDevice ? $finder->findPort($neighbor, $foundDevice) : null;
+        $foundPort = $foundDevice instanceof Device ? $finder->findPort($neighbor, $foundDevice) : null;
         $this->assertSame($port, $foundPort?->ifName, 'Found the wrong port');
     }
 

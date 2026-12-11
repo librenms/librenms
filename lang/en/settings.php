@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php. Remove it from config.php to enable this field.',
@@ -828,6 +830,9 @@ return [
             ],
             'ports-stack' => [
                 'description' => 'Ports Stack',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
             ],
             'processors' => [
                 'description' => 'Processors',
@@ -1891,6 +1896,10 @@ return [
             ],
             'xdsl' => [
                 'description' => 'xDSL',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
             ],
             'ports-ethernet-stats' => [
                 'description' => 'Ethernet Statistics',

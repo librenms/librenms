@@ -871,9 +871,9 @@ These settings enable and disable the additional port statistics.
 
 ```bash
 lnms config:set enable_ports_junoseatmvp false
-lnms config:set enable_ports_poe false
 ```
 
+PoE ports are found by the `ports-poe` discovery module and their statistics are collected by the `ports-poe` poller module, see [Discovery Support](Discovery%20Support.md) and [Poller Support](Poller%20Support.md).
 Ethernet statistics are collected by the `ports-ethernet-stats` poller module, see [Poller Support](Poller%20Support.md).
 
 ## Port Group

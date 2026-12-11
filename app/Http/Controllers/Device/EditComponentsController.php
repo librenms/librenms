@@ -25,7 +25,7 @@ class EditComponentsController
             'components' => $device->components()
                 ->orderBy('type')->orderBy('label')
                 ->get(['id', 'type', 'label', 'status', 'disabled', 'ignore'])
-                ->map(fn (Component $component) => [
+                ->map(fn (Component $component): array => [
                     'id' => $component->id,
                     'type' => $component->type,
                     'label' => $component->label,
@@ -51,7 +51,7 @@ class EditComponentsController
         foreach ($device->components()->whereIn('id', array_keys($settings))->get() as $component) {
             $component->fill($settings[$component->id]);
             if ($component->isDirty()) {
-                $changes = collect($component->getDirty())->map(fn ($value, $key) => "$key => $value")->implode(', ');
+                $changes = collect($component->getDirty())->map(fn ($value, $key): string => "$key => $value")->implode(', ');
                 $component->save();
                 Eventlog::log("Component $component->id has been modified: $changes", $device->device_id, 'component', Severity::Notice, $component->id);
                 $updated++;

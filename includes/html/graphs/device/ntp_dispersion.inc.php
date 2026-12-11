@@ -33,7 +33,7 @@ foreach ($components as $array) {
 
     if (Rrd::checkRrdExists($rrd_filename)) {
         // Grab a color from the array.
-        $color = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$count", \App\Facades\LibrenmsConfig::get('graph_colours.oranges.' . ($count - 7)));
+        $color = App\Facades\LibrenmsConfig::get("graph_colours.mixed.$count", App\Facades\LibrenmsConfig::get('graph_colours.oranges.' . ($count - 7)));
 
         $rrd_options[] = 'DEF:DS' . $count . '=' . $rrd_filename . ':dispersion:AVERAGE';
         $rrd_options[] = 'LINE1.25:DS' . $count . '#' . $color . ':' . str_pad(substr((string) $array['peer'], 0, 15), 15);

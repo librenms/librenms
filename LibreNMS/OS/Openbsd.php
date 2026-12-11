@@ -40,7 +40,7 @@ class Openbsd extends Unix implements OSPolling
 {
     public function pollOS(DataStorageInterface $datastore): void
     {
-        $oids = \SnmpQuery::get([
+        $oids = SnmpQuery::get([
             'OPENBSD-PF-MIB::pfStateCount.0',
             'OPENBSD-PF-MIB::pfStateSearches.0',
             'OPENBSD-PF-MIB::pfStateInserts.0',
@@ -129,7 +129,7 @@ class Openbsd extends Unix implements OSPolling
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Current, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('openbsd-sensors', SensorType::Current, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverOpenbsdSensors(): Collection
     {
         $sensors = new Collection;
@@ -138,7 +138,7 @@ class Openbsd extends Unix implements OSPolling
             'OPENBSD-SENSORS-MIB::sensorDescr',
             'OPENBSD-SENSORS-MIB::sensorValue',
             'OPENBSD-SENSORS-MIB::sensorType',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         foreach ($data as $index => $entry) {
             $value = $entry['OPENBSD-SENSORS-MIB::sensorValue'] ?? null;

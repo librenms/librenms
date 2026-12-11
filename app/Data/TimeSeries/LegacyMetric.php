@@ -8,7 +8,7 @@ namespace App\Data\TimeSeries;
 final readonly class LegacyMetric
 {
     /**
-     * @param  array<string, string>  $tags  the name of each tag that was stored, by its name in the identity. The hostname was added by the datastores.
+     * @param  array<string, string>  $tags  the name of each tag that was stored, by its tag or label name in the identity. The hostname was added by the datastores.
      * @param  list<string>|null  $rrdName  the parts of the rrd file name, {tag} is the value of a tag of the identity. Null when the file was named after the measurement.
      */
     public function __construct(
@@ -19,14 +19,17 @@ final readonly class LegacyMetric
     }
 
     /**
-     * @return array<string, scalar>
+     * Legacy tags were filled from tags and labels alike
+     *
+     * @return array<string, scalar|null>
      */
     public function tagsOf(MetricIdentity $metric): array
     {
+        $values = $metric->tags + $metric->labels;
         $tags = [];
         foreach ($this->tags as $name => $legacyName) {
-            if (isset($metric->tags[$name])) {
-                $tags[$legacyName] = $metric->tags[$name];
+            if (array_key_exists($name, $values)) {
+                $tags[$legacyName] = $values[$name];
             }
         }
 

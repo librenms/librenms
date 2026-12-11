@@ -267,7 +267,7 @@ class Rrdtool implements RrdBackendInterface
      */
     protected function formatValues(array $values): string
     {
-        return implode(':', array_map(fn ($v) => is_numeric($v) ? $v : 'U', $values));
+        return implode(':', array_map(fn (int|float|string|null $v): float|int|string => is_numeric($v) ? $v : 'U', $values));
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // https://www.iana.org/assignments/bgp-parameters/bgp-parameters.xhtml#bgp-parameters-3
 return [
     'error_codes' => [

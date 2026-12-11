@@ -33,8 +33,6 @@ class Config
 {
     /**
      * Get the config setting definitions
-     *
-     * @return array
      */
     public static function getDefinitions(): array
     {
@@ -46,7 +44,6 @@ class Config
      *
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public static function get($key, $default = null): mixed
     {
@@ -73,7 +70,6 @@ class Config
      * @param  string  $key  Name of setting to fetch
      * @param  string  $global_prefix  specify where the global setting lives in the global config
      * @param  mixed  $default  will be returned if the setting is not set on the device or globally
-     * @return mixed
      */
     public static function getDeviceSetting($device, $key, $global_prefix = null, $default = null): mixed
     {
@@ -86,7 +82,6 @@ class Config
      * @param  string  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public static function getOsSetting($os, $key, $default = null): mixed
     {
@@ -102,7 +97,6 @@ class Config
      * @param  string  $key  period separated config variable name
      * @param  string  $global_prefix  prefix for global setting
      * @param  array  $default  optional array to return if the setting is not set
-     * @return array
      */
     public static function getCombined(?string $os, string $key, string $global_prefix = '', array $default = []): array
     {
@@ -137,7 +131,6 @@ class Config
      * This will effectively set it back to default.
      *
      * @param  string  $key
-     * @return bool
      */
     public static function erase($key): bool
     {
@@ -148,7 +141,6 @@ class Config
      * Check if a setting is set
      *
      * @param  string  $key  period separated config variable name
-     * @return bool
      */
     public static function has($key): bool
     {
@@ -157,8 +149,6 @@ class Config
 
     /**
      * Serialise the whole configuration to json for use in external processes.
-     *
-     * @return string
      */
     public static function toJson(): string
     {
@@ -167,8 +157,6 @@ class Config
 
     /**
      * Get the full configuration array
-     *
-     * @return array
      */
     public static function getAll(): array
     {
@@ -179,7 +167,6 @@ class Config
      * Locate the actual path of a binary
      *
      * @param  string  $binary
-     * @return mixed
      */
     public static function locateBinary($binary): mixed
     {

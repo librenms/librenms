@@ -1,4 +1,5 @@
 @props(['src', 'range', 'options' => new App\Data\Graphing\GraphViewOptions, 'view' => ['compare' => null, 'trend' => false, 'percentile_lines' => true]])
+@props(['annotationsUrl' => null, 'annotationLabels' => [], 'annotationColors' => []])
 
 @pushOnce('before-app', 'graph-components')
     @vite('resources/js/graphs.js')
@@ -8,8 +9,9 @@
     range: ['last' => seconds] up to now, or ['from' => time, 'to' => time].
     options: App\Data\Graphing\GraphViewOptions.
     view: compare with an earlier time (period, day or week, null for none), trend lines and percentile lines.
+    annotationsUrl: log entries endpoint, null for none. annotationLabels: [source => label]. annotationColors: [source => text color classes].
     Use it with $el.timeSeriesGraph: setRange(range), refresh(), zoom(steps), pan(steps), reset(), setOptions(options),
-    image() for a PNG Blob and csv() for the data shown.
+    setAnnotationSources(sources), image() for a PNG Blob and csv() for the data shown.
     Dispatches graph-range-changed with what is shown, graph-state-changed with {loading, refreshing, zoomed, features},
     graph-resized with {width, height} once dragged, nulls for the automatic size, and graph-columns-changed with {columns, hidden_percentiles}.
     features is what the graph draws by itself, null until loaded: {mirror: has inverted series,
@@ -26,6 +28,9 @@
         'options' => [...get_object_vars($options), ...$view],
         'columns' => $columns,
         'columnLabels' => $columnLabels,
+        'annotationsUrl' => $annotationsUrl,
+        'annotationLabels' => $annotationLabels,
+        'annotationColors' => $annotationColors,
         // the header of a percentile column of the graph, such as 25th
         'percentileLabel' => __('graph.legend.percentile', ['percentile' => '%p']),
         'minWidth' => App\Data\Graphing\GraphViewOptions::MIN_WIDTH,
@@ -58,6 +63,19 @@
              class="tw:absolute tw:z-10 tw:pointer-events-none tw:px-3 tw:py-2 tw:rounded tw:shadow-lg tw:text-sm tw:whitespace-nowrap tw:bg-white tw:dark:bg-dark-gray-400 tw:border tw:border-gray-300 tw:dark:border-dark-gray-100"
              :style="tooltip?.style">
             <div class="tw:font-semibold tw:mb-1" x-text="tooltip?.time"></div>
+            @if ($annotationsUrl)
+                <template x-for="item in tooltip?.annotations ?? []" :key="item.id">
+                    <div class="tw:mt-1.5 tw:whitespace-normal tw:wrap-anywhere">
+                        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-2">
+                            <span class="tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-current" :class="annotationColors[item.source]" aria-hidden="true"></span>
+                            <span class="tw:font-semibold" x-text="annotationTitle(item)"></span>
+                            <span x-show="item.time !== tooltip?.annotationTime" class="tw:text-xs tw:text-gray-600 tw:dark:text-gray-300"
+                                  x-text="annotationTime(item.time)"></span>
+                        </div>
+                        <div class="tw:line-clamp-3" x-text="item.message"></div>
+                    </div>
+                </template>
+            @endif
             <template x-for="row in tooltip?.rows ?? []" :key="row.key">
                 <div class="tw:flex tw:items-center tw:gap-2">
                     <span class="tw:inline-block tw:w-3 tw:h-3 tw:rounded-sm tw:shrink-0" :style="{ backgroundColor: row.color }"></span>
@@ -158,6 +176,75 @@
             </template>
         </div>
     </div>
+
+    @if ($annotationsUrl)
+        <div x-show="selectedSources.length" x-cloak
+             class="tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-x-3 tw:gap-y-1 tw:text-sm">
+            <button type="button" x-show="annotations.length" x-on:click="browseAnnotationEntries($event)"
+                    aria-haspopup="dialog" aria-controls="log-entries-{{ $attributes->get('id', 'graph') }}" :aria-expanded="annotationPopup !== null"
+                    class="tw:inline-flex tw:items-center tw:gap-2 tw:rounded tw:border tw:border-gray-300 tw:bg-transparent tw:px-2.5 tw:py-1.5 tw:font-medium
+                           tw:hover:bg-gray-100 tw:dark:border-dark-gray-100 tw:dark:hover:bg-dark-gray-300">
+                <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+                {{ __('graph.annotations.view_entries') }} <span x-text="'(' + annotations.length + ')'"></span>
+            </button>
+            <div role="status" class="tw:text-gray-600 tw:dark:text-gray-300">
+                <span x-show="annotationLoading">{{ __('graph.annotations.loading') }}</span>
+                <span x-show="! annotationLoading && annotationError">
+                    {{ __('graph.annotations.error') }}
+                    <button type="button" x-on:click="loadAnnotations()" class="tw:border-0 tw:bg-transparent tw:p-0 tw:font-medium tw:underline">
+                        {{ __('graph.annotations.retry') }}
+                    </button>
+                </span>
+                <span x-show="! annotationLoading && ! annotationError && ! annotations.length">{{ __('graph.annotations.empty') }}</span>
+                <span x-show="! annotationLoading && annotationLimited">{{ __('graph.annotations.limited') }}</span>
+            </div>
+        </div>
+
+        {{-- the canvas reads marker colors from these --}}
+        <div hidden x-ref="annotationSwatches">
+            @foreach ($annotationColors as $source => $classes)
+                <span data-source="{{ $source }}" class="{{ $classes }}"></span>
+            @endforeach
+        </div>
+
+        <div popover id="log-entries-{{ $attributes->get('id', 'graph') }}" x-ref="logEntries"
+             role="dialog" aria-labelledby="log-entries-heading-{{ $attributes->get('id', 'graph') }}"
+             x-on:beforetoggle="if ($event.newState === 'closed') annotationPopup = null"
+             x-on:scroll.window="closeAnnotationEntries()" x-on:resize.window="closeAnnotationEntries()" x-on:keydown.stop
+             class="tw:fixed tw:inset-auto tw:m-0 tw:w-[28rem] tw:max-w-[calc(100vw-24px)] tw:max-h-[min(25rem,calc(100dvh-24px))]
+                    tw:flex-col tw:overflow-hidden tw:rounded-lg tw:border tw:border-gray-300 tw:bg-white tw:p-0 tw:text-sm tw:text-gray-800
+                    tw:shadow-lg tw:open:flex tw:dark:border-dark-gray-100 tw:dark:bg-dark-gray-400 tw:dark:text-gray-200">
+            <div class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-gray-200
+                        tw:bg-gray-50 tw:py-1.5 tw:pr-2 tw:pl-3 tw:dark:border-dark-gray-100 tw:dark:bg-dark-gray-500">
+                <div id="log-entries-heading-{{ $attributes->get('id', 'graph') }}" class="tw:font-semibold">
+                    <span x-text="annotationPopup?.ids ? @js(__('graph.annotations.selected_entries')) : @js(__('graph.annotations.entries'))"></span>
+                    <span class="tw:font-normal tw:tabular-nums tw:text-gray-600 tw:dark:text-gray-300" x-text="'(' + listedAnnotations().length + ')'"></span>
+                </div>
+                <button type="button" autofocus x-on:click="closeAnnotationEntries()"
+                        title="{{ __('Close') }}" aria-label="{{ __('Close') }}"
+                        class="tw:inline-flex tw:size-8 tw:items-center tw:justify-center tw:rounded tw:border-0 tw:bg-transparent
+                               tw:hover:bg-gray-200 tw:dark:hover:bg-dark-gray-300">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <ul x-ref="logEntryList" tabindex="0" aria-label="{{ __('graph.annotations.entries') }}"
+                class="tw:m-0 tw:min-h-0 tw:list-none tw:divide-y tw:divide-gray-200 tw:overflow-y-auto tw:overscroll-contain tw:p-0 tw:dark:divide-dark-gray-100">
+                <template x-for="item in listedAnnotations()" :key="item.id">
+                    <li class="tw:flex tw:flex-col tw:gap-1 tw:px-3 tw:py-2.5">
+                        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-x-2 tw:gap-y-1 tw:text-xs">
+                            <span class="tw:inline-flex tw:items-center tw:gap-2 tw:font-medium">
+                                <span class="tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-current" :class="annotationColors[item.source]" aria-hidden="true"></span>
+                                <span class="tw:wrap-anywhere" x-text="annotationTitle(item)"></span>
+                            </span>
+                            <time :datetime="new Date(item.time * 1000).toISOString()" x-text="annotationTime(item.time)"
+                                  class="tw:tabular-nums tw:text-gray-600 tw:dark:text-gray-300"></time>
+                        </div>
+                        <div class="tw:whitespace-pre-wrap tw:wrap-anywhere" x-text="item.message"></div>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    @endif
 
 </div>
 

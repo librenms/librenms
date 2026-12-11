@@ -97,6 +97,7 @@ use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
+use Throwable;
 
 class OS implements
     BgpPeerDiscovery,
@@ -160,18 +161,20 @@ class OS implements
      * @var float|null
      */
     public $stpTimeFactor; // for stp time quirks
-    private $device; // annoying use of references to make sure this is in sync with global $device variable
-    private $graphs; // stores device graphs
+    private ?array $device = null; // annoying use of references to make sure this is in sync with global $device variable
+    private array $graphs; // stores device graphs
     private $cache; // data cache
     private ?PerDeviceMethodResults $methodResults = null;
 
     protected ?string $entityVendorTypeMib = null;
 
-    /** @var array<class-string<OS>, array<string, list<SensorType>>> */
+    /** @var array<class-string<OS>, array<string, DiscoversSensors>> */
     private static array $sensorDiscoveryMethods = [];
 
     /**
      * OS constructor. Not allowed to be created directly.  Use OS::make()
+     *
+     * @param  array<string, mixed>  $device
      */
     protected function __construct(array &$device)
     {
@@ -184,17 +187,15 @@ class OS implements
      *
      * @return array
      */
-    public function &getDeviceArray()
+    public function &getDeviceArray(): ?array
     {
         return $this->device;
     }
 
     /**
      * Get the device_id of the device that owns this OS instance
-     *
-     * @return int
      */
-    public function getDeviceId()
+    public function getDeviceId(): int
     {
         return (int) $this->device['device_id'];
     }
@@ -266,7 +267,7 @@ class OS implements
      *
      * @param  string  $name
      */
-    public function enableGraph($name)
+    public function enableGraph($name): void
     {
         $this->graphs[$name] = true;
     }
@@ -282,7 +283,7 @@ class OS implements
         }
 
         // create missing graphs
-        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph) => new DeviceGraph(['graph' => $graph])));
+        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
     }
 
     /**
@@ -342,11 +343,10 @@ class OS implements
      * Check if an OID has been cached
      *
      * @param  string  $oid
-     * @return bool
      *
      * @deprecated Only applies to getCacheByIndex(), use SnmpQuery::cache() instead
      */
-    public function isCached($oid)
+    public function isCached($oid): bool
     {
         return isset($this->cache['cache_oid'][$oid]);
     }
@@ -355,6 +355,8 @@ class OS implements
      * OS Factory, returns an instance of the OS for this device
      * If no specific OS is found, Try the OS group.
      * Otherwise, returns Generic
+     *
+     * @param  array<string, mixed>  $device
      */
     public static function make(array &$device): OS
     {
@@ -393,7 +395,7 @@ class OS implements
             return $this->device['os'];
         }
 
-        $rf = new \ReflectionClass($this);
+        $rf = new ReflectionClass($this);
         $name = $rf->getShortName();
         preg_match_all('/[A-Z][a-z]*/', $name, $segments);
 
@@ -405,9 +407,8 @@ class OS implements
      *
      * @param  array  $sensors
      * @param  callable  $callback  Function to modify the value before converting it to a frequency
-     * @return array
      */
-    protected function pollWirelessChannelAsFrequency($sensors, $callback = null)
+    protected function pollWirelessChannelAsFrequency($sensors, $callback = null): array
     {
         if (empty($sensors)) {
             return [];
@@ -515,6 +516,7 @@ class OS implements
     /**
      * Sensors from the methods that have the DiscoversSensors attribute and one of the given classes, those of parent classes first,
      * then the legacy includes and the yaml sensors. A sensor replaces earlier sensors of the same class, type and index.
+     * Each sensor is tagged with its source, a source that fails returns its existing sensors so they are kept.
      *
      * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
@@ -523,13 +525,14 @@ class OS implements
     {
         $sensors = new Collection;
 
-        foreach (self::sensorDiscoveryMethods(static::class) as $method => $methodTypes) {
-            if (! array_any($methodTypes ?: $types, fn (SensorType $type) => in_array($type, $types, true))) {
+        foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
+            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
+            if (empty($sourceTypes)) {
                 continue;
             }
 
-            foreach ($this->$method() as $sensor) {
-                if (empty($methodTypes) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $methodTypes, true)) {
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
+                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {
                     Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");
@@ -538,16 +541,42 @@ class OS implements
         }
 
         return $sensors
-            ->merge($this->discoverLegacySensors($types))
-            ->merge($this->discoverYamlSensors($types));
+            ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
     }
 
     /**
-     * The methods of the class that have the DiscoversSensors attribute and their sensor classes,
-     * the methods of parent classes first.
+     * The sensors of a source tagged with its name. A source throws when its data would be partial, such as a walk that
+     * timed out, then its existing sensors are returned instead, along with untagged sensors of its classes,
+     * those were discovered before sensors had a source.
+     *
+     * @param  list<SensorType>  $types
+     * @param  callable(): Collection<int, Sensor>  $discover
+     * @return Collection<int, Sensor>
+     */
+    private function discoverSensorSource(string $source, array $types, callable $discover): Collection
+    {
+        try {
+            return $discover()->each(fn (Sensor $sensor): string => $sensor->sensor_source = $source);
+        } catch (SnmpConnectionException $e) {
+            Log::warning("Device did not answer sensor source $source, keeping its sensors: " . $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error("Sensor source $source failed, keeping its sensors: " . class_basename($e) . ' ' . $e->getMessage());
+            report($e);
+        }
+
+        return $this->getDevice()->sensors()->with('translations')
+            ->where('poller_type', 'snmp')
+            ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
+            ->where(fn ($query) => $query->where('sensor_source', $source)->orWhereNull('sensor_source'))
+            ->get()->toBase();
+    }
+
+    /**
+     * The methods of the class that have the DiscoversSensors attribute, the methods of parent classes first.
      *
      * @param  class-string<OS>  $class
-     * @return array<string, list<SensorType>>
+     * @return array<string, DiscoversSensors>
      */
     private static function sensorDiscoveryMethods(string $class): array
     {
@@ -561,7 +590,7 @@ class OS implements
         foreach (new ReflectionClass($class)->getMethods() as $method) {
             $attribute = $method->getAttributes(DiscoversSensors::class)[0] ?? null;
             if ($attribute !== null) {
-                $methods[$method->getName()] = $attribute->newInstance()->types;
+                $methods[$method->getName()] = $attribute->newInstance();
             }
         }
 

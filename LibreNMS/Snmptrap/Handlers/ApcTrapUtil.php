@@ -37,9 +37,8 @@ class ApcTrapUtil
      * Get the APC PDU Name
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getPduIdentName($trap)
+    public static function getPduIdentName($trap): string
     {
         return $trap->getOidData($trap->findOid('PowerNet-MIB::rPDUIdentName'));
     }
@@ -48,9 +47,8 @@ class ApcTrapUtil
      * Get the APC PDU Phase Number
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getPduPhaseNum($trap)
+    public static function getPduPhaseNum($trap): string
     {
         return $trap->getOidData($trap->findOid('PowerNet-MIB::rPDULoadStatusPhaseNumber'));
     }
@@ -59,9 +57,8 @@ class ApcTrapUtil
      * Get the APC Trap String
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getApcTrapString($trap)
+    public static function getApcTrapString($trap): string
     {
         return $trap->getOidData($trap->findOid('PowerNet-MIB::mtrapargsString'));
     }

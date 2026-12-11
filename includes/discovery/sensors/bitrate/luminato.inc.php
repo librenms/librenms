@@ -70,7 +70,7 @@ if (! empty($oids)) {
             $descr .= sprintf('%02d', $data['ifExtPhysInterface']) . '.';
             $descr .= sprintf('%02d', $data['ifExtLogiInterface']);
 
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'bitrate',
                 'sensor_oid' => $oid,

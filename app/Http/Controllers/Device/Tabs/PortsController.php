@@ -32,6 +32,7 @@ use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Link;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\PortSecurity;
 use App\Models\Pseudowire;
 use App\Models\UserPref;
@@ -43,6 +44,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use LibreNMS\Util\ModuleList;
@@ -51,6 +53,9 @@ class PortsController implements DeviceTab
 {
     private bool $detail = true;
     private array $settings = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $defaults = [
         'perPage' => 32,
         'sort' => 'ifIndex',
@@ -86,17 +91,20 @@ class PortsController implements DeviceTab
             'order' => 'in:asc,desc',
             'from' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
             'to' => ['regex:/^(int|[+-]\d+[hdmy])$/'],
+            'graphs' => 'boolean',
             ...Port::filterValidationRules(),
             ...PortSecurity::filterValidationRules(),
         ]);
 
         $this->loadSettings($request);
         $tab = $this->parseTab($request);
-        $this->detail = $tab == 'detail';
+        $this->detail = $tab === 'detail';
         $data = match ($tab) {
+            'nd' => [],
             'links' => $this->linksData($device),
             'transceivers' => $this->transceiversData($device),
             'xdsl' => $this->xdslData($device),
+            'poe' => $this->poeData($device, $request),
             'portsecurity' => $this->portSecurityData($device),
             'graphs', 'mini_graphs' => $this->graphData($device, $request),
             default => $this->portData($device, $request),
@@ -109,7 +117,7 @@ class PortsController implements DeviceTab
                 ? PortSecurity::filterFieldDefinitions($device->device_id)
                 : $this->filterFields($device->device_id),
             'submenu' => [
-                $this->getTabs($device),
+                $this->getTabs($device, $request),
                 __('Graphs') => $this->getGraphLinks($device),
             ],
             'dropdownLinks' => [],
@@ -122,7 +130,7 @@ class PortsController implements DeviceTab
 
     private function portData(Device $device, Request $request): array
     {
-        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl'];
+        $relationships = ['groups', 'ipv4', 'ipv6', 'vlans', 'adsl', 'vdsl', 'poe:port_id,enabled,status,consumption'];
         if ($this->detail) {
             $relationships[] = 'links';
             $relationships[] = 'transceivers';
@@ -145,7 +153,7 @@ class PortsController implements DeviceTab
 
         $data = [
             'ports' => $ports,
-            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port) => $this->findPortNeighbors($port)),
+            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port): array => $this->findPortNeighbors($port)),
             'graphs' => [
                 'bits' => [['type' => 'port_bits', 'title' => trans('Traffic'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
                 'upkts' => [['type' => 'port_upkts', 'title' => trans('Packets (Unicast)'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
@@ -157,7 +165,7 @@ class PortsController implements DeviceTab
         if ($this->detail) {
             $data['neighbor_ports'] = Port::with('device')
                 ->hasAccess($request->user())
-                ->whereIn('port_id', $data['neighbors']->map(fn ($a) => array_keys($a))->flatten())
+                ->whereIn('port_id', $data['neighbors']->map(fn ($a): array => array_keys($a))->flatten())
                 ->get()->keyBy('port_id');
         }
 
@@ -260,6 +268,9 @@ class PortsController implements DeviceTab
         return $neighbors;
     }
 
+    /**
+     * @param  array<int, mixed>  $neighbors
+     */
     private function addPortNeighbor(array &$neighbors, string $type, int $port_id): void
     {
         if (empty($neighbors[$port_id])) {
@@ -279,6 +290,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function transceiversData(Device $device): array
     {
         $device->load(['transceivers.port']);
@@ -288,6 +302,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function xdslData(Device $device): array
     {
         $device->portsAdsl->load('port');
@@ -299,6 +316,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function linksData(Device $device): array
     {
         $device->links->load(['port', 'remotePort', 'remoteDevice']);
@@ -306,6 +326,32 @@ class PortsController implements DeviceTab
         return ['links' => $device->links];
     }
 
+    private function poeData(Device $device, Request $request): array
+    {
+        $ports = PortPoe::visiblePorts($device, $request->user())->with('poe')->orderBy('ifIndex')->get()
+            ->each(fn (Port $port) => $port->setRelation('device', $device));
+        $filters = $request->array('filter');
+        $poePorts = $filters ? $ports->whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->applyFilters($filters)->pluck('port_id')) : $ports;
+
+        $voltages = $device->sensors()->where('group', 'poe')->where('sensor_class', 'voltage')->get();
+
+        return [
+            'graphs' => $request->boolean('graphs'),
+            'voltages' => $voltages->where('entPhysicalIndex_measured', 'ports')->keyBy('entPhysicalIndex'),
+            'supplyVoltages' => $voltages->where('entPhysicalIndex_measured', '!=', 'ports'),
+            'poePorts' => $poePorts->sortBy(fn (Port $port): int => match ($port->poe?->enabled) {
+                true => 0,
+                false => 1,
+                null => 2,
+            }),
+            'hasClass' => $ports->whereNotNull('poe.class')->isNotEmpty(),
+            'powerColumns' => array_filter(['consumption', 'available', 'allocated', 'peak'], fn (string $column): bool => $ports->whereNotNull("poe.$column")->isNotEmpty()),
+        ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
+    }
+
+    /**
+     * @return array<string, LengthAwarePaginator<int, PortSecurity>>
+     */
     private function portSecurityData(Device $device): array
     {
         return [
@@ -316,7 +362,7 @@ class PortsController implements DeviceTab
         ];
     }
 
-    private function getTabs(Device $device): array
+    private function getTabs(Device $device, Request $request): array
     {
         $tabs = [
             ['name' => __('Basic'), 'url' => 'basic', 'class' => 'sync-filter-url'],
@@ -345,6 +391,10 @@ class PortsController implements DeviceTab
 
         if ($device->portsAdsl()->exists() || $device->portsVdsl()->exists()) {
             $tabs[] = ['name' => __('port.tabs.xdsl'), 'url' => 'xdsl'];
+        }
+
+        if (PortPoe::visiblePorts($device, $request->user())->exists()) {
+            $tabs[] = ['name' => __('port.poe.title'), 'url' => 'poe'];
         }
 
         if (PortSecurity::where('device_id', $device->device_id)->exists()) {
@@ -460,6 +510,9 @@ class PortsController implements DeviceTab
         return $view === 'neighbours' ? 'links' : $view;
     }
 
+    /**
+     * @param  array<string, mixed>  $saved
+     */
     private function migrateFilterSettings(array $saved, Request $request): array
     {
         $filter = [];
@@ -487,6 +540,63 @@ class PortsController implements DeviceTab
         ]);
 
         return $saved;
+    }
+
+    /**
+     * PoE fields for the readings this device has
+     *
+     * @return array<array{key: string, label: string, type: string, options?: array<string, string>}>
+     */
+    private function poeFilterFields(int $deviceId): array
+    {
+        $readings = PortPoe::whereIn('port_id', Port::where('device_id', $deviceId)->select('port_id'))
+            ->get(['status', 'class', 'consumption', 'available', 'allocated', 'peak']);
+        if ($readings->isEmpty()) {
+            return [];
+        }
+
+        $fields = [[
+            'key' => 'poe',
+            'label' => __('port.poe.title'),
+            'type' => 'select',
+            'options' => [
+                'enabled' => __('Enabled'),
+                'disabled' => __('Disabled'),
+                'unknown' => __('Unknown'),
+            ],
+        ]];
+
+        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status): string => $status->label());
+        if ($statuses->isNotEmpty()) {
+            $fields[] = [
+                'key' => 'poe.status',
+                'label' => __('port.poe.filter.status'),
+                'type' => 'select',
+                'options' => $statuses->mapWithKeys(fn (PoeStatus $status): array => [$status->value => $status->label()])->all(),
+            ];
+        }
+
+        $classes = $readings->pluck('class')->filter(fn (?int $class): bool => $class !== null)->unique()->sort();
+        if ($classes->isNotEmpty()) {
+            $fields[] = [
+                'key' => 'poe.class',
+                'label' => __('port.poe.filter.class'),
+                'type' => 'select',
+                'options' => $classes->mapWithKeys(fn (int $class): array => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
+            ];
+        }
+
+        foreach (['consumption', 'available', 'allocated', 'peak'] as $column) {
+            if ($readings->whereNotNull($column)->isNotEmpty()) {
+                $fields[] = [
+                    'key' => "poe.$column",
+                    'label' => __("port.poe.filter.$column"),
+                    'type' => 'number',
+                ];
+            }
+        }
+
+        return $fields;
     }
 
     private function filterFields(int $device_id): array
@@ -553,6 +663,7 @@ class PortsController implements DeviceTab
                 'label' => __('port.errors'),
                 'type' => 'boolean',
             ],
+            ...$this->poeFilterFields($device_id),
             [
                 'key' => 'ignore',
                 'label' => __('Ignored'),
