@@ -78,6 +78,25 @@ class UserFuncHelper
         throw new UserFunctionExistException("Invalid user function: $name");
     }
 
+    public function extractDbm(): ?float
+    {
+        $raw = (string) $this->value_raw;
+
+        if (preg_match('/(-?\d*\.?\d+)\s*dBm/i', $raw, $matches)) {
+            $value = (float) $matches[1];
+            $multiplier = (float) ($this->sensor['sensor_multiplier'] ?? 1);
+            $divisor = (float) ($this->sensor['sensor_divisor'] ?? 1);
+
+            return $divisor != 0.0 ? $value * $multiplier / $divisor : $value * $multiplier;
+        }
+
+        if (stripos($raw, 'dbm') !== false) {
+            return null;
+        }
+
+        return (float) $this->value;
+    }
+
     public function fahrenheitToCelsius(): float
     {
         return round(($this->value - 32) / 1.8, 2);
