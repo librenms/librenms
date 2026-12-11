@@ -70,7 +70,7 @@ class WorkedQueues
         $seconds = max($seconds, self::HEARTBEAT * 2);
         $until = time() + $seconds;
         // refreshed when it is extended by a heartbeat or more, which is always the case before it expires
-        if (empty($this->queues) || $until - $this->recordedUntil < self::HEARTBEAT) {
+        if ($this->queues === [] || $until - $this->recordedUntil < self::HEARTBEAT) {
             return;
         }
         $this->recordedUntil = $until;

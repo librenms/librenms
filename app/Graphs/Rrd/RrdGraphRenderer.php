@@ -68,7 +68,7 @@ readonly class RrdGraphRenderer
      */
     public function commandOptions(string $title, GraphOptions $options, array $definition): array
     {
-        if (empty($definition)) {
+        if ($definition === []) {
             throw new GraphException(__('graph.errors.definition'), __('graph.errors.definition_short'));
         }
 

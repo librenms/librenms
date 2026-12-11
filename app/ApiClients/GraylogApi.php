@@ -108,7 +108,7 @@ class GraylogApi
             $query[] = $field . ': ("' . $this->getAddresses($device)->implode('" OR "') . '")';
         }
 
-        if (empty($query)) {
+        if ($query === []) {
             return '*';
         }
 

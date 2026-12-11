@@ -331,7 +331,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessApCount(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors) && count($sensors) === 1) {
+        if ($sensors !== [] && count($sensors) === 1) {
             $ap_data = SnmpQuery::walk('AI-AP-MIB::aiAPSerialNum')->values();
             $data[$sensors[0]['sensor_id']] = count($ap_data);
         }

@@ -188,7 +188,7 @@ class Fortigate extends OS implements
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoStationCount.0');
         $stations = $this->wtpStationCounts();
 
-        if (empty($stations)) {
+        if ($stations === []) {
             return $scalar;
         }
 

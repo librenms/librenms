@@ -244,7 +244,7 @@ class DevCollectSnmprec extends LnmsCommand
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
             // Re-query if bulk response couldn't be parsed into numeric snmprec lines
-            if (empty($parsed) && ! empty($event->oids)) {
+            if (empty($parsed) && $event->oids !== []) {
                 $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
                 $this->isRequerying = false;
@@ -314,7 +314,7 @@ class DevCollectSnmprec extends LnmsCommand
 
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
-                if (! empty($reParsed)) {
+                if ($reParsed !== []) {
                     $snmprecDataByContext[$event->options->context][] = $reParsed;
                 }
             }

@@ -71,12 +71,12 @@ class SnmpResponse implements \Stringable
     public function raw(): string
     {
         $lines = [];
-        $source = ! empty($this->rawValues) ? $this->rawValues : $this->values;
+        $source = $this->rawValues !== [] ? $this->rawValues : $this->values;
         foreach ($source as $oid => $val) {
             $lines[] = $oid !== '' ? "$oid = $val" : (string) $val;
         }
 
-        return ! empty($lines) ? implode("\n", $lines) . "\n" : ($this->errorMessage ?? '');
+        return $lines !== [] ? implode("\n", $lines) . "\n" : ($this->errorMessage ?? '');
     }
 
     public function isValid(bool $ignore_partial = false): bool
@@ -138,7 +138,7 @@ class SnmpResponse implements \Stringable
 
     public function isEmpty(): bool
     {
-        return empty($this->values);
+        return $this->values === [];
     }
 
     /**
@@ -320,7 +320,7 @@ class SnmpResponse implements \Stringable
     public function append(SnmpResponse $response): SnmpResponse
     {
         $newResponse = new SnmpResponse(
-            array_merge($this->rawValues ?: $this->values, ! empty($response->rawValues) ? $response->rawValues : $response->values()),
+            array_merge($this->rawValues ?: $this->values, $response->rawValues !== [] ? $response->rawValues : $response->values()),
             $this->stderr . $response->stderr,
             $this->exitCode ?: $response->exitCode,
             $response->command ?: $this->command,

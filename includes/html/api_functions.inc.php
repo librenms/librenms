@@ -1751,7 +1751,7 @@ function add_edit_rule(Request $request): JsonResponse
     $tmp_devices = (array) ($data['devices'] ?? []);
     $groups = (array) ($data['groups'] ?? []);
     $locations = (array) ($data['locations'] ?? []);
-    if (empty($tmp_devices) && ! isset($rule_id)) {
+    if ($tmp_devices === [] && ! isset($rule_id)) {
         return api_error(400, 'Missing the devices or global device (-1)');
     }
 
