@@ -20,6 +20,7 @@ use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\AuthLogController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CustomoidController;
+use App\Http\Controllers\CveController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardWidgetController;
 use App\Http\Controllers\Device;
@@ -271,7 +272,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('overview', [OverviewController::class, 'index'])->name('overview');
     Route::get('/', [OverviewController::class, 'index'])->name('home');
     Route::get('vminfo', [VminfoController::class, 'index'])->name('vminfo.index');
-    Route::get('vulnerabilities', [\App\Http\Controllers\CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
+    Route::get('vulnerabilities', CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
     Route::get('apps', [AppsController::class, 'index'])->name('apps.index');
     Route::get('apps/{vars}', [AppsController::class, 'legacy'])->where('vars', '.+');
 

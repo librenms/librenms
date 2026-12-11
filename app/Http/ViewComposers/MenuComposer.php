@@ -51,7 +51,6 @@ use App\Models\Service;
 use App\Models\Storage;
 use App\Models\UserPref;
 use App\Models\Vlan;
-use App\Models\Cve;
 use App\Models\Vminfo;
 use App\Models\WirelessSensor;
 use Illuminate\Support\Collection;
