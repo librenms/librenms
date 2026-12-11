@@ -71,7 +71,7 @@ class VlansController implements DeviceTab
 
         return [
             'view' => in_array($view, ['bits', 'upkts', 'nupkts', 'errors'], true) ? $view : '',
-            'vlans' => self::getVlans(
+            'vlans' => $this->getVlans(
                 $device,
                 $searchVlanNumber,
                 $searchVlanName
@@ -93,7 +93,7 @@ class VlansController implements DeviceTab
         ];
     }
 
-    private static function getVlans(
+    private function getVlans(
         Device $device,
         string|int|float|bool|null $searchVlanNumber = null,
         string|int|float|bool|null $searchVlanName = null

@@ -321,8 +321,8 @@ class CveMatcher
             return true;
         }
 
-        if (self::hasReleaseUpdate($installedUpdate) && self::hasReleaseUpdate($criteriaUpdate)) {
-            return self::releaseOrderKey('', $installedUpdate) === self::releaseOrderKey('', $criteriaUpdate);
+        if ($this->hasReleaseUpdate($installedUpdate) && $this->hasReleaseUpdate($criteriaUpdate)) {
+            return $this->releaseOrderKey('', $installedUpdate) === $this->releaseOrderKey('', $criteriaUpdate);
         }
 
         return $installedUpdate === $criteriaUpdate;
@@ -339,7 +339,7 @@ class CveMatcher
     private function compareBound(string $cpeBase, string $installed, string $installedUpdate, string $installedRaw, string $bound): int
     {
         if (self::trainSignificant($cpeBase)) {
-            return self::compareTrains($installedRaw, $bound);
+            return $this->compareTrains($installedRaw, $bound);
         }
 
         $boundRelease = self::splitRelease($bound);
@@ -355,12 +355,12 @@ class CveMatcher
      */
     private function compareReleases(string $versionA, string $updateA, string $versionB, string $updateB): int
     {
-        if (! self::hasReleaseUpdate($updateA) && ! self::hasReleaseUpdate($updateB)) {
+        if (! $this->hasReleaseUpdate($updateA) && ! $this->hasReleaseUpdate($updateB)) {
             return $this->compareVersions($versionA, $versionB);
         }
 
-        $keyA = self::releaseOrderKey($versionA, $updateA);
-        $keyB = self::releaseOrderKey($versionB, $updateB);
+        $keyA = $this->releaseOrderKey($versionA, $updateA);
+        $keyB = $this->releaseOrderKey($versionB, $updateB);
         $length = max(count($keyA), count($keyB));
 
         for ($i = 0; $i < $length; $i++) {
@@ -374,7 +374,7 @@ class CveMatcher
     }
 
     /** Whether an update component carries a Junos-style "rN" release. */
-    private static function hasReleaseUpdate(string $update): bool
+    private function hasReleaseUpdate(string $update): bool
     {
         return preg_match('/r\d+/', strtolower($update)) === 1;
     }
@@ -386,7 +386,7 @@ class CveMatcher
      *
      * @return list<int>
      */
-    private static function releaseOrderKey(string $version, string $update): array
+    private function releaseOrderKey(string $version, string $update): array
     {
         $key = array_map(intval(...), explode('.', $version === '' ? '0' : $version));
 
@@ -401,7 +401,7 @@ class CveMatcher
     /** Compare two version strings after normalising both (-1, 0, 1). */
     private function compareVersions(string $installed, string $other): int
     {
-        return version_compare(self::normalizeVersion($installed), self::normalizeVersion($other));
+        return version_compare($this->normalizeVersion($installed), $this->normalizeVersion($other));
     }
 
     /**
@@ -436,7 +436,7 @@ class CveMatcher
     }
 
     /** Reduce a version string to its dotted-numeric core (drops build/hotfix suffixes). */
-    private static function normalizeVersion(string $version): string
+    private function normalizeVersion(string $version): string
     {
         return self::splitRelease($version)['version'];
     }
@@ -462,10 +462,10 @@ class CveMatcher
      * sequence, so 7.0(3)I7(8) < 7.0(3)I7(9). Both sides are CPE-unescaped first;
      * missing trailing tokens sort as 0 so a shorter prefix orders below a longer.
      */
-    private static function compareTrains(string $rawA, string $rawB): int
+    private function compareTrains(string $rawA, string $rawB): int
     {
-        $keyA = self::trainOrderKey($rawA);
-        $keyB = self::trainOrderKey($rawB);
+        $keyA = $this->trainOrderKey($rawA);
+        $keyB = $this->trainOrderKey($rawB);
         $length = max(count($keyA), count($keyB));
 
         for ($i = 0; $i < $length; $i++) {
@@ -484,7 +484,7 @@ class CveMatcher
      *
      * @return list<int>
      */
-    private static function trainOrderKey(string $raw): array
+    private function trainOrderKey(string $raw): array
     {
         preg_match_all('/\d+/', self::unescapeCpe($raw), $matches);
 
