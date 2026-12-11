@@ -7,8 +7,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -17,15 +15,13 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
         $this->migrateCharsetTo('utf8', 'utf8_unicode_ci');
     }
 
-    protected function migrateCharsetTo($charset, $collation)
+    protected function migrateCharsetTo($charset, $collation): void
     {
         if (LibreNMS\DB\Eloquent::getDriver() != 'mysql') {
             return;
@@ -52,7 +48,7 @@ return new class extends Migration
             ->where('table_schema', $databaseName)
             ->whereNotNull('CHARACTER_SET_NAME')
             ->whereNotNull('COLLATION_NAME')
-            ->where(function ($query) use ($charset, $collation) {
+            ->where(function ($query) use ($charset, $collation): void {
                 $query->where('CHARACTER_SET_NAME', '!=', $charset)
                       ->orWhere('COLLATION_NAME', '!=', $collation);
             })

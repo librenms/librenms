@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $name = 'logsize';
 $app_id = $app['app_id'];
 $unit_text = 'Bytes';

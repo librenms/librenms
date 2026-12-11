@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\AlertTransport;
@@ -24,7 +26,7 @@ final class ApiTransportTest extends TestCase
         $this->assertTrue($result);
 
         LaravelHttp::assertSentCount(1);
-        LaravelHttp::assertSent(fn (Request $request) => $request->method() == 'GET' &&
+        LaravelHttp::assertSent(fn (Request $request): bool => $request->method() == 'GET' &&
             $request->url() == 'https://librenms.org?text=This%20is%20a%20multi-line%0Aalert.');
     }
 
@@ -47,7 +49,7 @@ final class ApiTransportTest extends TestCase
         $this->assertTrue($result);
 
         LaravelHttp::assertSentCount(1);
-        LaravelHttp::assertSent(fn (Request $request) => $request->method() == 'POST' &&
+        LaravelHttp::assertSent(fn (Request $request): bool => $request->method() == 'POST' &&
             $request->url() == 'https://librenms.org?text=This%20is%20a%20post%20multi-line%0Aalert.' &&
             $request->body() == "bodytext=This is a post multi-line\nalert.");
     }

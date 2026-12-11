@@ -47,7 +47,7 @@ class CustomMapNodeImageController extends Controller
         ]);
     }
 
-    public function show(CustomMapNodeImage $image)
+    public function show(CustomMapNodeImage $image): \Illuminate\Contracts\Routing\ResponseFactory|Response
     {
         $this->authorize('viewAny', CustomMap::class);
 
@@ -130,7 +130,7 @@ class CustomMapNodeImageController extends Controller
                   ->header('Content-Type', 'text/plain');
     }
 
-    private function updateImage(FormRequest $request, CustomMapNodeImage $image)
+    private function updateImage(FormRequest $request, CustomMapNodeImage $image): void
     {
         if ($request->has('image')) {
             $image_content = $request->image->getContent();

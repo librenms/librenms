@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Console\Commands\Traits\CompletesConfigArgument;
 use App\Console\LnmsCommand;
 use App\Facades\LibrenmsConfig;
+use App\Models\Config;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use JsonSchema\Constraints\Constraint;
@@ -22,8 +23,6 @@ class SetConfigCommand extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -41,7 +40,7 @@ class SetConfigCommand extends LnmsCommand
         $force = $this->option('ignore-checks');
         $parent = null;
 
-        if (preg_match('/^os\.(?<os>[a-z_\-]+)\.(?<setting>.*)$/', $setting, $matches)) {
+        if (preg_match('/^os\.(?<os>[a-z0-9_\-]+)\.(?<setting>.*)$/', $setting, $matches)) {
             $os = $matches['os'];
             try {
                 if (! $force) {
@@ -55,7 +54,8 @@ class SetConfigCommand extends LnmsCommand
             }
         } elseif (! $definition->isValidSetting($setting)) {
             $parent = $this->findParentSetting($definition, $setting);
-            if (! $force && ! $parent) {
+            // allow removing settings that are no longer defined
+            if (! $force && ! $parent && ! ($value === null && Eloquent::isConnected() && Config::query()->where('config_name', $setting)->exists())) {
                 $this->error(trans('commands.config:set.errors.invalid'));
 
                 return 2;
@@ -154,7 +154,7 @@ class SetConfigCommand extends LnmsCommand
         return null;
     }
 
-    private function erase($setting, $parent = null)
+    private function erase($setting, ?string $parent = null)
     {
         if ($parent) {
             $data = LibrenmsConfig::get($parent);
@@ -189,7 +189,7 @@ class SetConfigCommand extends LnmsCommand
         return array_keys($array) === range(0, count($array) - 1);
     }
 
-    private function forgetWithIndex(&$data, $matches)
+    private function forgetWithIndex(&$data, string $matches): void
     {
         // detect sequentially numeric indexed array so we can re-index the array
         if ($this->hasSequentialIndex($data)) {
@@ -200,13 +200,11 @@ class SetConfigCommand extends LnmsCommand
     }
 
     /**
-     * @param  string  $os
-     * @param  string  $setting
      * @param  mixed  $value
      *
      * @throws ValidationException
      */
-    private function validateOsSetting(string $os, string $setting, $value)
+    private function validateOsSetting(string $os, string $setting, $value): void
     {
         // prep data to be validated
         $os_data = LibrenmsConfig::get("os.$os");
@@ -235,7 +233,7 @@ class SetConfigCommand extends LnmsCommand
 
         $code = 0;
 
-        $errors = collect($validator->getErrors())->filter(function ($error) use ($value, &$code) {
+        $errors = collect($validator->getErrors())->filter(function ($error) use ($value, &$code): bool {
             if ($error['constraint']['name'] == 'additionalProp') {
                 $code = 1;
 

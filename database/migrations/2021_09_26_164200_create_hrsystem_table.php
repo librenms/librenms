@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('hrSystem', function (Blueprint $table) {
+        Schema::create('hrSystem', function (Blueprint $table): void {
             $table->increments('hrSystem_id');
             $table->unsignedInteger('device_id')->index();
             $table->integer('hrSystemNumUsers')->default(0);
@@ -23,8 +21,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

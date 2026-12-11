@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('plugins', function (Blueprint $table) {
+        Schema::table('plugins', function (Blueprint $table): void {
             $table->integer('version')->default(1);
             $table->longText('settings')->nullable();
         });
@@ -21,12 +19,10 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('plugins', function (Blueprint $table) {
+        Schema::table('plugins', function (Blueprint $table): void {
             $table->dropColumn(['version', 'settings']);
         });
     }

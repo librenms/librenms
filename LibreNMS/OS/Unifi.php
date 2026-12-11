@@ -27,6 +27,8 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use App\Models\Processor;
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
@@ -54,7 +56,7 @@ class Unifi extends OS implements
         Traits\FrogfootResources::discoverProcessors as discoverFrogfootProcessors;
     }
 
-    private $ccqDivisor = 10;
+    private int $ccqDivisor = 10;
 
     public function discoverOS(Device $device): void
     {
@@ -76,13 +78,15 @@ class Unifi extends OS implements
 
     /**
      * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
+     * Returns a Collection of Processor models that have been discovered
      *
-     * @return array Processors
+     * @return Collection<int, Processor>
      */
-    public function discoverProcessors()
+    public function discoverProcessors(): Collection
     {
-        return $this->discoverHrProcessors() ?: $this->discoverFrogfootProcessors();
+        $processors = $this->discoverHrProcessors();
+
+        return $processors->isNotEmpty() ? $processors : $this->discoverFrogfootProcessors();
     }
 
     /**
@@ -90,14 +94,14 @@ class Unifi extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $client_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiVapNumStations', [], 'UBNT-UniFi-MIB');
         if (empty($client_oids)) {
             return [];
         }
-        $vap_radios = $this->getCacheByIndex('unifiVapRadio', 'UBNT-UniFi-MIB');
-        $ssid_ids = $this->getCacheByIndex('unifiVapEssId', 'UBNT-UniFi-MIB');
+        $vap_radios = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapRadio')->pluck();
+        $ssid_ids = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapEssId')->pluck();
 
         $radios = [];
         foreach ($client_oids as $index => $entry) {
@@ -166,28 +170,26 @@ class Unifi extends OS implements
 
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessCcq()
+    public function discoverWirelessCcq(): array
     {
         $ccq_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiVapCcq', [], 'UBNT-UniFi-MIB');
         if (empty($ccq_oids)) {
             return [];
         }
-        $vap_radios = $this->getCacheByIndex('unifiVapRadio', 'UBNT-UniFi-MIB');
-        $ssids = $this->getCacheByIndex('unifiVapEssId', 'UBNT-UniFi-MIB');
+        $vap_radios = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapRadio')->pluck();
+        $ssids = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapEssId')->pluck();
 
         $sensors = [];
         foreach ($ccq_oids as $index => $entry) {
-            if ($ssids[$index]) { // don't discover ssids with empty names
+            if ($ssids[$index] ?? null) { // don't discover ssids with empty names
                 $sensors[] = new WirelessSensor(
                     WirelessSensorType::Ccq,
                     $this->getDeviceId(),
                     '.1.3.6.1.4.1.41112.1.6.1.2.1.3.' . $index,
                     'unifi',
                     $index,
-                    "SSID: {$ssids[$index]} ({$vap_radios[$index]})",
+                    "SSID: {$ssids[$index]} (" . ($vap_radios[$index] ?? '') . ')',
                     min($entry['unifiVapCcq'] / $this->ccqDivisor, 100),
                     1,
                     $this->ccqDivisor
@@ -205,7 +207,7 @@ class Unifi extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessCcq(array $sensors)
+    public function pollWirelessCcq(array $sensors): array
     {
         if (empty($sensors)) {
             return [];
@@ -228,14 +230,14 @@ class Unifi extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiVapChannel', [], 'UBNT-UniFi-MIB');
-        $vap_radios = $this->getCacheByIndex('unifiVapRadio', 'UBNT-UniFi-MIB');
+        $vap_radios = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapRadio')->pluck();
 
         $sensors = [];
         foreach ($data as $index => $entry) {
-            $radio = $vap_radios[$index];
+            $radio = $vap_radios[$index] ?? '';
             if (isset($sensors[$radio])) {
                 continue;
             }
@@ -260,7 +262,7 @@ class Unifi extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
@@ -268,21 +270,19 @@ class Unifi extends OS implements
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $power_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiVapTxPower', [], 'UBNT-UniFi-MIB');
         if (empty($power_oids)) {
             return [];
         }
-        $vap_radios = $this->getCacheByIndex('unifiVapRadio', 'UBNT-UniFi-MIB');
+        $vap_radios = SnmpQuery::cache()->walk('UBNT-UniFi-MIB::unifiVapRadio')->pluck();
 
         // pick one oid for each radio, hopefully ssids don't change... not sure why this is supplied by vap
         $sensors = [];
         foreach ($power_oids as $index => $entry) {
-            $radio_name = $vap_radios[$index];
+            $radio_name = $vap_radios[$index] ?? '';
             $sensors[$radio_name] ??= new WirelessSensor(
                 WirelessSensorType::Power,
                 $this->getDeviceId(),
@@ -303,7 +303,7 @@ class Unifi extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessUtilization()
+    public function discoverWirelessUtilization(): array
     {
         $util_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiRadioCuTotal', [], 'UBNT-UniFi-MIB');
         if (empty($util_oids)) {
@@ -312,7 +312,7 @@ class Unifi extends OS implements
         $util_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiRadioCuSelfRx', $util_oids, 'UBNT-UniFi-MIB');
         $util_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiRadioCuSelfTx', $util_oids, 'UBNT-UniFi-MIB');
         $util_oids = snmpwalk_cache_oid($this->getDeviceArray(), 'unifiRadioOtherBss', $util_oids, 'UBNT-UniFi-MIB');
-        $radio_names = $this->getCacheByIndex('unifiRadioRadio', 'UBNT-UniFi-MIB');
+        $radio_names = SnmpQuery::walk('UBNT-UniFi-MIB::unifiRadioRadio')->pluck();
 
         $sensors = [];
         foreach ($radio_names as $index => $name) {

@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('callback', function (Blueprint $table) {
+        Schema::create('callback', function (Blueprint $table): void {
             $table->increments('callback_id');
             $table->char('name', 64);
             $table->char('value', 64);
@@ -21,8 +19,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

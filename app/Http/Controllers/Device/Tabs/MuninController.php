@@ -29,7 +29,6 @@ namespace App\Http\Controllers\Device\Tabs;
 use App\Models\Device;
 use Illuminate\Http\Request;
 use LibreNMS\Interfaces\UI\DeviceTab;
-use LibreNMS\Util\Url;
 
 class MuninController implements DeviceTab
 {
@@ -66,10 +65,10 @@ class MuninController implements DeviceTab
             ? $request->input('group')
             : ($categories->first() ?? '');
 
-        $categoryOptions = $categories->mapWithKeys(fn ($category) => [
+        $categoryOptions = $categories->mapWithKeys(fn ($category): array => [
             $category => [
                 'text' => ucfirst($category),
-                'link' => Url::deviceUrl($device, ['tab' => 'munin', 'group' => $category]),
+                'link' => route('device.munin', ['device' => $device, 'group' => $category]),
             ],
         ])->all();
 

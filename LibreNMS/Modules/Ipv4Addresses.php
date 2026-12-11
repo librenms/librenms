@@ -34,19 +34,20 @@ use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
 class Ipv4Addresses implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -57,17 +58,17 @@ class Ipv4Addresses implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function shouldPoll(OS $os): bool
     {
         return false;
     }
@@ -94,19 +95,19 @@ class Ipv4Addresses implements Module
             $context = trim(str_replace('"', '', $data->context_name ?? ''));
             $prefix = trim($data->ipv4_prefixlen ?? '');
 
-            if ($prefix == 0 || $prefix == '0.0.0.0' || $prefix == '') {
+            if ($prefix == 0 || $prefix === '0.0.0.0' || $prefix === '') {
                 $prefix = IPv4::classfullNetmaskFromRfc($addr);
                 Log::info('Classfull netmask from RFC: ' . $addr . ' - ' . $prefix);
             }
 
-            if (empty($addr) || $addr == '0.0.0.0' || $prefix == '') { // invalid address or prefix
+            if (empty($addr) || $addr === '0.0.0.0' || $prefix === '') { // invalid address or prefix
                 Log::info('Invalid data: ' . $addr . ' / ' . $prefix);
 
                 return null;
             }
 
             try {
-                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $prefix, $tmp); // is it netmask or cidr?
+                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', $prefix, $tmp); // is it netmask or cidr?
                 $pfxLen = (empty($tmp[1])) ? intval($prefix) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug($addr . ' - ' . $pfxLen);
                 $tst = new IPv4($addr . '/' . $pfxLen);
@@ -144,7 +145,7 @@ class Ipv4Addresses implements Module
         });
 
         ModuleModelObserver::observe(Ipv4Address::class);
-        $this->syncModels($os->getDevice(), 'ipv4', $ips);
+        $this->syncVrfContextModels($os->getDevice(), 'ipv4', $ips);
     }
 
     /**
@@ -176,7 +177,7 @@ class Ipv4Addresses implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -195,7 +196,7 @@ class Ipv4Addresses implements Module
         foreach ($device->getVrfContexts() as $context_name) {
             $ips = $ips->merge(SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
                 ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
-            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device) {
+            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
                 //on some devices, ipAddr is broken, so use ipAdEntAddr as primary
                 $entAddr = $data['ipAdEntAddr'] ?? '';
                 $addr = (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $entAddr, $tmp)) ? $entAddr : $ipAddr;

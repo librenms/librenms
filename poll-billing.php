@@ -20,7 +20,6 @@ use LibreNMS\Billing;
 use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Util\Debug;
 
-$init_modules = [];
 require __DIR__ . '/includes/init.php';
 
 if (isset($argv[1]) && is_numeric($argv[1])) {
@@ -46,10 +45,9 @@ $query = Bill::with([
     'ports' => fn ($q) => $q->whereIn('ifOperStatus', ['up', 'dormant'])
         ->select(['ports.port_id', 'device_id', 'ifName', 'ifDescr', 'ifIndex', 'ifSpeed']),
     'portCounters',
-    'data' => fn ($q) => $q->latest('timestamp')->limit(1),
 ])->when($options['b'] ?? null, fn ($q, $bill_id) => $q->where('bill_id', $bill_id));
 
-$poller_group = (LibrenmsConfig::get('distributed_poller') && LibrenmsConfig::get('distributed_billing')) ? LibrenmsConfig::get('distributed_poller_group') : null;
+$poller_group = (LibrenmsConfig::get('distributed_poller') && LibrenmsConfig::get('distributed_billing')) ? explode(',', LibrenmsConfig::get('distributed_poller_group')) : null;
 
 foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
     Log::info('Bill : ' . $bill->bill_name);
@@ -66,7 +64,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
     foreach ($bill->ports as $port) {
         $device = DeviceCache::get($port->device_id);
 
-        if ($device->disabled || ! $device->status || ($poller_group && $device->poller_group != $poller_group)) {
+        if ($device->disabled || ! $device->status || ($poller_group && !in_array($device->poller_group,$poller_group))) {
             continue;
         }
 
@@ -135,7 +133,8 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         );
     }
 
-    $last_data = $bill->data->first();
+    // query per bill, eager loading with limit uses a window function that scans all bill_data rows
+    $last_data = $bill->data()->latest('timestamp')->first(['timestamp', 'delta', 'in_delta', 'out_delta']);
 
     if ($last_data !== null) {
         $prev_delta = $last_data->delta;
