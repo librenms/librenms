@@ -2,12 +2,12 @@
 
 namespace App\View\Components;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Port;
 use Illuminate\Support\Arr;
 use Illuminate\View\Component;
 use LibreNMS\Enum\IfOperStatus;
 use LibreNMS\Util\Rewrite;
-use LibreNMS\Util\Url;
 
 class PortLink extends Component
 {
@@ -34,24 +34,36 @@ class PortLink extends Component
     /**
      * @var string
      */
-    public $status;
+    public string $status;
+    public bool $lazyPopup = false;
 
     /**
      * Create a new component instance.
-     *
-     * @return void
      */
     public function __construct(Port $port, ?array $graphs = null, public bool $basic = false, array $vars = [])
     {
         $this->port = $port;
-        $this->link = Url::portUrl($port, $vars);
+        $this->link = route('device.port', ['device' => $port->device_id, 'port' => $port->port_id] + $vars);
         $this->label = Rewrite::normalizeIfName($port->getLabel());
-        $this->description = $port->getDescription();
         $this->status = $this->status();
 
-        $this->graphs = $graphs === null ? [
-            ['type' => 'port_bits', 'title' => trans('Traffic'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]],
-        ] : Arr::wrap($graphs);
+        if ($this->basic || ! LibrenmsConfig::get('web_mouseover', true)) {
+            $this->description = '';
+            $this->graphs = [];
+
+            return;
+        }
+
+        if ($graphs === null) {
+            $this->lazyPopup = true;
+            $this->description = '';
+            $this->graphs = [];
+
+            return;
+        }
+
+        $this->description = $port->getDescription();
+        $this->graphs = Arr::wrap($graphs);
 
         if ($this->description == $this->label) {
             $this->description = '';
@@ -65,7 +77,7 @@ class PortLink extends Component
      */
     public function render()
     {
-        return $this->basic
+        return $this->basic || $this->lazyPopup || $this->graphs === []
             ? view('components.port-link_basic')
             : view('components.port-link');
     }
@@ -83,7 +95,7 @@ class PortLink extends Component
 
     public function fillDefaultVars(array $vars): array
     {
-        return array_map(fn ($graph_vars) => array_merge([
+        return array_map(fn ($graph_vars): array => array_merge([
             'from' => '-1d',
             'legend' => 'yes',
             'text' => '',

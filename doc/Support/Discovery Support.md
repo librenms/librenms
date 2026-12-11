@@ -79,6 +79,7 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.os true
     lnms config:set discovery_modules.ports true
     lnms config:set discovery_modules.ports-stack true
+    lnms config:set discovery_modules.ports-poe true
     lnms config:set discovery_modules.entity-physical true
     lnms config:set discovery_modules.entity-state false
     lnms config:set discovery_modules.processors true
@@ -93,7 +94,6 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.ipv6-addresses true
     lnms config:set discovery_modules.route false
     lnms config:set discovery_modules.sensors true
-    lnms config:set discovery_modules.ipmi false
     lnms config:set discovery_modules.storage true
     lnms config:set discovery_modules.hr-device true
     lnms config:set discovery_modules.discovery-protocols true
@@ -143,6 +143,9 @@ ports that the configuration options ignore.
 
 `ports-stack`: the same as `ports`, but for stacks.
 
+`ports-poe`: finds the ports that supply Power over Ethernet. The
+`ports-poe` poller module only polls devices with discovered PoE ports.
+
 `xdsl`: this module collects more metrics for xDSL interfaces.
 
 `entity-physical`: this module finds the hardware support of the device.
@@ -160,8 +163,8 @@ history data. The default route limit is 1000. To change the limit, use
 `lnms config:set routes.max_number 1000`.
 
 `sensors`: sensor detection for temperature, humidity, voltage, and more.
-
-`ipmi`: IPMI sensor detection via ipmitool. Enabled by the IPMI polling method.
+Sensors come from SNMP and from the IPMI (ipmitool) and unix agent (hddtemp)
+polling methods of the device.
 
 `storage`: storage detection for hard disks.
 

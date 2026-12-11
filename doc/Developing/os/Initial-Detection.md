@@ -83,6 +83,24 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 mib_dir: juniper
 ```
 
+`nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
+up known CVEs for a device's version. See
+[CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
+feature. Set it only when the OS corresponds to a product in the
+[NVD CPE dictionary](https://nvd.nist.gov/products/cpe/search); omit it
+otherwise and the OS is not scanned. `vendor` and `product` must match
+the CPE exactly. `part` is optional and defaults to `o` (operating
+system); use `a` for an application or `h` for hardware. Check the
+part NVD actually uses rather than assuming: NVD sometimes files a
+network OS under `a` (for example IP Infusion OcNOS is
+`cpe:2.3:a:ipinfusion:ocnos`), and the wrong part matches no records.
+
+```yaml
+nvd:
+    vendor: cisco
+    product: ios
+```
+
 Do not set modules to `false` in the OS definition. That is what discovery is for.
 Discovery dynamically tests whether the device supports each module. Only use
 `discovery_modules` or `poller_modules` to enable optional modules that are disabled

@@ -46,7 +46,7 @@ class MaintenanceDiscoverSslCertificates extends LnmsCommand
         $failed = 0;
         $skipHosts = array_map(strtolower(...), (array) LibrenmsConfig::get('ssl_certificates.skip_hosts', []));
 
-        /** @var \App\Models\Device $device */
+        /** @var Device $device */
         foreach ($devices as $device) {
             $host = $device->pollerTarget();
             if (empty($host)) {

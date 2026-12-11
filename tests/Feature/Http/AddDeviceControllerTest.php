@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -19,6 +21,7 @@ use LibreNMS\Enum\SecretType;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Permission;
 
 final class AddDeviceControllerTest extends DBTestCase
@@ -110,7 +113,7 @@ final class AddDeviceControllerTest extends DBTestCase
         ], ['display_template' => '{{ $hostname }} ({{ $ip }})']);
 
         $device = Device::where('hostname', 'unchecked.example.com')->firstOrFail();
-        $response->assertOk()->assertJson(['status' => 'ok', 'redirect' => route('device', ['device' => $device->device_id])]);
+        $response->assertOk()->assertJson(['status' => 'ok', 'redirect' => route('device.overview', ['device' => $device->device_id])]);
         $this->assertSame('{{ $hostname }} ({{ $ip }})', $device->display_template);
 
         $snmp = $device->pollingMethod(PollingMethodType::Snmp);
@@ -162,7 +165,7 @@ final class AddDeviceControllerTest extends DBTestCase
         ]);
 
         $tried = [];
-        $this->snmpBackend()->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried) {
+        $this->snmpBackend()->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried): RawSnmpResponse {
             $tried[] = "$config->version $config->community";
 
             return new RawSnmpResponse('', 'Timeout', 1);
@@ -173,6 +176,34 @@ final class AddDeviceControllerTest extends DBTestCase
         ])->assertStatus(422);
 
         $this->assertSame(['v2c target-community', 'v1 target-community'], $tried); // without a version a community is tried as v1 too
+    }
+
+    /** @param list<string> $expectedDescriptions */
+    #[TestWith(['v3', ['Default v3']])]
+    #[TestWith(['v1', ['Default public', 'Default private']])]
+    #[TestWith(['v2c', ['Default public', 'Default private']])]
+    public function testStoreOnlyProbesDefaultCredentialsForTheSelectedSnmpVersion(string $version, array $expectedDescriptions): void
+    {
+        [$first, $second] = $this->defaultSecrets('public', 'private');
+        $v3 = Secret::factory()->create([
+            'description' => 'Default v3',
+            'secret_type' => SecretType::SnmpV3,
+            'data' => ['authlevel' => 'noAuthNoPriv', 'authname' => 'poller'],
+        ]);
+        LibrenmsConfig::set('snmp.default_credentials', [$first->id, $v3->id, $second->id]);
+        $this->snmpBackend()->shouldReceive('get')->times(count($expectedDescriptions))
+            ->andReturn(new RawSnmpResponse('', 'Timeout', 1));
+
+        $response = $this->store('192.0.2.42', ['snmp' => [
+            'validate' => '1',
+            'settings' => ['version' => $version],
+        ]]);
+
+        $reasons = array_map(fn (string $description): string => "SNMP $version: No reply using credential \"$description\"", $expectedDescriptions);
+        $response->assertUnprocessable()
+            ->assertJsonPath('status', 'unreachable')
+            ->assertJsonPath('error_details', implode("\n", $reasons));
+        $this->assertDatabaseMissing('devices', ['hostname' => '192.0.2.42']);
     }
 
     public function testStoreWithoutCheckingStillRejectsDuplicateIp(): void
@@ -304,16 +335,79 @@ final class AddDeviceControllerTest extends DBTestCase
         $this->assertDatabaseMissing('devices', ['hostname' => 'wrong-type.example.com']);
     }
 
-    public function testIndexShowsTheCommunityVersionForCommunitiesOnly(): void
+    public function testIndexShowsAutomaticAndAllSnmpVersions(): void
     {
-        $community = Secret::factory()->create(['description' => 'add community', 'secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'public']]);
         $response = $this->actingAs($this->admin)->get(route('device.add'))->assertOk();
         $snmp = collect($response->viewData('availableMethods'))->firstWhere('type', 'snmp');
-
         $field = collect($snmp['settings_fields'])->firstWhere('key', 'version');
-        $this->assertStringContainsString("secretTypes['snmp']", $field['visible_if_expression']);
-        $this->assertSame(['snmp-community', 'snmp-v3'], array_column($snmp['secret_types'], 'type'));
-        $this->assertSame('snmp-community', $response->viewData('add_device_config')['secret_type_by_id']['snmp']->{$community->id});
+
+        $response->assertSee('<option value="">Automatic</option>', false);
+        $this->assertSame(['v1' => 'v1', 'v2c' => 'v2c', 'v3' => 'v3'], $field['options']);
+        $this->assertNull($field['visible_if_expression']);
+    }
+
+    #[TestWith(['v3', SecretType::SnmpCommunity, 'SNMP v3 requires a secret of type SNMP v3.'])]
+    #[TestWith(['v1', SecretType::SnmpV3, 'SNMP v1 requires a secret of type SNMP v1/v2c Community.'])]
+    public function testStoreRejectsASnmpVersionThatDoesNotMatchTheSelectedSecret(string $version, SecretType $secretType, string $message): void
+    {
+        $secret = Secret::factory()->create(['secret_type' => $secretType]);
+
+        $this->store('snmp-version-mismatch.example.com', ['snmp' => [
+            'validate' => '0',
+            'settings' => ['version' => $version],
+            'secret_mode' => 'existing',
+            'secret_id' => $secret->id,
+        ]], ['force_add' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors(['polling_methods.snmp.settings.version' => $message]);
+
+        $this->assertDatabaseMissing('devices', ['hostname' => 'snmp-version-mismatch.example.com']);
+    }
+
+    public function testStoreAcceptsAnExistingSnmpV3SecretWithV3Selected(): void
+    {
+        $secret = Secret::factory()->create([
+            'secret_type' => SecretType::SnmpV3,
+            'data' => ['authlevel' => 'noAuthNoPriv', 'authname' => 'poller'],
+        ]);
+
+        $this->store('192.0.2.41', ['snmp' => [
+            'validate' => '0',
+            'settings' => ['version' => 'v3'],
+            'secret_mode' => 'existing',
+            'secret_id' => $secret->id,
+        ]])->assertOk();
+
+        $device = Device::where('hostname', '192.0.2.41')->firstOrFail();
+        $this->assertSame($secret->id, $device->pollingMethod(PollingMethodType::Snmp)?->secret_id);
+    }
+
+    #[TestWith(['v3', 'snmp-v3', 'snmp-community'])]
+    #[TestWith(['v1', 'snmp-community', 'snmp-v3'])]
+    #[TestWith(['v2c', 'snmp-community', 'snmp-v3'])]
+    public function testStoreUsesDefaultCredentialsMatchingTheSelectedSnmpVersion(string $version, string $matchingType, string $otherType): void
+    {
+        $secrets = [
+            'snmp-community' => Secret::factory()->create([
+                'secret_type' => SecretType::SnmpCommunity,
+                'data' => ['community' => 'public'],
+            ]),
+            'snmp-v3' => Secret::factory()->create([
+                'secret_type' => SecretType::SnmpV3,
+                'data' => ['authlevel' => 'noAuthNoPriv', 'authname' => 'poller'],
+            ]),
+        ];
+        LibrenmsConfig::set('snmp.default_credentials', [$secrets[$otherType]->id, $secrets[$matchingType]->id]);
+
+        $this->store('192.0.2.40', ['snmp' => [
+            'validate' => '0',
+            'settings' => ['version' => $version],
+        ]])->assertOk();
+
+        $device = Device::where('hostname', '192.0.2.40')->firstOrFail();
+        $snmp = $device->pollingMethod(PollingMethodType::Snmp);
+        $this->assertNotNull($snmp);
+        $this->assertSame($secrets[$matchingType]->id, $snmp->secret_id);
+        $this->assertSame($version === 'v3' ? [] : ['version' => $version], $snmp->settings);
     }
 
     public function testStoreRequiresAPollingMethod(): void
@@ -358,7 +452,7 @@ final class AddDeviceControllerTest extends DBTestCase
         return $this->actingAs($this->admin)->postJson(route('device.add.store'), [
             'hostname' => $hostname,
             'poller_group' => 0,
-            'polling_methods' => array_map(fn (array $data) => ['active' => '1', 'secret_mode' => 'default', ...$data], $methods),
+            'polling_methods' => array_map(fn (array $data): array => ['active' => '1', 'secret_mode' => 'default', ...$data], $methods),
             ...$extra,
         ]);
     }

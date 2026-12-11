@@ -70,7 +70,7 @@ final class PerDeviceMethodResults
     public function result(PollingMethodType $type): ?ProbeResult
     {
         $deviceMethod = $this->device->pollingMethod($type);
-        if ($deviceMethod === null || ! $deviceMethod->enabled) {
+        if (! $deviceMethod instanceof DevicePollingMethod || ! $deviceMethod->enabled) {
             return null;
         }
 
@@ -84,7 +84,7 @@ final class PerDeviceMethodResults
      */
     public function anyAvailable(array $types): bool
     {
-        return array_any($types, fn ($type) => $this->isAvailable($type));
+        return array_any($types, fn (PollingMethodType $type): bool => $this->isAvailable($type));
     }
 
     /**
@@ -123,7 +123,7 @@ final class PerDeviceMethodResults
     public function dataSource(PollingMethodType $type, string $interface): ?object
     {
         $deviceMethod = $this->device->pollingMethod($type);
-        if ($deviceMethod === null || ! $deviceMethod->enabled || ! app(PollingMethodRegistry::class)->get($type)->providesData($interface)) {
+        if (! $deviceMethod instanceof DevicePollingMethod || ! $deviceMethod->enabled || ! app(PollingMethodRegistry::class)->get($type)->providesData($interface)) {
             return null;
         }
 
@@ -163,7 +163,7 @@ final class PerDeviceMethodResults
 
         $method = app(PollingMethodRegistry::class)->get($type);
 
-        return $method->dataSource($method->config($this->device, $deviceMethod), $result);
+        return $method->dataSource($this->device, $method->config($this->device, $deviceMethod), $result);
     }
 
     private function check(DevicePollingMethod $deviceMethod): ProbeResult

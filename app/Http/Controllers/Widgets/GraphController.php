@@ -77,14 +77,16 @@ class GraphController extends WidgetController
             $device = Device::find($settings['graph_device']);
 
             return ($device ? $device->display : 'Device') . ' / ' . $settings['graph_type'];
-        } elseif ($type == 'aggregate') {
+        }
+        if ($type == 'aggregate') {
             $aggregate_type = $this->getGraphType(false);
             if ($aggregate_type == 'ports') {
                 return 'Overall ' . $this->getGraphType(false) . ' Bits (' . $settings['graph_range'] . ')';
-            } else {
-                return 'Overall ' . $this->getGraphType(false) . ' Aggregate (' . $settings['graph_range'] . ')';
             }
-        } elseif ($type == 'port') {
+
+            return 'Overall ' . $this->getGraphType(false) . ' Aggregate (' . $settings['graph_range'] . ')';
+        }
+        if ($type == 'port') {
             if ($port = Port::find($settings['graph_port'])) {
                 $device5 = $port->device;
 
@@ -194,7 +196,6 @@ class GraphController extends WidgetController
     }
 
     /**
-     * @param  Request  $request
      * @return View
      */
     public function getView(Request $request): string|View
@@ -210,23 +211,23 @@ class GraphController extends WidgetController
         $params = [];
 
         if ($type == 'device') {
-            $params[] = 'device=' . $settings['graph_device'];
+            $params['device'] = $settings['graph_device'];
         } elseif ($type == 'application') {
-            $params[] = 'id=' . $settings['graph_application'];
+            $params['id'] = $settings['graph_application'];
         } elseif ($type == 'munin') {
             if ($mplug = MuninPlugin::find($settings['graph_munin'])) {
-                $params[] = 'device=' . $mplug->device_id;
-                $params[] = 'plugin=' . $mplug->mplug_type;
+                $params['device'] = $mplug->device_id;
+                $params['plugin'] = $mplug->mplug_type;
             }
         } elseif ($type == 'service') {
             if ($service = Service::find($settings['graph_service'])) {
-                $params[] = 'device=' . $service->device_id;
-                $params[] = 'id=' . $service->service_id;
+                $params['device'] = $service->device_id;
+                $params['id'] = $service->service_id;
             }
         } elseif ($type == 'customoid') {
             if ($customoid = Customoid::find($settings['graph_customoid'])) {
-                $params[] = 'device=' . $customoid->device_id;
-                $params[] = 'id=' . $customoid->customoid_id;
+                $params['device'] = $customoid->device_id;
+                $params['id'] = $customoid->customoid_id;
                 $settings['graph_type'] = 'customoid_' . $customoid->customoid_descr;
             }
         } elseif ($type == 'aggregate') {
@@ -238,15 +239,15 @@ class GraphController extends WidgetController
             if ($aggregate_type == 'sensors') {
                 // Multi-sensor graph
                 $sensor_ids = $settings['graph_sensors'];
-                $params[] = 'id=' . implode(',', $sensor_ids);
+                $params['id'] = implode(',', $sensor_ids);
                 if (($settings['graph_stack'] ?? 'no') == 'yes') {
-                    $params[] = 'stack=1';
+                    $params['stack'] = 1;
                 }
                 $settings['graph_type'] = 'multisensor_graph';
             } elseif ($aggregate_type == 'ports') {
                 $port_ids = $settings['graph_ports'];
-                $params[] = 'id=' . implode(',', $port_ids);
-                $settings['graph_type'] = 'multiport_bits_separate';
+                $params['id'] = implode(',', $port_ids);
+                $settings['graph_type'] = 'multiport_bits';
             } else {
                 $port_types = collect((array) $aggregate_type)->map(function ($type) {
                     // check for config definitions
@@ -263,11 +264,11 @@ class GraphController extends WidgetController
                         $query->orWhere('port_descr_type', 'LIKE', $port_type);
                     }
                 })->pluck('port_id')->all();
-                $params[] = 'id=' . implode(',', $port_ids);
-                $settings['graph_type'] = 'multiport_bits_separate';
+                $params['id'] = implode(',', $port_ids);
+                $settings['graph_type'] = 'multiport_bits';
             }
         } else {
-            $params[] = 'id=' . $settings['graph_' . $type];
+            $params['id'] = $settings['graph_' . $type];
         }
 
         $data = $settings;
@@ -279,7 +280,7 @@ class GraphController extends WidgetController
         return view('widgets.graph', $data);
     }
 
-    private function getGraphType($summarize = true)
+    private function getGraphType(bool $summarize = true): array|false|int|float|string|null
     {
         $graph_type = $this->getSettings()['graph_type'];
 
@@ -296,7 +297,7 @@ class GraphController extends WidgetController
         return $type;
     }
 
-    private function hasInvalidSettings()
+    private function hasInvalidSettings(): bool
     {
         $raw_type = $this->getGraphType(false);
         if (in_array($raw_type, ['custom', 'ports', 'sensors']) || $this->getGraphType() != 'aggregate') {
@@ -338,7 +339,7 @@ class GraphController extends WidgetController
         return $this->settings;
     }
 
-    private function convertLegacySettingId($setting, $key)
+    private function convertLegacySettingId($setting, string $key)
     {
         if ($setting && ! is_numeric($setting)) {
             $data = json_decode((string) $setting, true);

@@ -6,7 +6,9 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 readonly class BuildDefaultPollingMethods
@@ -35,14 +37,26 @@ readonly class BuildDefaultPollingMethods
         $pollingMethod->setRelation('device', $device);
 
         $secret = $this->resolveSecret->execute($device, $type, $data, $errorKeyPrefix);
-        if ($secret !== null) {
+        // A v3 selection is represented by the secret type, so it is not in the stored settings.
+        $version = $type === PollingMethodType::Snmp ? ($data['settings']['version'] ?? null) : null;
+        $requiredSecretType = is_string($version) ? (SnmpConfig::SECRET_TYPE_BY_VERSION[$version] ?? null) : null;
+
+        if ($secret instanceof \App\Models\Secret) {
+            if ($requiredSecretType !== null && $secret->secret_type !== $requiredSecretType) {
+                throw ValidationException::withMessages([
+                    $errorKeyPrefix . 'settings.version' => __('poller.snmp_version_secret_mismatch', [
+                        'version' => $version,
+                        'type' => $requiredSecretType->label(),
+                    ]),
+                ]);
+            }
+
             $pollingMethod->setRelation('secret', $secret);
             if ($secret->exists) {
                 $pollingMethod->secret_id = $secret->id;
             }
-        } elseif (isset($data['secret_type'])) {
-            // without a secret, a type limits the default credentials that are tried, like only v3 credentials
-            $pollingMethod->defaultSecretType = $method->secretTypeFrom($data['secret_type']);
+        } elseif ($requiredSecretType !== null || isset($data['secret_type'])) {
+            $pollingMethod->defaultSecretType = $requiredSecretType ?? $method->secretTypeFrom($data['secret_type'] ?? null);
         }
 
         return $pollingMethod;
@@ -70,7 +84,7 @@ readonly class BuildDefaultPollingMethods
             }
 
             $type = PollingMethodType::tryFromKnown($methodName);
-            if ($type !== null) {
+            if ($type instanceof PollingMethodType) {
                 $pollingMethods->push($this->buildMethod($device, $type, $data, $errorKeyPrefix === '' ? '' : "$errorKeyPrefix$methodName."));
             }
         }

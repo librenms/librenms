@@ -81,14 +81,16 @@ class Graph
      */
     public static function errorImage(GraphParameters $params, GraphException $e): GraphImage
     {
-        $style = $params->style ?: session('applied_site_style');
-        $foreground = $style === 'dark' ? [255, 255, 255] : [0, 0, 0];
+        $foreground = $params->isDark() ? [255, 255, 255] : [0, 0, 0];
         $color = $e instanceof NoGraphData ? $foreground : [128, 0, 0];
         $title = $params->visible('title') ? ($params->user_title ?? $e->graphTitle) : null;
 
         return new GraphImage($params->imageFormat, $title ?? 'Error', self::error($e->getMessage(), $e->shortText, $params->width, $params->height, $color, $params->imageFormat, $title, $foreground));
     }
 
+    /**
+     * @return array<int, string>
+     */
     public static function getTypes(): array
     {
         return ['device', 'port', 'application', 'munin', 'service'];
@@ -96,10 +98,6 @@ class Graph
 
     /**
      * Get an array of all graph subtypes for the given type
-     *
-     * @param  string  $type
-     * @param  ?Device  $device
-     * @return array
      */
     public static function getSubtypes(string $type, ?Device $device = null): array
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // $ds_in = "RserverCurrentConns";
 // $ds_out = "RserverTotalConns";
 $scale_min = 0;

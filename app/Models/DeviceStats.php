@@ -9,7 +9,7 @@ use LibreNMS\Data\Source\Icmp\FpingResponse;
 
 /**
  * @property int $device_id
- * @property \Carbon\Carbon|null $ping_last_timestamp
+ * @property Carbon|null $ping_last_timestamp
  * @property float|null $ping_rtt_last
  * @property float|null $ping_rtt_prev
  * @property float|null $ping_rtt_avg

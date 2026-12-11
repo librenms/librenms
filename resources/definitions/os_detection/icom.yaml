@@ -1,0 +1,11 @@
+os: icom
+text: 'ICOM'
+type: network
+mib_dir: icom
+over:
+    - { graph: device_bits, text: 'Device Traffic' }
+    - { graph: device_mempool, text: 'Memory Usage' }
+discovery:
+    -
+        sysObjectID:
+            - .1.3.6.1.4.1.11905

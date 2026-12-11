@@ -1,6 +1,6 @@
 modules:
     os:
-        sysDescr_regex: '/RouterOS (?<hardware>.*)/'
+        sysDescr_regex: '/RouterOS (?<hardware>.+?)(?: \d+\.\d+\S* \([^)]+\))?$/' # RouterOS >= 7.2x appends the version: 'RouterOS <board> 7.23.5 (long-term)'
         features: MIKROTIK-MIB::mtxrLicLevel.0
         features_template: 'Level {{ MIKROTIK-MIB::mtxrLicLevel.0 }}'
         serial: MIKROTIK-MIB::mtxrSerialNumber.0
@@ -23,9 +23,12 @@ modules:
                     group: transceiver
                     index: 'mtxrOpticalTemperature.{{ $index }}'
                     skip_values:
-                        -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
-                            op: '=='
-                            value: ''
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
+                        -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
+                            op: '<='
+                            value: 0
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
@@ -50,16 +53,21 @@ modules:
                     group: transceiver
                     index: 'mtxrOpticalSupplyVoltage.{{ $index }}'
                     skip_values:
-                        -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
-                            op: '=='
-                            value: ''
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
+                        -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
+                            op: '<='
+                            value: 0
                 -
                     oid: MIKROTIK-MIB::mtxrPOETable
                     value: MIKROTIK-MIB::mtxrPOEVoltage
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
                     divisor: 10
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                    group: poe
                     index: 'mtxrPOEVoltage.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
@@ -91,15 +99,20 @@ modules:
                     divisor: 1000
                     index: 'mtxrOpticalTxBiasCurrent.{{ $index }}'
                     skip_values:
-                        -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
-                            op: '=='
-                            value: ''
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
+                        -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
+                            op: '<='
+                            value: 0
                 -
                     oid: MIKROTIK-MIB::mtxrPOETable
                     value: MIKROTIK-MIB::mtxrPOECurrent
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                    group: poe
                     divisor: 1000
                     index: 'mtxrPOECurrent.{{ $index }}'
                 -
@@ -128,9 +141,12 @@ modules:
                     divisor: 1000
                     index: 'mtxrOpticalTxPower.{{ $index }}'
                     skip_values:
-                        -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
-                            op: '=='
-                            value: ''
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
+                        -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
+                            op: '<='
+                            value: 0
                 -
                     oid: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalRxPower
@@ -142,9 +158,12 @@ modules:
                     divisor: 1000
                     index: 'mtxrOpticalRxPower.{{ $index }}'
                     skip_values:
-                        -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
-                            op: '=='
-                            value: ''
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
+                        -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
+                            op: '<='
+                            value: 0
         state:
             data:
                 -
@@ -160,6 +179,9 @@ modules:
                         - { descr: yes, value: 1, generic: 2 }
                         - { descr: 'null', value: 2, generic: 3 }
                     skip_values:
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
                         -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
                             op: '=='
                             value: ''
@@ -176,22 +198,12 @@ modules:
                         - { descr: yes, value: 1, generic: 2 }
                         - { descr: 'null', value: 2, generic: 3 }
                     skip_values:
+                        -   oid: MIKROTIK-MIB::mtxrOpticalModulePresent
+                            op: regex
+                            value: '/^(0|false)$/'
                         -   oid: MIKROTIK-MIB::mtxrOpticalVendorSerial # RouterOS >= 7.24 lists empty SFP cages too
                             op: '=='
                             value: ''
-                -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEStatus
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.3.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
-                    index: 'mtxrPOEStatus.{{ $index }}'
-                    state_name: mtxrPOEStatus
-                    states:
-                        - { descr: 'disabled', value: 1, generic: 3 }
-                        - { descr: 'waitingForLoad', value: 2, generic: 3 }
-                        - { descr: 'poweredOn', value: 3, generic: 0 }
-                        - { descr: 'overload', value: 4, generic: 2 }
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
@@ -231,14 +243,6 @@ modules:
         power:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEPower
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.6.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
-                    divisor: 10
-                    index: 'mtxrPOEPower.{{ $index }}'
-                -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
@@ -263,6 +267,15 @@ modules:
                         -   oid: MIKROTIK-MIB::mtxrGaugeUnit
                             op: '!='
                             value: 2
+        runtime:
+            data:
+                -
+                    oid: MIKROTIK-MIB::mtxrLTEModemSessionUptime
+                    num_oid: '.1.3.6.1.4.1.14988.1.1.16.1.1.16.{{ $index }}'
+                    descr: '{{ MIKROTIK-MIB::mtxrInterfaceStatsName }}: Session uptime'
+                    divisor: 6000
+                    group: LTE
+                    index: 'mtxrLTEModemSessionUptime.{{ $index }}'
         count:
             data:
                 -
