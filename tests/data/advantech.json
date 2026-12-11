@@ -11,7 +11,7 @@
                     "hardware": "EKI-7708G-4FP",
                     "features": null,
                     "location": "<private>",
-                    "os": "advantech",
+                    "os": "advantech_sw",
                     "type": "network",
                     "serial": null,
                     "icon": "advantech.svg"
