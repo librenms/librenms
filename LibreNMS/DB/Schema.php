@@ -101,7 +101,7 @@ class Schema
 
     public function getSchema()
     {
-        if (! isset($this->schema)) {
+        if ($this->schema === null) {
             $file = resource_path('definitions/schema/db_schema.yaml');
             $this->schema = Yaml::parse(file_get_contents($file));
         }
@@ -242,7 +242,7 @@ class Schema
 
     public function getTableRelationships(): array
     {
-        if (! isset($this->relationships)) {
+        if ($this->relationships === null) {
             $schema = $this->getSchema();
 
             $relations = array_column(array_map(function ($table, $data): array {
