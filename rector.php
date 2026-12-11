@@ -7,6 +7,11 @@ use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
+use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
+use Rector\CodingStyle\Rector\Stmt\RemoveUselessAliasInUseStatementRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
@@ -124,6 +129,7 @@ return RectorConfig::configure()
         AssertSameBoolNullToSpecificMethodRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
+        CatchExceptionNameMatchingTypeRector::class,
         ClosureReturnTypeRector::class,
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
@@ -140,6 +146,7 @@ return RectorConfig::configure()
         RemoveNextSameValueConditionRector::class,
         RemoveNullArgOnNullDefaultParamRector::class,
         RemoveUnusedPrivateMethodParameterRector::class,
+        RemoveUselessAliasInUseStatementRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
@@ -154,9 +161,12 @@ return RectorConfig::configure()
         ReturnTypeFromStrictTypedCallRector::class,
         ReturnTypeFromStrictTypedPropertyRector::class,
         ReturnUnionTypeRector::class,
+        SeparateMultiUseImportsRector::class,
         SimplifyBoolIdenticalTrueRector::class,
         SimplifyIfElseWithSameContentRector::class,
+        SimplifyQuoteEscapeRector::class,
         SimplifyUselessVariableRector::class,
+        SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
         TypedPropertyFromAssignsRector::class,
