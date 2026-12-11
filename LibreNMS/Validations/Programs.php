@@ -53,7 +53,7 @@ class Programs extends BaseValidation
             if ($cmd === null) {
                 $validator->fail(
                     "$bin location is incorrect or bin not installed.",
-                    "Install $bin or, if it is installed somewhere else or under another name, add " . self::envVariable($bin) . "=/path/to/$bin to .env."
+                    "Install $bin or, if it is installed somewhere else or under another name, add " . $this->envVariable($bin) . "=/path/to/$bin to .env."
                 );
             } elseif ($bin === 'fping') {
                 $this->checkFpingVersion($validator, Version::get()->fping());
@@ -94,7 +94,7 @@ class Programs extends BaseValidation
                 : "remove \$config['$name'] from config.php";
 
             if (array_key_exists($bin, (array) config('librenms.binaries'))) {
-                $fix = "To keep using $setting, add " . self::envVariable($bin) . "=$setting to .env, then $remove.";
+                $fix = "To keep using $setting, add " . $this->envVariable($bin) . "=$setting to .env, then $remove.";
             } else {
                 $fix = $found === null ? "Install $bin in a standard location, then $remove." : '';
             }
@@ -186,7 +186,7 @@ class Programs extends BaseValidation
         }
     }
 
-    private static function envVariable(string $bin): string
+    private function envVariable(string $bin): string
     {
         return strtoupper($bin) . '_PATH';
     }

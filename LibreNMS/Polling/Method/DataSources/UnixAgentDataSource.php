@@ -70,7 +70,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
         // a timed-out fetch truncates the package list, so a partial output would delete the
         // packages it did not reach; keep the existing set until a complete fetch succeeds
         $this->packages = $result->stat('timed_out') ? new Collection : $this->parsePackages($agent_data);
-        $this->disks = self::parseHddtemp(is_string($agent_data['hddtemp'] ?? null) ? $agent_data['hddtemp'] : '');
+        $this->disks = $this->parseHddtemp(is_string($agent_data['hddtemp'] ?? null) ? $agent_data['hddtemp'] : '');
     }
 
     /**
@@ -266,7 +266,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
      *
      * @return array<int, array{device: string, model: string, temperature: ?float}>
      */
-    private static function parseHddtemp(string $hddtemp): array
+    private function parseHddtemp(string $hddtemp): array
     {
         $hddtemp = trim($hddtemp, '|');
         if ($hddtemp === '') {

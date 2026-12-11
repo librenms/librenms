@@ -69,7 +69,7 @@ final class AvtechTest extends InMemoryDbTestCase
 
     public function testEveryProductIsWalkedWhenTheDeviceDoesNotSayWhichItIs(): void
     {
-        $os = $this->avtech('.1.3.6.1.4.1.20916', self::timeout());
+        $os = $this->avtech('.1.3.6.1.4.1.20916', $this->timeout());
 
         (new Sensors)->discover($os);
 
@@ -79,7 +79,7 @@ final class AvtechTest extends InMemoryDbTestCase
         $this->assertContains('ROOMALERT-MAX-BASE-STATION-MIB::channelGroupReference', $this->walked);
     }
 
-    private static function timeout(): RawSnmpResponse
+    private function timeout(): RawSnmpResponse
     {
         return new RawSnmpResponse('', 'Timeout: No Response from 192.0.2.1', 1);
     }
@@ -106,7 +106,7 @@ final class AvtechTest extends InMemoryDbTestCase
             'affects_availability' => false,
         ]);
 
-        $timeout = self::timeout();
+        $timeout = $this->timeout();
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('get')->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.20916', '', 0));
         if ($next === null) {

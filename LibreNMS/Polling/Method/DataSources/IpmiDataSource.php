@@ -58,10 +58,10 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
                 'sensor_index' => $sensorIndex,
                 'sensor_type' => 'ipmi',
                 'sensor_descr' => $descr,
-                'sensor_limit' => self::limit($highLimit),
-                'sensor_limit_warn' => self::limit($highWarn),
-                'sensor_limit_low' => self::limit($lowLimit),
-                'sensor_limit_low_warn' => self::limit($lowWarn),
+                'sensor_limit' => $this->limit($highLimit),
+                'sensor_limit_warn' => $this->limit($highWarn),
+                'sensor_limit_low' => $this->limit($lowLimit),
+                'sensor_limit_low_warn' => $this->limit($lowWarn),
                 'sensor_current' => Number::cast($current),
                 'rrd_type' => 'GAUGE',
             ]));
@@ -98,7 +98,7 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
         return $values;
     }
 
-    private static function limit(string $limit): ?float
+    private function limit(string $limit): ?float
     {
         return $limit === 'na' ? null : (float) $limit;
     }

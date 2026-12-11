@@ -111,7 +111,7 @@ class Binaries
 
         $setting = LibrenmsConfig::get(self::LEGACY_SETTINGS[$binary]);
 
-        return is_string($setting) && str_starts_with($setting, '/') && self::isExecutableFile($setting) ? $setting : null;
+        return is_string($setting) && str_starts_with($setting, '/') && $this->isExecutableFile($setting) ? $setting : null;
     }
 
     /**
@@ -121,7 +121,7 @@ class Binaries
     {
         foreach ($this->searchDirs() as $dir) {
             $file = rtrim($dir, '/') . '/' . $binary;
-            if (self::isExecutableFile($file)) {
+            if ($this->isExecutableFile($file)) {
                 return $file;
             }
         }
@@ -133,13 +133,13 @@ class Binaries
     {
         $configured = $this->configured($binary);
         if ($configured !== null) {
-            return str_starts_with($configured, '/') && self::isExecutableFile($configured) ? $configured : null;
+            return str_starts_with($configured, '/') && $this->isExecutableFile($configured) ? $configured : null;
         }
 
         return $this->legacySetting($binary) ?? $this->search($binary);
     }
 
-    private static function isExecutableFile(string $path): bool
+    private function isExecutableFile(string $path): bool
     {
         return @is_file($path) && @is_executable($path);
     }

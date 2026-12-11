@@ -46,7 +46,7 @@ class CheckRrdcachedConnectivity implements Validation
 
             // connect instead of file_exists: the socket can exist while rrdcached is stopped or without
             // permission, and file_exists also returns false when a parent directory is not accessible
-            $error = self::connect("unix://$socket", $errno);
+            $error = $this->connect("unix://$socket", $errno);
             if ($errno === SOCKET_ENOENT) {
                 return ValidationResult::fail(trans('validation.validations.rrd.CheckRrdcachedConnectivity.fail_socket', ['socket' => $socket]));
             }
@@ -58,9 +58,9 @@ class CheckRrdcachedConnectivity implements Validation
                 );
             }
         } else {
-            [$host, $port] = self::hostAndPort($rrdcached);
+            [$host, $port] = $this->hostAndPort($rrdcached);
             // any colon means ipv6: Rewrite::addIpv6Brackets skips scoped addresses like fe80::1%eth0
-            if (self::connect('tcp://' . (str_contains($host, ':') ? "[$host]" : $host) . ":$port") !== null) {
+            if ($this->connect('tcp://' . (str_contains($host, ':') ? "[$host]" : $host) . ":$port") !== null) {
                 return ValidationResult::fail(trans('validation.validations.rrd.CheckRrdcachedConnectivity.fail_port', ['server' => $host, 'port' => $port]));
             }
         }
@@ -71,7 +71,7 @@ class CheckRrdcachedConnectivity implements Validation
     /**
      * Open and close a connection, returns the error or null on success
      */
-    private static function connect(string $address, ?int &$errno = null): ?string
+    private function connect(string $address, ?int &$errno = null): ?string
     {
         $connection = @stream_socket_client($address, $errno, $errstr, 5);
         if (! is_resource($connection)) {
@@ -88,7 +88,7 @@ class CheckRrdcachedConnectivity implements Validation
      *
      * @return array{string, int}
      */
-    private static function hostAndPort(string $address): array
+    private function hostAndPort(string $address): array
     {
         if (preg_match('/^\[(.+)](?::(\d+))?$/', $address, $matches)) {
             return [$matches[1], (int) ($matches[2] ?? 0) ?: 42217];
