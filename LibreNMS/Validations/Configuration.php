@@ -36,8 +36,6 @@ class Configuration extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -51,7 +49,7 @@ class Configuration extends BaseValidation
         }
 
         if (Eloquent::isConnected() && ! \DB::table('devices')->exists()) {
-            $validator->warn('You have no devices.', 'Consider adding a device such as localhost: ' . $validator->getBaseURL() . '/addhost');
+            $validator->warn('You have no devices.', 'Consider adding a device such as localhost: ' . route('device.add'));
         }
 
         if (LibrenmsConfig::has('validation.encryption.test')) {
@@ -67,9 +65,6 @@ class Configuration extends BaseValidation
         }
     }
 
-    /**
-     * @param  Validator  $validator
-     */
     private function failKeyChanged(Validator $validator): void
     {
         $validator->fail(

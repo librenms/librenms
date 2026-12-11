@@ -19,14 +19,18 @@ use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessFrequencyPolling;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Merakimr extends OS implements
     WirelessFrequencyDiscovery,
     WirelessFrequencyPolling
 {
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
-        $mrRadioChannelOper = $this->getCacheByIndex('dot11CurrentChannel', 'IEEE802dot11-MIB');
+        $mrRadioChannelOper = SnmpQuery::walk('IEEE802dot11-MIB::dot11CurrentChannel')->pluck();
         $sensors = [];
         $lastChannel = null;
 
@@ -48,7 +52,7 @@ class Merakimr extends OS implements
         return $sensors;
     }
 
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }

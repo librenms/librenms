@@ -223,7 +223,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
             'TROPIC-OPTICALPORT-MIB::tnSfpPortAcronymCode',
             'TROPIC-OPTICALPORT-MIB::tnSfpPortPowerClass',
             'TROPIC-OPTICALPORT-MIB::tnSfpPortFirmwareVersion',
-        ])->mapTable(function ($data, $ifIndex) {
+        ])->mapTable(function ($data, $ifIndex): ?Transceiver {
             // Check if SFP is present by looking for serial number or vendor
             // Empty serial and vendor means no SFP module installed in this slot
             $serial = trim($data['TROPIC-OPTICALPORT-MIB::tnSfpPortModuleVendorSerNo'] ?? '');
@@ -361,7 +361,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
             'TROPIC-PSD-MIB::tnPsdSfpInfoVendorDate',
             'TROPIC-PSD-MIB::tnPsdSfpInfoNokiaPartNumber',
             'TROPIC-PSD-MIB::tnPsdSfpInfoConnectorType',
-        ])->mapTable(function ($data, $ifIndex) {
+        ])->mapTable(function ($data, $ifIndex): ?Transceiver {
             // Check if SFP is present (invStatus should be available(1))
             $invStatus = $data['TROPIC-PSD-MIB::tnPsdSfpInfoInvStatus'] ?? '';
             if ($invStatus !== 'available' && $invStatus !== '1') {

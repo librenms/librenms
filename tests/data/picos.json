@@ -13834,7 +13834,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.35098.1.1.0",
                     "processor_index": "0",
@@ -13858,6 +13857,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.35098.1.11.1.5.1",
                     "sensor_index": "psufanspeed1",
                     "sensor_type": "picos",
+                    "sensor_source": "yaml",
                     "sensor_descr": "PSU 1 Fan Speed",
                     "group": null,
                     "category": null,
@@ -13884,6 +13884,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.35098.1.11.1.5.2",
                     "sensor_index": "psufanspeed2",
                     "sensor_type": "picos",
+                    "sensor_source": "yaml",
                     "sensor_descr": "PSU 2 Fan Speed",
                     "group": null,
                     "category": null,
@@ -13910,6 +13911,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.35098.1.8.0",
                     "sensor_index": "swfanspeed0",
                     "sensor_type": "picos",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Switch 0 Fan Speed",
                     "group": null,
                     "category": null,

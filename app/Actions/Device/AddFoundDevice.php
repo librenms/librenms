@@ -39,7 +39,7 @@ use LibreNMS\Exceptions\HostUnreachableException;
 
 readonly class AddFoundDevice
 {
-    private const LOCK_SECONDS = 300; // longer than adding a device takes
+    private const int LOCK_SECONDS = 300; // longer than adding a device takes
 
     public function __construct(
         private ValidateDeviceAndCreate $create,
@@ -60,7 +60,7 @@ readonly class AddFoundDevice
     ): AddFoundDeviceResult {
         try {
             return Cache::lock('add-device:' . strtolower((string) $device->hostname), self::LOCK_SECONDS)
-                ->block(self::LOCK_SECONDS, fn () => $this->create($device, $pollingMethods, $uncheckedMethods));
+                ->block(self::LOCK_SECONDS, fn (): AddFoundDeviceResult => $this->create($device, $pollingMethods, $uncheckedMethods));
         } catch (LockTimeoutException) {
             return new AddFoundDeviceResult(DeviceAddOutcome::Error, "Timed out waiting for another add of $device->hostname");
         }
@@ -74,7 +74,7 @@ readonly class AddFoundDevice
     {
         try {
             if ($this->create->execute($device, $pollingMethods, uncheckedMethods: $uncheckedMethods)) {
-                return new AddFoundDeviceResult(DeviceAddOutcome::Added, trans('commands.device:add.messages.added', ['hostname' => $device->hostname, 'device_id' => $device->device_id]));
+                return new AddFoundDeviceResult(DeviceAddOutcome::Added, trans('commands.device:add.messages.added', ['hostname' => $device->hostname, 'device_id' => $device->device_id]), $device);
             }
 
             return new AddFoundDeviceResult(DeviceAddOutcome::Error, trans('commands.device:add.messages.save_failed', ['hostname' => $device->hostname]));

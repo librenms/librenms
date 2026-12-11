@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // This is a list of stats. Can be mostly regenerated as bia the command below.
 // ./nfs | jq -S .data.stats | sed 's/\:.*$/ => 1,/' | sed 's/^ */\ \ \ \ /'
 

@@ -30,10 +30,9 @@ use App\Facades\LibrenmsConfig;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\Route;
-use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\DB\SyncsModels;
+use LibreNMS\DB\BulkTableSync;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\TooManyRoutes;
@@ -49,7 +48,6 @@ use SnmpQuery;
 
 class Routes implements Module
 {
-    use SyncsModels;
     use RequiresPollingMethod;
 
     /**
@@ -60,6 +58,9 @@ class Routes implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -78,7 +79,7 @@ class Routes implements Module
      */
     public function discover(OS $os): void
     {
-        $update_timestamp = \Carbon\Carbon::now();
+        $update_timestamp = \Carbon\Carbon::now()->toDateTimeString();
         $max_routes = (int) LibrenmsConfig::get('routes_max_number') ?: 1000;
 
         $routesFromOs = new Collection;
@@ -100,33 +101,33 @@ class Routes implements Module
             }
         }
 
-        $routes = $routesFromOs->merge($routesFromDiscovery)->filter(function ($data) use ($update_timestamp) {
+        $routes = $routesFromOs->merge($routesFromDiscovery)->filter(function ($data) {
             $dst = trim(str_replace('"', '', $data->inetCidrRouteDest ?? ''));
             $hop = trim(str_replace('"', '', $data->inetCidrRouteNextHop ?? ''));
             $context = trim(str_replace('"', '', $data->context_name ?? ''));
             $prefix = trim($data->inetCidrRoutePfxLen ?? '');
             $dstType = trim($data->inetCidrRouteDestType ?? '');
 
-            if ($dst == '' || $hop == '') { // missing crucial data
+            if ($dst === '' || $hop === '') { // missing crucial data
                 Log::info('incomplete: ' . $dst . ' - ' . $hop . ' - ' . $prefix);
 
                 return null;
             }
 
-            if ($prefix == '' && $dstType == 'ipv4') {
+            if ($prefix === '' && $dstType === 'ipv4') {
                 $prefix = IPv4::classfullNetmaskFromRfc($dst);
                 Log::info('Classfull netmask from RFC: ' . $dst . ' - ' . $hop . ' - ' . $prefix);
             }
 
             try {
-                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $prefix, $tmp); // is it netmask or cidr?
+                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', $prefix, $tmp); // is it netmask or cidr?
                 $pfxLen = (empty($tmp[1])) ? intval($data->inetCidrRoutePfxLen) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug('try: ' . $dst . ' - ' . $hop . ' - ' . $pfxLen);
 
-                if ($dstType == 'ipv6') {
+                if ($dstType === 'ipv6') {
                     $dst = IPv6::fromHexString($dst)->uncompressed();
                     $hop = IPv6::fromHexString($hop)->uncompressed();
-                } elseif ($dstType == 'ipv4') {
+                } elseif ($dstType === 'ipv4') {
                     $tst = new IPv4($dst . '/' . $pfxLen);
                 } else {
                     return null;
@@ -141,7 +142,6 @@ class Routes implements Module
                 return null;
             }
 
-            $data->updated_at = $update_timestamp;
             $data->port_id ??= 0;
             $data->context_name = $context;
             $data->inetCidrRouteIfIndex = intval($data->inetCidrRouteIfIndex);
@@ -159,16 +159,11 @@ class Routes implements Module
             return $data;
         });
 
-        ModuleModelObserver::observe(Route::class);
-
-        $routesExisting = $os->getDevice()->routes()->get()->transform(function ($row) {
-            unset($row->route_id);
-
-            return $row;
-        });
-        $this->syncModels($os->getDevice(), 'routes', $this->fillNew($routesExisting, $routes));
-        // We add (or update) routes, but old ones are kept for history
-        // Cleaning is done in `daily`.
+        $sync = new BulkTableSync($os->getDevice()->routes(), 'inetCidrRouteDest');
+        // Only observed routes are refreshed; absent routes remain as history
+        // until daily cleanup removes them.
+        $counts = $sync->sync($routes, $update_timestamp);
+        Log::info("Routes: {$counts['inserted']} added, {$counts['updated']} updated, {$counts['unchanged']} unchanged, {$counts['deleted']} duplicates removed");
     }
 
     /**
@@ -200,7 +195,7 @@ class Routes implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -220,7 +215,7 @@ class Routes implements Module
         Log::info('IP-FORWARD-MIB::inetCidrRouteTable');
 
         return SnmpQuery::hideMib()->walk(['IP-FORWARD-MIB::inetCidrRouteTable'])
-            ->mapTable(fn ($data, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = '') => new Route([
+            ->mapTable(fn ($data, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = ''): Route => new Route([
                 'port_id' => PortCache::getIdFromIfIndex($data['inetCidrRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
                 'context_name' => '',
                 'inetCidrRouteIfIndex' => $data['inetCidrRouteIfIndex'] ?? 0,
@@ -247,7 +242,7 @@ class Routes implements Module
         Log::info('IP-FORWARD-MIB::ipCidrRouteTable');
 
         return SnmpQuery::hideMib()->walk(['IP-FORWARD-MIB::ipCidrRouteTable'])
-        ->mapTable(fn ($data, $dst = '', $netmask = '', $tos = '', $hop = '') => new Route([
+        ->mapTable(fn ($data, $dst = '', $netmask = '', $tos = '', $hop = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['ipCidrRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => '',
             'inetCidrRouteIfIndex' => $data['ipCidrRouteIfIndex'] ?? 0,
@@ -269,7 +264,7 @@ class Routes implements Module
         Log::info('RFC1213-MIB::ipRouteTable');
 
         return SnmpQuery::hideMib()->walk(['RFC1213-MIB::ipRouteTable'])
-            ->mapTable(fn ($data) => new Route([
+            ->mapTable(fn ($data): Route => new Route([
                 'port_id' => PortCache::getIdFromIfIndex($data['ipRouteIfIndex'] ?? 0, $device->device_id) ?? 0,
                 'context_name' => '',
                 'inetCidrRouteType' => $data['ipRouteType'] ?? 0,
@@ -296,7 +291,7 @@ class Routes implements Module
         Log::info('IPV6-MIB::ipv6RouteTable');
 
         return SnmpQuery::hideMib()->walk(['IPV6-MIB::ipv6RouteTable'])
-        ->mapTable(fn ($data, $dst = '', $pfxLen = '', $tos = '') => new Route([
+        ->mapTable(fn ($data, $dst = '', $pfxLen = '', $tos = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['ipv6RouteIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => '',
             'inetCidrRouteIfIndex' => $data['ipv6RouteIfIndex'] ?? 0,
@@ -325,7 +320,7 @@ class Routes implements Module
         }
 
         return SnmpQuery::hideMib()->walk(['MPLS-L3VPN-STD-MIB::mplsL3VpnVrfRteTable'])
-        ->mapTable(fn ($data, $vpnId, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = '') => new Route([
+        ->mapTable(fn ($data, $vpnId, $dstType = '', $dst = '', $pfxLen = '', $policy = '', $hopType = '', $hop = ''): Route => new Route([
             'port_id' => PortCache::getIdFromIfIndex($data['mplsL3VpnVrfRteInetCidrIfIndex'] ?? 0, $device->device_id) ?? 0,
             'context_name' => $vpnId,
             'inetCidrRouteIfIndex' => $data['mplsL3VpnVrfRteInetCidrIfIndex'] ?? 0,

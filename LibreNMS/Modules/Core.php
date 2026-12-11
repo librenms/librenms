@@ -31,6 +31,7 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Observers\DeviceObserver;
+use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
@@ -56,6 +57,8 @@ class Core implements Module
 
     /**
      * ICMP alone is enough to poll uptime and availability.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -69,11 +72,20 @@ class Core implements Module
 
     public function discover(OS $os): void
     {
-        $snmpdata = SnmpQuery::numeric()->get([
+        $response = SnmpQuery::numeric()->get([
             'SNMPv2-MIB::sysObjectID.0',
             'SNMPv2-MIB::sysDescr.0',
             'SNMPv2-MIB::sysName.0',
-        ])->values();
+        ]);
+
+        if ($response->hasConnectionError()) {
+            // device stopped answering after shouldDiscover(), keep what we have like poll() does
+            Log::warning('Core discovery: SNMP connection error, keeping os ' . $os->getDevice()->os);
+
+            return;
+        }
+
+        $snmpdata = $response->values();
 
         $snmp_engine = SnmpQuery::get('SNMP-FRAMEWORK-MIB::snmpEngineID.0')->value();
 
@@ -240,11 +252,8 @@ class Core implements Module
      *
      * Appending _except to any condition will invert the match.
      *
-     * @param  Device  $device
      * @param  array  $array  Array of items, keys should be sysObjectID, sysDescr, or sysDescr_regex
      * @param  string|array  $mibdir  MIB directory for evaluated OS
-     * @param  string  $sysDescr
-     * @param  string  $sysObjectID
      * @return bool the result (all items passed return true)
      */
     protected static function checkDiscovery(Device $device, array $array, $mibdir, string $sysDescr = '', string $sysObjectID = ''): bool
@@ -292,11 +301,11 @@ class Core implements Module
                     return false;
                 }
             } elseif ($key === 'sysDescr_regex') {
-                if (preg_match_any($sysDescr, $value) === $check) {
+                if (Str::isMatch($value, $sysDescr) === $check) {
                     return false;
                 }
             } elseif ($key === 'sysObjectID_regex') {
-                if (preg_match_any($sysObjectID, $value) === $check) {
+                if (Str::isMatch($value, $sysObjectID) === $check) {
                     return false;
                 }
             } elseif ($key === 'snmpget') {
@@ -338,7 +347,7 @@ class Core implements Module
     private function storeIcmpResponse(OS $os): void
     {
         $result = $os->getMethodResults()->result(PollingMethodType::Icmp);
-        if ($result === null) {
+        if (! $result instanceof \LibreNMS\Polling\Method\ProbeResult) {
             return;
         }
 
@@ -392,6 +401,9 @@ class Core implements Module
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $def
+     */
     protected static function discoveryIsSlow(array $def): bool
     {
         foreach ($def['discovery'] as $item) {

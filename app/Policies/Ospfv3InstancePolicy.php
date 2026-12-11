@@ -34,14 +34,16 @@ class Ospfv3InstancePolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ospfv3Instance $ospfv3Instance): bool
+    public function view(User $user, ?Ospfv3Instance $ospfv3Instance = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($ospfv3Instance->device_id, $user);
+            && (! $ospfv3Instance instanceof Ospfv3Instance || Permissions::canAccessDevice($ospfv3Instance->device_id, $user));
     }
 }

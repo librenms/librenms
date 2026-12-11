@@ -40,7 +40,7 @@ return new class extends Migration
             $table->index('state');
         });
 
-        if (\LibreNMS\DB\Eloquent::getDriver() == 'mysql') {
+        if (LibreNMS\DB\Eloquent::getDriver() == 'mysql') {
             DB::statement('ALTER TABLE `alert_faults` CHANGE `details` `details` longblob NULL ;');
         }
 

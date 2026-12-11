@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ProcessorDiscovery.php
  *
@@ -26,13 +28,17 @@
 
 namespace LibreNMS\Interfaces\Discovery;
 
+use App\Models\Processor;
+use Illuminate\Support\Collection;
+
 interface ProcessorDiscovery
 {
     /**
      * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
+     * Returns a Collection of Processor models that have been discovered.
+     * Processors without a usage value are discarded.
      *
-     * @return array Processors
+     * @return Collection<int, Processor>
      */
-    public function discoverProcessors();
+    public function discoverProcessors(): Collection;
 }

@@ -12,7 +12,10 @@ use LibreNMS\OS;
 
 class HorizonCompactplus extends OS implements WirelessSnrDiscovery, WirelessPowerDiscovery, WirelessRssiDiscovery, WirelessErrorsDiscovery
 {
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.5.4.2.1.1.8.1';
 
@@ -21,7 +24,10 @@ class HorizonCompactplus extends OS implements WirelessSnrDiscovery, WirelessPow
         ];
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.5.4.4.1.1.7.1';
 
@@ -30,7 +36,10 @@ class HorizonCompactplus extends OS implements WirelessSnrDiscovery, WirelessPow
         ];
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.5.4.2.1.1.3.1';
 
@@ -39,7 +48,10 @@ class HorizonCompactplus extends OS implements WirelessSnrDiscovery, WirelessPow
         ];
     }
 
-    public function discoverWirelessErrors()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessErrors(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.5.4.2.2.1.4.1';
 
