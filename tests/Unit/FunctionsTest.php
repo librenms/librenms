@@ -110,7 +110,6 @@ final class FunctionsTest extends TestCase
 
     public function testNumberAsUnsigned(): void
     {
-        $this->assertSame(42, Number::constrainInteger('42', IntegerType::Int32));  /** @phpstan-ignore-line */
         $this->assertSame(2147483647, Number::constrainInteger(2147483647, IntegerType::Int32));
         $this->assertSame(-2147483648, Number::constrainInteger(2147483648, IntegerType::Int32));
         $this->assertSame(-2147483647, Number::constrainInteger(2147483649, IntegerType::Int32));

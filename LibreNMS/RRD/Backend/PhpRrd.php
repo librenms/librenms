@@ -181,7 +181,7 @@ class PhpRrd extends Rrdtool
         // php-rrd prints a message on failure
         ob_start();
         try {
-            $export = $this->inRrdDir(fn (): array => rrd_xport($options));
+            $export = $this->inRrdDir(fn () => rrd_xport($options));
         } finally {
             ob_end_clean();
         }
