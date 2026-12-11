@@ -8,6 +8,10 @@
 @php($filterName = $device === null ? 'cves' : 'device.cves')
 
 <template id="cves-filter-template"><x-filter :name="$filterName" :fields="$filterFields" :initial="$filter" /></template>
+<div class="alert alert-warning">
+    <i class="fa-solid fa-flask"></i>
+    {{ __('This feature is in beta. Vulnerabilities are matched automatically against the NVD database and may include false positives or miss some issues, so please verify the data here for accuracy before acting on it.') }}
+</div>
 <x-panel>
     <x-slot:heading class="tw:flex tw:justify-between">
         <h3 class="panel-title">{{ __('Vulnerabilities') }}</h3>
