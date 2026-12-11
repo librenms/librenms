@@ -47,8 +47,8 @@ class TwoFactorController extends Controller
 
         try {
             $this->checkToken($request->user(), $request->input('twofactor'), $toast);
-        } catch (AuthenticationException $e) {
-            return redirect()->route('2fa.form')->withErrors($e->getMessage());
+        } catch (AuthenticationException $authenticationException) {
+            return redirect()->route('2fa.form')->withErrors($authenticationException->getMessage());
         }
 
         // token validated

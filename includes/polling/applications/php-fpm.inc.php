@@ -9,9 +9,9 @@ $name = 'php-fpm';
 try {
     // phpfpmsp is the original name and being kept for compatbility purposes... sp stood for single pool
     $extend_return = json_app_get($device, 'phpfpmsp');
-} catch (JsonAppParsingFailedException $e) {
+} catch (JsonAppParsingFailedException $jsonAppParsingFailedException) {
     // Legacy script, build compatible array
-    $phpfpm = $e->getOutput();
+    $phpfpm = $jsonAppParsingFailedException->getOutput();
 
     [$pool,$start_time,$start_since,$accepted_conn,$listen_queue,$max_listen_queue,$listen_queue_len,$idle_processes,
         $active_processes,$total_processes,$max_active_processes,$max_children_reached,$slow_requests] = explode("\n", (string) $phpfpm);

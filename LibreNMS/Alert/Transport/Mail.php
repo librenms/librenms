@@ -65,8 +65,8 @@ class Mail extends Transport
 
         try {
             return \LibreNMS\Util\Mail::send($emails, $alert_data['title'], $msg, $html, $this->config['bcc'] ?? false, $this->config['attach-graph'] ?? null);
-        } catch (Exception $e) {
-            throw new AlertTransportDeliveryException($alert_data, 0, $e->getMessage());
+        } catch (Exception $exception) {
+            throw new AlertTransportDeliveryException($alert_data, 0, $exception->getMessage());
         }
     }
 

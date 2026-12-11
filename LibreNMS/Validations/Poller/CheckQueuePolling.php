@@ -27,8 +27,8 @@ class CheckQueuePolling implements Validation
     {
         try {
             $result = $this->checkDispatcher(app(QueueStatus::class), app(FailedJobs::class));
-        } catch (Exception $e) {
-            return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $e->getMessage()]));
+        } catch (Exception $exception) {
+            return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $exception->getMessage()]));
         }
 
         if ($result instanceof ValidationResult) {

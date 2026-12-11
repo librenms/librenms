@@ -91,8 +91,8 @@ class BgpPeers implements Module
 
         try {
             [$peers, $addressFamilies] = $this->fetch($os);
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, BGP sessions were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -138,8 +138,8 @@ class BgpPeers implements Module
 
         try {
             [$polledPeers, $polledFamilies] = $this->fetch($os, $device->bgpPeersCbgp()->exists());
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, BGP sessions were not polled: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not polled: ' . $snmpConnectionException->getMessage());
 
             return;
         }

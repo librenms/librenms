@@ -87,8 +87,8 @@ class DatabaseController extends InstallationController implements InstallerStep
                     $messages[] = $result->getMessage() . '  ' . $result->getFix();
                 }
             }
-        } catch (\Exception $e) {
-            $messages[] = $e->getMessage();
+        } catch (\Exception $exception) {
+            $messages[] = $exception->getMessage();
         }
 
         return response()->json([
@@ -111,8 +111,8 @@ class DatabaseController extends InstallationController implements InstallerStep
                 }
                 echo "\n\nSuccess!";
                 $this->markStepComplete();
-            } catch (\Exception $e) {
-                echo $e->getMessage() . "\n\nError!";
+            } catch (\Exception $exception) {
+                echo $exception->getMessage() . "\n\nError!";
             }
         });
 

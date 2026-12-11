@@ -73,9 +73,9 @@ abstract class IP implements \IteratorAggregate, \Stringable
             if (strlen($hex) === 32) {
                 return new IPv6(implode(':', str_split($hex, 4)));
             }
-        } catch (InvalidIpException $e) {
+        } catch (InvalidIpException $invalidIpException) {
             if (! $ignore_errors) {
-                throw $e;
+                throw $invalidIpException;
             }
         }
 

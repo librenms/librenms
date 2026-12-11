@@ -133,12 +133,12 @@ class LegacyUserProvider implements UserProvider
             }
 
             return true;
-        } catch (AuthenticationException $ae) {
-            $auth_message = $ae->getMessage();
+        } catch (AuthenticationException $authenticationException) {
+            $auth_message = $authenticationException->getMessage();
             // the auth log only records that the credentials were rejected, keep the reason for diagnosis
             Log::warning("Auth Error: [{$credentials['username']}] $auth_message from " . Request::ip());
             if (Debug::isEnabled()) {
-                $auth_message .= '<br /> ' . $ae->getFile() . ': ' . $ae->getLine();
+                $auth_message .= '<br /> ' . $authenticationException->getFile() . ': ' . $authenticationException->getLine();
             }
             toast()->error($auth_message);
         }
@@ -194,12 +194,12 @@ class LegacyUserProvider implements UserProvider
                     $auth_error = $ae->getMessage();
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             if (! $localFallback) {
-                throw $e;
+                throw $throwable;
             }
             // an unreachable server can surface as any error type
-            Log::error("Auth Error ($type): lookup of [$username] failed, trying local users", ['exception' => $e]);
+            Log::error("Auth Error ($type): lookup of [$username] failed, trying local users", ['exception' => $throwable]);
         }
 
         if (empty($new_user)) {

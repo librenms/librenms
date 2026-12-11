@@ -284,8 +284,8 @@ class ModuleTestHelper
             $device_id = $new_device->device_id;
 
             $this->qPrint("Added device: $device_id\n");
-        } catch (\Exception $e) {
-            echo $this->file_name . ': ' . $e->getMessage() . PHP_EOL;
+        } catch (\Exception $exception) {
+            echo $this->file_name . ': ' . $exception->getMessage() . PHP_EOL;
 
             return null;
         }
