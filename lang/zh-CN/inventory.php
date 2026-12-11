@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'purge' => '清除不存在的',
     'name' => '部件名称',

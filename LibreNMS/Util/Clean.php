@@ -35,9 +35,8 @@ class Clean
      * Does not make the string safe for javascript or sql!
      *
      * @param  string  $file
-     * @return string|string[]|null
      */
-    public static function fileName($file)
+    public static function fileName($file): ?string
     {
         return preg_replace('/[^a-zA-Z0-9\-._]/', '', $file ?? '');
     }
@@ -48,7 +47,7 @@ class Clean
      * @param  string  $string
      * @return string
      */
-    public static function alphaDash($string)
+    public static function alphaDash($string): ?string
     {
         return preg_replace('/[^a-zA-Z0-9\-_]/', '', $string);
     }
@@ -57,9 +56,7 @@ class Clean
      * Clean a string for display in an html page.
      * For use in non-blade pages
      *
-     * @param  string|null  $value
      * @param  array<string, mixed>  $purifier_config
-     * @return string
      */
     public static function html(?string $value, array $purifier_config = []): string
     {

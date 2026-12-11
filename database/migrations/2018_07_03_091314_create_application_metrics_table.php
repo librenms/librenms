@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('application_metrics', function (Blueprint $table) {
+        Schema::create('application_metrics', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('app_id');
             $table->string('metric', 32);
@@ -24,8 +22,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

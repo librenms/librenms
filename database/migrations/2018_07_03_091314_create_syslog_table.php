@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('syslog', function (Blueprint $table) {
+        Schema::create('syslog', function (Blueprint $table): void {
             $table->unsignedInteger('device_id')->nullable()->index();
             $table->string('facility', 10)->nullable();
             $table->string('priority', 10)->nullable();
@@ -29,8 +27,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
-$class = \LibreNMS\Enum\Sensor::Snr;
+declare(strict_types=1);
+
+$class = LibreNMS\Enum\SensorType::Snr;
 
 require 'includes/html/graphs/device/sensor.inc.php';

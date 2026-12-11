@@ -13,7 +13,7 @@ class FsCentec extends OS implements TransceiverDiscovery
 {
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('FS-SWITCH-V2-MIB::transbasicinformationTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk('FS-SWITCH-V2-MIB::transbasicinformationTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             if ($data['FS-SWITCH-V2-MIB::transceiveStatus'] == 'inactive') {
                 return null;
             }

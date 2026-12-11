@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('device_group_device', function (Blueprint $table) {
+        Schema::create('device_group_device', function (Blueprint $table): void {
             $table->unsignedInteger('device_group_id')->unsigned()->index();
             $table->unsignedInteger('device_id')->unsigned()->index();
             $table->primary(['device_group_id', 'device_id']);
@@ -21,8 +19,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

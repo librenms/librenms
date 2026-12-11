@@ -19,6 +19,8 @@
  * @link       https://www.librenms.org
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Tests\TestCase;
@@ -30,17 +32,26 @@ final class UserFuncHelperTest extends TestCase
     /**
      * V-Solution / V1600D OLTs report optical power as "x mW (y dBm)".
      * extractDbm() must return the dBm value from inside the parentheses,
-     * falling back to the already-extracted numeric value when absent.
+     * return null when dBm is present without a valid number,
+     * and fall back to the already-extracted numeric value when absent.
+     *
+     * @param  array<string, mixed>  $sensor
      */
     #[DataProvider('extractDbmProvider')]
-    public function testExtractDbm(float $extracted, ?string $raw, float $expected): void
+    public function testExtractDbm(float $extracted, ?string $raw, ?float $expected, array $sensor = []): void
     {
-        $helper = new UserFuncHelper($extracted, $raw);
-        $this->assertEqualsWithDelta($expected, $helper->extractDbm(), 0.001);
+        $helper = new UserFuncHelper($extracted, $raw, $sensor);
+        $actual = $helper->extractDbm();
+
+        if ($expected === null) {
+            $this->assertNull($actual);
+        } else {
+            $this->assertEqualsWithDelta($expected, $actual, 0.001);
+        }
     }
 
     /**
-     * @return array<string, array{float, string|null, float}>
+     * @return array<string, array{0: float, 1: string|null, 2: float|null, 3?: array<string, int|float>}>
      */
     public static function extractDbmProvider(): array
     {
@@ -49,7 +60,11 @@ final class UserFuncHelperTest extends TestCase
             'low power' => [0.03, '0.03 mW (-14.61 dBm)', -14.61],
             'no-signal sentinel' => [0.0, '0.00 mW (-30.00 dBm)', -30.0],
             'positive dBm' => [6.55, '6.55 mW (8.16 dBm)', 8.16],
+            'leading dot and uppercase DBM' => [0.0, '0.00 mW (-.50 DBM)', -0.5],
+            'invalid value with dBm present' => [0.0, '0.00 mW (N/A dBm)', null],
+            'scaled with multiplier and divisor' => [0.0, '0.03 mW (-14.61 dBm)', -1.461, ['sensor_multiplier' => 1, 'sensor_divisor' => 10]],
             'empty string' => [0.0, '', 0.0],
+            'null raw' => [-12.5, null, -12.5],
             'plain number raw' => [-12.5, '-12.5', -12.5],
         ];
     }

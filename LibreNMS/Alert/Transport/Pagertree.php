@@ -99,8 +99,6 @@ class Pagertree extends Transport
             'Description' => 'Testing PagerTree Transport',
         ];
 
-        $event_json = json_encode($event);
-
-        return $event_json;
+        return json_encode($event);
     }
 }
