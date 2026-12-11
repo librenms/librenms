@@ -455,7 +455,7 @@ class OS implements
             'version' => 'entPhysicalSoftwareRev',
             'serial' => 'entPhysicalSerialNum',
             'hardware' => 'entPhysicalModelName',
-        ], fn ($field) => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
+        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
 
         if (empty($missing) || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
             return;
@@ -472,13 +472,13 @@ class OS implements
         // find the chassis, it is not always at index 1
         $entities = $response->table(1);
 
-        $chassis = array_filter($entities, fn ($entity) => ($entity['entPhysicalClass'] ?? null) === 'chassis');
+        $chassis = array_filter($entities, fn ($entity): bool => ($entity['entPhysicalClass'] ?? null) === 'chassis');
 
         // prefer a top level chassis, then the lowest index stack member
         // other chassis entries are often line cards in a slot, not the device
         // some agents do not return entPhysicalContainedIn, treat a missing value as top level
-        $candidates = array_filter($chassis, fn ($entity) => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
-            ?: array_filter($chassis, fn ($entity) => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
+        $candidates = array_filter($chassis, fn ($entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
+            ?: array_filter($chassis, fn ($entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
         if (empty($candidates)) {
             return;
         }
