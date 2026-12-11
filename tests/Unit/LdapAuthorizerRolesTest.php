@@ -3,16 +3,25 @@
 declare(strict_types=1);
 
 namespace LibreNMS\Authentication {
-    function ldap_search(...$args)
+    use LDAP\Result;
+
+    /**
+     * @param  array<int, string>  $attributes
+     * @return array<int|string, mixed>|Result|false
+     */
+    function ldap_search(mixed $ldap, string $base, string $filter, array $attributes = []): array|Result|false
     {
         $fake = \LibreNMS\Tests\Unit\LdapAuthorizerRolesTest::$search;
 
-        return $fake ? $fake(...$args) : \ldap_search(...$args);
+        return $fake ? $fake($attributes) : \ldap_search($ldap, $base, $filter, $attributes);
     }
 
-    function ldap_get_entries($connection, $result)
+    /**
+     * @return array<int|string, mixed>|false
+     */
+    function ldap_get_entries(mixed $ldap, mixed $result): array|false
     {
-        return \LibreNMS\Tests\Unit\LdapAuthorizerRolesTest::$search ? $result : \ldap_get_entries($connection, $result);
+        return is_array($result) ? $result : \ldap_get_entries($ldap, $result);
     }
 }
 
@@ -24,6 +33,7 @@ namespace LibreNMS\Tests\Unit {
 
     final class LdapAuthorizerRolesTest extends TestCase
     {
+        /** @var (\Closure(array<int, string>): array<int|string, mixed>)|null */
         public static ?\Closure $search = null;
 
         protected function setUp(): void
@@ -51,10 +61,12 @@ namespace LibreNMS\Tests\Unit {
             parent::tearDown();
         }
 
+        /**
+         * Some servers (e.g. Kanidm) treat cn as a virtual attribute and leave it out of '*'.
+         */
         public function testRolesResolveWhenServerOnlyReturnsCnOnRequest(): void
         {
-            // Some servers (e.g. Kanidm) treat cn as a virtual attribute and leave it out of '*'
-            self::$search = function ($connection, $base, $filter, array $attributes = []): array {
+            self::$search = function (array $attributes): array {
                 $entry = ['dn' => 'spn=admins@example.com,dc=example,dc=com', 'name' => ['count' => 1, 0 => 'admins']];
                 if (in_array('cn', $attributes, true)) {
                     $entry['cn'] = ['count' => 1, 0 => 'admins'];
@@ -65,7 +77,7 @@ namespace LibreNMS\Tests\Unit {
 
             $authorizer = new class extends LdapAuthorizer
             {
-                protected function getLdapConnection($skip_bind = false): ?Connection
+                protected function getLdapConnection(mixed $skip_bind = false): ?Connection
                 {
                     return null;
                 }
