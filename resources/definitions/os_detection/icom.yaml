@@ -1,8 +1,10 @@
 os: icom
 text: 'ICOM'
 type: network
-icon: icom
-group: icom
+mib_dir: icom
+over:
+    - { graph: device_bits, text: 'Device Traffic' }
+    - { graph: device_mempool, text: 'Memory Usage' }
 discovery:
     -
         sysObjectID:

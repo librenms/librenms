@@ -1,8 +1,9 @@
 modules:
     os:
-        sysDescr_regex: '/(?<hardware>.*)\sVer\.\s(?<version>\S*)\s/'
+        sysDescr_regex: '/^(?<hardware>.+?)\s+Ver\.\s+(?<version>\S+)/'
     mempools:
         data:
             -
                 total: ICOM-MIB::icomSysMemorySize
                 used: ICOM-MIB::icomSysMemoryUtil
+                descr: 'System Memory'
