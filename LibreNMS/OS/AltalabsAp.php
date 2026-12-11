@@ -94,7 +94,7 @@ class AltalabsAp extends OS implements
                 $this->getDeviceId(),
                 $data['oids'],
                 'altalabs-wifi-ssid',
-                (string) $ssid,
+                $ssid,
                 'SSID: ' . $ssid,
                 $data['count']
             );

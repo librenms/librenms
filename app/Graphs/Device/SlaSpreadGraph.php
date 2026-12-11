@@ -13,6 +13,9 @@ use App\Data\Graphing\SeriesStyle;
  */
 class SlaSpreadGraph extends SlaMetricGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $sla = $this->sla();

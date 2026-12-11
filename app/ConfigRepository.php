@@ -93,7 +93,7 @@ class ConfigRepository
     /**
      * Load the user config from config.php
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(array &$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';

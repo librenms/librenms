@@ -87,7 +87,7 @@ class UserFuncHelper
             $multiplier = (float) ($this->sensor['sensor_multiplier'] ?? 1);
             $divisor = (float) ($this->sensor['sensor_divisor'] ?? 1);
 
-            return $divisor != 0.0 ? $value * $multiplier / $divisor : $value * $multiplier;
+            return $divisor !== 0.0 ? $value * $multiplier / $divisor : $value * $multiplier;
         }
 
         if (stripos($raw, 'dbm') !== false) {
