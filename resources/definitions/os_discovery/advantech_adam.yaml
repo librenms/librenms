@@ -1,7 +1,6 @@
 modules:
     os:
         version: ADVANTECH-IO-COMMON-MIB::firmwareVersion.1
-        version_template: '{{ ADVANTECH-IO-COMMON-MIB::firmwareVersion.1 }}'
         hardware:
             - ADVANTECH-IO-COMMON-MIB::firmwareIdentify.1
             - ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1
