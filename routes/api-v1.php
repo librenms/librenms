@@ -22,8 +22,14 @@ Route::get('health', V1\HealthController::class)->middleware('throttle:60,1')->n
 Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::get('system', V1\SystemController::class)->name('system');
 
-    Route::jsonApiResource('devices', V1\DeviceController::class);
+    Route::jsonApiResource('devices', V1\DeviceController::class, ['location']);
     Route::get('devices/{device}/ports', [V1\PortController::class, 'index'])->name('devices.ports');
+
+    Route::jsonApiResource('device-groups', V1\DeviceGroupController::class);
+    Route::get('device-groups/{deviceGroup}/devices', [V1\DeviceController::class, 'indexForDeviceGroup'])->name('device-groups.devices');
+
+    Route::jsonApiResource('locations', V1\LocationController::class);
+    Route::get('locations/{location}/devices', [V1\DeviceController::class, 'indexForLocation'])->name('locations.devices');
 
     Route::jsonApiResource('ports', V1\PortController::class, ['device']);
     Route::jsonApiResource('fdb-entries', V1\FdbEntryController::class, ['device', 'port']);
