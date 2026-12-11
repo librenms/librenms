@@ -105,7 +105,7 @@ class SlasController extends Controller implements DeviceTab
         }
 
         $slas = $device->slas()->where('deleted', 0)->orderBy('sla_nr')->get();
-        $types = $slas->pluck('rtt_type')->unique()->mapWithKeys(fn ($type) => [$type => $this->typeName($type)])->sort()->all();
+        $types = $slas->pluck('rtt_type')->unique()->mapWithKeys(fn ($type): array => [$type => $this->typeName($type)])->sort()->all();
         $type = $request->string('view')->value() ?: 'all';
         $status = $request->string('opstatus')->value() ?: 'all';
 
@@ -117,11 +117,11 @@ class SlasController extends Controller implements DeviceTab
                 ->when($status === 'down', fn ($slas) => $slas->where('opstatus', '!=', 0)),
             'type' => $type,
             'types' => collect(['all' => __('All')] + $types)
-                ->map(fn ($text, $option) => ['text' => $text, 'link' => $this->link($device, $option, $status)])->all(),
+                ->map(fn ($text, $option): array => ['text' => $text, 'link' => $this->link($device, $option, $status)])->all(),
             'status' => $status,
             'statuses' => collect(['all' => __('All'), 'up' => __('Up'), 'down' => __('Down')])
-                ->map(fn ($text, $option) => ['text' => $text, 'link' => $this->link($device, $type, $option)])->all(),
-            'titles' => $slas->mapWithKeys(fn (Sla $sla) => [$sla->sla_id => $this->title($sla)]),
+                ->map(fn ($text, $option): array => ['text' => $text, 'link' => $this->link($device, $type, $option)])->all(),
+            'titles' => $slas->mapWithKeys(fn (Sla $sla): array => [$sla->sla_id => $this->title($sla)]),
             'detailTypes' => array_keys(self::TYPE_GRAPHS),
         ]);
     }

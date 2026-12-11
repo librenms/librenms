@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Patches\Patch;
@@ -81,7 +83,7 @@ final class PatchManagerTest extends TestCase
 
     public function testApplyAndRemoveKeepsOtherChanges(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c), 'new.txt' => "new file\n"]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c), 'new.txt' => "new file\n"]);
 
         // local changes made by the user
         $this->write($this->local, 'file.txt', str_replace('nine', 'NINE', $this->read('file.txt')));
@@ -138,7 +140,7 @@ final class PatchManagerTest extends TestCase
         new Process(['tar', '-xf', "$this->tmp/export.tar", '-C', $this->local])->mustRun();
         $manager = $this->newManager();
 
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c), 'logo.png' => "\x89PNG\0data"]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c), 'logo.png' => "\x89PNG\0data"]);
         $manager->apply($manager->fetch(1));
         $this->assertStringContainsString('TWO', $this->read('file.txt'));
         $this->assertSame("\x89PNG\0data", $this->read('logo.png'));
@@ -159,7 +161,7 @@ final class PatchManagerTest extends TestCase
         $this->write($this->upstream, 'doc/café.png', "\x89PNG\0old");
         $this->commit($this->upstream, 'Files omitted from the image');
         $this->createPullRequest(1, [
-            'file.txt' => fn ($c) => str_replace('two', 'TWO', $c),
+            'file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c),
             'tests/Unit/RrdStoreTest.php' => "updated test\n",
             'doc/café.png' => "\x89PNG\0new",
             'html/plugins/Test/new.php' => "new example plugin file\n",
@@ -236,10 +238,10 @@ final class PatchManagerTest extends TestCase
 
     public function testApplyingAgainUpdatesToNewVersion(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->manager->apply($this->manager->fetch(1));
 
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO v2', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO v2', $c)]);
         $this->manager->apply($this->manager->fetch(1));
 
         $this->assertStringContainsString("TWO v2\n", $this->read('file.txt'));
@@ -251,7 +253,7 @@ final class PatchManagerTest extends TestCase
 
     public function testConflictingPatchIsNotApplied(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c), 'new.txt' => "new\n"]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c), 'new.txt' => "new\n"]);
         $this->write($this->local, 'file.txt', str_replace('two', 'user edit', $this->read('file.txt')));
 
         try {
@@ -266,7 +268,7 @@ final class PatchManagerTest extends TestCase
 
     public function testRemoveUnwindsOverlappingPatches(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->createPullRequest(2, ['other.txt' => "other changed\n"], rename: ['file.txt' => 'moved.txt']);
 
         $this->manager->apply($this->manager->fetch(1));
@@ -299,7 +301,7 @@ final class PatchManagerTest extends TestCase
 
     public function testRemoveRevertedPatch(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->manager->apply($this->manager->fetch(1));
 
         $this->git($this->local, 'checkout', '--', 'file.txt'); // changes discarded outside of lnms
@@ -310,13 +312,13 @@ final class PatchManagerTest extends TestCase
 
     public function testMergedPatchIsNeverRemoved(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO v1', $c), 'v1.txt' => "v1 only\n"]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO v1', $c), 'v1.txt' => "v1 only\n"]);
         $this->createPullRequest(2, ['other.txt' => "changed by 2\n"]);
         $this->manager->apply($this->manager->fetch(1));
         $this->manager->apply($this->manager->fetch(2));
         $patched = $this->read('file.txt');
 
-        $this->mergeUpstream(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO final', $c)]);
+        $this->mergeUpstream(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO final', $c)]);
         $target = $this->fetchUpdate();
 
         // the merged patch blocks the update until the user removes it
@@ -344,13 +346,13 @@ final class PatchManagerTest extends TestCase
 
     public function testPreUpdateOnlyReportsBlockingPatches(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
-        $this->createPullRequest(2, ['file.txt' => fn ($c) => str_replace('nine', 'NINE', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(2, ['file.txt' => fn ($c): string|array => str_replace('nine', 'NINE', $c)]);
         $this->manager->apply($this->manager->fetch(1));
         $this->manager->apply($this->manager->fetch(2));
         $patched = $this->read('file.txt');
 
-        $this->mergeUpstream(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->mergeUpstream(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $target = $this->fetchUpdate();
         $this->app->instance(PatchManager::class, $this->newManager());
 
@@ -365,7 +367,7 @@ final class PatchManagerTest extends TestCase
 
     public function testUnmergedPatchBlocksUpdate(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->manager->apply($this->manager->fetch(1));
         $patched = $this->read('file.txt');
 
@@ -462,7 +464,7 @@ final class PatchManagerTest extends TestCase
 
     public function testRemoveAllAsksForConfirmation(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->createPullRequest(2, ['other.txt' => "changed by 2\n"]);
         $this->manager->apply($this->manager->fetch(1));
         $this->manager->apply($this->manager->fetch(2));
@@ -490,7 +492,7 @@ final class PatchManagerTest extends TestCase
 
     public function testResetListsFilesAndCanBeDeclined(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->manager->apply($this->manager->fetch(1));
         $this->write($this->local, 'other.txt', "my own work\n");
         $this->app->instance(PatchManager::class, $this->newManager());
@@ -535,11 +537,11 @@ final class PatchManagerTest extends TestCase
 
     public function testReleaseChannel(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->git($this->local, 'checkout', '--quiet', '--detach');
         $this->manager->apply($this->manager->fetch(1));
 
-        $this->mergeUpstream(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->mergeUpstream(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $this->git($this->upstream, 'tag', '26.10.0');
         $this->git($this->local, 'fetch', '--quiet', '--tags');
         $release = trim($this->git($this->local, 'rev-list', '--tags', '--max-count=1'));
@@ -551,7 +553,7 @@ final class PatchManagerTest extends TestCase
 
     public function testMergedDetectionWithoutGitHubApi(): void
     {
-        $this->createPullRequest(1, ['file.txt' => fn ($c) => str_replace('two', 'TWO', $c)]);
+        $this->createPullRequest(1, ['file.txt' => fn ($c): string|array => str_replace('two', 'TWO', $c)]);
         $patch = $this->manager->fetch(1);
         $this->apiResponses = []; // GitHub API not available
         $this->assertNull($this->manager->mergeCommit($patch, 'HEAD'));

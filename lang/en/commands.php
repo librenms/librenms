@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'auth:test' => [
         'description' => 'Test authentication and diagnose login failures',

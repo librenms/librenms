@@ -11,7 +11,7 @@ if (is_array($oids)) {
     foreach ($oids as $index => $entry) {
         if (preg_match('/Voltage.* ([: 0-9\.]+V)/', (string) $entry['connUnitSensorMessage'], $temp_value)) {
             $value = str_replace('V', '', $temp_value[1]);
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'voltage',
                 'sensor_oid' => '.1.3.6.1.3.94.1.8.1.6.' . $index,

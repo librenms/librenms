@@ -218,6 +218,7 @@ groups:
         - settings.update
 
     ssl-certificate:
+        - ssl-certificate.viewAll
         - ssl-certificate.view
         - ssl-certificate.create
         - ssl-certificate.update

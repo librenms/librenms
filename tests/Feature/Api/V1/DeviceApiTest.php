@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Api\V1;
 
 use App\Facades\LibrenmsConfig;
@@ -105,7 +107,7 @@ final class DeviceApiTest extends DBTestCase
         Device::factory()->create(['os' => 'otheros']);
         $this->actingAsAdmin();
 
-        $ids = fn (string $query) => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
+        $ids = fn (string $query): array => array_column($this->getJson("/api/v1/devices?$query")->assertOk()->json('data'), 'id');
 
         $this->assertSame([(string) $a->device_id, (string) $b->device_id], $ids('filter[os]=apifilteros&filter[isMonitored]=true&sort=hostname'));
         $this->assertSame([(string) $b->device_id, (string) $a->device_id], $ids('filter[os][eq]=apifilteros&filter[isMonitored]=true&sort=-hostname'));
@@ -154,7 +156,7 @@ final class DeviceApiTest extends DBTestCase
             ->assertJsonPath('data.0.type', 'ports')
             ->assertJsonPath('meta.page.total', 2);
 
-        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id) => (string) $id)->all(), array_column($response->json('data'), 'id'));
+        $this->assertEqualsCanonicalizing($ports->pluck('port_id')->map(fn ($id): string => (string) $id)->all(), array_column($response->json('data'), 'id'));
     }
 
     public function testPortsRelationshipRequiresAccessToTheDevice(): void

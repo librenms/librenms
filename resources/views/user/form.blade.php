@@ -44,7 +44,7 @@
         <div class="col-sm-9">
             <select class="form-control" id="roles" name="roles[]" multiple @cannot('role.update') readonly @endcannot>
                 @foreach(\Spatie\Permission\Models\Role::query()->get() as $role)
-                    <option value="{{ $role->name }}" @if(collect(old('roles', $user->getRoleNames()))->contains($role->name)) selected @endif>{{ __($role->name) }}</option>
+                    <option value="{{ $role->name }}" @if(collect(old('roles', $user->getRoleNames()))->contains($role->name)) selected @endif>{{ $role->name }}</option>
                 @endforeach
             </select>
             <span class="help-block">{{ $errors->first('roles') }}</span>

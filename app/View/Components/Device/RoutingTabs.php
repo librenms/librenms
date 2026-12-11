@@ -24,16 +24,31 @@
 
 namespace App\View\Components\Device;
 
-use App\Models\Component;
 use App\Models\Device;
 use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Illuminate\View\Component as BladeComponent;
 
 class RoutingTabs extends BladeComponent
 {
+    /** @var array<string, string> */
+    private const array RELATIONS = [
+        'bgp' => 'bgppeers',
+        'ospf' => 'ospfInstances',
+        'ospfv3' => 'ospfv3Instances',
+        'isis' => 'isisAdjacencies',
+        'vrf' => 'vrfs',
+        'cef' => 'cefSwitching',
+        'mpls' => 'mplsServices',
+        'cisco-otv' => 'cisco_otv',
+        'ipsec-tunnels' => 'ipsecTunnels',
+        'routes' => 'routes',
+    ];
+
     /**
      * @var array<string, array{text: string, link: string}>
      */
@@ -60,22 +75,80 @@ class RoutingTabs extends BladeComponent
      */
     public static function getRoutingTabs(Device $device): array
     {
-        if (Gate::none(['routing.view', 'routing.viewAll'])) {
+        if (Gate::none(['routing.view', 'routing.viewAll']) || ! $device->exists) {
             return [];
         }
 
-        return array_filter([
-            'bgp' => $device->bgppeers()->count(),
-            'ospf' => $device->ospfInstances()->count(),
-            'ospfv3' => $device->ospfv3Instances()->count(),
-            'isis' => $device->isisAdjacencies()->count(),
-            'vrf' => $device->vrfs()->count(),
-            'cef' => $device->cefSwitching()->count(),
-            'mpls' => $device->mplsServices()->count(),
-            'cisco-otv' => Component::query()->where('device_id', $device->device_id)->where('type', 'Cisco-OTV')->count(),
-            'ipsec-tunnels' => $device->ipsecTunnels()->count(),
-            'routes' => $device->routes()->count(),
-        ]);
+        $attributes = $device->getAttributes();
+        $missing = [];
+
+        foreach (self::RELATIONS as $type => $relation) {
+            $attr = Str::snake($relation) . '_count';
+            if (array_key_exists($attr, $attributes)) {
+                continue;
+            }
+
+            if ($type === 'cisco-otv') {
+                $missing['components as cisco_otv_count'] = static fn (Builder $query) => $query->where('type', 'Cisco-OTV');
+            } else {
+                $missing[] = $relation;
+            }
+        }
+
+        if ($missing !== []) {
+            $device->loadCount($missing);
+        }
+
+        $counts = [];
+        foreach (self::RELATIONS as $type => $relation) {
+            $count = (int) $device->getAttribute(Str::snake($relation) . '_count');
+            if ($count > 0) {
+                $counts[$type] = $count;
+            }
+        }
+
+        return $counts;
+    }
+
+    public static function hasAny(Device $device): bool
+    {
+        return self::firstTab($device) !== null;
+    }
+
+    public static function firstTab(Device $device): ?string
+    {
+        if (Gate::none(['routing.view', 'routing.viewAll']) || ! $device->exists) {
+            return null;
+        }
+
+        $attributes = $device->getAttributes();
+        $missing = [];
+
+        foreach (self::RELATIONS as $type => $relation) {
+            $snake = Str::snake($relation);
+            if (array_key_exists("{$snake}_exists", $attributes) || array_key_exists("{$snake}_count", $attributes)) {
+                continue;
+            }
+
+            if ($type === 'cisco-otv') {
+                $missing['components as cisco_otv_exists'] = static fn (Builder $query) => $query->where('type', 'Cisco-OTV');
+            } else {
+                $missing[] = $relation;
+            }
+        }
+
+        if ($missing !== []) {
+            $device->loadExists($missing);
+        }
+
+        foreach (self::RELATIONS as $type => $relation) {
+            $snake = Str::snake($relation);
+            if ((bool) $device->getAttribute("{$snake}_exists") || (int) $device->getAttribute("{$snake}_count") > 0) {
+                return $type;
+            }
+        }
+
+        return null;
     }
 
     /**

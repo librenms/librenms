@@ -284,6 +284,7 @@ nav:
   - Contributing + Developing:
     - Contributing:
       - Getting Started: Developing/Getting-Started.md
+      - Contribution Guidelines: Developing/Code-Guidelines.md
       - Using Git: Developing/Using-Git.md
       - Validating Code: Developing/Validating-Code.md
       - Code Structure: Developing/Code-Structure.md

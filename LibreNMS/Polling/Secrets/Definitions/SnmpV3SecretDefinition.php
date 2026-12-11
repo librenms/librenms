@@ -39,6 +39,8 @@ class SnmpV3SecretDefinition extends SecretDefinition
 
     /**
      * @inheritDoc
+     *
+     * @return array<string, FieldDefinition>
      */
     public function fields(): array
     {

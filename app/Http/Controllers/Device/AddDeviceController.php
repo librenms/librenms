@@ -108,7 +108,7 @@ class AddDeviceController
             'os' => old('os', ''),
             'active_tab' => old('active_tab', in_array(PollingMethodType::Snmp->value, $oldActiveMethods, true) ? PollingMethodType::Snmp->value : ($oldActiveMethods[0] ?? '')),
             'active_methods' => $oldActiveMethods,
-            'methods' => collect($availableMethods)->mapWithKeys(function (array $method) {
+            'methods' => collect($availableMethods)->mapWithKeys(function (array $method): array {
                 $type = $method['type'];
 
                 return [$type => [
@@ -122,7 +122,7 @@ class AddDeviceController
                     'settingsData' => old("polling_methods.{$type}.settings", array_fill_keys($method['settings_keys'], '')),
                 ]];
             })->all(),
-            'all_types' => collect($availableMethods)->map(fn ($m) => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
+            'all_types' => collect($availableMethods)->map(fn ($m): array => ['type' => $m['type'], 'label' => $m['label']])->values()->all(),
             'store_url' => route('device.add.store'),
         ];
 
