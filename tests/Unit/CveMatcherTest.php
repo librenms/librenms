@@ -189,6 +189,17 @@ class CveMatcherTest extends TestCase
         $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
     }
 
+    public function testNxOsRangeBoundExcludesTheFixedBuild(): void
+    {
+        // Vulnerable up to (excluding) the fixed build 7.0(3)I7(9), escaped per CPE.
+        $response = $this->response(['versionEndExcluding' => '7.0\(3\)i7\(9\)'], 7.5, vendor: 'cisco', product: 'nx-os');
+
+        // An earlier build is flagged; the fixed build and a later one are not.
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(10)')['cve_count']);
+    }
+
     public function testLookupKeySeparatesNxOsBuildsButSharesQuery(): void
     {
         // Each NX-OS build is matched separately (own summary cache)...

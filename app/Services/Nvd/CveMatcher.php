@@ -291,16 +291,16 @@ class CveMatcher
                 && $this->updateSatisfies($installedUpdate, $criteriaUpdate);
         }
 
-        if (isset($bounds['versionStartIncluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionStartIncluding']) < 0) {
+        if (isset($bounds['versionStartIncluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionStartIncluding']) < 0) {
             return false;
         }
-        if (isset($bounds['versionStartExcluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionStartExcluding']) <= 0) {
+        if (isset($bounds['versionStartExcluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionStartExcluding']) <= 0) {
             return false;
         }
-        if (isset($bounds['versionEndIncluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionEndIncluding']) > 0) {
+        if (isset($bounds['versionEndIncluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionEndIncluding']) > 0) {
             return false;
         }
-        if (isset($bounds['versionEndExcluding']) && $this->compareBound($installed, $installedUpdate, $bounds['versionEndExcluding']) >= 0) {
+        if (isset($bounds['versionEndExcluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionEndExcluding']) >= 0) {
             return false;
         }
 
@@ -329,12 +329,19 @@ class CveMatcher
     }
 
     /**
-     * Compare the installed release against a range bound string, which for Junos
-     * carries its own release (e.g. "23.4R2-S4"). Falls back to plain version
-     * comparison when neither side has a Junos-style release.
+     * Compare the installed release against a range bound string. NX-OS carries
+     * its train and build inside the version, so both sides are ordered by their
+     * full numeric token sequence (7.0(3)I7(8) < 7.0(3)I7(9)) rather than being
+     * reduced to the train, keeping versionEndExcluding build-accurate. Junos
+     * bounds carry their own release (e.g. "23.4R2-S4"); everything else falls
+     * back to plain version comparison on the numeric core.
      */
-    private function compareBound(string $installed, string $installedUpdate, string $bound): int
+    private function compareBound(string $cpeBase, string $installed, string $installedUpdate, string $installedRaw, string $bound): int
     {
+        if (self::trainSignificant($cpeBase)) {
+            return self::compareTrains($installedRaw, $bound);
+        }
+
         $boundRelease = self::splitRelease($bound);
 
         return $this->compareReleases($installed, $installedUpdate, $boundRelease['version'], $boundRelease['update']);
@@ -448,6 +455,40 @@ class CveMatcher
     private static function canonicalTrain(string $raw): string
     {
         return strtolower(self::unescapeCpe(trim($raw)));
+    }
+
+    /**
+     * Order two train-encoded versions (-1/0/1) by their full numeric token
+     * sequence, so 7.0(3)I7(8) < 7.0(3)I7(9). Both sides are CPE-unescaped first;
+     * missing trailing tokens sort as 0 so a shorter prefix orders below a longer.
+     */
+    private static function compareTrains(string $rawA, string $rawB): int
+    {
+        $keyA = self::trainOrderKey($rawA);
+        $keyB = self::trainOrderKey($rawB);
+        $length = max(count($keyA), count($keyB));
+
+        for ($i = 0; $i < $length; $i++) {
+            $cmp = ($keyA[$i] ?? 0) <=> ($keyB[$i] ?? 0);
+            if ($cmp !== 0) {
+                return $cmp;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * The numeric tokens of a train-encoded version, in order, used to order
+     * builds, e.g. 7.0(3)I7(8) -> [7, 0, 3, 7, 8].
+     *
+     * @return list<int>
+     */
+    private static function trainOrderKey(string $raw): array
+    {
+        preg_match_all('/\d+/', self::unescapeCpe($raw), $matches);
+
+        return array_map(intval(...), $matches[0]);
     }
 
     /** Decode CPE 2.3 backslash escaping, e.g. 7.0\(3\)i7\(8\) -> 7.0(3)i7(8). */
