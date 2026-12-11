@@ -167,7 +167,6 @@ modules:
                     descr: 'Input {{ $index }} Value'
                     group: 'Digital Input'
                     index: 'diValue.{{ $index }}'
-                    divisor: 10
                     skip_values:
                     -
                       oid: ADVANTECH-IO-COMMON-MIB::diModeCode
