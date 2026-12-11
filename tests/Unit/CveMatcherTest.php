@@ -178,6 +178,42 @@ class CveMatcherTest extends TestCase
         $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '22.4R1-EVO')['cve_count']);
     }
 
+    public function testNxOsExactTrainMatchDistinguishesBuilds(): void
+    {
+        // NVD enumerates the exact NX-OS build in the CPE version field, escaped
+        // per CPE 2.3 (parentheses backslash-escaped).
+        $response = $this->response([], 9.8, criteriaVersion: '7.0\(3\)i7\(8\)', vendor: 'cisco', product: 'nx-os');
+
+        // The device on the exact build is flagged; the neighbouring build is not.
+        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
+        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
+    }
+
+    public function testLookupKeySeparatesNxOsBuildsButSharesQuery(): void
+    {
+        // Each NX-OS build is matched separately (own summary cache)...
+        $this->assertNotSame(
+            CveMatcher::lookupKey('o', 'cisco', 'nx-os', '7.0(3)I7(8)'),
+            CveMatcher::lookupKey('o', 'cisco', 'nx-os', '7.0(3)I7(9)'),
+        );
+        // ...but share one NVD query (keyed on major.minor only).
+        $this->assertSame(
+            CveMatcher::queryKey('o', 'cisco', 'nx-os', '7.0(3)I7(8)'),
+            CveMatcher::queryKey('o', 'cisco', 'nx-os', '7.0(3)I7(9)'),
+        );
+    }
+
+    public function testDifferentNxOsBuildsShareOneNvdQuery(): void
+    {
+        $nvd = Mockery::mock(NvdApi::class);
+        // Same major.minor, different builds: one NVD request, filtered per build.
+        $nvd->shouldReceive('cves')->once()->andReturn($this->response([], 9.8, criteriaVersion: '7.0\(3\)i7\(8\)', vendor: 'cisco', product: 'nx-os'));
+        $matcher = new CveMatcher($nvd);
+
+        $this->assertSame(1, $matcher->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
+        $this->assertSame(0, $matcher->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
+    }
+
     public function testLookupKeySeparatesServiceReleasesButSharesQuery(): void
     {
         // Different service releases are matched separately (own summary cache)...
