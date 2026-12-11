@@ -357,6 +357,8 @@ class OS implements
      * Otherwise, returns Generic
      *
      * @param  array<string, mixed>  $device
+     *
+     * @param-out  array  $device
      */
     public static function make(array &$device): OS
     {

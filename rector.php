@@ -86,6 +86,18 @@ return RectorConfig::configure()
         DeclareStrictTypesTestsRector::class => [
             __DIR__ . '/tests/Unit/FunctionsTest.php', // testNumberAsUnsigned() passes a numeric string on purpose
         ],
+        RemoveUnusedPrivateMethodParameterRector::class => [
+            __DIR__ . '/app/ConfigRepository.php', // $config is used by the included config.php
+        ],
+        ReturnTypeFromStrictTypedCallRector::class => [
+            __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
+        ],
+        ReturnUnionTypeRector::class => [
+            __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
+        ],
+        DocblockReturnArrayFromDirectArrayInstanceRector::class => [
+            __DIR__ . '/LibreNMS/Util/Number.php', // fillMissingRatio() values are stored in int casted model attributes
+        ],
     ])
     ->withPhpSets()
     ->withTypeCoverageLevel(0)
