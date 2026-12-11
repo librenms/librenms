@@ -92,6 +92,8 @@ class ConfigRepository
 
     /**
      * Load the user config from config.php
+     *
+     * @param  array<string, mixed>  $config  (this should be $this->config)
      */
     private function loadUserConfigFile(array &$config): void
     {
