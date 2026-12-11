@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,6 +34,7 @@ class Port extends DeviceRelatedModel
     protected $guarded = [];
     protected array $filterable = [
         'device_id',
+        'port_id',
         'ifName',
         'ifDescr',
         'portName',
@@ -55,6 +57,14 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'poe',
+        'poe.status',
+        'poe.class',
+        'poe.consumption',
+        'poe.available',
+        'poe.allocated',
+        'poe.peak',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -77,7 +87,7 @@ class Port extends DeviceRelatedModel
     /**
      * Initialize this class
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -115,10 +125,13 @@ class Port extends DeviceRelatedModel
 
     // ---- Helper Functions ----
 
+    public function metricIdentity(string $measurement): MetricIdentity
+    {
+        return new MetricIdentity($measurement, ['hostname' => (string) $this->device?->hostname, 'id' => $this->port_id]);
+    }
+
     /**
      * Returns a human readable label for this port
-     *
-     * @return string
      */
     public function getLabel(): string
     {
@@ -213,7 +226,7 @@ class Port extends DeviceRelatedModel
 
     // ---- Accessors/Mutators ----
 
-    public function getIfPhysAddressAttribute($mac)
+    public function getIfPhysAddressAttribute($mac): ?string
     {
         if (! empty($mac)) {
             return preg_replace('/(..)(..)(..)(..)(..)(..)/', '\\1:\\2:\\3:\\4:\\5:\\6', (string) $mac);
@@ -342,14 +355,34 @@ class Port extends DeviceRelatedModel
         ]);
     }
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): Builder
     {
         return $this->hasPortAccess($query, $user);
+    }
+
+    /**
+     * Ports the user can reach, without the port.view check: for items that belong to ports.
+     *
+     * @param  Builder<Port>  $query
+     * @return Builder<Port>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::wherePortReachable($query, $user, 'ports.port_id', 'ports.device_id');
     }
 
     public function scopeInPortGroup($query, $portGroup)
     {
         return $query->whereIn($query->qualifyColumn('port_id'), function ($query) use ($portGroup): void {
+            $query->select('port_id')
+                ->from('port_group_port')
+                ->where('port_group_id', $portGroup);
+        });
+    }
+
+    public function scopeNotInPortGroup($query, $portGroup)
+    {
+        return $query->whereNotIn($query->qualifyColumn('port_id'), function ($query) use ($portGroup): void {
             $query->select('port_id')
                 ->from('port_group_port')
                 ->where('port_group_id', $portGroup);
@@ -367,6 +400,13 @@ class Port extends DeviceRelatedModel
         });
     }
 
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
+    }
+
     /**
      * Handle the "State" filter.
      * up: Admin Up + Oper Up
@@ -381,6 +421,15 @@ class Port extends DeviceRelatedModel
             default => $q->where('ifOperStatus', '!=', 'up')
                 ->where(fn (Builder $sub) => $sub->where('ifAdminStatus', '!=', 'down')->orWhereNull('ifAdminStatus')),
         });
+    }
+
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
     }
 
     /**
@@ -423,6 +472,14 @@ class Port extends DeviceRelatedModel
     public function adsl(): HasOne
     {
         return $this->hasOne(PortAdsl::class, 'port_id');
+    }
+
+    /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
     }
 
     /**

@@ -39,17 +39,18 @@ use LibreNMS\DB\SyncsModels;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborFinder;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
 
 class DiscoveryProtocols implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     private NeighborFinder $finder;
     /** @var array<string, Device|null> autodiscovery results by target, so each target is only tried once */
@@ -64,17 +65,17 @@ class DiscoveryProtocols implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function shouldPoll(OS $os): bool
     {
         return false;
     }
@@ -94,7 +95,7 @@ class DiscoveryProtocols implements Module
         }
 
         $links = $neighbors
-            ->map(fn (Neighbor $neighbor) => $this->makeLink($neighbor, $device))
+            ->map(fn (Neighbor $neighbor): ?Link => $this->makeLink($neighbor, $device))
             ->filter();
 
         ModuleModelObserver::observe(Link::class, 'Links');
@@ -141,7 +142,7 @@ class DiscoveryProtocols implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 
@@ -166,9 +167,9 @@ class DiscoveryProtocols implements Module
             return null;
         }
 
-        $remotePort = $remoteDevice ? $this->finder->findPort($neighbor, $remoteDevice) : null;
+        $remotePort = $remoteDevice instanceof Device ? $this->finder->findPort($neighbor, $remoteDevice) : null;
         $remoteHostname = $neighbor->sysName
-            ?: ($remoteDevice ? ($remoteDevice->sysName ?: $remoteDevice->hostname) : '')
+            ?: ($remoteDevice instanceof Device ? ($remoteDevice->sysName ?: $remoteDevice->hostname) : '')
             ?: $neighbor->sysDescr;
 
         if ($remoteHostname === '') {
@@ -211,8 +212,14 @@ class DiscoveryProtocols implements Module
             return null;
         }
 
+        $ambiguousIp = $this->finder->hasAmbiguousIp($neighbor);
         $targets = [$neighbor->sysName];
-        if (LibrenmsConfig::get('discovery_by_ip', false)) {
+        if ($ambiguousIp && IP::parse($neighbor->sysName, true)?->compressed() === IP::parse($neighbor->managementIp ?? '', true)?->compressed()) {
+            $targets = [];
+        }
+        // Reprobing an address already shared by monitored devices cannot resolve
+        // its identity. A new DNS name may still discover a legitimate neighbor.
+        if (LibrenmsConfig::get('discovery_by_ip', false) && ! $ambiguousIp) {
             $targets[] = $neighbor->managementIp;
         }
 
@@ -272,7 +279,7 @@ class DiscoveryProtocols implements Module
             if ($ip === null
                 || $ip->inNetworks(LibrenmsConfig::get('autodiscovery.nets-exclude'))
                 || ! $ip->inNetworks(LibrenmsConfig::get('nets'))
-                || Device::findByIp((string) $ip) !== null) {
+                || Device::findByIp((string) $ip) instanceof Device) {
                 continue;
             }
 

@@ -28,7 +28,7 @@ namespace App\Polling\Measure;
 
 class Measurement
 {
-    private $start;
+    private readonly float $start;
     private $duration;
 
     private function __construct(private readonly string $type, ?float $duration = null)
@@ -49,9 +49,6 @@ class Measurement
 
     /**
      * Start the timer for a new operation
-     *
-     * @param  string  $type
-     * @return static
      */
     public static function start(string $type): Measurement
     {

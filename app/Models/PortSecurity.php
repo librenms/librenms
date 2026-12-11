@@ -153,11 +153,6 @@ class PortSecurity extends DeviceRelatedModel implements Keyable
         return $this->belongsTo(Port::class, 'port_id');
     }
 
-    public function device(): BelongsTo
-    {
-        return $this->belongsTo(Device::class, 'device_id');
-    }
-
     /**
      * Search port name fields (ifName, ifDescr, ifAlias).
      */

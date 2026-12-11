@@ -3221,7 +3221,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 1141,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.9.9.109.1.1.2.1.5.2.0",
                     "processor_index": "2.0",
@@ -3232,7 +3231,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 1141,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.9.9.109.1.1.2.1.5.2.1",
                     "processor_index": "2.1",
@@ -3243,7 +3241,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 1141,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.9.9.109.1.1.2.1.5.2.2",
                     "processor_index": "2.2",
@@ -3254,7 +3251,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 1141,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.9.9.109.1.1.2.1.5.2.3",
                     "processor_index": "2.3",
@@ -3398,8 +3394,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.402.1.4.1.0",
                     "sensor_index": "0",
                     "sensor_type": "iosxe",
+                    "sensor_source": "yaml",
                     "sensor_descr": "PoE Devices Connected",
                     "group": "PoE",
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 0,
@@ -3423,8 +3421,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1124",
                     "sensor_index": "1124",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "FS              Bias Current  1/1",
                     "group": "transceiver",
+                    "category": null,
                     "sensor_divisor": 1000000,
                     "sensor_multiplier": 1,
                     "sensor_current": 0.004752,
@@ -3448,8 +3448,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1125",
                     "sensor_index": "1125",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "FS              Tx Power  1/1",
                     "group": "transceiver",
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": -5.6,
@@ -3473,8 +3475,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1126",
                     "sensor_index": "1126",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "FS              Rx Power  1/1",
                     "group": "transceiver",
+                    "category": null,
                     "sensor_divisor": 10,
                     "sensor_multiplier": 1,
                     "sensor_current": -6.2,
@@ -3498,8 +3502,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.13.1.5.1.3.13",
                     "sensor_index": "13",
                     "sensor_type": "ciscoEnvMonSupplyState",
+                    "sensor_source": "cisco-state",
                     "sensor_descr": "Sw1, PSA Normal",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -3523,8 +3529,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.13.1.5.1.3.33",
                     "sensor_index": "33",
                     "sensor_type": "ciscoEnvMonSupplyState",
+                    "sensor_source": "cisco-state",
                     "sensor_descr": "Sw1, PSB Failed",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 5,
@@ -3548,8 +3556,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.13.1.3.1.6.1001",
                     "sensor_index": "1001",
                     "sensor_type": "ciscoEnvMonTemperatureState",
+                    "sensor_source": "cisco-state",
                     "sensor_descr": "SW#1, Sensor#1 GREEN",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 1,
@@ -3573,8 +3583,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.13.1.3.1.3.1001",
                     "sensor_index": "1001",
                     "sensor_type": "cisco",
+                    "sensor_source": "cisco-temperature",
                     "sensor_descr": "SW#1, Sensor#1 GREEN",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 48,
@@ -3598,8 +3610,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1001",
                     "sensor_index": "1001",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "Supervisor - Slot 1 - LM75BXXX",
                     "group": null,
+                    "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
                     "sensor_current": 48,
@@ -3623,8 +3637,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1122",
                     "sensor_index": "1122",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "FS               1/1",
                     "group": "transceiver",
+                    "category": null,
                     "sensor_divisor": 1000,
                     "sensor_multiplier": 1,
                     "sensor_current": 46.925,
@@ -3648,8 +3664,10 @@
                     "sensor_oid": ".1.3.6.1.4.1.9.9.91.1.1.1.1.4.1123",
                     "sensor_index": "1123",
                     "sensor_type": "cisco-entity-sensor",
+                    "sensor_source": "entity-sensor",
                     "sensor_descr": "FS              Supply Voltage  1/1",
                     "group": "transceiver",
+                    "category": null,
                     "sensor_divisor": 10000,
                     "sensor_multiplier": 1,
                     "sensor_current": 3.2916,
@@ -3999,6 +4017,17 @@
                     "context_name": "",
                     "ipv4_network": "10.46.101.0/24",
                     "ifIndex": 14
+                }
+            ]
+        }
+    },
+    "fdb-table": {
+        "discovery": {
+            "ports_fdb": [
+                {
+                    "mac_address": "788517840b99",
+                    "vlan": null,
+                    "ifIndex": 1
                 }
             ]
         }

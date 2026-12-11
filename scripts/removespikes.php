@@ -65,9 +65,9 @@ foreach ($parms as $parameter) {
     switch ($arg) {
         case '--method':
         case '-M':
-            if ($value == 'variance') {
+            if ($value === 'variance') {
                 $method = 2;
-            } elseif ($value == 'stddev') {
+            } elseif ($value === 'stddev') {
                 $method = 1;
             } else {
                 echo "FATAL: You must specify either 'stddev' or 'variance' as methods.\n\n";
@@ -78,9 +78,9 @@ foreach ($parms as $parameter) {
             break;
         case '--avgnan':
         case '-A':
-            if ($value == 'avg') {
+            if ($value === 'avg') {
                 $avgnan = 'avg';
-            } elseif ($value == 'nan') {
+            } elseif ($value === 'nan') {
                 $avgnan = 'nan';
             } else {
                 echo "FATAL: You must specify either 'avg' or 'nan' as replacement methods.\n\n";
@@ -177,7 +177,7 @@ foreach ($parms as $parameter) {
 }
 
 /* additional error check */
-if ($rrdfile == '') {
+if ($rrdfile === '') {
     echo "FATAL: You must specify an RRDfile!\n\n";
     display_help();
     exit;
@@ -273,7 +273,7 @@ if (count($output)) {
             foreach ($linearray as $dsvalue) {
                 /* peel off garbage */
                 $dsvalue = trim(str_replace('</row>', '', str_replace('</v>', '', $dsvalue)));
-                if (strtolower($dsvalue) != 'nan') {
+                if (strtolower($dsvalue) !== 'nan') {
                     if (! isset($rra[$rra_num][$ds_num]['numsamples'])) {
                         $rra[$rra_num][$ds_num]['numsamples'] = 1;
                     } else {
@@ -349,7 +349,7 @@ if ($debug || $dryrun) {
 }
 
 /* create an output array */
-if ($method == 1) {
+if ($method === 1) {
     /* standard deviation subroutine */
     if ($std_kills) {
         if (! $dryrun) {
@@ -391,7 +391,7 @@ if ($html) {
 }
 
 /* All Functions */
-function createRRDFileFromXML($xmlfile, $rrdfile)
+function createRRDFileFromXML($xmlfile, $rrdfile): void
 {
     global $html;
 
@@ -403,12 +403,12 @@ function createRRDFileFromXML($xmlfile, $rrdfile)
     }
 }
 
-function writeXMLFile($output, $xmlfile)
+function writeXMLFile($output, $xmlfile): int|false
 {
     return file_put_contents($xmlfile, $output);
 }
 
-function backupRRDFile($rrdfile)
+function backupRRDFile($rrdfile): bool
 {
     global $tempdir, $seed, $html;
 
@@ -425,7 +425,7 @@ function backupRRDFile($rrdfile)
     return copy($rrdfile, $backupdir . '/' . $newfile);
 }
 
-function calculateVarianceAverages(&$rra, &$samples)
+function calculateVarianceAverages(&$rra, &$samples): void
 {
     global $outliers;
 
@@ -450,7 +450,7 @@ function calculateVarianceAverages(&$rra, &$samples)
     }
 }
 
-function calculateOverallStatistics(&$rra, &$samples)
+function calculateOverallStatistics(&$rra, &$samples): void
 {
     global $percent, $stddev, $ds_min, $ds_max, $var_kills, $std_kills;
 
@@ -538,7 +538,7 @@ function calculateOverallStatistics(&$rra, &$samples)
     }
 }
 
-function outputStatistics($rra)
+function outputStatistics($rra): void
 {
     global $rra_cf, $rra_name, $ds_name, $rra_pdp, $html;
 
@@ -672,7 +672,10 @@ function outputStatistics($rra)
     }
 }
 
-function updateXML(&$output, &$rra)
+/**
+ * @return mixed[]
+ */
+function updateXML(&$output, &$rra): array
 {
     global $numspike, $percent, $avgnan, $method, $total_kills;
     $new_array = [];
@@ -695,7 +698,7 @@ function updateXML(&$output, &$rra)
                 foreach ($linearray as $dsvalue) {
                     /* peel off garbage */
                     $dsvalue = trim(str_replace('</row>', '', str_replace('</v>', '', $dsvalue)));
-                    if (strtolower($dsvalue) == 'nan') {
+                    if (strtolower($dsvalue) === 'nan') {
                         /* do nothing, it's a NaN */
                     } else {
                         if ($method == 2) {
@@ -757,25 +760,24 @@ function removeComments(&$output)
     if (count($output)) {
         foreach ($output as $line) {
             $line = trim((string) $line);
-            if ($line == '') {
+            if ($line === '') {
                 continue;
+            }
+            /* is there a comment, remove it */
+            $comment_start = strpos($line, '<!--');
+            if ($comment_start === false) {
+                /* do nothing no line */
             } else {
-                /* is there a comment, remove it */
-                $comment_start = strpos($line, '<!--');
-                if ($comment_start === false) {
-                    /* do nothing no line */
+                $comment_end = strpos($line, '-->');
+                if ($comment_start === 0) {
+                    $line = trim(substr($line, $comment_end + 3));
                 } else {
-                    $comment_end = strpos($line, '-->');
-                    if ($comment_start == 0) {
-                        $line = trim(substr($line, $comment_end + 3));
-                    } else {
-                        $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
-                    }
+                    $line = trim(substr($line, 0, $comment_start - 1) . substr($line, $comment_end + 3));
                 }
+            }
 
-                if ($line != '') {
-                    $new_array[] = $line;
-                }
+            if ($line !== '') {
+                $new_array[] = $line;
             }
         }
 
@@ -784,7 +786,7 @@ function removeComments(&$output)
     }
 }
 
-function displayTime($pdp)
+function displayTime($pdp): string
 {
     global $step;
 
@@ -792,26 +794,23 @@ function displayTime($pdp)
 
     if ($total_time < 60) {
         return $total_time . ' secs';
-    } else {
-        $total_time /= 60;
-
-        if ($total_time < 60) {
-            return $total_time . ' mins';
-        } else {
-            $total_time /= 60;
-
-            if ($total_time < 24) {
-                return $total_time . ' hours';
-            } else {
-                $total_time /= 24;
-
-                return $total_time . ' days';
-            }
-        }
     }
+    $total_time /= 60;
+
+    if ($total_time < 60) {
+        return $total_time . ' mins';
+    }
+    $total_time /= 60;
+
+    if ($total_time < 24) {
+        return $total_time . ' hours';
+    }
+    $total_time /= 24;
+
+    return $total_time . ' days';
 }
 
-function debug($string)
+function debug($string): void
 {
     global $debug;
 
@@ -820,7 +819,7 @@ function debug($string)
     }
 }
 
-function standard_deviation($samples)
+function standard_deviation($samples): float
 {
     $sample_count = count($samples);
     $sample_square = [];
@@ -833,7 +832,7 @@ function standard_deviation($samples)
 }
 
 /* display_help - displays the usage of the function */
-function display_help()
+function display_help(): void
 {
     echo "Cacti Spike Remover v1.0, Copyright 2009, The Cacti Group, Inc.\n\n";
     echo "Usage:\n";

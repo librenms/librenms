@@ -42,6 +42,7 @@ use Illuminate\Support\Facades\Auth;
 use LibreNMS\Enum\IfOperStatus;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\RRD\PortRrd;
 use LibreNMS\Util\Url;
 
 class EditPortsController
@@ -53,7 +54,7 @@ class EditPortsController
      *
      * @var array<string, string>
      */
-    private const SORT_FIELDS = [
+    private const array SORT_FIELDS = [
         'ifIndex' => 'ifIndex',
         'ifName' => 'ifName',
         'ifOperStatus' => 'ifOperStatus',
@@ -66,21 +67,21 @@ class EditPortsController
      *
      * @var array<string, array{string, int}>
      */
-    private const BULK_UPDATES = [
+    private const array BULK_UPDATES = [
         'disable' => ['disabled', 1],
         'enable' => ['disabled', 0],
         'ignore' => ['ignore', 1],
         'unignore' => ['ignore', 0],
     ];
 
-    private const POLLING_STATES = ['polled', 'not_polled', 'skipped'];
+    private const array POLLING_STATES = ['polled', 'not_polled', 'skipped'];
 
     /**
      * Device settings on this page, request key => device attrib
      *
      * @var array<string, string>
      */
-    private const SETTINGS = [
+    private const array SETTINGS = [
         'selected_ports' => 'selected_ports',
         'rrd_tune' => 'override_rrdtool_tune',
     ];
@@ -130,10 +131,11 @@ class EditPortsController
             $paginator = $query->paginate($perPage, ['*'], 'page', $paginator->lastPage());
         }
         $attribs = $device->getAttribs();
+        $rrdTune = $this->rrdTuneStatus($device)->isEnabled();
 
         return response()->json([
-            'ports' => collect($paginator->items())->map(fn (Port $port) => $this->formatPort($port, $attribs, $selected, $this->rrdTuneStatus($device)->isEnabled())),
-            'page' => $paginator->currentPage(),
+            'data' => $paginator->getCollection()->map(fn (Port $port): array => $this->formatPort($port, $attribs, $selected, $rrdTune)),
+            'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'total' => $paginator->total(),
             'summary' => $this->summary($device, $selected),
@@ -208,15 +210,15 @@ class EditPortsController
         $validated = $request->validate(Port::filterValidationRules() + [
             'action' => 'required|in:' . implode(',', [...array_keys(self::BULK_UPDATES), 'add_group', 'remove_group']),
             'group_id' => 'nullable|required_if:action,add_group,remove_group|integer',
-            'all' => 'required_without:ports|boolean',
-            'ports' => 'required_without:all|array',
-            'ports.*' => 'integer',
+            'all' => 'required_without:ids|boolean',
+            'ids' => 'required_unless:all,true|array',
+            'ids.*' => 'integer',
         ]);
 
         // either every port matching the filter or the selected ports, always limited to this device
         $selected = $device->selectedPortPolling()->isEnabled();
         $query = empty($validated['all'])
-            ? $device->ports()->whereIn('port_id', $validated['ports'])
+            ? $device->ports()->whereIn('port_id', $validated['ids'])
             : $this->filteredQuery($device, $request->array('filter'), $selected);
 
         if (isset(self::BULK_UPDATES[$validated['action']])) {
@@ -363,7 +365,7 @@ class EditPortsController
             $states = array_intersect(explode(',', (string) $value), self::POLLING_STATES);
             $query->{in_array($op, ['neq', 'not_in']) ? 'whereNot' : 'where'}(function (Builder $query) use ($states, $selected): void {
                 foreach ($states as $state) {
-                    $query->orWhere(fn (Builder $q) => $this->wherePollingState($q, $state, $selected));
+                    $query->orWhere(fn (Builder $q): Builder => $this->wherePollingState($q, $state, $selected));
                 }
             });
         }
@@ -389,7 +391,7 @@ class EditPortsController
             'polled' => $query->where('deleted', 0)->where('disabled', 0)->when($selected, $isUp),
             'skipped' => $query->where('deleted', 0)->where('disabled', 0)
                 ->when($selected, fn (Builder $q) => $q->whereNot($isUp), fn (Builder $q) => $q->whereRaw('1 = 0')),
-            default => $query->whereNot(fn (Builder $q) => $this->wherePollingState($q, 'polled', $selected)), // not_polled
+            default => $query->whereNot(fn (Builder $q): Builder => $this->wherePollingState($q, 'polled', $selected)), // not_polled
         };
     }
 
@@ -403,8 +405,8 @@ class EditPortsController
         $count = fn (callable $where) => $device->ports()->where('deleted', 0)->where($where)->count();
 
         return [
-            'polled' => $count(fn (Builder $q) => $this->wherePollingState($q, 'polled', $selected)),
-            'skipped' => $selected ? $count(fn (Builder $q) => $this->wherePollingState($q, 'skipped', $selected)) : 0,
+            'polled' => $count(fn (Builder $q): Builder => $this->wherePollingState($q, 'polled', $selected)),
+            'skipped' => $selected ? $count(fn (Builder $q): Builder => $this->wherePollingState($q, 'skipped', $selected)) : 0,
             'disabled' => $count(fn (Builder $q) => $q->where('disabled', 1)),
             'ignored' => $count(fn (Builder $q) => $q->where('ignore', 1)),
             'deleted' => $device->ports()->where('deleted', 1)->count(),
@@ -422,7 +424,7 @@ class EditPortsController
             'ifIndex' => $port->ifIndex,
             'label' => $port->getLabel(),
             'ifDescr' => $port->ifDescr,
-            'url' => Url::portUrl($port),
+            'url' => route('device.port', ['device' => $port->device_id, 'port' => $port]),
             'link_class' => Url::portLinkDisplayClass($port),
             'ifAdminStatus' => $port->ifAdminStatus?->value,
             'ifOperStatus' => $port->ifOperStatus?->value,
@@ -440,7 +442,7 @@ class EditPortsController
             'ifAlias_override' => isset($attribs['ifName:' . $port->ifName]),
             'rrd_tune' => isset($attribs['ifName_tune:' . $port->ifName]) ? $attribs['ifName_tune:' . $port->ifName] === 'true' : $rrdTune,
             'rrd_tune_override' => isset($attribs['ifName_tune:' . $port->ifName]),
-            'groups' => $port->groups->map(fn (PortGroup $group) => ['id' => $group->id, 'text' => $group->name])->values(),
+            'groups' => $port->groups->map(fn (PortGroup $group): array => ['id' => $group->id, 'text' => $group->name])->values(),
         ];
     }
 
@@ -503,7 +505,7 @@ class EditPortsController
 
         $portTune = $device->getAttrib('ifName_tune:' . $port->ifName);
         if ($portTune === null ? $this->rrdTuneStatus($device)->isEnabled() : $portTune === 'true') {
-            Rrd::tune('port', Rrd::name($device->hostname, Rrd::portName($port->port_id)), $speed);
+            Rrd::tune(Rrd::name($device->hostname, Rrd::portName($port->port_id)), PortRrd::tuneLimits($speed));
         }
     }
 

@@ -25,12 +25,7 @@ if ($width > '500') {
 
 $unit_text ??= '';
 
-// FIXME str_pad really needs a "limit to length" so we can rid of all the substrs all over the code to limit the length as below...
-if ($width > '500') {
-    $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
-} else {
-    $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
-}
+$rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
 
 $dm_list = $sd_list = $ploss_list = '';
 
@@ -46,9 +41,9 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $iter++;
 
     // FIXME: $descr unused? -- PDG 2015-11-14
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
 
-    $filename = $smokeping->generateFileName($filename);
+    $filename = $smokeping->rrdFileName($filename);
     $rrd_options[] = "DEF:median$i=" . $filename . ':median:AVERAGE';
     $rrd_options[] = "CDEF:dm$i=median$i,UN,0,median$i,IF";
     $rrd_options[] = "DEF:loss$i=" . $filename . ':loss:AVERAGE';
@@ -83,7 +78,7 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $i++;
 } //end foreach
 
-$descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr('Average', $descr_len);
+$descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr('Average', $descr_len);
 
 $rrd_options[] = 'CDEF:ploss_all=0' . $ploss_list . ",$i,/";
 $rrd_options[] = 'CDEF:dm_all=0' . $dm_list . ",$i,/";

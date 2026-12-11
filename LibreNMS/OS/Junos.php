@@ -29,6 +29,8 @@
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
+use App\Models\BgpPeer;
+use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\PortVlan;
@@ -39,6 +41,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\SlaDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
@@ -47,9 +50,11 @@ use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\Bgp;
+use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling, TransceiverDiscovery, VlanDiscovery, VlanPortDiscovery
+class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscovery, OSPolling, SlaPolling, TransceiverDiscovery, VlanDiscovery, VlanPortDiscovery
 {
     use EntityMib {
         EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical;
@@ -78,7 +83,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
         // Standalone switches may report one master member, so one row does not establish a Virtual Chassis.
         $members = $isVirtualChassis ? array_filter(
             SnmpQuery::enumStrings()->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberTable')->table(1),
-            fn ($member) => isset($member['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberRole'])
+            fn (array $member): bool => isset($member['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberRole'])
         ) : [];
 
         $device->hardware = $this->parseHardware($boxDescr, $parsed['hardware'] ?? null, $members);
@@ -151,7 +156,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
         }
 
         $nodeNames = SnmpQuery::walk('JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringNodeDescr')->values();
-        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name) => preg_match('/^node\d+$/i', $name))));
+        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name): int|false => preg_match('/^node\d+$/i', $name))));
 
         if (count($nodes) > 1) {
             return 'Chassis Cluster (' . count($nodes) . ' nodes)';
@@ -214,7 +219,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
         $containers = SnmpQuery::hideMib()
             ->mibs(['JUNIPER-CHASSIS-DEFINES-MIB'])
             ->walk('JUNIPER-MIB::jnxContainersTable')
-            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial) {
+            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial): EntPhysical {
                 $modelName = $this->parseType($entry['jnxContainersType'] ?? null, $chassisName);
                 $chassisName ??= $modelName;
                 $descr = $entry['jnxContainersDescr'] ?? null;
@@ -239,7 +244,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
             ->mibs(['JUNIPER-CHASSIS-DEFINES-MIB'])
             ->walk('JUNIPER-MIB::jnxContentsTable')
             // Juniper's MIB doesn't have the same objects as the Entity MIB, so some values are made up here.
-            ->mapTable(fn ($entry, $container, $indexL1, $indexL2, $indexL3) => new EntPhysical([
+            ->mapTable(fn ($entry, $container, $indexL1, $indexL2, $indexL3): EntPhysical => new EntPhysical([
                 'entPhysicalIndex' => $container + $indexL1 * 1000000 + $indexL2 * 10000 + $indexL3 * 100,
                 'entPhysicalDescr' => $entry['jnxContentsDescr'] ?? null,
                 'entPhysicalContainedIn' => $container,
@@ -287,6 +292,8 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
                 case 'DnsQuery':
                 case 'HttpGet':
                 case 'HttpGetMetadata':
+                case 'NtpQuery':
+                case 'UdpTimestamp':
                     break;
                 case 'IcmpEcho':
                 case 'IcmpTimeStamp':
@@ -308,9 +315,6 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
                     app('Datastore')->put($device, 'sla', $tags, $icmp);
                     $collected = array_merge($collected, $icmp);
                     break;
-                case 'NtpQuery':
-                case 'UdpTimestamp':
-                    break;
             }
 
             d_echo('The following datasources were collected for #' . $sla->sla_nr . ":\n");
@@ -321,7 +325,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
     /**
      * Retrieve specific Juniper PingCtlType
      */
-    private function retrieveJuniperType($rtt_type)
+    private function retrieveJuniperType($rtt_type): string|array
     {
         return match ($rtt_type) {
             'enterprises.2636.3.7.2.1' => 'IcmpTimeStamp',
@@ -375,7 +379,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
     {
         $entPhysical = SnmpQuery::walk('ENTITY-MIB::entityPhysical')->table(1);
 
-        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical) {
+        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
             if (empty($ent)) {
                 return null; // no module
@@ -400,7 +404,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
 
         // could use improvement by mapping JUNIPER-IFOPTICS-MIB::jnxOpticsConfigTable for a tiny bit more info
         return SnmpQuery::cache()->walk('JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable')
-            ->mapTable(fn ($data, $ifIndex) => new Transceiver([
+            ->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
                 'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex),
                 'index' => $ifIndex,
                 'entity_physical_index' => $ifIndex,
@@ -458,7 +462,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
             return $QBridgeMibVlans;
         }
 
-        $vlans = SnmpQuery::enumStrings()->walk('JUNIPER-VLAN-MIB::jnxExVlanTable')->mapTable(fn ($data, $vlanId) => new Vlan([
+        $vlans = SnmpQuery::enumStrings()->walk('JUNIPER-VLAN-MIB::jnxExVlanTable')->mapTable(fn ($data, $vlanId): Vlan => new Vlan([
             'vlan_vlan' => $data['JUNIPER-VLAN-MIB::jnxExVlanTag'],
             'vlan_domain' => $data['JUNIPER-VLAN-MIB::jnxExVlanPortGroupInstance'],
             'vlan_type' => $data['JUNIPER-VLAN-MIB::jnxExVlanType'],
@@ -470,7 +474,7 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
         }
 
         return SnmpQuery::enumStrings()->walk('JUNIPER-L2ALD-MIB::jnxL2aldVlanTable')
-            ->mapTable(fn ($data) => new Vlan([
+            ->mapTable(fn ($data): Vlan => new Vlan([
                 'vlan_vlan' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'] ?? 0,
                 'vlan_domain' => 1,
                 'vlan_type' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanType'] ?? '',
@@ -510,5 +514,92 @@ class Junos extends \LibreNMS\OS implements SlaDiscovery, OSPolling, SlaPolling,
         }
 
         return $legacyPorts;  // if no legacy data, use Q-BRIDGE-MIB
+    }
+
+    /**
+     * Sessions are indexed by instance, local and remote address, and read in each VRF context.
+     * BGP4-MIB is read when the table has no sessions.
+     *
+     * @return Collection<int, BgpPeer>
+     */
+    public function discoverBgpPeers(): Collection
+    {
+        $peers = new Collection;
+
+        foreach ($this->getDevice()->getVrfContexts() as $context) {
+            $vrfId = $this->getDevice()->vrfIdForContext($context);
+            $found = collect($this->walkBgpTable($context, 'BGP4-V2-MIB-JUNIPER', [
+                'bgpPeerRemoteAs' => 'jnxBgpM2PeerRemoteAs',
+                'bgpPeerState' => 'jnxBgpM2PeerState',
+                'bgpPeerAdminStatus' => 'jnxBgpM2PeerStatus',
+                'bgpLocalAddr' => 'jnxBgpM2PeerLocalAddr',
+                'bgpPeerLastError' => 'jnxBgpM2PeerLastErrorReceived',
+                'bgpPeerLastErrorText' => 'jnxBgpM2PeerLastErrorReceivedText',
+                'bgpPeerFsmEstablishedTime' => 'jnxBgpM2PeerFsmEstablishedTime',
+                'bgpPeerInUpdateElapsedTime' => 'jnxBgpM2PeerInUpdatesElapsedTime',
+                'bgpPeerInUpdates' => 'jnxBgpM2PeerInUpdates',
+                'bgpPeerOutUpdates' => 'jnxBgpM2PeerOutUpdates',
+                'bgpPeerInTotalMessages' => 'jnxBgpM2PeerInTotalMessages',
+                'bgpPeerOutTotalMessages' => 'jnxBgpM2PeerOutTotalMessages',
+            ]))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
+                $address = $this->jnxBgpM2RemoteAddress((string) $index, $zone);
+
+                return $this->makeBgpPeer($address, $zone, $context, $vrfId, $row);
+            })->filter();
+
+            $peers = $peers->merge($found->isNotEmpty() ? $found : $this->discoverBgp4MibPeers($context));
+        }
+
+        return $peers->values();
+    }
+
+    public function discoverBgpLocalAs(): ?int
+    {
+        return $this->bgpLocalAsFallback(parent::discoverBgpLocalAs(), 'BGP4-V2-MIB-JUNIPER::jnxBgpM2PeerLocalAs');
+    }
+
+    /**
+     * Prefix counts are indexed by the peer index of the session
+     *
+     * @return Collection<int, BgpPeerCbgp>
+     */
+    public function discoverBgpAddressFamilies(Collection $peers): Collection
+    {
+        $families = new Collection;
+
+        foreach ($peers->pluck('context_name')->unique() as $context) {
+            $addresses = [];
+            foreach ($this->walkBgpTable($context, 'BGP4-V2-MIB-JUNIPER', ['peer_index' => 'jnxBgpM2PeerIndex']) as $index => $row) {
+                $zone = null;
+                $addresses[$row['peer_index']] = [$this->jnxBgpM2RemoteAddress((string) $index, $zone), $zone];
+            }
+
+            $rows = $this->walkBgpTable($context, 'BGP4-V2-MIB-JUNIPER', [
+                'AcceptedPrefixes' => 'jnxBgpM2PrefixInPrefixesAccepted',
+                'DeniedPrefixes' => 'jnxBgpM2PrefixInPrefixesRejected',
+                'AdvertisedPrefixes' => 'jnxBgpM2PrefixOutPrefixes',
+            ]);
+
+            foreach ($rows as $index => $counters) {
+                [$peerIndex, $afi, $safi] = explode('.', (string) $index) + [null, null, null];
+                if (isset($addresses[$peerIndex], $afi, $safi)) {
+                    $families->push($this->makeBgpAddressFamily($addresses[$peerIndex][0], $addresses[$peerIndex][1], $context, $afi, $safi, $counters));
+                }
+            }
+        }
+
+        return $families->filter()->values();
+    }
+
+    /**
+     * The session index is the instance, then the local and remote address, which are the same family
+     */
+    private function jnxBgpM2RemoteAddress(string $index, ?int &$zone): ?IP
+    {
+        $parts = explode('.', $index);
+        array_shift($parts); // instance
+        Bgp::shiftInetAddress($parts, intdiv(count($parts), 2)); // local address
+
+        return Bgp::shiftInetAddress($parts, 0, $zone);
     }
 }

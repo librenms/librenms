@@ -26,9 +26,13 @@
 
 namespace LibreNMS\Util;
 
+use Generator;
 use LibreNMS\Exceptions\InvalidIpException;
 
-abstract class IP implements \Stringable
+/**
+ * @implements \IteratorAggregate<int, string>
+ */
+abstract class IP implements \IteratorAggregate, \Stringable
 {
     public $ip;
     public $cidr;
@@ -57,16 +61,16 @@ abstract class IP implements \Stringable
 
         // check if hex was incorrectly converted to ascii
         $len = strlen($hex);
-        if (($len == 4 || $len == 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
+        if (($len === 4 || $len === 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
             $hex = StringHelpers::asciiToHex($hex);
         }
 
         try {
-            if (strlen($hex) == 8) {
+            if (strlen($hex) === 8) {
                 return new IPv4(long2ip(hexdec($hex)));
             }
 
-            if (strlen($hex) == 32) {
+            if (strlen($hex) === 32) {
                 return new IPv6(implode(':', str_split($hex, 4)));
             }
         } catch (InvalidIpException $e) {
@@ -99,7 +103,7 @@ abstract class IP implements \Stringable
         $hex = implode(
             ':',
             array_map(
-                fn ($dec) => sprintf('%02x', $dec),
+                fn (string $dec): string => sprintf('%02x', $dec),
                 explode(' ', (string) $snmpOid)
             )
         );
@@ -151,9 +155,8 @@ abstract class IP implements \Stringable
      * Get the network of this IP in cidr format.
      *
      * @param  int  $cidr  If not given will use the cidr stored with this IP
-     * @return string
      */
-    public function getNetwork($cidr = null)
+    public function getNetwork($cidr = null): string
     {
         $cidr ??= $this->cidr;
 
@@ -177,20 +180,71 @@ abstract class IP implements \Stringable
     abstract public function inNetwork($network);
 
     /**
+     * Iterate over the usable addresses in this IP's network.
+     *
+     * A host address (a /32 or /128) yields only itself. Implementations may
+     * omit addresses which are not usable by hosts, such as an IPv4 network
+     * and broadcast address.
+     *
+     * @return Generator<int, string>
+     */
+    abstract public function getIterator(): Generator;
+
+    /**
+     * The number of addresses getIterator() yields, a float when there are more than an int holds.
+     */
+    public function addressCount(): int|float
+    {
+        $count = 2 ** ($this->host_bits - $this->cidr);
+
+        // the first and last addresses are skipped, except for point-to-point and host prefixes
+        return $count > 2 ? $count - 2 : $count;
+    }
+
+    /**
+     * Check if this network yields every address the other network yields.
+     */
+    public function includes(IP $network): bool
+    {
+        [$first, $last] = $this->range();
+        [$otherFirst, $otherLast] = $network->range();
+
+        return strlen($first) === strlen($otherFirst) // the same address family
+            && strcmp($first, $otherFirst) <= 0
+            && strcmp($otherLast, $last) <= 0;
+    }
+
+    /**
+     * The first and last address getIterator() yields, packed, so they compare in address order with strcmp().
+     *
+     * @return array{string, string}
+     */
+    protected function range(): array
+    {
+        $first = (string) inet_pton($this->getNetworkAddress());
+        $last = $first;
+        for ($bit = $this->cidr; $bit < $this->host_bits; $bit++) {
+            $byte = intdiv($bit, 8);
+            $last[$byte] = chr(ord($last[$byte]) | (1 << (7 - $bit % 8)));
+        }
+
+        // the first and last addresses are skipped, except for point-to-point and host prefixes
+        if ($this->cidr < $this->host_bits - 1) {
+            $first[-1] = chr(ord($first[-1]) | 1);
+            $last[-1] = chr(ord($last[-1]) & 0xFE);
+        }
+
+        return [$first, $last];
+    }
+
+    /**
      * Check if this IP is in one of multiple networks
      *
      * @param  array  $networks
-     * @return bool
      */
-    public function inNetworks($networks)
+    public function inNetworks($networks): bool
     {
-        foreach ((array) $networks as $network) {
-            if ($this->inNetwork($network)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any((array) $networks, fn ($network): mixed => $this->inNetwork($network));
     }
 
     /**
@@ -203,10 +257,8 @@ abstract class IP implements \Stringable
 
     /**
      * Check if this IP is in the reserved range.
-     *
-     * @return bool
      */
-    public function isReserved()
+    public function isReserved(): bool
     {
         return filter_var($this->ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE) === false;
     }
@@ -273,6 +325,10 @@ abstract class IP implements \Stringable
         $parts = explode('/', $ip, 2);
         $addr = $parts[0];
         $cidr = $parts[1] ?? $this->host_bits;
+
+        if (! ctype_digit((string) $cidr) || (int) $cidr < 0 || (int) $cidr > $this->host_bits) {
+            throw new InvalidIpException("$ip does not contain a valid CIDR prefix");
+        }
 
         return [$addr, (int) $cidr];
     }
