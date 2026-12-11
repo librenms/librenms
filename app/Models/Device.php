@@ -847,6 +847,16 @@ class Device extends BaseModel
     }
 
     /**
+     * @return BelongsToMany<Cve, $this>
+     */
+    public function cves(): BelongsToMany
+    {
+        return $this->belongsToMany(Cve::class, 'device_cve', 'device_id', 'cve_id')
+            ->withPivot('matched_version')
+            ->withTimestamps();
+    }
+
+    /**
      * @return HasMany<BgpPeer, $this>
      */
     public function bgppeers(): HasMany

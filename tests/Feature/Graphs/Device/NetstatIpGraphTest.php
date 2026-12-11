@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
+use App\Data\Graphing\GraphImage;
 use App\Data\Graphing\GraphParameters;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\Device\NetstatIpGraph;
@@ -77,7 +78,7 @@ class NetstatIpGraphTest extends TestCase
 
         $graph = new NetstatIpGraph(new GraphParameters(['type' => 'device_netstat_ip', 'device' => $device->device_id]));
 
-        $this->assertSame('image-data', app(GraphAccess::class)->trusted(fn (): \App\Data\Graphing\GraphImage => $graph->render())->data);
+        $this->assertSame('image-data', app(GraphAccess::class)->trusted(fn (): GraphImage => $graph->render())->data);
     }
 
     public function test_it_authorizes_based_on_device(): void

@@ -1,4 +1,7 @@
 os: junos
+nvd:
+    vendor: juniper
+    product: junos
 text: 'Juniper JunOS'
 type: network
 mib_dir: juniper/junos

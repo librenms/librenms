@@ -9,6 +9,7 @@ use App\ApiClients\NominatimApi;
 use App\Discovery\Sensor as DiscoverySensor;
 use App\Facades\LibrenmsConfig;
 use App\Horizon\Supervisors;
+use App\Http\Controllers\Api\V1\RelationshipController;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Location;
@@ -155,22 +156,23 @@ class AppServiceProvider extends ServiceProvider
     private function bootRouteMacros(): void
     {
         /*
-         * A read-only v1 JSON:API resource: index, show and the related resource link of each
-         * to-one relationship, such as arp-entries/{arpEntry}/port named arp-entries.port.
-         * The controller's related() method serves the relationships.
+         * A read-only v1 JSON:API resource: index, show and the related link of each of the
+         * resource's relationships, such as arp-entries/{arpEntry}/port named arp-entries.port.
+         * The RelationshipController serves the related links.
          *
-         * @param  list<string>  $relationships
+         * @param  class-string<\App\Http\Resources\Api\V1\JsonApiResource>  $resource
          */
-        Route::macro('jsonApiResource', function (string $name, string $controller, array $relationships = []): void {
+        Route::macro('jsonApiResource', function (string $name, string $controller, string $resource): void {
             /** @var \Illuminate\Routing\Router $this */
             $parameter = Str::camel(Str::singular($name));
 
             $this->apiResource($name, $controller)->only(['index', 'show'])->parameters([$name => $parameter]);
 
-            foreach ($relationships as $relationship) {
-                $this->get("$name/{{$parameter}}/$relationship", [$controller, 'related'])
-                    ->name("$name.$relationship")
-                    ->defaults('relationship', $relationship);
+            foreach ($resource::relationships() as $relationship) {
+                $this->get("$name/{{$parameter}}/" . Str::kebab($relationship->name), RelationshipController::class)
+                    ->name("$name.$relationship->name")
+                    ->defaults('resource', $resource)
+                    ->defaults('relationship', $relationship->name);
             }
         });
     }
