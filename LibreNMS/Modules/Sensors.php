@@ -46,6 +46,7 @@ use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\RemovesMethodData;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
@@ -76,7 +77,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
      */
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
+        return [PollingMethodType::Snmp, ...app(PollingMethodRegistry::class)->providing(SensorsDiscovery::class)];
     }
 
     public function setSubmodules(?array $submodules): void

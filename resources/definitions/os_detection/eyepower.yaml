@@ -1,0 +1,4 @@
+os: eyepower
+text: 'EyePower PDU'
+type: power
+discovery: []
