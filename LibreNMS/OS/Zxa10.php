@@ -21,6 +21,8 @@
  * @link       https://www.librenms.org
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
@@ -55,8 +57,17 @@ class Zxa10 extends \LibreNMS\OS implements TransceiverDiscovery
      */
     private function discoverInfoTable(): Collection
     {
-        return SnmpQuery::cache()->walk('ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalModuleInfoTable')
-            ->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk([
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorName',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorPn',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalModuleType',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVersionLevel',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorSn',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalFiberInterfaceType',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalFiberType',
+            'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalWavelength',
+        ])->throwIfConnectionError()
+            ->mapTable(function (array $data, int|string $ifIndex): ?Transceiver {
                 $portId = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
                 $vendor = $this->clean($data['ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorName'] ?? null);
                 $model = $this->clean($data['ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorPn'] ?? null);
@@ -87,8 +98,18 @@ class Zxa10 extends \LibreNMS\OS implements TransceiverDiscovery
      */
     private function discoverMonTable(): Collection
     {
-        return SnmpQuery::cache()->walk('ZTE-AN-INTERFACE-MIB::zxAnOpticalModuleMonTable')
-            ->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk([
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderName',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderPn',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalModuleType',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalIfRate',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalVersionLevel',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalVendorSn',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalFiberInterfaceType',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalFiberType',
+            'ZTE-AN-INTERFACE-MIB::zxAnOpticalWavelength',
+        ])->throwIfConnectionError()
+            ->mapTable(function (array $data, int|string $ifIndex): ?Transceiver {
                 $portId = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
                 $vendor = $this->clean($data['ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderName'] ?? null);
                 $model = $this->clean($data['ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderPn'] ?? null);
@@ -116,17 +137,14 @@ class Zxa10 extends \LibreNMS\OS implements TransceiverDiscovery
     }
 
     /**
-     * ZXA10 pads these fields to a fixed width with spaces followed by non
-     * printable bytes, and an empty cage contains nothing else. Depending on the
-     * agent, those bytes are rendered either as dots or as a "00 00 00 00" hex
-     * run, so both tails are trimmed. A legitimate single trailing dot survives,
-     * as in "SUPERXON LTD.".
+     * ZXA10 pads fixed-width strings with spaces and trailing NUL bytes, which
+     * an agent may render as dots. Strip control characters and padding while
+     * keeping a legitimate single trailing dot, as in "SUPERXON LTD.".
      */
     private function clean(mixed $value): ?string
     {
         $text = preg_replace('/[^\x20-\x7e]/', '', (string) $value);
-        $text = preg_replace('/\s*00(?:[\s:]+00)+$/', '', $text);
-        $text = trim(preg_replace('/(?:\s+\.+|\.{2,})$/', '', $text));
+        $text = trim(preg_replace('/(?:\s+\.+|\.{3,})$/', '', (string) $text));
 
         return ($text === '' || preg_match('/^[.\s]+$/', $text)) ? null : $text;
     }
