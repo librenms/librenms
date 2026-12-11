@@ -12,7 +12,7 @@ foreach ($biasTable as $ifIndex => $current) {
         foreach (explode(',', (string) $current['FS-SWITCH-V2-MIB::biasCurrent']) as $channel => $value) {
             $divisor = 1000;
 
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'current',
                 'sensor_oid' => ".1.3.6.1.4.1.52642.1.37.1.10.4.1.5.$ifIndex",

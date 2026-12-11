@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    private const PORT_ASSOCIATION_MODES = [1 => 'ifIndex', 2 => 'ifName', 3 => 'ifDescr', 4 => 'ifAlias'];
+    private const array PORT_ASSOCIATION_MODES = [1 => 'ifIndex', 2 => 'ifName', 3 => 'ifDescr', 4 => 'ifAlias'];
 
     /** @var array<string, int> */
     private array $secretMap = [];
@@ -96,7 +96,7 @@ return new class extends Migration
                             'max_oid' => empty($attribs['snmp_max_oid']) ? null : max(1, (int) $attribs['snmp_max_oid']),
                             'bulk' => isset($attribs['snmp_bulk']) ? filter_var($attribs['snmp_bulk'], FILTER_VALIDATE_BOOLEAN) : null,
                             'port_association_mode' => self::PORT_ASSOCIATION_MODES[$device->port_association_mode] ?? null,
-                        ], fn ($v) => $v !== null);
+                        ], fn ($v): bool => $v !== null);
 
                         $pollingMethods[] = [
                             'device_id' => $device->device_id,
@@ -131,9 +131,9 @@ return new class extends Migration
 
         // Migrate default SNMP credentials into secrets and set snmp.default_credentials
         $defaultSecretIds = [];
-        $snmpVersions = \App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
-        $communities = \Illuminate\Support\Arr::wrap(\App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
-        $v3Credentials = \App\Facades\LibrenmsConfig::get('snmp.v3', []);
+        $snmpVersions = App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
+        $communities = Illuminate\Support\Arr::wrap(App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
+        $v3Credentials = App\Facades\LibrenmsConfig::get('snmp.v3', []);
 
         foreach ($snmpVersions as $version) {
             if ($version === 'v3') {
@@ -174,7 +174,7 @@ return new class extends Migration
                 ['config_name' => 'snmp.default_credentials'],
                 ['config_value' => json_encode($defaultSecretIds)]
             );
-            \App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
+            App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
         }
     }
 

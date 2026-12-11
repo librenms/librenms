@@ -69,7 +69,7 @@ class Ospfv3Port extends PortRelatedModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Ospfv3Area, $this>
+     * @return BelongsTo<Ospfv3Area, $this>
      */
     public function area(): BelongsTo
     {

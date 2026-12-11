@@ -35,6 +35,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessFrequencyPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessNoiseFloorPolling;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class HiveosWireless extends OS implements
     WirelessClientsDiscovery,
@@ -48,9 +49,9 @@ class HiveosWireless extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.26928.1.2.9.0'; // AH-SYSTEM-MIB::ahClientCount
 
@@ -65,14 +66,17 @@ class HiveosWireless extends OS implements
      *
      * @return array Sensors
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
-        $ahRadioName = $this->getCacheByIndex('ahIfName', 'AH-INTERFACE-MIB');
+        $ahRadioName = SnmpQuery::cache()->walk('AH-INTERFACE-MIB::ahIfName')->pluck();
         $data = snmpwalk_group($this->getDeviceArray(), 'ahRadioChannel', 'AH-INTERFACE-MIB');
         $sensors = [];
         foreach ($data as $index => $frequency) {
@@ -82,7 +86,7 @@ class HiveosWireless extends OS implements
                 '.1.3.6.1.4.1.26928.1.1.1.2.1.5.1.1.' . $index,
                 'hiveos-wireless',
                 $index,
-                $ahRadioName[$index],
+                ($ahRadioName[$index] ?? ''),
                 WirelessSensor::channelToFrequency($frequency['ahRadioChannel'])
             );
         }
@@ -94,13 +98,13 @@ class HiveosWireless extends OS implements
      * Discover wireless tx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
 
-        $ahRadioName = $this->getCacheByIndex('ahIfName', 'AH-INTERFACE-MIB');
+        $ahRadioName = SnmpQuery::cache()->walk('AH-INTERFACE-MIB::ahIfName')->pluck();
         $ahTxPow = snmpwalk_group($this->getDeviceArray(), 'ahRadioTxPower', 'AH-INTERFACE-MIB');
         foreach ($ahTxPow as $index => $entry) {
             $sensors[] = new WirelessSensor(
@@ -109,7 +113,7 @@ class HiveosWireless extends OS implements
                 '.1.3.6.1.4.1.26928.1.1.1.2.1.5.1.2.' . $index,
                 'hiveos-wireless',
                 $index,
-                'Tx Power: ' . $ahRadioName[$index],
+                'Tx Power: ' . ($ahRadioName[$index] ?? ''),
                 $entry['ahRadioTxPower']
             );
         }
@@ -117,9 +121,12 @@ class HiveosWireless extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessNoiseFloor()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessNoiseFloor(): array
     {
-        $ahRadioName = $this->getCacheByIndex('ahIfName', 'AH-INTERFACE-MIB');
+        $ahRadioName = SnmpQuery::cache()->walk('AH-INTERFACE-MIB::ahIfName')->pluck();
         $ahRadioNoiseFloor = snmpwalk_group($this->getDeviceArray(), 'ahRadioNoiseFloor', 'AH-INTERFACE-MIB');
         $sensors = [];
         foreach ($ahRadioNoiseFloor as $index => $entry) {
@@ -129,7 +136,7 @@ class HiveosWireless extends OS implements
                 '.1.3.6.1.4.1.26928.1.1.1.2.1.5.1.3.' . $index,
                 'hiveos-wireless',
                 $index,
-                'Noise floor ' . $ahRadioName[$index],
+                'Noise floor ' . ($ahRadioName[$index] ?? ''),
                 $entry['ahRadioNoiseFloor'] - 256
             );
         }
@@ -144,7 +151,7 @@ class HiveosWireless extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessNoiseFloor(array $sensors)
+    public function pollWirelessNoiseFloor(array $sensors): array
     {
         $data = [];
         $ahRadioNoiseFloor = snmpwalk_group($this->getDeviceArray(), 'ahRadioNoiseFloor', 'AH-INTERFACE-MIB');

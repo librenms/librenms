@@ -46,24 +46,29 @@ class Page extends Component
     public string $pagetitle;
     public bool $awaitingDiscovery;
     public bool $isEditPage;
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $cachedOverviewGraphs = null;
 
     public function __construct(
         public readonly Device $device,
         public readonly array $dropdownLinks = [],
         public readonly string $subtitle = '',
     ) {
-        $device->loadCount(['ports', 'sensors', 'wirelessSensors']);
         DeviceCache::setPrimary($device->device_id); // set primary device in case it was not set by controller
         $this->pagetitle = $subtitle ? ($device->display . ': ' . $subtitle) : $device->display;
         $this->alertClass = $device->disabled ? 'alert-info' : ($device->status ? '' : 'alert-danger');
         $this->awaitingDiscovery = ! $device->disabled && $device->last_discovered === null;
-        $this->isEditPage = request()->routeIs('device.edit*') || str_replace('tab=', '', (string) request()->route('tab')) === 'edit';
+        $this->isEditPage = request()->routeIs('device.edit*');
         $this->parentDeviceId = Vminfo::guessFromDevice($device)->value('device_id');
         $this->populateTypeFields();
     }
 
     public function overviewGraphs(): array
     {
+        if ($this->cachedOverviewGraphs !== null) {
+            return $this->cachedOverviewGraphs;
+        }
+
         $graph_array = [
             'width' => 150,
             'height' => 45,
@@ -81,7 +86,7 @@ class Page extends Component
             $graphs[] = $graph_array;
         }
 
-        return $graphs;
+        return $this->cachedOverviewGraphs = $graphs;
     }
 
     /**

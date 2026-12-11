@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NeighborFinderTest.php
  *
@@ -59,7 +61,7 @@ final class NeighborFinderTest extends DBTestCase
      * Port 'ipv4' or 'ipv6' assigns that address to the port.
      * MACs start with feed to avoid colliding with other test data.
      */
-    private const NETWORK = [
+    private const array NETWORK = [
         'core1.neighbor.test' => [
             'sysName' => 'core1',
             'ip' => '192.0.2.1',
@@ -593,7 +595,7 @@ final class NeighborFinderTest extends DBTestCase
         $foundDevice = $finder->findDevice($neighbor);
         $this->assertSame($device, $foundDevice?->hostname, 'Found the wrong device');
 
-        $foundPort = $foundDevice ? $finder->findPort($neighbor, $foundDevice) : null;
+        $foundPort = $foundDevice instanceof Device ? $finder->findPort($neighbor, $foundDevice) : null;
         $this->assertSame($port, $foundPort?->ifName, 'Found the wrong port');
     }
 

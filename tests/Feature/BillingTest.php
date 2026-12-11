@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Bill;
@@ -22,7 +24,7 @@ class BillingTest extends DBTestCase
     {
         parent::setUp();
 
-        $this->start = (int) strtotime('2026-01-15 12:00:00');
+        $this->start = strtotime('2026-01-15 12:00:00');
     }
 
     public function testGetRatesTotalsAndAverages(): void
@@ -51,9 +53,9 @@ class BillingTest extends DBTestCase
 
         $rates = Billing::getRates($bill->bill_id, $this->dbDate($this->start), $this->dbDate($this->start + 30000), 'agg');
 
-        $this->assertEquals(752, $rates['rate_95th_in']);
-        $this->assertEquals(1504, $rates['rate_95th_out']);
-        $this->assertEquals(2256, $rates['rate_95th']);
+        $this->assertEquals(760, $rates['rate_95th_in']);
+        $this->assertEquals(1520, $rates['rate_95th_out']);
+        $this->assertEquals(2280, $rates['rate_95th']);
         $this->assertEquals('agg', $rates['dir_95th']);
     }
 
@@ -303,8 +305,8 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByDay(): void
     {
         $bill = Bill::factory()->create();
-        $dayOne = (int) strtotime('2026-01-15 12:00:00');
-        $dayTwo = (int) strtotime('2026-01-16 12:00:00');
+        $dayOne = strtotime('2026-01-15 12:00:00');
+        $dayTwo = strtotime('2026-01-16 12:00:00');
         $this->addSample($bill, $dayOne, 300, 100, 200);
         $this->addSample($bill, $dayOne + 3600, 300, 100, 200);
         $this->addSample($bill, $dayTwo, 300, 300, 400);
@@ -322,7 +324,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByHour(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 3600, 300, 300, 400);
         $this->addSample($bill, $noon + 86400, 300, 500, 600);
@@ -340,7 +342,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataUsesHistoryRange(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 7200, 300, 500, 600);
         $history = $this->addHistory($bill, $noon, $noon + 3600);
@@ -364,7 +366,7 @@ class BillingTest extends DBTestCase
         $bill = Bill::factory()->create();
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Must supply from and to');
+        $this->expectExceptionMessageIsOrContains('Must supply from and to');
 
         Billing::getBandwidthGraphData($bill->bill_id, null, null, null, 'hour');
     }

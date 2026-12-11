@@ -41,9 +41,8 @@ class VmwTrapUtil
      * Get the VMGuest hostname
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getGuestName($trap)
+    public static function getGuestName($trap): string
     {
         return $trap->getOidData($trap->findOid('VMWARE-VMINFO-MIB::vmwVmDisplayName'));
     }
@@ -52,9 +51,8 @@ class VmwTrapUtil
      * Get the VMGuest ID number
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getGuestId($trap)
+    public static function getGuestId($trap): string
     {
         return $trap->getOidData($trap->findOid('VMWARE-VMINFO-MIB::vmwVmID'));
     }
@@ -63,9 +61,8 @@ class VmwTrapUtil
      * Get the VMGuest configuration path
      *
      * @param  Trap  $trap
-     * @return string
      */
-    public static function getGuestConfigPath($trap)
+    public static function getGuestConfigPath($trap): string
     {
         return $trap->getOidData($trap->findOid('VMWARE-VMINFO-MIB::vmwVmConfigFilePath'));
     }

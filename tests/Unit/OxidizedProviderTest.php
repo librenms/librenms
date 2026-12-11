@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * OxidizedProviderTest.php
  *
@@ -108,8 +110,8 @@ final class OxidizedProviderTest extends TestCase
         Http::fake([
             'oxidized:8888/node/show/*' => Http::response($this->fakeNode(), 200),
             'oxidized:8888/node/version?*' => Http::response([
-                ['oid' => 'aaaa1111', 'date' => '2026-07-14 00:24:24 +0000', 'message' => 'update'],
-                ['oid' => 'bbbb2222', 'date' => '2026-07-13 00:21:17 +0000', 'message' => 'update'],
+                ['oid' => 'aaaa1111', 'date' => '2026-07-14 00:24:24 +0000', 'message' => 'update', 'author' => ['name' => 'username', 'email' => 'user@example.com']],
+                ['oid' => 'bbbb2222', 'date' => '2026-07-13 00:21:17 +0000', 'message' => 'update', 'author' => ['name' => 'Oxidized', 'email' => 'oxidized@example.com']],
             ], 200),
         ]);
 
@@ -117,6 +119,8 @@ final class OxidizedProviderTest extends TestCase
 
         $this->assertSame('aaaa1111', $list['backups'][0]['id']);
         $this->assertSame(strtotime('2026-07-14 00:24:24 +0000'), $list['backups'][0]['date']);
+        $this->assertSame('username', $list['backups'][0]['author']);
+        $this->assertNull($list['backups'][1]['author']);
         $this->assertSame('TEXT', $list['backups'][0]['type']);
         $this->assertNull($list['backups'][0]['content']);
         $this->assertSame(2, $list['total']);
@@ -170,8 +174,8 @@ final class OxidizedProviderTest extends TestCase
         $this->assertSame('current', $latest['id']);
         $this->assertSame('hostname router', $latest['content']);
         $this->assertSame(strtotime('2026-07-14 00:24:24 +0000'), $latest['date']);
-        Http::assertSent(fn ($request) => str_ends_with((string) $request->url(), '/node/fetch/core/router.example.com'));
-        Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), '/node/version'));
+        Http::assertSent(fn ($request): bool => str_ends_with((string) $request->url(), '/node/fetch/core/router.example.com'));
+        Http::assertNotSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version'));
     }
 
     public function testLatestIgnoresUnknownMtime(): void
@@ -218,7 +222,7 @@ final class OxidizedProviderTest extends TestCase
 
         $this->assertTrue($this->makeProvider()->refresh($this->makeDevice(), 'admin'));
 
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/next/router.example.com')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/next/router.example.com')
             && $request->method() === 'PUT');
     }
 
@@ -244,11 +248,11 @@ final class OxidizedProviderTest extends TestCase
         $device = $this->makeDevice();
 
         $provider->content($device, 'aaaa1111');
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/version/view')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version/view')
             && str_contains((string) $request->url(), 'group=core'));
 
         $provider->diff($device, 'bbbb2222', 'aaaa1111');
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/node/version/diffs')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/node/version/diffs')
             && str_contains((string) $request->url(), 'group=core'));
     }
 
@@ -321,7 +325,7 @@ final class OxidizedProviderTest extends TestCase
         // orig (older) = bbbb2222, rev (newer) = aaaa1111
         $this->makeProvider()->diff($this->makeDevice(), 'bbbb2222', 'aaaa1111');
 
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), 'oid=aaaa1111')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), 'oid=aaaa1111')
             && str_contains((string) $request->url(), 'oid2=bbbb2222'));
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $rrd_list = [];
 foreach (['drop', 'punt', 'hostpunt'] as $ds) {
     $rrd_list[] = [

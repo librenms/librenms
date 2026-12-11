@@ -28,10 +28,10 @@ namespace App\Http\Interfaces;
 
 use Illuminate\Session\SessionManager;
 
-class ToastInterface
+readonly class ToastInterface
 {
     public function __construct(
-        private readonly SessionManager $session
+        private SessionManager $session
     ) {
     }
 

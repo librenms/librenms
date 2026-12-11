@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SchemaTest.php
  *
@@ -31,7 +33,7 @@ use LibreNMS\Tests\TestCase;
 
 final class SchemaTest extends TestCase
 {
-    private $mock_schema = [
+    private array $mock_schema = [
         'bills' => [
             'Columns' => [
                 ['Field' => 'bill_id', 'Type' => 'int(11)', 'Null' => false, 'Extra' => 'auto_increment'],
@@ -111,16 +113,20 @@ final class SchemaTest extends TestCase
     /**
      * @return Schema
      */
-    private function getSchemaMock()
+    private function getSchemaMock(): object
     {
-        // use a Mock so we don't have to rely on the schema being stable.
-        $schema = $this->getMockBuilder(Schema::class)
-            ->onlyMethods(['getSchema'])
-            ->getMock();
+        // override getSchema so we don't have to rely on the schema being stable.
+        return new class($this->mock_schema) extends Schema
+        {
+            public function __construct(private readonly array $mockSchema)
+            {
+            }
 
-        $schema->method('getSchema')->willReturn($this->mock_schema);
-
-        return $schema;
+            public function getSchema(): array
+            {
+                return $this->mockSchema;
+            }
+        };
     }
 
     public function testTableRelationships(): void

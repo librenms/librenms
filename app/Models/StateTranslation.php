@@ -59,7 +59,7 @@ class StateTranslation extends Model implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\StateIndex, $this>
+     * @return BelongsTo<StateIndex, $this>
      */
     public function stateIndex(): BelongsTo
     {

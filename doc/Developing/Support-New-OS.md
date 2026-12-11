@@ -2,8 +2,7 @@
 
 This guide explains how to add support for a new operating system or update existing OS support in LibreNMS.
 
-AI agents and automated tools can refer to the dedicated skill:
-[.agents/skills/add-os-support/SKILL.md](file:///.agents/skills/add-os-support/SKILL.md).
+AI agents also have the `.agents/skills/add-os-support` skill, with examples and command details.
 
 ---
 
@@ -33,9 +32,7 @@ Select your task below to jump to the relevant section:
 Use this workflow when LibreNMS does not yet support the target operating system:
 
 1. **Vendor MIBs**:
-   - Check if LibreNMS already includes the vendor MIB.
-   - If not, save vendor MIB files in `mibs/<vendor>/`. Name each file to match the MIB module definition line, with no file extension.
-   - See [Adding MIBs](os/Initial-Detection.md#mibs).
+   - Add any missing vendor MIBs (see [Vendor MIBs](#vendor-mibs) and [Adding MIBs](os/Initial-Detection.md#mibs)).
 2. **OS Detection**:
    - Create `resources/definitions/os_detection/<os>.yaml`.
    - Match the device using `sysObjectID` (prefix match) and `sysDescr` (substring match).
@@ -51,8 +48,8 @@ Use this workflow when LibreNMS does not yet support the target operating system
    - Prefer vector (SVG) over bitmap (PNG).
    - See [Icons and Logos](os/Initial-Detection.md#icon-and-logo).
 5. **Test Fixtures (Mandatory)**:
-   - Capture a real SNMP recording: `tests/snmpsim/<os>.snmprec`.
-   - Generate expected test data JSON: `./lnms dev:generate-test-data <os>`.
+   - Capture a real SNMP recording: `./lnms dev:collect-snmprec <device> -M <model>`.
+   - Generate expected test data JSON: `./lnms dev:generate-test-data <os>_<model>`.
    - Verify tests pass: `./lnms dev:check unit -o <os>`.
    - See [Unit Tests](os/Test-Units.md).
 
@@ -63,12 +60,10 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 1. **Inspect Existing Definitions**:
    - Review `resources/definitions/os_discovery/<os>.yaml` for current configurations.
 2. **Add or Update Definitions**:
-   - Add new sensors, processors, or memory pools in YAML.
-   - For alternative definitions of the exact same sensor, keep identical indexes with `skip_values`.
-   - Add any missing vendor MIBs to `mibs/<vendor>/`.
+   - Add new sensors, processors, or memory pools in YAML, and any missing vendor MIBs.
 3. **Update Test Fixtures**:
-   - To update existing base module test data: `./lnms dev:generate-test-data <os> -m <module>`.
-   - To add a new hardware variant: capture `tests/snmpsim/<os>_<variant>.snmprec` and run `./lnms dev:generate-test-data <os>_<variant>`.
+   - To update existing module test data: `./lnms dev:generate-test-data <os> -m <module>`. The argument is a fixture name prefix; see [Unit Tests](os/Test-Units.md).
+   - To add a new hardware model: run `./lnms dev:collect-snmprec <device> -M <model>` and `./lnms dev:generate-test-data <os>_<model>`.
 4. **Verify**:
    - Run module verification: `./lnms dev:check unit -o <os> --os-modules-only`.
    - See [Unit Tests](os/Test-Units.md).
@@ -78,38 +73,38 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 ## Core Rules & Conventions
 
 ### Naming & Scope
-- **OS Name**: Use only lowercase letters, digits, and hyphens (`/^[a-z0-9\-]+$/`). Prefer actual OS names over marketing names if known (for example, `ftos`, `routeros`).
+- **OS Name**: Use only lowercase letters, digits, and hyphens (`/^[a-z0-9\-]+$/`). Name the OS after the firmware or OS the device runs (for example, `ftos`, `routeros`), not the vendor alone, a marketing name or a single hardware model.
 - **OS Scope**: If multiple devices share the same MIBs, they belong to the same OS. Do not create a separate OS for each hardware model. Discovery handles model differences.
 
 ### Detection & Discovery
-- **YAML Discovery**: Always use YAML discovery (`resources/definitions/os_discovery/<os>.yaml`). Only use PHP classes when YAML cannot do the task.
-- **OS Detection**: Match with `sysObjectID` or `sysDescr`. Avoid `snmpget` in detection because it slows discovery for all devices.
-- **Defaults for `icon` and `mib_dir`**:
-  - `mibs/<os>` is included in the MIB search path by default. Do not add `mib_dir: <os>`. Only set `mib_dir:` if the directory differs from the OS name.
-  - `icon:` defaults to the OS name. Do not set `icon:` if it matches the OS name; only set it if it differs.
-- **Do Not Disable Modules**: Do not set `discovery_modules` or `poller_modules` to `false` in the OS definition. Discovery dynamically probes and detects supported features.
+- **YAML Discovery**: Always use YAML discovery (`resources/definitions/os_discovery/<os>.yaml`). Only use PHP when YAML cannot do the task. Do not add `includes/discovery/sensors/*.inc.php` files.
+- **OS Detection**: Match with `sysObjectID` (the most specific product prefix, not the whole enterprise) or `sysDescr`. Avoid `snmpget` in detection because it slows discovery for all devices.
+- **Defaults for `icon` and `mib_dir`**: Both default to the OS name (`html/images/os/<os>.svg`, `mibs/<os>`). Only set them when they differ.
+- **Do Not Disable Modules**: Do not set `discovery_modules` or `poller_modules` to `false` in the OS definition. Discovery probes for supported features.
 
 ### OIDs & Sensors
-- **Textual OIDs**: Always prefer textual OIDs over numeric OIDs in discovery files (for example, `ENTITY-MIB::entPhysicalName`). The sensors module only supports textual OIDs for `oid:` and `value:`.
-- **Scalars Supported**: You can use scalar values in the sensors module instead of only tables.
-- **Tables vs. Scalars**:
-  - For SNMP tables: `oid:` must be the table (for example, `ENTITY-SENSOR-MIB::entPhySensorTable`), and `value:` must be the column in that table (for example, `ENTITY-SENSOR-MIB::entPhySensorValue`). Do not use `*Entry` for `oid:`; use `*Table` instead.
-  - For scalar sensors: specify the scalar OID in `oid:` (including instance `.0`), and omit `value:` (since it matches `oid:`).
-- **Avoid `options:`**: Define settings explicitly on each sensor entry in `data:`. It is better to be explicit.
-- **Sensor Indexing**: Omit `index:` unless auto-generated table row indexes collide. Let discovery probe walks detect supported OIDs. When providing alternative definitions via `skip_values`, identical indexes are desired.
+- **Textual OIDs**: Use textual OIDs (for example, `ENTITY-MIB::entPhysicalName`). The sensors module only supports textual OIDs for `oid:` and `value:`.
+- **Tables**: `oid:` is the table (for example, `ENTITY-SENSOR-MIB::entPhySensorTable`, not `*Entry`), and `value:` is the column (`ENTITY-SENSOR-MIB::entPhySensorValue`). Prefer walking a table over many scalars.
+- **Scalars**: Put the scalar OID in `oid:` without the `.0` instance and omit `value:`. The walked value is stored without `.0`, so `oid: MY-MIB::myScalar.0` finds no data.
+- **`num_oid:`**: Ends in `.{{ $index }}` (or `{{ $noindex }}`), including for scalars, where `$index` is `0`.
+- **Avoid `options:`**: Define settings explicitly on each sensor entry in `data:`.
+- **Sensor Indexing**: Omit `index:` unless auto-generated indexes collide; scalars all have index `0`, so several scalars in one class need distinct indexes. Never change the index of an existing sensor: that deletes it and loses its history. Alternative definitions of the same sensor (selected with `skip_values`) keep identical indexes.
+- **Sentinels and units**: If the MIB documents a "not present" or "not available" value (for example, `2147483647` or `-1`), add `skip_values` for it. Do not skip transient values, such as 0 RPM on a failed fan. Scale readings with `divisor:` or `multiplier:`, not `user_func:`.
+- **State sensors**: Take states from the MIB or vendor documentation. `generic` is only 0 (OK), 1 (warning), 2 (critical) or 3 (unknown). Map failures to 2 and "not present" to 3. Each `state_name` has one `states` list per file.
+- **Right sensor type**: Radio signal, SNR, CQI and RSSI are [wireless sensors](os/Wireless-Sensors.md). Optical transceiver readings belong to the transceivers module (or `group: transceiver`). Traffic counters are not sensors.
 
 ### Vendor MIBs
-- **Check Thoroughly First**: Check vendor websites, support portals, firmware packages, or MIB repositories.
-- **Verbatim Inclusion**: Include vendor MIBs verbatim as provided by the vendor. Do not make any modifications to MIB files.
-- **Missing MIBs**: If no MIB exists after thorough checking, but detailed SNMP specifications are available from the vendor, you can create a standard SMIv2 MIB from that documentation.
-- **Placement**: Save in `mibs/<vendor>/`. Name the file to match the MIB module definition line exactly, without a file extension. Do not include standard RFC MIBs in vendor directories.
+- **Check Thoroughly First**: Check `mibs/`, vendor websites, support portals, firmware packages, or MIB repositories.
+- **Verbatim Inclusion**: Include vendor MIBs verbatim as provided by the vendor. Do not modify them.
+- **Missing MIBs**: If no MIB exists but the vendor documents its SNMP objects, you can write a standard SMIv2 MIB from that documentation.
+- **Placement**: Save in `mibs/<vendor>/`, named exactly as the module definition line, without a file extension. Only add MIBs the OS uses, and no standard RFC MIBs.
 
 ### Testing & Verification
-- **Real Device Data Only**: Every OS must include test fixtures (`tests/snmpsim/<os>.snmprec` and `tests/data/<os>.json`).
-- **No Fabricated Files**: Do not fabricate `snmprec` files. Only capture them from an actual device or convert them from `snmpwalk` output from an actual device.
-- **Sanitization**: Sanitize recordings to remove private IPs, passwords, and community strings. Do not break SNMP data types or OID structures during sanitization.
-- **Fixture Generation**: New fixtures are created from the exact snmprec name: `./lnms dev:generate-test-data <os>`.
-- **Run Tests**: Run `./lnms dev:check unit -o <os>`. All tests must pass before submitting a pull request.
+- **Real Device Data Only**: Every OS has fixtures named after a model (`tests/snmpsim/<os>_<model>.snmprec` and `tests/data/<os>_<model>.json`, for example `ios_2960x`). Capture `snmprec` files from a real device or convert real `snmpwalk` output; never fabricate them.
+- **New Models**: Add a new snmprec variant instead of changing an existing one. Do not change fixtures of other OSes.
+- **Sanitization**: `dev:collect-snmprec` masks only sysName, sysContact and sysLocation. Check every other OID for private names, IPs, passwords and community strings, and replace them without breaking SNMP data types or OID structures.
+- **Fixture Generation**: Rebase your branch on current master, then generate JSON with `./lnms dev:generate-test-data`; never edit it by hand.
+- **Run Tests**: `./lnms dev:check unit -o <os>` must pass.
 
 ---
 
@@ -135,4 +130,4 @@ An interactive script can create basic definitions from an existing device:
 ./scripts/new-os.php -h 101 -o test-os -t network -v cisco
 ```
 
-This script is in pre-beta. It adds basic sensors, but it does not add state sensors. Report problems on [Discord](https://t.libren.ms/discord).
+This script is in pre-beta. It adds basic sensors, but it does not add state sensors. Report problems on [Discord](https://discord.com/invite/librenms).

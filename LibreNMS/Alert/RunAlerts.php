@@ -94,9 +94,8 @@ class RunAlerts
      * Describe Alert
      *
      * @param  array  $alert  Alert-Result from DB
-     * @return array|bool|string
      */
-    public function describeAlert($alert)
+    public function describeAlert($alert): false|string|array
     {
         $obj = [];
         $i = 0;
@@ -264,7 +263,7 @@ class RunAlerts
         return $obj;
     }
 
-    public function clearStaleAlerts()
+    public function clearStaleAlerts(): void
     {
         $sql = 'SELECT `alerts`.`id` AS `alert_id`, `devices`.`hostname` AS `hostname` FROM `alerts` LEFT JOIN `devices` ON `alerts`.`device_id`=`devices`.`device_id`  RIGHT JOIN `alert_rules` ON `alerts`.`rule_id`=`alert_rules`.`id` WHERE `alerts`.`state`!=' . AlertState::CLEAR . ' AND `devices`.`hostname` IS NULL';
         foreach (dbFetchRows($sql) as $alert) {
@@ -280,9 +279,8 @@ class RunAlerts
      *
      * @param  int  $device_id  Device-ID
      * @param  int  $rule  Rule-ID
-     * @return bool
      */
-    public function isRuleValid($device_id, $rule)
+    public function isRuleValid($device_id, $rule): bool
     {
         if (empty($this->rulescache[$device_id])) {
             foreach (AlertRule::enabled()->forDevice(DeviceCache::get($device_id))->get() as $chk) {
@@ -300,9 +298,8 @@ class RunAlerts
     /**
      * @param  array  $alert
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
-     * @return bool
      */
-    public function issueAlert($alert, ?array $transportOverride = null)
+    public function issueAlert($alert, ?array $transportOverride = null): bool
     {
         $rule = AlertRule::query()->find($alert['rule_id']);
 
@@ -315,7 +312,7 @@ class RunAlerts
             ->orderBy('id')
             ->get();
         if ($recovering) {
-            $faults = $faults->filter(fn (AlertFault $fault) => (int) $fault->alerted !== 0)->values();
+            $faults = $faults->filter(fn (AlertFault $fault): bool => (int) $fault->alerted !== 0)->values();
         }
 
         $perEntity = $rule !== null && AlertUtil::shouldNotifyPerEntity($rule, $faults->count());
@@ -335,6 +332,11 @@ class RunAlerts
                 if (LibrenmsConfig::get('alert.fixed-contacts') == false) {
                     $alert['details']['contacts'] = AlertUtil::getContacts($rows);
                 }
+                $notes = $faults->where('state', AlertState::ACKNOWLEDGED)
+                    ->pluck('note')->filter(fn ($note): bool => trim((string) $note) !== '')->uniqueStrict()->all();
+                if ($notes !== []) {
+                    $alert['note'] = implode(PHP_EOL, $notes);
+                }
             }
             $units[] = $alert;
         } elseif ($faults->isEmpty()) {
@@ -352,6 +354,7 @@ class RunAlerts
                 $unit = $alert;
                 $unit['state'] = $faultState;
                 $unit['fault_id'] = $fault->id;
+                $unit['note'] = ($fault->note !== null && $fault->note !== '') ? $fault->note : null;
                 $unit['details']['rule'] = $fault->details['rule'] ?? [];
                 $unit['details']['contacts'] = $fault->details['contacts'] ?? ($alert['details']['contacts'] ?? []);
                 $latestLogId = AlertLog::query()->where('fault_id', $fault->id)->max('id');
@@ -396,11 +399,11 @@ class RunAlerts
             if ($problemState) {
                 $notifiedIds = $perEntity
                     ? array_values(array_filter(array_map(
-                        static fn ($unit) => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
+                        static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? 0 : (int) ($unit['fault_id'] ?? 0),
                         $units
                     )))
-                    : $faults->filter(fn (AlertFault $fault) => (int) $fault->state !== AlertState::ACKNOWLEDGED)
-                        ->pluck('id')->map(static fn ($id) => (int) $id)->all();
+                    : $faults->filter(fn (AlertFault $fault): bool => (int) $fault->state !== AlertState::ACKNOWLEDGED)
+                        ->pluck('id')->map(static fn ($id): int => (int) $id)->all();
                 if ($notifiedIds !== []) {
                     AlertFault::query()->whereIn('id', $notifiedIds)->update(['alerted' => (int) $alert['state']]);
                 }
@@ -411,7 +414,7 @@ class RunAlerts
                 ? $faults->where('state', AlertState::ACKNOWLEDGED)
                     ->where('alerted', '!=', AlertState::ACKNOWLEDGED)->pluck('id')->all()
                 : array_values(array_filter(array_map(
-                    static fn ($unit) => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
+                    static fn (array $unit): int => (int) ($unit['state'] ?? 0) === AlertState::ACKNOWLEDGED ? (int) ($unit['fault_id'] ?? 0) : 0,
                     $units
                 )));
             if ($ackIds !== []) {
@@ -439,7 +442,7 @@ class RunAlerts
                 ->where('state', AlertState::RECOVERED)
                 ->orderBy('id')
                 ->get();
-            $notifiedRecovered = $recovered->filter(fn (AlertFault $fault) => (int) $fault->alerted !== 0);
+            $notifiedRecovered = $recovered->filter(fn (AlertFault $fault): bool => (int) $fault->alerted !== 0);
 
             // Per-entity rules notify each recovered entity as it clears. Grouped rules
             // send a single recovery when the aggregate alert is RECOVERED.
@@ -474,10 +477,8 @@ class RunAlerts
 
     /**
      * Issue ACK notification
-     *
-     * @return void
      */
-    public function runAcks()
+    public function runAcks(): void
     {
         foreach ($this->loadAlerts('alerts.state = ' . AlertState::ACKNOWLEDGED . ' AND alerts.open = 1') as $alert) {
             if ((int) $alert['alerted'] === AlertState::ACKNOWLEDGED) {
@@ -504,7 +505,7 @@ class RunAlerts
         }
     }
 
-    public function loadAlerts($where)
+    public function loadAlerts($where): array
     {
         $this->rulescache = []; // rule mappings may change between passes
         $alerts = [];
@@ -539,10 +540,8 @@ class RunAlerts
 
     /**
      * Run all alerts
-     *
-     * @return void
      */
-    public function runAlerts()
+    public function runAlerts(): void
     {
         $parentDownLogged = [];
 
@@ -551,7 +550,6 @@ class RunAlerts
             $noacc = false;
             $updet = false;
             $rextra = json_decode((string) $alert['extra'], true);
-            $rextra['recovery'] ??= true;
 
             $alert['details']['count'] ??= 0;
 
@@ -583,8 +581,8 @@ class RunAlerts
                 }
             }
 
-            $tolerence_window = LibrenmsConfig::get('alert.tolerance_window');
             $activeState = in_array($alert['state'], [AlertState::ACTIVE, AlertState::WORSE, AlertState::BETTER, AlertState::CHANGED], true);
+            $dueSegments = [];
             $dueTransports = [];
 
             $hasUnacknowledgedFaults = $activeState && AlertFault::query()
@@ -616,7 +614,7 @@ class RunAlerts
                 $this->dispatchOpenRecoveries($alert);
                 $rule = AlertRule::query()->find($alert['rule_id']);
                 if ($rule !== null) {
-                    (new AlertRules($alert['device_id']))->syncAlertState($rule);
+                    new AlertRules($alert['device_id'])->syncAlertState($rule);
                 }
 
                 if ($sentAck) {
@@ -637,6 +635,10 @@ class RunAlerts
                     $rextra['mute'] = true;
                 } else {
                     $dueSegments = AlertUtil::dueProblemSegments((int) $alert['rule_id'], $alert['details']);
+                    if (empty($alert['details']['op_sent']) && ! empty($alert['details']['op_missed'])) {
+                        $alert['details']['op_missed'] = AlertUtil::currentProblemSegments((int) $alert['rule_id'], $alert['details']['op_missed']);
+                        $dueSegments = array_values(array_unique([...$dueSegments, ...$alert['details']['op_missed']]));
+                    }
                     $updet = true;
                     $noacc = true;
                     if (! empty($dueSegments)) {
@@ -648,51 +650,8 @@ class RunAlerts
                 }
             } elseif ($activeState) {
                 $rextra['mute'] = true;
-            } elseif (! empty($rextra['count']) && empty($rextra['interval'])) {
-                // This check below is for compat-reasons
-                if (! empty($rextra['delay']) && $alert['state'] != AlertState::RECOVERED) {
-                    if ((time() - strtotime((string) $alert['time_logged']) + $tolerence_window) < $rextra['delay'] || (! empty($alert['details']['delay']) && (time() - $alert['details']['delay'] + $tolerence_window) < $rextra['delay'])) {
-                        continue;
-                    } else {
-                        $alert['details']['delay'] = time();
-                        $updet = true;
-                    }
-                }
-
-                if ($alert['state'] == AlertState::ACTIVE && ! empty($rextra['count']) && ($rextra['count'] == -1 || $alert['details']['count']++ < $rextra['count'])) {
-                    // We don't want -1 alert rule count alarms to get muted because of the current alert count
-                    if ($alert['details']['count'] < $rextra['count'] || $rextra['count'] == -1) {
-                        $noacc = true;
-                    }
-
-                    $updet = true;
-                    $noiss = false;
-                }
-            } else {
-                // This is the new way
-                if (! empty($rextra['delay']) && (time() - strtotime((string) $alert['time_logged']) + $tolerence_window) < $rextra['delay'] && $alert['state'] != AlertState::RECOVERED) {
-                    continue;
-                }
-
-                if (! empty($rextra['interval'])) {
-                    if (! empty($alert['details']['interval']) && (time() - $alert['details']['interval'] + $tolerence_window) < $rextra['interval']) {
-                        continue;
-                    } else {
-                        $alert['details']['interval'] = time();
-                        $updet = true;
-                    }
-                }
-
-                if (in_array($alert['state'], [AlertState::ACTIVE, AlertState::WORSE, AlertState::BETTER, AlertState::CHANGED]) && ! empty($rextra['count']) && ($rextra['count'] == -1 || $alert['details']['count']++ < $rextra['count'])) {
-                    // We don't want -1 alert rule count alarms to get muted because of the current alert count
-                    if ($alert['details']['count'] < $rextra['count'] || $rextra['count'] == -1) {
-                        $noacc = true;
-                    }
-
-                    $updet = true;
-                    $noiss = false;
-                }
             }
+
             if ($status_check->ignore || $status_check->disabled) {
                 $noiss = true;
                 $updet = false;
@@ -738,6 +697,17 @@ class RunAlerts
                     ->update(['info' => $info]);
             }
 
+            if (! empty($dueTransports) && empty($alert['details']['op_sent'])) {
+                if ($maintenance_status == MaintenanceStatus::MuteAlerts || $maintenance_status == MaintenanceStatus::SkipAlerts) {
+                    if ((int) $alert['alerted'] === 0) {
+                        $alert['details']['op_missed'] = array_values(array_unique([...$alert['details']['op_missed'] ?? [], ...$dueSegments]));
+                    }
+                } elseif (! $noiss && empty($rextra['mute'])) {
+                    $alert['details']['op_sent'] = 1;
+                    unset($alert['details']['op_missed']);
+                }
+            }
+
             if ($updet) {
                 dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
             }
@@ -778,6 +748,8 @@ class RunAlerts
     /**
      * Send recoveries for open recovered faults (via issueAlert) and close them.
      * Used when the main/ack loop would otherwise `continue` before issueAlert.
+     *
+     * @param  array<string, mixed>  $alert
      */
     private function dispatchOpenRecoveries(array $alert): void
     {
@@ -827,9 +799,8 @@ class RunAlerts
      * Run external transports
      *
      * @param  array  $obj  Alert-Array
-     * @return void
      */
-    public function extTransports($obj, ?array $transportOverride = null)
+    public function extTransports($obj, ?array $transportOverride = null): void
     {
         $type = new Template;
 
@@ -890,7 +861,7 @@ class RunAlerts
     }
 
     // Log alert event
-    public function alertLog($result, $obj, $transport)
+    public function alertLog($result, $obj, $transport): void
     {
         $prefix = [
             AlertState::RECOVERED => 'recovery',
@@ -925,9 +896,8 @@ class RunAlerts
      * Returns true if all parents are down
      *
      * @param  int  $device  Device-ID
-     * @return bool
      */
-    public function isParentDown($device)
+    public function isParentDown($device): bool
     {
         $parent_count = dbFetchCell('SELECT count(*) from `device_relationships` WHERE `child_device_id` = ?', [$device]);
         if (! $parent_count) {
