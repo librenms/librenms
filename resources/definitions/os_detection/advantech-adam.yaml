@@ -1,6 +1,6 @@
-os: advantech
-text: 'Advantech'
-type: network
+os: advantech-adam
+text: 'ADAM'
+type: iot
 icon: advantech
 group: advantech
 mib_dir: advantech
@@ -9,4 +9,6 @@ over:
 discovery:
     -
         sysObjectID:
-            - .1.3.6.1.4.1.10297.202
+            - .1.3.6.1.4.1.10297
+        sysDescr:
+            - 'ADAM'

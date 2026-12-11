@@ -1,0 +1,187 @@
+modules:
+    os:
+        version: ADVANTECH-IO-COMMON-MIB::firmwareVersion.1
+        hardware:
+            - ADVANTECH-IO-COMMON-MIB::firmwareIdentify.1
+            - ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1
+        hardware_template: '{{ ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1 }} {{ ADVANTECH-IO-COMMON-MIB::firmwareIdentify.1 }}'
+
+    sensors:
+        state:
+            data:
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::aiTable
+                    value: ADVANTECH-IO-COMMON-MIB::aiEnabled
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.3.1.1.7.{{ $index }}'
+                    descr: 'Input {{ $index }} Status'
+                    group: 'Analog Input'
+                    index: 'aiEnabled.{{ $index }}'
+                    state_name: aiEnabled
+                    states:
+                        - { descr: 'Unknown',  value: 0, generic: 2 }
+                        - { descr: 'Enabled',  value: 1, generic: 0 }
+                        - { descr: 'Disabled', value: 2, generic: 3 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diModeCode
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.10.{{ $index }}'
+                    descr: 'Input {{ $index }} Mode'
+                    group: 'Digital Input'
+                    index: 'diModeCode.{{ $index }}'
+                    state_name: diModeCode
+                    states:
+                        - { descr: 'Unknown',        value: 0, generic: 2 }
+                        - { descr: 'Digital Input',  value: 1, generic: 0 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
+                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
+                        - { descr: 'Frequency',      value: 5, generic: 0 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diInverted
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.4.{{ $index }}'
+                    descr: 'Input {{ $index }} Inverted'
+                    group: 'Digital Input'
+                    index: 'diInverted.{{ $index }}'
+                    state_name: diInverted
+                    states:
+                        - { descr: 'Unknown', value: 0, generic: 2 }
+                        - { descr: 'True',    value: 1, generic: 0 }
+                        - { descr: 'False',   value: 2, generic: 3 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diLatched
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.5.{{ $index }}'
+                    descr: 'Input {{ $index }} Latched'
+                    group: 'Digital Input'
+                    index: 'diLatched.{{ $index }}'
+                    state_name: diLatched
+                    states:
+                        - { descr: 'Unknown', value: 0, generic: 2 }
+                        - { descr: 'True',    value: 1, generic: 0 }
+                        - { descr: 'False',   value: 2, generic: 3 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diFilterEnabled
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.6.{{ $index }}'
+                    descr: 'Input {{ $index }} Filter Enabled'
+                    group: 'Digital Input'
+                    index: 'diFilterEnabled.{{ $index }}'
+                    state_name: diFilterEnabled
+                    states:
+                        - { descr: 'Unknown', value: 0, generic: 2 }
+                        - { descr: 'True',    value: 1, generic: 0 }
+                        - { descr: 'False',   value: 2, generic: 3 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::doTable
+                    value: ADVANTECH-IO-COMMON-MIB::doModeCode
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.6.{{ $index }}'
+                    descr: 'Output {{ $index }} Mode'
+                    group: 'Digital Output'
+                    index: 'doModeCode.{{ $index }}'
+                    state_name: doModeCode
+                    states:
+                        - { descr: 'Unknown',        value: 0, generic: 2 }
+                        - { descr: 'Digital Output', value: 1, generic: 0 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
+                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterModeCode
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.9.{{ $index }}'
+                    descr: 'Counter {{ $index }} Mode'
+                    group: 'Counter'
+                    index: 'counterModeCode.{{ $index }}'
+                    state_name: counterModeCode
+                    states:
+                        - { descr: 'Unknown',        value: 0, generic: 2 }
+                        - { descr: 'Digital Input',  value: 1, generic: 0 }
+                        - { descr: 'Counter',        value: 2, generic: 0 }
+                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
+                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
+                        - { descr: 'Frequency',      value: 5, generic: 0 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterValueRetained
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.4.{{ $index }}'
+                    descr: 'Counter {{ $index }} Value Retained'
+                    group: 'Counter'
+                    index: 'counterValueRetained.{{ $index }}'
+                    state_name: counterValueRetained
+                    states:
+                        - { descr: 'Unknown', value: 0, generic: 2 }
+                        - { descr: 'True',    value: 1, generic: 0 }
+                        - { descr: 'False',   value: 2, generic: 3 }
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterFilterEnabled
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.5.{{ $index }}'
+                    descr: 'Counter {{ $index }} Filter Enabled'
+                    group: 'Counter'
+                    index: 'counterFilterEnabled.{{ $index }}'
+                    state_name: counterFilterEnabled
+                    states:
+                        - { descr: 'Unknown', value: 0, generic: 2 }
+                        - { descr: 'True',    value: 1, generic: 0 }
+                        - { descr: 'False',   value: 2, generic: 3 }
+        count:
+            data:
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
+                    descr: 'Input {{ $index }} Value'
+                    group: 'Digital Input'
+                    index: 'diValue.{{ $index }}'
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::diModeCode
+                      op: '=='
+                      value: 5
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::doTable
+                    value: ADVANTECH-IO-COMMON-MIB::doValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.11.{{ $index }}'
+                    descr: 'Output {{ $index }} Value'
+                    group: 'Digital Output'
+                    index: 'doValue.{{ $index }}'
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.10.{{ $index }}'
+                    descr: 'counterValue {{ $index }} Value'
+                    group: 'Counter'
+                    index: 'counterValue.{{ $index }}'
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
+                      op: '=='
+                      value: 5
+        frequency:
+            data:
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
+                    descr: 'Input {{ $index }} Value'
+                    group: 'Digital Input'
+                    index: 'diValue.{{ $index }}'
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::diModeCode
+                      op: '!='
+                      value: 5
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
+                    value: ADVANTECH-IO-COMMON-MIB::counterValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.10.{{ $index }}'
+                    descr: 'counterValue {{ $index }} Value'
+                    group: 'Counter'
+                    index: 'counterValue.{{ $index }}'
+                    divisor: 10
+                    skip_values:
+                    -
+                      oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
+                      op: '!='
+                      value: 5
