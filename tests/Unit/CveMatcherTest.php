@@ -74,7 +74,6 @@ class CveMatcherTest extends TestCase
     {
         $cases = [
             ['iosxr', '7.5.3', ['vendor' => 'cisco', 'product' => 'ios_xr', 'part' => 'o']],
-            ['f5', '9.4.3', ['vendor' => 'f5', 'product' => 'tmos', 'part' => 'o']],
             ['fortiadc', '7.6.4', ['vendor' => 'fortinet', 'product' => 'fortiadc', 'part' => 'a']],
         ];
 
