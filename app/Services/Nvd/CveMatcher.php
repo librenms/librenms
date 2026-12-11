@@ -68,6 +68,12 @@ class CveMatcher
      */
     public static function lookupKey(string $part, string $vendor, string $product, ?string $version): string
     {
+        if (self::trainSignificant($vendor . ':' . $product)) {
+            // NX-OS builds that share a major.minor (7.0(3)I7(8) vs 7.0(3)I7(9))
+            // are different releases with different CVEs, so each caches separately.
+            return implode(':', [$part, $vendor, $product, self::canonicalTrain((string) $version)]);
+        }
+
         $release = self::splitRelease((string) $version);
 
         return implode(':', [$part, $vendor, $product, $release['version'], $release['update']]);
@@ -132,7 +138,7 @@ class CveMatcher
                 continue;
             }
 
-            if (! $this->applies($cve, $part, $cpeBase, $installed, $installedUpdate)) {
+            if (! $this->applies($cve, $part, $cpeBase, $installed, $installedUpdate, (string) $version)) {
                 continue;
             }
 
@@ -194,7 +200,7 @@ class CveMatcher
      *
      * @param  array<string, mixed>  $cve
      */
-    private function applies(array $cve, string $part, string $cpeBase, string $installed, string $installedUpdate): bool
+    private function applies(array $cve, string $part, string $cpeBase, string $installed, string $installedUpdate, string $installedRaw): bool
     {
         foreach ($cve['configurations'] ?? [] as $configuration) {
             foreach ($configuration['nodes'] ?? [] as $node) {
@@ -214,7 +220,7 @@ class CveMatcher
                         continue;
                     }
 
-                    if ($this->versionMatches($installed, $installedUpdate, $parts[5], $parts[6], $match)) {
+                    if ($this->versionMatches($installed, $installedUpdate, $installedRaw, $cpeBase, $parts[5], $parts[6], $match)) {
                         return true;
                     }
                 }
@@ -233,16 +239,20 @@ class CveMatcher
      *
      * @param  array<string, mixed>  $match
      */
-    private function versionMatches(string $installed, string $installedUpdate, string $criteriaVersion, string $criteriaUpdate, array $match): bool
+    private function versionMatches(string $installed, string $installedUpdate, string $installedRaw, string $cpeBase, string $criteriaVersion, string $criteriaUpdate, array $match): bool
     {
         if ($installed === '') {
             return false; // no known version: cannot confirm the installed release is vulnerable
         }
 
+        // NVD stores version fields CPE-escaped (e.g. 7.0\(3\)i7\(8\)); decode
+        // before any comparison so the criterion reads as a plain version.
+        $criteriaVersion = self::unescapeCpe($criteriaVersion);
+
         $bounds = [];
         foreach (['versionStartIncluding', 'versionStartExcluding', 'versionEndIncluding', 'versionEndExcluding'] as $key) {
             if (isset($match[$key])) {
-                $bounds[$key] = (string) $match[$key];
+                $bounds[$key] = self::unescapeCpe((string) $match[$key]);
             }
         }
         $allVersions = array_merge([$criteriaVersion], array_values($bounds));
@@ -265,6 +275,13 @@ class CveMatcher
                     return false;
                 }
             }
+        }
+
+        // Cisco NX-OS carries its train and build in the version itself
+        // (e.g. 7.0(3)I7(8)); the numeric core cannot tell I7(8) from I7(9), so an
+        // exact criterion matches only the full, CPE-unescaped train/build identity.
+        if (self::trainSignificant($cpeBase) && $criteriaVersion !== '*' && $criteriaVersion !== '-') {
+            return self::canonicalTrain($installedRaw) === self::canonicalTrain($criteriaVersion);
         }
 
         // Exact version criteria (not a range): version must be equal and the
@@ -415,6 +432,28 @@ class CveMatcher
     private static function normalizeVersion(string $version): string
     {
         return self::splitRelease($version)['version'];
+    }
+
+    /**
+     * Whether a product encodes its train and build inside the version string, so
+     * exact matches must compare the whole identity rather than the numeric core.
+     * Cisco NX-OS does this (e.g. 7.0(3)I7(8)); Junos keeps its rN-sN update path.
+     */
+    private static function trainSignificant(string $cpeBase): bool
+    {
+        return $cpeBase === 'cisco:nx-os';
+    }
+
+    /** Canonical train/build identity for an exact comparison: CPE-unescaped, trimmed and lowercased. */
+    private static function canonicalTrain(string $raw): string
+    {
+        return strtolower(self::unescapeCpe(trim($raw)));
+    }
+
+    /** Decode CPE 2.3 backslash escaping, e.g. 7.0\(3\)i7\(8\) -> 7.0(3)i7(8). */
+    private static function unescapeCpe(string $value): string
+    {
+        return (string) preg_replace('/\\\\(.)/', '$1', $value);
     }
 
     /** Map a CVSS base score to an NVD severity band. */
