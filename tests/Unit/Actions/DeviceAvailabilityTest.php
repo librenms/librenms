@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Actions;
 
 use App\Actions\Device\CheckDeviceAvailability;
@@ -113,7 +115,7 @@ final class DeviceAvailabilityTest extends TestCase
         $this->assertTrue($method->last_check_successful);
 
         // a new poll checks again
-        $this->assertFalse((new PerDeviceMethodResults($device))->isAvailable(PollingMethodType::UnixAgent));
+        $this->assertFalse(new PerDeviceMethodResults($device)->isAvailable(PollingMethodType::UnixAgent));
         $this->assertSame(2, $agent->probes);
     }
 

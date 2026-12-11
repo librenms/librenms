@@ -26,6 +26,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
 use App\Models\Dashboard;
 use App\Models\Device;
@@ -42,7 +43,10 @@ use Session;
 
 class UserPreferencesController extends Controller implements HasMiddleware
 {
-    private $cachedPreferences = ['locale', 'site_style', 'timezone'];
+    /**
+     * @var string[]
+     */
+    private array $cachedPreferences = ['locale', 'site_style', 'timezone'];
 
     public static function middleware(): array
     {
@@ -54,10 +58,9 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Display a listing of the resource.
      *
-     * @param  Request  $request
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $user = $request->user();
 
@@ -101,7 +104,6 @@ class UserPreferencesController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
@@ -123,11 +125,16 @@ class UserPreferencesController extends Controller implements HasMiddleware
             ],
             'temp_units' => 'required|in:default,f',
             'hide_dashboard_editor' => 'required|integer',
+            'network_search_mac_format' => 'required|in:default,colon,dash,dot,bare',
+            'graph_renderer' => 'required|in:default,js',
+            // default forgets them
+            'graph_options' => $request->value === 'default' ? 'required' : 'required|array:' . implode(',', GraphViewOptions::PREFERENCES),
         ];
 
         $this->validate($request, [
             'pref' => ['required', Rule::in(array_keys($valid_prefs))],
             'value' => $valid_prefs[$request->pref] ?? 'required|integer',
+            ...($request->pref === 'graph_options' && is_array($request->value) ? GraphViewOptions::rules('value') : []),
         ]);
 
         $this->updatePreference($request->pref, $request->value);
@@ -135,21 +142,21 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return response()->json(['status' => 'success']);
     }
 
-    public function update(Request $request, string $preference)
+    public function update(Request $request, string $preference): void
     {
         $request->validate([
             'name' => ['required', 'string'],
             'filters' => ['array'],
         ]);
 
-        if ($preference == 'filters') {
+        if ($preference === 'filters') {
             $name = 'filters.' . $request->string('name');
             $filters = $request->array('filters');
             $this->updatePreference($name, $filters ? json_encode($filters) : 'default');
         }
     }
 
-    private function getValidLocales()
+    private function getValidLocales(): mixed
     {
         return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function ($locales, $locale) {
             $locale = basename($locale);
@@ -167,7 +174,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         return $definitions->get('site_style')->getOptions();
     }
 
-    private function updatePreference($preference, $value)
+    private function updatePreference($preference, $value): void
     {
         if ($value == 'default') {
             UserPref::forgetPref(Auth::user(), $preference);

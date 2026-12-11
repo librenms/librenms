@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php. Remove it from config.php to enable this field.',
@@ -583,6 +585,10 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
+        'auth_fallback_local' => [
+            'description' => 'Allow local users to log in if the configured authentication does not know them',
+            'help' => 'Users created in LibreNMS (auth type mysql) can log in with their LibreNMS password when the configured authentication (LDAP, Active Directory, RADIUS, ...) does not know them or cannot be reached.',
+        ],
         'auth_remember' => [
             'description' => 'Remember me duration',
             'help' => 'Number of days to keep a user logged in when the user selects the remember me checkbox.',
@@ -785,6 +791,10 @@ return [
             'hr-device' => [
                 'description' => 'HR Device',
             ],
+            'packages' => [
+                'description' => 'Packages',
+                'help' => 'Collects installed software packages from the Unix agent or via SNMP from the HOST-RESOURCES-MIB (hrSWInstalledTable). The Unix agent takes precedence when enabled.',
+            ],
             'ipv4-addresses' => [
                 'description' => 'IPv4 Addresses',
             ],
@@ -821,6 +831,9 @@ return [
             'ports-stack' => [
                 'description' => 'Ports Stack',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+            ],
             'processors' => [
                 'description' => 'Processors',
             ],
@@ -831,10 +844,6 @@ return [
 
             'route' => [
                 'description' => 'Route',
-            ],
-
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
 
             'sensors' => [
@@ -901,9 +910,6 @@ return [
         'distributed_poller_memcached_port' => [
             'description' => 'Memcached port',
             'help' => 'The port for the memcached server. Default is 11211',
-        ],
-        'enable_ports_etherlike' => [
-            'description' => 'Enable etherlike graphs for ports',
         ],
         'email_auto_tls' => [
             'description' => 'Auto TLS support',
@@ -985,10 +991,6 @@ return [
         'enable_libvirt' => [
             'description' => 'Enable Libvirt',
             'help' => 'Enables the libvirt page, which shows the virtual machines of devices.',
-        ],
-        'enable_proxmox' => [
-            'description' => 'Enable Proxmox',
-            'help' => 'Enables the Proxmox page, which shows the virtual machines of devices.',
         ],
         'enable_pseudowires' => [
             'description' => 'Enable Pseudowires',
@@ -1750,11 +1752,12 @@ return [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
+            'packages' => [
+                'description' => 'Packages',
+                'help' => 'Collects installed software packages via SNMP from the HOST-RESOURCES-MIB (hrSWInstalledTable). The unix agent takes precedence when enabled.',
+            ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1773,6 +1776,9 @@ return [
             ],
             'netstats' => [
                 'description' => 'Netstats',
+            ],
+            'fdb-table' => [
+                'description' => 'FDB Tables',
             ],
             'hr-mib' => [
                 'description' => 'HR Mib',
@@ -1890,6 +1896,14 @@ return [
             ],
             'xdsl' => [
                 'description' => 'xDSL',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => 'Ethernet Statistics',
+                'help' => 'Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions',
             ],
             'printer-supplies' => [
                 'description' => 'Printer Supplies',
@@ -2066,8 +2080,8 @@ return [
                 'help' => 'Dumps errors that are normally hidden, so that a developer can find and fix the problems.',
             ],
             'throttle' => [
-                'description' => 'Throttle Error Reports',
-                'help' => 'Reports are sent only once in this number of seconds. Without this limit, an error in common code can produce many reports. Set to 0 to disable the throttle.',
+                'description' => 'Exception Log Limit',
+                'help' => 'Maximum number of times the same exception type is logged per minute. Without this limit, an error in common code can flood the log. Set to 0 to disable the limit.',
             ],
         ],
         'rewrite_if' => [
@@ -2083,6 +2097,10 @@ return [
             'help' => 'Cleanup done by daily.sh',
         ],
         'rrd' => [
+            'backend' => [
+                'description' => 'RRD storage backend',
+                'help' => 'rrdtool runs rrdtool commands. php-rrd writes and draws graphs with the php-rrd extension, which is faster, and uses rrdtool to list files and check if they exist when rrdcached is set. Both send commands to rrdcached when it is set.',
+            ],
             'heartbeat' => [
                 'description' => 'Change the rrd heartbeat value (default 600)',
             ],
@@ -2141,7 +2159,7 @@ return [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (lnms device:discover)',
                     'dispatcher' => 'Dispatcher Service',
-                    'scheduler' => 'Scheduler (queue workers, experimental)',
+                    'worker' => 'Queue Workers (experimental)',
                 ],
             ],
             'ping' => [
@@ -2161,7 +2179,7 @@ return [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (poller.php)',
                     'dispatcher' => 'Dispatcher Service',
-                    'scheduler' => 'Scheduler (queue workers, experimental)',
+                    'worker' => 'Queue Workers (experimental)',
                 ],
             ],
             'services' => [

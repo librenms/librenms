@@ -375,7 +375,6 @@
                 activeTab: config.active_tab || 'snmp',
                 activeMethods: config.active_methods || [],
                 methods: config.methods || {},
-                secretTypeById: config.secret_type_by_id || {},
                 allTypes: config.all_types || [],
                 loading: false,
                 errors: {},
@@ -547,16 +546,6 @@
 
                 get addableRemaining() {
                     return this.allTypes.filter(m => !this.activeMethods.includes(m.type));
-                },
-
-                // the type of the secret each method will use, null when the default credentials are tried
-                get secretTypes() {
-                    return Object.fromEntries(Object.entries(this.methods).map(([type, m]) => {
-                        if (m.secret_mode === 'new') {
-                            return [type, m.secret_type || null];
-                        }
-                        return [type, m.secret_mode === 'existing' ? (this.secretTypeById[type]?.[m.secret_id] ?? null) : null];
-                    }));
                 },
 
                 addMethod(type) {

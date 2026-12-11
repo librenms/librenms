@@ -49,6 +49,9 @@ class Stp implements Module
         return ['ports', 'vlans'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

@@ -130,5 +130,5 @@ if (! empty($components)) {
         dbInsert(['device_id' => $device['device_id'], 'app_type' => $module, 'app_status' => '', 'app_instance' => ''], 'applications');
     }
 } else {
-    \App\Models\Application::where('device_id', $device['device_id'])->where('app_type', $module)->delete();
+    App\Models\Application::where('device_id', $device['device_id'])->where('app_type', $module)->delete();
 }

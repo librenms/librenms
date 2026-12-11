@@ -38,12 +38,11 @@ use Log;
 class PluginManager implements PluginManagerInterface
 {
     /** @var Collection<string, Collection<int, array{plugin_name: string, instance: object}>> */
-    private $hooks;
-    /** @var Collection<string, \App\Models\Plugin> */
+    private ?Collection $hooks = null;
+    /** @var Collection<string, Plugin> */
     private $plugins;
 
-    /** @var array */
-    private $validPlugins = [];
+    private array $validPlugins = [];
 
     public function __construct()
     {
@@ -54,11 +53,6 @@ class PluginManager implements PluginManagerInterface
      * Publish plugin hook, this is the main way to hook into different parts of LibreNMS.
      * plugin_name should be unique. For internal (user) plugins in the app/Plugins directory, the directory name will be used.
      * Hook type will be the full class name of the hook from app/Plugins/Hooks.
-     *
-     * @param  string  $pluginName
-     * @param  string  $hookType
-     * @param  string  $implementationClass
-     * @return bool
      */
     public function publishHook(string $pluginName, string $hookType, string $implementationClass): bool
     {
@@ -88,10 +82,7 @@ class PluginManager implements PluginManagerInterface
     /**
      * Check if there are any valid hooks
      *
-     * @param  string  $hookType
-     * @param  array  $args
      * @param  string|null  $plugin  only for this plugin if set
-     * @return bool
      */
     public function hasHooks(string $hookType, array $args = [], ?string $plugin = null): bool
     {
@@ -103,10 +94,7 @@ class PluginManager implements PluginManagerInterface
      * args will be available for injection into the handle method to pass data through
      * settings is automatically injected
      *
-     * @param  string  $hookType
-     * @param  array  $args
      * @param  string|null  $plugin  only for this plugin if set
-     * @return array
      */
     public function call(string $hookType, array $args = [], ?string $plugin = null): array
     {
@@ -127,15 +115,12 @@ class PluginManager implements PluginManagerInterface
 
                     return 'HOOK FAILED';
                 }
-            })->filter(fn ($hook) => $hook !== 'HOOK FAILED')->values()->all();
+            })->filter(fn ($hook): bool => $hook !== 'HOOK FAILED')->values()->all();
     }
 
     /**
      * Get the settings stored in the database for a plugin.
      * One plugin shares the settings across all hooks
-     *
-     * @param  string  $pluginName
-     * @return array
      */
     public function getSettings(string $pluginName): array
     {
@@ -144,10 +129,6 @@ class PluginManager implements PluginManagerInterface
 
     /**
      * Save settings array to the database for the given plugin
-     *
-     * @param  string  $pluginName
-     * @param  array  $settings
-     * @return bool
      */
     public function setSettings(string $pluginName, array $settings): bool
     {
@@ -160,9 +141,6 @@ class PluginManager implements PluginManagerInterface
     /**
      * Check if plugin exists.
      * Does not create a DB entry if it does not exist.
-     *
-     * @param  string  $pluginName
-     * @return bool
      */
     public function pluginExists(string $pluginName): bool
     {
@@ -172,9 +150,6 @@ class PluginManager implements PluginManagerInterface
     /**
      * Check if plugin of the given name is enabled.
      * Creates DB entry if one does not exist yet.
-     *
-     * @param  string  $pluginName
-     * @return bool
      */
     public function pluginEnabled(string $pluginName): bool
     {
@@ -219,7 +194,7 @@ class PluginManager implements PluginManagerInterface
     }
 
     /**
-     * @return Collection<string, \App\Models\Plugin>
+     * @return Collection<string, Plugin>
      */
     protected function getPlugins(): Collection
     {
@@ -236,9 +211,6 @@ class PluginManager implements PluginManagerInterface
     }
 
     /**
-     * @param  string  $hookType
-     * @param  array  $args
-     * @param  string|null  $onlyPlugin
      * @return Collection<int, array{plugin_name: string, instance: object}>
      */
     protected function hooksFor(string $hookType, array $args, ?string $onlyPlugin): Collection
@@ -252,6 +224,9 @@ class PluginManager implements PluginManagerInterface
             ->filter(fn ($hook) => app()->call([$hook['instance'], 'authorize'], $this->fillArgs($args, $hook['plugin_name'])));
     }
 
+    /**
+     * @param  array<string, mixed>  $args
+     */
     protected function fillArgs(array $args, string $pluginName): array
     {
         if (isset($args['settings'])) {

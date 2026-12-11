@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -358,6 +360,6 @@ final class SecretControllerTest extends DBTestCase
         $response->assertOk();
         $response->assertSee('Cannot delete secret in use');
         $response->assertSee('Edit Default Secrets');
-        $response->assertSee(url('/settings/poller/snmp'));
+        $response->assertSee(route('settings', ['tab' => 'poller', 'section' => 'snmp']));
     }
 }

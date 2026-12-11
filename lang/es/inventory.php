@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'purge' => 'Purgar no existentes',
     'name' => 'Nombre de pieza',
