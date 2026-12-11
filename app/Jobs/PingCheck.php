@@ -71,8 +71,6 @@ class PingCheck implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {
@@ -111,7 +109,7 @@ class PingCheck implements ShouldQueue
         $ordered_device_list = new Collection;
 
         // start with root nodes (no parents)
-        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d) => $d->parents_count === 0);
+        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d): bool => $d->parents_count === 0);
 
         // recurse down until no children are found
         while ($current_tier_devices->isNotEmpty()) {
@@ -195,9 +193,6 @@ class PingCheck implements ShouldQueue
 
         // mark up only if other availability methods are not down too
         $changed = app(SetDeviceAvailability::class)->execute($device);
-
-        // save last_ping_timetaken and rrd data
-        $response->saveStats($device);
 
         // mark as processed
         $this->processed->put($device->device_id, true);

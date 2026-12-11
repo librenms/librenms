@@ -46,7 +46,7 @@ trait EntityMib
 
         $entPhysicalToIfIndexMap = $this->getIfIndexEntPhysicalMap();
 
-        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap) {
+        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap): EntPhysical {
             if (isset($data['entPhysicalDescr'])) {
                 $data['entPhysicalDescr'] = StringHelpers::inferEncoding($data['entPhysicalDescr']);
             }

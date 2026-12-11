@@ -14,7 +14,7 @@ class NotificationAttrib extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -22,7 +22,7 @@ class NotificationAttrib extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Notification, $this>
+     * @return BelongsTo<Notification, $this>
      */
     public function notification(): BelongsTo
     {

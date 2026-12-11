@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiHelperTest.php
  *
@@ -31,11 +33,29 @@ use LibreNMS\Util\CiHelper;
 
 final class CiHelperTest extends TestCase
 {
+    public function testCiReportsPhpunitIssuesWithoutStoppingOnDefects(): void
+    {
+        $this->expectOutputRegex('/^(?!.*(?:--testdox|--stop-on-defect)).*--display-all-issues/m');
+
+        $this->artisan('dev:check', ['check' => 'ci', '--commands' => true, '--full' => true])
+            ->assertExitCode(500);
+    }
+
+    public function testLocalChecksUseTestDox(): void
+    {
+        $helper = new CiHelper();
+        $helper->setFlags(['commands' => true]);
+
+        $this->expectOutputRegex('/--testdox/');
+
+        $helper->checkUnit();
+    }
+
     public function testSetFlags(): void
     {
         $helper = new CiHelper();
-        $allFalse = array_map(fn ($flag) => false, $this->getDefaultFlags());
-        $allTrue = array_map(fn ($flag) => true, $this->getDefaultFlags());
+        $allFalse = array_map(fn (bool $flag): bool => false, $this->getDefaultFlags());
+        $allTrue = array_map(fn (bool $flag): bool => true, $this->getDefaultFlags());
 
         $helper->setFlags($allFalse);
         $this->assertEquals($allFalse, $helper->getFlags());
@@ -256,7 +276,7 @@ final class CiHelperTest extends TestCase
         ]);
     }
 
-    private function assertFlagsSet(CiHelper $helper, $flags = [])
+    private function assertFlagsSet(CiHelper $helper, array $flags = []): void
     {
         $full = $this->getDefaultFlags();
         foreach ($flags as $name => $value) {
@@ -267,7 +287,10 @@ final class CiHelperTest extends TestCase
         $this->assertEquals($full, $helper->getFlags());
     }
 
-    private function getDefaultFlags()
+    /**
+     * @return array<string, bool>
+     */
+    private function getDefaultFlags(): array
     {
         return [
             'lint_enable' => true,

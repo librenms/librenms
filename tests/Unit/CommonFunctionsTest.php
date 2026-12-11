@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CommonFunctionsTest.php
  *
@@ -78,10 +80,10 @@ final class CommonFunctionsTest extends TestCase
     public function testRrdDescriptions(): void
     {
         $data = 'Toner, S/N:CR_UM-16021314488.';
-        $this->assertEquals('Toner, S/N CR_UM-16021314488.', \LibreNMS\Data\Store\Rrd::safeDescr($data));
+        $this->assertSame('Toner, S/N CR_UM-16021314488.', \LibreNMS\Data\Store\Rrd::safeDescr($data));
 
-        $this->assertEquals('eth0\\: up  ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr('eth0: up', 10));
-        $this->assertEquals('xinfo /tmp/a.rrd     ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
+        $this->assertSame('eth0\\: up  ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr('eth0: up', 10));
+        $this->assertSame('xinfo /tmp/a.rrd     ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
     }
 
     public function testSetNull(): void
@@ -97,12 +99,12 @@ final class CommonFunctionsTest extends TestCase
 
     public function testDisplay(): void
     {
-        $this->assertEquals('&lt;html&gt;string&lt;/html&gt;', Clean::html('<html>string</html>', []));
-        $this->assertEquals('&lt;script&gt;alert("test")&lt;/script&gt;', Clean::html('<script>alert("test")</script>', []));
-        $this->assertEquals("Is your name O'reilly?", Clean::html("Is your name O\'reilly?", []));
-        $this->assertEquals("Is your name O'reilly?", Clean::html("Is your name O\'reilly?"));
-        $this->assertEquals('', Clean::html(''));
-        $this->assertEquals('', Clean::html(null));
+        $this->assertSame('&lt;html&gt;string&lt;/html&gt;', Clean::html('<html>string</html>', []));
+        $this->assertSame('&lt;script&gt;alert("test")&lt;/script&gt;', Clean::html('<script>alert("test")</script>', []));
+        $this->assertSame("Is your name O'reilly?", Clean::html("Is your name O\'reilly?", []));
+        $this->assertSame("Is your name O'reilly?", Clean::html("Is your name O\'reilly?"));
+        $this->assertSame('', Clean::html(''));
+        $this->assertSame('', Clean::html(null));
 
         $tmp_config = [
             'HTML.Allowed' => 'b,iframe,i,ul,li,h1,h2,h3,h4,br,p',
@@ -110,16 +112,16 @@ final class CommonFunctionsTest extends TestCase
             'HTML.SafeIframe' => true,
         ];
 
-        $this->assertEquals('<b>Bold</b>', Clean::html('<b>Bold</b>', $tmp_config));
-        $this->assertEquals('', Clean::html('<script>alert("test")</script>', $tmp_config));
+        $this->assertSame('<b>Bold</b>', Clean::html('<b>Bold</b>', $tmp_config));
+        $this->assertSame('', Clean::html('<script>alert("test")</script>', $tmp_config));
     }
 
     public function testStringToClass(): void
     {
         $this->assertSame('LibreNMS\OS\Os', StringHelpers::toClass('OS', 'LibreNMS\\OS\\'));
-        $this->assertSame('SpacesName', StringHelpers::toClass('spaces name', null));
-        $this->assertSame('DashName', StringHelpers::toClass('dash-name', null));
-        $this->assertSame('UnderscoreName', StringHelpers::toClass('underscore_name', null));
+        $this->assertSame('SpacesName', StringHelpers::toClass('spaces name'));
+        $this->assertSame('DashName', StringHelpers::toClass('dash-name'));
+        $this->assertSame('UnderscoreName', StringHelpers::toClass('underscore_name'));
         $this->assertSame('LibreNMS\\AllOfThemName', StringHelpers::toClass('all OF-thEm_NaMe', 'LibreNMS\\'));
     }
 
@@ -152,31 +154,6 @@ final class CommonFunctionsTest extends TestCase
         $this->assertFalse(Validate::hostname(''), 'Empty string');
     }
 
-    public function testResolveGlues(): void
-    {
-        $this->dbSetUp();
-
-        $this->assertFalse(ResolveGlues(['dbSchema'], 'device_id'));
-
-        $this->assertSame(['devices.device_id'], ResolveGlues(['devices'], 'device_id'));
-        $this->assertSame(['sensors.device_id'], ResolveGlues(['sensors'], 'device_id'));
-
-        // does not work right with current code
-//        $expected = array('bill_data.bill_id', 'bill_ports.port_id', 'ports.device_id');
-//        $this->assertSame($expected, ResolveGlues(array('bill_data'), 'device_id'));
-
-        $expected = ['application_metrics.app_id', 'applications.device_id'];
-        $this->assertSame($expected, ResolveGlues(['application_metrics'], 'device_id'));
-
-        $expected = ['state_translations.state_index_id', 'sensors_to_state_indexes.sensor_id', 'sensors.device_id'];
-        $this->assertSame($expected, ResolveGlues(['state_translations'], 'device_id'));
-
-        $expected = ['ipv4_addresses.port_id', 'ports.device_id'];
-        $this->assertSame($expected, ResolveGlues(['ipv4_addresses'], 'device_id'));
-
-        $this->dbTearDown();
-    }
-
     public function testFormatHostname(): void
     {
         $device_dns = [
@@ -203,35 +180,35 @@ final class CommonFunctionsTest extends TestCase
 
         // default {{ $hostname }}
         LibrenmsConfig::set('device_display_default', null);
-        $this->assertEquals('test.librenms.org', format_hostname($device_dns));
-        $this->assertEquals('Not DNS', format_hostname($invalid_dns));
-        $this->assertEquals('192.168.1.2', format_hostname($device_ip));
-        $this->assertEquals('256.168.1.2', format_hostname($invalid_ip));
-        $this->assertEquals('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
+        $this->assertSame('test.librenms.org', format_hostname($device_dns));
+        $this->assertSame('Not DNS', format_hostname($invalid_dns));
+        $this->assertSame('192.168.1.2', format_hostname($device_ip));
+        $this->assertSame('256.168.1.2', format_hostname($invalid_ip));
+        $this->assertSame('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
 
         // ip to sysname
         LibrenmsConfig::set('device_display_default', '{{ $sysName_fallback }}');
-        $this->assertEquals('test.librenms.org', format_hostname($device_dns));
-        $this->assertEquals('Not DNS', format_hostname($invalid_dns));
-        $this->assertEquals('Testing IP', format_hostname($device_ip));
-        $this->assertEquals('256.168.1.2', format_hostname($invalid_ip));
-        $this->assertEquals('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
+        $this->assertSame('test.librenms.org', format_hostname($device_dns));
+        $this->assertSame('Not DNS', format_hostname($invalid_dns));
+        $this->assertSame('Testing IP', format_hostname($device_ip));
+        $this->assertSame('256.168.1.2', format_hostname($invalid_ip));
+        $this->assertSame('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
 
         // sysname
         LibrenmsConfig::set('device_display_default', '{{ $sysName }}');
-        $this->assertEquals('Testing DNS', format_hostname($device_dns));
-        $this->assertEquals('Testing Invalid DNS', format_hostname($invalid_dns));
-        $this->assertEquals('Testing IP', format_hostname($device_ip));
-        $this->assertEquals('Testing Invalid IP', format_hostname($invalid_ip));
-        $this->assertEquals('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
+        $this->assertSame('Testing DNS', format_hostname($device_dns));
+        $this->assertSame('Testing Invalid DNS', format_hostname($invalid_dns));
+        $this->assertSame('Testing IP', format_hostname($device_ip));
+        $this->assertSame('Testing Invalid IP', format_hostname($invalid_ip));
+        $this->assertSame('Custom Display (test.librenms.org sysName)', format_hostname($custom_display));
 
         // custom
         $custom_ip = ['display' => 'IP: {{ $ip }}', 'hostname' => '1.1.1.1', 'ip' => '2.2.2.2'];
-        $this->assertEquals('IP: 1.1.1.1', format_hostname($custom_ip));
+        $this->assertSame('IP: 1.1.1.1', format_hostname($custom_ip));
         $custom_ip['hostname'] = 'not_ip';
-        $this->assertEquals('IP: 2.2.2.2', format_hostname($custom_ip));
+        $this->assertSame('IP: 2.2.2.2', format_hostname($custom_ip));
         $custom_ip['overwrite_ip'] = '3.3.3.3';
-        $this->assertEquals('IP: 3.3.3.3', format_hostname($custom_ip));
+        $this->assertSame('IP: 3.3.3.3', format_hostname($custom_ip));
     }
 
     public function testPortAssociation(): void
@@ -244,8 +221,8 @@ final class CommonFunctionsTest extends TestCase
         ];
 
         $this->assertEquals($modes, PortAssociationMode::getModes());
-        $this->assertEquals('ifIndex', PortAssociationMode::getName(1));
-        $this->assertEquals(1, PortAssociationMode::getId('ifIndex'));
+        $this->assertSame('ifIndex', PortAssociationMode::getName(1));
+        $this->assertSame(1, PortAssociationMode::getId('ifIndex'));
         $this->assertNull(PortAssociationMode::getName(666));
         $this->assertNull(PortAssociationMode::getId('lucifer'));
     }

@@ -34,12 +34,9 @@ class ValidationResult
     public const WARNING = 1;
     public const SUCCESS = 2;
     public const INFO = 3;
-    /** @var string */
-    private $list_description = '';
-    /** @var array */
-    private $list;
-    /** @var string|null */
-    private $fixer;
+    private string $list_description = '';
+    private ?array $list = null;
+    private ?string $fixer = null;
 
     /**
      * ValidationResult constructor.
@@ -57,7 +54,6 @@ class ValidationResult
      *
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
-     * @return ValidationResult
      */
     public static function ok(string $message, ?string $fix = null): ValidationResult
     {
@@ -69,7 +65,6 @@ class ValidationResult
      *
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
-     * @return ValidationResult
      */
     public static function warn(string $message, ?string $fix = null): ValidationResult
     {
@@ -80,7 +75,6 @@ class ValidationResult
      * Create a new informational Validation result
      *
      * @param  string  $message  The message to describe this result
-     * @return ValidationResult
      */
     public static function info(string $message): ValidationResult
     {
@@ -92,7 +86,6 @@ class ValidationResult
      *
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
-     * @return ValidationResult
      */
     public static function fail(string $message, ?string $fix = null): ValidationResult
     {
@@ -102,8 +95,6 @@ class ValidationResult
     /**
      * Returns the status an int representing
      * ValidationResult::FAILURE, ValidationResult::WARNING, or ValidationResult::SUCCESS
-     *
-     * @return int
      */
     public function getStatus(): int
     {
@@ -128,7 +119,7 @@ class ValidationResult
     public function setList(string $description, array $list): ValidationResult
     {
         if (is_array(current($list))) {
-            $list = array_map(fn ($item) => implode(' ', $item), $list);
+            $list = array_map(fn ($item): string => implode(' ', $item), $list);
         }
 
         $this->list_description = $description;
@@ -142,10 +133,7 @@ class ValidationResult
         return ! empty($this->fix);
     }
 
-    /**
-     * @return string|array|null
-     */
-    public function getFix()
+    public function getFix(): string|array|null
     {
         return $this->fix;
     }
@@ -157,7 +145,7 @@ class ValidationResult
      * @param  string|array  $fix
      * @return ValidationResult $this
      */
-    public function setFix($fix): ValidationResult
+    public function setFix(string|array|null $fix): ValidationResult
     {
         $this->fix = $fix;
 
@@ -186,8 +174,6 @@ class ValidationResult
 
     /**
      * Get the colorized string that represents the status of a ValidatonResult
-     *
-     * @return string
      */
     public static function getStatusText(int $status): string
     {
@@ -206,6 +192,9 @@ class ValidationResult
         return $this->list_description;
     }
 
+    /**
+     * @return array<string, mixed[]|int|string|null>
+     */
     public function toArray(): array
     {
         $resultStatus = $this->getStatus();

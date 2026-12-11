@@ -24,7 +24,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.5875.800.3.9.8.1.1.5.9",
                     "processor_index": "9",
@@ -35,7 +34,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.5875.800.3.9.8.1.1.5.10",
                     "processor_index": "10",
@@ -106,6 +104,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.60.2.1.1.21",
                     "sensor_index": "21",
                     "sensor_type": "fanState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan slot 21 Status",
                     "group": null,
                     "category": null,
@@ -132,6 +131,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.60.2.1.1.22",
                     "sensor_index": "22",
                     "sensor_type": "fanState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan slot 22 Status",
                     "group": null,
                     "category": null,
@@ -158,6 +158,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.60.2.1.1.23",
                     "sensor_index": "23",
                     "sensor_type": "fanState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan slot 23 Status",
                     "group": null,
                     "category": null,
@@ -184,6 +185,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.60.1.1.2.1",
                     "sensor_index": "1",
                     "sensor_type": "powerState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Power slot 1 Status",
                     "group": null,
                     "category": null,
@@ -210,6 +212,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.60.1.1.2.2",
                     "sensor_index": "2",
                     "sensor_type": "powerState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Power slot 2 Status",
                     "group": null,
                     "category": null,
@@ -236,6 +239,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.5875.800.3.9.4.5.0",
                     "sensor_index": "0",
                     "sensor_type": "fiberhome",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Internal Temperature 0",
                     "group": null,
                     "category": null,

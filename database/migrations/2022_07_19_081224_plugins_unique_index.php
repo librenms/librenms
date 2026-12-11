@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -20,8 +18,8 @@ return new class extends Migration
             // find the newest id with settings
             $valid_plugins[] = DB::table('plugins')
                 ->where(['version' => $plugin->version, 'plugin_name' => $plugin->plugin_name])
-                ->orderBy('settings', 'DESC')
-                ->orderBy('plugin_id', 'DESC')
+                ->orderBy('settings', 'desc')
+                ->orderBy('plugin_id', 'desc')
                 ->value('plugin_id');
         }
         DB::table('plugins')->whereNotIn('plugin_id', $valid_plugins)->delete();
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

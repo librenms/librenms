@@ -14,10 +14,10 @@ class ValidateController extends Controller
     {
         $this->authorize('settings.view');
 
-        $validationGroups = (new Validator())->getValidationGroups();
+        $validationGroups = new Validator()->getValidationGroups();
 
         $groups = collect($validationGroups)
-            ->map(fn (bool $enabled, string $group) => [
+            ->map(fn (bool $enabled, string $group): array => [
                 'group' => $group,
                 'enabled' => $enabled,
                 'name' => trans("validation.validations.groups.{$group}"),

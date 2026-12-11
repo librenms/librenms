@@ -1,11 +1,52 @@
 <?php
 
+declare(strict_types=1);
+
 return [
+    'auth:test' => [
+        'description' => '測試驗證並診斷登入失敗原因',
+        'arguments' => [
+            'username' => '要驗證的使用者名稱',
+        ],
+    ],
     'errors' => [
         'db_connect' => '無法連線到資料庫。請確認資料庫服務執行中且連線設定正確。',
         'db_auth' => '無法連線到資料庫。請確認認證資訊：:error',
         'no_devices' => '找不到符合指定條件的裝置。',
         'no_new_devices' => '沒有新裝置',
+        'unknown_reason' => '原因不明',
+        'dispatch_all_only' => '派送僅支援所有裝置',
+    ],
+    'dispatching' => '正在將工作派送到佇列…按 ctrl-c 取消',
+    'api:token-create' => [
+        'description' => '為使用者建立新的 API 權杖',
+        'arguments' => [
+            'username' => '要建立權杖的使用者',
+        ],
+        'options' => [
+            'name' => '權杖名稱',
+        ],
+        'created' => '權杖建立成功。',
+        'save-warning' => '請保存此權杖，之後將不再顯示。',
+        'user-not-found' => '找不到使用者「:username」。',
+    ],
+    'api:token-list' => [
+        'description' => '列出使用者的 API 權杖',
+        'arguments' => [
+            'username' => '要列出權杖的使用者',
+        ],
+        'no-tokens' => '使用者「:username」沒有任何權杖。',
+        'user-not-found' => '找不到使用者「:username」。',
+    ],
+    'api:token-revoke' => [
+        'description' => '撤銷使用者的 API 權杖',
+        'arguments' => [
+            'username' => '權杖所屬的使用者',
+            'token-id' => '要撤銷的權杖 ID（請見 api:token-list）',
+        ],
+        'revoked' => '權杖「:name」（ID：:id）已撤銷。',
+        'token-not-found' => '使用者「:username」找不到權杖 ID :id。',
+        'user-not-found' => '找不到使用者「:username」。',
     ],
     'config:clear' => [
         'description' => '清除設定快取。這會讓自上次完整載入後的變更，反映到目前的設定中。',
@@ -66,18 +107,110 @@ return [
             'snmpsim' => '於單元測試中使用 snmpsim',
         ],
     ],
+    'dev:collect-snmprec' => [
+        'description' => '從裝置收集 SNMP 資料，供 snmpsim 測試檔使用',
+        'help' => '將探索與輪詢使用的 OID 收集到 tests/snmpsim/<os>_<model>.snmprec。裝置必須被偵測為它自己的作業系統，而非 generic。
+
+範例：
+  lnms dev:collect-snmprec 123 -M wrt54g
+
+使用 -v 顯示擷取的 OID，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
+        'arguments' => [
+            'device' => '要收集資料的裝置 ID、IP 或主機名稱（省略時會詢問）',
+        ],
+        'options' => [
+            'model' => '用於檔名的裝置型號，例如 WRT54G 會存成 <os>_wrt54g.snmprec（省略時會詢問）',
+            'modules' => '要收集資料的探索/輪詢器模組，以逗號分隔',
+            'output' => '寫入此 snmprec 檔，而非標準測試資料檔路徑（不使用 --model）',
+            'full' => '對整台裝置執行 walk，而非執行探索與輪詢模組（需要 --output；不使用 --model）',
+        ],
+        'device_not_found' => '找不到裝置「:device」。',
+        'device_required' => '請指定裝置，例如 lnms dev:collect-snmprec 42。',
+        'no_devices' => '沒有可收集資料的裝置。請使用 lnms device:add 新增裝置。',
+        'ask_device' => '要從哪台裝置收集資料？',
+        'model_required' => '請指定裝置型號，例如 -M wrt54g。',
+        'model_invalid' => '型號名稱只能包含英文字母、數字、點（.）、加號（+）與連字號（-）。',
+        'invalid_module' => '無效的模組名稱：:module',
+        'generic_device' => '此裝置被偵測為 generic。請先新增它的作業系統偵測，再收集測試資料。若要取得完整的 walk 作為參考，請使用 --full --output=<file>。',
+        'walk_failed' => 'SNMP walk 失敗：:error',
+        'full_requires_output' => '--full 需要搭配 --output，因為完整的 walk 不會存成測試資料檔。',
+        'existing_fixtures' => '「:os」已有下列測試資料檔。請選擇一個來取代，或輸入新的型號以建立新檔案：',
+        'ask_model' => '這台裝置是什麼型號？',
+        'ask_model_hint' => '輸入裝置型號（例如 WRT54G）以建立 :os_<model>.snmprec，或選擇既有的測試資料加以取代。',
+        'saving_as' => '儲存為 :file',
+        'file_new' => '(新增)',
+        'file_replaced' => '（取代既有檔案）',
+        'capturing_data' => '正在擷取 SNMP 資料…',
+        'saved_snmprec' => '已儲存 :file',
+        'save_failed' => '無法寫入 :file。',
+        'no_data' => '未收集到任何 SNMP 資料，因此沒有儲存。使用 -v 可查看 SNMP 查詢。',
+        'next_step' => '接著產生 JSON 測試資料：lnms dev:generate-test-data :fixture',
+        'modules' => '模組：:modules',
+        'default_modules' => '設定的預設值',
+        'verify_private_data' => '分享這些檔案前，請確認其中不含私人資料。',
+    ],
+    'dev:generate-test-data' => [
+        'description' => '從 snmpsim 錄製檔產生 JSON 測試資料',
+        'help' => '重新產生檔名以指定前置字串開頭的既有 JSON 測試資料檔。
+
+範例：
+  lnms dev:generate-test-data routeros
+  lnms dev:generate-test-data all
+  lnms dev:generate-test-data ios_ --modules=ports,sensors
+
+使用 -v 顯示探索與輪詢器輸出，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
+        'arguments' => [
+            'prefix' => '處理以此前置字串開頭的既有 JSON 測試資料檔（ios 會符合 iosxe 與 ios_*，ios_ 只符合 ios 變體），或指定 "all"',
+        ],
+        'options' => [
+            'modules' => '要重新產生的模組，以逗號分隔（預設：既有測試資料檔的模組）',
+            'output' => '將單一測試資料檔寫入此檔案，或使用 - 輸出到標準輸出',
+        ],
+        'scope_required' => '請指定作業系統（或 all）。',
+        'invalid_module' => '無效的模組名稱：:module',
+        'no_fixtures' => '找不到符合的 JSON 測試資料檔。',
+        'no_fixtures_for_prefix' => '找不到符合前置字串「:prefix」的 JSON 測試資料檔。',
+        'fixture_selection_note' => '前置字串的選取是依據既有的 tests/data/*.json 檔案。若要建立新的測試資料檔，請提供既有 tests/snmpsim/*.snmprec 檔案的完整名稱。',
+        'output_single' => '--output 只能用於單一測試資料檔。',
+        'combinations_found' => '找到多個組合（:count 個）。',
+        'labels' => [
+            'os' => '作業系統：:os',
+            'variant' => '變體：:variant',
+            'base' => '(基本)',
+            'modules' => '模組：:modules',
+            'configured_defaults' => '設定的預設值',
+        ],
+        'progress' => [
+            'generating' => '正在產生測試資料',
+            'generated' => '已產生測試資料',
+            'fixtures' => '{1} :count 個測試資料檔|[2,*] :count 個測試資料檔',
+            'discovering_module' => ':fixture：正在探索 :module',
+            'discovered_module' => ':fixture：已探索 :module',
+            'polling_module' => ':fixture：正在輪詢 :module',
+            'polled_module' => ':fixture：已輪詢 :module',
+            'discovery_complete' => ':fixture：探索完成',
+            'polling_complete' => ':fixture：輪詢完成',
+        ],
+        'saved_to' => '已儲存至 :file',
+        'generated_count' => '{1} 已產生 :count 個測試資料檔。|[2,*] 已產生 :count 個測試資料檔。',
+        'ready' => '可以開始測試了！',
+        'waiting_for_snmpsim' => '正在等待 snmpsim 初始化…',
+        'snmpsim_failed' => '無法啟動 snmpsim。請確認已安裝且可正常運作，並確認 snmprec 檔案有效。
+:error',
+    ],
     'dev:simulate' => [
         'description' => '使用測試資料模擬裝置',
         'arguments' => [
             'file' => '要更新或加入到 LibreNMS 的 snmprec 檔案（僅檔名本體）。若未指定，將不新增或更新裝置。',
         ],
         'options' => [
-            'multiple' => '使用社群字串作為主機名稱（而非 snmpsim）',
-            'remove' => '停止後移除裝置',
+            'keep' => '停止後保留裝置，而不移除',
         ],
         'added' => '已新增裝置 :hostname (:id)',
+        'adding' => '正在新增裝置',
         'exit' => '按 Ctrl-C 以停止',
         'removed' => '已移除裝置 :id',
+        'removing' => '正在移除裝置',
         'updated' => '已更新裝置 :hostname (:id)',
         'setup' => '在 :dir 建立 snmpsim 虛擬環境',
     ],
@@ -96,13 +229,14 @@ return [
             'group' => '輪詢器群組（分散式輪詢）',
             'ping-fallback' => '若不回應 SNMP，則以僅 Ping 模式加入',
             'port-association-mode' => '設定連接埠對應方式。Linux/Unix 建議使用 ifName',
+            'secret' => '依 ID 使用既有的 SNMP 連線認證。省略 ID 則以互動方式選擇。',
             'community' => 'SNMP v1 或 v2 社群字串',
             'transport' => '用於連線至裝置的傳輸協定',
             'port' => 'SNMP 傳輸連接埠',
-            'security-name' => 'SNMPv3 安全性使用者名稱',
+            'security-name' => 'SNMPv3 安全性使用者名稱（預設：root）',
             'auth-password' => 'SNMPv3 驗證密碼',
-            'auth-protocol' => 'SNMPv3 驗證協定',
-            'privacy-protocol' => 'SNMPv3 隱私（加密）協定',
+            'auth-protocol' => 'SNMPv3 驗證協定（預設：:default）',
+            'privacy-protocol' => 'SNMPv3 隱私（加密）協定（預設：:default）',
             'privacy-password' => 'SNMPv3 隱私（加密）密碼',
             'ping-only' => '新增僅 Ping 的裝置',
             'os' => '僅 Ping：指定作業系統',
@@ -110,13 +244,19 @@ return [
             'sysName' => '僅 Ping：指定 sysName',
         ],
         'validation-errors' => [
-            'port.between' => 'Port 應介於 1-65535',
+            'port.between' => '連接埠必須介於 1-65535',
             'poller-group.in' => '指定的 poller-group 不存在',
+            'secret_ping_only' => '--secret 與 --ping-only 選項不能同時使用。',
+            'secret_credentials' => '--secret 選項不能與 SNMP 認證資訊選項併用。',
+            'secret_id' => '連線認證 ID 必須是正整數。',
+            'secret_non_interactive' => '非互動模式下請以 --secret=ID 指定連線認證 ID。',
+            'secret_no_choices' => '沒有可用的相容 SNMP 連線認證。',
         ],
         'messages' => [
             'save_failed' => '無法儲存裝置 :hostname',
             'try_force' => '可嘗試使用 --force 以略過安全檢查',
             'added' => '已新增裝置 :hostname (:device_id)',
+            'select_secret' => '選擇既有的 SNMP 連線認證',
         ],
     ],
     'device:discover' => [
@@ -126,11 +266,12 @@ return [
         ],
         'options' => [
             'modules' => '指定要執行的模組，可用 / 附加子模組。允許多個值。',
+            'dispatch' => '每 10 秒將探索工作派送到佇列，直到停止為止，用於測試佇列工作程序。僅支援 all',
             'os' => '僅探索指定作業系統的裝置',
             'type' => '僅探索指定類型的裝置',
         ],
         'errors' => [
-            'none_up' => '裝置已離線，無法探索。|所有裝置皆已離線，無法探索。',
+            'none_up' => '裝置已離線（:reason），無法探索。|所有裝置皆已離線，無法探索。',
             'none_actioned' => '未探索到任何裝置。',
         ],
         'actioned' => '已於 :time 內探索 :count 台裝置',
@@ -139,7 +280,7 @@ return [
     'device:ping' => [
         'description' => 'Ping 裝置並記錄回應資料',
         'arguments' => [
-            'device spec' => '要 Ping 的裝置：<裝置 ID>、<主機名稱/IP>、all 其一',
+            'device spec' => '要 Ping 的裝置：<裝置 ID>、<主機名稱/IP>、all、fast 其一（fast 會 Ping 所有裝置並更新圖表與狀態）',
         ],
         'options' => [
             'groups' => '要 ping 的群組 ID，可指定多次以涵蓋多個群組。（僅在 fast 模式下有效）',
@@ -154,13 +295,14 @@ return [
             'device spec' => '要輪詢的裝置指定：device_id、hostname、萬用字元 (*)、odd、even、all',
         ],
         'options' => [
+            'dispatch' => '每 10 秒將輪詢工作派送到佇列，直到停止為止，用於測試佇列工作程序。僅支援 all',
             'modules' => '指定要執行的單一模組。可用逗號分隔，多層子模組以 / 指定',
             'no-data' => '不更新資料存放區（RRD、InfluxDB 等）',
             'os' => '僅輪詢指定作業系統的裝置',
             'type' => '僅輪詢指定類型的裝置',
         ],
         'errors' => [
-            'none_up' => '裝置離線，無法輪詢。|所有裝置皆離線，無法輪詢。',
+            'none_up' => '裝置離線（:reason），無法輪詢。|所有裝置皆離線，無法輪詢。',
             'none_actioned' => '未輪詢任何裝置。',
         ],
         'actioned' => '已於 :time 內輪詢 :count 台裝置',
@@ -168,6 +310,18 @@ return [
     ],
     'device:remove' => [
         'doesnt_exists' => '沒有此裝置：:device',
+    ],
+    'device:rename' => [
+        'description' => '重新命名裝置，可用來變更裝置的主機名稱或 IP',
+        'arguments' => [
+            'device spec' => '既有的主機名稱、IP 或裝置 ID',
+            'new hostname' => '新的主機名稱或 IP',
+        ],
+        'errors' => [
+            'not_found' => '找不到既有裝置：:device',
+            'failed' => '裝置重新命名失敗',
+        ],
+        'renamed' => '已將 :old 重新命名為 :new',
     ],
     'key:rotate' => [
         'description' => '輪替 APP_KEY，會以舊金鑰解密所有已加密資料後，使用 .env 中的新 APP_KEY 重新加密並儲存。',
@@ -191,6 +345,7 @@ return [
         'new_key' => '新的 APP_KEY：:key',
         'old_key' => '舊的 APP_KEY：:key',
         'save_key' => '要將新金鑰寫入 .env 嗎？',
+        'ha_notice' => '若使用分散式輪詢器或高可用性架構，請將所有遠端輪詢器/網頁節點 .env 中的 APP_KEY 更新為相同值。',
         'success' => '金鑰輪替成功！',
         'validation-errors' => [
             'not_in' => ':attribute 不得與目前的 APP_KEY 相同',
@@ -201,6 +356,9 @@ return [
         'validation-errors' => [
             'optionValue' => '所選的 :option 無效，應為下列其一：:values',
         ],
+    ],
+    'maintenance:cache-peeringdb' => [
+        'description' => '快取本地 ASN 的 PeeringDB 交換點與對等資料',
     ],
     'maintenance:cleanup-database' => [
         'description' => '清理資料庫中的孤立項目。',
@@ -217,7 +375,7 @@ return [
         'disabled' => '已停用 Mac OUI 整合（:setting）',
         'enable_question' => '要啟用 Mac OUI 整合與排程抓取嗎？',
         'recently_fetched' => 'MAC OUI 資料庫剛更新過，略過本次更新。',
-        'waiting' => '等待 :minutes 分鐘後再嘗試更新 MAC OUI|等待 :minutes 分鐘後再嘗試更新 MAC OUI',
+        'waiting' => 'MAC OUI 更新將於 :minutes 分鐘後開始|MAC OUI 更新將於 :minutes 分鐘後開始',
         'starting' => '開始將 Mac OUI 儲存至資料庫',
         'downloading' => '下載中',
         'processing' => '處理 CSV',
@@ -253,6 +411,10 @@ return [
         'delete' => '已清除超過 :days 天的 syslog 記錄（:count 筆）',
         'disabled' => 'syslog 清除已停用，天數 <= 0',
     ],
+    'maintenance:submit-stats' => [
+        'description' => '提交匿名使用統計資料（若已啟用）',
+        'failed' => '無法提交統計資料：:error',
+    ],
     'maintenance:discover-ssl-certificates' => [
         'description' => '探索裝置上的 SSL 憑證（HTTPS 連接埠 443）',
         'options' => [
@@ -269,6 +431,87 @@ return [
         'none' => '沒有已啟用的憑證可重新整理',
         'summary' => '已重新整理：:refreshed，失敗：:failed',
     ],
+    'patch:apply' => [
+        'description' => '套用 GitHub pull request 以進行測試。再次執行可更新到該 pull request 的最新版本',
+        'arguments' => [
+            'pull-request' => 'Pull request 編號或網址（可多個）',
+        ],
+        'applied' => '已套用 :patch（:sha）',
+        'composer_prompt' => '此修補程式變更了相依套件。要立即執行 composer install 嗎？',
+        'example' => '5926 只是範例 pull request 編號。請指定您實際要測試的 pull request 編號。',
+        'fetching' => '正在下載 pull request #:pr',
+        'invalid' => ':pr 不是 pull request 編號',
+        'migrate_prompt' => '要立即執行資料庫遷移嗎？',
+        'migrations' => 'Pull request #:pr 包含資料庫遷移。遷移會變更您的資料庫，移除修補程式時不一定能完全倒回。',
+        'no_git' => '此指令需要安裝 git',
+        'remove_hint' => '測試完成後，請以下列指令移除修補程式：lnms patch:remove :prs',
+        'up_to_date' => ':patch（:sha）已套用且為最新版本',
+        'updated' => '已將 :patch 更新至 :sha',
+    ],
+    'patch:list' => [
+        'description' => '列出以 patch:apply 套用的 pull request',
+        'options' => [
+            'offline' => '不向 GitHub 檢查 pull request 的更新',
+        ],
+        'headers' => [
+            0 => 'PR',
+            1 => '標題',
+            2 => '作者',
+            3 => '版本',
+            4 => '已套用',
+            5 => '狀態',
+            6 => 'GitHub',
+        ],
+        'applied' => '已套用',
+        'closed' => '已關閉',
+        'current' => '最新',
+        'merged' => '已合併',
+        'modified' => '已修改',
+        'outdated' => '有可用更新',
+        'suspended' => '已暫停',
+    ],
+    'patch:pre-update' => [
+        'description' => '檢查測試修補程式是否會阻擋更新',
+        'arguments' => [
+            'target' => '將要更新到的 commit',
+        ],
+        'blocked' => '套用這些測試修補程式時 LibreNMS 無法更新，因為更新會變更相同的檔案。',
+        'blocked_title' => '更新被測試修補程式阻擋',
+        'composer_kept' => '已保留 composer.json 與 composer.lock 的本機變更，因為測試修補程式變更了這些檔案',
+        'conflict' => ':patch 變更了更新也會變更的檔案（:files）。請以 lnms patch:apply :pr 套用最新版本，或以 lnms patch:remove :pr 移除',
+        'merged' => ':patch 已合併。請以 lnms patch:remove :pr 移除，LibreNMS 才能更新',
+    ],
+    'patch:remove' => [
+        'description' => '移除以 patch:apply 套用的 pull request，不影響其他變更',
+        'arguments' => [
+            'pull-request' => '要移除的 pull request 編號（可多個），未指定時移除所有已套用的 pull request',
+        ],
+        'options' => [
+            'keep-migrations' => '不詢問是否倒回修補程式新增的資料庫遷移',
+            'reset' => '危險：同時捨棄所有本機變更（包括您自己的變更），並刪除 LibreNMS 程式目錄中未追蹤的檔案',
+        ],
+        'migrations' => 'Pull request #:pr 新增的資料庫遷移已執行：',
+        'migrations_kept' => '未倒回遷移，遷移所做的變更仍保留在資料庫中',
+        'migrations_missing' => '遷移檔案不存在，無法倒回',
+        'migrations_rerun' => '已倒回遷移，執行 lnms migrate 可重新套用',
+        'migrations_unknown' => '無法檢查資料庫中由 #:pr 新增的遷移',
+        'none' => '沒有已套用的修補程式',
+        'not_applied' => 'Pull request #:pr 並非以 lnms patch:apply 套用',
+        'remove_all' => '這會移除所有已套用的 pull request：',
+        'remove_all_hint' => '未移除任何項目。若要移除特定的 pull request，請執行：lnms patch:remove <number>',
+        'remove_all_prompt' => '要全部移除嗎？',
+        'removed' => '已移除 :patch',
+        'reset_done' => '已捨棄所有本機變更',
+        'reset_hint' => '請手動修正或還原上面列出的變更，然後再試一次。最後手段是使用 lnms patch:remove --reset 捨棄所有本機變更，包括您自己做的變更',
+        'reset_modified' => '下列已修改的檔案將還原為已提交的版本：',
+        'reset_nothing' => '沒有可捨棄的本機變更',
+        'reset_prompt' => '要永久捨棄所有這些變更嗎？此動作無法復原',
+        'reset_untracked' => '下列未追蹤的檔案與目錄將被刪除：',
+        'reset_warning' => '移除測試修補程式不需要 --reset。它會捨棄所有本機變更，包括您手動做的變更。',
+        'rollback_failed' => '無法倒回 :migration。修補程式中較新的遷移可能已被倒回，請執行 lnms migrate 重新套用',
+        'rollback_prompt' => '要倒回這些遷移嗎？',
+        'rollback_warning' => '倒回會執行遷移的 down() 方法，可能刪除資料，且不保證能將資料庫還原到先前的狀態。',
+    ],
     'plugin:disable' => [
         'description' => '停用符合名稱的所有外掛',
         'arguments' => [
@@ -281,7 +524,7 @@ return [
     'plugin:enable' => [
         'description' => '啟用符合名稱的最新外掛',
         'arguments' => [
-            'plugin' => '要啟用的外掛名稱，或輸入 "all" 停用全部外掛',
+            'plugin' => '要啟用的外掛名稱，或輸入 "all" 啟用全部外掛',
         ],
         'already_enabled' => '外掛已啟用',
         'enabled' => '已啟用 :count 個外掛|已啟用 :count 個外掛',
@@ -310,20 +553,62 @@ return [
             'output' => '指定輸出格式：:types',
             'no-header' => '不要輸出表頭',
             'relationships' => '以逗號分隔的關聯清單要包含於輸出中（僅用於 JSON 輸出）',
-            'list-relationships' => '列出／說明可用的關聯',
+            'list-relationships' => '列出/說明可用的關聯',
             'all-relationships' => '包含所有關聯。-r, --relationships 具有優先權。',
             'devices-as-array' => '以 JSON 陣列回傳，而非每列一筆 JSON',
         ],
     ],
+    'scan:network' => [
+        'description' => '掃描網路中的 SNMP 主機並新增到 LibreNMS',
+        'arguments' => [
+            'network' => '要掃描的 IP 範圍（CIDR 表示法），可指定多次。僅在未設定 \'nets\' 時才需要此引數',
+        ],
+        'options' => [
+            'threads' => '同時掃描的 IP 數量。數量越多掃描越快，但可能使系統負載過重',
+            'poller-group' => '所有掃描到的裝置要加入的輪詢器群組',
+            'dns-only' => '僅限可透過 DNS 反向解析出主機名稱的裝置',
+            'legend' => '顯示圖例',
+            'ping-fallback' => '若裝置回應 ping 但不回應 SNMP，則新增為僅 ICMP 裝置',
+            'ping-only' => '一律將裝置新增為僅 ICMP 裝置',
+        ],
+        'errors' => [
+            'no_network' => '設定中未設定 \'nets\' 時，必須指定網路',
+            'invalid_network' => '網路格式無效 :network',
+            'invalid_excluded_network' => '排除的網路格式無效 :network',
+            'missing_binary' => '找不到 :binary，請安裝',
+            'no_snmp_credentials' => '未設定預設 SNMP 認證資訊（snmp.default_credentials），只能以 --ping-fallback 新增回應 ping 的裝置',
+        ],
+        'title' => '網路掃描',
+        'legend' => '說明',
+        'symbol' => '符號',
+        'outcomes' => [
+            'Added' => '已新增裝置',
+            'Known' => '既有裝置',
+            'Unreachable' => 'SNMP 無回應',
+            'Unpingable' => 'ping 無回應',
+            'NoDns' => '已略過，無反向 DNS',
+            'Excluded' => '已由 autodiscovery.nets-exclude 排除',
+            'Error' => '新增裝置時發生錯誤',
+        ],
+        'scanning' => '正在掃描 :networks',
+        'progress' => ':done / :total 個位址（:percent%）',
+        'progress_added' => '已新增 :count 個|已新增 :count 個',
+        'progress_known' => '既有 :count 個|既有 :count 個',
+        'progress_errors' => ':count 個錯誤|:count 個錯誤',
+        'result' => '結果',
+        'addresses' => '位址',
+        'finished' => '已在 :seconds 秒內掃描 :count 個位址|已在 :seconds 秒內掃描 :count 個位址',
+    ],
     'smokeping:generate' => [
         'args-nonsense' => '請使用 --probes 或 --targets 其中之一',
-        'config-insufficient' => '要產生可用於 smokeping 的設定，必須先在設定中設好「smokeping.probes」、「fping」與「fping6」',
+        'config-insufficient' => '要產生可用於 smokeping 的組態，必須先在組態中設好「smokeping.probes」',
         'dns-fail' => '無法解析，已自設定中省略',
         'description' => '產生可用於 smokeping 的設定檔',
         'header-first' => '此檔案由「lnms smokeping:generate」自動產生',
         'header-second' => '本機變更可能在未通知或未備份的情況下被覆寫',
         'header-third' => '更多資訊請見 https://docs.librenms.org/Extensions/Smokeping/',
         'no-devices' => '找不到符合的裝置——裝置不可為停用狀態。',
+        'no-fping' => '找不到 fping。請安裝 fping；若已安裝在其他位置或使用其他名稱，請在 .env 中加入 FPING_PATH=/path/to/fping',
         'no-probes' => '至少需要一個 probe。',
         'options' => [
             'probes' => '產生 probe 清單——用於將 smokeping 設定拆分為多個檔案。與 "--targets" 衝突',
