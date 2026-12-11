@@ -272,7 +272,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('overview', [OverviewController::class, 'index'])->name('overview');
     Route::get('/', [OverviewController::class, 'index'])->name('home');
     Route::get('vminfo', [VminfoController::class, 'index'])->name('vminfo.index');
-    Route::get('vulnerabilities', CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
+    Route::get('vulnerabilities', [CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
     Route::get('apps', [AppsController::class, 'index'])->name('apps.index');
     Route::get('apps/{vars}', [AppsController::class, 'legacy'])->where('vars', '.+');
 
