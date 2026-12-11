@@ -123,13 +123,21 @@ class QueryBuilderFilter implements \JsonSerializable
                 }
 
                 $type = $this->getColumnType($column_type);
+                $field = "$table.$column";
+
+                if ($field == 'devices.ip') {
+                    $this->filter[$field] = [
+                        'id' => $field,
+                        'type' => 'string',
+                        'operators' => ['ip_in_prefix', 'ip_not_in_prefix'],
+                    ];
+                    continue;
+                }
 
                 // ignore unsupported types (such as binary and blob)
                 if (is_null($type)) {
                     continue;
                 }
-
-                $field = "$table.$column";
 
                 if (Str::endsWith($column, ['_perc', '_current', '_usage', '_perc_warn'])) {
                     $this->filter[$field] = [

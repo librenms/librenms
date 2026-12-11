@@ -55,6 +55,8 @@ class QueryBuilderParser implements \JsonSerializable
         'not_regex' => 'NOT REGEXP',
         'in' => 'IN',
         'not_in' => 'NOT IN',
+        'ip_in_prefix' => 'IP IN PREFIX',
+        'ip_not_in_prefix' => 'IP NOT IN PREFIX',
     ];
 
     protected static array $values = [
@@ -203,6 +205,11 @@ class QueryBuilderParser implements \JsonSerializable
     {
         $field = $rule['field'];
         $builder_op = $rule['operator'];
+
+        if ($expand && ($builder_op == 'ip_in_prefix' || $builder_op == 'ip_not_in_prefix')) {
+            return $this->ipInPrefix($field, $rule['value'], $builder_op == 'ip_not_in_prefix');
+        }
+
         $op = self::$operators[$builder_op];
         $value = $rule['value'];
 
@@ -228,6 +235,25 @@ class QueryBuilderParser implements \JsonSerializable
         }
 
         return trim("$field $op $value");
+    }
+
+    protected function ipInPrefix(string $field, mixed $prefix, bool $not, ?string $column = null): string
+    {
+        [$address, $length] = explode('/', is_string($prefix) ? trim($prefix) : '', 2) + [1 => null];
+        $ip = filter_var($address, FILTER_VALIDATE_IP) ? inet_pton($address) : false;
+        $bytes = strlen((string) $ip);
+
+        if ($ip === false || ($length !== null && ! (ctype_digit($length) && $length <= $bytes * 8))) {
+            return '0 = 1';
+        }
+
+        $length = (int) ($length ?? $bytes * 8);
+        $mask = str_pad(str_repeat("\xff", intdiv($length, 8)) . ($length % 8 ? chr(0xff << (8 - $length % 8) & 0xff) : ''), $bytes, "\0");
+        $column ??= $field;
+        $value = $field == 'devices.ip' ? $column : "INET6_ATON(SUBSTRING_INDEX($column, '/', 1))";
+        $sql = "LENGTH($value) = $bytes AND $value BETWEEN X'" . bin2hex($ip & $mask) . "' AND X'" . bin2hex($ip | ~$mask) . "'";
+
+        return $not ? "NOT ($sql)" : "($sql)";
     }
 
     /**
