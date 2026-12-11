@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'database_connect' => [
         'title' => '連線資料庫時發生錯誤',
@@ -22,10 +24,16 @@ return [
         'sysname_exists' => '因 sysName 重複（:sysname），已存在裝置 :hostname',
     ],
     'host_name_empty' => '主機名稱為空',
+    'missing_secret' => '要以 :method 新增裝置且不進行檢查時，必須提供認證資訊，但目前沒有預設認證資訊。',
+    'invalid_auth_mechanism' => [
+        'title' => '驗證機制無效',
+        'message' => '未設定有效的驗證機制，請檢查 auth_mechanism 設定。',
+    ],
     'host_unreachable' => [
         'unpingable' => '無法 Ping :hostname（:ip）',
         'unsnmpable' => '無法連線至 :hostname，請檢查 SNMP 設定與連線可達性',
         'unresolvable' => '主機名稱無法解析為 IP',
+        'no_reply_secret' => 'SNMP :version：使用認證資訊「:secret」時無回應',
     ],
     'ldap_missing' => [
         'title' => '缺少 PHP LDAP 支援',

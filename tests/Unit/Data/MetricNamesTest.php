@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,6 +29,41 @@ final class MetricNamesTest extends TestCase
         $this->assertSame(['processor', 'hr', '1'], $legacy->rrdNameOf($this->processor()));
     }
 
+    public function testMempoolsAndSensorsKeepTheTagsTheyWereStoredWith(): void
+    {
+        $mempool = new MetricIdentity('mempool', ['hostname' => 'localhost', 'type' => 'hrstorage', 'class' => 'system', 'index' => 1]);
+        $legacy = new MetricNames()->storedAs($mempool);
+        $this->assertSame(['mempool_type' => 'hrstorage', 'mempool_class' => 'system', 'mempool_index' => 1], $legacy?->tagsOf($mempool));
+        $this->assertSame(['mempool', 'hrstorage', 'system', '1'], $legacy->rrdNameOf($mempool));
+
+        $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'rfc', 'index' => '7']);
+        $legacy = new MetricNames()->storedAs($sensor);
+        $this->assertSame(['sensor_class' => 'voltage', 'sensor_type' => 'rfc', 'sensor_index' => '7'], $legacy?->tagsOf($sensor));
+        $this->assertSame(['sensor', 'voltage', 'rfc', '7'], $legacy->rrdNameOf($sensor));
+
+        $ipmi = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'ipmi', 'descr' => 'PSU 1']);
+        $legacy = new MetricNames()->storedAs($ipmi);
+        $this->assertSame('ipmi', $legacy?->measurement);
+        $this->assertSame(['sensor_class' => 'voltage', 'sensor_type' => 'ipmi', 'sensor_descr' => 'PSU 1'], $legacy->tagsOf($ipmi));
+        $this->assertSame(['sensor', 'voltage', 'ipmi', 'PSU 1'], $legacy->rrdNameOf($ipmi));
+
+        $vp = new MetricIdentity('atm_vp', ['hostname' => 'localhost', 'ifIndex' => 42, 'vp' => 7]);
+        $legacy = new MetricNames()->storedAs($vp);
+        $this->assertSame('atm-vp', $legacy?->measurement);
+        $this->assertSame(['ifIndex' => 42, 'vp_id' => 7], $legacy->tagsOf($vp));
+        $this->assertSame(['vp', '42', '7'], $legacy->rrdNameOf($vp));
+
+        $poe = new MetricIdentity('port_poe', ['hostname' => 'localhost', 'id' => 12]);
+        $legacy = new MetricNames()->storedAs($poe);
+        $this->assertSame('poe', $legacy?->measurement);
+        $this->assertSame(['port', 'id12', 'poe'], $legacy->rrdNameOf($poe));
+
+        $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
+        $legacy = new MetricNames()->storedAs($ping);
+        $this->assertSame('icmp-perf', $legacy?->measurement);
+        $this->assertNull($legacy->rrdNameOf($ping));
+    }
+
     public function testCanonicalMetricsAreStoredAsIdentified(): void
     {
         LibrenmsConfig::set('datastore.canonical_metrics', true);
@@ -33,6 +71,36 @@ final class MetricNamesTest extends TestCase
 
         $this->assertNull($names->storedAs($this->processor()));
         $this->assertNotNull($names->legacyOf($this->processor()));
+    }
+
+    public function testDiskIoKeepsItsStoredNames(): void
+    {
+        $metric = new MetricIdentity('ucd_diskio', ['hostname' => 'localhost', 'descr' => 'sda']);
+        $legacy = new MetricNames()->legacyOf($metric);
+
+        $this->assertNotNull($legacy);
+        $this->assertSame('ucd_diskio', $legacy->measurement);
+        $this->assertSame(['descr' => 'sda'], $legacy->tagsOf($metric));
+        $this->assertSame(['ucd_diskio', 'sda'], $legacy->rrdNameOf($metric));
+        $this->assertSame('localhost/ucd_diskio-sda.rrd', Rrd::metricName($metric)->relativePath());
+    }
+
+    public function testLabelsFillLegacyTags(): void
+    {
+        $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'rfc', 'index' => '7'], ['descr' => null]);
+
+        $this->assertSame(['sensor_class' => 'voltage', 'sensor_type' => 'rfc', 'sensor_descr' => null, 'sensor_index' => '7'], new MetricNames()->storedAs($sensor)?->tagsOf($sensor));
+    }
+
+    public function testCanonicalTagsIncludeLabelsUnlessDisabled(): void
+    {
+        $sensor = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'index' => '7'], ['descr' => 'PSU', 'empty' => null]);
+        $names = new MetricNames;
+
+        $this->assertSame(['hostname' => 'localhost', 'class' => 'voltage', 'index' => '7', 'descr' => 'PSU'], $names->tagsOf($sensor));
+
+        LibrenmsConfig::set('datastore.descriptive_labels', false);
+        $this->assertSame($sensor->tags, $names->tagsOf($sensor));
     }
 
     public function testAMetricThatWasAlwaysCleanHasNoOtherNames(): void

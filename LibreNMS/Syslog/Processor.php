@@ -56,7 +56,7 @@ class Processor
     {
         $entry = $this->parseLogLine($line);
 
-        if ($entry === null) {
+        if (! $entry instanceof Entry) {
             return null;
         }
 

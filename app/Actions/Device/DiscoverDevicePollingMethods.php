@@ -34,7 +34,7 @@ readonly class DiscoverDevicePollingMethods
 
             if (! $result->isSuccess()) {
                 if ($pingFallback && $deviceMethod->method_type !== PollingMethodType::Icmp) {
-                    $candidateMethods = $candidateMethods->reject(fn (DevicePollingMethod $m) => $m === $deviceMethod)->values();
+                    $candidateMethods = $candidateMethods->reject(fn (DevicePollingMethod $m): bool => $m === $deviceMethod)->values();
                 } else {
                     $exception = new HostUnreachableException(__('poller.reachability_failed', [
                         'hostname' => (string) $device->hostname,

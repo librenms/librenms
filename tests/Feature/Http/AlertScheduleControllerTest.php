@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\AlertSchedule;
@@ -13,6 +15,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\MaintenanceBehavior;
 use LibreNMS\Tests\TestCase;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 final class AlertScheduleControllerTest extends TestCase
@@ -263,6 +266,21 @@ final class AlertScheduleControllerTest extends TestCase
             ->assertForbidden();
     }
 
+    public function testEditAndShowUseTheirOwnPermissions(): void
+    {
+        $schedule = AlertSchedule::factory()->create();
+        $editor = $this->user()->givePermissionTo(Permission::findOrCreate('alert-schedule.update'));
+        $viewer = $this->user()->givePermissionTo(Permission::findOrCreate('alert-schedule.view'));
+
+        $this->actingAs($editor)->getJson(route('alert-schedule.edit', $schedule))
+            ->assertOk()
+            ->assertJsonPath('schedule_id', $schedule->schedule_id);
+        $this->getJson(route('alert-schedule.show', $schedule))->assertForbidden();
+
+        $this->actingAs($viewer)->getJson(route('alert-schedule.show', $schedule))->assertOk();
+        $this->getJson(route('alert-schedule.edit', $schedule))->assertForbidden();
+    }
+
     public function testAdminCanUpdateSchedule(): void
     {
         $schedule_count = AlertSchedule::count();
@@ -337,6 +355,23 @@ final class AlertScheduleControllerTest extends TestCase
             ->assertForbidden();
 
         $this->assertNotNull($schedule->fresh());
+    }
+
+    public function testIndexPageRendersScheduleTable(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('alert-schedule.index'))
+            ->assertOk()
+            ->assertSee('id="alert-schedule"', false)
+            ->assertSee('data-url="' . route('table.alert-schedule') . '"', false)
+            ->assertSee(__('Schedule maintenance'));
+    }
+
+    public function testUserCannotViewIndexPage(): void
+    {
+        $this->actingAs($this->user())
+            ->get(route('alert-schedule.index'))
+            ->assertForbidden();
     }
 
     public function testDeviceEditPageRendersMaintenanceButton(): void

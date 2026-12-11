@@ -59,7 +59,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription')
-            ->mapTable(fn ($vlans, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlans, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlans['ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription'] ?? null,
                 'vlan_domain' => 1,
@@ -69,17 +69,22 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
 
     public function discoverVlanPorts(Collection $vlans): Collection
     {
-        if (($QBridgeMibPorts = parent::discoverVlanPorts($vlans))->isNotEmpty()) {
-            return $QBridgeMibPorts;
+        $ports = parent::discoverVlanPorts($vlans);
+        $missingVlans = $vlans->pluck('vlan_vlan')->diff($ports->pluck('vlan'));
+
+        if ($missingVlans->isEmpty()) {
+            return $ports;
         }
 
-        return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
-            ->mapTable(fn ($data, $vpaVlanNumber, $vpaIfIndex = null) => new PortVlan([
+        $vendorPorts = SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
+            ->mapTable(fn ($data, $vpaVlanNumber, $vpaIfIndex = null): PortVlan => new PortVlan([
                 'vlan' => $vpaVlanNumber,
                 'baseport' => $this->bridgePortFromIfIndex($vpaIfIndex),
                 'untagged' => ($data['ALCATEL-IND1-VLAN-MGR-MIB::vpaType'] == 1 ? 1 : 0),
                 'port_id' => PortCache::getIdFromIfIndex($vpaIfIndex, $this->getDeviceId()) ?? 0,
             ]));
+
+        return $ports->concat($vendorPorts->filter(fn (PortVlan $port) => $missingVlans->contains($port->vlan)));
     }
 
     public function pollNac(): Collection
@@ -240,7 +245,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         $entitiesByIfIndex = [];
-        $hasPortMapping = collect($entities)->contains(fn ($entity) => (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysNiNum'] ?? 0) > 0 &&
+        $hasPortMapping = collect($entities)->contains(fn ($entity): bool => (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysNiNum'] ?? 0) > 0 &&
             (int) ($entity['ALCATEL-IND1-CHASSIS-MIB::chasEntPhysGbicNum'] ?? 0) > 0
         );
 
@@ -307,6 +312,8 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
 
     /**
      * AOS6 exposes configured RADIUS servers, not the server used by each session.
+     *
+     * @param  string[]  $serverOids
      */
     private function getNacRadiusServers(string $tableOid, array $serverOids): string
     {

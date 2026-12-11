@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
-use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
@@ -31,6 +31,9 @@ class JunoseAtmVp implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -94,7 +97,7 @@ class JunoseAtmVp implements Module
         // Remove ATM vps which weren't redetected here
         $device->juniAtmVps()
             ->get()
-            ->reject(fn (JuniAtmVp $vp) => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
+            ->reject(fn (JuniAtmVp $vp): bool => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
             ->each(function (JuniAtmVp $vp): void {
                 Log::debug("Removing stale Juniper ATM VP: port {$vp->port_id} vp {$vp->vp_id}");
                 $vp->delete();
@@ -104,10 +107,11 @@ class JunoseAtmVp implements Module
     /**
      * @inheritDoc
      */
-    public function poll(OS $os, DataStorageInterface $datastore): void
+    public function poll(OS $os, WriteInterface $datastore): void
     {
+        $device = $os->getDevice();
         // port_id is the owner key the ports are matched back by, it must be selected
-        $vp_rows = $os->getDevice()->juniAtmVps()->with('port:port_id,ifIndex')->get();
+        $vp_rows = $device->juniAtmVps()->with('port:port_id,ifIndex')->get();
 
         if ($vp_rows->isEmpty()) {
             return;
@@ -146,8 +150,6 @@ class JunoseAtmVp implements Module
 
             $t_vp = $vp_cache[$oid] ?? [];
 
-            $rrd_name = ['vp', $ifIndex, $vp_id];
-
             $fields = [
                 'incells' => $t_vp['juniAtmVpStatsInCells'] ?? null,
                 'outcells' => $t_vp['juniAtmVpStatsOutCells'] ?? null,
@@ -159,8 +161,9 @@ class JunoseAtmVp implements Module
                 'outpacketerrors' => $t_vp['juniAtmVpStatsOutPacketErrors'] ?? null,
             ];
 
-            $tags = ['ifIndex' => $ifIndex, 'vp_id' => $vp_id, 'rrd_name' => $rrd_name, 'rrd_def' => $rrd_def];
-            $datastore->put($os->getDeviceArray(), 'atm-vp', $tags, $fields);
+            $vp->port?->setRelation('device', $device);
+            $metric = $vp->metricIdentity('atm_vp');
+            $datastore->write($metric->measurement, $fields, $metric->tags, ['metric' => $metric, 'rrd_def' => $rrd_def]);
         }
         $progress->end();
     }
@@ -186,13 +189,13 @@ class JunoseAtmVp implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
         return [
             'juniAtmVp' => $device->juniAtmVps()->get()
-                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b) => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
+                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b): int => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
                 ->values()
                 ->makeHidden(['id', 'juniAtmVp_id', 'laravel_through_key']),
         ];

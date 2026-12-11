@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php. Remove it from config.php to enable this field.',
@@ -789,6 +791,10 @@ return [
             'hr-device' => [
                 'description' => 'HR Device',
             ],
+            'packages' => [
+                'description' => 'Packages',
+                'help' => 'Collects installed software packages from the Unix agent or via SNMP from the HOST-RESOURCES-MIB (hrSWInstalledTable). The Unix agent takes precedence when enabled.',
+            ],
             'ipv4-addresses' => [
                 'description' => 'IPv4 Addresses',
             ],
@@ -825,6 +831,9 @@ return [
             'ports-stack' => [
                 'description' => 'Ports Stack',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+            ],
             'processors' => [
                 'description' => 'Processors',
             ],
@@ -835,10 +844,6 @@ return [
 
             'route' => [
                 'description' => 'Route',
-            ],
-
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
 
             'sensors' => [
@@ -905,9 +910,6 @@ return [
         'distributed_poller_memcached_port' => [
             'description' => 'Memcached port',
             'help' => 'The port for the memcached server. Default is 11211',
-        ],
-        'enable_ports_etherlike' => [
-            'description' => 'Enable etherlike graphs for ports',
         ],
         'email_auto_tls' => [
             'description' => 'Auto TLS support',
@@ -1750,11 +1752,12 @@ return [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
+            'packages' => [
+                'description' => 'Packages',
+                'help' => 'Collects installed software packages via SNMP from the HOST-RESOURCES-MIB (hrSWInstalledTable). The unix agent takes precedence when enabled.',
+            ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1893,6 +1896,14 @@ return [
             ],
             'xdsl' => [
                 'description' => 'xDSL',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => 'Ethernet Statistics',
+                'help' => 'Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions',
             ],
             'printer-supplies' => [
                 'description' => 'Printer Supplies',

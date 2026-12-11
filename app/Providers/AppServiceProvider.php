@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Policies\RolePolicy;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -26,7 +27,9 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Horizon\Console\HorizonCommand;
 use Laravel\Horizon\Events\MasterSupervisorLooped;
@@ -68,20 +71,18 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Register any application services.
-     *
-     * @return void
      */
     public function register(): void
     {
         $this->registerGeocoder();
 
-        $this->app->scoped('permissions', fn () => new PermissionsCache());
-        $this->app->scoped('device-cache', fn () => new DeviceCache());
-        $this->app->scoped('port-cache', fn () => new PortCache());
+        $this->app->scoped('permissions', fn (): PermissionsCache => new PermissionsCache());
+        $this->app->scoped('device-cache', fn (): DeviceCache => new DeviceCache());
+        $this->app->scoped('port-cache', fn (): PortCache => new PortCache());
         $this->app->scoped(Binaries::class);
-        $this->app->scoped('sensor-discovery', fn (Application $app) => new DiscoverySensor($app->make('device-cache')->getPrimary()));
+        $this->app->scoped('sensor-discovery', fn (Application $app): DiscoverySensor => new DiscoverySensor($app->make('device-cache')->getPrimary()));
 
-        $this->app->singleton('git', fn () => new Git());
+        $this->app->singleton('git', fn (): Git => new Git());
         $this->app->singleton(Supervisors::class);
 
         $this->app->bind(Device::class, function (Application $app) {
@@ -101,17 +102,33 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SnmpTranslatorInterface::class, NetSnmp::class);
         $this->app->bind(SnmpQueryInterface::class, SnmpQueryBuilder::class);
 
-        $this->app->singleton(RrdBackendInterface::class, function (Application $app) {
+        $this->app->singleton(RrdBackendInterface::class, function (Application $app): PhpRrd|Rrdtool {
             $rrdcached = LibrenmsConfig::get('rrdcached') ?: null;
 
             return LibrenmsConfig::get('rrd.backend') === 'php-rrd' ? new PhpRrd($rrdcached) : new Rrdtool($rrdcached, version: (string) LibrenmsConfig::get('rrdtool_version', '1.7.0'));
+        });
+
+        $this->callAfterResolving(GateContract::class, function (GateContract $gate): void {
+            $gate->before(function (User $user, string $ability): ?bool {
+                if ($ability === 'demo') {
+                    return $user->hasRole('demo');
+                }
+
+                if ($user->hasRole('admin')) {
+                    return true;
+                }
+
+                if ($user->hasRole('global-read') && preg_match('/^(\S+\.)?view(All|Any)?$/', $ability)) {
+                    return true;
+                }
+
+                return null;
+            });
         });
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -132,6 +149,30 @@ class AppServiceProvider extends ServiceProvider
 
         $this->bootAuth();
         $this->bootHorizon();
+        $this->bootRouteMacros();
+    }
+
+    private function bootRouteMacros(): void
+    {
+        /*
+         * A read-only v1 JSON:API resource: index, show and the related resource link of each
+         * to-one relationship, such as arp-entries/{arpEntry}/port named arp-entries.port.
+         * The controller's related() method serves the relationships.
+         *
+         * @param  list<string>  $relationships
+         */
+        Route::macro('jsonApiResource', function (string $name, string $controller, array $relationships = []): void {
+            /** @var \Illuminate\Routing\Router $this */
+            $parameter = Str::camel(Str::singular($name));
+
+            $this->apiResource($name, $controller)->only(['index', 'show'])->parameters([$name => $parameter]);
+
+            foreach ($relationships as $relationship) {
+                $this->get("$name/{{$parameter}}/$relationship", [$controller, 'related'])
+                    ->name("$name.$relationship")
+                    ->defaults('relationship', $relationship);
+            }
+        });
     }
 
     /**
@@ -145,10 +186,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Horizon::auth(fn ($request): bool => Supervisors::supported() && Gate::check('worker.horizon', [$request->user()]));
-        ConsoleApplication::starting(fn (ConsoleApplication $artisan) => $artisan->addCommand($this->app->make(HorizonCommand::class)->setAliases(['worker'])));
+        ConsoleApplication::starting(fn (ConsoleApplication $artisan): ?\Symfony\Component\Console\Command\Command => $artisan->addCommand($this->app->make(HorizonCommand::class)->setAliases(['worker'])));
         MasterSupervisor::$nameResolver = fn (): string => Supervisors::masterBasename();
         Event::listen(CommandStarting::class, function (CommandStarting $event): void {
-            if ($event->command == 'horizon') {
+            if ($event->command === 'horizon') {
                 $this->app->make(Supervisors::class)->start();
             }
         });
@@ -157,18 +198,16 @@ class AppServiceProvider extends ServiceProvider
 
     private function bootCustomBladeDirectives(): void
     {
-        Blade::if('config', fn ($key, $value = true) => LibrenmsConfig::get($key) == $value);
-        Blade::if('notconfig', fn ($key) => ! LibrenmsConfig::get($key));
-        Blade::if('admin', fn () => auth()->check() && auth()->user()->hasRole('admin')); // TODO remove
-
-        Blade::directive('deviceUrl', fn ($arguments) => "<?php echo \LibreNMS\Util\Url::deviceUrl($arguments); ?>");
+        Blade::if('config', fn ($key, $value = true): bool => LibrenmsConfig::get($key) == $value);
+        Blade::if('notconfig', fn ($key): bool => ! LibrenmsConfig::get($key));
+        Blade::if('admin', fn (): bool => auth()->check() && auth()->user()->hasRole('admin')); // TODO remove
 
         // Graphing
-        Blade::directive('signedGraphUrl', fn ($vars) => "<?php echo \LibreNMS\Util\Url::forExternalGraph($vars); ?>");
+        Blade::directive('signedGraphUrl', fn ($vars): string => "<?php echo \LibreNMS\Util\Url::forExternalGraph($vars); ?>");
 
-        Blade::directive('signedGraphTag', fn ($vars) => "<?php echo '<img class=\"librenms-graph\" src=\"' . \LibreNMS\Util\Url::forExternalGraph($vars) . '\" />'; ?>");
+        Blade::directive('signedGraphTag', fn ($vars): string => "<?php echo '<img class=\"librenms-graph\" src=\"' . \LibreNMS\Util\Url::forExternalGraph($vars) . '\" />'; ?>");
 
-        Blade::directive('graphImage', fn ($expression) => "<?php echo \LibreNMS\Util\Graph::getImageData($expression); ?>");
+        Blade::directive('graphImage', fn ($expression): string => "<?php echo \LibreNMS\Util\Graph::getImageData($expression); ?>");
     }
 
     private function configureMorphAliases(): void
@@ -194,7 +233,7 @@ class AppServiceProvider extends ServiceProvider
         ], $sensor_types));
     }
 
-    private function registerGeocoder()
+    private function registerGeocoder(): void
     {
         $this->app->alias(Geocoder::class, 'geocoder');
         $this->app->bind(Geocoder::class, function ($app) {
@@ -222,9 +261,9 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    private function bootCustomValidators()
+    private function bootCustomValidators(): void
     {
-        Validator::extend('alpha_space', fn ($attribute, $value) => preg_match('/^[\w\s]+$/u', (string) $value));
+        Validator::extend('alpha_space', fn ($attribute, $value): int|false => preg_match('/^[\w\s]+$/u', (string) $value));
 
         Validator::extend('ip_or_hostname', function ($attribute, $value, $parameters, $validator) {
             // allow prefixes too
@@ -235,7 +274,7 @@ class AppServiceProvider extends ServiceProvider
             return IP::isValid($value) || Validate::hostname($value);
         });
 
-        Validator::extend('is_regex', fn ($attribute, $value) => @preg_match($value, '') !== false);
+        Validator::extend('is_regex', fn ($attribute, $value): bool => @preg_match($value, '') !== false);
 
         Validator::extend('zero_or_exists', function ($attribute, $value, $parameters, $validator) {
             if ($value === 0 || $value === '0') {
@@ -270,7 +309,7 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            return array_all($value, fn ($_, $key) => ! (is_string($key) && strlen(trim($key)) == 0));
+            return array_all($value, fn ($_, $key): bool => ! (is_string($key) && strlen(trim($key)) === 0));
         });
 
         Validator::extend('date_or_relative', function ($attribute, $value, $parameters, $validator) {
@@ -290,7 +329,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Role::class, RolePolicy::class);
 
-        Auth::provider('legacy', fn ($app, array $config) => new LegacyUserProvider());
+        Auth::provider('legacy', fn ($app, array $config): LegacyUserProvider => new LegacyUserProvider());
 
         Sanctum::getAccessTokenFromRequestUsing(function (Request $request) {
             if ($request->is('api/v0*')) {
@@ -304,7 +343,7 @@ class AppServiceProvider extends ServiceProvider
             return $request->bearerToken();
         });
 
-        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid) {
+        Sanctum::authenticateAccessTokensUsing(function ($accessToken, $isValid): bool {
             if (! $isValid) {
                 return false;
             }
@@ -312,25 +351,8 @@ class AppServiceProvider extends ServiceProvider
             return (bool) ($accessToken->tokenable->enabled ?? false);
         });
 
-        Gate::define('admin', fn (User $user) => $user->hasRole('admin'));
-        Gate::define('global-read', fn (User $user) => $user->hasAnyRole('admin', 'global-read'));
-        Gate::define('demo', fn (User $user) => $user->hasRole('demo'));
-
-        // define super admin and global read
-        Gate::before(function (User $user, string $ability) {
-            if ($ability === 'demo') {
-                return null; // defer to middleware
-            }
-
-            if ($user->hasRole('admin')) {
-                return true;  // super admin
-            }
-
-            if ($user->hasRole('global-read') && preg_match('/^(\S+\.)?view(All|Any)?$/', $ability)) {
-                return true; // global read access
-            }
-
-            return null;
-        });
+        Gate::define('admin', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('global-read', fn (User $user): bool => $user->hasAnyRole('admin', 'global-read'));
+        Gate::define('demo', fn (User $user): bool => $user->hasRole('demo'));
     }
 }

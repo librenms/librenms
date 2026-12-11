@@ -41,7 +41,6 @@ if ($options['f'] === 'composer_get_plugins') {
 /**
  * Scripts with dependencies
  */
-$init_modules = ['alerts'];
 require __DIR__ . '/includes/init.php';
 
 if (isset($options['d'])) {
@@ -113,10 +112,6 @@ if ($options['f'] === 'eventlog') {
 if ($options['f'] === 'authlog') {
     $ret = lock_and_purge('authlog', 'datetime < DATE_SUB(NOW(), INTERVAL ? DAY)');
     exit($ret);
-}
-
-if ($options['f'] === 'callback') {
-    \LibreNMS\Util\Stats::submit();
 }
 
 if ($options['f'] === 'ports_purge') {

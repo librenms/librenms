@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * InMemoryDbTestCase.php
  *
@@ -53,7 +55,7 @@ class InMemoryDbTestCase extends TestCase
     {
         $connection = $this->app->make('db')->connection($this->connection);
 
-        if (self::$pdo === null) {
+        if (! self::$pdo instanceof \PDO) {
             $this->artisan('migrate:fresh', ['--database' => $this->connection]);
             $this->app[Kernel::class]->setArtisan(null);
             self::$pdo = $connection->getPdo();

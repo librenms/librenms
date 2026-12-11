@@ -29,6 +29,7 @@ namespace App\Http\Controllers\Device\Tabs;
 use App\Facades\LibrenmsConfig;
 use App\Facades\PortCache;
 use App\Facades\Rrd;
+use App\Http\Controllers\Controller;
 use App\Models\Bill;
 use App\Models\Device;
 use App\Models\Ipv4Mac;
@@ -39,12 +40,12 @@ use App\Models\PortVlan;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 use LibreNMS\Interfaces\Plugins\Hooks\PortTabHook;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use LibreNMS\Plugins;
-use LibreNMS\Util\Url;
 
-class PortController implements DeviceTab
+class PortController extends Controller implements DeviceTab
 {
     /** graph type => [title, rrd suffix that must exist] */
     private const array GRAPHS = [
@@ -52,7 +53,6 @@ class PortController implements DeviceTab
         'port_upkts' => ['Packets (Unicast)', ''],
         'port_nupkts' => ['Packets (Non Unicast)', ''],
         'port_errors' => ['Errors', ''],
-        'port_poe' => ['PoE', 'poe'],
         'port_etherlike' => ['Ethernet Errors', 'dot3'],
         'port_cie' => ['Detailed Interface Errors', 'cie'],
     ];
@@ -92,38 +92,62 @@ class PortController implements DeviceTab
         return __('Port');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function data(Device $device, Request $request): array
     {
-        $port = $device->ports()->findOrFail((int) Url::parseOptions('port'));
+        return [];
+    }
+
+    public function show(Device $device, Port $port, Request $request): View
+    {
+        $this->authorize('view', $port);
+
+        $request->validate([
+            'view' => 'nullable|string',
+            'show' => 'nullable|integer',
+            'graph' => 'nullable|string',
+            'subview' => 'nullable|string',
+            'interval' => 'nullable|string',
+            'sort' => 'nullable|string',
+            'period' => 'nullable|string',
+        ]);
+
         $port->setRelation('device', $device);
 
+        $poe = ($port->deleted || $port->disabled) ? null : $port->poe;
         $views = $this->views($device, $port);
-        $view = Url::parseOptions('view', 'graphs');
+        if ($poe !== null) {
+            $views['poe'] = __('port.poe.title');
+        }
+        $view = $request->string('view', 'graphs')->value();
         $view = isset($views[$view]) || in_array($view, ['macaccounting', 'junose-atm-vp']) ? $view : 'graphs';
 
-        $data = [
+        return view('device.tabs.port', [
+            'device' => $device,
             'port' => $port,
             'view' => $view,
-            'menus' => $this->menus($port, $views, $view),
+            'menus' => $this->menus($port, $views, $view, $request),
             'bill' => $this->billLink($port),
             'neighbors' => [$port->port_id => (new PortsController)->findPortNeighbors($port)],
             'portsWithEvents' => (new PortsController)->portsWithEvents($device->device_id, [$port->port_id]),
-        ];
-
-        return $data + match ($view) {
-            'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
-            'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
-            'realtime' => $this->realtime($device),
-            'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],
-            'sensors' => ['sensors' => $this->sensors($device, $port)->get()],
-            'pagp' => ['members' => $device->ports()->where('pagpGroupIfIndex', $port->ifIndex)->get()],
-            'vlans' => ['vlans' => $this->vlans($device, $port)],
-            'macaccounting' => $this->macAccounting($port),
-            'junose-atm-vp' => $this->atmVps($port),
-            'qos' => ['show' => Url::parseOptions('show')],
-            'plugins' => ['plugins' => $this->plugins($device, $port)],
-            default => [],
-        };
+            'viewData' => match ($view) {
+                'graphs' => ['graphs' => $this->existingGraphs($device, $port, self::GRAPHS)],
+                'poe' => ['power' => $poe, 'hasGraph' => (bool) $poe?->hasPowerReadings(), 'voltage' => $this->sensors($device, $port)->where('group', 'poe')->where('sensor_class', 'voltage')->first()],
+                'xdsl' => ['graphs' => $this->existingGraphs($device, $port, self::XDSL_GRAPHS)],
+                'realtime' => $this->realtime($device, $request),
+                'notes' => ['notes' => $device->getAttrib("port_id_notes:$port->port_id") ?? ''],
+                'sensors' => ['sensors' => $this->sensors($device, $port)->get()],
+                'pagp' => ['members' => $device->ports()->where('pagpGroupIfIndex', $port->ifIndex)->get()],
+                'vlans' => ['vlans' => $this->vlans($device, $port)],
+                'macaccounting' => $this->macAccounting($port, $request),
+                'junose-atm-vp' => $this->atmVps($port, $request),
+                'qos' => ['show' => $request->filled('show') ? $request->integer('show') : null],
+                'plugins' => ['plugins' => $this->plugins($device, $port)],
+                default => [],
+            },
+        ]);
     }
 
     /**
@@ -193,9 +217,9 @@ class PortController implements DeviceTab
      * @param  array<string, string>  $views
      * @return list<array{name: string, options: array<string, array{text: string, link: string}>, selected: ?string}>
      */
-    private function menus(Port $port, array $views, string $view): array
+    private function menus(Port $port, array $views, string $view, Request $request): array
     {
-        $options = collect($views)->map(fn ($text, $view) => ['text' => $text, 'link' => Url::portUrl($port, ['view' => $view])])->all();
+        $options = collect($views)->map(fn ($text, $view): array => ['text' => $text, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => $view])])->all();
         $options['eventlog'] = ['text' => __('Eventlog'), 'link' => route('device.eventlog', ['device' => $port->device_id, 'port' => $port->port_id])];
         $menus = [['name' => '', 'options' => $options, 'selected' => $view]];
 
@@ -203,22 +227,22 @@ class PortController implements DeviceTab
             $options = [];
             foreach (['bits' => __('Bits'), 'pkts' => __('Packets')] as $graph => $text) {
                 foreach (['graphs' => $text, 'minigraphs' => "$text (" . __('Mini') . ')', 'top10' => "$text (" . __('Top 10') . ')'] as $subview => $subtext) {
-                    $options["$graph-$subview"] = ['text' => $subtext, 'link' => Url::portUrl($port, ['view' => 'macaccounting', 'subview' => $subview, 'graph' => $graph])];
+                    $options["$graph-$subview"] = ['text' => $subtext, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'macaccounting', 'subview' => $subview, 'graph' => $graph])];
                 }
             }
 
             $menus[] = [
                 'name' => __('MAC Accounting'),
                 'options' => $options,
-                'selected' => $view == 'macaccounting' ? Url::parseOptions('graph', 'bits') . '-' . Url::parseOptions('subview', 'graphs') : null,
+                'selected' => $view === 'macaccounting' ? $request->string('graph', 'bits') . '-' . $request->string('subview', 'graphs') : null,
             ];
         }
 
         if (JuniAtmVp::where('port_id', $port->port_id)->exists()) {
             $menus[] = [
                 'name' => __('ATM VPs'),
-                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph) => ['text' => __($text), 'link' => Url::portUrl($port, ['view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
-                'selected' => $view == 'junose-atm-vp' ? Url::parseOptions('graph', 'bits') : null,
+                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph): array => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
+                'selected' => $view === 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
             ];
         }
 
@@ -234,24 +258,21 @@ class PortController implements DeviceTab
         $exists = [];
 
         return collect($graphs)
-            ->filter(function ($graph, $type) use ($device, $port, &$exists) {
+            ->filter(function ($graph) use ($device, $port, &$exists) {
                 $suffix = $graph[1];
-                if ($type == 'port_etherlike' && ! LibrenmsConfig::get('enable_ports_etherlike')) {
-                    return false;
-                }
 
                 return $exists[$suffix] ??= Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, $suffix)));
             })
-            ->map(fn ($graph) => $graph[0])
+            ->map(fn ($graph): string => $graph[0])
             ->all();
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function realtime(Device $device): array
+    private function realtime(Device $device, Request $request): array
     {
-        $interval = Url::parseOptions('interval');
+        $interval = $request->string('interval')->value();
 
         return [
             'interval' => in_array($interval, self::REALTIME_INTERVALS) ? $interval : ($device->os == 'linux' ? '15' : '2'),
@@ -280,14 +301,14 @@ class PortController implements DeviceTab
         $names = $device->vlans()->pluck('vlan_name', 'vlan_vlan');
         $members = $device->portsVlan()->with('port')->get()->groupBy('vlan');
 
-        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members) {
+        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members): array {
             $ports = collect($members[$vlan->vlan] ?? [])
-                ->filter(fn (PortVlan $member) => $member->port !== null)
-                ->map(fn (PortVlan $member) => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
+                ->filter(fn (PortVlan $member): bool => $member->port !== null)
+                ->map(fn (PortVlan $member): array => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
 
             // devices that do not report untagged membership have it in ifVlan
             if (! $ports->contains('untagged', true)) {
-                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member) => ['port' => $member, 'untagged' => true]));
+                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member): array => ['port' => $member, 'untagged' => true]));
             }
 
             return [
@@ -301,15 +322,15 @@ class PortController implements DeviceTab
     /**
      * @return array<string, mixed>
      */
-    private function macAccounting(Port $port): array
+    private function macAccounting(Port $port, Request $request): array
     {
-        $subview = Url::parseOptions('subview');
+        $subview = $request->string('subview')->value();
         $subview = in_array($subview, ['minigraphs', 'top10']) ? $subview : 'graphs';
-        $graph = Url::parseOptions('graph') == 'pkts' ? 'pkts' : 'bits';
+        $graph = $request->string('graph')->value() == 'pkts' ? 'pkts' : 'bits';
 
-        if ($subview == 'top10') {
-            $sort = Url::parseOptions('sort');
-            $period = Url::parseOptions('period');
+        if ($subview === 'top10') {
+            $sort = $request->string('sort')->value();
+            $period = $request->string('period')->value();
 
             return [
                 'subview' => $subview,
@@ -327,7 +348,7 @@ class PortController implements DeviceTab
             'macs' => $port->macAccounting()
                 ->orderByRaw('bps_in + bps_out DESC')
                 ->get()
-                ->map(function (MacAccounting $mac) use ($peers) {
+                ->map(function (MacAccounting $mac) use ($peers): array {
                     $ip = Ipv4Mac::where('mac_address', $mac->mac)->value('ipv4_address');
                     $peer = $ip ? $peers->get($ip) : null;
 
@@ -345,9 +366,9 @@ class PortController implements DeviceTab
     /**
      * @return array<string, mixed>
      */
-    private function atmVps(Port $port): array
+    private function atmVps(Port $port, Request $request): array
     {
-        $graph = Url::parseOptions('graph');
+        $graph = $request->string('graph')->value();
 
         return [
             'graph' => isset(self::ATM_GRAPHS[$graph]) ? $graph : 'bits',

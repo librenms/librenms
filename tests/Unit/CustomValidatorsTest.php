@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use Illuminate\Database\Schema\Blueprint;
@@ -20,7 +22,7 @@ final class CustomValidatorsTest extends TestCase
         );
     }
 
-    private function assertRuleFails($value, string $rule): void
+    private function assertRuleFails(string|int|float|array $value, string $rule): void
     {
         $validator = Validator::make(['field' => $value], ['field' => $rule]);
 
