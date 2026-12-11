@@ -117,28 +117,8 @@ modules:
                     skip_values:
                         -
                             device: hardware
-                            op: starts
-                            value: SG300
-                        -
-                            device: hardware
-                            op: starts
-                            value: SF300
-                        -
-                            device: hardware
-                            op: starts
-                            value: SG200
-                        -
-                            device: hardware
-                            op: starts
-                            value: SF200
-                        -
-                            device: hardware
-                            op: starts
-                            value: SG220
-                        -
-                            device: hardware
-                            op: starts
-                            value: SF220
+                            op: regex
+                            value: '/^S[FG](200|220|300)/'
         fanspeed:
             data:
                 -
