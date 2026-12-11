@@ -30,15 +30,15 @@ namespace App\Http\Controllers\Search\Data;
 
 use Carbon\Carbon;
 
-class HostMac
+readonly class HostMac
 {
     /**
      * @param  bool  $stale  seen long before the host's newest MAC
      */
     public function __construct(
-        public readonly string $hex,
-        public readonly ?Carbon $seen,
-        public readonly bool $stale,
+        public string $hex,
+        public ?Carbon $seen,
+        public bool $stale,
     ) {
     }
 }

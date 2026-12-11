@@ -12,7 +12,7 @@ use LibreNMS\Data\Store\Rrd;
 /**
  * rrdtool wraps or cuts off legend lines that are too long, so columns and labels are fitted to the image width
  */
-class RrdLegend
+readonly class RrdLegend
 {
     private const int LABEL_WIDTH = 16;
     private const int MAX_LABEL_WIDTH = 40;
@@ -42,11 +42,11 @@ class RrdLegend
     private const int ITEM_GAP = 2;
 
     /** characters that fit a line */
-    private readonly int $lineWidth;
-    private readonly int $labelWidth;
-    private readonly int $unitWidth;
+    private int $lineWidth;
+    private int $labelWidth;
+    private int $unitWidth;
     /** @var list<string|int> keys of COLUMNS and indexes of the percentiles */
-    private readonly array $columns;
+    private array $columns;
 
     /**
      * @param  array<string, DataSeries|SeriesSum>  $series
@@ -54,9 +54,9 @@ class RrdLegend
      */
     public function __construct(
         GraphParameters $params,
-        private readonly GraphOptions $options,
+        private GraphOptions $options,
         array $series,
-        private readonly Closure $percentileDef,
+        private Closure $percentileDef,
     ) {
         $this->unitWidth = max([0, ...array_map(fn (DataSeries|SeriesSum $series) => mb_strlen($series->unit), $series)]);
 

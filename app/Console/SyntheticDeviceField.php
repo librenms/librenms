@@ -30,14 +30,14 @@ use App\Models\Device;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
-class SyntheticDeviceField
+readonly class SyntheticDeviceField
 {
     public function __construct(
-    public readonly string $name,
-    public readonly array $columns = [],
-    public readonly ?Closure $displayFunction = null,
-    public readonly ?Closure $modifyQuery = null,
-    public readonly ?string $headerName = null,
+    public string $name,
+    public array $columns = [],
+    public ?Closure $displayFunction = null,
+    public ?Closure $modifyQuery = null,
+    public ?string $headerName = null,
 ) {
     }
 

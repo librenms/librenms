@@ -42,9 +42,9 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\IPv6;
 
-class SubnetLookup
+readonly class SubnetLookup
 {
-    public function __construct(private readonly User $user)
+    public function __construct(private User $user)
     {
     }
 

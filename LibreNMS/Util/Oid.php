@@ -30,10 +30,10 @@ use Cache;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidOidException;
 
-class Oid implements \Stringable
+readonly class Oid implements \Stringable
 {
     public function __construct(
-        public readonly string $oid
+        public string $oid
     ) {
     }
 
