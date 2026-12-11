@@ -177,12 +177,13 @@ abstract class JsonApiResource extends BaseJsonApiResource
      */
     protected function resolveResourceRelationshipIdentifiers(JsonApiRequest $request): array
     {
-        $relationships = parent::resolveResourceRelationshipIdentifiers($request);
+        $included = parent::resolveResourceRelationshipIdentifiers($request);
+        $relationships = [];
 
         $type = $this->resolveResourceType($request);
         foreach (static::relationships() as $relationship) {
             $url = route("api.v1.$type.$relationship->name", $this->model()->getKey());
-            $relationships[$relationship->name] = ['links' => ['related' => $url], ...$relationships[$relationship->name] ?? []];
+            $relationships[$relationship->name] = ['links' => ['related' => $url], ...$included[$relationship->name] ?? []];
         }
 
         // fieldsets select relationships too, Laravel only applies them to attributes

@@ -169,7 +169,7 @@ class AppServiceProvider extends ServiceProvider
             $this->apiResource($name, $controller)->only(['index', 'show'])->parameters([$name => $parameter]);
 
             foreach ($resource::relationships() as $relationship) {
-                $this->get("$name/{{$parameter}}/$relationship->name", RelationshipController::class)
+                $this->get("$name/{{$parameter}}/" . Str::kebab($relationship->name), RelationshipController::class)
                     ->name("$name.$relationship->name")
                     ->defaults('resource', $resource)
                     ->defaults('relationship', $relationship->name);

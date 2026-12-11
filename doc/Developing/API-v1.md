@@ -140,7 +140,7 @@ result with `php artisan route:list --path=api/v1`.
 - Use relationships, not foreign key attributes: a port has `relationships.device`,
   not `deviceId`.
 - Every relationship has a `links.related` URL nested under its owner, named
-  after the relationship: `/devices/{id}/ports`, `/ports/{id}/device`. A to-one relationship may be
+  after the relationship in kebab-case: `/devices/{id}/ports`, `/ports/{id}/device`. A to-one relationship may be
   included with `include`. A to-many relationship is not includable, its related
   link is a paginated endpoint such as `/devices/{id}/ports`.
 - An empty to-one relationship is `200` with null data, such as the port of an entry

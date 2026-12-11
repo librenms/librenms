@@ -165,6 +165,18 @@ final class ApiV1Test extends DBTestCase
         $this->assertGreaterThan(0, $relationships);
     }
 
+    public function testEveryResourceSetsItsModel(): void
+    {
+        foreach (glob(app_path('Http/Resources/Api/V1/*Resource.php')) as $file) {
+            $resource = 'App\\Http\\Resources\\Api\\V1\\' . basename($file, '.php');
+            if (new \ReflectionClass($resource)->isAbstract()) {
+                continue;
+            }
+
+            $this->assertTrue(isset($resource::$model), "$resource sets \$model");
+        }
+    }
+
     /** @param  TestResponse<Response>  $response */
     private function assertMatchesOpenApiResponse(\stdClass $specification, string $path, TestResponse $response): void
     {
