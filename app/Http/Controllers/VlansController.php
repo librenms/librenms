@@ -12,12 +12,11 @@ class VlansController extends Controller
     {
         $this->authorize('viewAny', Vlan::class);
 
+        $request->validate(Vlan::filterValidationRules());
+
         return view('vlans.index', [
-            'vlanIds' => Vlan::distinct()
-                ->hasAccess($request->user())
-                ->where('vlan_vlan', '>', 0)
-                ->orderBy('vlan_vlan')
-                ->pluck('vlan_vlan'),
+            'filterFields' => Vlan::filterFieldDefinitions(),
+            'filter' => $request->array('filter'),
         ]);
     }
 }

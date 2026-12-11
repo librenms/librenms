@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Table;
 
-use App\Models\Device;
 use App\Models\Vlan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,14 +10,20 @@ use Illuminate\Support\Facades\DB;
 use LibreNMS\Util\Url;
 
 /**
- * @extends TableController<Device>
+ * @extends TableController<Vlan>
  */
 class VlanDevicesController extends TableController
 {
+    protected function rules(): array
+    {
+        return Vlan::filterValidationRules();
+    }
+
     protected function sortFields(Request $request): array
     {
         return [
             'device' => 'device_id',
+            'vlan' => 'vlans.vlan_vlan',
             'ports_count',
             'domain' => 'vlans.vlan_domain',
             'name' => 'vlans.vlan_name',
@@ -27,52 +32,44 @@ class VlanDevicesController extends TableController
         ];
     }
 
-    private int $vlanId;
-
     protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Vlan::class);
 
-        $this->validate($request, ['vlan' => 'integer']);
-        $this->vlanId = $request->input('vlan', 1);
+        $filter = $request->array('filter');
 
-        return Device::distinct()
+        return Vlan::includingPortVlans($filter)
             ->hasAccess($request->user())
-            ->with('location')
-            ->select([
-                'devices.*',
-                'vlans.vlan_name',
-                'vlans.vlan_type',
-                'vlans.vlan_state',
-            ])
-            ->withCount(['ports' => function ($query): void {
-                $query->distinct()->where('ifVlan', $this->vlanId)
-                    ->orWhereHas('vlans', fn ($q) => $q->where('vlan', $this->vlanId));
-            }])
-            ->where(function ($query): void {
-                $query->where('vlans.vlan_vlan', $this->vlanId)
-                    ->orWhereHas('ports', fn ($q) => $q->where('ifVlan', $this->vlanId));
-            })
-        ->leftJoin('vlans', function ($join): void {
-            $join->on('devices.device_id', '=', 'vlans.device_id')
-            ->on('vlans.vlan_vlan', '=', DB::raw($this->vlanId));
-        });
+            ->with(['device', 'device.location'])
+            ->when($filter, fn (Builder $query, array $filter) => $query->applyFilters($filter))
+            ->select('vlans.*')
+            ->selectSub(
+                DB::table('ports')
+                    ->selectRaw('count(*)')
+                    ->whereColumn('ports.device_id', 'vlans.device_id')
+                    ->where(fn ($query) => $query
+                        ->whereColumn('ports.ifVlan', 'vlans.vlan_vlan')
+                        ->orWhereExists(fn ($exists) => $exists->from('ports_vlans')
+                            ->whereColumn('ports_vlans.port_id', 'ports.port_id')
+                            ->whereColumn('ports_vlans.vlan', 'vlans.vlan_vlan'))),
+                'ports_count'
+            );
     }
 
     /**
-     * @param  Device  $model
+     * @param  Vlan  $model
      * @return array<string, scalar>
      */
     public function formatItem(Model $model): array
     {
         return [
-            'device' => Url::deviceLink($model),
+            'device' => Url::deviceLink($model->device),
+            'vlan' => $model->vlan_vlan,
             'ports_count' => $model->ports_count,
-            // left joined fields
-            'domain' => $model['vlan_domain'],
-            'name' => $model['vlan_name'],
-            'type' => $model['vlan_type'],
-            'state' => $model['vlan_state'],
+            'domain' => $model->vlan_domain,
+            'name' => $model->vlan_name,
+            'type' => $model->vlan_type,
+            'state' => $model->vlan_state,
         ];
     }
 }
