@@ -140,7 +140,7 @@ final readonly class BulkTableSync
             $matched[$key] = true;
 
             $changes = $this->changes($merge instanceof Closure ? $merge($row, $record) : $row, $record);
-            if ($changes) {
+            if ($changes !== []) {
                 $changed[] = array_replace($record, $changes, [$this->updatedAt => $timestamp]);
             } else {
                 $unchanged[] = $record[$this->primaryKey];
