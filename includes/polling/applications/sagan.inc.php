@@ -86,7 +86,7 @@ $added_instances = array_values(array_diff($instances, $old_instances));
 $removed_instances = array_values(array_diff($old_instances, $instances));
 
 // if we have any instance changes, log it
-if (count($added_instances) > 0 or count($removed_instances) > 0) {
+if (count($added_instances) > 0 || count($removed_instances) > 0) {
     $log_message = 'Sagan Instance Change:';
     $log_message .= count($added_instances) > 0 ? ' Added ' . json_encode($added_instances) : '';
     $log_message .= count($removed_instances) > 0 ? ' Removed ' . json_encode($added_instances) : '';
