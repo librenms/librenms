@@ -3,13 +3,16 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\Device;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\Device
+ * @mixin Device
  */
 class DeviceResource extends JsonApiResource
 {
+    public static string $model = Device::class;
+
     public function toType(Request $request): string
     {
         return 'devices';
@@ -53,25 +56,14 @@ class DeviceResource extends JsonApiResource
     }
 
     /**
-     * @return array<string, class-string<JsonApiResource>>
+     * @return list<Relationship>
      */
-    public function toRelationships(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'location' => LocationResource::class,
-        ];
-    }
-
-    /**
-     * Ports is a to-many relationship, it has a related link but may not be included.
-     *
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            ...parent::toRelationshipLinks($request),
-            'ports' => route('api.v1.devices.ports', $this->device_id),
+            Relationship::toOne('location', LocationResource::class),
+            Relationship::toMany('ports', PortResource::class),
+            Relationship::toMany('groups', DeviceGroupResource::class),
         ];
     }
 }

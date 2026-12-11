@@ -14,17 +14,35 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Port;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\Neighbors\Neighbor;
+use LibreNMS\Discovery\Neighbors\PortFinder;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Discovery\NeighborPortResolution;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessFrequencyPolling;
 use LibreNMS\OS;
 use SnmpQuery;
 
 class Merakimr extends OS implements
+    NeighborPortResolution,
     WirelessFrequencyDiscovery,
     WirelessFrequencyPolling
 {
+    public function findNeighborPort(Neighbor $neighbor, PortFinder $ports): ?Port
+    {
+        if (preg_match('/^eth(\d+)$/', $neighbor->portDescr, $matches)) {
+            return $ports->byName('wired' . $matches[1]);
+        }
+
+        if ($neighbor->portDescr === '' && preg_match('/^(?:Port\s+)?(\d+)$/', $neighbor->portId, $matches)) {
+            return $ports->byName('wired' . $matches[1]);
+        }
+
+        return null;
+    }
+
     /**
      * @return WirelessSensor[]
      */
