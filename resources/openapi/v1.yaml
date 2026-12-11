@@ -1171,7 +1171,7 @@ components:
           properties:
             name: { type: string }
             description: { type: [string, 'null'] }
-            groupType: { type: string, enum: [static, dynamic], description: Static groups list their devices, dynamic groups match devices by rules. }
+            groupType: { type: string, enum: [static, dynamic], description: 'Static groups list their devices, dynamic groups match devices by rules.' }
         relationships:
           type: object
           properties:
