@@ -31,6 +31,7 @@ namespace LibreNMS\OS\Traits;
 use App\Facades\PortCache;
 use App\Models\PortVlan;
 use App\Models\Vlan;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
@@ -122,8 +123,9 @@ trait QBridgeMib
                 'Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts',
                 'Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts',
             ])->table(1);
-        } else {
+        } elseif (is_array(Arr::first(Arr::first($port_data)))) {
             // collapse timefilter from dot1qVlanCurrentTable results to only the newest
+            // some agents (EtherWAN) leave out dot1qVlanTimeMark, their rows are already keyed by VLAN
             $port_data = array_reduce($port_data, function ($result, $time_data) {
                 foreach ($time_data as $vlan_id => $vlan_data) {
                     $result[$vlan_id] = isset($result[$vlan_id]) ? array_merge($result[$vlan_id], $vlan_data) : $vlan_data;
@@ -136,10 +138,10 @@ trait QBridgeMib
         foreach ($port_data as $vlan_id => $vlan) {
             //portmap for untagged ports
             $untagged = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentUntaggedPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts'] ?? '';
-            $untagged_ids = StringHelpers::bitsToIndices($untagged);
+            $untagged_ids = $this->bridgePortsFromPortList($untagged);
             //portmap for members ports (might be tagged)
             $all = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentEgressPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts'] ?? '';
-            $egress_ids = StringHelpers::bitsToIndices($all);
+            $egress_ids = $this->bridgePortsFromPortList($all);
 
             foreach ($egress_ids as $baseport) {
                 $ifIndex = $this->ifIndexFromBridgePort($baseport);
@@ -163,6 +165,16 @@ trait QBridgeMib
         }
 
         return $ports;
+    }
+
+    /**
+     * Bridge ports of a Q-BRIDGE-MIB PortList, each bit is the dot1dBasePort of the same number
+     *
+     * @return int[]
+     */
+    protected function bridgePortsFromPortList(string $portList): array
+    {
+        return StringHelpers::bitsToIndices($portList);
     }
 
     private function discoverIeeeQBridgeMibPorts(): Collection
