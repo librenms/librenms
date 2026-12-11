@@ -131,7 +131,7 @@ class Updates extends BaseValidation
         $cmdoutput = array_values(array_diff($cmdoutput ?? [], $patchedFiles));
         if ($code !== 0 && ! empty($cmdoutput)) {
             // Check so it's not only plugins that "pests" the diff
-            if (! ($cmdoutput === ['composer.json', 'composer.lock'] && ComposerHelper::getPlugins())) {
+            if ($cmdoutput !== ['composer.json', 'composer.lock'] || ! ComposerHelper::getPlugins()) {
                 $result = ValidationResult::warn(
                     'Your local git contains modified files, this could prevent automatic updates.',
                     'If you do not need these changes, you can discard them with: lnms patch:remove --reset'
