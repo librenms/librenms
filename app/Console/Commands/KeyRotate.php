@@ -22,19 +22,11 @@ class KeyRotate extends LnmsCommand
      */
     protected $signature = 'key:rotate';
 
-    /**
-     * @var Encrypter
-     */
-    private $decrypt;
-    /**
-     * @var Encrypter
-     */
-    private $encrypt;
+    private ?Encrypter $decrypt = null;
+    private ?Encrypter $encrypt = null;
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {

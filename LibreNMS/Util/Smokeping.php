@@ -39,7 +39,7 @@ class Smokeping
     {
     }
 
-    public static function make(Device $device)
+    public static function make(Device $device): static
     {
         return new static($device);
     }
@@ -52,7 +52,7 @@ class Smokeping
                 foreach (array_diff(scandir($dir), ['.', '..']) as $file) {
                     if (stripos($file, '.rrd') !== false) {
                         if (str_contains($file, '~')) {
-                            [$target, $slave] = explode('~', (string) $this->filenameToHostname($file));
+                            [$target, $slave] = explode('~', $this->filenameToHostname($file));
                             $this->files['in'][$target][$slave] = $file;
                             $this->files['out'][$slave][$target] = $file;
                         } else {
@@ -75,13 +75,13 @@ class Smokeping
         return $this->getFiles();
     }
 
-    public function generateFileName($file = '')
+    public function generateFileName($file = ''): string
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             return LibrenmsConfig::get('smokeping.dir') . '/' . ($this->device->type ?: 'Ungrouped') . '/' . $file;
-        } else {
-            return LibrenmsConfig::get('smokeping.dir') . '/' . $file;
         }
+
+        return LibrenmsConfig::get('smokeping.dir') . '/' . $file;
     }
 
     /**
@@ -101,7 +101,7 @@ class Smokeping
         return str_starts_with($path, $rrd_dir) ? substr($path, strlen($rrd_dir)) : $path;
     }
 
-    public function otherGraphs($direction)
+    public function otherGraphs($direction): array
     {
         $remote = $direction == 'in' ? 'src' : 'dest';
         $data = [];
@@ -127,22 +127,22 @@ class Smokeping
         return $data;
     }
 
-    public function hasGraphs()
+    public function hasGraphs(): bool
     {
         return $this->hasInGraph() || $this->hasOutGraph();
     }
 
-    public function hasInGraph()
+    public function hasInGraph(): bool
     {
         return ! empty($this->getFiles()['in'][$this->device->hostname]);
     }
 
-    public function hasOutGraph()
+    public function hasOutGraph(): bool
     {
         return ! empty($this->getFiles()['out'][$this->device->hostname]);
     }
 
-    private function filenameToHostname($name)
+    private function filenameToHostname(string $name): string
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             $name = str_replace('_', '.', $name);

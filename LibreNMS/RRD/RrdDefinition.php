@@ -31,9 +31,9 @@ use LibreNMS\Exceptions\InvalidRrdTypeException;
 
 class RrdDefinition implements \Stringable
 {
-    private static $types = ['GAUGE', 'DERIVE', 'COUNTER', 'ABSOLUTE', 'DCOUNTER', 'DDERIVE'];
-    private $dataSets = [];
-    private $skipNameCheck = false;
+    private static array $types = ['GAUGE', 'DERIVE', 'COUNTER', 'ABSOLUTE', 'DCOUNTER', 'DDERIVE'];
+    private array $dataSets = [];
+    private bool $skipNameCheck = false;
     private ?int $step = null;
     /** @var string[]|null */
     private ?array $rras = null;
@@ -41,7 +41,7 @@ class RrdDefinition implements \Stringable
     /**
      * Make a new empty RrdDefinition
      */
-    public static function make()
+    public static function make(): self
     {
         return new self();
     }
@@ -92,9 +92,8 @@ class RrdDefinition implements \Stringable
      * @param  int  $heartbeat  Heartbeat for this dataset. Uses the global setting if null.
      * @param  string  $source_ds  Dataset to copy data from an existing rrd file
      * @param  RrdPath|null  $source_file  File to copy data from (may be ommitted copy from the current file)
-     * @return RrdDefinition
      */
-    public function addDataset($name, $type, $min = null, $max = null, $heartbeat = null, $source_ds = null, $source_file = null)
+    public function addDataset($name, $type, $min = null, $max = null, $heartbeat = null, $source_ds = null, $source_file = null): static
     {
         if (empty($name)) {
             d_echo('DS must be set to a non-empty string.');
@@ -151,13 +150,7 @@ class RrdDefinition implements \Stringable
      */
     public function hasSources(): bool
     {
-        foreach ($this->dataSets as $ds) {
-            if ($ds['source_ds'] && $ds['source_file']) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->dataSets, fn ($ds): bool => $ds['source_ds'] && $ds['source_file']);
     }
 
     /**
@@ -189,16 +182,15 @@ class RrdDefinition implements \Stringable
             $values[$this->escapeName($name)] = $value;
         }
 
-        return array_map(fn ($ds) => $values[$ds] ?? null, array_keys($this->dataSets));
+        return array_map(fn (int|string $ds) => $values[$ds] ?? null, array_keys($this->dataSets));
     }
 
     /**
      * Check if the give dataset name is valid for this definition
      *
      * @param  string  $name
-     * @return bool
      */
-    public function isValidDataset($name)
+    public function isValidDataset($name): bool
     {
         return $this->skipNameCheck || isset($this->dataSets[$this->escapeName($name)]);
     }
@@ -209,7 +201,7 @@ class RrdDefinition implements \Stringable
      *
      * @return $this
      */
-    public function disableNameChecking()
+    public function disableNameChecking(): static
     {
         $this->skipNameCheck = true;
 
@@ -225,7 +217,7 @@ class RrdDefinition implements \Stringable
             return '';
         }
 
-        if ($file === null) {
+        if (! $file instanceof RrdPath) {
             return '=' . $ds;
         }
 
@@ -256,9 +248,8 @@ class RrdDefinition implements \Stringable
      * Remove all invalid characters from the name and truncate to 19 characters.
      *
      * @param  string  $name
-     * @return string
      */
-    private function escapeName($name)
+    private function escapeName($name): string
     {
         $name = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
 

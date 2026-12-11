@@ -95,12 +95,12 @@ readonly class BuildPollingMethodCandidates
 
         /** @var array<int, int> $defaultSecretIds */
         $defaultSecretIds = (array) LibrenmsConfig::get($config, []);
-        $secretTypes = $deviceMethod->defaultSecretType ? [$deviceMethod->defaultSecretType] : $this->pollingMethods->get($deviceMethod->method_type)->secretTypes();
+        $secretTypes = $deviceMethod->defaultSecretType instanceof SecretType ? [$deviceMethod->defaultSecretType] : $this->pollingMethods->get($deviceMethod->method_type)->secretTypes();
 
         return Secret::whereIn('secret_type', $secretTypes)
             ->whereIn('id', $defaultSecretIds)
             ->get()
-            ->sortBy(fn (Secret $secret) => array_search($secret->id, $defaultSecretIds))
+            ->sortBy(fn (Secret $secret): int|false => array_search($secret->id, $defaultSecretIds))
             ->values();
     }
 

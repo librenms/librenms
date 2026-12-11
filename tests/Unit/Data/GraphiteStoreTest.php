@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GraphiteStoreTest.php
  *
@@ -70,7 +72,7 @@ final class GraphiteStoreTest extends TestCase
 
     public function testSocketWriteError(): void
     {
-        $mockSocket = \Mockery::mock(\Socket\Raw\Socket::class);
+        $mockSocket = \Mockery::mock(Socket::class);
         $graphite = $this->mockGraphite($mockSocket);
 
         $mockSocket->shouldReceive('write')
@@ -81,7 +83,7 @@ final class GraphiteStoreTest extends TestCase
 
     public function testSimpleWrite(): void
     {
-        $mockSocket = \Mockery::mock(\Socket\Raw\Socket::class);
+        $mockSocket = \Mockery::mock(Socket::class);
         $graphite = $this->mockGraphite($mockSocket);
 
         $measurement = 'testmeasure';
@@ -98,7 +100,7 @@ final class GraphiteStoreTest extends TestCase
 
     public function testMetricsAreNamedAfterTheirIdentity(): void
     {
-        $mockSocket = \Mockery::mock(\Socket\Raw\Socket::class);
+        $mockSocket = \Mockery::mock(Socket::class);
         $graphite = $this->mockGraphite($mockSocket);
 
         foreach ([100, 101] as $id) {

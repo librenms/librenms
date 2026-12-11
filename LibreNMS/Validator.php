@@ -71,7 +71,7 @@ class Validator
      */
     public function getValidationGroups(): array
     {
-        return array_map(fn (ValidationGroup $validator) => $validator->isDefault(), $this->validation_groups);
+        return array_map(fn (ValidationGroup $validator): bool => $validator->isDefault(), $this->validation_groups);
     }
 
     /**
@@ -113,8 +113,6 @@ class Validator
 
     /**
      * Get the overall status of a validation group.
-     *
-     * @param  string  $validation_group
      */
     public function getGroupStatus(string $validation_group): int
     {
@@ -140,7 +138,6 @@ class Validator
     /**
      * Get the ValidationResults for a specific validation group.
      *
-     * @param  string|null  $validation_group
      * @return ValidationResult[]
      */
     public function getResults(?string $validation_group = null): array
@@ -190,7 +187,6 @@ class Validator
      * Submit a validation result.
      * This allows customizing ValidationResults before submitting.
      *
-     * @param  ValidationResult  $result
      * @param  string|null  $group  manually specify the group, otherwise this will be inferred from the callers class name
      */
     public function result(ValidationResult $result, ?string $group = null): void
@@ -213,8 +209,6 @@ class Validator
     /**
      * Submit an ok validation result.
      *
-     * @param  string  $message
-     * @param  string|null  $fix
      * @param  string|null  $group  manually specify the group, otherwise this will be inferred from the callers class name
      */
     public function ok(string $message, ?string $fix = null, ?string $group = null): void
@@ -225,8 +219,6 @@ class Validator
     /**
      * Submit a warning validation result.
      *
-     * @param  string  $message
-     * @param  string|null  $fix
      * @param  string|null  $group  manually specify the group, otherwise this will be inferred from the callers class name
      */
     public function warn(string $message, ?string $fix = null, ?string $group = null): void
@@ -237,8 +229,6 @@ class Validator
     /**
      * Submit a failed validation result.
      *
-     * @param  string  $message
-     * @param  string|null  $fix
      * @param  string|null  $group  manually specify the group, otherwise this will be inferred from the callers class name
      */
     public function fail(string $message, ?string $fix = null, ?string $group = null): void
@@ -249,7 +239,6 @@ class Validator
     /**
      * Submit an informational validation result.
      *
-     * @param  string  $message
      * @param  string|null  $group  manually specify the group, otherwise this will be inferred from the callers class name
      */
     public function info(string $message, ?string $group = null): void
@@ -307,7 +296,7 @@ class Validator
 
     public function toArray(): array
     {
-        return array_map(function (array $results, string $group) {
+        return array_map(function (array $results, string $group): array {
             $groupStatus = $this->getGroupStatus($group);
 
             return [
@@ -315,7 +304,7 @@ class Validator
                 'name' => ucfirst($group),
                 'status' => $groupStatus,
                 'statusText' => $this->getStatusText($groupStatus),
-                'results' => array_map(fn (ValidationResult $result) => $result->toArray(), $results),
+                'results' => array_map(fn (ValidationResult $result): array => $result->toArray(), $results),
             ];
         }, $this->getAllResults(), array_keys($this->getAllResults()));
     }

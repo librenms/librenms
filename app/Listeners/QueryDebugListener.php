@@ -10,8 +10,6 @@ class QueryDebugListener
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -20,8 +18,6 @@ class QueryDebugListener
 
     /**
      * Handle the event.
-     *
-     * @param  QueryExecuted  $query
      */
     public function handle(QueryExecuted $query): void
     {

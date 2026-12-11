@@ -166,7 +166,7 @@ class Port
     private function cachePort(int $port_id): void
     {
         // save work if port_id is invalid
-        if ($port_id == 0) {
+        if ($port_id === 0) {
             $this->ports[0] = null;
 
             return;

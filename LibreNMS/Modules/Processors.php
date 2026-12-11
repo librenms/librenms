@@ -30,6 +30,9 @@ class Processors implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -40,7 +43,7 @@ class Processors implements Module
      */
     public function discover(OS $os): void
     {
-        $processors = $os->discoverProcessors()->filter(function (Processor $processor) {
+        $processors = $os->discoverProcessors()->filter(function (Processor $processor): bool {
             if ($processor->processor_usage !== null) {
                 return true;
             }
@@ -66,7 +69,7 @@ class Processors implements Module
             return;
         }
 
-        $processors->each(fn (Processor $p) => $p->processor_usage = null);
+        $processors->each(fn (Processor $p): null => $p->processor_usage = null);
 
         if ($os instanceof ProcessorPolling) {
             $processors = $os->pollProcessors($processors);
@@ -119,7 +122,7 @@ class Processors implements Module
     {
         return [
             'processors' => $device->processors()->get()
-                ->sort(fn (Processor $a, Processor $b) => strcmp($a->processor_type, $b->processor_type) ?: strnatcmp($a->processor_index, $b->processor_index))
+                ->sort(fn (Processor $a, Processor $b): int => strcmp($a->processor_type, $b->processor_type) ?: strnatcmp($a->processor_index, $b->processor_index))
                 ->values()
                 ->makeHidden(['device_id', 'processor_id', 'processor_perc_warn_custom']),
         ];

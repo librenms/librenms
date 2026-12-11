@@ -48,7 +48,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
         }
 
         // cannot write to bootstrap directory
-        if ($exception instanceof \Exception && $exception->getMessage() == 'The bootstrap/cache directory must be present and writable.') {
+        if ($exception instanceof \Exception && $exception->getMessage() === 'The bootstrap/cache directory must be present and writable.') {
             return new static();
         }
 
@@ -78,6 +78,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
 
     /**
      * @param  string  $log_file
+     * @return string[]
      */
     private function generateCommands($log_file): array
     {
@@ -102,7 +103,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
             LibrenmsConfig::get('rrd_dir', base_path('rrd')),
         ];
 
-        $mk_dirs = array_filter($mkdirs, fn ($file) => ! file_exists($file));
+        $mk_dirs = array_filter($mkdirs, fn ($file): bool => ! file_exists($file));
 
         if (! empty($mk_dirs)) {
             $commands[] = 'sudo mkdir -p ' . implode(' ', $mk_dirs);

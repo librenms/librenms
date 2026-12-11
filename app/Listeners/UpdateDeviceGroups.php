@@ -11,8 +11,6 @@ class UpdateDeviceGroups
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -21,8 +19,6 @@ class UpdateDeviceGroups
 
     /**
      * Handle the event.
-     *
-     * @param  DevicePolled  $event
      */
     public function handle(DevicePolled $event): void
     {

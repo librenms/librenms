@@ -101,7 +101,6 @@ class LegacyUserProvider implements UserProvider
     /**
      * Update the "remember me" token for the given user in storage.
      *
-     * @param  Authenticatable  $user
      * @param  string  $token
      */
     public function updateRememberToken(Authenticatable $user, $token): void
@@ -117,8 +116,6 @@ class LegacyUserProvider implements UserProvider
     /**
      * Validate a user against the given credentials.
      *
-     * @param  Authenticatable  $user
-     * @param  array  $credentials
      * @return bool
      */
     public function validateCredentials(Authenticatable $user, array $credentials)
@@ -165,7 +162,6 @@ class LegacyUserProvider implements UserProvider
     /**
      * Retrieve a user by the given credentials.
      *
-     * @param  array  $credentials
      * @return Authenticatable|null
      */
     public function retrieveByCredentials(array $credentials)
@@ -223,7 +219,7 @@ class LegacyUserProvider implements UserProvider
         unset($new_user['user_id']);
 
         // remove null fields
-        $new_user = array_filter($new_user, fn ($var) => ! is_null($var));
+        $new_user = array_filter($new_user, fn ($var): bool => ! is_null($var));
 
         // always create an entry in the users table, but separate by type
         // look up the username the authorizer resolved, it can differ from the login (http_auth_guest)
@@ -246,7 +242,7 @@ class LegacyUserProvider implements UserProvider
     /**
      * @inheritDoc
      */
-    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false)
+    public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false): void
     {
         // TODO: NEEDS TO BE VERIFIED CORRECT SOLUTION
         if (! $user instanceof User || ! isset($credentials['password']) || empty($user->getAuthPassword())) {

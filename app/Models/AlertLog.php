@@ -51,7 +51,7 @@ class AlertLog extends DeviceRelatedModel
      */
     protected static function filterStates(): array
     {
-        return array_map(fn (AlertLogState $state) => [$state->value, $state->label()], [
+        return array_map(fn (AlertLogState $state): array => [$state->value, $state->label()], [
             'ok' => AlertLogState::Clear,
             'alerted' => AlertLogState::Active,
             'acknowledged' => AlertLogState::Acknowledged,
@@ -80,7 +80,7 @@ class AlertLog extends DeviceRelatedModel
             ->toBase()
             ->get();
 
-        $items = $stats->map(fn ($row) => [
+        $items = $stats->map(fn ($row): array => [
             'x' => (string) $row->date,
             'y' => (int) $row->total,
             'group' => (string) $row->severity,
