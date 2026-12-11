@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Bytes';
 $descr = 'Mean Size';
 $ds = 'mean_size';

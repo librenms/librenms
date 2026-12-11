@@ -37,8 +37,7 @@ class Git
 {
     use RuntimeClassCache;
 
-    /** @var string */
-    private $install_dir;
+    private string|bool $install_dir;
 
     public function __construct(int $cache = 0)
     {
@@ -60,29 +59,29 @@ class Git
 
     public function isAvailable(): bool
     {
-        return $this->cacheGet('isAvailable', fn () => $this->repoPresent() && $this->binaryExists());
+        return $this->cacheGet('isAvailable', fn (): bool => $this->repoPresent() && $this->binaryExists());
     }
 
     public function repoPresent(): bool
     {
-        return $this->cacheGet('repoPresent', fn () => is_dir("$this->install_dir/.git"));
+        return $this->cacheGet('repoPresent', fn (): bool => is_dir("$this->install_dir/.git"));
     }
 
     public function binaryExists(): bool
     {
-        return $this->cacheGet('binaryExists', fn () => $this->run('version', [])->isSuccessful());
+        return $this->cacheGet('binaryExists', fn (): bool => $this->run('version', [])->isSuccessful());
     }
 
     public function tag(): string
     {
-        return $this->cacheGet('tag', fn () => $this->isAvailable()
+        return $this->cacheGet('tag', fn (): string => $this->isAvailable()
             ? rtrim($this->run('describe', ['--tags'])->getOutput())
             : '');
     }
 
     public function shortTag(): string
     {
-        return $this->cacheGet('shortTag', fn () => $this->isAvailable()
+        return $this->cacheGet('shortTag', fn (): string => $this->isAvailable()
             ? rtrim($this->run('describe', ['--tags', '--abbrev=0'])->getOutput())
             : '');
     }
@@ -108,7 +107,7 @@ class Git
      */
     public function branch(): string
     {
-        return $this->cacheGet('branch', fn () => $this->isAvailable()
+        return $this->cacheGet('branch', fn (): string => $this->isAvailable()
             ? rtrim($this->run('rev-parse', ['--abbrev-ref', 'HEAD'])->getOutput())
             : '');
     }
@@ -118,7 +117,7 @@ class Git
      */
     public function hasChanges(): bool
     {
-        return $this->cacheGet('hasChanges', fn () => $this->isAvailable() && ! $this->run('diff-index', ['--quiet', 'HEAD'])->isSuccessful());
+        return $this->cacheGet('hasChanges', fn (): bool => $this->isAvailable() && ! $this->run('diff-index', ['--quiet', 'HEAD'])->isSuccessful());
     }
 
     /**
@@ -126,7 +125,7 @@ class Git
      */
     public function isOfficialCommits(): bool
     {
-        return $this->cacheGet('isOfficialCommits', function () {
+        return $this->cacheGet('isOfficialCommits', function (): bool {
             if (! $this->isAvailable()) {
                 return false;
             }
@@ -142,21 +141,21 @@ class Git
      */
     public function remoteUrl(): string
     {
-        return $this->cacheGet('remoteUrl', fn () => $this->isAvailable()
+        return $this->cacheGet('remoteUrl', fn (): string => $this->isAvailable()
             ? rtrim($this->run('remote', ['get-url', 'origin'])->getOutput())
             : '');
     }
 
     public function message(): string
     {
-        return $this->cacheGet('remoteUrl', fn () => $this->isAvailable()
+        return $this->cacheGet('remoteUrl', fn (): string => $this->isAvailable()
             ? rtrim($this->run('log', ['--pretty=format:%s', '-n', '1'])->getOutput())
             : '');
     }
 
     public function log(int $lines = 10): string
     {
-        return $this->cacheGet('changelog' . $lines, fn () => $this->isAvailable()
+        return $this->cacheGet('changelog' . $lines, fn (): string => $this->isAvailable()
             ? rtrim($this->run('log', ['-' . $lines])->getOutput())
             : '');
     }
@@ -174,7 +173,7 @@ class Git
      */
     private function remoteCommit(): array
     {
-        return $this->cacheGet('remoteCommit', function () {
+        return $this->cacheGet('remoteCommit', function (): array {
             if ($this->isAvailable()) {
                 try {
                     return (array) Http::client()->get(LibrenmsConfig::get('github_api') . 'commits/master')->json();
@@ -188,7 +187,7 @@ class Git
 
     private function headCommit(): array
     {
-        return $this->cacheGet('headCommit', function () {
+        return $this->cacheGet('headCommit', function (): array {
             if (! $this->isAvailable()) {
                 return [];
             }
@@ -207,7 +206,7 @@ class Git
 
     private function run(string $command, array $options): Process
     {
-        $version_process = new Process(array_merge(['git', $command], $options), $this->install_dir);
+        $version_process = new Process(array_merge([resolve(Binaries::class)->path('git'), $command], $options), $this->install_dir);
         $version_process->run();
 
         return $version_process;

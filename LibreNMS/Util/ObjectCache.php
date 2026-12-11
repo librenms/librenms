@@ -41,12 +41,15 @@ use App\Models\Pseudowire;
 use App\Models\Sensor;
 use App\Models\Service;
 use App\Models\Vrf;
+use App\Models\WirelessSensor;
 use Cache;
-use LibreNMS\Enum\Sensor as SensorEnum;
+use Closure;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\WirelessSensorType;
 
 class ObjectCache
 {
-    private static $cache_time = 300;
+    private static int $cache_time = 300;
 
     public static function applications()
     {
@@ -68,14 +71,14 @@ class ObjectCache
 
     public static function routing()
     {
-        return Cache::remember('ObjectCache:routing_counts:' . auth()->id(), self::$cache_time, function () {
+        return Cache::remember('ObjectCache:routing_counts:' . auth()->id(), self::$cache_time, function (): array {
             $user = auth()->user(); /** @var \App\Models\User $user */
 
             return [
                 'vrf' => Vrf::hasAccess($user)->count(),
                 'mpls' => Mpls::hasAccess($user)->count(),
-                'ospf' => OspfInstance::hasAccess($user)->count(),
-                'ospfv3' => Ospfv3Instance::hasAccess($user)->count(),
+                'ospf' => OspfInstance::hasAccess($user)->where('ospfAdminStat', 'enabled')->count(),
+                'ospfv3' => Ospfv3Instance::hasAccess($user)->where('ospfv3AdminStatus', 'enabled')->count(),
                 'isis' => IsisAdjacency::hasAccess($user)->count(),
                 'cisco-otv' => Component::hasAccess($user)->where('type', 'Cisco-OTV')->count(),
                 'bgp' => BgpPeer::hasAccess($user)->count(),
@@ -86,7 +89,7 @@ class ObjectCache
 
     public static function sensors()
     {
-        return Cache::remember('ObjectCache:sensor_list:' . auth()->id(), self::$cache_time, function () {
+        return Cache::remember('ObjectCache:sensor_list:' . auth()->id(), self::$cache_time, function (): array {
             $user = auth()->user(); /** @var \App\Models\User $user */
             $sensor_classes = Sensor::hasAccess($user)->select('sensor_class')->distinct()->orderBy('sensor_class')->get();
 
@@ -107,7 +110,7 @@ class ObjectCache
 
                 $sensor_menu[$group][] = [
                     'class' => $class,
-                    'icon' => SensorEnum::from($class)->icon(),
+                    'icon' => SensorType::from($class)->icon(),
                     'descr' => $sensor_model->classDescr(),
                 ];
             }
@@ -129,130 +132,191 @@ class ObjectCache
     }
 
     /**
-     * @param  int  $device_id  device id of the device to get counts for, 0 means all
-     * @param  array  $fields  array of counts to get. Valid options: total, up, down, ignored, shutdown, disabled, deleted, errored, pseudowire
-     * @return mixed
+     * @return array<int, array{class: string, icon: string, descr: string}>
      */
-    public static function portCounts($fields = ['total'], $device_id = 0)
+    public static function wirelessSensors(): array
     {
-        $result = [];
-        foreach ($fields as $field) {
-            $result[$field] = self::getPortCount($field, $device_id);
-        }
+        $classes = Cache::remember('ObjectCache:wireless_sensor_list:' . auth()->id(), self::$cache_time, function (): array {
+            $user = auth()->user(); /** @var \App\Models\User $user */
+            $order = WirelessSensorType::values();
 
-        return $result;
+            return WirelessSensor::hasAccess($user)
+                ->groupBy('sensor_class')
+                ->get(['sensor_class'])
+                ->sortBy(static function (WirelessSensor $sensor) use ($order): int {
+                    $pos = array_search($sensor->sensor_class->value, $order, true);
+
+                    return $pos === false ? 100 : $pos;
+                })
+                ->map(static fn (WirelessSensor $sensor): string => $sensor->sensor_class->value)
+                ->values()
+                ->all();
+        });
+
+        return array_map(static fn (string $class): array => [
+            'class' => $class,
+            'icon' => WirelessSensorType::from($class)->icon(),
+            'descr' => __("wireless.$class.short"),
+        ], $classes);
     }
 
-    private static function getPortCount($field, $device_id)
+    /**
+     * @param  int  $device_id  device id of the device to get counts for, 0 means all
+     * @param  array  $fields  array of counts to get. Valid options: total, up, down, ignored, shutdown, disabled, deleted, errored, pseudowire
+     */
+    public static function portCounts($fields = ['total'], $device_id = 0): array
     {
-        return Cache::remember("ObjectCache:port_{$field}_count:$device_id:" . auth()->id(), self::$cache_time, function () use ($field, $device_id) {
-            $query = Port::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
-                $query->where('device_id', $device_id);
-            });
+        $userId = auth()->id();
 
-            return match ($field) {
-                'down' => $query->isDown()->count(),
-                'up' => $query->isUp()->count(),
-                'ignored' => $query->isIgnored()->count(),
-                'shutdown' => $query->isShutdown()->count(),
-                'disabled' => $query->isDisabled()->count(),
-                'deleted' => $query->isDeleted()->count(),
-                'errored' => $query->hasErrors()->count(),
-                'pseudowire' => Pseudowire::hasAccess(auth()->user())->count(),
-                default => $query->isNotDeleted()->count(),
-            };
+        return self::rememberMany(
+            $fields,
+            static fn (string $field): string => "ObjectCache:port_{$field}_count:$device_id:$userId",
+            static fn (string $field): int => self::computePortCount($field, $device_id),
+        );
+    }
+
+    private static function computePortCount(string $field, int $device_id): int
+    {
+        $query = Port::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
+            $query->where('device_id', $device_id);
         });
+
+        return match ($field) {
+            'down' => $query->isDown()->count(),
+            'up' => $query->isUp()->count(),
+            'ignored' => $query->isIgnored()->count(),
+            'shutdown' => $query->isShutdown()->count(),
+            'disabled' => $query->isDisabled()->count(),
+            'deleted' => $query->isDeleted()->count(),
+            'errored' => $query->hasErrors()->count(),
+            'pseudowire' => Pseudowire::hasAccess(auth()->user())->count(),
+            default => $query->isNotDeleted()->count(),
+        };
     }
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, up, down, ignored, disabled
-     * @return array
      */
-    public static function deviceCounts($fields = ['total'])
+    public static function deviceCounts($fields = ['total']): array
     {
-        $result = [];
-        foreach ($fields as $field) {
-            $result[$field] = self::getDeviceCount($field);
-        }
+        $userId = auth()->id();
 
-        return $result;
+        return self::rememberMany(
+            $fields,
+            static fn (string $field): string => "ObjectCache:device_{$field}_count:$userId",
+            static fn (string $field): int => self::computeDeviceCount($field),
+        );
     }
 
-    private static function getDeviceCount($field)
+    private static function computeDeviceCount(string $field): int
     {
-        return Cache::remember("ObjectCache:device_{$field}_count:" . auth()->id(), self::$cache_time, function () use ($field) {
-            $query = Device::hasAccess(auth()->user());
+        $query = Device::hasAccess(auth()->user());
 
-            return match ($field) {
-                'down' => $query->isDown()->count(),
-                'up' => $query->isUp()->count(),
-                'ignored' => $query->isIgnored()->count(),
-                'disabled' => $query->isDisabled()->count(),
-                'disable_notify' => $query->isDisableNotify()->count(),
-                default => $query->count(),
-            };
-        });
+        return match ($field) {
+            'down' => $query->isDown()->count(),
+            'up' => $query->isUp()->count(),
+            'ignored' => $query->isIgnored()->count(),
+            'disabled' => $query->isDisabled()->count(),
+            'disable_notify' => $query->isDisableNotify()->count(),
+            default => $query->count(),
+        };
     }
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, ok, warning, critical, ignored, disabled
-     * @return array
      */
-    public static function serviceCounts($fields = ['total'], $device_id = 0)
+    public static function serviceCounts($fields = ['total'], $device_id = 0): array
     {
-        $result = [];
-        foreach ($fields as $field) {
-            $result[$field] = self::getServiceCount($field, $device_id);
-        }
+        $userId = auth()->id();
 
-        return $result;
+        return self::rememberMany(
+            $fields,
+            static fn (string $field): string => "ObjectCache:service_{$field}_count:$device_id:$userId",
+            static fn (string $field): int => self::computeServiceCount($field, $device_id),
+        );
     }
 
-    private static function getServiceCount($field, $device_id)
+    private static function computeServiceCount(string $field, int $device_id): int
     {
-        return Cache::remember("ObjectCache:service_{$field}_count:$device_id:" . auth()->id(), self::$cache_time, function () use ($field, $device_id) {
-            $query = Service::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
-                $query->where('device_id', $device_id);
-            });
-
-            return match ($field) {
-                'ok' => $query->isOk()->count(),
-                'warning' => $query->isWarning()->count(),
-                'critical' => $query->isCritical()->count(),
-                'ignored' => $query->isIgnored()->count(),
-                'disabled' => $query->isDisabled()->count(),
-                default => $query->count(),
-            };
+        $query = Service::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
+            $query->where('device_id', $device_id);
         });
+
+        return match ($field) {
+            'ok' => $query->isOk()->count(),
+            'warning' => $query->isWarning()->count(),
+            'critical' => $query->isCritical()->count(),
+            'ignored' => $query->isIgnored()->count(),
+            'disabled' => $query->isDisabled()->count(),
+            default => $query->count(),
+        };
     }
 
     /**
      * @param  array  $fields  array of counts to get. Valid options: total, ok, critical, disable_notify
-     * @return array
      */
-    public static function sensorCounts($fields = ['total'], $device_id = 0)
+    public static function sensorCounts($fields = ['total'], $device_id = 0): array
     {
-        $result = [];
+        $userId = auth()->id();
+
+        return self::rememberMany(
+            $fields,
+            static fn (string $field): string => "ObjectCache:sensor_{$field}_count:$device_id:$userId",
+            static fn (string $field): int => self::computeSensorCount($field, $device_id),
+        );
+    }
+
+    private static function computeSensorCount(string $field, int $device_id): int
+    {
+        $query = Sensor::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
+            $query->where('device_id', $device_id);
+        });
+
+        return match ($field) {
+            'ok' => $query->count() - $query->isCritical()->count(),
+            'critical' => $query->isCritical()->count(),
+            'disable_notify' => $query->isDisabled()->count(),
+            default => $query->count(),
+        };
+    }
+
+    /**
+     * Fetch multiple cached count fields in a single Cache::many() call, computing and storing any misses.
+     *
+     * @param  array<int, string>  $fields
+     * @param  Closure(string): string  $keyFor
+     * @param  Closure(string): int  $compute
+     * @return array<string, int>
+     */
+    private static function rememberMany(array $fields, Closure $keyFor, Closure $compute): array
+    {
+        if ($fields === []) {
+            return [];
+        }
+
+        $keyMap = [];
         foreach ($fields as $field) {
-            $result[$field] = self::getSensorCount($field, $device_id);
+            $keyMap[$field] = $keyFor($field);
+        }
+
+        $cached = Cache::many(array_values($keyMap));
+        $result = [];
+        $toPut = [];
+
+        foreach ($keyMap as $field => $key) {
+            if (isset($cached[$key])) {
+                $result[$field] = $cached[$key];
+            } else {
+                $value = $compute($field);
+                $result[$field] = $value;
+                $toPut[$key] = $value;
+            }
+        }
+
+        if ($toPut !== []) {
+            Cache::putMany($toPut, self::$cache_time);
         }
 
         return $result;
-    }
-
-    private static function getSensorCount($field, $device_id)
-    {
-        return Cache::remember("ObjectCache:sensor_{$field}_count:$device_id:" . auth()->id(), self::$cache_time, function () use ($field, $device_id) {
-            $query = Sensor::hasAccess(auth()->user())->when($device_id, function ($query) use ($device_id): void {
-                $query->where('device_id', $device_id);
-            });
-
-            return match ($field) {
-                'ok' => $query->count() - $query->isCritical()->count(),
-                'critical' => $query->isCritical()->count(),
-                'disable_notify' => $query->isDisabled()->count(),
-                default => $query->count(),
-            };
-        });
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
 
@@ -8,7 +9,7 @@ $name = 'borgbackup';
 try {
     $returned = json_app_get($device, $name, 1);
 } catch (JsonAppException $e) {
-    echo PHP_EOL . $name . ':' . $e->getCode() . ':' . $e->getMessage() . PHP_EOL;
+    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
 
     update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
 
@@ -20,7 +21,7 @@ $metrics = [];
 $data = $returned['data'];
 
 // a basic sanity check
-if (! isset($data['mode']) && (strcmp((string) $data['mode'], 'single') == 0 || strcmp((string) $data['mode'], 'multi') == 0)) {
+if (! isset($data['mode']) && (strcmp((string) $data['mode'], 'single') === 0 || strcmp((string) $data['mode'], 'multi') === 0)) {
     d_echo('.data.mode is undef or not set to single or multi');
     update_application($app, 'Error', $metrics);
 
@@ -42,7 +43,7 @@ $rrd_def = RrdDefinition::make()
 //
 //
 // single mode is just processing the totals, outside of error checking
-if (strcmp((string) $data['mode'], 'single') == 0
+if (strcmp((string) $data['mode'], 'single') === 0
     && $data['totals']['errored'] > 0) {
     d_echo('Single mode and error set.');
     if (isset($data['repos']['single']['error'])
@@ -87,14 +88,14 @@ foreach ($total_vars as $to_total) {
 //
 //
 // only process repos for multi as total and repos are the same for single
-if (strcmp((string) $data['mode'], 'multi') == 0) {
+if (strcmp((string) $data['mode'], 'multi') === 0) {
     d_echo('Multi mode and starting processing repos');
 
     if (isset($data['repos'][$repo]['error'])
         && strcmp($data['repos'][$repo]['error'], '') !== 0) {
         $app_data['errored'][$repo] = $data['repos'][$repo]['error'];
     } elseif (isset($data['repos'][$repo]['error'])
-              && strcmp($data['repos'][$repo]['error'], '') == 0) {
+              && strcmp($data['repos'][$repo]['error'], '') === 0) {
         $app_data['errored'][$repo] = '';
     }
 
@@ -121,7 +122,7 @@ if (strcmp((string) $data['mode'], 'multi') == 0) {
             $app_data['errored'][$repo] = $data['repos'][$repo]['error'];
             $errored = 1;
         } elseif (isset($data['repos'][$repo]['error'])
-                  && strcmp($data['repos'][$repo]['error'], '') == 0) {
+                  && strcmp($data['repos'][$repo]['error'], '') === 0) {
             $app_data['errored'][$repo] = '.repos.' . $repo . '.error is set but blank';
             $errored = 1;
         }

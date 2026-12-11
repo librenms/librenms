@@ -8,32 +8,28 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('pollers', function (Blueprint $table) {
+        Schema::table('pollers', function (Blueprint $table): void {
             $table->longText('poller_details')->nullable()->after('time_taken');
         });
 
-        Schema::table('poller_cluster', function (Blueprint $table) {
+        Schema::table('poller_cluster', function (Blueprint $table): void {
             $table->longText('poller_details')->nullable()->after('poller_version');
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('pollers', function (Blueprint $table) {
+        Schema::table('pollers', function (Blueprint $table): void {
             $table->dropColumn('poller_details');
         });
 
-        Schema::table('poller_cluster', function (Blueprint $table) {
+        Schema::table('poller_cluster', function (Blueprint $table): void {
             $table->dropColumn('poller_details');
         });
     }

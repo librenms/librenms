@@ -24,7 +24,7 @@ include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
 
 $rrd_options[] = 'COMMENT:LTM Vitrual Servers       Now      Avg      Max\\n';
-$colours = array_merge(\App\Facades\LibrenmsConfig::get('graph_colours.mixed'), \App\Facades\LibrenmsConfig::get('graph_colours.manycolours'));
+$colours = array_merge(App\Facades\LibrenmsConfig::get('graph_colours.mixed'), App\Facades\LibrenmsConfig::get('graph_colours.manycolours'));
 $colcount = 0;
 $count = 0;
 

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Traits\CompletesDeviceArgument;
 use App\Console\DynamicInputOption;
 use App\Console\LnmsCommand;
 use App\Console\SyntheticDeviceField;
@@ -17,6 +18,8 @@ use Symfony\Component\Console\Input\InputOption;
 
 class ReportDevices extends LnmsCommand
 {
+    use CompletesDeviceArgument;
+
     protected $name = 'report:devices';
     const NONE_SEPERATOR = "\t";
 
@@ -57,7 +60,7 @@ class ReportDevices extends LnmsCommand
         }
 
         try {
-            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field) => $this->getField($field));
+            $fields = collect(explode(',', $this->option('fields')))->map(fn ($field): SyntheticDeviceField => $this->getField($field));
         } catch (\Exception $e) {
             $this->error($e->getMessage());
 
@@ -86,7 +89,7 @@ class ReportDevices extends LnmsCommand
         }
 
         // fetch data and call the toString method for each field.
-        return $query->get()->map(function (Device $device) use ($fields) {
+        return $query->get()->map(function (Device $device) use ($fields): array {
             $data = [];
             foreach ($fields as $field) {
                 $data[$field->name] = $field->toString($device);
@@ -137,10 +140,13 @@ class ReportDevices extends LnmsCommand
         return $relationships;
     }
 
+    /**
+     * @return array<string, SyntheticDeviceField>
+     */
     protected function getSyntheticFields(): array
     {
         return [
-            'displayName' => new SyntheticDeviceField('displayName', ['hostname', 'sysName', 'ip', 'display'], fn (Device $device) => $device->displayName(), headerName: 'display name'),
+            'displayName' => new SyntheticDeviceField('displayName', ['display'], fn (Device $device) => $device->display, headerName: 'display name'), // legacy alias
             'location' => new SyntheticDeviceField('location', ['location_id'], fn (Device $device) => $device->location->location, fn (Builder $q) => $q->with('location')),
             'os_text' => new SyntheticDeviceField('os_text', ['os'], fn (Device $device) => LibrenmsConfig::getOsSetting($device->os, 'text'), headerName: 'os text'),
         ];
@@ -197,10 +203,10 @@ class ReportDevices extends LnmsCommand
         if ($output == 'csv') {
             $out = fopen('php://output', 'w');
             if (! $this->option('no-header')) {
-                fputcsv($out, $headers);
+                fputcsv($out, $headers, escape: '\\');
             }
             foreach ($rows as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, $row, escape: '\\');
             }
             fclose($out);
 
@@ -257,18 +263,18 @@ class ReportDevices extends LnmsCommand
      */
     public function completeOptionValue(DynamicInputOption $option, string $current, ?InputInterface $input = null): ?Collection
     {
-        if ($option->getName() == 'fields') {
+        if ($option->getName() === 'fields') {
             return collect()
                 ->merge(Schema::getColumnListing('devices'))
                 ->merge(array_keys($this->getSyntheticFields()))
                 ->merge(Device::definedRelations())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
-        if ($option->getName() == 'relationships') {
+        if ($option->getName() === 'relationships') {
             return collect()
                 ->merge($this->getRelationships())
-                ->when($current, fn ($c) => $c->filter(fn ($i) => str_starts_with((string) $i, $current)));
+                ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
         return null;

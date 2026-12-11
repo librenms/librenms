@@ -12,7 +12,10 @@ class Fortiwlc extends OS implements
     WirelessClientsDiscovery,
     WirelessApCountDiscovery
 {
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.15983.1.1.3.1.13.11.0'; //MERU-GLOBAL-STATISTIC-MIB::mwSystemGeneralTotalWirelessStations.0
 
@@ -21,7 +24,10 @@ class Fortiwlc extends OS implements
         ];
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessApCount(): array
     {
         $oid = '.1.3.6.1.4.1.15983.1.1.3.1.13.9.0'; //MERU-GLOBAL-STATISTICS-MIB::mwSystemGeneralTotalOnlineAps.0
 
