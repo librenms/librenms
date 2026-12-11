@@ -43,7 +43,7 @@ class PortGroupPolicy
      */
     public function view(User $user, ?PortGroup $portGroup = null): bool
     {
-        if ($portGroup === null) {
+        if (! $portGroup instanceof PortGroup) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

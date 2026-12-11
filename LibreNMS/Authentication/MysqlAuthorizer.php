@@ -34,7 +34,7 @@ class MysqlAuthorizer extends AuthorizerBase
         return $this->fallback ? User::where('auth_type', 'mysql') : User::thisAuth();
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $username = $credentials['username'] ?? null;
         $password = $credentials['password'] ?? null;

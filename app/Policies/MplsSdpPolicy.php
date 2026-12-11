@@ -44,6 +44,6 @@ class MplsSdpPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mplsSdp === null || Permissions::canAccessDevice($mplsSdp->device_id, $user));
+            && (! $mplsSdp instanceof MplsSdp || Permissions::canAccessDevice($mplsSdp->device_id, $user));
     }
 }

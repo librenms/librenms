@@ -44,7 +44,7 @@ class PortsFdbPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portsFdb === null || Permissions::canAccessDevice($portsFdb->device_id, $user)
+            && (! $portsFdb instanceof PortsFdb || Permissions::canAccessDevice($portsFdb->device_id, $user)
                 || Permissions::canAccessPort($portsFdb->port_id, $user));
     }
 }

@@ -74,7 +74,7 @@ class DatabaseController extends InstallationController implements InstallerStep
         $messages = [];
         try {
             $conn = Eloquent::DB('setup');
-            $ok = $conn && ! is_null($conn->getPdo());
+            $ok = $conn instanceof \Illuminate\Database\Connection && ! is_null($conn->getPdo());
 
             // validate Database
             $validator = new Validator();

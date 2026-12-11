@@ -298,7 +298,7 @@ class Ceraos extends OS implements OSDiscovery, WirelessXpiDiscovery, WirelessFr
         return $sensors;
     }
 
-    private function fetchHardware()
+    private function fetchHardware(): string|false|null
     {
         $sysObjectID = $this->getDevice()->sysObjectID;
 

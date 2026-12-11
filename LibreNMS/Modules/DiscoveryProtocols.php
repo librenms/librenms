@@ -64,6 +64,9 @@ class DiscoveryProtocols implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -164,9 +167,9 @@ class DiscoveryProtocols implements Module
             return null;
         }
 
-        $remotePort = $remoteDevice ? $this->finder->findPort($neighbor, $remoteDevice) : null;
+        $remotePort = $remoteDevice instanceof Device ? $this->finder->findPort($neighbor, $remoteDevice) : null;
         $remoteHostname = $neighbor->sysName
-            ?: ($remoteDevice ? ($remoteDevice->sysName ?: $remoteDevice->hostname) : '')
+            ?: ($remoteDevice instanceof Device ? ($remoteDevice->sysName ?: $remoteDevice->hostname) : '')
             ?: $neighbor->sysDescr;
 
         if ($remoteHostname === '') {
@@ -276,7 +279,7 @@ class DiscoveryProtocols implements Module
             if ($ip === null
                 || $ip->inNetworks(LibrenmsConfig::get('autodiscovery.nets-exclude'))
                 || ! $ip->inNetworks(LibrenmsConfig::get('nets'))
-                || Device::findByIp((string) $ip) !== null) {
+                || Device::findByIp((string) $ip) instanceof Device) {
                 continue;
             }
 

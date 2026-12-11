@@ -38,7 +38,7 @@ class Ipv4NetworkPolicy
      */
     public function view(User $user, ?Ipv4Network $ipv4Network = null): bool
     {
-        if ($ipv4Network === null) {
+        if (! $ipv4Network instanceof Ipv4Network) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

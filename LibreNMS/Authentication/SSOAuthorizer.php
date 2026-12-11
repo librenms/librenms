@@ -108,8 +108,6 @@ class SSOAuthorizer extends MysqlAuthorizer
     /**
      * Checks to see if the connection originated from a trusted source address stored in the configuration.
      * Returns false if the connection is untrusted, true if the connection is trusted, and true if the trusted sources are not defined.
-     *
-     * @return bool
      */
     public function authSSOProxyTrusted(): bool
     {

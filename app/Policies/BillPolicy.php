@@ -47,7 +47,7 @@ class BillPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($bill === null || Permissions::canAccessBill($bill, $user));
+            && (! $bill instanceof Bill || Permissions::canAccessBill($bill, $user));
     }
 
     /**

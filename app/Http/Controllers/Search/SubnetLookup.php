@@ -50,7 +50,7 @@ readonly class SubnetLookup
 
     public function find(HostRecord $host, ?IP $searchedIp = null): HostSubnet
     {
-        $hostIps = collect($searchedIp === null ? $host->ips : [$searchedIp]);
+        $hostIps = collect(! $searchedIp instanceof IP ? $host->ips : [$searchedIp]);
         $ips = $hostIps
             ->reject(fn (IP $ip): bool => $ip->isLinkLocal()) // every interface has a link local subnet
             ->take(3)
@@ -262,7 +262,7 @@ readonly class SubnetLookup
         $closest = [];
         foreach ($this->addressesLike($ip)->whereIn('port_id', $portIds)->get() as $row) {
             $address = SubnetAddress::from($row);
-            if ($address === null || $address->ip->isLinkLocal() || $address->ip->compressed() === $ip->compressed() || ! $ip->inNetwork($address->cidr())) {
+            if (! $address instanceof SubnetAddress || $address->ip->isLinkLocal() || $address->ip->compressed() === $ip->compressed() || ! $ip->inNetwork($address->cidr())) {
                 continue;
             }
             $bits = $this->commonBits($ip, $address->ip);
@@ -295,7 +295,7 @@ readonly class SubnetLookup
 
         $inSubnet = $query->limit(50)->get()->toBase()
             ->map(SubnetAddress::from(...))
-            ->filter(fn (?SubnetAddress $address): bool => $address !== null && $address->ip->compressed() !== $ip->compressed() && $ip->inNetwork($address->cidr()))
+            ->filter(fn (?SubnetAddress $address): bool => $address instanceof SubnetAddress && $address->ip->compressed() !== $ip->compressed() && $ip->inNetwork($address->cidr()))
             ->values();
 
         // ordered by prefix, only the most specific subnet is the host's own

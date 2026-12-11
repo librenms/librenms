@@ -72,7 +72,7 @@ class AutoDiscoverDevice
             $target = $this->applyDomain(rtrim($target, '.'));
             $ip = gethostbyname($target);
 
-            if ($ip == $target) {
+            if ($ip === $target) {
                 Log::debug("Name lookup of $target failed");
                 Eventlog::log("$method discovery of $target failed - Check name lookup", $source, 'discovery', Severity::Error);
 
@@ -141,7 +141,7 @@ class AutoDiscoverDevice
 
         $full_host = "$hostname.$domain";
 
-        $resolves = gethostbyname($full_host) != $full_host || ! empty(rescue(fn () => dns_get_record($full_host), [], false));
+        $resolves = gethostbyname($full_host) !== $full_host || ! empty(rescue(fn (): array|false => dns_get_record($full_host), [], false));
 
         return $resolves ? $full_host : $hostname;
     }

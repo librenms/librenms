@@ -102,7 +102,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SnmpTranslatorInterface::class, NetSnmp::class);
         $this->app->bind(SnmpQueryInterface::class, SnmpQueryBuilder::class);
 
-        $this->app->singleton(RrdBackendInterface::class, function (Application $app) {
+        $this->app->singleton(RrdBackendInterface::class, function (Application $app): PhpRrd|Rrdtool {
             $rrdcached = LibrenmsConfig::get('rrdcached') ?: null;
 
             return LibrenmsConfig::get('rrd.backend') === 'php-rrd' ? new PhpRrd($rrdcached) : new Rrdtool($rrdcached, version: (string) LibrenmsConfig::get('rrdtool_version', '1.7.0'));
@@ -186,10 +186,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Horizon::auth(fn ($request): bool => Supervisors::supported() && Gate::check('worker.horizon', [$request->user()]));
-        ConsoleApplication::starting(fn (ConsoleApplication $artisan) => $artisan->addCommand($this->app->make(HorizonCommand::class)->setAliases(['worker'])));
+        ConsoleApplication::starting(fn (ConsoleApplication $artisan): ?\Symfony\Component\Console\Command\Command => $artisan->addCommand($this->app->make(HorizonCommand::class)->setAliases(['worker'])));
         MasterSupervisor::$nameResolver = fn (): string => Supervisors::masterBasename();
         Event::listen(CommandStarting::class, function (CommandStarting $event): void {
-            if ($event->command == 'horizon') {
+            if ($event->command === 'horizon') {
                 $this->app->make(Supervisors::class)->start();
             }
         });
@@ -263,7 +263,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function bootCustomValidators(): void
     {
-        Validator::extend('alpha_space', fn ($attribute, $value) => preg_match('/^[\w\s]+$/u', (string) $value));
+        Validator::extend('alpha_space', fn ($attribute, $value): int|false => preg_match('/^[\w\s]+$/u', (string) $value));
 
         Validator::extend('ip_or_hostname', function ($attribute, $value, $parameters, $validator) {
             // allow prefixes too
@@ -351,8 +351,8 @@ class AppServiceProvider extends ServiceProvider
             return (bool) ($accessToken->tokenable->enabled ?? false);
         });
 
-        Gate::define('admin', fn (User $user) => $user->hasRole('admin'));
-        Gate::define('global-read', fn (User $user) => $user->hasAnyRole('admin', 'global-read'));
-        Gate::define('demo', fn (User $user) => $user->hasRole('demo'));
+        Gate::define('admin', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('global-read', fn (User $user): bool => $user->hasAnyRole('admin', 'global-read'));
+        Gate::define('demo', fn (User $user): bool => $user->hasRole('demo'));
     }
 }

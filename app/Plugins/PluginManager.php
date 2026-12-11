@@ -39,7 +39,7 @@ class PluginManager implements PluginManagerInterface
 {
     /** @var Collection<string, Collection<int, array{plugin_name: string, instance: object}>> */
     private ?Collection $hooks = null;
-    /** @var Collection<string, \App\Models\Plugin> */
+    /** @var Collection<string, Plugin> */
     private $plugins;
 
     private array $validPlugins = [];
@@ -194,7 +194,7 @@ class PluginManager implements PluginManagerInterface
     }
 
     /**
-     * @return Collection<string, \App\Models\Plugin>
+     * @return Collection<string, Plugin>
      */
     protected function getPlugins(): Collection
     {
@@ -224,6 +224,9 @@ class PluginManager implements PluginManagerInterface
             ->filter(fn ($hook) => app()->call([$hook['instance'], 'authorize'], $this->fillArgs($args, $hook['plugin_name'])));
     }
 
+    /**
+     * @param  array<string, mixed>  $args
+     */
     protected function fillArgs(array $args, string $pluginName): array
     {
         if (isset($args['settings'])) {

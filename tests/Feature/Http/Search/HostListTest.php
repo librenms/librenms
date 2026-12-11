@@ -237,7 +237,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListIsAccepted(): void
     {
-        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 40)));
+        $list = implode(' ', array_map(fn (int $last): string => "192.0.2.$last", range(1, 40)));
         $this->assertGreaterThan(255, strlen($list));
 
         $this->results(['q' => $list])->assertJson(['mode' => 'list', 'total' => 40]);

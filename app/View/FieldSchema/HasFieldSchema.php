@@ -9,7 +9,7 @@ interface HasFieldSchema
     /**
      * Typed field definitions for this schema.
      *
-     * @return array<string, \App\View\FieldSchema\FieldDefinition>
+     * @return array<string, FieldDefinition>
      */
     public function fields(): array;
 

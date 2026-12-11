@@ -36,7 +36,7 @@ class DeviceGroupPolicy
      */
     public function view(User $user, ?DeviceGroup $deviceGroup = null): bool
     {
-        if ($deviceGroup === null) {
+        if (! $deviceGroup instanceof DeviceGroup) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

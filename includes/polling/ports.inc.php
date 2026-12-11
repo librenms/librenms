@@ -580,7 +580,7 @@ foreach ($ports as $port) {
         foreach ($data_oids as $oid) {
             $current_oid = $this_port[$oid] ?? null;
 
-            if ($oid == 'ifAlias') {
+            if ($oid === 'ifAlias') {
                 $ifAlias_override = DeviceCache::getPrimary()->getAttrib('ifName:' . $port['ifName']);
                 if ($ifAlias_override !== null) {
                     // handle legacy '1' setting, otherwise use value set by override
@@ -590,7 +590,7 @@ foreach ($ports as $port) {
                     $current_oid = $this_port['ifAlias'];
                 }
             }
-            if ($oid == 'ifSpeed') {
+            if ($oid === 'ifSpeed') {
                 $ifSpeed_override = DeviceCache::getPrimary()->getAttrib('ifSpeed:' . $port['ifName']);
                 $current_oid = $ifSpeed_override ?? $current_oid;
             }
@@ -603,7 +603,7 @@ foreach ($ports as $port) {
                 // if the value is different, update it
 
                 // rrdtune if needed
-                if ($oid == 'ifSpeed') {
+                if ($oid === 'ifSpeed') {
                     $port_tune = DeviceCache::getPrimary()->getAttrib('ifName_tune:' . $port['ifName']);
                     $device_tune = DeviceCache::getPrimary()->getAttrib('override_rrdtool_tune');
                     if ($port_tune == 'true' ||
@@ -622,7 +622,7 @@ foreach ($ports as $port) {
                     $port['update'][$oid . '_prev'] = $port[$oid];
                 }
 
-                if ($oid == 'ifSpeed') {
+                if ($oid === 'ifSpeed') {
                     $old = Number::formatSi($port[$oid], 2, 0, 'bps');
                     $new = Number::formatSi($current_oid, 2, 0, 'bps');
                 } else {
@@ -805,7 +805,7 @@ foreach ($ports as $port) {
             $fields['ifInBits_rate'] = $current_port_stats['ifInBits_rate'];
             $fields['ifOutBits_rate'] = $current_port_stats['ifOutBits_rate'];
 
-            $tune_limits = $tune_port ? \LibreNMS\RRD\PortRrd::tuneLimits((int) $this_port['ifSpeed']) : [];
+            $tune_limits = $tune_port ? LibreNMS\RRD\PortRrd::tuneLimits((int) $this_port['ifSpeed']) : [];
             if ($tune_limits !== [] && Rrd::tune($rrdfile, $tune_limits)) {
                 $tune_limits = [];
             }

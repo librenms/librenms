@@ -16,12 +16,12 @@ class LogController extends Controller
         $this->authorizeLogPage(Eventlog::class, $device);
 
         $request->validate([
-            ...($device ? ['port' => 'nullable|int'] : []),
+            ...($device instanceof Device ? ['port' => 'nullable|int'] : []),
             ...Eventlog::filterValidationRules(),
         ]);
 
         $filter = $request->array('filter');
-        if ($device && $request->filled('port')) {
+        if ($device instanceof Device && $request->filled('port')) {
             // Only an explicit query parameter overrides the port shortcut.
             parse_str($request->getQueryString() ?? '', $query);
             if (! array_key_exists('filter', $query)) {
@@ -29,7 +29,7 @@ class LogController extends Controller
             }
         }
 
-        return view($device ? 'device.tabs.logs.eventlog' : 'logs.eventlog', [
+        return view($device instanceof Device ? 'device.tabs.logs.eventlog' : 'logs.eventlog', [
             'device' => $device,
             'filter' => $filter,
             'filterFields' => Eventlog::filterFieldDefinitions($device),
@@ -46,10 +46,10 @@ class LogController extends Controller
             ...Syslog::filterValidationRules(),
         ]);
 
-        return view($device ? 'device.tabs.logs.syslog' : 'logs.syslog', [
+        return view($device instanceof Device ? 'device.tabs.logs.syslog' : 'logs.syslog', [
             'device' => $device,
             'filter' => $request->array('filter'),
-            'filterFields' => Syslog::filterFieldDefinitions(withDevice: $device === null),
+            'filterFields' => Syslog::filterFieldDefinitions(withDevice: ! $device instanceof Device),
             'from' => $request->string('from')->value(),
             'to' => $request->string('to')->value(),
         ]);

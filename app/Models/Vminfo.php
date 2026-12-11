@@ -174,7 +174,7 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Device, $this>
+     * @return HasOne<Device, $this>
      */
     public function parentDevice(): HasOne
     {

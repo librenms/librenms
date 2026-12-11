@@ -169,7 +169,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         return array_unique($roles);
     }
 
-    public function getUserid($username)
+    public function getUserid($username): string|int|null
     {
         $connection = $this->getConnection();
 

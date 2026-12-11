@@ -51,7 +51,7 @@ class Link extends BaseModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {
@@ -59,7 +59,7 @@ class Link extends BaseModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Port, $this>
+     * @return BelongsTo<Port, $this>
      */
     public function port(): BelongsTo
     {
@@ -67,7 +67,7 @@ class Link extends BaseModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Device, $this>
+     * @return HasOne<Device, $this>
      */
     public function remoteDevice(): HasOne
     {
@@ -75,7 +75,7 @@ class Link extends BaseModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Port, $this>
+     * @return HasOne<Port, $this>
      */
     public function remotePort(): HasOne
     {

@@ -55,6 +55,9 @@ abstract class BaseDatastore implements DatastoreContract
         $this->stats->record($stat);
     }
 
+    /**
+     * @param  array<string, mixed>  $meta
+     */
     protected function getDevice(array $meta): Device
     {
         if (isset($meta['device']) && $meta['device'] instanceof Device) {

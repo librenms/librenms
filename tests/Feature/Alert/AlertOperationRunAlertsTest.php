@@ -71,7 +71,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Segment should fire once, then be held off by its timer');
         $this->assertSame(
             ['api'],
-            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'The due segment\'s transport should be notified'
         );
 
@@ -102,7 +102,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertSame(
             ['mail'],
-            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'Only the segment whose timer is due should be notified'
         );
     }
@@ -120,7 +120,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertEqualsCanonicalizing(
             ['mail', 'slack'],
-            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'Both due segments should be notified in a single cycle'
         );
     }
@@ -152,7 +152,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -191,7 +191,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -222,7 +222,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -251,7 +251,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -314,7 +314,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $acked->save();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -361,7 +361,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->actingAs($admin);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -447,7 +447,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $a = Port::factory()->for($device)->create(['ifOperStatus' => 'down']);
         $b = Port::factory()->for($device)->create(['ifOperStatus' => 'up']);
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -544,7 +544,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -592,7 +592,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $alertRules->run();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -692,7 +692,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -766,7 +766,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -817,7 +817,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertFalse(AlertUtil::shouldSendRecovery($context['rule']->id, $context['device']->device_id));
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -866,7 +866,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -921,7 +921,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -969,7 +969,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $alertRules->run();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -1064,7 +1064,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Alert must fire as soon as parent recovers with child still down');
         $this->assertSame(
             ['api'],
-            array_map(static fn (array $t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'The correct transport should be notified on the first unsuppressed cycle'
         );
 
@@ -1116,7 +1116,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -1163,7 +1163,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
-        $this->assertSame(['api'], array_map(static fn (array $t) => $t['transport_type'], $captured[0]));
+        $this->assertSame(['api'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
 
         $captured = $this->runAlertsCapturing(2);
         $this->assertCount(0, $captured, 'The catch-up must only fire once');
@@ -1229,7 +1229,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(1, $captured);
-        $types = array_map(static fn (array $t) => $t['transport_type'], $captured[0]);
+        $types = array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]);
         sort($types);
         $this->assertSame(['api', 'mail'], $types, 'The missed step goes out together with the step that is due after the window');
     }
@@ -1302,7 +1302,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn (int $state): bool => $state === AlertState::RECOVERED),
             'A grouped rule must send exactly one recovery when the fault recovers after the alerts snapshot was loaded'
         );
         $this->assertDatabaseHas('alerts', [
@@ -1327,7 +1327,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state): bool => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn (int $state): bool => $state === AlertState::RECOVERED),
             'A per-entity rule must still send exactly one recovery'
         );
     }
@@ -1458,7 +1458,7 @@ final class AlertOperationRunAlertsTest extends TestCase
     {
         $captured = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
             $captured[] = $transports ?? [];
@@ -1525,7 +1525,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;

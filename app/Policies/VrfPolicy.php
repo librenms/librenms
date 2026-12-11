@@ -45,7 +45,7 @@ class VrfPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($vrf === null || Permissions::canAccessDevice($vrf->device_id, $user));
+            && (! $vrf instanceof Vrf || Permissions::canAccessDevice($vrf->device_id, $user));
     }
 
     /**

@@ -111,11 +111,12 @@ function snmp_get_multi($device, $oids, $options = '-OQUs', $mib = null, $mibdir
 
     return $array;
 }//end snmp_get_multi()
-
 /**
  * @deprecated Please use SnmpQuery instead
+ *
+ * @return mixed[]
  */
-function snmp_get_multi_oid($device, $oids, $options = '-OUQn', $mib = null, $mibdir = null)
+function snmp_get_multi_oid($device, $oids, $options = '-OUQn', $mib = null, $mibdir = null): array
 {
     $oid_limit = get_device_oid_limit($device);
 
@@ -167,7 +168,7 @@ function snmp_get_multi_oid($device, $oids, $options = '-OUQn', $mib = null, $mi
  *
  * @deprecated Please use SnmpQuery instead
  */
-function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null)
+function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null): false|string|null
 {
     if (strstr($oid, ' ')) {
         throw new Exception("snmp_get called for multiple OIDs: $oid");
@@ -203,7 +204,7 @@ function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null)
  *
  * @deprecated Please use SnmpQuery instead
  */
-function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = null)
+function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = null): false|string
 {
     $data = trim(snmp_exec('snmpgetnext', $oid, $options, $device, $mib, $mibdir), "\" \n\r");
 
@@ -220,7 +221,7 @@ function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = nul
 /**
  * @deprecated Please use SnmpQuery instead
  */
-function snmp_walk($device, $oid, $options = null, $mib = null, $mibdir = null)
+function snmp_walk($device, $oid, $options = null, $mib = null, $mibdir = null): string|array|false|null
 {
     $data = trim(snmp_exec('snmpwalk', $oid, $options, $device, $mib, $mibdir));
 
@@ -409,7 +410,7 @@ function snmpwalk_group($device, $oid, $mib = '', $depth = 1, $array = [], $mibd
  *
  * @deprecated Please use SnmpQuery instead
  */
-function snmpwalk_array_num($device, $oid, $indexes = 1)
+function snmpwalk_array_num($device, $oid, $indexes = 1): false|array|null
 {
     $array = [];
     $string = snmp_walk($device, $oid, '-Osqn');

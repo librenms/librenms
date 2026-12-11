@@ -45,7 +45,7 @@ class Stats
         if ($stats->isEnabled()) {
             Http::client()
                 ->asForm()
-                ->post(\App\Facades\LibrenmsConfig::get('callback_post'), [
+                ->post(LibrenmsConfig::get('callback_post'), [
                     'data' => json_encode($stats->collectData()),
                 ]);
         }
@@ -67,7 +67,7 @@ class Stats
 
         $response = Http::client()
             ->asForm()
-            ->post(\App\Facades\LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
+            ->post(LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
 
         if ($response->successful()) {
             Callback::where('name', 'uuid')->delete();
@@ -75,6 +75,9 @@ class Stats
         }
     }
 
+    /**
+     * @return array{uuid: string, data: array<string, Collection|array<int, array<string, mixed>>>, info: Collection}
+     */
     private function collectData(): array
     {
         return [
@@ -96,6 +99,9 @@ class Stats
         return $uuid;
     }
 
+    /**
+     * @return array<string, Collection|array<int, array<string, mixed>>>
+     */
     private function collectStats(): array
     {
         $version = Version::get();
@@ -233,7 +239,7 @@ class Stats
 
     /**
      * @param  string|int|float  $value
-     * @return array[]
+     * @return array<int, array<string, mixed>>
      */
     private function selectStatic($value, string $name = 'version'): array
     {

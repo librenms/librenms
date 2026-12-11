@@ -60,6 +60,9 @@ class Ospfv3 implements Module
         return ['ports', 'vrf'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -262,6 +265,9 @@ class Ospfv3 implements Module
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $ospf_nbr
+     */
     protected function parseNeighborAddress(array $ospf_nbr): IP|string
     {
         if (empty($ospf_nbr['ospfv3NbrAddress'])) {
@@ -306,6 +312,9 @@ class Ospfv3 implements Module
         return $ospf_area;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function createPort(int $ospfv3IfIndex, int $ospfv3IfInstId, Ospfv3Instance $instance, Collection $ospf_areas, array $data): Ospfv3Port
     {
         $ospf_port = new Ospfv3Port($data);

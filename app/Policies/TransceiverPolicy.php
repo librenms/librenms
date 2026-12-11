@@ -44,7 +44,7 @@ class TransceiverPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($transceiver === null || Permissions::canAccessDevice($transceiver->device_id, $user)
+            && (! $transceiver instanceof Transceiver || Permissions::canAccessDevice($transceiver->device_id, $user)
                 || Permissions::canAccessPort($transceiver->port_id, $user));
     }
 }

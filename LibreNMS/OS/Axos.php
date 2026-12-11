@@ -51,7 +51,7 @@ class Axos extends OS implements OSDiscovery, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('Axos-Card-MIB::axosOltPonPortTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk('Axos-Card-MIB::axosOltPonPortTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             if (($data['Axos-Card-MIB::axosOltPonPortStatus'] ?? 0) == 0) {
                 return null;
             }
@@ -75,8 +75,8 @@ class Axos extends OS implements OSDiscovery, TransceiverDiscovery
         $inventory = new Collection;
         $physical_index = 1;
 
-        $physical_name = \SnmpQuery::hideMib()->mibs(['CALIX-PRODUCT-MIB'])->translate($this->getDevice()->sysObjectID);
-        $serial_number = \SnmpQuery::get('Axos-System-MIB::axosSystemChassisSerialNumber.0')->value();
+        $physical_name = SnmpQuery::hideMib()->mibs(['CALIX-PRODUCT-MIB'])->translate($this->getDevice()->sysObjectID);
+        $serial_number = SnmpQuery::get('Axos-System-MIB::axosSystemChassisSerialNumber.0')->value();
         $inventory->push(new EntPhysical([
             'entPhysicalIndex' => $physical_index++,
             'entPhysicalDescr' => $physical_name,
@@ -89,7 +89,7 @@ class Axos extends OS implements OSDiscovery, TransceiverDiscovery
             'entPhysicalIsFRU' => 'false',
         ]));
 
-        $cards = \SnmpQuery::enumStrings()->walk('Axos-Card-MIB::axosCardTable')->table(2);
+        $cards = SnmpQuery::enumStrings()->walk('Axos-Card-MIB::axosCardTable')->table(2);
         foreach ($cards as $shelf => $shelf_cards) {
             $shelf_index = $shelf * 100;
             $inventory->push(new EntPhysical([

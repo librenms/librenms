@@ -48,7 +48,7 @@ readonly class SyntheticDeviceField
 
     public function modifyQuery(Builder $query): Builder
     {
-        if ($this->modifyQuery instanceof \Closure) {
+        if ($this->modifyQuery instanceof Closure) {
             return call_user_func($this->modifyQuery, $query);
         }
 
@@ -57,7 +57,7 @@ readonly class SyntheticDeviceField
 
     public function toString(Device $device): string
     {
-        if ($this->displayFunction instanceof \Closure) {
+        if ($this->displayFunction instanceof Closure) {
             return (string) call_user_func($this->displayFunction, $device);
         }
 

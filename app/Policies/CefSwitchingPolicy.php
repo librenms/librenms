@@ -44,6 +44,6 @@ class CefSwitchingPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($cefSwitching === null || Permissions::canAccessDevice($cefSwitching->device_id, $user));
+            && (! $cefSwitching instanceof CefSwitching || Permissions::canAccessDevice($cefSwitching->device_id, $user));
     }
 }

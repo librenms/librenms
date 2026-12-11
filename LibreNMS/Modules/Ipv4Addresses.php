@@ -57,6 +57,9 @@ class Ipv4Addresses implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -92,19 +95,19 @@ class Ipv4Addresses implements Module
             $context = trim(str_replace('"', '', $data->context_name ?? ''));
             $prefix = trim($data->ipv4_prefixlen ?? '');
 
-            if ($prefix == 0 || $prefix == '0.0.0.0' || $prefix == '') {
+            if ($prefix == 0 || $prefix === '0.0.0.0' || $prefix === '') {
                 $prefix = IPv4::classfullNetmaskFromRfc($addr);
                 Log::info('Classfull netmask from RFC: ' . $addr . ' - ' . $prefix);
             }
 
-            if (empty($addr) || $addr == '0.0.0.0' || $prefix == '') { // invalid address or prefix
+            if (empty($addr) || $addr === '0.0.0.0' || $prefix === '') { // invalid address or prefix
                 Log::info('Invalid data: ' . $addr . ' / ' . $prefix);
 
                 return null;
             }
 
             try {
-                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $prefix, $tmp); // is it netmask or cidr?
+                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', $prefix, $tmp); // is it netmask or cidr?
                 $pfxLen = (empty($tmp[1])) ? intval($prefix) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug($addr . ' - ' . $pfxLen);
                 $tst = new IPv4($addr . '/' . $pfxLen);
@@ -193,7 +196,7 @@ class Ipv4Addresses implements Module
         foreach ($device->getVrfContexts() as $context_name) {
             $ips = $ips->merge(SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
                 ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
-            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device) {
+            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
                 //on some devices, ipAddr is broken, so use ipAdEntAddr as primary
                 $entAddr = $data['ipAdEntAddr'] ?? '';
                 $addr = (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $entAddr, $tmp)) ? $entAddr : $ipAddr;

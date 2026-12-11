@@ -83,6 +83,6 @@ readonly class HostLocation
      */
     public static function describePort(?Port $port): ?string
     {
-        return $port instanceof Port && $port->getDescription() != $port->getLabel() ? $port->getDescription() : null;
+        return $port instanceof Port && $port->getDescription() !== $port->getLabel() ? $port->getDescription() : null;
     }
 }
