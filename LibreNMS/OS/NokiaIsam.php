@@ -32,10 +32,11 @@ use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
+use LibreNMS\Interfaces\Polling\OspfContext;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
-class NokiaIsam extends Generic implements Ipv4AddressDiscovery
+class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
 {
     protected function discoverPortData(): array
     {
@@ -144,5 +145,10 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
         }
 
         return $ips->filter();
+    }
+
+    public function ospfContext(): string
+    {
+        return 'ihub';
     }
 }
