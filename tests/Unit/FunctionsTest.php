@@ -212,6 +212,10 @@ public function testNtronNt24kFirmwareGuard(): void
     $this->assertFalse(is_ntron_nt24k_v223([...$device, 'os' => 'other']));
 }
 
+    /**
+     * @param  array<string, int>  $attribs
+     * @return array<string, mixed>
+     */
     private function fakeDeviceWithAttribs(array $attribs): array
     {
         $device = new Device(['hostname' => 'test.example.com']);
