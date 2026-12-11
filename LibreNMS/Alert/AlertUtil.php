@@ -38,9 +38,9 @@ use App\Models\Processor;
 use App\Models\Sensor;
 use App\Models\User;
 use App\Models\WirelessSensor;
-use Illuminate\Database\Eloquent\Model;
 use DeviceCache;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\AlertRuleOperationPhase;
@@ -86,9 +86,9 @@ class AlertUtil
      */
     public static function extractIdFieldsForFault(array $element): array
     {
-        return array_filter(array_keys($element), fn ($key) =>
+        return array_filter(array_keys($element), fn (string $key): bool =>
             // Exclude location_id as it is not relevant for the comparison
-            ($key === 'id' || strpos((string) $key, '_id')) !== false && $key !== 'location_id');
+            ($key === 'id' || strpos($key, '_id')) && $key !== 'location_id');
     }
 
     /**
@@ -470,7 +470,7 @@ class AlertUtil
             $details['op_seg'] = [];
         }
 
-        $segmentData = $segments->map(static fn (AlertOperationSegment $segment) => [
+        $segmentData = $segments->map(static fn (AlertOperationSegment $segment): array => [
             'id' => (int) $segment->id,
             'escalation_step_from' => (int) $segment->escalation_step_from,
             'escalation_step_to' => $segment->escalation_step_to === null ? null : (int) $segment->escalation_step_to,
@@ -529,6 +529,27 @@ class AlertUtil
     }
 
     /**
+     * Filter segment ids down to the problem segments of the rule's current operation.
+     *
+     * @param  array<int, int>  $segmentIds
+     * @return array<int, int>
+     */
+    public static function currentProblemSegments(int $ruleId, array $segmentIds): array
+    {
+        $operationId = AlertRule::query()->whereKey($ruleId)->value('alert_operation_id');
+        if ($operationId === null || empty($segmentIds)) {
+            return [];
+        }
+
+        return AlertOperationSegment::where('alert_operation_id', $operationId)
+            ->where('operation_phase', AlertRuleOperationPhase::PROBLEM)
+            ->whereIn('id', array_map(intval(...), $segmentIds))
+            ->pluck('id')
+            ->map(intval(...))
+            ->all();
+    }
+
+    /**
      * Resolve the (deduplicated) transports for a set of operation segments, expanding groups.
      *
      * @param  array<int, int>  $segmentIds
@@ -563,7 +584,7 @@ class AlertUtil
             ->concat($group)
             ->unique('transport_id')
             ->values()
-            ->map(static fn ($row) => [
+            ->map(static fn ($row): array => [
                 'transport_id' => (int) $row->transport_id,
                 'transport_type' => (string) $row->transport_type,
                 'transport_name' => (string) $row->transport_name,
@@ -655,7 +676,7 @@ class AlertUtil
             // Keep result stable and prevent duplicates when the same transport appears via both mappings.
             ->unique('transport_id')
             ->values()
-            ->map(static fn ($row) => [
+            ->map(static fn ($row): array => [
                 'transport_id' => (int) $row->transport_id,
                 'transport_type' => (string) $row->transport_type,
                 'transport_name' => (string) $row->transport_name,
@@ -667,9 +688,8 @@ class AlertUtil
      * Find contacts for alert
      *
      * @param  array  $results  Rule-Result
-     * @return array
      */
-    public static function getContacts($results)
+    public static function getContacts($results): array
     {
         if (empty($results)) {
             return [];

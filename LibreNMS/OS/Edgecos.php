@@ -44,7 +44,7 @@ use SnmpQuery;
 
 class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, TransceiverDiscovery
 {
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mib = $this->findMib();
         $data = snmp_get_multi_oid($this->getDeviceArray(), ['memoryTotal.0', 'memoryFreed.0', 'memoryAllocated.0'], '-OUQs', $mib);
@@ -121,7 +121,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
      *
      * @return Collection<Processor>
      */
-    public function discoverProcessors(): \Illuminate\Support\Collection
+    public function discoverProcessors(): Collection
     {
         $device = $this->getDevice();
 
@@ -152,7 +152,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         }
 
         if (isset($oid)) {
-            $value = \SnmpQuery::get($oid)->value();
+            $value = SnmpQuery::get($oid)->value();
             if (is_numeric($value)) {
                 return collect([
                     new Processor([
@@ -178,7 +178,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     {
         $mib = $this->findMib();
 
-        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $distance = Number::cast($data['portMediaInfoLinklength'] ?? null);
             $wavelength = Number::cast($data['portMediaInfoWavelength'] ?? null);
 
@@ -203,8 +203,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     /**
      * discover transceiver sensors
-     *
-     * @return void
      */
     public function discoverTransceiverSensors($types = ['dbm', 'current', 'temperature', 'voltage']): void
     {
@@ -351,8 +349,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     /**
      * discover Power Status sensors
-     *
-     * @return void
      */
     public function discoverPowerStatus(): void
     {
@@ -407,8 +403,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     /**
      * discover Fan Status sensors
-     *
-     * @return void
      */
     public function discoverFanSensors($types = ['fanspeed', 'state']): void
     {
@@ -467,8 +461,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     /**
      * discover switch temperature sensors
-     *
-     * @return void
      */
     public function discoverSwitchTemperatureSensors(): void
     {

@@ -35,13 +35,13 @@ class HistorictransferGraph extends BillGraph
         }
 
         if ($imgtype === 'day') {
-            $graph_data['ticklabels'] = array_map(fn ($label) => $label ? date("j\nM", strtotime((string) $label)) : $label, $graph_data['ticklabels']);
+            $graph_data['ticklabels'] = array_map(fn ($label): string|array|false|int|float|null => $label ? date("j\nM", strtotime((string) $label)) : $label, $graph_data['ticklabels']);
         }
 
         $graph = $this->transferGraph($graph_data);
 
         $lineplot_allow = new LinePlot($graph_data['ave_data']);
-        $lineplot_allow->SetLegend('Average');
+        $lineplot_allow->SetLegend(__('graph.bill.average'));
         $lineplot_allow->SetColor('black');
         $lineplot_allow->SetWeight(1);
 

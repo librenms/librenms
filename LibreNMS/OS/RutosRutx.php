@@ -42,6 +42,9 @@ class RutosRutx extends OS implements
     WirelessSinrDiscovery,
     WirelessCellDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $data = SnmpQuery::cache()->walk('TELTONIKA-RUTX-MIB::modemTable')->table(1);
@@ -62,6 +65,9 @@ class RutosRutx extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrp(): array
     {
         $data = SnmpQuery::cache()->walk('TELTONIKA-RUTX-MIB::modemTable')->table(1);
@@ -82,6 +88,9 @@ class RutosRutx extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRsrq(): array
     {
         $data = SnmpQuery::cache()->walk('TELTONIKA-RUTX-MIB::modemTable')->table(1);
@@ -102,6 +111,9 @@ class RutosRutx extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSinr(): array
     {
         $data = SnmpQuery::cache()->walk('TELTONIKA-RUTX-MIB::modemTable')->table(1);
@@ -122,6 +134,9 @@ class RutosRutx extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessCell(): array
     {
         $data = SnmpQuery::cache()->walk('TELTONIKA-RUTX-MIB::modemTable')->table(1);

@@ -36,10 +36,12 @@ use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
+use LibreNMS\Exceptions\RrdUnknownException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Rewrite;
 use Log;
+use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 
 class Rrd extends BaseDatastore
 {
@@ -83,10 +85,6 @@ class Rrd extends BaseDatastore
         $device_model = $this->getDevice($meta);
 
         $rrd_name = $meta['rrd_name'] ?? $measurement;
-        if (! empty($meta['rrd_oldname'])) {
-            self::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
-        }
-
         $metric = $meta['metric'] ?? null;
         if ($metric instanceof MetricIdentity) {
             self::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
@@ -114,9 +112,22 @@ class Rrd extends BaseDatastore
         }
 
         try {
+            if (! empty($meta['rrd_oldname'])) {
+                self::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
+            }
+
             try {
                 $this->update($rrd, $values);
-            } catch (RrdNotFoundException) {
+            } catch (RrdException $e) {
+                // rrdcached can lose the stat errno while logging the failure.
+                if (! $e instanceof RrdNotFoundException && (
+                    ! isset($rrd_def)
+                    || ! preg_match('/^rrdcached@.+: stat failed with error 0\.?$/', $e->getMessage())
+                    || $this->checkRrdExists($rrd)
+                )) {
+                    throw $e;
+                }
+
                 if (isset($rrd_def)) {
                     $stat = Measurement::start('create');
                     $this->backend()->create($rrd, $rrd_def);
@@ -250,11 +261,10 @@ class Rrd extends BaseDatastore
                 Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
 
                 return true;
-            } else {
-                Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-                return false;
             }
+            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
+
+            return false;
         }
 
         // a remote rrdcached server cannot rename files, notify once (before the new file is created)
@@ -328,10 +338,10 @@ class Rrd extends BaseDatastore
             }
         } else {
             $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
-            $paths = array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+            $paths = array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
         }
 
-        $files = array_map(fn (RrdPath $path) => $path->relativePath(), $paths);
+        $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
 
         sort($files);
 
@@ -377,6 +387,8 @@ class Rrd extends BaseDatastore
 
     /**
      * Checks if the rrd file exists on the server
+     *
+     * @throws RrdException if the remote probe fails
      */
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
@@ -391,6 +403,8 @@ class Rrd extends BaseDatastore
             return true;
         } catch (RrdNotFoundException) {
             return false;
+        } catch (ProcessException $e) {
+            throw new RrdUnknownException('RRD existence probe failed: ' . $e->getMessage(), previous: $e);
         } finally {
             $this->recordStatistic($stat->end());
         }
@@ -456,7 +470,6 @@ class Rrd extends BaseDatastore
      * Remove invalid characters from the rrd description
      *
      * @param  string  $descr
-     * @return string
      */
     public static function safeDescr($descr): string
     {
@@ -468,7 +481,6 @@ class Rrd extends BaseDatastore
      *
      * @param  string  $descr  the string to escape
      * @param  int  $length  if passed, string will be padded and trimmed to exactly this length (after rrdtool unescapes it)
-     * @return string
      */
     public static function fixedSafeDescr($descr, $length): string
     {

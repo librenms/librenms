@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\Location;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
@@ -69,7 +70,7 @@ class Fortigate extends OS implements
      */
     protected function bgp4MibPeerAddress(array $parts): ?IP
     {
-        return Bgp::shiftIp($parts, count($parts) == 5 ? 1 : 0);
+        return Bgp::shiftIp($parts, count($parts) === 5 ? 1 : 0);
     }
 
     public function pollOS(DataStorageInterface $datastore): void
@@ -103,7 +104,10 @@ class Fortigate extends OS implements
         }
     }
 
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.12356.101.14.2.7.0';
 
@@ -112,7 +116,10 @@ class Fortigate extends OS implements
         ];
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessApCount(): array
     {
         $oid = '.1.3.6.1.4.1.12356.101.14.2.5.0';
 
@@ -137,5 +144,23 @@ class Fortigate extends OS implements
         }
 
         return $location;
+    }
+
+    /**
+     * License expiration dates are converted to days left, the cluster state is the number of cluster members
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        $values = parent::pollSensors($sensors);
+
+        foreach ($sensors->where('sensor_class', 'count') as $sensor) {
+            if (preg_match('/fgLicContractExpiry\.\d+/', (string) $sensor->sensor_index) && isset($values[$sensor->sensor_id])) {
+                $values[$sensor->sensor_id] = round((strtotime((string) $values[$sensor->sensor_id]) - time()) / 86400);
+            } elseif ($sensor->sensor_type === 'clusterState') {
+                $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
+            }
+        }
+
+        return $values;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -122,7 +124,7 @@ class PseudowiresTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'pseudowires', 'vars' => 'view=minigraphs']))
+            ->get(route('device.legacy', ['device' => $device, 'tab' => 'pseudowires', 'vars' => 'view=minigraphs']))
             ->assertRedirect(route('device.pseudowires', ['device' => $device, 'view' => 'minigraphs']));
     }
 

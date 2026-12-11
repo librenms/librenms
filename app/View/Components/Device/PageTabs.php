@@ -37,8 +37,6 @@ class PageTabs extends Component
 {
     public array $tabs = [];
     public readonly string $currentTab;
-    public array $primaryDeviceLink = [];
-    public array $deviceLinks = [];
     public static array $tabsClasses = [
         'overview' => \App\Http\Controllers\Device\Tabs\OverviewController::class,
         'graphs' => \App\Http\Controllers\Device\Tabs\GraphsController::class,
@@ -79,16 +77,11 @@ class PageTabs extends Component
         public readonly Device $device,
         public readonly array $dropdownLinks = [],
     ) {
-        // remove tab= for legacy urls
-        $this->currentTab = str_replace('tab=', '', Request::segment(3, 'overview'));
+        $this->currentTab = Request::segment(3, 'overview');
 
         foreach (self::$tabsClasses as $tab => $class) {
             $this->tabs[$tab] = app()->make($class);
         }
-
-        $pageLinks = new PageLinks($device, $this->currentTab, $this->dropdownLinks);
-        $this->primaryDeviceLink = $pageLinks->primaryDeviceLink;
-        $this->deviceLinks = $pageLinks->deviceLinks;
     }
 
     /**

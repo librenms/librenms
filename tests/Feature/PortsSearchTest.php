@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Device;
@@ -16,7 +18,7 @@ class PortsSearchTest extends TestCase
     {
         $user = User::factory()->admin()->create(['enabled' => true]);
         $device = Device::factory()->create();
-        $port = Port::factory()->create([
+        Port::factory()->create([
             'device_id' => $device->device_id,
             'ifDescr' => 'GigabitEthernet1/1',
             'ifAlias' => 'Test Port',

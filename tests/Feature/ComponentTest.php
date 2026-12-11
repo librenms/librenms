@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ComponentTest.php
  *
@@ -28,6 +30,7 @@ namespace LibreNMS\Tests\Feature;
 
 use App\Models\ComponentPref;
 use App\Models\ComponentStatusLog;
+use App\Models\Eventlog;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use LibreNMS\Component;
@@ -144,6 +147,28 @@ final class ComponentTest extends DBTestCase
         $this->assertFalse(ComponentPref::where('component', $base->id)->exists());
     }
 
+    public function testSetComponentPrefsWithoutLog(): void
+    {
+        $base = \App\Models\Component::factory()->create(); /** @var \App\Models\Component $base */
+        $component = new Component();
+
+        $prefs = $this->buildExpected($base)[$base->device_id];
+        $prefs[$base->id]['counter'] = 1;
+        $component->setComponentPrefs($base->device_id, $prefs, log: false);
+
+        $prefs[$base->id]['counter'] = 2;
+        $component->setComponentPrefs($base->device_id, $prefs, log: false);
+
+        // The value is still saved, only the eventlog is skipped
+        $this->assertEquals(2, ComponentPref::where(['component' => $base->id, 'attribute' => 'counter'])->value('value'));
+        $this->assertFalse(Eventlog::where('reference', $base->id)->exists());
+
+        // Logging stays on by default
+        $prefs[$base->id]['counter'] = 3;
+        $component->setComponentPrefs($base->device_id, $prefs);
+        $this->assertContains("Component: $base->type($base->id). Attribute: counter, was modified from: 2, to: 3", Eventlog::where('reference', $base->id)->pluck('message'));
+    }
+
     public function testCreateComponent(): void
     {
         $device_id = random_int(1, 32);
@@ -162,8 +187,8 @@ final class ComponentTest extends DBTestCase
         $this->assertEquals($type, $fromDb->type);
 
         $log = $fromDb->logs->first();
-        $this->assertEquals($log->status, 0);
-        $this->assertEquals($log->message, 'Component Created');
+        $this->assertEquals(0, $log->status);
+        $this->assertEquals('Component Created', $log->message);
     }
 
     public function testGetComponentStatusLog(): void
@@ -187,7 +212,7 @@ final class ComponentTest extends DBTestCase
     {
         $collection = $target instanceof \App\Models\Component ? collect([$target]) : $target;
 
-        return $collection->groupBy('device_id')->map(fn ($group) => $group->keyBy('id')->map(function ($model) {
+        return $collection->groupBy('device_id')->map(fn ($group) => $group->keyBy('id')->map(function ($model): array {
             $base = ['type' => null, 'label' => null, 'status' => 0, 'ignore' => 0, 'disabled' => 0, 'error' => null];
             $merge = $model->toArray();
             unset($merge['device_id'], $merge['id']);

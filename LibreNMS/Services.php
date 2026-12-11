@@ -97,7 +97,7 @@ class Services
     /**
      * Discover (auto-add) a service for a device if it does not already exist.
      *
-     * @param  array|int|\App\Models\Device  $device
+     * @param  array|int|Device  $device
      */
     public static function discover($device, string $service): bool
     {

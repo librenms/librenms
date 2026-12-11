@@ -62,7 +62,7 @@ final readonly class LegacyGraphScript
     {
         $files = glob(base_path("includes/html/graphs/$type/*.inc.php")) ?: [];
 
-        return array_values(array_diff(array_map(fn (string $file) => basename($file, '.inc.php'), $files), ['auth']));
+        return array_values(array_diff(array_map(fn (string $file): string => basename($file, '.inc.php'), $files), ['auth']));
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class LegacyGraphScript
      */
     public function runAuth(?Device $device, ?Port $port, array $vars): LegacyAuthResult
     {
-        if ($device) {
+        if ($device instanceof Device) {
             DeviceCache::setPrimary($device->device_id);
         }
 
@@ -86,15 +86,15 @@ final readonly class LegacyGraphScript
             'auth' => app(GraphAccess::class)->guestAllowed(),
         ]);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $device = $this->deviceFromScope($scope);
 
-            if ($device) {
+            if ($device instanceof Device) {
                 DeviceCache::setPrimary($device->device_id);
             }
         }
 
-        if ($port === null && ($scope['port'] ?? null) instanceof Port) {
+        if (! $port instanceof Port && ($scope['port'] ?? null) instanceof Port) {
             $port = $scope['port'];
         }
 
@@ -178,7 +178,7 @@ final readonly class LegacyGraphScript
             $files = [$scope['rrd_filename'] ?? $scope['filename'] ?? null];
         }
 
-        return array_values(array_filter($files, fn ($file) => $file instanceof RrdPath));
+        return array_values(array_filter($files, fn ($file): bool => $file instanceof RrdPath));
     }
 
     /**
@@ -198,7 +198,6 @@ final readonly class LegacyGraphScript
             include_once base_path('includes/common.php');
             include_once base_path('includes/html/functions.inc.php');
             include_once base_path('includes/dbFacile.php');
-            include_once base_path('includes/rewrites.php');
 
             return (static function (string $__file, array $__scope): array {
                 extract($__scope, EXTR_SKIP);
@@ -212,12 +211,12 @@ final readonly class LegacyGraphScript
         } catch (GraphException $e) {
             throw $e;
         } catch (RrdNotFoundException $e) {
-            throw new NoGraphData('No Data file', $e);
+            throw new NoGraphData(__('graph.errors.no_data_files'), $e);
         } catch (Throwable $e) {
             // legacy scripts fail with warnings and errors on unexpected input, keep the details out of the image
             report($e);
 
-            throw new GraphException('Graph Error', 'Error', $e);
+            throw new GraphException(__('graph.errors.graph'), __('graph.errors.graph_short'), $e);
         } finally {
             if ($previousCwd !== false) {
                 chdir($previousCwd);

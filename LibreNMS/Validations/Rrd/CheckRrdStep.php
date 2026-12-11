@@ -9,14 +9,14 @@ use LibreNMS\RRD\RrdProcess;
 use LibreNMS\ValidationResult;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 
-class CheckRrdStep implements Validation
+readonly class CheckRrdStep implements Validation
 {
     const DEFAULT_RRD_STEP = 300;
     const DEFAULT_PING_RRD_STEP = 300;
 
-    private readonly int $rrd_step;
+    private int $rrd_step;
 
-    private readonly RrdProcess $rrdtool;
+    private RrdProcess $rrdtool;
 
     public function __construct()
     {

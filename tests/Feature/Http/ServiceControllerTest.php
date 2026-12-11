@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Service;
+use App\Models\ServiceTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
@@ -36,6 +39,16 @@ final class ServiceControllerTest extends TestCase
         rmdir($this->pluginDir);
 
         parent::tearDown();
+    }
+
+    public function testTemplateShowRedirectsToTemplatesList(): void
+    {
+        $template = ServiceTemplate::factory()->create();
+        $admin = User::factory()->admin()->create(['enabled' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('services.templates.show', ['template' => $template]))
+            ->assertRedirectToRoute('services.templates.index');
     }
 
     public function testIndexGroupsServicesByDeviceAndFiltersByState(): void
@@ -93,7 +106,7 @@ final class ServiceControllerTest extends TestCase
     {
         Device::factory()->count(25)->has(Service::factory()->state([
             'service_disabled' => 1,
-        ]))->sequence(fn ($sequence) => ['hostname' => sprintf('a-service-%02d.example.com', $sequence->index)])->create();
+        ]))->sequence(fn ($sequence): array => ['hostname' => sprintf('a-service-%02d.example.com', $sequence->index)])->create();
         $device = Device::factory()->create(['hostname' => 'z-service.example.com']);
         Service::factory()->for($device)->create(['service_disabled' => 1, 'service_name' => 'First check on last device']);
         Service::factory()->for($device)->create(['service_disabled' => 1, 'service_name' => 'Second check on last device']);
@@ -222,7 +235,7 @@ final class ServiceControllerTest extends TestCase
     {
         $this->actingAs($this->admin())
             ->get('/addsrv')
-            ->assertRedirect(url('services') . '#create-service');
+            ->assertRedirect(route('services.index') . '#create-service');
     }
 
     private function admin(): User

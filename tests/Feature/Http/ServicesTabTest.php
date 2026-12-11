@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -43,7 +45,7 @@ class ServicesTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'services']))
+            ->get(route('device.services', ['device' => $device]))
             ->assertOk()
             ->assertSee('HTTP Web Server Check')
             ->assertSee('192.168.1.1')
@@ -64,7 +66,7 @@ class ServicesTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'services', 'view' => 'details']))
+            ->get(route('device.services', ['device' => $device, 'view' => 'details']))
             ->assertOk()
             ->assertSee('Ping Check')
             ->assertSee('Round Trip Average');
@@ -80,7 +82,7 @@ class ServicesTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'services', 'view' => 'invalid']))
+            ->get(route('device.services', ['device' => $device, 'view' => 'invalid']))
             ->assertInvalid(['view']);
     }
 
@@ -94,6 +96,7 @@ class ServicesTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
+            ->followingRedirects()
             ->get('/device/device=' . $device->device_id . '/tab=services/view=details')
             ->assertOk()
             ->assertSee('ds=rta', false);
@@ -112,7 +115,7 @@ class ServicesTabTest extends TestCase
         $user->assignRole('user');
 
         $this->actingAs($user)
-            ->get(route('device', ['device' => $device, 'tab' => 'services']))
+            ->get(route('device.services', ['device' => $device]))
             ->assertForbidden();
     }
 }
