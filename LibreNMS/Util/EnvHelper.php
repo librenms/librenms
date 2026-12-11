@@ -40,11 +40,10 @@ class EnvHelper
      * @param  array  $settings  KEY => value list of settings
      * @param  array  $unset  Remove the given KEYS from the config
      * @param  string  $file
-     * @return string
      *
      * @throws FileWriteFailedException
      */
-    public static function writeEnv($settings, $unset = [], $file = '.env')
+    public static function writeEnv($settings, $unset = [], $file = '.env'): string
     {
         try {
             $original_content = file_get_contents($file);
@@ -71,9 +70,8 @@ class EnvHelper
      * @param  string  $content
      * @param  array  $settings  KEY => value list of settings
      * @param  array  $unset  Remove the given KEYS from the config
-     * @return string
      */
-    public static function setEnv($content, $settings, $unset = [])
+    public static function setEnv($content, $settings, $unset = []): string
     {
         // ensure trailing line return
         if (substr($content, -1) !== PHP_EOL) {
@@ -110,11 +108,9 @@ class EnvHelper
     /**
      * Copy the example .env file and set APP_KEY
      *
-     * @return bool|string
-     *
      * @throws FileWriteFailedException
      */
-    public static function init()
+    public static function init(): string|false|null
     {
         $env_file = base_path('.env');
         try {
@@ -157,11 +153,10 @@ class EnvHelper
      * Fix .env with # in them without a space before it
      *
      * @param  string  $dotenv
-     * @return string
      */
-    private static function fixComments($dotenv)
+    private static function fixComments($dotenv): string
     {
-        return implode(PHP_EOL, array_map(function ($line) {
+        return implode(PHP_EOL, array_map(function (string $line): string {
             $parts = explode('=', $line, 2);
             if (isset($parts[1])
                 && preg_match('/(?<!\s)#/', $parts[1]) // number symbol without a space before it
@@ -213,10 +208,8 @@ class EnvHelper
 
     /**
      * Detect if LibreNMS is installed from the official Docker image.
-     *
-     * @return bool
      */
-    public static function librenmsDocker()
+    public static function librenmsDocker(): bool
     {
         return getenv('LIBRENMS_DOCKER') === '1';
     }

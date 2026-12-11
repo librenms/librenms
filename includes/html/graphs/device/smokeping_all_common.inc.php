@@ -25,11 +25,7 @@ if ($width > '500') {
 
 $unit_text ??= '';
 
-if ($width > '500') {
-    $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
-} else {
-    $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
-}
+$rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . " RTT      Loss    SDev   RTT\:SDev\l";
 
 $smokeping = new Smokeping(DeviceCache::getPrimary());
 $smokeping_files = $smokeping->findFiles();
@@ -42,9 +38,9 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $colour = LibrenmsConfig::get("graph_colours.$colourset.$iter");
     $iter++;
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
 
-    $filename = $smokeping->generateFileName($filename);
+    $filename = $smokeping->rrdFileName($filename);
     $rrd_options[] = "DEF:median$i=" . $filename . ':median:AVERAGE';
     $rrd_options[] = "DEF:loss$i=" . $filename . ':loss:AVERAGE';
     $rrd_options[] = "CDEF:ploss$i=loss$i,$pings,/,100,*";

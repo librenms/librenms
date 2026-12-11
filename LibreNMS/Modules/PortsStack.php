@@ -32,15 +32,16 @@ use App\Models\PortStack;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class PortsStack implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -51,19 +52,11 @@ class PortsStack implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
@@ -75,7 +68,7 @@ class PortsStack implements Module
         $data = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus');
 
         if ($data->isValid()) {
-            $portStacks = $data->mapTable(function ($data, $lowIfIndex, $highIfIndex = null) use ($device) {
+            $portStacks = $data->mapTable(function ($data, $lowIfIndex, $highIfIndex = null) use ($device): ?PortStack {
                 if ($highIfIndex === null) {
                     Log::debug('Skipping ' . $lowIfIndex . ' due to bad table index from the device');
 
@@ -99,7 +92,7 @@ class PortsStack implements Module
             if (! $data->isValid()) {
                 return;
             }
-            $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device) {
+            $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
                 $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
                 if ($aggregator === 0) {
                     return null;

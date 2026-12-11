@@ -74,11 +74,11 @@ class DatabaseController extends InstallationController implements InstallerStep
         $messages = [];
         try {
             $conn = Eloquent::DB('setup');
-            $ok = $conn && ! is_null($conn->getPdo());
+            $ok = $conn instanceof \Illuminate\Database\Connection && ! is_null($conn->getPdo());
 
             // validate Database
             $validator = new Validator();
-            (new Database())->validateSystem($validator);
+            new Database()->validateSystem($validator);
             $results = $validator->getResults('database');
 
             foreach ($results as $result) {
@@ -97,7 +97,7 @@ class DatabaseController extends InstallationController implements InstallerStep
         ]);
     }
 
-    public function migrate(Request $request)
+    public function migrate(Request $request): StreamedResponse
     {
         $response = new StreamedResponse(function (): void {
             try {

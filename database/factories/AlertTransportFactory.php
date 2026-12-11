@@ -36,7 +36,7 @@ class AlertTransportFactory extends Factory
             'api-auth-password' => $password,
         ];
 
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'transport_type' => 'api',
             'transport_config' => $config,
         ]);

@@ -83,7 +83,7 @@ if ($width > '500') {
 }
 
 if ($previous) {
-    $rrd_options[] = sprintf("COMMENT:\t");
+    $rrd_options[] = "COMMENT:\t";
     $rrd_options[] = sprintf('COMMENT:%10s', 'P Avg');
     $rrd_options[] = sprintf('COMMENT:%10s', 'P Max');
     if (! $nototal) {
@@ -216,9 +216,6 @@ if ($previous && ! $nototal && ! empty($rrd_list)) {
     $rrd_options[] = 'VDEF:totoutX=outBX,TOTAL';
     $rrd_options[] = 'VDEF:aveoutX=outbitsX,AVERAGE';
     $rrd_options[] = 'VDEF:totX=octetsX,TOTAL';
-}
-
-if ($previous && ! $nototal && ! empty($rrd_list)) {
     $rrd_options[] = 'AREA:in' . $format . 'X#99999999' . $stacked['transparency'] . ':';
     $rrd_optionsb[] = 'AREA:dout' . $format . 'X#99999999' . $transparency . ':';
     $rrd_options[] = 'LINE1.25:in' . $format . 'X#666666:';

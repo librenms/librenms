@@ -51,7 +51,7 @@ class BgpController extends Controller
         $peers->each->setRelation('device', $device);
 
         $activeAfis = $device->bgpPeersCbgp()->distinct()->get(['afi', 'safi'])
-            ->map(fn ($c) => $c->afi . $c->safi)->all();
+            ->map(fn ($c): string => $c->afi . $c->safi)->all();
 
         return view('device.tabs.routing.bgp', [
             'device' => $device,
