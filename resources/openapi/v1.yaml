@@ -24,6 +24,10 @@ tags:
     description: Monitored devices and their relationships.
   - name: Ports
     description: Monitored interfaces and their relationships.
+  - name: Device Groups
+    description: Static and dynamic groups of devices.
+  - name: Locations
+    description: Device locations and their coordinates.
   - name: Address Tables
     description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
   - name: Routing
@@ -91,13 +95,15 @@ paths:
       tags: [Devices]
       operationId: listDevices
       summary: List devices
-      description: |
+      description: &deviceCollectionDescription |
         Returns the devices visible to the token's user. Supported filter fields are
-        `id`, `search`, `displayName`, `hostname`, `systemName`, `isUp`, `deviceType`,
-        `os`, `osVersion`, `osFeatures`, `hardware`, `isMonitored`, `isIgnored`, and
-        `isAlertingEnabled`.
-      parameters:
+        `id`, `search`, `location`, `displayName`, `hostname`, `systemName`, `isUp`,
+        `deviceType`, `os`, `osVersion`, `osFeatures`, `hardware`, `isMonitored`,
+        `isIgnored`, and `isAlertingEnabled`.
+      parameters: &deviceCollectionParameters
         - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/IncludeLocation'
         - $ref: '#/components/parameters/DeviceSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/FilterOs'
@@ -124,6 +130,8 @@ paths:
       summary: Show a device
       parameters:
         - $ref: '#/components/parameters/DeviceFields'
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/IncludeLocation'
       responses: &deviceResponses
         '200':
           description: A single device.
@@ -172,6 +180,160 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /devices/{device}/location:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    get:
+      tags: [Devices]
+      operationId: getDeviceLocation
+      summary: Show a device's location
+      description: |
+        Requires permission to view both the device and its location. A device without
+        a location returns null data.
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+      responses:
+        '200':
+          description: A single location, or null data when the device has no location.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/LocationDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups:
+    get:
+      tags: [Device Groups]
+      operationId: listDeviceGroups
+      summary: List device groups
+      description: |
+        Returns the device groups visible to the token's user: every group with the view all
+        permission, otherwise groups with a device the user can view and groups without
+        devices. Supported filter fields are `id`, `search`, `name`, and `groupType`.
+      parameters:
+        - $ref: '#/components/parameters/DeviceGroupFields'
+        - $ref: '#/components/parameters/DeviceGroupSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of device groups.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceGroupCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups/{deviceGroup}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceGroupId'
+    get:
+      tags: [Device Groups]
+      operationId: getDeviceGroup
+      summary: Show a device group
+      parameters:
+        - $ref: '#/components/parameters/DeviceGroupFields'
+      responses:
+        '200':
+          description: A single device group.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceGroupDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /device-groups/{deviceGroup}/devices:
+    parameters:
+      - $ref: '#/components/parameters/DeviceGroupId'
+    get:
+      tags: [Device Groups]
+      operationId: listDeviceGroupDevices
+      summary: List a device group's devices
+      description: *deviceCollectionDescription
+      parameters: *deviceCollectionParameters
+      responses: &deviceCollectionResponses
+        '200':
+          description: A page of devices.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/DeviceCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations:
+    get:
+      tags: [Locations]
+      operationId: listLocations
+      summary: List locations
+      description: |
+        Returns the locations visible to the token's user: every location with the view all
+        permission, otherwise locations with a device the user can view and locations without
+        devices. Supported filter fields are `id`, `search`, `name`, and `hasFixedCoordinates`.
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+        - $ref: '#/components/parameters/LocationSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of locations.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/LocationCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations/{location}:
+    parameters:
+      - $ref: '#/components/parameters/LocationId'
+    get:
+      tags: [Locations]
+      operationId: getLocation
+      summary: Show a location
+      parameters:
+        - $ref: '#/components/parameters/LocationFields'
+      responses:
+        '200':
+          description: A single location.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/LocationDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /locations/{location}/devices:
+    parameters:
+      - $ref: '#/components/parameters/LocationId'
+    get:
+      tags: [Locations]
+      operationId: listLocationDevices
+      summary: List a location's devices
+      description: *deviceCollectionDescription
+      parameters: *deviceCollectionParameters
+      responses: *deviceCollectionResponses
   /ports:
     get:
       tags: [Ports]
@@ -568,6 +730,18 @@ components:
       required: true
       description: Numeric port ID.
       schema: { type: integer, minimum: 1 }
+    DeviceGroupId:
+      name: deviceGroup
+      in: path
+      required: true
+      description: Numeric device group ID.
+      schema: { type: integer, minimum: 1 }
+    LocationId:
+      name: location
+      in: path
+      required: true
+      description: Numeric location ID.
+      schema: { type: integer, minimum: 1 }
     PageNumber:
       name: page[number]
       in: query
@@ -596,6 +770,45 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'name,operationalStatus,device', x-disabled: true }
+    DeviceGroupFields:
+      name: fields[device-groups]
+      in: query
+      description: Comma-separated names of device group attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,groupType', x-disabled: true }
+    LocationFields:
+      name: fields[locations]
+      in: query
+      description: Comma-separated names of location attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,latitude,longitude', x-disabled: true }
+    IncludeLocation:
+      name: include
+      in: query
+      description: Add each related location to the top-level included list when the token's user can view it.
+      schema: { type: string, enum: [location] }
+      examples:
+        default: { value: location, x-disabled: true }
+    DeviceGroupSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name` and `groupType`. The device group ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'name', x-disabled: true }
+    LocationSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name` and `updatedAt`. The location ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: '-updatedAt', x-disabled: true }
     IncludeDevice:
       name: include
       in: query
@@ -816,6 +1029,7 @@ components:
         - type: object
           properties:
             data: { $ref: '#/components/schemas/Device' }
+            included: { $ref: '#/components/schemas/IncludedLocations' }
     PortDocument:
       allOf:
         - $ref: '#/components/schemas/SingleDocument'
@@ -857,6 +1071,7 @@ components:
             data:
               type: array
               items: { $ref: '#/components/schemas/Device' }
+            included: { $ref: '#/components/schemas/IncludedLocations' }
     PortCollection:
       allOf:
         - $ref: '#/components/schemas/CollectionDocument'
@@ -912,7 +1127,97 @@ components:
         relationships:
           type: object
           properties:
+            location:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Related location identifier when the relationship is requested, or null for a device without a location.
+                  type: [object, 'null']
+                  required: [type, id]
+                  properties:
+                    type: { type: string, const: locations }
+                    id: { $ref: '#/components/schemas/ResourceId' }
             ports:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+    DeviceGroupDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/DeviceGroup' }
+    DeviceGroupCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/DeviceGroup' }
+    DeviceGroup:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: device-groups }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string }
+            description: { type: [string, 'null'] }
+            groupType: { type: string, enum: [static, dynamic], description: 'Static groups list their devices, dynamic groups match devices by rules.' }
+        relationships:
+          type: object
+          properties:
+            devices:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+    LocationDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Location' }
+    LocationCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/Location' }
+    IncludedLocations:
+      type: array
+      description: Related locations included on request and visible to the token's user.
+      items: { $ref: '#/components/schemas/Location' }
+    Location:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: locations }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string, description: Location as set on the device or entered in LibreNMS. }
+            latitude: { type: [number, 'null'] }
+            longitude: { type: [number, 'null'] }
+            hasFixedCoordinates: { type: boolean, description: Whether the coordinates were entered by hand rather than looked up. }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime' }
+        relationships:
+          type: object
+          properties:
+            devices:
               type: object
               required: [links]
               properties:
