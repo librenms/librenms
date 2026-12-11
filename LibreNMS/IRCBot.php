@@ -743,7 +743,7 @@ class IRCBot
 
     //end _reload()
 
-    private function _join($params): bool|int|false
+    private function _join($params): bool|int
     {
         if ($this->user['user']->can('irc.join')) {
             return $this->joinChan($params);
