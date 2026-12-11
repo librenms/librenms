@@ -47,19 +47,29 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery
         $ips = new Collection;
 
         foreach (array_unique([...$device->getVrfContexts(), 'ihub']) as $context) {
-            $ips = $ips->merge(SnmpQuery::context($context)->allowUnordered()->hideMib()->walk([
+            $response = SnmpQuery::context($context)->walk([
+                'IP-MIB::ipAdEntAddr',
                 'IP-MIB::ipAdEntIfIndex',
                 'IP-MIB::ipAdEntNetMask',
-            ])->mapTable(function ($data, $ipAddr) use ($context, $device) {
-                if (! IPv4::isValid($ipAddr)) {
+            ]);
+            if ($context === '') {
+                $response->throwIfConnectionError();
+            }
+
+            $ips = $ips->merge($response->mapTable(function (array $data, int|string $ipAddr = '') use ($context, $device): ?Ipv4Address {
+                $addr = (string) ($data['IP-MIB::ipAdEntAddr'] ?? '');
+                if (! IPv4::isValid($addr)) {
+                    $addr = (string) $ipAddr;
+                }
+                if (! IPv4::isValid($addr)) {
                     return null;
                 }
 
                 return new Ipv4Address([
-                    'port_id' => PortCache::getIdFromIfIndex($data['ipAdEntIfIndex'] ?? 0, $device),
-                    'ipv4_address' => $ipAddr,
-                    'ipv4_prefixlen' => $data['ipAdEntNetMask'] ?? '',
-                    'context_name' => $context == 'ihub' ? '' : $context,
+                    'port_id' => PortCache::getIdFromIfIndex($data['IP-MIB::ipAdEntIfIndex'] ?? 0, $device),
+                    'ipv4_address' => $addr,
+                    'ipv4_prefixlen' => $data['IP-MIB::ipAdEntNetMask'] ?? '',
+                    'context_name' => $context === 'ihub' ? '' : $context,
                 ]);
             }));
         }
