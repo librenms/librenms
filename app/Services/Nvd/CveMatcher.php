@@ -300,11 +300,8 @@ class CveMatcher
         if (isset($bounds['versionEndIncluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionEndIncluding']) > 0) {
             return false;
         }
-        if (isset($bounds['versionEndExcluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionEndExcluding']) >= 0) {
-            return false;
-        }
 
-        return true;
+        return ! (isset($bounds['versionEndExcluding']) && $this->compareBound($cpeBase, $installed, $installedUpdate, $installedRaw, $bounds['versionEndExcluding']) >= 0);
     }
 
     /**
