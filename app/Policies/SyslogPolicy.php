@@ -34,7 +34,7 @@ class SyslogPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($syslog === null || Permissions::canAccessDevice($syslog->device_id, $user));
+            && (! $syslog instanceof Syslog || Permissions::canAccessDevice($syslog->device_id, $user));
     }
 
     public function delete(User $user, Syslog $syslog): bool

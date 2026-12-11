@@ -79,7 +79,7 @@ class Comware extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     public function discoverTransceivers(): Collection
     {
-        return \SnmpQuery::cache()->enumStrings()->walk('HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverInfoTable')->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
+        return SnmpQuery::cache()->enumStrings()->walk('HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverInfoTable')->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
             'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
             'index' => $ifIndex,
             'type' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverType'] ?? null,

@@ -31,16 +31,16 @@ namespace App\Http\Controllers\Search\Data;
 use App\Models\Port;
 use LibreNMS\Util\IP;
 
-class Gateway
+readonly class Gateway
 {
     /**
      * @param  Port|null  $port  the interface with this IP, when it is monitored
      * @param  int  $devices  how many devices have a default route through it, 0 for a router found on the subnet
      */
     public function __construct(
-        public readonly IP $ip,
-        public readonly ?Port $port,
-        public readonly int $devices,
+        public IP $ip,
+        public ?Port $port,
+        public int $devices,
     ) {
     }
 }

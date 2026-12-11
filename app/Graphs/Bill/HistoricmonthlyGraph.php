@@ -22,7 +22,7 @@ class HistoricmonthlyGraph extends BillGraph
             throw new NoGraphData;
         }
 
-        $graph_data['ticklabels'] = array_map(function ($label) {
+        $graph_data['ticklabels'] = array_map(function ($label): array|false|int|float|string|null {
             if (! $label) {
                 return $label;
             }
@@ -31,7 +31,7 @@ class HistoricmonthlyGraph extends BillGraph
             $start = strtotime($parts[0]);
             $end = strtotime($parts[1]);
 
-            if (date('m', $start) == date('m', $end) && date('d', $start) == 1) {
+            if (date('m', $start) === date('m', $end) && date('d', $start) == 1) {
                 // Calendar months, omit the date and the end!
                 return date('M Y', $start);
             }

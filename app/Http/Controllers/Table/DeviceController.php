@@ -356,7 +356,6 @@ class DeviceController extends TableController
      * Format a row for CSV export
      *
      * @param  Device  $device
-     * @return array
      */
     protected function formatExportRow(Model $device): array
     {

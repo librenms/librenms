@@ -40,7 +40,7 @@ class SensorPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($sensor === null || Permissions::canAccessDevice($sensor->device_id, $user));
+            && (! $sensor instanceof Sensor || Permissions::canAccessDevice($sensor->device_id, $user));
     }
 
     /**

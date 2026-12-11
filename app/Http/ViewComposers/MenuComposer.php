@@ -67,10 +67,8 @@ class MenuComposer
 {
     /**
      * Bind data to the view.
-     *
-     * @return void
      */
-    public function compose(View $view)
+    public function compose(View $view): void
     {
         $vars = [];
         $request = request();
@@ -309,7 +307,7 @@ class MenuComposer
         } else {
             $vars['alert_menu_class'] = 'success';
         }
-        $vars['show_alert_divider'] = $user->can('viewAny', \App\Models\AlertRule::class)
+        $vars['show_alert_divider'] = $user->can('viewAny', AlertRule::class)
             || $user->can('viewAny', \App\Models\AlertSchedule::class)
             || $user->can('viewAny', \App\Models\AlertTemplate::class)
             || $user->can('viewAny', \App\Models\AlertTransport::class);
@@ -321,7 +319,7 @@ class MenuComposer
             })->count();
 
         // Plugins
-        $vars['has_v1_plugins'] = Plugins::count() != 0;
+        $vars['has_v1_plugins'] = Plugins::count() !== 0;
         $vars['v1_plugin_menu'] = Plugins::call('menu');
         $vars['has_v2_plugins'] = PluginManager::hasHooks(MenuEntryHook::class);
         $vars['menu_hooks'] = PluginManager::call(MenuEntryHook::class);

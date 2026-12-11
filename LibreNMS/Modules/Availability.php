@@ -48,6 +48,8 @@ class Availability implements Module
 
     /**
      * The methods of the device that affect availability, only they are checked for it.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {

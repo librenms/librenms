@@ -273,7 +273,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testRequestBodiesMustBeJsonApi(): void
     {
-        $send = fn (string $contentType) => (new EnforceJsonApi)->handle(
+        $send = fn (string $contentType): int => (new EnforceJsonApi)->handle(
             Request::create('/api/v1/test', 'POST', server: ['CONTENT_TYPE' => $contentType], content: '{"data":{}}'),
             fn () => response()->noContent(),
         )->getStatusCode();

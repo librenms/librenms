@@ -244,22 +244,22 @@ class PermissionsCache
 
     private function getUserId(User|int|null $user): ?int
     {
-        return $user instanceof User ? $user->user_id : (is_numeric($user) ? (int) $user : Auth::id());
+        return $user instanceof User ? $user->user_id : (is_numeric($user) ? $user : Auth::id());
     }
 
     private function getDeviceId(Device|int|null $device): int
     {
-        return $device instanceof Device ? $device->device_id : (is_numeric($device) ? (int) $device : 0);
+        return $device instanceof Device ? $device->device_id : (is_numeric($device) ? $device : 0);
     }
 
     private function getPortId(Port|int|null $port): int
     {
-        return $port instanceof Port ? $port->port_id : (is_numeric($port) ? (int) $port : 0);
+        return $port instanceof Port ? $port->port_id : (is_numeric($port) ? $port : 0);
     }
 
     private function getBillId(Bill|int|null $bill): int
     {
-        return $bill instanceof Bill ? $bill->bill_id : (is_numeric($bill) ? (int) $bill : 0);
+        return $bill instanceof Bill ? $bill->bill_id : (is_numeric($bill) ? $bill : 0);
     }
 
     private function getDeviceGroupPermissionsQuery(): Builder

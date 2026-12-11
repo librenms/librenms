@@ -92,6 +92,8 @@ class CustomMap extends BaseModel
 
     /**
      * Get legend config intended to be passed to javascript
+     *
+     * @return array<string, mixed>
      */
     public function getLegendConfig(): array
     {
@@ -122,7 +124,7 @@ class CustomMap extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapNode, $this>
+     * @return HasMany<CustomMapNode, $this>
      */
     public function nodes(): HasMany
     {
@@ -130,7 +132,7 @@ class CustomMap extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapEdge, $this>
+     * @return HasMany<CustomMapEdge, $this>
      */
     public function edges(): HasMany
     {
@@ -138,7 +140,7 @@ class CustomMap extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\CustomMapBackground, $this>
+     * @return HasOne<CustomMapBackground, $this>
      */
     public function background(): HasOne
     {

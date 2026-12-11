@@ -195,7 +195,7 @@ final class ApiDevicePermissionsTest extends DBTestCase
     public function testAssignableViewAllPermissionsHavePolicyAbility(): void
     {
         $models = [
-            'alert-log.viewAll' => \App\Models\AlertLog::class,
+            'alert-log.viewAll' => AlertLog::class,
             'application.viewAll' => \App\Models\Application::class,
             'eventlog.viewAll' => Eventlog::class,
             'inventory.viewAll' => \App\Models\EntPhysical::class,

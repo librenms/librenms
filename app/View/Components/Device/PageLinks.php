@@ -143,7 +143,7 @@ class PageLinks extends Component
             'external' => false,
         ];
 
-        if (Gate::allows('debug', \App\Models\Device::class)) {
+        if (Gate::allows('debug', Device::class)) {
             $device_links['capture'] = [
                 'icon' => 'fa-bug',
                 'url' => route('device.capture', ['device' => $device]),

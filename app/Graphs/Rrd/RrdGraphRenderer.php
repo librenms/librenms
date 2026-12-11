@@ -17,11 +17,11 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 /**
  * Draws rrdtool graph definitions: adds the common options, runs rrdtool graph and builds the debug command
  */
-class RrdGraphRenderer
+readonly class RrdGraphRenderer
 {
     public function __construct(
-        private readonly GraphParameters $params,
-        private readonly RrdFileResolver $rrdFiles,
+        private GraphParameters $params,
+        private RrdFileResolver $rrdFiles,
     ) {
     }
 
@@ -108,7 +108,7 @@ class RrdGraphRenderer
 
             return new GraphImage($this->params->imageFormat, $title, $image);
         } catch (RrdGraphException $e) {
-            if ($dataFilesMissing instanceof \Closure && $dataFilesMissing()) {
+            if ($dataFilesMissing instanceof Closure && $dataFilesMissing()) {
                 throw new NoGraphData(__('graph.errors.no_data_files'), $e);
             }
 

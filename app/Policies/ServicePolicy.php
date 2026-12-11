@@ -44,7 +44,7 @@ class ServicePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($service === null || Permissions::canAccessDevice($service->device_id, $user));
+            && (! $service instanceof Service || Permissions::canAccessDevice($service->device_id, $user));
     }
 
     /**

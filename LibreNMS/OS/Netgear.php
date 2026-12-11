@@ -86,7 +86,7 @@ class Netgear extends OS implements NeighborPortResolution, TransceiverDiscovery
     public function findNeighborPort(Neighbor $neighbor, PortFinder $ports): ?Port
     {
         if ($this->getDevice()->sysDescr == 'GS108T'
-            && $neighbor->sysDescr == 'Smart Switch'
+            && $neighbor->sysDescr === 'Smart Switch'
             && preg_match('/^g(\d+)$/', $neighbor->portId, $matches)) {
             return $ports->byIfIndex($matches[1]);
         }

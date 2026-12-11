@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-$class = \LibreNMS\Enum\SensorType::Signal;
+$class = LibreNMS\Enum\SensorType::Signal;
 
 require 'includes/html/graphs/device/sensor.inc.php';

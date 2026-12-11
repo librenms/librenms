@@ -101,7 +101,7 @@ abstract class AggregateSelectController extends SelectController
 
         $items = $group['items']->getCollection()
             ->map(fn ($item) => $group['controller']->formatItem($item))
-            ->map(function (array $item) use ($group) {
+            ->map(function (array $item) use ($group): array {
                 $item['id'] = $group['prefix'] . $item['id'];
 
                 return $item;

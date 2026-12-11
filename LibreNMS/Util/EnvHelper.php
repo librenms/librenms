@@ -40,11 +40,10 @@ class EnvHelper
      * @param  array  $settings  KEY => value list of settings
      * @param  array  $unset  Remove the given KEYS from the config
      * @param  string  $file
-     * @return string
      *
      * @throws FileWriteFailedException
      */
-    public static function writeEnv($settings, $unset = [], $file = '.env')
+    public static function writeEnv($settings, $unset = [], $file = '.env'): string
     {
         try {
             $original_content = file_get_contents($file);
@@ -71,7 +70,6 @@ class EnvHelper
      * @param  string  $content
      * @param  array  $settings  KEY => value list of settings
      * @param  array  $unset  Remove the given KEYS from the config
-     * @return string
      */
     public static function setEnv($content, $settings, $unset = []): string
     {
@@ -110,11 +108,9 @@ class EnvHelper
     /**
      * Copy the example .env file and set APP_KEY
      *
-     * @return bool|string
-     *
      * @throws FileWriteFailedException
      */
-    public static function init()
+    public static function init(): string|false|null
     {
         $env_file = base_path('.env');
         try {
@@ -157,7 +153,6 @@ class EnvHelper
      * Fix .env with # in them without a space before it
      *
      * @param  string  $dotenv
-     * @return string
      */
     private static function fixComments($dotenv): string
     {

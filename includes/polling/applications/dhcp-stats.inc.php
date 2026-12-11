@@ -26,7 +26,7 @@ try {
 
 $version = intval($version);
 
-if ($version == 1) {
+if ($version === 1) {
     $output = 'LEGACY';
 } elseif ($version >= 2) {
     $output = 'OK';
@@ -144,7 +144,7 @@ if ($version >= 2) {
     }
 }
 
-if ($version == 1) {
+if ($version === 1) {
     $app_state = $dhcp_active . '/' . $dhcp_total;
 } else {
     $app_state = $dhcpstats['all_networks']['cur'] . '/' . $dhcpstats['all_networks']['max'];

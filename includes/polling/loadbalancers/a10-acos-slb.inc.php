@@ -119,7 +119,7 @@ if (! empty($components)) {
     // Returns null if any walk failed; components of an unread table keep
     // their previous status instead of being marked healthy.
     if (! function_exists('acos_slb_walk_table')) {
-        function acos_slb_walk_table($device, $base, array $columns, $idField)
+        function acos_slb_walk_table($device, $base, array $columns, $idField): ?array
         {
             $idOid = $base . '.' . $columns[$idField];
             $idValues = acos_slb_walk_numeric($idOid);

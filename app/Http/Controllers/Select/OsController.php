@@ -55,7 +55,7 @@ class OsController
             ];
         }, $items);
 
-        usort($scored, fn (array $a, array $b) => ($b['hasPrefix'] <=> $a['hasPrefix'])
+        usort($scored, fn (array $a, array $b): int => ($b['hasPrefix'] <=> $a['hasPrefix'])
             ?: ($a['distance'] <=> $b['distance']));
 
         return array_column($scored, 'item');

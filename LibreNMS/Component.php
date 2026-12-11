@@ -59,7 +59,7 @@ class Component
         return $counts->isEmpty() ? false : $counts->all();
     }
 
-    public function getComponentType($TYPE = null)
+    public function getComponentType($TYPE = null): false|array
     {
         if (is_null($TYPE)) {
             $SQL = 'SELECT DISTINCT `type` as `name` FROM `component` ORDER BY `name`';
@@ -125,7 +125,10 @@ class Component
             ->merge($component->only(array_keys($this->reserved)))))->toArray();
     }
 
-    public function getComponentStatus($device = null)
+    /**
+     * @return mixed[]
+     */
+    public function getComponentStatus($device = null): array
     {
         $sql_query = 'SELECT status, count(status) as count FROM component WHERE';
         $sql_param = [];
@@ -160,7 +163,7 @@ class Component
         return $count;
     }
 
-    public function getComponentStatusLog($component_id, $start, $end)
+    public function getComponentStatusLog($component_id, $start, $end): false|array
     {
         if (($component_id == null) || ($start == null) || ($end == null)) {
             // Error...

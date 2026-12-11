@@ -70,7 +70,7 @@ final class BulkTableSyncTest extends TestCase
         }
         $this->sync()->sync($rows);
         $this->sync(2)->sync($rows);
-        $rows = array_map(fn ($row): array => array_replace($row, ['value' => 'second']), $rows);
+        $rows = array_map(fn (array $row): array => array_replace($row, ['value' => 'second']), $rows);
         $counts = $this->sync()->sync($rows);
 
         $this->assertSame(3, $counts['updated']);

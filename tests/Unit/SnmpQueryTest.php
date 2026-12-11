@@ -229,10 +229,10 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->numericIndexes === true
+            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->numericIndexes
                 && $options->oidFormat === SnmpOidOutput::Suffix
                 && $options->numericEnums === false
-                && $options->tolerateUnorderedIndexes === true)
+                && $options->tolerateUnorderedIndexes)
             ->andReturn(new SnmpResponse(['test' => '1']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -249,7 +249,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend->shouldReceive('walk')
             ->once()
             ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->applyDisplayHints === false
-                && $options->allowUnderscores === true)
+                && $options->allowUnderscores)
             ->andReturn(new SnmpResponse(['test' => '793']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -286,10 +286,10 @@ class SnmpQueryTest extends TestCase
         $mockBackend->shouldReceive('get')
             ->once()
             ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->quickPrint === SnmpQuickPrint::Equals
-                    && $options->extendedIndex === true
+                    && $options->extendedIndex
                     && $options->printUnits === false
-                    && $options->numericEnums === true
-                    && $options->numericTimeticks === true)
+                    && $options->numericEnums
+                    && $options->numericTimeticks)
             ->andReturn(new SnmpResponse(['sysDescr.0' => 'Linux']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);

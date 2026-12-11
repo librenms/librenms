@@ -44,6 +44,6 @@ class OspfAreaPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ospfArea === null || Permissions::canAccessDevice($ospfArea->device_id, $user));
+            && (! $ospfArea instanceof OspfArea || Permissions::canAccessDevice($ospfArea->device_id, $user));
     }
 }

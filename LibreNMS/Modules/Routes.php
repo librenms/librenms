@@ -58,6 +58,9 @@ class Routes implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -105,26 +108,26 @@ class Routes implements Module
             $prefix = trim($data->inetCidrRoutePfxLen ?? '');
             $dstType = trim($data->inetCidrRouteDestType ?? '');
 
-            if ($dst == '' || $hop == '') { // missing crucial data
+            if ($dst === '' || $hop === '') { // missing crucial data
                 Log::info('incomplete: ' . $dst . ' - ' . $hop . ' - ' . $prefix);
 
                 return null;
             }
 
-            if ($prefix == '' && $dstType == 'ipv4') {
+            if ($prefix === '' && $dstType === 'ipv4') {
                 $prefix = IPv4::classfullNetmaskFromRfc($dst);
                 Log::info('Classfull netmask from RFC: ' . $dst . ' - ' . $hop . ' - ' . $prefix);
             }
 
             try {
-                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $prefix, $tmp); // is it netmask or cidr?
+                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', $prefix, $tmp); // is it netmask or cidr?
                 $pfxLen = (empty($tmp[1])) ? intval($data->inetCidrRoutePfxLen) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug('try: ' . $dst . ' - ' . $hop . ' - ' . $pfxLen);
 
-                if ($dstType == 'ipv6') {
+                if ($dstType === 'ipv6') {
                     $dst = IPv6::fromHexString($dst)->uncompressed();
                     $hop = IPv6::fromHexString($hop)->uncompressed();
-                } elseif ($dstType == 'ipv4') {
+                } elseif ($dstType === 'ipv4') {
                     $tst = new IPv4($dst . '/' . $pfxLen);
                 } else {
                     return null;

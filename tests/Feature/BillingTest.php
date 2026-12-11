@@ -24,7 +24,7 @@ class BillingTest extends DBTestCase
     {
         parent::setUp();
 
-        $this->start = (int) strtotime('2026-01-15 12:00:00');
+        $this->start = strtotime('2026-01-15 12:00:00');
     }
 
     public function testGetRatesTotalsAndAverages(): void
@@ -305,8 +305,8 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByDay(): void
     {
         $bill = Bill::factory()->create();
-        $dayOne = (int) strtotime('2026-01-15 12:00:00');
-        $dayTwo = (int) strtotime('2026-01-16 12:00:00');
+        $dayOne = strtotime('2026-01-15 12:00:00');
+        $dayTwo = strtotime('2026-01-16 12:00:00');
         $this->addSample($bill, $dayOne, 300, 100, 200);
         $this->addSample($bill, $dayOne + 3600, 300, 100, 200);
         $this->addSample($bill, $dayTwo, 300, 300, 400);
@@ -324,7 +324,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByHour(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 3600, 300, 300, 400);
         $this->addSample($bill, $noon + 86400, 300, 500, 600);
@@ -342,7 +342,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataUsesHistoryRange(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 7200, 300, 500, 600);
         $history = $this->addHistory($bill, $noon, $noon + 3600);

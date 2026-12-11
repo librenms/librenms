@@ -44,6 +44,6 @@ class MplsServicePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mplsService === null || Permissions::canAccessDevice($mplsService->device_id, $user));
+            && (! $mplsService instanceof MplsService || Permissions::canAccessDevice($mplsService->device_id, $user));
     }
 }

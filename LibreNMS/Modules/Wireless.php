@@ -41,6 +41,9 @@ class Wireless implements Module, SupportsSubmodules
         return ['os', 'ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -78,7 +81,7 @@ class Wireless implements Module, SupportsSubmodules
             }
 
             // convert legacy discovery data to Eloquent models
-            $sensors = collect($sensors)->map(function (\LibreNMS\Device\WirelessSensor $legacy) {
+            $sensors = collect($sensors)->map(function (\LibreNMS\Device\WirelessSensor $legacy): WirelessSensor {
                 $model = $legacy->toModel();
 
                 // legacy discovery auto-fetched sensors with null current values
@@ -190,7 +193,7 @@ class Wireless implements Module, SupportsSubmodules
             $sensor->sensor_index,
         ];
         $source = $os instanceof WirelessSensorRrdSource ? $os->wirelessSensorRrdSource($sensor) : null;
-        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type, source_ds: $source ? 'sensor' : null, source_file: $source);
+        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type, source_ds: $source instanceof \LibreNMS\RRD\RrdPath ? 'sensor' : null, source_file: $source);
 
         $fields = [
             'sensor' => $sensor->sensor_current,

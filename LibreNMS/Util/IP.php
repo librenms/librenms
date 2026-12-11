@@ -155,7 +155,6 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * Get the network of this IP in cidr format.
      *
      * @param  int  $cidr  If not given will use the cidr stored with this IP
-     * @return string
      */
     public function getNetwork($cidr = null): string
     {
@@ -245,7 +244,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      */
     public function inNetworks($networks): bool
     {
-        return array_any((array) $networks, fn ($network) => $this->inNetwork($network));
+        return array_any((array) $networks, fn ($network): mixed => $this->inNetwork($network));
     }
 
     /**

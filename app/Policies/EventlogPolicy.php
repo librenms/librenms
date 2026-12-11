@@ -33,7 +33,7 @@ class EventlogPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($eventLog === null || Permissions::canAccessDevice($eventLog->device_id, $user));
+            && (! $eventLog instanceof Eventlog || Permissions::canAccessDevice($eventLog->device_id, $user));
     }
 
     public function create(User $user): bool

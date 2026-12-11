@@ -71,6 +71,9 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
@@ -203,7 +206,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     {
         $sensors = $device->sensors()->with('stateIndex')
             ->orderBy('sensor_class')->orderBy('sensor_type')->orderBy('sensor_index')->get()
-            ->map(fn (Sensor $sensor) => array_diff_key($sensor->getAttributes(), array_flip(['device_id', 'sensor_id', 'lastupdate']))
+            ->map(fn (Sensor $sensor): array => array_diff_key($sensor->getAttributes(), array_flip(['device_id', 'sensor_id', 'lastupdate']))
                 + ['state_name' => $sensor->stateIndex?->state_name]);
 
         $states = DB::table('state_indexes')
@@ -277,7 +280,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     private function convertValue(Sensor $sensor, mixed $raw): int|float|string|null
     {
         if ($sensor->sensor_class == 'state' && ! is_numeric($raw)) {
-            $state = $sensor->translations->first(fn (StateTranslation $state): bool => strcasecmp((string) $state->state_descr, (string) $raw) == 0);
+            $state = $sensor->translations->first(fn (StateTranslation $state): bool => strcasecmp((string) $state->state_descr, (string) $raw) === 0);
             $raw = $state === null ? $raw : $state->state_value;
         }
 

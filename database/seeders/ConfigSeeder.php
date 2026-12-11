@@ -50,7 +50,7 @@ class ConfigSeeder extends Seeder
 
     public function run(): void
     {
-        $files = array_merge(...array_map(function ($dir) {
+        $files = array_merge(...array_map(function ($dir): array|false {
             return glob("$dir/*.y*ml");  // both .yml and .yaml extensions
         }, $this->directories));
 

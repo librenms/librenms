@@ -35,7 +35,7 @@ use LibreNMS\Util\Graph;
 
 class DevicePopupController
 {
-    public function __invoke(Request $request, Device $device)
+    public function __invoke(Request $request, Device $device): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         if (! LibrenmsConfig::get('web_mouseover', true)) {
             return response('Disabled');

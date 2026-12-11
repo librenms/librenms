@@ -42,7 +42,7 @@ class Ipv4AddressPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ipv4Address === null || Permissions::canAccessPort($ipv4Address->port_id, $user)
+            && (! $ipv4Address instanceof Ipv4Address || Permissions::canAccessPort($ipv4Address->port_id, $user)
                 || ($ipv4Address->port !== null && Permissions::canAccessDevice($ipv4Address->port->device_id, $user)));
     }
 }

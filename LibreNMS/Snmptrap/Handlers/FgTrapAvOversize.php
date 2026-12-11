@@ -40,10 +40,8 @@ class FgTrapAvOversize implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trap->log("$device->hostname received a file that exceeds proxy buffer, skipping AV scan");
     }

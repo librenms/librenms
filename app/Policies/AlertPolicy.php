@@ -41,7 +41,7 @@ class AlertPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($alert === null || Permissions::canAccessDevice($alert->device_id, $user));
+            && (! $alert instanceof Alert || Permissions::canAccessDevice($alert->device_id, $user));
     }
 
     public function detail(User $user, Alert $alert): bool

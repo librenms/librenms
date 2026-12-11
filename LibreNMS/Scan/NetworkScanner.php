@@ -88,7 +88,7 @@ class NetworkScanner
         foreach ($this->batches($this->withoutOverlaps($networks)) as $batch) {
             $batch = $this->withoutSkipped($batch, $options, $onResult);
             $ping = $options->icmpEnabled && $batch !== [] ? new PingBatch($batch) : null;
-            if ($ping !== null) {
+            if ($ping instanceof PingBatch) {
                 $pings[] = $ping;
             }
 

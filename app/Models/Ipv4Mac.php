@@ -28,7 +28,7 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {
@@ -36,7 +36,7 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Port, $this>
+     * @return BelongsTo<Port, $this>
      */
     public function port(): BelongsTo
     {
@@ -44,7 +44,7 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Ipv4Address, $this>
+     * @return BelongsTo<Ipv4Address, $this>
      */
     public function ipv4Address(): BelongsTo
     {
@@ -55,7 +55,7 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
     // This can match multiple ports if you have multiple sub-interfaces with the same
     // IP address (e.g. different VRFs, or multiple point to point links on Mikrotik)
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Port, Ipv4Mac, $this>
+     * @return HasManyThrough<Port, Ipv4Mac, $this>
      */
     public function remote_ports_maybe(): HasManyThrough
     {
@@ -75,6 +75,8 @@ class Ipv4Mac extends PortRelatedModel implements Keyable
 
     /**
      * The v1 API search filter: IP address, or MAC address in any common notation.
+     *
+     * @param  array<string, mixed>  $config
      */
     public function filterSearch(Builder $query, mixed $value, array $config): void
     {

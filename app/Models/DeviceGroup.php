@@ -39,7 +39,7 @@ class DeviceGroup extends BaseModel
     public $timestamps = false;
     protected $fillable = ['name', 'desc', 'type'];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -75,7 +75,7 @@ class DeviceGroup extends BaseModel
     /**
      * Update devices included in this group (dynamic only)
      */
-    public function updateDevices()
+    public function updateDevices(): void
     {
         if ($this->type == 'dynamic') {
             $this->devices()->sync(QueryBuilderFluentParser::fromJson($this->rules)->toQuery()
@@ -88,7 +88,7 @@ class DeviceGroup extends BaseModel
      *
      * @return QueryBuilderFluentParser
      */
-    public function getParser()
+    public function getParser(): \LibreNMS\Alerting\QueryBuilderParser
     {
         return QueryBuilderFluentParser::fromJson($this->rules ?: []);
     }
@@ -133,7 +133,7 @@ class DeviceGroup extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\AlertSchedule, $this>
+     * @return MorphToMany<AlertSchedule, $this>
      */
     public function alertSchedules(): MorphToMany
     {
@@ -141,7 +141,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     * @return BelongsToMany<Device, $this>
      */
     public function devices(): BelongsToMany
     {
@@ -149,7 +149,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Service, $this>
+     * @return BelongsToMany<Service, $this>
      */
     public function services(): BelongsToMany
     {
@@ -159,7 +159,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\User, $this>
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -167,7 +167,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\ServiceTemplate, $this>
+     * @return BelongsToMany<ServiceTemplate, $this>
      */
     public function serviceTemplates(): BelongsToMany
     {

@@ -36,7 +36,7 @@ class LocationPolicy
      */
     public function view(User $user, ?Location $location = null): bool
     {
-        if ($location === null) {
+        if (! $location instanceof Location) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

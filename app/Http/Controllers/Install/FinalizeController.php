@@ -103,7 +103,7 @@ class FinalizeController extends InstallationController implements InstallerStep
         ]);
     }
 
-    private function writeEnvFile()
+    private function writeEnvFile(): string
     {
         $env = EnvHelper::writeEnv(
             $this->envVars(),
@@ -120,6 +120,9 @@ class FinalizeController extends InstallationController implements InstallerStep
         return $env;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function envVars(): array
     {
         $this->configureDatabase();

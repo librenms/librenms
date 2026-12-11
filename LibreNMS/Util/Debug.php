@@ -28,8 +28,7 @@ namespace LibreNMS\Util;
 
 class Debug
 {
-    /** @var bool */
-    private static $debug = false;
+    private static bool $debug = false;
     private static bool $verbose = false;
     private static bool $sql_debug_enabled = false;
 

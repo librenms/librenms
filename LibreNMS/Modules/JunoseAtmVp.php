@@ -31,6 +31,9 @@ class JunoseAtmVp implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -192,7 +195,7 @@ class JunoseAtmVp implements Module
 
         return [
             'juniAtmVp' => $device->juniAtmVps()->get()
-                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b) => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
+                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b): int => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
                 ->values()
                 ->makeHidden(['id', 'juniAtmVp_id', 'laravel_through_key']),
         ];

@@ -41,6 +41,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 trait SensorTrait
 {
+    /**
+     * @return array<int, string>
+     */
     protected function sortFields(Request $request): array
     {
         return [
@@ -52,6 +55,9 @@ trait SensorTrait
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
     protected function searchFields(Request $request): array
     {
         return [
@@ -109,6 +115,8 @@ trait SensorTrait
 
     /**
      * Get headers for CSV export
+     *
+     * @return array<int, string>
      */
     protected function getExportHeaders(): array
     {
@@ -127,6 +135,7 @@ trait SensorTrait
      * Format a row for CSV export
      *
      * @param  TModel  $sensor
+     * @return array<int, mixed>
      */
     protected function formatExportRow(Model $sensor): array
     {

@@ -132,7 +132,7 @@ final class LegacyDeviceCreatorTest extends DBTestCase
 
         $probed = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed): RawSnmpResponse {
             $probed[] = "$config->version $config->community";
 
             return $config->community === 'second'

@@ -64,7 +64,7 @@ class SearchTerm
         $tokens = preg_split('/[\s,;]+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $terms = array_values(array_filter(array_map(self::parse(...), $tokens), fn (self $term): bool => $term->value !== ''));
 
-        if (count($terms) > 1 && array_all($terms, fn (self $term): bool => $term->ip !== null || $term->isFullMac() || $term->isHostname())) {
+        if (count($terms) > 1 && array_all($terms, fn (self $term): bool => $term->ip instanceof IP || $term->isFullMac() || $term->isHostname())) {
             return $terms;
         }
 
