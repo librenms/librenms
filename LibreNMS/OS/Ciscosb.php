@@ -50,7 +50,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
     {
         $inventory = parent::discoverEntityPhysical();
 
-        foreach (\SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
+        foreach (SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
             if ($type !== 'ifindex') {
                 continue;
             }
@@ -76,7 +76,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
     {
         $transceivers = new Collection;
 
-        foreach (\SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
+        foreach (SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
             if ($type !== 'ifindex') {
                 continue;
             }
@@ -134,7 +134,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
         // CBS220 and similar devices do not implement CISCOSB proprietary MIBs.
         // Fall back to ENTITY-MIB for hardware, serial and version.
         if (empty($device->hardware) || empty($device->serial)) {
-            $entityData = \SnmpQuery::enumStrings()->walk([
+            $entityData = SnmpQuery::enumStrings()->walk([
                 'ENTITY-MIB::entPhysicalClass',
                 'ENTITY-MIB::entPhysicalModelName',
                 'ENTITY-MIB::entPhysicalHardwareRev',
