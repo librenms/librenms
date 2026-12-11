@@ -8,7 +8,9 @@ use App\Facades\LibrenmsConfig;
 use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Middleware\FormatJsonApiError;
 use App\Models\Device;
+use App\Models\DeviceGroup;
 use App\Models\IsisAdjacency;
+use App\Models\Location;
 use App\Models\Port;
 use App\Models\User;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -84,6 +86,11 @@ final class ApiV1Test extends DBTestCase
             'port_id' => $port->port_id,
             'ifIndex' => $port->ifIndex,
         ]);
+        $location = Location::factory()->create(['lat' => 51.5, 'lng' => -0.125]);
+        $port->device->update(['location_id' => $location->id]);
+        $unlocated = Device::factory()->create(['location_id' => null]);
+        $group = DeviceGroup::factory()->create();
+        $group->devices()->attach($port->device_id);
         $token = User::factory()->admin()->create()->createToken('openapi')->plainTextToken;
         $headers = ['Authorization' => 'Bearer ' . $token];
 
@@ -96,6 +103,13 @@ final class ApiV1Test extends DBTestCase
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
+            ['/devices', $this->getJson('/api/v1/devices?include=location', $headers)->assertOk()],
+            ['/devices/{device}/location', $this->getJson("/api/v1/devices/$port->device_id/location", $headers)->assertOk()],
+            ['/devices/{device}/location', $this->getJson("/api/v1/devices/$unlocated->device_id/location", $headers)->assertOk()],
+            ['/device-groups', $this->getJson('/api/v1/device-groups', $headers)->assertOk()],
+            ['/device-groups/{deviceGroup}/devices', $this->getJson("/api/v1/device-groups/$group->id/devices", $headers)->assertOk()],
+            ['/locations', $this->getJson('/api/v1/locations', $headers)->assertOk()],
+            ['/locations/{location}/devices', $this->getJson("/api/v1/locations/$location->id/devices", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {
@@ -106,6 +120,8 @@ final class ApiV1Test extends DBTestCase
             ['Device', '/devices/{device}', "/devices/$port->device_id"],
             ['Port', '/ports/{port}', "/ports/$port->port_id"],
             ['IsisAdjacency', '/routing/isis-adjacencies/{isisAdjacency}', "/routing/isis-adjacencies/$adjacency->id"],
+            ['DeviceGroup', '/device-groups/{deviceGroup}', "/device-groups/$group->id"],
+            ['Location', '/locations/{location}', "/locations/$location->id"],
         ];
         foreach ($resources as [$schema, $path, $uri]) {
             $response = $this->getJson('/api/v1' . $uri, $headers)->assertOk();
