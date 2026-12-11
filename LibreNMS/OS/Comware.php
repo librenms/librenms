@@ -48,10 +48,12 @@ class Comware extends OS implements
     WirelessApCountDiscovery,
     WirelessClientsDiscovery
 {
+    /**
+     * @return array<int, WirelessSensor>
+     */
     public function discoverWirelessApCount(): array
     {
-        $oid = '.1.3.6.1.4.1.25506.2.75.1.1.2.1.0';
-        $value = SnmpQuery::get($oid)->value();
+        $value = SnmpQuery::get('HH3C-DOT11-ACMT-MIB::hh3cDot11APConnectCount.0')->value();
 
         if (! is_numeric($value)) {
             return [];
@@ -61,7 +63,7 @@ class Comware extends OS implements
             new WirelessSensor(
                 WirelessSensorType::ApCount,
                 $this->getDeviceId(),
-                $oid,
+                '.1.3.6.1.4.1.25506.2.75.1.1.2.1.0',
                 'h3c-wlan',
                 1,
                 'Connected APs',
@@ -70,17 +72,19 @@ class Comware extends OS implements
         ];
     }
 
+    /**
+     * @return array<int, WirelessSensor>
+     */
     public function discoverWirelessClients(): array
     {
         $sensors = [];
-        $totalOid = '.1.3.6.1.4.1.25506.2.75.1.1.2.2.0';
-        $totalValue = SnmpQuery::get($totalOid)->value();
+        $totalValue = SnmpQuery::get('HH3C-DOT11-ACMT-MIB::hh3cDot11StationConnectCount.0')->value();
 
         if (is_numeric($totalValue)) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Clients,
                 $this->getDeviceId(),
-                $totalOid,
+                '.1.3.6.1.4.1.25506.2.75.1.1.2.2.0',
                 'h3c-wlan',
                 1,
                 'Wireless Clients',
@@ -88,14 +92,13 @@ class Comware extends OS implements
             );
         }
 
-        $ssidOid = '.1.3.6.1.4.1.25506.2.75.2.1.4.1.4';
+        $ssidPrefix = '1.3.6.1.4.1.25506.2.75.2.1.4.1.4.';
         $clientOid = '.1.3.6.1.4.1.25506.2.75.2.2.6.1.6';
 
-        $ssidValues = SnmpQuery::numeric()->walk($ssidOid)->values();
-        $clientValues = SnmpQuery::numeric()->walk($clientOid)->values();
+        $ssidValues = SnmpQuery::numeric()->walk('HH3C-DOT11-APMT-MIB::hh3cDot11SSID')->values();
+        $clientValues = SnmpQuery::numeric()->walk('HH3C-DOT11-APMT-MIB::hh3cDot11BSSStationCurAssocSum')->values();
 
         $ssidGroups = [];
-        $ssidPrefix = ltrim($ssidOid, '.') . '.';
 
         // Match BSS client counters to SSIDs using their shared index.
         foreach ($ssidValues as $fullOid => $ssid) {
