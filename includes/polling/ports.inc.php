@@ -192,6 +192,26 @@ $dot3_oids = [
     'dot3StatsDuplexStatus',
 ];
 
+$etherlike_oids = [
+        'dot3StatsAlignmentErrors',
+        'dot3StatsFCSErrors',
+        'dot3StatsSingleCollisionFrames',
+        'dot3StatsMultipleCollisionFrames',
+        'dot3StatsSQETestErrors',
+        'dot3StatsDeferredTransmissions',
+        'dot3StatsLateCollisions',
+        'dot3StatsExcessiveCollisions',
+        'dot3StatsInternalMacTransmitErrors',
+        'dot3StatsCarrierSenseErrors',
+        'dot3StatsFrameTooLongs',
+        'dot3StatsInternalMacReceiveErrors',
+        'dot3StatsSymbolErrors',
+    ];
+
+if (LibrenmsConfig::get('enable_ports_etherlike')) {
+        $dot3_oids = array_merge($dot3_oids, $etherlike_oids);
+}
+
 // Query known ports and mapping table in order of discovery to make sure
 // the latest discoverd/polled port is in the mapping tables.
 $ports_mapped = get_ports_mapped($device['device_id'], true);
@@ -312,6 +332,13 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
             if (LibrenmsConfig::get('enable_ports_poe') || LibrenmsConfig::get('enable_ports_etherlike')) {
                 $port_stats = snmpwalk_cache_oid($device, 'dot3StatsIndex', $port_stats, 'EtherLike-MIB');
             }
+            if (LibrenmsConfig::get('enable_ports_etherlike')) {
+                foreach ($etherlike_oids as $oid) {
+                    $fetched_data_string .= "$oid ";
+                    $port_stats = snmpwalk_cache_oid($device, $oid, $port_stats, 'EtherLike-MIB');
+                }
+            }
+
             $dot3StatsDuplexStatusSnmpFlags = '-OQUs';
             if ($device['os'] == 'bintec-beip-plus') {
                 $dot3StatsDuplexStatusSnmpFlags = '-Cc';
