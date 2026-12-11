@@ -26,13 +26,13 @@ modules:
                     oid: ADVANTECH-IO-COMMON-MIB::diTable
                     value: ADVANTECH-IO-COMMON-MIB::diModeCode
                     num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.10.{{ $index }}'
-                    descr: 'Input {{ $index }} Status'
+                    descr: 'Input {{ $index }} Mode'
                     group: 'Digital Input'
                     index: 'diModeCode.{{ $index }}'
                     state_name: diModeCode
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
-                        - { descr: 'DI',             value: 1, generic: 0 }
+                        - { descr: 'Digital Input',  value: 1, generic: 0 }
                         - { descr: 'Counter',        value: 2, generic: 3 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
                         - { descr: 'HighToLowLatch', value: 4, generic: 3 }
@@ -77,13 +77,13 @@ modules:
                     oid: ADVANTECH-IO-COMMON-MIB::doTable
                     value: ADVANTECH-IO-COMMON-MIB::doModeCode
                     num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.6.{{ $index }}'
-                    descr: 'Output {{ $index }} Status'
+                    descr: 'Output {{ $index }} Mode'
                     group: 'Digital Output'
                     index: 'doModeCode.{{ $index }}'
                     state_name: doModeCode
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
-                        - { descr: 'DI',             value: 1, generic: 0 }
+                        - { descr: 'Digital Output', value: 1, generic: 0 }
                         - { descr: 'Counter',        value: 2, generic: 3 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
                         - { descr: 'HighToLowLatch', value: 4, generic: 3 }
@@ -92,13 +92,13 @@ modules:
                     oid: ADVANTECH-IO-COMMON-MIB::counterTable
                     value: ADVANTECH-IO-COMMON-MIB::counterModeCode
                     num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.9.{{ $index }}'
-                    descr: 'Counter {{ $index }} Status'
+                    descr: 'Counter {{ $index }} Mode'
                     group: 'Counter'
                     index: 'counterModeCode.{{ $index }}'
                     state_name: counterModeCode
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
-                        - { descr: 'DI',             value: 1, generic: 0 }
+                        - { descr: 'Digital Input',  value: 1, generic: 0 }
                         - { descr: 'Counter',        value: 2, generic: 3 }
                         - { descr: 'LowToHighLatch', value: 3, generic: 0 }
                         - { descr: 'HighToLowLatch', value: 4, generic: 3 }
