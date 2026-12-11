@@ -40,7 +40,10 @@ class Component
      * so that they can be modified but they can not be set as user attributes. We
      * also set their default values.
      */
-    private $reserved = [
+    /**
+     * @var array<string, int|string>
+     */
+    private array $reserved = [
         'type' => '',
         'label' => '',
         'status' => 0,
@@ -56,7 +59,7 @@ class Component
         return $counts->isEmpty() ? false : $counts->all();
     }
 
-    public function getComponentType($TYPE = null)
+    public function getComponentType($TYPE = null): false|array
     {
         if (is_null($TYPE)) {
             $SQL = 'SELECT DISTINCT `type` as `name` FROM `component` ORDER BY `name`';
@@ -69,12 +72,17 @@ class Component
         if (! isset($row)) {
             // We didn't find any component types
             return false;
-        } else {
-            // We found some..
-            return $row;
         }
+
+        // We found some..
+        return $row;
     }
 
+    /**
+     * Components with their prefs, grouped by device_id then keyed by component id
+     *
+     * @return array<int, array<int, array<string, mixed>>>
+     */
     public function getComponents($device_id = null, $options = [])
     {
         $query = \App\Models\Component::query()
@@ -117,7 +125,10 @@ class Component
             ->merge($component->only(array_keys($this->reserved)))))->toArray();
     }
 
-    public function getComponentStatus($device = null)
+    /**
+     * @return mixed[]
+     */
+    public function getComponentStatus($device = null): array
     {
         $sql_query = 'SELECT status, count(status) as count FROM component WHERE';
         $sql_param = [];
@@ -130,7 +141,7 @@ class Component
             $add++;
         }
 
-        if ($add == 0) {
+        if ($add === 0) {
             // No filters, remove " WHERE" -6
             $sql_query = substr($sql_query, 0, strlen($sql_query) - 6);
         }
@@ -152,7 +163,7 @@ class Component
         return $count;
     }
 
-    public function getComponentStatusLog($component_id, $start, $end)
+    public function getComponentStatusLog($component_id, $start, $end): false|array
     {
         if (($component_id == null) || ($start == null) || ($end == null)) {
             // Error...
@@ -184,7 +195,7 @@ class Component
         return $return;
     }
 
-    public function createComponent($device_id, $type)
+    public function createComponent($device_id, $type): array
     {
         $component = \App\Models\Component::create(['device_id' => $device_id, 'type' => $type]);
 
@@ -212,22 +223,28 @@ class Component
         return \App\Models\Component::destroy($id);
     }
 
-    public function setComponentPrefs($device_id, $updated)
+    /**
+     * @param  int  $device_id
+     * @param  array  $updated  component arrays keyed by component id
+     * @param  bool  $log  write the changes to the eventlog, turn off for values that change on every poll
+     */
+    public function setComponentPrefs($device_id, $updated, bool $log = true): bool
     {
         $updated = Arr::wrap($updated);
-        \App\Models\Component::whereIntegerInRaw('id', array_keys($updated))
+        \App\Models\Component::where('device_id', $device_id)
+            ->whereIntegerInRaw('id', array_keys($updated))
             ->with('prefs')
             ->get()
-            ->each(function (\App\Models\Component $component) use ($device_id, $updated): void {
+            ->each(function (\App\Models\Component $component) use ($device_id, $updated, $log): void {
                 $update = $updated[$component->id];
-                unset($update['type']);  // can't change type
+                unset($update['type'], $update['device_id']);  // can't change type or device
 
                 // update component attributes
                 $component->fill($update);
                 if ($component->isDirty()) {
                     // Log the update to the Eventlog.
                     $message = "Component $component->id has been modified: ";
-                    $message .= collect($component->getDirty())->map(fn ($value, $key) => "$key => $value")->implode(',');
+                    $message .= collect($component->getDirty())->map(fn ($value, $key): string => "$key => $value")->implode(',');
 
                     // If the Status has changed we need to add a log entry
                     if ($component->isDirty('status')) {
@@ -236,11 +253,13 @@ class Component
                     }
                     $component->save();
 
-                    Eventlog::log($message, $component->device_id, 'component', Severity::Notice, $component->id);
+                    if ($log) {
+                        Eventlog::log($message, $component->device_id, 'component', Severity::Notice, $component->id);
+                    }
                 }
 
                 // update preferences
-                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr) => ! array_key_exists($attr, $this->reserved));
+                $prefs = collect($updated[$component->id])->filter(fn ($value, $attr): bool => ! array_key_exists($attr, $this->reserved));
 
                 $invalid = $component->prefs->keyBy('id');
 
@@ -250,18 +269,24 @@ class Component
                         $invalid->forget($existing->id);
                         $existing->fill(['value' => $value]);
                         if ($existing->isDirty()) {
-                            Eventlog::log("Component: $component->type($component->id). Attribute: $attribute, was modified from: " . $existing->getOriginal('value') . ", to: $value", $device_id, 'component', Severity::Notice, $component->id);
+                            if ($log) {
+                                Eventlog::log("Component: $component->type($component->id). Attribute: $attribute, was modified from: " . $existing->getOriginal('value') . ", to: $value", $device_id, 'component', Severity::Notice, $component->id);
+                            }
                             $existing->save();
                         }
                     } else {
                         $component->prefs()->save(new ComponentPref(['attribute' => $attribute, 'value' => $value]));
-                        Eventlog::log("Component: $component->type($component->id). Attribute: $attribute, was added with value: $value", $component->device_id, 'component', Severity::Notice, $component->id);
+                        if ($log) {
+                            Eventlog::log("Component: $component->type($component->id). Attribute: $attribute, was added with value: $value", $component->device_id, 'component', Severity::Notice, $component->id);
+                        }
                     }
                 }
 
                 foreach ($invalid as $pref) {
                     $pref->delete();
-                    Eventlog::log("Component: $component->type($component->id). Attribute: $pref->attribute, was deleted.", $component->device_id, 'component', Severity::Warning);
+                    if ($log) {
+                        Eventlog::log("Component: $component->type($component->id). Attribute: $pref->attribute, was deleted.", $component->device_id, 'component', Severity::Warning);
+                    }
                 }
             });
 

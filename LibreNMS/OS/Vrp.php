@@ -30,9 +30,13 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\AccessPoint;
+use App\Models\BgpPeer;
+use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\Mempool;
+use App\Models\PortPoe;
+use App\Models\PortsFdb;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
 use App\Models\Sla;
@@ -45,13 +49,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\DB\SyncsModels;
-use LibreNMS\Device\Processor;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
-use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\SlaDiscovery;
@@ -60,19 +65,22 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\Bgp;
+use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\Oid;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
 class Vrp extends OS implements
+    BgpAddressFamilyDiscovery,
     MempoolsDiscovery,
     OSPolling,
-    ProcessorDiscovery,
     NacPolling,
     WirelessApCountDiscovery,
     WirelessClientsDiscovery,
@@ -81,7 +89,9 @@ class Vrp extends OS implements
     TransceiverDiscovery,
     OSDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    PoeDiscovery,
+    PoePolling
 {
     use SyncsModels;
     use EntityMib {EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical; }
@@ -92,7 +102,7 @@ class Vrp extends OS implements
         $inventory = $this->discoverBaseEntityPhysical();
 
         // add additional data from Huawei MIBs
-        $extra = \SnmpQuery::walk([
+        $extra = SnmpQuery::walk([
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBoardType',
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
         ])->table(1);
@@ -118,7 +128,7 @@ class Vrp extends OS implements
         $entityToIfIndex = $this->getIfIndexEntPhysicalMap();
 
         // Walk through the MIB table for transceiver information
-        return \SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex) {
+        return SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex): ?Transceiver {
             // Skip inactive transceivers
             if (isset($data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType']) && $data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType'] === 'inactive') {
                 return null;
@@ -212,7 +222,7 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
@@ -226,7 +236,7 @@ class Vrp extends OS implements
             $descr = empty($entry['entPhysicalName']) ? ($entry['hwEntityBomEnDesc'] ?? null) : $entry['entPhysicalName'];
 
             if ($size != 0 && $descr && ! Str::contains($descr, 'No') && ! Str::contains($entry['hwEntityMemUsage'], 'No')) {
-                $mempools->push((new Mempool([
+                $mempools->push(new Mempool([
                     'mempool_index' => $index,
                     'mempool_type' => 'vrp',
                     'mempool_class' => 'system',
@@ -234,7 +244,7 @@ class Vrp extends OS implements
                     'mempool_descr' => substr("$descr Memory", 0, 64),
                     'mempool_perc_oid' => ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.$index",
                     'mempool_perc_warn' => 90,
-                ]))->fillUsage(null, $size, null, $entry['hwEntityMemUsage']));
+                ])->fillUsage(null, $size, null, $entry['hwEntityMemUsage']));
             }
         }
 
@@ -425,56 +435,9 @@ class Vrp extends OS implements
     }
 
     /**
-     * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
-     *
-     * @return array Processors
-     */
-    public function discoverProcessors()
-    {
-        $device = $this->getDeviceArray();
-
-        $processors_data = snmpwalk_cache_multi_oid($device, 'hwEntityCpuUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-
-        if (! empty($processors_data)) {
-            $processors_data = snmpwalk_cache_multi_oid($device, 'hwEntityMemSize', $processors_data, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-            $processors_data = snmpwalk_cache_multi_oid($device, 'hwEntityBomEnDesc', $processors_data, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        }
-
-        d_echo($processors_data);
-
-        $processors = [];
-        foreach ($processors_data as $index => $entry) {
-            if ($entry['hwEntityMemSize'] != 0) {
-                d_echo($index . ' ' . $entry['hwEntityBomEnDesc'] . ' -> ' . $entry['hwEntityCpuUsage'] . ' -> ' . $entry['hwEntityMemSize'] . "\n");
-
-                $usage_oid = '.1.3.6.1.4.1.2011.5.25.31.1.1.1.1.5.' . $index;
-                $descr = $entry['hwEntityBomEnDesc'];
-                $usage = $entry['hwEntityCpuUsage'];
-
-                if (empty($descr) || Str::contains($descr, 'No') || Str::contains($usage, 'No')) {
-                    continue;
-                }
-
-                $processors[] = Processor::discover(
-                    $this->getName(),
-                    $this->getDeviceId(),
-                    $usage_oid,
-                    $index,
-                    $descr,
-                    1,
-                    $usage
-                );
-            }
-        }
-
-        return $processors;
-    }
-
-    /**
      * Discover the Network Access Control informations (dot1X etc etc)
      */
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
         // We collect the first table
@@ -532,7 +495,10 @@ class Vrp extends OS implements
         return $nac;
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return list<WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
     {
         $sensors = [];
         $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
@@ -550,7 +516,10 @@ class Vrp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
 
@@ -714,7 +683,7 @@ class Vrp extends OS implements
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
-        ])->mapTable(fn ($vlanArray, $vlanId) => new Vlan([
+        ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
             'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
@@ -755,7 +724,7 @@ class Vrp extends OS implements
                     if (! empty($vlanArray[$oid])) {
                         $vlansOnPort = StringHelpers::bitsToIndices($vlanArray[$oid]);
                         foreach ($vlansOnPort as $vlanIdOnPort) {
-                            $vlanIdOnPort = ($hilo == 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
+                            $vlanIdOnPort = ($hilo === 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
                             if ($vlans->contains('vlan_vlan', $vlanIdOnPort)) {
                                 $ports->push(new PortVlan([
                                     'vlan' => $vlanIdOnPort,
@@ -787,5 +756,186 @@ class Vrp extends OS implements
         }
 
         return $ports;
+    }
+
+    /**
+     * Sessions of every VRF are listed in the default context. The session, statistics and
+     * description tables are indexed differently, they are merged by VRF index and address.
+     *
+     * @return Collection<int, BgpPeer>
+     */
+    public function discoverBgpPeers(): Collection
+    {
+        $sessions = [];
+
+        // instance, afi, safi, address
+        foreach ($this->walkBgpTable('', 'HUAWEI-BGP-VPN-MIB', [
+            'bgpPeerRemoteAs' => 'hwBgpPeerRemoteAs',
+            'vrf_name' => 'hwBgpPeerVrfName',
+            'bgpPeerState' => 'hwBgpPeerState',
+            'bgpPeerAdminStatus' => 'hwBgpPeerAdminStatus',
+            'bgpPeerLastError' => 'hwBgpPeerLastError',
+            'bgpPeerFsmEstablishedTime' => 'hwBgpPeerFsmEstablishedTime',
+        ]) as $index => $row) {
+            $parts = explode('.', (string) $index);
+            $instance = array_shift($parts);
+            array_splice($parts, 0, 2); // afi, safi
+            $this->mergeVrpBgpSession($sessions, $instance, Bgp::shiftInetAddress($parts), $row);
+        }
+
+        // ip version, instance, address
+        foreach ($this->walkBgpTable('', 'HUAWEI-BGP-VPN-MIB', [
+            'bgpPeerInUpdates' => 'hwBgpPeerInUpdateMsgs',
+            'bgpPeerOutUpdates' => 'hwBgpPeerOutUpdateMsgs',
+            'bgpPeerInTotalMessages' => 'hwBgpPeerInTotalMsgs',
+            'bgpPeerOutTotalMessages' => 'hwBgpPeerOutTotalMsgs',
+        ]) as $index => $row) {
+            $parts = array_slice(explode('.', (string) $index), 1);
+            $instance = array_shift($parts);
+            $this->mergeVrpBgpSession($sessions, $instance, Bgp::shiftIp($parts), $row);
+        }
+
+        // instance, address
+        foreach ($this->walkBgpTable('', 'HUAWEI-BGP-VPN-MIB', [
+            'bgpPeerDescr' => 'hwBgpPeerSessionExtDescription',
+            'bgpLocalAddr' => 'hwBgpPeerSessionExtLocalAddr',
+        ]) as $index => $row) {
+            $parts = explode('.', (string) $index);
+            $instance = array_shift($parts);
+            $this->mergeVrpBgpSession($sessions, $instance, Bgp::shiftInetAddress($parts), $row);
+        }
+
+        $peers = collect($sessions)->map(function (array $session): ?BgpPeer {
+            $vrfId = $this->bgpVrfId($session['instance'], $session['row']['vrf_name'] ?? null);
+
+            return $this->makeBgpPeer($session['address'], null, '', $vrfId, Arr::except($session['row'], ['vrf_name']));
+        })->filter()->values();
+
+        return $peers->isNotEmpty() ? $peers : $this->discoverBgp4MibPeers('');
+    }
+
+    /**
+     * @return Collection<int, BgpPeerCbgp>
+     */
+    public function discoverBgpAddressFamilies(Collection $peers): Collection
+    {
+        $rows = $this->walkBgpTable('', 'HUAWEI-BGP-VPN-MIB', [
+            'AcceptedPrefixes' => 'hwBgpPeerPrefixRcvCounter',
+            'AdvertisedPrefixes' => 'hwBgpPeerPrefixAdvCounter',
+        ]);
+
+        $families = new Collection;
+        foreach ($rows as $index => $counters) {
+            // instance, afi, safi, address
+            $parts = explode('.', (string) $index);
+            array_shift($parts);
+            [$afi, $safi] = array_splice($parts, 0, 2) + [null, null];
+            if ($afi !== null && $safi !== null) {
+                $families->push($this->makeBgpAddressFamily(Bgp::shiftInetAddress($parts), null, '', $afi, $safi, $counters));
+            }
+        }
+
+        return $families->filter()->values();
+    }
+
+    /**
+     * The first table to report a column wins
+     *
+     * @param  array<string, array{instance: string, address: IP, row: array<string, string>}>  $sessions
+     * @param  array<string, string>  $row
+     */
+    private function mergeVrpBgpSession(array &$sessions, ?string $instance, ?IP $address, array $row): void
+    {
+        if ($instance === null || ! $address instanceof IP) {
+            return;
+        }
+
+        $key = "$instance|$address";
+        $sessions[$key] ??= ['instance' => $instance, 'address' => $address, 'row' => []];
+        $sessions[$key]['row'] += $row;
+    }
+
+    public function discoverFdbTable(): Collection
+    {
+        $ifIndexes = [];
+
+        // indexed by MAC address, VLAN number and VSI name (may be empty)
+        foreach (SnmpQuery::walk('HUAWEI-L2MAM-MIB::hwDynFdbPort')->table(1) as $mac => $data) {
+            foreach ($data['HUAWEI-L2MAM-MIB::hwDynFdbPort'] ?? [] as $vlan => $ports) {
+                $ifIndexes[$vlan][$mac] = Arr::first((array) $ports);
+            }
+        }
+
+        // Static (sticky) mac addresses are not stored in the same table.
+        foreach (SnmpQuery::walk('HUAWEI-L2MAM-MIB::hwCfgMacAddrQueryIfIndex')->table(10) as $vlan => $data) {
+            foreach ($data[0][0][0] ?? [] as $mac => $query) {
+                $ifIndex = Arr::first((array) ($query['showall'][0][0][0][0]['HUAWEI-L2MAM-MIB::hwCfgMacAddrQueryIfIndex'] ?? null));
+                if ($ifIndex) {
+                    $ifIndexes[$vlan][$mac] = $ifIndex;
+                }
+            }
+        }
+
+        $fdb = [];
+        foreach ($ifIndexes as $vlan => $macs) {
+            foreach (array_filter($macs) as $mac => $ifIndex) {
+                $fdb[] = new PortsFdb([
+                    'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()) ?? 0,
+                    'mac_address' => Mac::parse((string) $mac)->hex(),
+                    'vlan' => (int) $vlan ?: null,
+                ]);
+            }
+        }
+
+        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(fn (PortPoe $poe, int|string $ifIndex) => $poe->fill([
+            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+            'poe_index' => (string) $ifIndex,
+        ]))->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'HUAWEI-POE-MIB::hwPoePortEnable',
+            'HUAWEI-POE-MIB::hwPoePortReferencePower',
+            'HUAWEI-POE-MIB::hwPoePortMaximumPower',
+            'HUAWEI-POE-MIB::hwPoePortConsumingPower',
+            'HUAWEI-POE-MIB::hwPoePortPeakPower',
+            'HUAWEI-POE-MIB::hwPoePortPowerStatus',
+            'HUAWEI-POE-MIB::hwPoePortPdClass',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($supplies)->filter(fn (array $supply): bool => isset($supply['HUAWEI-POE-MIB::hwPoePortEnable']))->map(fn (array $supply): PortPoe => new PortPoe([
+            'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
+            'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
+            'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
+            'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
+            'class' => isset($supply['HUAWEI-POE-MIB::hwPoePortPdClass']) && $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] <= 8 ? (int) $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] : null, // 255 without a powered device
+            'status' => match (strtolower($supply['HUAWEI-POE-MIB::hwPoePortPowerStatus'] ?? '')) {
+                '' => null,
+                'powered' => PoeStatus::On,
+                'detecting', 'searching' => PoeStatus::WaitingForLoad,
+                'disabled' => PoeStatus::Disabled,
+                'legacy disable' => PoeStatus::Nonstandard, // a legacy device while legacy detection is off
+                'overload' => PoeStatus::Overload,
+                default => PoeStatus::Unknown,
+            },
+            'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
+                '1' => true,
+                '2' => false,
+                default => null,
+            },
+        ]));
     }
 }

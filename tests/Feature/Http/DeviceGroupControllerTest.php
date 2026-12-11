@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -50,6 +52,20 @@ final class DeviceGroupControllerTest extends TestCase
             ->assertSee('destroy($el', false)
             ->assertSee(Js::from(route('device-groups.rediscover', $group->id))->toHtml(), false)
             ->assertDontSee('ajax_form.php', false);
+    }
+
+    public function testIndexFiltersGroupsByServiceTemplate(): void
+    {
+        $template = ServiceTemplate::factory()->create();
+        $matchingGroup = DeviceGroup::factory()->create(['name' => 'Template member group']);
+        DeviceGroup::factory()->create();
+        $matchingGroup->serviceTemplates()->attach($template);
+
+        $response = $this->actingAs($this->admin())
+            ->get('/device-groups?serviceTemplates=' . $template->id);
+
+        $response->assertOk();
+        $this->assertSame([$matchingGroup->id], $response->viewData('device_groups')->modelKeys());
     }
 
     public function testAdminCanRediscoverGroup(): void

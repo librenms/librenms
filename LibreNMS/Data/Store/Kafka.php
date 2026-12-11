@@ -13,12 +13,12 @@ use RdKafka\Producer;
 
 class Kafka extends BaseDatastore
 {
-    private $topicName = null;
+    private $topicName;
     private $kafkaFlushTimeout = 100;
-    private $excluded_groups = [];
-    private $excluded_measurement = [];
+    private array $excluded_groups = [];
+    private array $excluded_measurement = [];
 
-    public function __construct(private Producer $client)
+    public function __construct(private ?Producer $client)
     {
         parent::__construct();
 
@@ -132,10 +132,10 @@ class Kafka extends BaseDatastore
         return new Producer($conf);
     }
 
-    public function safeFlush()
+    public function safeFlush(): void
     {
         // check if client instance exists
-        if ($this->client === null) {
+        if (! $this->client instanceof Producer) {
             return;
         }
 
@@ -220,7 +220,7 @@ class Kafka extends BaseDatastore
             $stat = Measurement::start('write');
 
             // remove tags with empty values
-            $tags = array_filter($tags, fn ($value) => $value !== '' && $value !== null);
+            $tags = array_filter($this->seriesTags($tags, $meta), fn ($value): bool => $value !== '' && $value !== null);
 
             if (empty($fields)) {
                 Log::warning('KAFKA: All fields empty, skipping update', [
@@ -232,7 +232,6 @@ class Kafka extends BaseDatastore
 
             // add current sent time in unix timestamp format
             $tags['current_polled_time'] = Carbon::now()->timestamp;
-            $tags['hostname'] ??= $device_data->hostname;
 
             $resultArr = [
                 'measurement' => $measurement,

@@ -1,317 +1,549 @@
 modules:
     os:
-        sysDescr_regex: '/(?<hardware>.*) v(?<version>[\d.]+)/'
+        sysDescr_regex:
+            - '/^"?(?:AVTECH )?(?<hardware>.+?)"?$/'
+            - '/^"?(?:AVTECH )?(?<hardware>.+) v(?<version>[\d.]+)/'
     sensors:
         temperature:
-            options:
-                divisor: 100
-                skip_values: 0
             data:
                 - # RoomAlert 3E internal
-                    oid: .1.3.6.1.4.1.20916.1.9.1.1.1.1.0
+                    oid: ROOMALERT3E-MIB::digital-sen1-1
                     num_oid: '.1.3.6.1.4.1.20916.1.9.1.1.1.1.{{ $index }}'
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.9.1.1.1.3.0
+                    descr: '{{ ROOMALERT3E-MIB::digital-sen1-label }}'
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 3E sen1
-                    oid: .1.3.6.1.4.1.20916.1.9.1.1.2.1.0
+                    oid: ROOMALERT3E-MIB::digital-sen2-1
                     num_oid: '.1.3.6.1.4.1.20916.1.9.1.1.2.1.{{ $index }}'
                     index: 1
-                    descr: .1.3.6.1.4.1.20916.1.9.1.1.2.6.0
-
-                - # RoomAlert 3S internal
-                    oid: .1.3.6.1.4.1.20916.1.13.1.1.1.1.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.13.1.1.1.1.{{ $index }}'
-                    index: 0
-                    descr: .1.3.6.1.4.1.20916.1.13.1.1.1.3.0
-                - # RoomAlert 3S sen1
-                    oid: .1.3.6.1.4.1.20916.1.9.1.1.2.1.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.9.1.1.2.1.{{ $index }}'
-                    index: 1
-                    descr: .1.3.6.1.4.1.20916.1.9.1.1.2.6.0
+                    descr: '{{ ROOMALERT3E-MIB::digital-sen2-label }}'
+                    divisor: 100
+                    skip_values: 0
 
                 - # RoomAlert 4E internal
-                    oid: .1.3.6.1.4.1.20916.1.6.1.1.1.2.0
+                    oid: ROOMALERT4E-MIB::internal-tempc
                     num_oid: '.1.3.6.1.4.1.20916.1.6.1.1.1.2.{{ $index }}'
-                    divisor: 1
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.6.1.1.2.1.0
+                    descr: '{{ ROOMALERT4E-MIB::internal-label }}'
+                    skip_values: 0
                 - # RoomAlert 4E sen1
-                    oid: .1.3.6.1.4.1.20916.1.6.1.2.1.1.0
+                    oid: ROOMALERT4E-MIB::digital-sen1-1
                     num_oid: '.1.3.6.1.4.1.20916.1.6.1.2.1.1.{{ $index }}'
-                    divisor: 1
                     index: 1
-                    descr: .1.3.6.1.4.1.20916.1.6.1.2.1.8.0
+                    descr: '{{ ROOMALERT4E-MIB::digital-sen1-label }}'
+                    skip_values: 0
                 - # RoomAlert 4E sen2
-                    oid: .1.3.6.1.4.1.20916.1.6.1.2.2.1.0
+                    oid: ROOMALERT4E-MIB::digital-sen2-1
                     num_oid: '.1.3.6.1.4.1.20916.1.6.1.2.2.1.{{ $index }}'
-                    divisor: 1
                     index: 2
-                    descr: .1.3.6.1.4.1.20916.1.6.1.2.2.8.0
+                    descr: '{{ ROOMALERT4E-MIB::digital-sen2-label }}'
+                    skip_values: 0
 
                 - # RoomAlert 11E sensor 2
-                    oid: .1.3.6.1.4.1.20916.1.3.1.2.1.0
+                    oid: ROOMALERT11E-MIB::sensor2-1
                     num_oid: '.1.3.6.1.4.1.20916.1.3.1.2.1.{{ $index }}'
-                    divisor: 1
                     index: 2
-                    descr: .1.3.6.1.4.1.20916.1.3.1.2.6.0
+                    descr: '{{ ROOMALERT11E-MIB::sensor2-6-label }}'
+                    skip_values: 0
                 - # RoomAlert 11E sensor 3
-                    oid: .1.3.6.1.4.1.20916.1.3.1.3.1.0
+                    oid: ROOMALERT11E-MIB::sensor3-1
                     num_oid: '.1.3.6.1.4.1.20916.1.3.1.3.1.{{ $index }}'
-                    divisor: 1
                     index: 3
-                    descr: .1.3.6.1.4.1.20916.1.3.1.3.6.0
+                    descr: '{{ ROOMALERT11E-MIB::sensor3-6-label }}'
+                    skip_values: 0
                 - # RoomAlert 11E sensor 4
-                    oid: .1.3.6.1.4.1.20916.1.3.1.4.1.0
+                    oid: ROOMALERT11E-MIB::sensor4-1
                     num_oid: '.1.3.6.1.4.1.20916.1.3.1.4.1.{{ $index }}'
-                    divisor: 1
                     index: 4
-                    descr: .1.3.6.1.4.1.20916.1.3.1.4.6.0
+                    descr: '{{ ROOMALERT11E-MIB::sensor4-6-label }}'
+                    skip_values: 0
 
                 - # RoomAlert 12E internal
-                    oid: .1.3.6.1.4.1.20916.1.10.1.1.1.0
+                    oid: ROOMALERT12E-MIB::internal-sen-1
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.1.1.{{ $index }}'
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.10.1.1.3.0
+                    descr: '{{ ROOMALERT12E-MIB::internal-sen-3 }}'
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 12E sen1
-                    oid: .1.3.6.1.4.1.20916.1.10.1.2.1.0
+                    oid: ROOMALERT12E-MIB::digital-sen1-1
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.2.1.{{ $index }}'
                     index: 1
-                    descr: .1.3.6.1.4.1.20916.1.10.1.2.8.0
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen1-8 }}'
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 12E sen2
-                    oid: .1.3.6.1.4.1.20916.1.10.1.3.1.0
+                    oid: ROOMALERT12E-MIB::digital-sen2-1
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.3.1.{{ $index }}'
-                    index: 1
-                    descr: .1.3.6.1.4.1.20916.1.10.1.3.8.0
+                    index: 2
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen2-8 }}'
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 12E sen3
-                    oid: .1.3.6.1.4.1.20916.1.10.1.4.1.0
+                    oid: ROOMALERT12E-MIB::digital-sen3-1
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.4.1.{{ $index }}'
-                    index: 1
-                    descr: .1.3.6.1.4.1.20916.1.10.1.4.8.0
+                    index: 3
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen3-8 }}'
+                    divisor: 100
+                    skip_values: 0
+
+                - # RoomAlert 12S internal
+                    oid: ROOMALERT12S-MIB::internal-tempc
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.1.2.{{ $index }}'
+                    index: 0
+                    descr: '{{ ROOMALERT12S-MIB::labels-internal-sen1 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 12S sen1
+                    oid: ROOMALERT12S-MIB::digital-sen1-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.1.1.{{ $index }}'
+                    index: '1.1.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 12S sen2
+                    oid: ROOMALERT12S-MIB::digital-sen2-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.2.1.{{ $index }}'
+                    index: '2.1.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen2 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 12S sen3
+                    oid: ROOMALERT12S-MIB::digital-sen3-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.3.1.{{ $index }}'
+                    index: '3.1.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen3 }}'
+                    divisor: 100
+                    skip_values: 0
+
+                - # RoomAlert 3S internal
+                    oid: ROOMALERT3S-MIB::internal-tempc
+                    num_oid: '.1.3.6.1.4.1.20916.1.13.1.1.1.2.{{ $index }}'
+                    index: 0
+                    descr: '{{ ROOMALERT3S-MIB::labels-internal-sen1 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 3S sen1
+                    oid: ROOMALERT3S-MIB::digital-sen1-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.13.1.2.1.1.{{ $index }}'
+                    index: '1.1.0'
+                    descr: '{{ ROOMALERT3S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
+                    skip_values: 0
 
                 - # RoomAlert 32E/W internal temp
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.1.2.0
+                    oid: ROOMALERT32E-MIB::internal-tempc
                     num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.1.2.{{ $index }}'
                     index: 0
                     descr: Internal Temperature
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 32E/W internal heat
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.4.2.0
+                    oid: ROOMALERT32E-MIB::internal-heat-indexC
                     num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.4.2.{{ $index }}'
                     index: 1
                     descr: Internal Heat Index
-                - # RoomAlert 32E/W ext temp
-                    oid: .1.3.6.1.4.1.20916.1.8.1.2
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.2.{{ $index }}'
-                    value: value
-                    descr: Sensor {{ $id }}
-                - # RoomAlert 32W wish temp
-                    oid: .1.3.6.1.4.1.20916.1.8.1.4
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.4.{{ $index }}'
-                    value: value
-                    descr: WiSH {{ $id }} Internal
+                    divisor: 100
+                    skip_values: 0
 
                 - # RoomAlert 32S internal temp
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.1.2.0
+                    oid: ROOMALERT32S-MIB::internal-tempc
                     num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.1.2.{{ $index }}'
                     index: 0
                     descr: Internal Temperature
+                    divisor: 100
+                    skip_values: 0
                 - # RoomAlert 32S internal heat
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.4.2.0
+                    oid: ROOMALERT32S-MIB::internal-heat-indexC
                     num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.4.2.{{ $index }}'
                     index: 1
                     descr: Internal Heat Index
-                - # RoomAlert 32S ext temp
-                    oid: .1.3.6.1.4.1.20916.1.11.1.2.1
-                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.{{ $index }}'
-                    value: value
-                    descr: label
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen1
+                    oid: ROOMALERT32S-MIB::digital-sen1-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.1.1.{{ $index }}'
+                    index: '1.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen2
+                    oid: ROOMALERT32S-MIB::digital-sen2-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.2.1.{{ $index }}'
+                    index: '2.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen2 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen3
+                    oid: ROOMALERT32S-MIB::digital-sen3-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.3.1.{{ $index }}'
+                    index: '3.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen3 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen4
+                    oid: ROOMALERT32S-MIB::digital-sen4-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.4.1.{{ $index }}'
+                    index: '4.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen4 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen5
+                    oid: ROOMALERT32S-MIB::digital-sen5-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.5.1.{{ $index }}'
+                    index: '5.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen5 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen6
+                    oid: ROOMALERT32S-MIB::digital-sen6-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.6.1.{{ $index }}'
+                    index: '6.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen6 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen7
+                    oid: ROOMALERT32S-MIB::digital-sen7-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.7.1.{{ $index }}'
+                    index: '7.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen7 }}'
+                    divisor: 100
+                    skip_values: 0
+                - # RoomAlert 32S sen8
+                    oid: ROOMALERT32S-MIB::digital-sen8-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.8.1.{{ $index }}'
+                    index: '8.1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen8 }}'
+                    divisor: 100
+                    skip_values: 0
 
                 - # TemPageR 3E internal
-                    oid: .1.3.6.1.4.1.20916.1.7.1.1.1.1.0
+                    oid: TEMPAGER3E-MIB::internal-tempc
                     num_oid: '.1.3.6.1.4.1.20916.1.7.1.1.1.1.{{ $index }}'
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.7.1.1.2.0
+                    descr: Internal
+                    divisor: 100
+                    skip_values: 0
                 - # TemPageR 3E sen1
-                    oid: .1.3.6.1.4.1.20916.1.7.1.2.1.1.0
+                    oid: TEMPAGER3E-MIB::digital-sen1-1
                     num_oid: '.1.3.6.1.4.1.20916.1.7.1.2.1.1.{{ $index }}'
                     index: 1
-                    descr: .1.3.6.1.4.1.20916.1.7.1.2.1.3.0
+                    descr: Sensor 1
+                    divisor: 100
+                    skip_values: 0
                 - # TemPageR 3E sen2
-                    oid: .1.3.6.1.4.1.20916.1.7.1.2.2.1.0
+                    oid: TEMPAGER3E-MIB::digital-sen2-1
                     num_oid: '.1.3.6.1.4.1.20916.1.7.1.2.2.1.{{ $index }}'
                     index: 2
-                    descr: .1.3.6.1.4.1.20916.1.7.1.2.2.3.0
+                    descr: Sensor 2
+                    divisor: 100
+                    skip_values: 0
 
                 - # TemPageR 4E internal
-                    oid: .1.3.6.1.4.1.20916.1.1.1.1.1.0
+                    oid: TEMPAGER-MIB::tempreading1c
                     num_oid: '.1.3.6.1.4.1.20916.1.1.1.1.1.{{ $index }}'
                     index: 0
                     descr: Internal
-                    high_limit: .1.3.6.1.4.1.20916.1.1.3.1.0
-                    low_limit: .1.3.6.1.4.1.20916.1.1.3.2.0
+                    divisor: 100
+                    skip_values: 0
+                    high_limit: TEMPAGER-MIB::upperlimit1
+                    low_limit: TEMPAGER-MIB::lowerlimit1
                 - # TemPageR 4E sen1
-                    oid: .1.3.6.1.4.1.20916.1.1.1.1.2.0
+                    oid: TEMPAGER-MIB::tempreading2c
                     num_oid: '.1.3.6.1.4.1.20916.1.1.1.1.2.{{ $index }}'
                     index: 1
                     descr: Sensor 1
-                    high_limit: .1.3.6.1.4.1.20916.1.1.3.3.0
-                    low_limit: .1.3.6.1.4.1.20916.1.1.3.4.0
+                    divisor: 100
+                    skip_values: 0
+                    high_limit: TEMPAGER-MIB::upperlimit2
+                    low_limit: TEMPAGER-MIB::lowerlimit2
                 - # TemPageR 4E sen2
-                    oid: .1.3.6.1.4.1.20916.1.1.1.1.3.0
+                    oid: TEMPAGER-MIB::tempreading3c
                     num_oid: '.1.3.6.1.4.1.20916.1.1.1.1.3.{{ $index }}'
                     index: 2
                     descr: Sensor 2
-                    high_limit: .1.3.6.1.4.1.20916.1.1.3.5.0
-                    low_limit: .1.3.6.1.4.1.20916.1.1.3.6.0
+                    divisor: 100
+                    skip_values: 0
+                    high_limit: TEMPAGER-MIB::upperlimit3
+                    low_limit: TEMPAGER-MIB::lowerlimit3
                 - # TemPageR 4E sen3
-                    oid: .1.3.6.1.4.1.20916.1.1.1.1.4.0
+                    oid: TEMPAGER-MIB::tempreading4c
                     num_oid: '.1.3.6.1.4.1.20916.1.1.1.1.4.{{ $index }}'
                     index: 3
                     descr: Sensor 3
-                    high_limit: .1.3.6.1.4.1.20916.1.1.3.7.0
-                    low_limit: .1.3.6.1.4.1.20916.1.1.3.8.0
-                - # RoomAlert 12S internal temp
-                    oid: .1.3.6.1.4.1.20916.1.12.1.1.1.2.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.1.2.{{ $index }}'
-                    index: 0
-                    descr: .1.3.6.1.4.1.20916.1.12.1.4.1.1.0
-                - # RoomAlert 12S ext temp
-                    oid: .1.3.6.1.4.1.20916.1.12.1.2.1
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.{{ $index }}'
-                    value: value
-                    descr: label
+                    divisor: 100
+                    skip_values: 0
+                    high_limit: TEMPAGER-MIB::upperlimit4
+                    low_limit: TEMPAGER-MIB::lowerlimit4
         humidity:
-            options:
-                divisor: 100
             data:
+                - # RoomAlert 12E sen1
+                    oid: ROOMALERT12E-MIB::digital-sen1-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.2.3.{{ $index }}'
+                    index: 1
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen1-8 }}'
+                    divisor: 100
+                - # RoomAlert 12E sen2
+                    oid: ROOMALERT12E-MIB::digital-sen2-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.3.3.{{ $index }}'
+                    index: 2
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen2-8 }}'
+                    divisor: 100
+                - # RoomAlert 12E sen3
+                    oid: ROOMALERT12E-MIB::digital-sen3-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.4.3.{{ $index }}'
+                    index: 3
+                    descr: '{{ ROOMALERT12E-MIB::digital-sen3-8 }}'
+                    divisor: 100
+
+                - # RoomAlert 12S sen1
+                    oid: ROOMALERT12S-MIB::digital-sen1-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.1.3.{{ $index }}'
+                    index: '1.3.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 12S sen2
+                    oid: ROOMALERT12S-MIB::digital-sen2-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.2.3.{{ $index }}'
+                    index: '2.3.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen2 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 12S sen3
+                    oid: ROOMALERT12S-MIB::digital-sen3-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.3.3.{{ $index }}'
+                    index: '3.3.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-digital-sen3 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+
+                - # RoomAlert 3S sen1
+                    oid: ROOMALERT3S-MIB::digital-sen1-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.13.1.2.1.3.{{ $index }}'
+                    index: '1.3.0'
+                    descr: '{{ ROOMALERT3S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+
                 - # RoomAlert 32E/W
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.2.1.0
+                    oid: ROOMALERT32E-MIB::internal-humidity
                     num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.2.1.{{ $index }}'
                     index: 0
                     descr: Internal Humidity
+                    divisor: 100
                 - # RoomAlert 32S
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.2.1.0
+                    oid: ROOMALERT32S-MIB::internal-humidity
                     num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.2.1.{{ $index }}'
                     index: 0
                     descr: Internal Humidity
-                - # RoomAlert 12E sen1
-                    oid: .1.3.6.1.4.1.20916.1.10.1.2.3.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.2.3.{{ $index }}'
-                    index: 1
-                    descr: .1.3.6.1.4.1.20916.1.10.1.2.8.0
-                - # RoomAlert 12E sen2
-                    oid: .1.3.6.1.4.1.20916.1.10.1.3.3.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.3.3.{{ $index }}'
-                    index: 2
-                    descr: .1.3.6.1.4.1.20916.1.10.1.3.8.0
-                - # RoomAlert 12E sen3
-                    oid: .1.3.6.1.4.1.20916.1.10.1.4.3.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.4.3.{{ $index }}'
-                    index: 3
-                    descr: .1.3.6.1.4.1.20916.1.10.1.4.8.0
-                - # RoomAlert 32E/W ext humidity
-                    oid: .1.3.6.1.4.1.20916.1.8.1.2.3
+                    divisor: 100
+                - # RoomAlert 32S sen1
+                    oid: ROOMALERT32S-MIB::digital-sen1-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.1.3.{{ $index }}'
+                    index: '1.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen1 }}'
+                    divisor: 100
                     skip_value_lt: 2
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.2.{{ $index }}'
-                    value: value
-                    descr: label
-                - # RoomAlert 32S ext humidity
-                    oid: .1.3.6.1.4.1.20916.1.11.1.2.3
+                - # RoomAlert 32S sen2
+                    oid: ROOMALERT32S-MIB::digital-sen2-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.2.3.{{ $index }}'
+                    index: '2.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen2 }}'
+                    divisor: 100
                     skip_value_lt: 2
-                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.{{ $index }}'
-                    value: value
-                    descr: label
-                - # RoomAlert 12S ext humidity
-                    oid: .1.3.6.1.4.1.20916.1.12.1.2.3
+                - # RoomAlert 32S sen3
+                    oid: ROOMALERT32S-MIB::digital-sen3-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.3.3.{{ $index }}'
+                    index: '3.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen3 }}'
+                    divisor: 100
                     skip_value_lt: 2
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.2.{{ $index }}'
-                    value: value
-                    descr: label
+                - # RoomAlert 32S sen4
+                    oid: ROOMALERT32S-MIB::digital-sen4-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.4.3.{{ $index }}'
+                    index: '4.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen4 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 32S sen5
+                    oid: ROOMALERT32S-MIB::digital-sen5-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.5.3.{{ $index }}'
+                    index: '5.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen5 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 32S sen6
+                    oid: ROOMALERT32S-MIB::digital-sen6-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.6.3.{{ $index }}'
+                    index: '6.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen6 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 32S sen7
+                    oid: ROOMALERT32S-MIB::digital-sen7-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.7.3.{{ $index }}'
+                    index: '7.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen7 }}'
+                    divisor: 100
+                    skip_value_lt: 2
+                - # RoomAlert 32S sen8
+                    oid: ROOMALERT32S-MIB::digital-sen8-3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.2.8.3.{{ $index }}'
+                    index: '8.3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-digital-sen8 }}'
+                    divisor: 100
+                    skip_value_lt: 2
         voltage:
             data:
-                - # RoomAlert 32E/W analog
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.5
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.5.{{ $index }}'
-                    value: value
-                    low_limit: 0
-                    high_limit: 5
-                    descr: Analog {{ $id }}
-                - # RoomAlert 32S analog
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.5
-                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.5.{{ $index }}'
-                    value: value
-                    low_limit: 0
-                    high_limit: 5
-                    descr: Analog {{ $id }}
                 - # RoomAlert 12S analog
-                    oid: .1.3.6.1.4.1.20916.1.12.1.1.2
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.2.{{ $index }}'
-                    value: value
+                    oid: ROOMALERT12S-MIB::internal-analog1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.2.1.{{ $index }}'
+                    index: '1.0'
+                    descr: Analog 1
                     low_limit: 0
                     high_limit: 5
-                    descr: Analog {{ $id }}
+                - # RoomAlert 32S analog 1
+                    oid: ROOMALERT32S-MIB::internal-analog1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.5.1.{{ $index }}'
+                    index: '1.0'
+                    descr: 'Analog 1'
+                    low_limit: 0
+                    high_limit: 5
+                - # RoomAlert 32S analog 2
+                    oid: ROOMALERT32S-MIB::internal-analog2
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.5.2.{{ $index }}'
+                    index: '2.0'
+                    descr: 'Analog 2'
+                    low_limit: 0
+                    high_limit: 5
         state:
             data:
                 - # RoomAlert 3E switch
-                    oid: .1.3.6.1.4.1.20916.1.9.1.2.1.0
+                    oid: ROOMALERT3E-MIB::switch-sen1
                     num_oid: '.1.3.6.1.4.1.20916.1.9.1.2.1.{{ $index }}'
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.9.1.2.2.0
+                    descr: '{{ ROOMALERT3E-MIB::switch-label }}'
+                    state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 4E switch
-                    oid: .1.3.6.1.4.1.20916.1.6.1.3.1.0
+                    oid: ROOMALERT4E-MIB::switch-sen1
                     num_oid: '.1.3.6.1.4.1.20916.1.6.1.3.1.{{ $index }}'
                     index: 0
-                    descr: .1.3.6.1.4.1.20916.1.6.1.3.2.0
+                    descr: '{{ ROOMALERT4E-MIB::switch-label }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
-                - # RoomAlert 12E sen sw 1
-                    oid: .1.3.6.1.4.1.20916.1.10.1.5.1.0
+                - # RoomAlert 12E switch 1
+                    oid: ROOMALERT12E-MIB::switch-sen1-1
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.5.1.{{ $index }}'
                     index: 1
-                    descr: .1.3.6.1.4.1.20916.1.10.1.5.2.0
+                    descr: '{{ ROOMALERT12E-MIB::switch-sen1-2 }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
-
-                - # RoomAlert 12E sen sw 2
-                    oid: .1.3.6.1.4.1.20916.1.10.1.6.1.0
+                - # RoomAlert 12E switch 2
+                    oid: ROOMALERT12E-MIB::switch-sen2
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.6.1.{{ $index }}'
                     index: 2
-                    descr: .1.3.6.1.4.1.20916.1.10.1.6.2.0
+                    descr: '{{ ROOMALERT12E-MIB::switch-sen2-2 }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
-
-                - # RoomAlert 12E sen sw 3
-                    oid: .1.3.6.1.4.1.20916.1.10.1.7.1.0
+                - # RoomAlert 12E switch 3
+                    oid: ROOMALERT12E-MIB::switch-sen3
                     num_oid: '.1.3.6.1.4.1.20916.1.10.1.7.1.{{ $index }}'
                     index: 3
-                    descr: .1.3.6.1.4.1.20916.1.10.1.7.2.0
+                    descr: '{{ ROOMALERT12E-MIB::switch-sen3-2 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 12E switch 4
+                    oid: ROOMALERT12E-MIB::switch-sen4
+                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.8.1.{{ $index }}'
+                    index: 4
+                    descr: '{{ ROOMALERT12E-MIB::switch-sen4-2 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 12E relay
+                    oid: ROOMALERT12E-MIB::relay-1
+                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.10.1.{{ $index }}'
+                    index: 1
+                    descr: '{{ ROOMALERT12E-MIB::relay-2 }}'
+                    state_name: relay
+                    states:
+                        - { value: 0, generic: 0, descr: Open }
+                        - { value: 1, generic: 0, descr: Closed }
+
+                - # RoomAlert 12S relay
+                    oid: ROOMALERT12S-MIB::internal-relay1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.3.1.{{ $index }}'
+                    index: '1.0'
+                    descr: '{{ ROOMALERT12S-MIB::internal-relay-labels1 }}'
+                    state_name: relay
+                    states:
+                        - { value: 0, generic: 0, descr: Open }
+                        - { value: 1, generic: 0, descr: Closed }
+                - # RoomAlert 12S switch 1
+                    oid: ROOMALERT12S-MIB::switch-sen1
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.3.1.{{ $index }}'
+                    index: '1.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-switch-sen1 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 12S switch 2
+                    oid: ROOMALERT12S-MIB::switch-sen2
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.3.2.{{ $index }}'
+                    index: '2.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-switch-sen2 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 12S switch 3
+                    oid: ROOMALERT12S-MIB::switch-sen3
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.3.3.{{ $index }}'
+                    index: '3.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-switch-sen3 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 12S switch 4
+                    oid: ROOMALERT12S-MIB::switch-sen4
+                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.3.4.{{ $index }}'
+                    index: '4.0'
+                    descr: '{{ ROOMALERT12S-MIB::labels-switch-sen4 }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
-                - # RoomAlert 12E sen sw 4
-                    oid: .1.3.6.1.4.1.20916.1.10.1.8.1.0
-                    num_oid: '.1.3.6.1.4.1.20916.1.10.1.8.1.{{ $index }}'
-                    index: 4
-                    descr: .1.3.6.1.4.1.20916.1.10.1.8.2.0
+                - # RoomAlert 3S switch
+                    oid: ROOMALERT3S-MIB::switch-sen1
+                    num_oid: '.1.3.6.1.4.1.20916.1.13.1.3.1.{{ $index }}'
+                    index: '1.0'
+                    descr: '{{ ROOMALERT3S-MIB::labels-switch-sen1 }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 32E/W power
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.3.1.0
+                    oid: ROOMALERT32E-MIB::internal-power
                     num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.3.1.{{ $index }}'
                     index: 0
                     descr: Power Source
@@ -319,27 +551,8 @@ modules:
                     states:
                         - { value: 0, generic: 1, descr: Battery }
                         - { value: 1, generic: 0, descr: AC }
-                - # RoomAlert 32E/W relays
-                    oid: .1.3.6.1.4.1.20916.1.8.1.1.6
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.1.6.{{ $index }}'
-                    descr: Relay {{ $id }}
-                    state_name: relay
-                    states:
-                        - { value: 0, generic: 0, descr: Open }
-                        - { value: 1, generic: 0, descr: Closed }
-                - # RoomAlert 32E/W switches
-                    oid: .1.3.6.1.4.1.20916.1.8.1.3
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.8.1.3.{{ $index }}'
-                    descr: Switch {{ $id }}
-                    state_name: switch
-                    states:
-                        - { value: 0, generic: -1, descr: Off }
-                        - { value: 1, generic: 0, descr: On }
-
                 - # RoomAlert 32S power
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.3.1.0
+                    oid: ROOMALERT32S-MIB::internal-power
                     num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.3.1.{{ $index }}'
                     index: 0
                     descr: Power Source
@@ -347,40 +560,165 @@ modules:
                     states:
                         - { value: 0, generic: 1, descr: Battery }
                         - { value: 1, generic: 0, descr: AC }
-                - # RoomAlert 32S relays
-                    oid: .1.3.6.1.4.1.20916.1.11.1.1.6
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.6.{{ $index }}'
-                    descr: label
+                - # RoomAlert 32S relay 1
+                    oid: ROOMALERT32S-MIB::internal-relay1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.6.1.{{ $index }}'
+                    index: '1.0'
+                    descr: '{{ ROOMALERT32S-MIB::internal-relay-labels1 }}'
                     state_name: relay
                     states:
                         - { value: 0, generic: 0, descr: Open }
                         - { value: 1, generic: 0, descr: Closed }
-                - # RoomAlert 32S switches
-                    oid: .1.3.6.1.4.1.20916.1.11.1.3
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.{{ $index }}'
-                    descr: label
-                    state_name: switch
-                    states:
-                        - { value: 0, generic: -1, descr: Off }
-                        - { value: 1, generic: 0, descr: On }
-                - # RoomAlert 12S relay
-                    oid: .1.3.6.1.4.1.20916.1.12.1.1.3
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.1.3.{{ $index }}'
-                    descr: label
+                - # RoomAlert 32S relay 2
+                    oid: ROOMALERT32S-MIB::internal-relay2
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.1.6.2.{{ $index }}'
+                    index: '2.0'
+                    descr: '{{ ROOMALERT32S-MIB::internal-relay-labels2 }}'
                     state_name: relay
                     states:
                         - { value: 0, generic: 0, descr: Open }
                         - { value: 1, generic: 0, descr: Closed }
-                - # RoomAlert 12S switches
-                    oid: .1.3.6.1.4.1.20916.1.12.1.3
-                    value: value
-                    num_oid: '.1.3.6.1.4.1.20916.1.12.1.3.{{ $index }}'
-                    descr: label
+                - # RoomAlert 32S switch 1
+                    oid: ROOMALERT32S-MIB::switch-sen1
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.1.{{ $index }}'
+                    index: '1.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen1 }}'
                     state_name: switch
                     states:
                         - { value: 0, generic: -1, descr: Off }
                         - { value: 1, generic: 0, descr: On }
-
+                - # RoomAlert 32S switch 2
+                    oid: ROOMALERT32S-MIB::switch-sen2
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.2.{{ $index }}'
+                    index: '2.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen2 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 3
+                    oid: ROOMALERT32S-MIB::switch-sen3
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.3.{{ $index }}'
+                    index: '3.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen3 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 4
+                    oid: ROOMALERT32S-MIB::switch-sen4
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.4.{{ $index }}'
+                    index: '4.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen4 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 5
+                    oid: ROOMALERT32S-MIB::switch-sen5
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.5.{{ $index }}'
+                    index: '5.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen5 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 6
+                    oid: ROOMALERT32S-MIB::switch-sen6
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.6.{{ $index }}'
+                    index: '6.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen6 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 7
+                    oid: ROOMALERT32S-MIB::switch-sen7
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.7.{{ $index }}'
+                    index: '7.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen7 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 8
+                    oid: ROOMALERT32S-MIB::switch-sen8
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.8.{{ $index }}'
+                    index: '8.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen8 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 9
+                    oid: ROOMALERT32S-MIB::switch-sen9
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.9.{{ $index }}'
+                    index: '9.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen9 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 10
+                    oid: ROOMALERT32S-MIB::switch-sen10
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.10.{{ $index }}'
+                    index: '10.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen10 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 11
+                    oid: ROOMALERT32S-MIB::switch-sen11
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.11.{{ $index }}'
+                    index: '11.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen11 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 12
+                    oid: ROOMALERT32S-MIB::switch-sen12
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.12.{{ $index }}'
+                    index: '12.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen12 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 13
+                    oid: ROOMALERT32S-MIB::switch-sen13
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.13.{{ $index }}'
+                    index: '13.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen13 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 14
+                    oid: ROOMALERT32S-MIB::switch-sen14
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.14.{{ $index }}'
+                    index: '14.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen14 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 15
+                    oid: ROOMALERT32S-MIB::switch-sen15
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.15.{{ $index }}'
+                    index: '15.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen15 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
+                - # RoomAlert 32S switch 16
+                    oid: ROOMALERT32S-MIB::switch-sen16
+                    num_oid: '.1.3.6.1.4.1.20916.1.11.1.3.16.{{ $index }}'
+                    index: '16.0'
+                    descr: '{{ ROOMALERT32S-MIB::labels-switch-sen16 }}'
+                    state_name: switch
+                    states:
+                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 1, generic: 0, descr: On }
