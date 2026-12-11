@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -7,8 +9,9 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Sla;
 use App\Models\User;
-use Illuminate\Support\Facades\File;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\File;
+use LibreNMS\Exceptions\RrdCachedConnectionException;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -209,6 +212,29 @@ final class SlasTabTest extends TestCase
             ->get(route('device.slas', ['device' => $device]))
             ->assertOk()
             ->assertDontSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+    }
+
+    public function testJunosRrdExceptionInCheckIsHandledGracefully(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+
+        Rrd::partialMock();
+        Rrd::shouldReceive('checkRrdExists')->andThrow(new RrdCachedConnectionException('rrdcached unavailable'));
+
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->get(route('device.slas', ['device' => $device]))
+            ->assertOk()
+            ->assertDontSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+
+        $this->actingAs($admin)
+            ->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))
+            ->assertOk()
+            ->assertSee('Round Trip Time')
+            ->assertDontSee('type=device_sla_loss', false)
+            ->assertDontSee('type=device_sla_spread', false)
+            ->assertDontSee('type=device_sla_jitter_rtt', false);
     }
 
     /**

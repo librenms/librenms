@@ -59,14 +59,14 @@ class Hytera extends OS
     public static function hexToFloat(string $number, int $decimals): ?string
     {
         // only surrounding quotes, raw bytes can contain a quote
-        if (strlen($number) != 4 && strlen($number) >= 2 && $number[0] == '"' && $number[-1] == '"') {
+        if (strlen($number) !== 4 && strlen($number) >= 2 && $number[0] == '"' && $number[-1] == '"') {
             $number = substr($number, 1, -1);
         }
 
         $hex = str_replace(' ', '', $number);
-        if (strlen($number) == 4) {
+        if (strlen($number) === 4) {
             $bytes = $number;
-        } elseif (strlen($hex) == 8 && ctype_xdigit($hex)) {
+        } elseif (strlen($hex) === 8 && ctype_xdigit($hex)) {
             $bytes = (string) hex2bin($hex);
         } else {
             return null;

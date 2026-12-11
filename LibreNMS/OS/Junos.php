@@ -83,7 +83,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         // Standalone switches may report one master member, so one row does not establish a Virtual Chassis.
         $members = $isVirtualChassis ? array_filter(
             SnmpQuery::enumStrings()->walk('JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberTable')->table(1),
-            fn ($member) => isset($member['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberRole'])
+            fn (array $member): bool => isset($member['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberRole'])
         ) : [];
 
         $device->hardware = $this->parseHardware($boxDescr, $parsed['hardware'] ?? null, $members);
@@ -156,7 +156,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         }
 
         $nodeNames = SnmpQuery::walk('JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringNodeDescr')->values();
-        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name) => preg_match('/^node\d+$/i', $name))));
+        $nodes = array_unique(array_map(strtolower(...), array_filter($nodeNames, fn ($name): int|false => preg_match('/^node\d+$/i', $name))));
 
         if (count($nodes) > 1) {
             return 'Chassis Cluster (' . count($nodes) . ' nodes)';
@@ -219,7 +219,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         $containers = SnmpQuery::hideMib()
             ->mibs(['JUNIPER-CHASSIS-DEFINES-MIB'])
             ->walk('JUNIPER-MIB::jnxContainersTable')
-            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial) {
+            ->mapTable(function ($entry, $index) use (&$chassisName, $boxSerial): EntPhysical {
                 $modelName = $this->parseType($entry['jnxContainersType'] ?? null, $chassisName);
                 $chassisName ??= $modelName;
                 $descr = $entry['jnxContainersDescr'] ?? null;
@@ -244,7 +244,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             ->mibs(['JUNIPER-CHASSIS-DEFINES-MIB'])
             ->walk('JUNIPER-MIB::jnxContentsTable')
             // Juniper's MIB doesn't have the same objects as the Entity MIB, so some values are made up here.
-            ->mapTable(fn ($entry, $container, $indexL1, $indexL2, $indexL3) => new EntPhysical([
+            ->mapTable(fn ($entry, $container, $indexL1, $indexL2, $indexL3): EntPhysical => new EntPhysical([
                 'entPhysicalIndex' => $container + $indexL1 * 1000000 + $indexL2 * 10000 + $indexL3 * 100,
                 'entPhysicalDescr' => $entry['jnxContentsDescr'] ?? null,
                 'entPhysicalContainedIn' => $container,
@@ -361,7 +361,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     /**
      * Retrieve specific Juniper PingCtlType
      */
-    private function retrieveJuniperType($rtt_type)
+    private function retrieveJuniperType($rtt_type): string|array
     {
         return match ($rtt_type) {
             'enterprises.2636.3.7.2.1' => 'IcmpTimeStamp',
@@ -417,7 +417,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = SnmpQuery::walk('ENTITY-MIB::entityPhysical')->table(1);
 
-        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical) {
+        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
             if (empty($ent)) {
                 return null; // no module
@@ -442,7 +442,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
         // could use improvement by mapping JUNIPER-IFOPTICS-MIB::jnxOpticsConfigTable for a tiny bit more info
         return SnmpQuery::cache()->walk('JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable')
-            ->mapTable(fn ($data, $ifIndex) => new Transceiver([
+            ->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
                 'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex),
                 'index' => $ifIndex,
                 'entity_physical_index' => $ifIndex,
@@ -500,7 +500,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             return $QBridgeMibVlans;
         }
 
-        $vlans = SnmpQuery::enumStrings()->walk('JUNIPER-VLAN-MIB::jnxExVlanTable')->mapTable(fn ($data, $vlanId) => new Vlan([
+        $vlans = SnmpQuery::enumStrings()->walk('JUNIPER-VLAN-MIB::jnxExVlanTable')->mapTable(fn ($data, $vlanId): Vlan => new Vlan([
             'vlan_vlan' => $data['JUNIPER-VLAN-MIB::jnxExVlanTag'],
             'vlan_domain' => $data['JUNIPER-VLAN-MIB::jnxExVlanPortGroupInstance'],
             'vlan_type' => $data['JUNIPER-VLAN-MIB::jnxExVlanType'],
@@ -512,7 +512,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         }
 
         return SnmpQuery::enumStrings()->walk('JUNIPER-L2ALD-MIB::jnxL2aldVlanTable')
-            ->mapTable(fn ($data) => new Vlan([
+            ->mapTable(fn ($data): Vlan => new Vlan([
                 'vlan_vlan' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'] ?? 0,
                 'vlan_domain' => 1,
                 'vlan_type' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanType'] ?? '',

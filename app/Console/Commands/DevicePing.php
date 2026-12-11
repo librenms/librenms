@@ -20,8 +20,6 @@ class DevicePing extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -32,8 +30,6 @@ class DevicePing extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(IcmpPollingMethod $icmpMethod): int
     {

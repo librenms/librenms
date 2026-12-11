@@ -20,7 +20,7 @@ LibrenmsConfig::set('influxdbv2.enable', false);
 LibrenmsConfig::set('nographite', true);
 LibrenmsConfig::set('kafka.enable', false);
 
-function print_help()
+function print_help(): void
 {
     echo "-h <device id> | <device hostname wildcard>  Poll single device, wildcard hostname, or comma separated list\n";
     echo "-e <percentage>                              Enable/disable selected ports polling for devices which would benefit <percentage> from a change\n";

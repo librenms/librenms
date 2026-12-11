@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'auth:test' => [
         'description' => '測試驗證並診斷登入失敗原因',

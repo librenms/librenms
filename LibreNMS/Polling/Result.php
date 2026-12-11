@@ -45,12 +45,12 @@ class Result
 
     public function hasNoAttempts(): bool
     {
-        return $this->attempted == 0;
+        return $this->attempted === 0;
     }
 
     public function hasNoCompleted(): bool
     {
-        return $this->completed == 0;
+        return $this->completed === 0;
     }
 
     public function hasAnyCompleted(): bool

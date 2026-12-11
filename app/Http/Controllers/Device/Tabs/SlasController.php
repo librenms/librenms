@@ -33,6 +33,7 @@ use App\Models\Sla;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use LibreNMS\Exceptions\RrdException;
 use LibreNMS\Interfaces\UI\DeviceTab;
 
 class SlasController extends Controller implements DeviceTab
@@ -115,8 +116,8 @@ class SlasController extends Controller implements DeviceTab
         }
 
         $slas = $device->slas()->where('deleted', 0)->orderBy('sla_nr')->get();
-        $slas->each(fn (Sla $sla) => $sla->setRelation('device', $device));
-        $types = $slas->pluck('rtt_type')->unique()->mapWithKeys(fn ($type) => [$type => $this->typeName($type)])->sort()->all();
+        $slas->each(fn (Sla $sla): Sla => $sla->setRelation('device', $device));
+        $types = $slas->pluck('rtt_type')->unique()->mapWithKeys(fn ($type): array => [$type => $this->typeName($type)])->sort()->all();
         $type = $request->string('view')->value() ?: 'all';
         $status = $request->string('opstatus')->value() ?: 'all';
 
@@ -128,12 +129,12 @@ class SlasController extends Controller implements DeviceTab
                 ->when($status === 'down', fn ($slas) => $slas->where('opstatus', '!=', 0)),
             'type' => $type,
             'types' => collect(['all' => __('All')] + $types)
-                ->map(fn ($text, $option) => ['text' => $text, 'link' => $this->link($device, $option, $status)])->all(),
+                ->map(fn ($text, $option): array => ['text' => $text, 'link' => $this->link($device, $option, $status)])->all(),
             'status' => $status,
             'statuses' => collect(['all' => __('All'), 'up' => __('Up'), 'down' => __('Down')])
-                ->map(fn ($text, $option) => ['text' => $text, 'link' => $this->link($device, $type, $option)])->all(),
-            'titles' => $slas->mapWithKeys(fn (Sla $sla) => [$sla->sla_id => $this->title($sla)]),
-            'hasDetails' => $slas->mapWithKeys(fn (Sla $sla) => [$sla->sla_id => $this->hasDetails($device, $sla)]),
+                ->map(fn ($text, $option): array => ['text' => $text, 'link' => $this->link($device, $type, $option)])->all(),
+            'titles' => $slas->mapWithKeys(fn (Sla $sla): array => [$sla->sla_id => $this->title($sla)]),
+            'hasDetails' => $slas->mapWithKeys(fn (Sla $sla): array => [$sla->sla_id => $this->hasDetails($device, $sla)]),
         ]);
     }
 
@@ -193,7 +194,11 @@ class SlasController extends Controller implements DeviceTab
 
     private function rrdExists(Sla $sla, ?string $metric): bool
     {
-        return Rrd::checkRrdExists(Rrd::metricName($sla->metricIdentity($metric ?? $sla->rtt_type)));
+        try {
+            return Rrd::checkRrdExists(Rrd::metricName($sla->metricIdentity($metric ?? $sla->rtt_type)));
+        } catch (RrdException) {
+            return false;
+        }
     }
 
     private function title(Sla $sla): string

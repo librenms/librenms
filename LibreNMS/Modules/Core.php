@@ -57,6 +57,8 @@ class Core implements Module
 
     /**
      * ICMP alone is enough to poll uptime and availability.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -250,11 +252,8 @@ class Core implements Module
      *
      * Appending _except to any condition will invert the match.
      *
-     * @param  Device  $device
      * @param  array  $array  Array of items, keys should be sysObjectID, sysDescr, or sysDescr_regex
      * @param  string|array  $mibdir  MIB directory for evaluated OS
-     * @param  string  $sysDescr
-     * @param  string  $sysObjectID
      * @return bool the result (all items passed return true)
      */
     protected static function checkDiscovery(Device $device, array $array, $mibdir, string $sysDescr = '', string $sysObjectID = ''): bool
@@ -348,7 +347,7 @@ class Core implements Module
     private function storeIcmpResponse(OS $os): void
     {
         $result = $os->getMethodResults()->result(PollingMethodType::Icmp);
-        if ($result === null) {
+        if (! $result instanceof \LibreNMS\Polling\Method\ProbeResult) {
             return;
         }
 
@@ -402,6 +401,9 @@ class Core implements Module
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $def
+     */
     protected static function discoveryIsSlow(array $def): bool
     {
         foreach ($def['discovery'] as $item) {

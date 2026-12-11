@@ -33,12 +33,12 @@ foreach ($components as $id => $array) {
         if (Rrd::checkRrdExists($rrd_filename)) {
             // Stack the area on the second and subsequent DS's
             $stack = '';
-            if ($count != 0) {
+            if ($count !== 0) {
                 $stack = ':STACK';
             }
 
             // Grab a color from the array.
-            $color = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$count", \App\Facades\LibrenmsConfig::get('graph_colours.oranges.' . ($count - 7)));
+            $color = App\Facades\LibrenmsConfig::get("graph_colours.mixed.$count", App\Facades\LibrenmsConfig::get('graph_colours.oranges.' . ($count - 7)));
 
             $rrd_options[] = 'DEF:DS' . $count . '=' . $rrd_filename . ':count:AVERAGE';
             $rrd_options[] = 'AREA:DS' . $count . '#' . $color . ':' . str_pad(substr((string) $components[$id]['label'], 0, 15), 15) . $stack;

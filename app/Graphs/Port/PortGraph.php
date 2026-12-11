@@ -21,7 +21,7 @@ abstract class PortGraph extends AbstractSeriesGraph
     {
         $port = $this->requestedPort();
 
-        return $port !== null && $port->device !== null && $this->canView($port);
+        return $port instanceof Port && $port->device !== null && $this->canView($port);
     }
 
     protected function port(): Port

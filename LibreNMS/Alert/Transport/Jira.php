@@ -40,9 +40,8 @@ class Jira extends Transport
         } else {
             if (! $webhook_on) {
                 return false; // Webhooks not enabled, do nothing.
-            } else {
-                $url = $this->config['jira-close-url'];
             }
+            $url = $this->config['jira-close-url'];
         }
 
         $project_key = $this->config['jira-key'];
