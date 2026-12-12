@@ -38,9 +38,9 @@ use App\Models\Processor;
 use App\Models\Sensor;
 use App\Models\User;
 use App\Models\WirelessSensor;
-use Illuminate\Database\Eloquent\Model;
 use DeviceCache;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\AlertRuleOperationPhase;
@@ -688,9 +688,8 @@ class AlertUtil
      * Find contacts for alert
      *
      * @param  array  $results  Rule-Result
-     * @return array
      */
-    public static function getContacts($results)
+    public static function getContacts($results): array
     {
         if (empty($results)) {
             return [];

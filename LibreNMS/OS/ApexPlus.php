@@ -44,6 +44,9 @@ class ApexPlus extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessFrequency(): array
     {
         // GIGA-PLUS-MIB::rfTxFrequencyInt, rfRxFrequencyInt

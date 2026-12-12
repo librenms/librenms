@@ -53,6 +53,9 @@ class GenericGraph extends AbstractSeriesGraph
         return $sensor->device?->shortDisplayName() . '::' . $sensor->sensor_descr;
     }
 
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         $sensor = $this->sensor();

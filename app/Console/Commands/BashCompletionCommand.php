@@ -109,7 +109,7 @@ class BashCompletionCommand extends Command
      * @param  InputDefinition  $command_def
      * @return false|InputOption
      */
-    private function optionExpectsValue($current, string $previous, $command_def)
+    private function optionExpectsValue(string|array|bool $current, string $previous, $command_def)
     {
         // handle long option =
         if (Str::startsWith($current, '--') && Str::contains($current, '=')) {
@@ -130,6 +130,9 @@ class BashCompletionCommand extends Command
         return false;
     }
 
+    /**
+     * @return string[]
+     */
     private function parseOption(InputOption $def): array
     {
         $opts = [];
@@ -151,7 +154,7 @@ class BashCompletionCommand extends Command
      * @param  string  $partial
      * @return Collection<int, string>
      */
-    private function completeCommand($partial)
+    private function completeCommand(string|array|bool $partial)
     {
         $all_commands = collect(\Artisan::all())->keys()->filter(fn ($cmd): bool => $cmd != 'list:bash-completion');
 
@@ -173,7 +176,7 @@ class BashCompletionCommand extends Command
      * @param  array  $prev_options  Previous words in the command
      * @return Collection<int, string>
      */
-    private function completeOption($command, $partial, $prev_options)
+    private function completeOption($command, string|array|bool $partial, $prev_options)
     {
         // default options
         $options = collect([
@@ -193,7 +196,7 @@ class BashCompletionCommand extends Command
 
         if ($command) {
             $options = collect($command->getOptions())
-                ->flatMap(function ($option) use ($prev_options) {
+                ->flatMap(function ($option) use ($prev_options): array {
                     $option_flags = $this->parseOption($option);
                     // don't return previously specified options
                     if (array_intersect($option_flags, $prev_options)) {
@@ -207,7 +210,7 @@ class BashCompletionCommand extends Command
         return $options->filter(fn ($option): bool => empty($partial) || Str::startsWith($option, $partial));
     }
 
-    private function getPreviousOptions($words)
+    private function getPreviousOptions(array $words): mixed
     {
         return array_reduce($words, function ($result, $word) {
             if (Str::startsWith($word, '-')) {
@@ -241,10 +244,9 @@ class BashCompletionCommand extends Command
      * Complete commands with arguments
      *
      * @param  string  $command  Name of the current command
-     * @param  string  $current_word
      * @return Collection<int, string>
      */
-    private function completeArguments($command, $current_word)
+    private function completeArguments(string|bool $command, string $current_word)
     {
         return match ($command) {
             'help' => $this->completeCommand($current_word),

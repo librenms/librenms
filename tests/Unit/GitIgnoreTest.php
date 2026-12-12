@@ -32,6 +32,9 @@ use LibreNMS\Tests\TestCase;
 
 final class GitIgnoreTest extends TestCase
 {
+    /**
+     * @var string[]
+     */
     private array $gitIgnoreFiles = [
         '.gitignore',
         'bootstrap/cache/.gitignore',

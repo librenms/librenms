@@ -47,7 +47,8 @@ class YamlDiscovery
         if (str_contains((string) $value, '{{')) {
             // replace embedded values
             return static::replaceValues($name, $index, $count, $discovery_data, $pre_cache);
-        } elseif (! str_contains((string) $value, ' ')) {
+        }
+        if (! str_contains((string) $value, ' ')) {
             // replace references to data
             return static::getValueFromData($name, $index, $discovery_data, $pre_cache, $value);
         }
@@ -104,7 +105,7 @@ class YamlDiscovery
                     // snmp_no_Ih_flag: ''
                     if (str_starts_with((string) $matches[1], 'InetAddress_')) {
                         $inetaddr = explode('_', (string) $matches[1]);
-                        if (count($inetaddr) == 2) {
+                        if (count($inetaddr) === 2) {
                             return IP::fromHexString(static::getValueFromData($inetaddr[1], $index, $def, $pre_cache), true);
                         }
                     }
@@ -179,12 +180,14 @@ class YamlDiscovery
                     Log::debug("Using $value from \$pre_cache[$name][$index][$name] for $name");
 
                     return $value;
-                } elseif (isset($pre_fetched[$name][$index])) {
+                }
+                if (isset($pre_fetched[$name][$index])) {
                     $value = $pre_fetched[$name][$index];
                     Log::debug("Using $value from \$pre_cache[$name][$index] for $name");
 
                     return $value;
-                } elseif (count($pre_fetched[$name]) === 1 && ! is_array(current($pre_fetched[$name]))) {
+                }
+                if (count($pre_fetched[$name]) === 1 && ! is_array(current($pre_fetched[$name]))) {
                     $value = current($pre_fetched[$name]);
                     Log::debug("Using sole entry $value from \$pre_cache[$name] array for $name");
 
@@ -218,8 +221,8 @@ class YamlDiscovery
      *
      * @param  mixed  $value
      * @param  int|string  $index
-     * @param  array  $yaml_item_data  The data key from this item
-     * @param  array  $group_options  The options key from this group of items
+     * @param  array<string, mixed>  $yaml_item_data  The data key from this item
+     * @param  array<string, mixed>  $group_options  The options key from this group of items
      * @param  array  $pre_fetched  The pre-fetched data array
      */
     public static function canSkipItem($value, $index, array $yaml_item_data, array $group_options, array $pre_fetched = []): bool

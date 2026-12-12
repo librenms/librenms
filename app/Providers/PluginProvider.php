@@ -63,7 +63,7 @@ class PluginProvider extends ServiceProvider implements DeferrableProvider
         foreach (glob(base_path('app/Plugins/*/*.php')) as $file) {
             if (preg_match('#^(.*/([^/]+))/([^/.]+)\.php#', $file, $matches)) {
                 $plugin_name = $matches[2]; // containing directory name
-                if ($plugin_name == 'Hooks') {
+                if ($plugin_name === 'Hooks') {
                     continue;  // don't load the hooks :D
                 }
 

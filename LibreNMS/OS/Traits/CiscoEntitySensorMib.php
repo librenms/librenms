@@ -270,7 +270,7 @@ trait CiscoEntitySensorMib
         }
 
         // the port page finds the sensors of a port by its ifIndex
-        if ($ifIndex != 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
+        if ($ifIndex !== 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
             $sensor->fill(['entPhysicalIndex' => $ifIndex, 'entPhysicalIndex_measured' => 'ports', 'group' => 'transceiver']);
         }
     }

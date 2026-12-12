@@ -3,6 +3,9 @@ text: 'Arista MOS'
 type: network
 icon: arista
 group: arista
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

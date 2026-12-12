@@ -404,7 +404,7 @@ final class BasicApiTest extends DBTestCase
 
     public function testV1OnlyAcceptsBearerToken(): void
     {
-        \App\Facades\LibrenmsConfig::set('api.v1.enabled', true);
+        LibrenmsConfig::set('api.v1.enabled', true);
 
         /** @var User $user */
         $user = User::factory()->admin()->create();

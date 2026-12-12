@@ -99,15 +99,15 @@ class HostExportController extends Controller
 
         return array_map(fn (HostRow $row): array => [
             $ips,
-            $row->mac ? $this->formatMac($row->mac->hex, $macFormat) : '',
-            $row->mac && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($row->mac->hex)->vendor() : '',
+            $row->mac instanceof Data\HostMac ? $this->formatMac($row->mac->hex, $macFormat) : '',
+            $row->mac instanceof Data\HostMac && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($row->mac->hex)->vendor() : '',
             $this->portText($host->interface) ?: $host->device?->display,
             $row->location?->port?->device?->display,
             $row->location?->port?->getLabel(),
             $row->location?->portDescription(),
             $row->location?->vlan,
             $row->location?->macCount,
-            $row->location ? '' : $this->portText($host->viaPort()),
+            $row->location instanceof Data\HostLocation ? '' : $this->portText($host->viaPort()),
             $row->seen?->toDateTimeString(),
         ], $host->rows());
     }

@@ -19,7 +19,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', DeviceGroup::class);
 
@@ -40,7 +40,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('create', DeviceGroup::class);
 
@@ -87,7 +87,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function show(DeviceGroup $deviceGroup)
+    public function show(DeviceGroup $deviceGroup): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->authorize('view', $deviceGroup);
 
@@ -99,7 +99,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function edit(DeviceGroup $deviceGroup)
+    public function edit(DeviceGroup $deviceGroup): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('update', $deviceGroup);
 

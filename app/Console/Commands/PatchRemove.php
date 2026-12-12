@@ -160,7 +160,7 @@ class PatchRemove extends LnmsCommand
         foreach ($requested as $input) {
             $pr = Patch::parseNumber($input);
             $patch = $pr === null ? null : $manager->get($pr);
-            if ($patch === null) {
+            if (! $patch instanceof Patch) {
                 $this->error(trans('commands.patch:remove.not_applied', ['pr' => $pr ?? $input]));
 
                 return null;

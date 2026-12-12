@@ -83,7 +83,8 @@ class Browserpush extends Transport
             $count = \DB::table('push_subscriptions')->count();
 
             return "All users: $count subscriptions";
-        } elseif ($user = User::find($this->config['user'])) {
+        }
+        if ($user = User::find($this->config['user'])) {
             $count = $user->pushSubscriptions()->count();
 
             return "User: $user->username ($count subscriptions)";

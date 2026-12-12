@@ -98,7 +98,7 @@ class Lcoslx extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return  $this->pollWirelessChannelAsFrequency($sensors);
     }
@@ -131,8 +131,6 @@ class Lcoslx extends OS implements
     /**
      * Discover wireless noise floor. This is in dBm/Hz. Type is noise-floor.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessNoiseFloor(): array
     {
@@ -157,8 +155,6 @@ class Lcoslx extends OS implements
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessPower(): array
     {
@@ -222,8 +218,6 @@ class Lcoslx extends OS implements
     /**
      * Discover wireless Tx rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessRate(): array
     {
@@ -275,8 +269,6 @@ class Lcoslx extends OS implements
     /**
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessRssi(): array
     {

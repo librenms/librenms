@@ -18,6 +18,9 @@ class HorizonQuantum extends OS implements
     WirelessErrorsDiscovery,
     WirelessRateDiscovery
 {
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -42,6 +45,9 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessPower(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmRadioIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -66,6 +72,9 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -90,6 +99,9 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessErrors(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmWirelessEnetPortIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -111,6 +123,9 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRate(): array
     {
         $sensors = [];

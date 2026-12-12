@@ -80,8 +80,6 @@ class GitHub
 
     /**
      * Return the GitHub Authorization header for the API call
-     *
-     * @return array
      */
     public function getHeaders(): array
     {
@@ -194,11 +192,10 @@ GRAPHQL;
      * Parse labels response into standardized names and remove emoji
      *
      * @param  array  $labels
-     * @return array
      */
     private function parseLabels($labels): array
     {
-        return array_map(function (array $label) {
+        return array_map(function (array $label): string {
             $name = preg_replace('/ :[\S]+:/', '', strtolower((string) $label['name']));
 
             return str_replace('-', ' ', $name);
@@ -251,6 +248,8 @@ GRAPHQL;
     /**
      * Record user info and count into the specified array (default changelog_users)
      * Record profile links too.
+     *
+     * @param  array<string, mixed>  $user
      */
     private function recordUserInfo(array $user, string $type = 'changelog_users'): void
     {
@@ -297,9 +296,8 @@ GRAPHQL;
      * Create a markdown list of users and link their github profile
      *
      * @param  array  $users
-     * @return string
      */
-    private function formatUserList($users)
+    private function formatUserList($users): string
     {
         $output = '';
         arsort($users);
@@ -405,7 +403,7 @@ GRAPHQL;
      * @param  string  $contents  new file contents
      * @param  string  $message  The commit message
      */
-    private function pushFileContents($file, $contents, $message): string
+    private function pushFileContents($file, string|bool|array|null $contents, string $message): string
     {
         $existing = Http::client()->withHeaders($this->getHeaders())->get($this->github . '/contents/' . $file);
         $existing_sha = $existing->json()['sha'];

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'database_connect' => [
         'title' => '連線資料庫時發生錯誤',

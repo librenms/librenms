@@ -84,12 +84,12 @@ class RoutesTablesController extends TableController
         };
         $showAllRoutes = trim(\Request::input('showAllRoutes'));
         $showProtocols = trim(\Request::input('showProtocols'));
-        if ($showProtocols == 'all') {
+        if ($showProtocols === 'all') {
             $protocols = ['ipv4', 'ipv6'];
         } else {
             $protocols = [$showProtocols];
         }
-        if ($request->device_id && $showAllRoutes == 'false') {
+        if ($request->device_id && $showAllRoutes === 'false') {
             return Route::hasAccess($request->user())
                 ->leftJoin('ports', $join)
                 ->where('route.device_id', $request->device_id)
@@ -99,7 +99,7 @@ class RoutesTablesController extends TableController
                     ->select('updated_at')
                     ->max('updated_at'));
         }
-        if ($request->device_id && $showAllRoutes == 'true') {
+        if ($request->device_id && $showAllRoutes === 'true') {
             return Route::hasAccess($request->user())
                 ->leftJoin('ports', $join)
                 ->where('route.device_id', $request->device_id)
@@ -184,7 +184,7 @@ class RoutesTablesController extends TableController
             $item['inetCidrRouteNextHop'] = $model->inetCidrRouteNextHop;
         }
         $device = Device::findByIp($model->inetCidrRouteNextHop);
-        if ($device) {
+        if ($device instanceof Device) {
             if ($device->device_id == $model->device_id || in_array($model->inetCidrRouteNextHop, ['127.0.0.1', '::1'])) {
                 $item['inetCidrRouteNextHop'] = Blade::render('<x-device-link :device="$device">localhost</x-device-link>', ['device' => $device]);
             } else {

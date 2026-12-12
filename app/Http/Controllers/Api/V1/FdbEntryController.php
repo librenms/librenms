@@ -12,33 +12,11 @@ class FdbEntryController extends Controller
 {
     public function index(ResourceRequest $request): ResourceCollection
     {
-        $this->authorize('viewAny', PortsFdb::class);
-        $request->allowIncludes(['device', 'port']);
-
-        return FdbEntryResource::collection($request->paginate(
-            PortsFdb::query()->hasAccess($request->user()),
-            sorts: [
-                'macAddress' => 'mac_address',
-                'vlan' => 'vlan',
-                'createdAt' => 'created_at',
-                'updatedAt' => 'updated_at',
-            ],
-            filters: [
-                'id' => 'ports_fdb_id',
-                'search' => 'search',
-                'device' => 'device_id',
-                'port' => 'port_id',
-                'macAddress' => ['mac_address', ResourceRequest::macAddressFilter()],
-                'vlan' => 'vlan',
-            ],
-        ));
+        return $request->collection(FdbEntryResource::class, PortsFdb::query());
     }
 
     public function show(ResourceRequest $request, PortsFdb $fdbEntry): FdbEntryResource
     {
-        $this->authorize('view', $fdbEntry);
-        $request->allowIncludes(['device', 'port']);
-
-        return new FdbEntryResource($fdbEntry);
+        return $request->single(FdbEntryResource::class, $fdbEntry);
     }
 }

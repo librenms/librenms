@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Welcome to LibreNMS',
     'panel_title' => 'Getting started',

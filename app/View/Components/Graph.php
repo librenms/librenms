@@ -2,6 +2,7 @@
 
 namespace App\View\Components;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Port;
 use Illuminate\Support\Arr;
@@ -23,6 +24,9 @@ class Graph extends Component
         'md' => 768,
         'sm' => 640,
     ];
+
+    /** @var array<int, string> */
+    protected $except = ['popupData'];
 
     public ?int $width;
     public ?int $height;
@@ -53,29 +57,46 @@ class Graph extends Component
     }
 
     /**
+     * Build JSON data for the lazy client-side graph popup, or null when mouseover popups are disabled.
+     *
+     * @param  array<string, mixed>  $vars
+     */
+    public static function popupData(string $type, array $vars = [], ?string $title = null, string $legend = 'no'): ?string
+    {
+        if (! LibrenmsConfig::get('web_mouseover', true)) {
+            return null;
+        }
+
+        $payload = ['type' => $type];
+
+        if ($vars !== []) {
+            $payload['vars'] = $vars;
+        }
+
+        if ($title !== null && $title !== '') {
+            $payload['title'] = $title;
+        }
+
+        if ($legend !== 'no') {
+            $payload['legend'] = $legend;
+        }
+
+        return json_encode($payload, JSON_THROW_ON_ERROR);
+    }
+
+    /**
      * Get the view / contents that represent the component.
      */
     public function render(): View
     {
-        $view = $this->popup ? 'components.graph-popup' : ($this->link === false ? 'components.graph' : 'components.linked-graph');
+        $title = (string) $this->popupTitle;
 
-        return view($view, [
+        return view('components.graph', [
+            'isLinked' => $this->link !== false,
             'link' => $this->getLink(),
             'src' => $this->getSrc(),
+            'popupData' => $this->popup ? self::popupData($this->type, $this->vars, $title !== '' ? $title : null, $this->legend) : null,
         ]);
-    }
-
-    public function filterAttributes(mixed $value, int|string $key): bool
-    {
-        $filtered = ['legend', 'height', 'loading', 'img-class'];
-
-        // do not add class and style to the image, add them to the outer link
-        if ($this->link) {
-            $filtered[] = 'class';
-            $filtered[] = 'style';
-        }
-
-        return ! in_array($key, $filtered);
     }
 
     /**
@@ -124,9 +145,12 @@ class Graph extends Component
      */
     private function resolveDefaultWidth(bool $isWide): int
     {
-        $screenWidth = session('screen_width');
+        if ($this->columns === []) {
+            return $isWide ? self::DEFAULT_WIDE_WIDTH : self::DEFAULT_NORMAL_WIDTH;
+        }
 
-        if ($this->columns === [] || ! is_numeric($screenWidth)) {
+        $screenWidth = session('screen_width');
+        if (! is_numeric($screenWidth)) {
             return $isWide ? self::DEFAULT_WIDE_WIDTH : self::DEFAULT_NORMAL_WIDTH;
         }
 

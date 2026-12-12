@@ -2,22 +2,30 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use Closure;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Http\Middleware\EnforceJsonApi;
+use App\Http\Resources\Api\V1\Fields\Field;
+use App\Http\Resources\Api\V1\JsonApiResource;
+use App\Http\Resources\Api\V1\ResourceCollection;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Illuminate\Validation\ValidationException;
-use LibreNMS\Util\Mac;
 
 /**
  * JSON:API query parameters for a v1 resource: include, fields, sort, filter and page.
  * Invalid or unsupported parameters are a 400 Bad Request, as JSON:API requires.
  *
+ * Controllers hand it a resource class, the supported includes, sorts and filters
+ * come from the resource, see JsonApiResource. Authorization uses the model's policy.
+ *
  * Filters use the Filterable operators: filter[name][operator]=value,
- * filter[name]=value is short for the eq operator.
+ * filter[name]=value is short for the eq operator, or contains for search.
  */
 class ResourceRequest extends FormRequest
 {
@@ -29,7 +37,7 @@ class ResourceRequest extends FormRequest
         $filters = $this->input('filter');
 
         if (is_array($filters)) {
-            $this->merge(['filter' => array_map(fn ($value) => is_array($value) ? $value : ['eq' => $value], $filters)]);
+            $this->merge(['filter' => Arr::map($filters, fn ($value, $name): array => is_array($value) ? $value : [$name === 'search' ? 'contains' : 'eq' => $value])]);
         }
     }
 
@@ -56,140 +64,147 @@ class ResourceRequest extends FormRequest
     }
 
     /**
-     * Reject any include that is not listed.
+     * The resources the user may view, filtered, sorted and paginated.
+     * The primary key always breaks ties, so pages are stable.
      *
-     * @param  list<string>  $includes  relationship names that may be included
+     * @template TModel of Model
+     *
+     * @param  class-string<JsonApiResource>  $resource
+     * @param  Builder<TModel>  $query  a query for a model using Filterable and the hasAccess scope
      */
-    public function allowIncludes(array $includes): static
+    public function collection(string $resource, Builder $query): ResourceCollection
     {
-        $unsupported = array_diff($this->listParameter('include'), $includes);
+        $model = $query->getModel();
+        Gate::forUser($this->user())->authorize('viewAny', $model::class);
+        $prototype = new $resource($model);
+        $this->validateIncludes($prototype);
+
+        $query->hasAccess($this->user()); // @phpstan-ignore method.notFound (every v1 model has the hasAccess scope)
+        $this->applyFilters($query, $prototype->filters());
+        $this->applySorts($query, $prototype->sorts());
+
+        $paginator = $query->paginate(
+            perPage: $this->integer('page.size', self::DEFAULT_PAGE_SIZE),
+            page: $this->integer('page.number', 1),
+        );
+        $paginator->getCollection()->withRelationshipAutoloading();
+
+        return $resource::collection($paginator);
+    }
+
+    /**
+     * A single resource, if the user may view it.
+     *
+     * @template TResource of JsonApiResource
+     *
+     * @param  class-string<TResource>  $resource
+     * @return TResource
+     */
+    public function single(string $resource, Model $model): JsonApiResource
+    {
+        Gate::forUser($this->user())->authorize('view', $model);
+        $single = new $resource($model);
+        $this->validateIncludes($single);
+
+        return $single;
+    }
+
+    /**
+     * The related resources of a relationship, if the user may view the parent. To-many
+     * relationships are a list of the related resources the user may view. An empty to-one
+     * relationship is null data, as JSON:API requires, such as the port of an entry learned
+     * on an unknown or purged port. A missing required relationship, such as the device of
+     * an orphaned port, is not found.
+     *
+     * @param  class-string<JsonApiResource>  $resource  the parent's resource, its relationships() name the related resource
+     */
+    public function related(string $resource, Model $parent, string $name): JsonApiResource|ResourceCollection|JsonResponse
+    {
+        Gate::forUser($this->user())->authorize('view', $parent);
+        $relationship = $resource::relationship($name);
+
+        if ($relationship->toMany) {
+            return $this->relatedCollection($relationship->resource, $parent->$name());
+        }
+
+        $related = $parent->getRelationValue($name);
+        if ($related instanceof Model) {
+            return $this->single($relationship->resource, $related);
+        }
+
+        if ($relationship->required) {
+            abort(404);
+        }
+
+        $relatedModel = $relationship->resource::$model;
+        $this->validateIncludes(new $relationship->resource(new $relatedModel));
+
+        return response()->json([
+            'links' => ['self' => $this->fullUrl()],
+            'data' => null,
+            'jsonapi' => ['version' => EnforceJsonApi::VERSION],
+        ]);
+    }
+
+    /**
+     * @param  class-string<JsonApiResource>  $resource
+     * @param  Relation<Model, Model, mixed>  $relation
+     */
+    private function relatedCollection(string $resource, Relation $relation): ResourceCollection
+    {
+        $related = $relation->getRelated();
+        $key = $related->getQualifiedKeyName();
+
+        return $this->collection($resource, $related->newQuery()->whereIn($key, $relation->getQuery()->select($key)));
+    }
+
+    private function validateIncludes(JsonApiResource $resource): void
+    {
+        $unsupported = array_diff($this->listParameter('include'), $resource->includes());
 
         if ($unsupported) {
             $this->badParameter('include', 'Unsupported include: ' . implode(', ', $unsupported));
         }
-
-        return $this;
     }
 
     /**
-     * Filter, sort and paginate the query. The primary key always breaks ties, so pages are stable.
-     *
      * @template TModel of Model
      *
-     * @param  Builder<TModel>  $query  a query for a model using Filterable
-     * @param  array<string, string>  $sorts  sort name => column
-     * @param  array<string, string|array{0: string, 1: Closure(mixed, string): mixed}>  $filters  filter name => Filterable field, optionally with a value converter
-     * @return LengthAwarePaginator<int, TModel>
+     * @param  Builder<TModel>  $query
+     * @param  array<string, Field>  $filters
      */
-    public function paginate(Builder $query, array $sorts = [], array $filters = []): LengthAwarePaginator
+    private function applyFilters(Builder $query, array $filters): void
     {
         $validator = ValidatorFacade::make($this->only('filter'), $query->getModel()::filterValidationRules()); // @phpstan-ignore staticMethod.notFound (Filterable)
         if ($validator->fails()) {
             $this->failedValidation($validator);
         }
 
-        $modelFilters = [];
         foreach ((array) $this->input('filter', []) as $name => $operators) {
-            $filter = $filters[$name] ?? $this->badParameter("filter.$name", "Unsupported filter: $name");
-            $field = is_array($filter) ? $filter[0] : $filter;
-            $convert = is_array($filter) ? $filter[1] : null;
+            $field = $filters[$name] ?? $this->badParameter("filter.$name", "Unsupported filter: $name");
 
             foreach ($operators as $operator => $value) {
-                $modelFilters[$field][$operator] = $convert === null ? $value : $this->convertFilterValue($name, $operator, $value, $convert);
+                $field->filter($query, $operator, $value);
             }
         }
-        $query->applyFilters($modelFilters); // @phpstan-ignore method.notFound (Filterable)
+    }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  array<string, Field>  $sorts
+     */
+    private function applySorts(Builder $query, array $sorts): void
+    {
         foreach ($this->listParameter('sort') as $sort) {
             $descending = str_starts_with($sort, '-');
             $name = $descending ? substr($sort, 1) : $sort;
-            $column = $sorts[$name] ?? $this->badParameter('sort', "Unsupported sort: $name");
-            $query->orderBy($query->qualifyColumn($column), $descending ? 'desc' : 'asc');
+            $field = $sorts[$name] ?? $this->badParameter('sort', "Unsupported sort: $name");
+            $field->sort($query, $descending);
         }
+
         $query->orderBy($query->getModel()->getQualifiedKeyName());
-
-        $paginator = $query->paginate(
-            perPage: $this->integer('page.size', self::DEFAULT_PAGE_SIZE),
-            page: $this->integer('page.number', 1),
-        );
-
-        $paginator->getCollection()->withRelationshipAutoloading();
-
-        return $paginator;
-    }
-
-    /**
-     * Converts true or false filter values to the stored 1 or 0.
-     * Only equality and set operators, an ordering of true and false has no meaning.
-     *
-     * @param  bool  $inverted  the column stores the opposite, such as disabled for isMonitored
-     * @return Closure(mixed, string): (int|list<int>|null)
-     */
-    public static function booleanFilter(bool $inverted = false): Closure
-    {
-        $convert = function (mixed $value) use ($inverted): ?int {
-            $bool = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
-
-            return $bool === null ? null : (int) ($bool !== $inverted);
-        };
-
-        return function (mixed $value, string $operator) use ($convert): int|array|null {
-            if (! in_array($operator, ['eq', 'neq', 'in', 'not_in'], true)) {
-                return null;
-            }
-
-            if (! is_array($value)) {
-                return $convert($value);
-            }
-
-            $values = array_map($convert, array_values($value));
-
-            return in_array(null, $values, true) ? null : $values;
-        };
-    }
-
-    /**
-     * Converts MAC addresses in any common notation to the stored 12 digit hex form.
-     * Partial addresses are allowed for the pattern operators.
-     *
-     * @return Closure(mixed, string): (string|list<string>|null)
-     */
-    public static function macAddressFilter(): Closure
-    {
-        $convert = function (mixed $value): ?string {
-            $mac = Mac::searchHex((string) $value);
-
-            return ctype_xdigit($mac) && strlen($mac) <= 12 ? $mac : null;
-        };
-
-        return function (mixed $value, string $operator) use ($convert): string|array|null {
-            if (in_array($operator, ['is_empty', 'is_not_empty'], true)) {
-                return '';
-            }
-
-            if (! is_array($value)) {
-                return $convert($value);
-            }
-
-            $values = array_map($convert, array_values($value));
-
-            return in_array(null, $values, true) ? null : $values;
-        };
-    }
-
-    /**
-     * Converted values are no longer strings, so split set operator lists first.
-     * A null conversion means the value or the operator is not supported.
-     *
-     * @param  Closure(mixed, string): mixed  $convert
-     */
-    private function convertFilterValue(string $name, string $operator, mixed $value, Closure $convert): mixed
-    {
-        if (in_array($operator, ['in', 'not_in'], true) && is_string($value)) {
-            $value = explode(',', $value);
-        }
-
-        return $convert($value, $operator) ?? $this->badParameter("filter.$name", "Invalid $operator filter: $name");
     }
 
     /**

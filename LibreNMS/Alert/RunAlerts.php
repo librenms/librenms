@@ -94,9 +94,8 @@ class RunAlerts
      * Describe Alert
      *
      * @param  array  $alert  Alert-Result from DB
-     * @return array|bool|string
      */
-    public function describeAlert($alert)
+    public function describeAlert($alert): false|string|array
     {
         $obj = [];
         $i = 0;
@@ -270,7 +269,7 @@ class RunAlerts
         foreach (dbFetchRows($sql) as $alert) {
             if (empty($alert['hostname']) && isset($alert['alert_id'])) {
                 \App\Models\Alert::where('id', $alert['alert_id'])->delete();
-                echo "Stale-alert: #{$alert['alert_id']}" . PHP_EOL;
+                Log::info("Stale-alert: #{$alert['alert_id']}");
             }
         }
     }
@@ -280,7 +279,6 @@ class RunAlerts
      *
      * @param  int  $device_id  Device-ID
      * @param  int  $rule  Rule-ID
-     * @return bool
      */
     public function isRuleValid($device_id, $rule): bool
     {
@@ -300,7 +298,6 @@ class RunAlerts
     /**
      * @param  array  $alert
      * @param  array<int, array<string, mixed>>|null  $transportOverride  explicit transports to deliver to (per-segment scheduling); null uses the default lookup
-     * @return bool
      */
     public function issueAlert($alert, ?array $transportOverride = null): bool
     {
@@ -429,11 +426,10 @@ class RunAlerts
         foreach ($units as $unit) {
             $obj = $this->describeAlert($unit);
             if (is_array($obj)) {
-                echo 'Issuing Alert-UID #' . $unit['id'] . '/' . $unit['state'] . ':' . PHP_EOL;
+                Log::info("Issuing Alert-UID #{$unit['id']}/{$unit['state']}:");
                 if ((int) $unit['state'] !== AlertState::ACKNOWLEDGED || LibrenmsConfig::get('alert.acknowledged')) {
                     $this->extTransports($obj, $transportOverride);
                 }
-                echo "\r\n";
             }
         }
 
@@ -463,9 +459,8 @@ class RunAlerts
                     }
                     $obj = $this->describeAlert($unit);
                     if (is_array($obj)) {
-                        echo 'Issuing Alert-UID #' . $unit['id'] . '/' . $unit['state'] . ':' . PHP_EOL;
+                        Log::info("Issuing Alert-UID #{$unit['id']}/{$unit['state']}:");
                         $this->extTransports($obj);
-                        echo "\r\n";
                     }
                 }
             }
@@ -480,10 +475,8 @@ class RunAlerts
 
     /**
      * Issue ACK notification
-     *
-     * @return void
      */
-    public function runAcks()
+    public function runAcks(): void
     {
         foreach ($this->loadAlerts('alerts.state = ' . AlertState::ACKNOWLEDGED . ' AND alerts.open = 1') as $alert) {
             if ((int) $alert['alerted'] === AlertState::ACKNOWLEDGED) {
@@ -523,7 +516,7 @@ class RunAlerts
             $alert['alert_id'] = $alert_status['id'];
 
             if (empty($alert['rule_id']) || ! $this->isRuleValid($alert_status['device_id'], $alert_status['rule_id'])) {
-                echo 'Stale-Rule: #' . $alert_status['rule_id'] . '/' . $alert_status['device_id'] . "\r\n";
+                Log::info("Stale-Rule: #{$alert_status['rule_id']}/{$alert_status['device_id']}");
                 // Alert-Rule does not exist anymore, let's remove the alert-state.
                 \App\Models\Alert::where('rule_id', $alert_status['rule_id'])->where('device_id', $alert_status['device_id'])->delete();
             } else {
@@ -545,10 +538,8 @@ class RunAlerts
 
     /**
      * Run all alerts
-     *
-     * @return void
      */
-    public function runAlerts()
+    public function runAlerts(): void
     {
         $parentDownLogged = [];
 
@@ -720,7 +711,7 @@ class RunAlerts
             }
 
             if (! empty($rextra['mute'])) {
-                echo 'Muted Alert-UID #' . $alert['id'] . "\r\n";
+                Log::info("Muted Alert-UID #{$alert['id']}");
                 $noiss = true;
             }
 
@@ -755,6 +746,8 @@ class RunAlerts
     /**
      * Send recoveries for open recovered faults (via issueAlert) and close them.
      * Used when the main/ack loop would otherwise `continue` before issueAlert.
+     *
+     * @param  array<string, mixed>  $alert
      */
     private function dispatchOpenRecoveries(array $alert): void
     {
@@ -804,9 +797,8 @@ class RunAlerts
      * Run external transports
      *
      * @param  array  $obj  Alert-Array
-     * @return void
      */
-    public function extTransports($obj, ?array $transportOverride = null)
+    public function extTransports($obj, ?array $transportOverride = null): void
     {
         $type = new Template;
 
@@ -825,7 +817,7 @@ class RunAlerts
             }
 
             Eventlog::log($reason . ' (notification skipped)', $obj['device_id'], 'alert', Severity::Notice);
-            c_echo(" :: Skipped => $reason");
+            Log::info(" :: Skipped => $reason");
 
             return;
         }
@@ -842,14 +834,11 @@ class RunAlerts
         foreach ($transport_maps as $item) {
             $class = Transport::getClass($item['transport_type']);
             if (class_exists($class)) {
-                //FIXME remove Deprecated transport
-                $transport_title = "Transport {$item['transport_type']}";
                 $obj['transport'] = $item['transport_type'];
                 $obj['transport_name'] = $item['transport_name'];
                 $obj['title'] = $type->getTitle($obj);
                 $obj['alert'] = new AlertData($obj);
                 $obj['msg'] = $type->getBody($obj);
-                c_echo(" :: $transport_title => ");
                 try {
                     $instance = new $class(AlertTransport::find($item['transport_id']));
                     $tmp = $instance->deliverAlert($obj);
@@ -861,7 +850,6 @@ class RunAlerts
                     $this->alertLog($e, $obj, $obj['transport']);
                 }
                 unset($instance);
-                echo PHP_EOL;
             }
         }
     }
@@ -886,13 +874,13 @@ class RunAlerts
         };
 
         if ($result === true) {
-            echo 'OK';
+            Log::info(" :: Transport $transport => OK");
             Eventlog::log('Issued ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "'", $obj['device_id'], 'alert', $severity);
         } elseif ($result === false) {
-            echo 'ERROR';
+            Log::info(" :: Transport $transport => ERROR");
             Eventlog::log('Could not issue ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "'", $obj['device_id'], null, Severity::Error);
         } else {
-            echo "ERROR: $result\r\n";
+            Log::info(" :: Transport $transport => ERROR: $result");
             Eventlog::log('Could not issue ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "' Error: " . $result, $obj['device_id'], 'error', Severity::Error);
         }
     }
@@ -902,7 +890,6 @@ class RunAlerts
      * Returns true if all parents are down
      *
      * @param  int  $device  Device-ID
-     * @return bool
      */
     public function isParentDown($device): bool
     {

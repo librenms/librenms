@@ -21,13 +21,18 @@ class AlertLogPolicy
         return $this->hasGlobalPermission($user, 'viewAll');
     }
 
-    public function view(User $user, AlertLog $alertLog): bool
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?AlertLog $alertLog = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($alertLog->device_id, $user);
+            && (! $alertLog instanceof AlertLog || Permissions::canAccessDevice($alertLog->device_id, $user));
     }
 }

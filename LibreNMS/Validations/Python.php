@@ -61,7 +61,7 @@ class Python extends BaseValidation
         }
     }
 
-    private function checkVersion(Validator $validator, $version): void
+    private function checkVersion(Validator $validator, string $version): void
     {
         if (version_compare($version, self::PYTHON_MIN_VERSION, '<')) {
             $validator->warn("Python version $version too old.", 'Python version ' . self::PYTHON_MIN_VERSION . ' is the minimum supported version. We recommend you update Python to a supported version.');
@@ -72,7 +72,7 @@ class Python extends BaseValidation
     {
         preg_match('/\(python ([0-9.]+)\)/', $pip_output, $matches);
         $pip = $matches[1] ?? '';
-        $python = implode('.', array_slice(explode('.', (string) $version), 0, 2));
+        $python = implode('.', array_slice(explode('.', $version), 0, 2));
         if ($pip && version_compare($python, $pip, '!=')) {
             $validator->fail("python3 ($python) and pip3 ($pip) versions do not match.  This likely will cause dependencies to be installed for the wrong python version.");
         }

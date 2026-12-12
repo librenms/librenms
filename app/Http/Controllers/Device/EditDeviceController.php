@@ -80,7 +80,7 @@ class EditDeviceController
             'maintenance' => $isUnderMaintenance,
             'default_maintenance_behavior' => MaintenanceBehavior::fromConfig()->value,
             'exclusive_maintenance_id' => $exclusive_schedule_id,
-            'without_snmp' => $device->pollingMethod(PollingMethodType::Snmp) === null,
+            'without_snmp' => ! $device->pollingMethod(PollingMethodType::Snmp) instanceof \App\Models\DevicePollingMethod,
         ]);
     }
 

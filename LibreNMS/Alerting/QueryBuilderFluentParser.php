@@ -147,15 +147,15 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 return $query->where($field, self::$operators[$op], '');
             case 'is_null':
             case 'is_not_null':
-                return $query->whereNull($field, $condition, $op == 'is_not_null');
+                return $query->whereNull($field, $condition, $op === 'is_not_null');
             case 'between':
             case 'not_between':
-                return $query->whereBetween($field, $value, $condition, $op == 'not_between');
+                return $query->whereBetween($field, $value, $condition, $op === 'not_between');
             case 'in':
             case 'not_in':
                 $values = preg_split('/[, ]/', (string) $value);
                 if ($values !== false) {
-                    return $query->whereIn($field, $values, $condition, $op == 'not_in');
+                    return $query->whereIn($field, $values, $condition, $op === 'not_in');
                 }
                 Log::error('Could not parse in values, use comma or space delimiters');
                 break;
@@ -237,7 +237,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
             if (Str::contains($right, '.')) { // last line is devices.device_id = ? for alerting... ignore it
                 [$leftTable, $leftKey] = explode('.', $left);
                 [$rightTable, $rightKey] = explode('.', $right);
-                $target_table = ($rightTable != 'devices' ? $rightTable : $leftTable);  // don't try to join devices
+                $target_table = ($rightTable !== 'devices' ? $rightTable : $leftTable);  // don't try to join devices
 
                 $joins[] = [$target_table, $left, $right];
             }

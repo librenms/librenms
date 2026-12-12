@@ -66,6 +66,8 @@ A test must fail when the behaviour it covers breaks. Do not add tests that:
 - only exercise PHP, Laravel or a library, not LibreNMS code
 - check that a class, method, constant or setting exists, or that removed code
   stays removed
+- cover cases that do not happen in practice; they record what the code does,
+  not what it should do
 
 ## AI tools
 

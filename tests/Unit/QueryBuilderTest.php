@@ -218,6 +218,9 @@ final class QueryBuilderTest extends TestCase
         $this->assertStringNotContainsString('OCTET_LENGTH', $query->toSql());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

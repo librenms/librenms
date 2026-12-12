@@ -123,7 +123,7 @@ abstract class SelectController extends PaginatedAjaxController
         $attributes = collect($model->getAttributes());
 
         return [
-            'id' => $attributes->count() == 1 ? $attributes->first() : $model->getKey(),
+            'id' => $attributes->count() === 1 ? $attributes->first() : $model->getKey(),
             'text' => $attributes->forget([$model->getKeyName()])->first(),
         ];
     }

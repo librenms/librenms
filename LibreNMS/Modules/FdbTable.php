@@ -26,6 +26,9 @@ class FdbTable implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -80,7 +83,7 @@ class FdbTable implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type != 'discovery') {
+        if ($type !== 'discovery') {
             return null;
         }
 

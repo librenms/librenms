@@ -386,13 +386,16 @@ class CustomMapDataController extends Controller
         if ($pct <= 0) {
             // Black if we can't determine the percentage or link speed strictly 0
             return '#000000';
-        } elseif ($pct < 50) {
+        }
+        if ($pct < 50) {
             // 100% green and slowly increase the red until we get to yellow
             return sprintf('#%02XFF00', (int) (5.1 * $pct));
-        } elseif ($pct < 100) {
+        }
+        if ($pct < 100) {
             // 100% red and slowly remove green to go from yellow to red
             return sprintf('#FF%02X00', (int) (5.1 * (100.0 - $pct)));
-        } elseif ($pct < 150) {
+        }
+        if ($pct < 150) {
             // 100% red and slowly increase blue to go purple
             return sprintf('#FF00%02X', (int) (5.1 * ($pct - 100.0)));
         }
@@ -410,12 +413,18 @@ class CustomMapDataController extends Controller
         return (strlen((string) $speed) - 5) / 2.0;
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeDisabledStyle(array &$node_data_array): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.di.border');
         $node_data_array['colour_bdr_view'] = LibrenmsConfig::get('network_map_legend.di.node');
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeWarningStyle(array &$node_data_array, Request $request): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.wn.node');
@@ -426,6 +435,9 @@ class CustomMapDataController extends Controller
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeDownStyle(array &$node_data_array, Request $request): void
     {
         $node_data_array['colour_bg_view'] = LibrenmsConfig::get('network_map_legend.dn.node');
@@ -436,6 +448,9 @@ class CustomMapDataController extends Controller
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $node_data_array
+     */
     protected function setNodeUpStyle(array &$node_data_array, CustomMapNode $node): void
     {
         $node_data_array['colour_bg_view'] = $node->colour_bg;

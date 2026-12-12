@@ -57,7 +57,7 @@ final class ValidateDeviceAndCreateTest extends DBTestCase
 
         $tried = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried): RawSnmpResponse {
             $tried[] = $config->community;
 
             return $config->community === 'correct'

@@ -30,7 +30,5 @@ final class RunAlertsSeverityTest extends TestCase
                 'device_id' => 1,
             ], 'test');
         }
-
-        $this->expectOutputString('OKOKOK');
     }
 }

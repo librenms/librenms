@@ -35,6 +35,11 @@ class NetSnmpTest extends TestCase
         $this->optionsParser = new NetSnmpOptions();
     }
 
+    /**
+     * @param  array<string, string>  $secretData
+     * @param  array<string, float|int|string>  $settings
+     * @param  array<string, string>  $deviceAttrs
+     */
     private function makeDeviceWithSnmpConfig(array $secretData = [], array $settings = [], array $deviceAttrs = []): Device
     {
         $device = new Device(array_merge(['hostname' => 'router1.example.com'], $deviceAttrs));

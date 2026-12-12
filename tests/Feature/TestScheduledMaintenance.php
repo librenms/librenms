@@ -59,7 +59,7 @@ final class TestScheduledMaintenance extends DBTestCase
         $this->assertScheduleLapsed(Carbon::parse('9999-09-09 20:00'), $schedule);
     }
 
-    private function assertScheduleActive($time, $schedule): void
+    private function assertScheduleActive(CarbonImmutable|Carbon $time, $schedule): void
     {
         $this->setTestNow($time);
         $this->assertEquals(AlertScheduleStatus::ACTIVE, $schedule->status, "$schedule is not active at $time (code)");

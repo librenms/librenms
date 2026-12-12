@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Interfaces\Models\Keyable;
 
 class Ipv4Address extends PortRelatedModel implements Keyable
@@ -68,15 +67,15 @@ class Ipv4Address extends PortRelatedModel implements Keyable
     }
 
     /**
-     * This table has no device_id column, so filter by accessible ports only.
+     * Addresses on ports the user can reach, see applyAccessRule().
+     *
+     * @param  Builder<Ipv4Address>  $query
+     * @return Builder<Ipv4Address>
      */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::forUser($user)->allows('viewAll', Port::class)) {
-            return $query;
-        }
-
-        return $query->whereIn($this->qualifyColumn('port_id'), Port::query()->hasAccess($user)->select('ports.port_id'));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => \Permissions::canAccessAllPorts($user) ? $query : $query
+            ->whereIn($this->qualifyColumn('port_id'), Port::query()->reachableBy($user)->select('ports.port_id')));
     }
 
     public function getCompositeKey(): string

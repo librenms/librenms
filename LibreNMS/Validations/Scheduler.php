@@ -51,6 +51,9 @@ class Scheduler extends BaseValidation
         }
     }
 
+    /**
+     * @return string[]
+     */
     private function generateCommands(Validator $validator): array
     {
         $commands = [];

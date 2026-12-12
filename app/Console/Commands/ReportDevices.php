@@ -140,6 +140,9 @@ class ReportDevices extends LnmsCommand
         return $relationships;
     }
 
+    /**
+     * @return array<string, SyntheticDeviceField>
+     */
     protected function getSyntheticFields(): array
     {
         return [
@@ -260,7 +263,7 @@ class ReportDevices extends LnmsCommand
      */
     public function completeOptionValue(DynamicInputOption $option, string $current, ?InputInterface $input = null): ?Collection
     {
-        if ($option->getName() == 'fields') {
+        if ($option->getName() === 'fields') {
             return collect()
                 ->merge(Schema::getColumnListing('devices'))
                 ->merge(array_keys($this->getSyntheticFields()))
@@ -268,7 +271,7 @@ class ReportDevices extends LnmsCommand
                 ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));
         }
 
-        if ($option->getName() == 'relationships') {
+        if ($option->getName() === 'relationships') {
             return collect()
                 ->merge($this->getRelationships())
                 ->when($current, fn ($c) => $c->filter(fn ($i): bool => str_starts_with((string) $i, $current)));

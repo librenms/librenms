@@ -39,8 +39,7 @@ class CheckSchemaStructure implements Validation, ValidationFixer
 {
     private array $descriptions = [];
     private array $schema_update = [];
-    /** @var string */
-    private $schema_file;
+    private readonly string $schema_file;
 
     public function __construct()
     {
@@ -199,6 +198,9 @@ class CheckSchemaStructure implements Validation, ValidationFixer
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $table_schema
+     */
     private function addTableSql(string $table, array $table_schema): string
     {
         $columns = array_map($this->columnToSql(...), $table_schema['Columns']);
@@ -257,7 +259,7 @@ class CheckSchemaStructure implements Validation, ValidationFixer
     /**
      * Generate an SQL segment to create the column based on data from Schema::dump()
      *
-     * @param  array  $column_data  The array of data for the column
+     * @param  array<string, mixed>  $column_data  The array of data for the column
      * @return string sql fragment, for example: "`ix_id` int(10) unsigned NOT NULL"
      */
     private function columnToSql(array $column_data): string
@@ -288,7 +290,7 @@ class CheckSchemaStructure implements Validation, ValidationFixer
     /**
      * Generate an SQL segment to create the index based on data from Schema::dump()
      *
-     * @param  array  $index_data  The array of data for the index
+     * @param  array<string, mixed>  $index_data  The array of data for the index
      * @return string sql fragment, for example: "PRIMARY KEY (`device_id`)"
      */
     private function indexToSql(array $index_data): string
@@ -306,6 +308,9 @@ class CheckSchemaStructure implements Validation, ValidationFixer
         return sprintf($index, $columns);
     }
 
+    /**
+     * @param  array<string, mixed>  $constraint
+     */
     private function addConstraintSql(string $table, array $constraint): string
     {
         $sql = "ALTER TABLE `$table` ADD CONSTRAINT `{$constraint['name']}` FOREIGN KEY (`{$constraint['foreign_key']}`) ";

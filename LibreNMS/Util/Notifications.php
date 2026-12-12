@@ -117,6 +117,9 @@ class Notifications
         return Arr::sort($notifications, 'datetime');
     }
 
+    /**
+     * @param  array<string, mixed>  $feed
+     */
     protected static function parseRss(array $feed): array
     {
         $obj = [];
@@ -138,7 +141,7 @@ class Notifications
     /**
      * Parse Atom
      *
-     * @param  array  $feed  Atom Object
+     * @param  array<string, mixed>  $feed  Atom Object
      * @return array Parsed Object
      */
     protected static function parseAtom(array $feed): array

@@ -61,6 +61,9 @@ class Vrf implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -72,7 +75,7 @@ class Vrf implements Module
     public function discover(OS $os): void
     {
         $this->answers = [];
-        $this->syncVrfs($os, fn () => $os->discoverVrfs(), true);
+        $this->syncVrfs($os, fn (): Collection => $os->discoverVrfs(), true);
     }
 
     /**
@@ -87,7 +90,7 @@ class Vrf implements Module
             return;
         }
 
-        $this->syncVrfs($os, fn () => $os instanceof VrfPolling ? $os->pollVrfs($os->getDevice()->vrfs) : $os->discoverVrfs(), false);
+        $this->syncVrfs($os, fn (): Collection => $os instanceof VrfPolling ? $os->pollVrfs($os->getDevice()->vrfs) : $os->discoverVrfs(), false);
     }
 
     /**
@@ -116,7 +119,7 @@ class Vrf implements Module
         $ifIndexes = $device->ports()->where('ifVrf', '!=', 0)->orderBy('ifIndex')->get(['ifVrf', 'ifIndex'])->groupBy('ifVrf');
 
         return [
-            'vrfs' => $device->vrfs()->orderBy('vrf_oid')->get()->map(fn (VrfModel $vrf) => $vrf->makeHidden(['vrf_id', 'device_id', 'context_failures', 'context_enabled', 'context_manual', 'vrf_manual'])->toArray() + [
+            'vrfs' => $device->vrfs()->orderBy('vrf_oid')->get()->map(fn (VrfModel $vrf): array => $vrf->makeHidden(['vrf_id', 'device_id', 'context_failures', 'context_enabled', 'context_manual', 'vrf_manual'])->toArray() + [
                 'ifIndices' => $ifIndexes->has($vrf->vrf_id) ? $ifIndexes->get($vrf->vrf_id)->pluck('ifIndex')->implode(',') : null,
             ])->all(),
         ];
@@ -132,7 +135,7 @@ class Vrf implements Module
     {
         $device = $os->getDevice();
         // copies, VrfPolling gets the saved VRFs and may return them changed
-        $existing = $device->vrfs->map(fn (VrfModel $vrf) => clone $vrf)->keyBy->getCompositeKey();
+        $existing = $device->vrfs->map(fn (VrfModel $vrf): VrfModel => clone $vrf)->keyBy->getCompositeKey();
         $manual = $existing->where('context_manual', true);
 
         try {
@@ -235,7 +238,7 @@ class Vrf implements Module
                 continue;
             }
 
-            $sameName = fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) == 0;
+            $sameName = fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) === 0;
             $vrf = $existing->vrf_manual
                 ? $vrfs->first($sameName)
                 : ($vrfs->first(fn (VrfModel $vrf): bool => $vrf->vrf_oid === $existing->vrf_oid && $sameName($vrf))

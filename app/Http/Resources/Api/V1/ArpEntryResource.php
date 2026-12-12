@@ -2,59 +2,42 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\Ipv4Mac;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\Ipv4Mac
+ * @mixin Ipv4Mac
  */
 class ArpEntryResource extends JsonApiResource
 {
+    public static string $model = Ipv4Mac::class;
+
     public function toType(Request $request): string
     {
         return 'arp-entries';
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<Field>
      */
-    public function toAttributes(Request $request): array
+    public function fields(): array
     {
         return [
-            'ipAddress' => $this->ipv4_address,
-            'macAddress' => $this->mac_address,
-            'vrfName' => $this->context_name,
+            Field::attribute('ipAddress', 'ipv4_address')->sortable()->filterable(),
+            Field::mac('macAddress', 'mac_address')->sortable()->filterable(),
+            Field::attribute('vrfName', 'context_name')->sortable()->filterable(),
         ];
     }
 
     /**
-     * @return array<string, class-string<JsonApiResource>>
+     * @return list<Relationship>
      */
-    public function toRelationships(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'device' => DeviceResource::class,
-            'port' => PortResource::class,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            'device' => route('api.v1.arp-entries.device', $this->id),
-            'port' => route('api.v1.arp-entries.port', $this->id),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function toLinks(Request $request): array
-    {
-        return [
-            'self' => route('api.v1.arp-entries.show', $this->id),
+            Relationship::toOne('device', DeviceResource::class)->required(),
+            Relationship::toOne('port', PortResource::class),
         ];
     }
 }

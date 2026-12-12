@@ -143,7 +143,7 @@ class QueryBuilderFilter implements \JsonSerializable
                         'id' => $field,
                         'type' => 'string',
                     ];
-                } elseif ($type == 'enum') {// format enums as radios
+                } elseif ($type === 'enum') {// format enums as radios
                     $values = explode(',', substr((string) $column_type, 4));
                     $values = array_map(fn ($val): string => trim($val, "()' "), $values);
 
@@ -179,12 +179,15 @@ class QueryBuilderFilter implements \JsonSerializable
     {
         if (Str::startsWith($type, ['varchar', 'text', 'double', 'float'])) {
             return 'string';
-        } elseif (Str::startsWith($type, ['int', 'tinyint', 'smallint', 'mediumint', 'bigint'])) {
+        }
+        if (Str::startsWith($type, ['int', 'tinyint', 'smallint', 'mediumint', 'bigint'])) {
             //TODO implement field selection and change back to integer
             return 'string';
-        } elseif (Str::startsWith($type, ['timestamp', 'datetime'])) {
+        }
+        if (Str::startsWith($type, ['timestamp', 'datetime'])) {
             return 'datetime';
-        } elseif (Str::startsWith($type, 'enum')) {
+        }
+        if (Str::startsWith($type, 'enum')) {
             return 'enum';
         }
 

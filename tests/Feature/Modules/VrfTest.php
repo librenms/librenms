@@ -433,7 +433,7 @@ final class VrfTest extends DBTestCase
                 'mplsVpnVrfDescription' => $vrf['description'],
             ]));
         });
-        $os->shouldReceive('discoverVrfPorts')->andReturnUsing(function (Collection $saved) use ($vrfs) {
+        $os->shouldReceive('discoverVrfPorts')->andReturnUsing(function (Collection $saved) use ($vrfs): Collection {
             $ports = new Collection;
             foreach ($vrfs as $vrf) {
                 foreach ($vrf['ifIndexes'] as $ifIndex) {
