@@ -30,11 +30,12 @@ use App\Facades\PortCache;
 use App\Models\Ipv4Address;
 use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
+use LibreNMS\Interfaces\Polling\OspfContext;
 use LibreNMS\OS;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
-class NokiaIsam extends OS implements Ipv4AddressDiscovery
+class NokiaIsam extends OS implements Ipv4AddressDiscovery, OspfContext
 {
     /**
      * ISAM keeps its IP interfaces in the ihub context (like its NT ports), the default context only has 127.x
@@ -75,5 +76,10 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery
         }
 
         return $ips->filter();
+    }
+
+    public function ospfContext(): string
+    {
+        return 'ihub';
     }
 }
