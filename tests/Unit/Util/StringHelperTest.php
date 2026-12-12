@@ -58,6 +58,21 @@ final class StringHelperTest extends TestCase
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
         $this->assertSame('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
 
+        $this->assertSame('Tóner negro', StringHelpers::inferEncoding("T\xA2ner negro"));
+        $this->assertSame('Trayecto pap dúplex', StringHelpers::inferEncoding("Trayecto pap d\xA3plex"));
+        $this->assertSame('Sécurité Français', StringHelpers::inferEncoding("S\x82curit\x82 Fran\x87ais"));
+        $this->assertSame('Ubicación España', StringHelpers::inferEncoding("Ubicaci\xF3n Espa\xF1a"));
+        $this->assertSame('Sécurité', StringHelpers::inferEncoding("S\xE9curit\xE9"));
+        $this->assertSame('It’s here', StringHelpers::inferEncoding("It\x92s here"));
+        $this->assertSame('col·legi', StringHelpers::inferEncoding("col\xB7legi"));
+        $this->assertSame('Madrid–Barcelona', StringHelpers::inferEncoding("Madrid\x96Barcelona"));
+        $this->assertSame('Prix€HT', StringHelpers::inferEncoding("Prix\x80HT"));
+        $this->assertSame('Brand™Name', StringHelpers::inferEncoding("Brand\x99Name"));
+        $this->assertSame('wait…what', StringHelpers::inferEncoding("wait\x85what"));
+        $this->assertSame("Hello\u{A0}World 25°C", StringHelpers::inferEncoding("Hello\xA0World 25\xB0C"));
+        $this->assertSame('¡¡¡Atención!!!', StringHelpers::inferEncoding("\xA1\xA1\xA1Atenci\xF3n!!!"));
+        $this->assertSame('1920×1080 W×H', StringHelpers::inferEncoding("1920\xD71080 W\xD7H"));
+
         config(['app.charset' => 'Shift_JIS']);
         $this->assertSame('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
     }
