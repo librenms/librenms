@@ -43,41 +43,62 @@ trait LmSensorsMib
     #[DiscoversSensors('lm-sensors', SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
     public function discoverLmSensors(): Collection
     {
-        $sensors = new Collection;
-
         if (! LibrenmsConfig::getOsSetting($this->getName(), 'sensors.sources.lm-sensors', false)) {
-            return $sensors;
+            return new Collection;
         }
 
-        $data = SnmpQuery::hideMib()->walk('LM-SENSORS-MIB::lmSensors')->throwIfConnectionError()->table(1);
-
-        foreach ([
-            ['lmTempSensors', SensorType::Temperature, '.1.3.6.1.4.1.2021.13.16.2.1.3', 1000],
-            ['lmFanSensors', SensorType::Fanspeed, '.1.3.6.1.4.1.2021.13.16.3.1.3', 1],
-            ['lmVoltSensors', SensorType::Voltage, '.1.3.6.1.4.1.2021.13.16.4.1.3', 1000],
-        ] as [$table, $type, $oid, $divisor]) {
-            foreach ($data as $row) {
-                $index = $row[$table . 'Index'] ?? null;
-                if ($index === null || empty($row[$table . 'Device'])) {
-                    continue;
+        return SnmpQuery::walk('LM-SENSORS-MIB::lmSensors')
+            ->throwIfConnectionError()
+            ->mapTable(function (array $row, string $index): ?Sensor {
+                if (isset($row['LM-SENSORS-MIB::lmTempSensorsDevice'], $row['LM-SENSORS-MIB::lmTempSensorsValue'])) {
+                    return new Sensor([
+                        'poller_type' => 'snmp',
+                        'sensor_class' => SensorType::Temperature->value,
+                        'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.2.1.3.$index",
+                        'sensor_index' => $index,
+                        'sensor_type' => 'lmsensors',
+                        'sensor_descr' => $row['LM-SENSORS-MIB::lmTempSensorsDevice'],
+                        'sensor_divisor' => 1000,
+                        'sensor_multiplier' => 1,
+                        'sensor_current' => $row['LM-SENSORS-MIB::lmTempSensorsValue'] / 1000,
+                        'group' => 'lmsensors',
+                        'rrd_type' => 'GAUGE',
+                    ]);
                 }
 
-                $sensors->push(new Sensor([
-                    'poller_type' => 'snmp',
-                    'sensor_class' => $type->value,
-                    'sensor_oid' => "$oid.$index",
-                    'sensor_index' => $index,
-                    'sensor_type' => 'lmsensors',
-                    'sensor_descr' => $row[$table . 'Device'],
-                    'sensor_divisor' => $divisor,
-                    'sensor_multiplier' => 1,
-                    'sensor_current' => (int) ($row[$table . 'Value'] ?? 0) / $divisor,
-                    'group' => 'lmsensors',
-                    'rrd_type' => 'GAUGE',
-                ]));
-            }
-        }
+                if (isset($row['LM-SENSORS-MIB::lmFanSensorsDevice'], $row['LM-SENSORS-MIB::lmFanSensorsValue'])) {
+                    return new Sensor([
+                        'poller_type' => 'snmp',
+                        'sensor_class' => SensorType::Fanspeed->value,
+                        'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.3.1.3.$index",
+                        'sensor_index' => $index,
+                        'sensor_type' => 'lmsensors',
+                        'sensor_descr' => $row['LM-SENSORS-MIB::lmFanSensorsDevice'],
+                        'sensor_divisor' => 1,
+                        'sensor_multiplier' => 1,
+                        'sensor_current' => $row['LM-SENSORS-MIB::lmFanSensorsValue'],
+                        'group' => 'lmsensors',
+                        'rrd_type' => 'GAUGE',
+                    ]);
+                }
 
-        return $sensors;
+                if (isset($row['LM-SENSORS-MIB::lmVoltSensorsDevice'], $row['LM-SENSORS-MIB::lmVoltSensorsValue'])) {
+                    return new Sensor([
+                        'poller_type' => 'snmp',
+                        'sensor_class' => SensorType::Voltage->value,
+                        'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.4.1.3.$index",
+                        'sensor_index' => $index,
+                        'sensor_type' => 'lmsensors',
+                        'sensor_descr' => $row['LM-SENSORS-MIB::lmVoltSensorsDevice'],
+                        'sensor_divisor' => 1000,
+                        'sensor_multiplier' => 1,
+                        'sensor_current' => $row['LM-SENSORS-MIB::lmVoltSensorsValue'] / 1000,
+                        'group' => 'lmsensors',
+                        'rrd_type' => 'GAUGE',
+                    ]);
+                }
+
+                return null;
+            })->filter()->values();
     }
 }
