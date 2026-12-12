@@ -29,6 +29,8 @@ namespace LibreNMS\Alerting;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Util\IP;
 use Log;
 
 class QueryBuilderFluentParser extends QueryBuilderParser
@@ -49,6 +51,51 @@ class QueryBuilderFluentParser extends QueryBuilderParser
         $this->parseGroupToQuery($query, $this->builder);
 
         return $query;
+    }
+
+    /**
+     * Find the first invalid CIDR rule value, recursing into nested rule groups
+     *
+     * @return string|null the invalid value, or null when every CIDR rule is valid
+     */
+    public static function findInvalidCidrRule(mixed $rules): ?string
+    {
+        if (! is_array($rules)) {
+            return null;
+        }
+
+        foreach ($rules['rules'] ?? [] as $rule) {
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            if (array_key_exists('condition', $rule)) {
+                $invalid = self::findInvalidCidrRule($rule);
+                if ($invalid !== null) {
+                    return $invalid;
+                }
+            } elseif (in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
+                && ! self::isValidCidrValue($rule['value'] ?? null)) {
+                return is_string($rule['value'] ?? null) ? $rule['value'] : '';
+            }
+        }
+
+        return null;
+    }
+
+    private static function isValidCidrValue(mixed $value): bool
+    {
+        if (! is_string($value)) {
+            return false;
+        }
+
+        try {
+            IP::parseRange($value);
+        } catch (InvalidIpException) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -112,6 +159,28 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
                 Log::error('Could not parse in values, use comma or space delimiters');
                 break;
+            case 'in_cidr':
+            case 'not_in_cidr':
+                if (! in_array($field, QueryBuilderFilter::CIDR_FIELDS, true)) {
+                    Log::error('Invalid field for CIDR operation: ' . (is_string($field) ? $field : gettype($field)));
+
+                    break;
+                }
+
+                try {
+                    [$first, $last] = IP::parseRange((string) $value);
+                } catch (InvalidIpException) {
+                    Log::error('Invalid IP value in rule: ' . $value);
+
+                    return $query->whereRaw('1 = 0', [], $condition);
+                }
+
+                $sql = 'OCTET_LENGTH(' . $field . ') = ? AND ' . $field . ' BETWEEN ? AND ?';
+                if ($op === 'not_in_cidr') {
+                    $sql = 'NOT (' . $sql . ')';
+                }
+
+                return $query->whereRaw($sql, [strlen($first), $first, $last], $condition);
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Alerting\QueryBuilderFilter;
+use LibreNMS\Alerting\QueryBuilderFluentParser;
 
 class DeviceGroupController extends Controller
 {
@@ -65,6 +66,7 @@ class DeviceGroupController extends Controller
             'devices.*' => 'integer',
             'rules' => 'json|required_if:type,dynamic',
         ]);
+        $this->validateCidrRules(json_decode((string) $request->input('rules'), true));
         $devices = $request->type == 'static' ? $this->staticMembers($request) : [];
 
         $deviceGroup = new DeviceGroup($request->only(['name', 'desc', 'type']));
@@ -129,6 +131,7 @@ class DeviceGroupController extends Controller
             'devices.*' => 'integer',
             'rules' => 'json|required_if:type,dynamic',
         ]);
+        $this->validateCidrRules(json_decode((string) $request->input('rules'), true));
         $devices = $request->type == 'static' ? $this->staticMembers($request, $deviceGroup) : [];
 
         $deviceGroup->fill($request->only(['name', 'desc', 'type']));
@@ -208,6 +211,20 @@ class DeviceGroupController extends Controller
         }
 
         return $requested->merge($hidden)->unique()->values()->all();
+    }
+
+    /**
+     * Check that all CIDR rule values of a dynamic device group are valid networks.
+     *
+     * @param  mixed  $rules  decoded rules json
+     */
+    private function validateCidrRules(mixed $rules): void
+    {
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+
+        if ($invalid !== null) {
+            throw ValidationException::withMessages(['rules' => __('Rules resulted in invalid CIDR: ') . $invalid]);
+        }
     }
 
     /**
