@@ -155,6 +155,8 @@ class SnmpQueryBuilder implements SnmpQueryInterface
     /**
      * Do not error on out of order indexes.
      * Use with caution as we could get stuck in an infinite loop.
+     *
+     * @deprecated Fix the walk instead; only use with a stated reason and maintainer approval.
      */
     public function allowUnordered(): SnmpQueryInterface
     {
@@ -185,6 +187,8 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
     /**
      * Hide MIB in output
+     *
+     * @deprecated Use full MIB::name OIDs, or numericIndex()/numeric() when needed.
      */
     public function hideMib(): SnmpQueryInterface
     {
@@ -222,6 +226,8 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
     /**
      * Set option(s) for net-snmp command line. Converts net-snmp flags to SnmpQueryOptions.
+     *
+     * @deprecated Use the typed methods (numeric(), numericIndex(), enumStrings(), displayHints(), ...).
      *
      * @param  string[]|string|SnmpQueryOptions|null  $options
      * @return $this

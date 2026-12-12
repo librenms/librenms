@@ -56,6 +56,294 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/Discovery/YamlDiscoveryDefinition.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Discovery/YamlDiscoveryDefinition.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Availability.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/BgpPeers.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/CiscoCef.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/Modules/CiscoCef.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/Modules/Core.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/Core.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/HrDevice.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/IpSystemStats.php
+
+		-
+			message: '''
+				#^Call to deprecated method allowUnordered\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Fix the walk instead; only use with a stated reason and maintainer approval\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Ipv4Addresses.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Ipv4Addresses.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/JunoseAtmVp.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/LegacyModule.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/MacAccounting.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Netstats.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Os.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Ospf.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/Modules/Ospf.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Ospfv3.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 10
+			path: LibreNMS/Modules/Ospfv3.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/PrinterSupplies.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/Modules/PrinterSupplies.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Qos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 9
+			path: LibreNMS/Modules/Routes.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Services.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Services.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Slas.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/Modules/UnixAgent.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Modules/Wireless.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/Modules/Xdsl.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/Modules/Xdsl.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -74,10 +362,55 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 7
+			path: LibreNMS/OS.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 9
+			path: LibreNMS/OS.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Airos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Airos.php
 
@@ -92,10 +425,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 7
+			path: LibreNMS/OS/AirosAf60.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 9
+			path: LibreNMS/OS/AirosAfLtu.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 9
 			path: LibreNMS/OS/AirosAfLtu.php
 
@@ -119,6 +470,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 9
+			path: LibreNMS/OS/Allied.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -128,21 +488,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
-			path: LibreNMS/OS/Apc.php
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/AllworxVoip.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
 			'''
-			identifier: function.deprecated
-			count: 4
-			path: LibreNMS/OS/Apc.php
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Aos7.php
 
 		-
 			message: '''
@@ -155,10 +515,73 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Apsoluteos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Arbos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/AristaEos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/AristaMos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/ArubaosCx.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Asyncos.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 6
+			path: LibreNMS/OS/AviatWtm.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 6
 			path: LibreNMS/OS/AviatWtm.php
 
@@ -173,10 +596,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Avocent.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Awplus.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Axos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Axos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
 			count: 1
 			path: LibreNMS/OS/Axos.php
 
@@ -191,10 +650,37 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Barracudangfirewall.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Bdcom.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Beagleboard.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Beagleboard.php
 
@@ -218,10 +704,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Boss.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Brother.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Brother.php
 
@@ -245,10 +749,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Ceraos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/CienaRls.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 6
+			path: LibreNMS/OS/CienaSds.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 4
+			path: LibreNMS/OS/Ciscosat.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 4
 			path: LibreNMS/OS/Ciscosat.php
 
@@ -260,6 +800,33 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: LibreNMS/OS/Ciscosb.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Ciscosb.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Ciscosb.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Ciscowlc.php
 
 		-
 			message: '''
@@ -281,6 +848,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Comware.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -290,10 +866,37 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Coriant.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/Cumulus.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 2
+			path: LibreNMS/OS/DdWrt.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 2
 			path: LibreNMS/OS/DdWrt.php
 
@@ -308,10 +911,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Deliberant.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Dhcpatriot.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Dhcpatriot.php
 
@@ -326,10 +947,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Dlink.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 2
+			path: LibreNMS/OS/Dlinkap.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 2
 			path: LibreNMS/OS/Dlinkap.php
 
@@ -353,10 +992,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Edgecos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Edgecos.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Edgeos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Edgeos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
 			count: 1
 			path: LibreNMS/OS/Edgeos.php
 
@@ -371,12 +1046,57 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Edgeosolt.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
 			path: LibreNMS/OS/Ekinops.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Ekinops.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/EltexMes23xx.php
+
+		-
+			message: '''
+				#^Call to deprecated method allowUnordered\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Fix the walk instead; only use with a stated reason and maintainer approval\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/EltexMes24xx.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/EltexMes24xx.php
 
 		-
 			message: '''
@@ -389,10 +1109,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Enterasys.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Epmp.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Epmp.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 6
+			path: LibreNMS/OS/Ericsson6600.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 6
 			path: LibreNMS/OS/Ericsson6600.php
 
@@ -404,6 +1160,24 @@ parameters:
 			identifier: function.deprecated
 			count: 6
 			path: LibreNMS/OS/EricssonTn.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 6
+			path: LibreNMS/OS/EricssonTn.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/Eurostor.php
 
 		-
 			message: '''
@@ -425,10 +1199,55 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 9
+			path: LibreNMS/OS/Ewc.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/F5.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Fabos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Firebrick.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Fortiap.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Fortiap.php
 
@@ -443,11 +1262,29 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/OS/Fortiextender.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 2
+			path: LibreNMS/OS/Fortigate.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
 			path: LibreNMS/OS/Fortigate.php
 
 		-
@@ -461,6 +1298,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Fortios.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -470,10 +1316,37 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Gaia.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/GrandstreamHt.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 4
+			path: LibreNMS/OS/HarmonyEnhanced.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 4
 			path: LibreNMS/OS/HarmonyEnhanced.php
 
@@ -488,6 +1361,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Helios.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_group\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -497,10 +1379,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/OS/HiveosWireless.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_group\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 11
+			path: LibreNMS/OS/HorizonQuantum.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 11
 			path: LibreNMS/OS/HorizonQuantum.php
 
@@ -524,10 +1424,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Ifotec.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/InfineraGroove.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/InfineraGroove.php
 
@@ -551,6 +1469,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/Ios.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -569,12 +1496,57 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/Iosxe.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
 			path: LibreNMS/OS/Iosxr.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Iosxr.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Ironware.php
+
+		-
+			message: '''
+				#^Call to deprecated method allowUnordered\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Fix the walk instead; only use with a stated reason and maintainer approval\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Jetstream.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/Jetstream.php
 
 		-
 			message: '''
@@ -596,10 +1568,37 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Junos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/Junos.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 4
+			path: LibreNMS/OS/Lcos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 4
 			path: LibreNMS/OS/Lcos.php
 
@@ -614,12 +1613,48 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/OS/Lcoslx.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_array_num\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 2
 			path: LibreNMS/OS/Lcossx.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Lcossx.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 5
+			path: LibreNMS/OS/Linux.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Linux.php
 
 		-
 			message: '''
@@ -641,6 +1676,24 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 9
+			path: LibreNMS/OS/Mimosa.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/MrvOd.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -650,10 +1703,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Netscaler.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_getnext\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Netsure.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Netsure.php
 
@@ -668,12 +1739,57 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/Nios.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Nxos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Openbsd.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
 			path: LibreNMS/OS/Panos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 28
+			path: LibreNMS/OS/Panos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Pbn.php
 
 		-
 			message: '''
@@ -686,11 +1802,29 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Pepwave.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
+			path: LibreNMS/OS/Pfsense.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 11
 			path: LibreNMS/OS/Pfsense.php
 
 		-
@@ -722,6 +1856,33 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 26
+			path: LibreNMS/OS/Pmp.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Powerconnect.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Powerconnect.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -731,10 +1892,64 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Procurve.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Procurve.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Pulse.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Purestorage.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Qnap.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Quantastor.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Quantastor.php
 
@@ -758,11 +1973,29 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/Radlan.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 4
+			path: LibreNMS/OS/Riverbed.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
 			path: LibreNMS/OS/Riverbed.php
 
 		-
@@ -776,6 +2009,51 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 4
+			path: LibreNMS/OS/Routeros.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/Routeros.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Rutos2xx.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Saf.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/SafCfm.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -790,6 +2068,15 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
+			path: LibreNMS/OS/Schleifenbauer.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
 			path: LibreNMS/OS/Schleifenbauer.php
 
 		-
@@ -803,11 +2090,29 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Screenos.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
+			path: LibreNMS/OS/Secureplatform.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
 			path: LibreNMS/OS/Secureplatform.php
 
 		-
@@ -818,6 +2123,33 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: LibreNMS/OS/Sgos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/Sgos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Shared/Arista.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Arris.php
 
 		-
 			message: '''
@@ -848,6 +2180,42 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 7
+			path: LibreNMS/OS/Shared/Cisco.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 14
+			path: LibreNMS/OS/Shared/Cisco.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/Shared/Cisco.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Cisco.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -857,11 +2225,47 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
 			'''
-			identifier: function.deprecated
-			count: 3
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Printer.php
+
+		-
+			message: '''
+				#^Call to deprecated method allowUnordered\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Fix the walk instead; only use with a stated reason and maintainer approval\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Unix.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Shared/Unix.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Unix.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
 			path: LibreNMS/OS/Shared/Unix.php
 
 		-
@@ -875,10 +2279,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Zyxel.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Zyxel.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Shared/Zyxel.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Siklu.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Siklu.php
 
@@ -902,6 +2342,33 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 8
+			path: LibreNMS/OS/SmOs.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/SmOs.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/SmartaxMdu.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -911,12 +2378,57 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Svos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Symbol.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 7
 			path: LibreNMS/OS/Teldat.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 7
+			path: LibreNMS/OS/Teldat.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Timos.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 21
+			path: LibreNMS/OS/Timos.php
 
 		-
 			message: '''
@@ -938,10 +2450,46 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 6
+			path: LibreNMS/OS/Topvision.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/Truenas.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: LibreNMS/OS/TruenasScale.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Ucos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Ucos.php
 
@@ -953,6 +2501,51 @@ parameters:
 			identifier: function.deprecated
 			count: 9
 			path: LibreNMS/OS/Unifi.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 9
+			path: LibreNMS/OS/Unifi.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Valere.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Viptela.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 3
+			path: LibreNMS/OS/VmwareEsxi.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Vos.php
 
 		-
 			message: '''
@@ -992,12 +2585,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
 			'''
-			identifier: function.deprecated
-			count: 3
-			path: LibreNMS/OS/Windows.php
+			identifier: method.deprecated
+			count: 22
+			path: LibreNMS/OS/Vrp.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: LibreNMS/OS/Vrp.php
 
 		-
 			message: '''
@@ -1005,6 +2607,15 @@ parameters:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/WisBridge.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/WisBridge.php
 
@@ -1019,6 +2630,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/OS/Xerox.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -1028,10 +2648,28 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: LibreNMS/OS/XirrusAos.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
+			count: 1
+			path: LibreNMS/OS/Zynos.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
 			count: 1
 			path: LibreNMS/OS/Zynos.php
 
@@ -1046,12 +2684,57 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: LibreNMS/OS/Zywall.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 2
 			path: LibreNMS/OS/Zyxelwlc.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 5
+			path: LibreNMS/OS/Zyxelwlc.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: LibreNMS/Waas.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: app/Console/Commands/DevCollectSnmprec.php
+
+		-
+			message: '''
+				#^Call to deprecated method containsOneItem\(\) of class Illuminate\\Support\\Collection\:
+				12\.49\.0 Use the `hasSole\(\)` method instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/View/Components/Routing/BgpPeerTable.php
 
 		-
 			message: '''
@@ -1136,38 +2819,11 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function dbFetchCell\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/cisco-pw.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchRows\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/cisco-pw.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbInsert\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent\#inserting\-and\-updating\-models$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/cisco-pw.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 6
 			path: includes/discovery/cisco-pw.inc.php
 
 		-
@@ -1397,6 +3053,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/ports/nokia-isam.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -1406,21 +3071,30 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/sensors/charge/apc.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/ports/tachyon.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: staticMethod.deprecated
 			count: 1
-			path: includes/discovery/sensors/count/cisco.inc.php
+			path: includes/discovery/sensors/bitrate/luminato.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/charge/dell-powervault.inc.php
 
 		-
 			message: '''
@@ -1433,12 +3107,39 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/discovery/sensors/count/fortigate.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/count/printer.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/discovery/sensors/count/timos.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/count/timos.inc.php
 
 		-
 			message: '''
@@ -1451,21 +3152,57 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 5
-			path: includes/discovery/sensors/current/apc.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/ciscosb.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/current/apc.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/dell-powervault.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/eltex-mes21xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: includes/discovery/sensors/current/eltex-mes23xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/eltex-mes24xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/exos.inc.php
 
 		-
 			message: '''
@@ -1475,6 +3212,24 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/current/ict-pdu.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: includes/discovery/sensors/current/ipoman.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: includes/discovery/sensors/current/ipoman.inc.php
 
 		-
 			message: '''
@@ -1496,6 +3251,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/current/nokia-1830.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -1505,39 +3269,48 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/current/rfc1628.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchCell\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/sensors/entity-sensor.inc.php
+			path: includes/discovery/sensors/dbm/ciscosb.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/discovery/sensors/entity-sensor.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/dbm/eltex-mes21xx.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 4
-			path: includes/discovery/sensors/entity-sensor.inc.php
+			identifier: method.deprecated
+			count: 2
+			path: includes/discovery/sensors/dbm/eltex-mes23xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/dbm/eltex-mes24xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/dbm/nokia-1830.inc.php
 
 		-
 			message: '''
@@ -1556,15 +3329,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/fanspeed/benuos.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/fanspeed/dell.inc.php
 
 		-
 			message: '''
@@ -1622,33 +3386,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/fanspeed/supermicro.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 4
-			path: includes/discovery/sensors/frequency/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/sensors/frequency/apc.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -1658,12 +3395,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: staticMethod.deprecated
 			count: 1
-			path: includes/discovery/sensors/frequency/rfc1628.inc.php
+			path: includes/discovery/sensors/frequency/ipoman.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/frequency/ipoman.inc.php
 
 		-
 			message: '''
@@ -1676,21 +3422,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/sensors/gw-eydfa.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 4
-			path: includes/discovery/sensors/humidity/apc.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/humidity/ipoman.inc.php
 
 		-
 			message: '''
@@ -1721,21 +3458,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 2
-			path: includes/discovery/sensors/load/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/load/apc.inc.php
+			path: includes/discovery/sensors/humidity/teracom.inc.php
 
 		-
 			message: '''
@@ -1757,39 +3485,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/sensors/load/rfc1628.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/netscaler.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 4
-			path: includes/discovery/sensors/openbsd.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/power/dell.inc.php
+			path: includes/discovery/sensors/percent/timos.inc.php
 
 		-
 			message: '''
@@ -1811,21 +3512,30 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/power/rfc1628.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmpwalk_array_num\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
 			count: 2
 			path: includes/discovery/sensors/power/smartax.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/discovery/sensors/power_consumed/ipoman.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/power_consumed/ipoman.inc.php
 
 		-
 			message: '''
@@ -1861,25 +3571,25 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 2
-			path: includes/discovery/sensors/pre-cache/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 2
 			path: includes/discovery/sensors/pre-cache/ciscoepc.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/pre-cache/linux.inc.php
+			identifier: method.deprecated
+			count: 6
+			path: includes/discovery/sensors/pre-cache/infinera-groove.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 6
+			path: includes/discovery/sensors/pre-cache/infinera-groove.inc.php
 
 		-
 			message: '''
@@ -1941,42 +3651,6 @@ parameters:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/rittal-cmc-iii-sensors.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/rpigpiomonitor.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 11
-			path: includes/discovery/sensors/runtime/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/signal/cambium.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
 			count: 2
 			path: includes/discovery/sensors/state/airos-af-ltu.inc.php
 
@@ -2009,15 +3683,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/discovery/sensors/state/apc.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2036,6 +3701,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/discovery/sensors/state/ciscosb.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2045,12 +3719,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/sensors/state/dell.inc.php
+			path: includes/discovery/sensors/state/dell-powervault.inc.php
 
 		-
 			message: '''
@@ -2069,6 +3743,15 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/state/eltek-webpower.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/state/eltex-mes24xx.inc.php
 
 		-
 			message: '''
@@ -2099,12 +3782,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/state/hp.inc.php
+			identifier: staticMethod.deprecated
+			count: 2
+			path: includes/discovery/sensors/state/grandstream-gxw.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
+			path: includes/discovery/sensors/state/grandstream-ht.inc.php
 
 		-
 			message: '''
@@ -2207,24 +3899,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 8
-			path: includes/discovery/sensors/temperature/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 5
-			path: includes/discovery/sensors/temperature/apc.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2249,15 +3923,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/temperature/axiscam.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/temperature/beagleboard.inc.php
 
 		-
 			message: '''
@@ -2288,12 +3953,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/sensors/temperature/cisco.inc.php
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/ciscosb.inc.php
 
 		-
 			message: '''
@@ -2315,12 +3980,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/sensors/temperature/dell.inc.php
+			path: includes/discovery/sensors/temperature/dell-powervault.inc.php
 
 		-
 			message: '''
@@ -2339,6 +4004,33 @@ parameters:
 			identifier: function.deprecated
 			count: 2
 			path: includes/discovery/sensors/temperature/dnos.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/eltex-mes21xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: includes/discovery/sensors/temperature/eltex-mes23xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/eltex-mes24xx.inc.php
 
 		-
 			message: '''
@@ -2369,6 +4061,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/exos.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2384,15 +4085,6 @@ parameters:
 			identifier: function.deprecated
 			count: 4
 			path: includes/discovery/sensors/temperature/ftos.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/temperature/geist-watchdog.inc.php
 
 		-
 			message: '''
@@ -2432,6 +4124,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/ipoman.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2455,15 +4156,6 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
-			path: includes/discovery/sensors/temperature/linux.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
 			path: includes/discovery/sensors/temperature/minkelsrms.inc.php
 
 		-
@@ -2474,6 +4166,15 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/temperature/netapp.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/temperature/nokia-1830.inc.php
 
 		-
 			message: '''
@@ -2567,12 +4268,12 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/sensors/temperature/supermicro.inc.php
+			identifier: method.deprecated
+			count: 3
+			path: includes/discovery/sensors/temperature/teracom.inc.php
 
 		-
 			message: '''
@@ -2612,33 +4313,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/discovery/sensors/voltage/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/voltage/apc.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_cache_oid\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/discovery/sensors/voltage/apc.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2657,12 +4331,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmpwalk_cache_multi_oid\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/discovery/sensors/voltage/dell.inc.php
+			path: includes/discovery/sensors/voltage/ciscosb.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/dell-powervault.inc.php
 
 		-
 			message: '''
@@ -2675,6 +4358,42 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/eltex-mes21xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: includes/discovery/sensors/voltage/eltex-mes23xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/eltex-mes24xx.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/exos.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -2684,12 +4403,30 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_walk\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: staticMethod.deprecated
 			count: 1
-			path: includes/discovery/sensors/voltage/linux.inc.php
+			path: includes/discovery/sensors/voltage/ipoman.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/ipoman.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: includes/discovery/sensors/voltage/nokia-1830.inc.php
 
 		-
 			message: '''
@@ -2699,15 +4436,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/discovery/sensors/voltage/onefs.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/sensors/voltage/rfc1628.inc.php
 
 		-
 			message: '''
@@ -2752,25 +4480,7 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
-			path: includes/html/graphs/XXX_device_memory_windows.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function device_by_id_cache\(\)\:
-				Use DeviceCache\:\:get\(\) and the Device model instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
 			path: includes/html/graphs/accesspoints/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function device_by_id_cache\(\)\:
-				Use DeviceCache\:\:get\(\) and the Device model instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/altiga_ssl_sessions.inc.php
 
 		-
 			message: '''
@@ -2861,15 +4571,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/html/graphs/cefswitching/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchRows\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/device/bits.inc.php
 
 		-
 			message: '''
@@ -3067,15 +4768,6 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
-			path: includes/html/graphs/global/processor_separate.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchRows\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
-			count: 1
 			path: includes/html/graphs/global/processor_stack.inc.php
 
 		-
@@ -3122,24 +4814,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/html/graphs/macaccounting/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchRow\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/mempool/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function device_by_id_cache\(\)\:
-				Use DeviceCache\:\:get\(\) and the Device model instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/mempool/auth.inc.php
 
 		-
 			message: '''
@@ -3274,34 +4948,7 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
-			path: includes/html/graphs/screenos_sessions.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function device_by_id_cache\(\)\:
-				Use DeviceCache\:\:get\(\) and the Device model instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
 			path: includes/html/graphs/sensor/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbFetchRow\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/storage/auth.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function device_by_id_cache\(\)\:
-				Use DeviceCache\:\:get\(\) and the Device model instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/html/graphs/storage/auth.inc.php
 
 		-
 			message: '''
@@ -3701,20 +5348,11 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function dbFetchCell\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/polling/functions.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function dbFetchRows\(\)\:
 				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
 			'''
 			identifier: function.deprecated
-			count: 3
+			count: 1
 			path: includes/polling/functions.inc.php
 
 		-
@@ -3732,21 +5370,12 @@ parameters:
 				Please use Eloquent instead; https\://laravel\.com/docs/eloquent\#inserting\-and\-updating\-models$#
 			'''
 			identifier: function.deprecated
-			count: 2
-			path: includes/polling/functions.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
 			count: 1
 			path: includes/polling/functions.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get_multi_oid\(\)\:
+				#^Call to deprecated function snmp_get\(\)\:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
@@ -3944,6 +5573,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/polling/ports/os/cmm.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_group\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -4016,6 +5654,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: includes/polling/ports/os/luminato.inc.php
+
+		-
+			message: '''
 				#^Call to deprecated function snmpwalk_group\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -4030,6 +5677,24 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
+			path: includes/polling/ports/os/nokia-isam.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 3
+			path: includes/polling/ports/os/nokia-isam.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 2
 			path: includes/polling/ports/os/nokia-isam.inc.php
 
 		-
@@ -4052,48 +5717,21 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function dbFetchRows\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: method.deprecated
 			count: 1
-			path: includes/polling/sensors.inc.php
+			path: includes/polling/ports/os/tachyon.inc.php
 
 		-
 			message: '''
-				#^Call to deprecated function dbGenPlaceholders\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
+				#^Call to deprecated method hideMib\(\) of class LibreNMS\\Data\\Source\\Snmp\\SnmpQueryBuilder\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
 			'''
-			identifier: function.deprecated
+			identifier: staticMethod.deprecated
 			count: 1
-			path: includes/polling/sensors.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function dbUpdate\(\)\:
-				Please use Eloquent instead; https\://laravel\.com/docs/eloquent\#inserting\-and\-updating\-models$#
-			'''
-			identifier: function.deprecated
-			count: 2
-			path: includes/polling/sensors/load/dhcpatriot.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/polling/sensors/load/dhcpatriot.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/polling/sensors/temperature/cambium.inc.php
+			path: includes/polling/ports/os/wavence.inc.php
 
 		-
 			message: '''
@@ -4115,11 +5753,38 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
 			'''
-			identifier: function.deprecated
-			count: 2
+			identifier: method.deprecated
+			count: 1
+			path: tests/Feature/Jobs/DiscoverDeviceTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Feature/Modules/MempoolsTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Feature/Modules/PackagesTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method getDeviceArray\(\) of class LibreNMS\\OS\:
+				Use getDevice\(\)\. The device array will be removed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
 			path: tests/Feature/Modules/SensorsTest.php
 
 		-
@@ -4157,3 +5822,30 @@ parameters:
 			identifier: function.deprecated
 			count: 2
 			path: tests/Unit/NetSnmpTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method locateBinary\(\) of class App\\ConfigRepository\:
+				use LibreNMS\\Util\\Binaries$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: tests/Unit/RancidProviderTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method hideMib\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use full MIB\:\:name OIDs, or numericIndex\(\)/numeric\(\) when needed\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Unit/SnmpQueryTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method options\(\) of interface LibreNMS\\Data\\Source\\Snmp\\SnmpQueryInterface\:
+				Use the typed methods \(numeric\(\), numericIndex\(\), enumStrings\(\), displayHints\(\), \.\.\.\)\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Unit/SnmpQueryTest.php
