@@ -14,7 +14,7 @@ class NetstatSnmpGraph extends DeviceGraph
     }
 
     /**
-     * @return array<string, \App\Data\Graphing\DataSeries>
+     * @return array<string, DataSeries>
      */
     public function getSeries(): array
     {

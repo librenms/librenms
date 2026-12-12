@@ -1,13 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
 use App\Data\Graphing\GraphParameters;
 use App\Facades\LibrenmsConfig;
+use App\Graphs\AbstractSeriesGraph;
 use App\Graphs\Device\NetstatIcmpGraph;
 use App\Graphs\Device\NetstatIcmpInfoGraph;
-use App\Graphs\Device\NetstatIpFragGraph;
 use App\Graphs\Device\NetstatIpForwardGraph;
+use App\Graphs\Device\NetstatIpFragGraph;
 use App\Graphs\Device\NetstatSnmpGraph;
 use App\Graphs\Device\NetstatSnmpPktGraph;
 use App\Graphs\Device\NetstatTcpGraph;
@@ -59,6 +62,10 @@ class NetstatGraphsTest extends TestCase
         ];
     }
 
+    /**
+     * @param  class-string  $class
+     * @param  list<string>  $fields
+     */
     #[DataProvider('graphProvider')]
     public function test_it_resolves_the_graph_class(string $type, string $class, string $measurement, array $fields): void
     {
@@ -67,6 +74,7 @@ class NetstatGraphsTest extends TestCase
         $graph = (new GraphFactory)->graphFor(new GraphParameters(['type' => $type, 'device' => $device->device_id]));
 
         $this->assertInstanceOf($class, $graph);
+        $this->assertInstanceOf(AbstractSeriesGraph::class, $graph);
 
         $series = $graph->getSeries();
         $this->assertCount(count($fields), $series);
@@ -77,6 +85,10 @@ class NetstatGraphsTest extends TestCase
         }
     }
 
+    /**
+     * @param  class-string  $class
+     * @param  list<string>  $fields
+     */
     #[DataProvider('graphProvider')]
     public function test_it_inverts_the_out_series(string $type, string $class, string $measurement, array $fields): void
     {
@@ -87,7 +99,7 @@ class NetstatGraphsTest extends TestCase
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->andReturn('FF0000');
 
         $graph = (new GraphFactory)->graphFor(new GraphParameters(['type' => $type, 'device' => $device->device_id]));
-        $command = app(GraphAccess::class)->trusted(fn () => $graph->getDebugCommand());
+        $command = app(GraphAccess::class)->trusted(fn (): ?string => $graph->getDebugCommand());
 
         // the legacy graphs inverted the series named Out, Retrans or Attempt, drawn below the axis
         foreach ($fields as $index => $field) {
@@ -97,6 +109,10 @@ class NetstatGraphsTest extends TestCase
         $this->assertStringContainsString('LINE1.25:', $command);
     }
 
+    /**
+     * @param  class-string  $class
+     * @param  list<string>  $fields
+     */
     #[DataProvider('graphProvider')]
     public function test_it_draws_with_the_rrd_backend(string $type, string $class, string $measurement, array $fields): void
     {
@@ -110,15 +126,19 @@ class NetstatGraphsTest extends TestCase
         $backend = Mockery::mock(RrdBackendInterface::class);
         $backend->shouldReceive('graph')
             ->once()
-            ->with(Mockery::on(fn (array $options) => true), 'Pacific/Auckland')
+            ->with(Mockery::on(fn (array $options): true => true), 'Pacific/Auckland')
             ->andReturn('image-data');
         $this->app->instance(RrdBackendInterface::class, $backend);
 
         $graph = (new GraphFactory)->graphFor(new GraphParameters(['type' => $type, 'device' => $device->device_id]));
 
-        $this->assertSame('image-data', app(GraphAccess::class)->trusted(fn () => $graph->render())->data);
+        $this->assertSame('image-data', app(GraphAccess::class)->trusted(fn (): \App\Data\Graphing\GraphImage => $graph->render())->data);
     }
 
+    /**
+     * @param  class-string  $class
+     * @param  list<string>  $fields
+     */
     #[DataProvider('graphProvider')]
     public function test_it_authorizes_based_on_device(string $type, string $class, string $measurement, array $fields): void
     {
@@ -129,13 +149,17 @@ class NetstatGraphsTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($d) => $d instanceof Device && $d->device_id === $device->device_id))
+            ->with('view', Mockery::on(fn ($d): bool => $d instanceof Device && $d->device_id === $device->device_id))
             ->once()
             ->andReturn(true);
 
         $this->assertTrue($graph->authorize());
     }
 
+    /**
+     * @param  class-string  $class
+     * @param  list<string>  $fields
+     */
     #[DataProvider('graphProvider')]
     public function test_it_allows_trusted_guests(string $type, string $class, string $measurement, array $fields): void
     {
@@ -145,6 +169,6 @@ class NetstatGraphsTest extends TestCase
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')->never();
 
-        $this->assertTrue(app(GraphAccess::class)->trusted(fn () => $graph->authorize()));
+        $this->assertTrue(app(GraphAccess::class)->trusted(fn (): bool => $graph->authorize()));
     }
 }

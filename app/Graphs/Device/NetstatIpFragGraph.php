@@ -14,14 +14,14 @@ class NetstatIpFragGraph extends DeviceGraph
     }
 
     /**
-     * @return array<string, \App\Data\Graphing\DataSeries>
+     * @return array<string, DataSeries>
      */
     public function getSeries(): array
     {
         $metric = $this->metric('netstats-ip');
 
         // each series is the percent of ipInDelivers, as the legacy graph drew it
-        $percent = fn (string $field, string $label): \App\Data\Graphing\DataSeries => new DataSeries(
+        $percent = fn (string $field, string $label): DataSeries => new DataSeries(
             $metric,
             new Formula($field, 'ipInDelivers', '/', 100, '*'),
             __($label),

@@ -13,7 +13,7 @@ class NetstatIpForwardGraph extends DeviceGraph
     }
 
     /**
-     * @return \App\Data\Graphing\DataSeries[]
+     * @return DataSeries[]
      */
     public function getSeries(): array
     {
