@@ -269,7 +269,7 @@ class RunAlerts
         foreach (dbFetchRows($sql) as $alert) {
             if (empty($alert['hostname']) && isset($alert['alert_id'])) {
                 \App\Models\Alert::where('id', $alert['alert_id'])->delete();
-                echo "Stale-alert: #{$alert['alert_id']}" . PHP_EOL;
+                Log::info("Stale-alert: #{$alert['alert_id']}");
             }
         }
     }
@@ -426,11 +426,10 @@ class RunAlerts
         foreach ($units as $unit) {
             $obj = $this->describeAlert($unit);
             if (is_array($obj)) {
-                echo 'Issuing Alert-UID #' . $unit['id'] . '/' . $unit['state'] . ':' . PHP_EOL;
+                Log::info("Issuing Alert-UID #{$unit['id']}/{$unit['state']}:");
                 if ((int) $unit['state'] !== AlertState::ACKNOWLEDGED || LibrenmsConfig::get('alert.acknowledged')) {
                     $this->extTransports($obj, $transportOverride);
                 }
-                echo "\r\n";
             }
         }
 
@@ -460,9 +459,8 @@ class RunAlerts
                     }
                     $obj = $this->describeAlert($unit);
                     if (is_array($obj)) {
-                        echo 'Issuing Alert-UID #' . $unit['id'] . '/' . $unit['state'] . ':' . PHP_EOL;
+                        Log::info("Issuing Alert-UID #{$unit['id']}/{$unit['state']}:");
                         $this->extTransports($obj);
-                        echo "\r\n";
                     }
                 }
             }
@@ -518,7 +516,7 @@ class RunAlerts
             $alert['alert_id'] = $alert_status['id'];
 
             if (empty($alert['rule_id']) || ! $this->isRuleValid($alert_status['device_id'], $alert_status['rule_id'])) {
-                echo 'Stale-Rule: #' . $alert_status['rule_id'] . '/' . $alert_status['device_id'] . "\r\n";
+                Log::info("Stale-Rule: #{$alert_status['rule_id']}/{$alert_status['device_id']}");
                 // Alert-Rule does not exist anymore, let's remove the alert-state.
                 \App\Models\Alert::where('rule_id', $alert_status['rule_id'])->where('device_id', $alert_status['device_id'])->delete();
             } else {
@@ -713,7 +711,7 @@ class RunAlerts
             }
 
             if (! empty($rextra['mute'])) {
-                echo 'Muted Alert-UID #' . $alert['id'] . "\r\n";
+                Log::info("Muted Alert-UID #{$alert['id']}");
                 $noiss = true;
             }
 
@@ -819,7 +817,7 @@ class RunAlerts
             }
 
             Eventlog::log($reason . ' (notification skipped)', $obj['device_id'], 'alert', Severity::Notice);
-            c_echo(" :: Skipped => $reason");
+            Log::info(" :: Skipped => $reason");
 
             return;
         }
@@ -836,14 +834,11 @@ class RunAlerts
         foreach ($transport_maps as $item) {
             $class = Transport::getClass($item['transport_type']);
             if (class_exists($class)) {
-                //FIXME remove Deprecated transport
-                $transport_title = "Transport {$item['transport_type']}";
                 $obj['transport'] = $item['transport_type'];
                 $obj['transport_name'] = $item['transport_name'];
                 $obj['title'] = $type->getTitle($obj);
                 $obj['alert'] = new AlertData($obj);
                 $obj['msg'] = $type->getBody($obj);
-                c_echo(" :: $transport_title => ");
                 try {
                     $instance = new $class(AlertTransport::find($item['transport_id']));
                     $tmp = $instance->deliverAlert($obj);
@@ -855,7 +850,6 @@ class RunAlerts
                     $this->alertLog($e, $obj, $obj['transport']);
                 }
                 unset($instance);
-                echo PHP_EOL;
             }
         }
     }
@@ -880,13 +874,13 @@ class RunAlerts
         };
 
         if ($result === true) {
-            echo 'OK';
+            Log::info(" :: Transport $transport => OK");
             Eventlog::log('Issued ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "'", $obj['device_id'], 'alert', $severity);
         } elseif ($result === false) {
-            echo 'ERROR';
+            Log::info(" :: Transport $transport => ERROR");
             Eventlog::log('Could not issue ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "'", $obj['device_id'], null, Severity::Error);
         } else {
-            echo "ERROR: $result\r\n";
+            Log::info(" :: Transport $transport => ERROR: $result");
             Eventlog::log('Could not issue ' . $prefix[$obj['state']] . " for rule '" . $obj['name'] . "' to transport '" . $transport . "' Error: " . $result, $obj['device_id'], 'error', Severity::Error);
         }
     }
