@@ -3,9 +3,11 @@
 namespace App\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Contracts\Database\Eloquent\ComparesCastableAttributes;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\EncryptException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use LibreNMS\Exceptions\SecretDecryptionException;
 use WeakMap;
 
@@ -20,7 +22,7 @@ use WeakMap;
  *
  * @implements CastsAttributes<array<string, mixed>, array<string, mixed>|null>
  */
-class EncryptedSecret implements CastsAttributes
+class EncryptedSecret implements CastsAttributes, ComparesCastableAttributes
 {
     /**
      * Eloquent creates a new caster for every access, so the cache is shared
@@ -84,6 +86,19 @@ class EncryptedSecret implements CastsAttributes
             throw SecretDecryptionException::failedToEncrypt($e->getMessage());
         } catch (\JsonException $e) {
             throw SecretDecryptionException::failedToEncrypt('Failed to encode JSON: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Encrypting the same data again gives a different payload, so the data is compared.
+     * Data that can't be decrypted is not equal.
+     */
+    public function compare(Model $model, string $key, mixed $firstValue, mixed $secondValue): bool
+    {
+        try {
+            return Arr::sortRecursive($this->get($model, $key, $firstValue, [])) === Arr::sortRecursive($this->get($model, $key, $secondValue, []));
+        } catch (SecretDecryptionException) {
+            return false;
         }
     }
 }

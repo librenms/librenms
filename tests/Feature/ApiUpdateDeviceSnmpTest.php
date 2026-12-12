@@ -121,8 +121,8 @@ final class ApiUpdateDeviceSnmpTest extends DBTestCase
         $device = $this->deviceWithSecret($secret);
 
         $this->json('PATCH', "/api/v0/devices/$device->device_id", [
-            'field' => ['snmpver', 'transport', 'port_association_mode', 'snmp_disable', 'purpose'],
-            'data' => ['v1', 'tcp', 2, 1, 'core router'],
+            'field' => ['snmpver', 'transport', 'port_association_mode', 'snmp_disable', 'purpose', 'location'],
+            'data' => ['v1', 'tcp', 2, 1, 'core router', 'Datacenter 1'],
         ], $this->adminHeaders())->assertStatus(200);
 
         $method = $this->snmpMethod($device);
@@ -130,6 +130,7 @@ final class ApiUpdateDeviceSnmpTest extends DBTestCase
         $this->assertEquals(['port' => 1161, 'version' => 'v1', 'transport' => 'tcp', 'port_association_mode' => 'ifName'], $method->settings);
         $this->assertSame($secret->id, $method->secret_id);
         $this->assertSame('core router', $device->purpose);
+        $this->assertSame('Datacenter 1', $device->location?->location);
     }
 
     public function testRejectsIncompleteCredentials(): void

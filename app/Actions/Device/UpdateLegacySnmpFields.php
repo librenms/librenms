@@ -17,13 +17,16 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\PortAssociationMode;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
-use LibreNMS\Polling\Method\PollingMethodRegistry;
+use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 
 /**
  * Save the SNMP fields that used to be device columns to the device's SNMP polling method and secret.
  */
 readonly class UpdateLegacySnmpFields
 {
+    /**
+     * Settings and credentials have the same names as the fields of their definitions.
+     */
     public const array FIELDS = [
         'snmp_disable',
         'snmpver',
@@ -41,153 +44,143 @@ readonly class UpdateLegacySnmpFields
         'cryptoalgo',
     ];
 
-    private const array SETTINGS = ['port', 'transport', 'timeout', 'retries', 'port_association_mode'];
-    private const array V3_FIELDS = ['authlevel', 'authname', 'authpass', 'authalgo', 'cryptopass', 'cryptoalgo'];
-
     public function __construct(
-        private PollingMethodRegistry $pollingMethods,
+        private SnmpPollingMethod $snmp,
         private SetDeviceAvailability $setDeviceAvailability,
     ) {
     }
 
     /**
-     * Changed credentials update the device's secret when only this device uses it, otherwise a new secret is created.
-     * Fields that are not legacy SNMP fields are ignored.
+     * Credentials update the device's secret when only this device uses it, otherwise they are saved to a new secret.
      *
-     * @param  array<string, mixed>  $fields  legacy field values keyed by field name
+     * @param  array<string, mixed>  $fields  other fields are ignored
      *
      * @throws ValidationException
      * @throws AuthorizationException
      */
     public function execute(Device $device, array $fields, User $user): void
     {
-        $fields = Arr::only($fields, self::FIELDS);
+        $fields = $this->validated(Arr::only($fields, self::FIELDS));
         if (empty($fields)) {
             return;
         }
 
-        Validator::make($fields, ['snmpver' => ['nullable', Rule::in(array_keys(SnmpConfig::SECRET_TYPE_BY_VERSION))]])->validate();
-
-        $method = $this->pollingMethods->get(PollingMethodType::Snmp);
-        $deviceMethod = $device->pollingMethod(PollingMethodType::Snmp) ?? new DevicePollingMethod([
+        $method = $device->pollingMethod(PollingMethodType::Snmp) ?? new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp,
-            'affects_availability' => $method->defaultAffectsAvailability(),
+            'affects_availability' => $this->snmp->defaultAffectsAvailability(),
         ]);
 
-        if (array_key_exists('snmp_disable', $fields)) {
-            $deviceMethod->enabled = ! filter_var($fields['snmp_disable'], FILTER_VALIDATE_BOOLEAN);
+        if (isset($fields['snmp_disable'])) {
+            $method->enabled = ! filter_var($fields['snmp_disable'], FILTER_VALIDATE_BOOLEAN);
         }
+        $method->settings = $this->snmp->definition()->filterOverrides([...$method->settings ?? [], ...$this->settings($fields)]);
 
-        $settings = Arr::only($fields, self::SETTINGS);
-        if (is_numeric($settings['port_association_mode'] ?? null)) {
-            $settings['port_association_mode'] = PortAssociationMode::getName((int) $settings['port_association_mode']) ?? $settings['port_association_mode'];
-        }
-        if (isset($fields['snmpver']) && $fields['snmpver'] !== 'v3') {
-            $settings['version'] = $fields['snmpver'];
-        }
-        $definition = $method->definition();
-        Validator::make($settings, Arr::only($definition->rules(), array_keys($settings)))->validate();
-        $deviceMethod->settings = $definition->filterOverrides([...$deviceMethod->settings ?? [], ...$settings]);
-
-        $secret = $this->secret($device, $deviceMethod->secret, $fields);
+        $secret = $this->changedSecret($device, $method->secret, $fields);
         if ($secret instanceof Secret) {
             Gate::forUser($user)->authorize($secret->exists ? 'update' : 'create', Secret::class);
         }
 
-        DB::transaction(function () use ($device, $deviceMethod, $secret): void {
+        DB::transaction(function () use ($device, $method, $secret): void {
             if ($secret instanceof Secret) {
                 $secret->save();
-                $deviceMethod->secret()->associate($secret);
+                $method->secret()->associate($secret);
             }
-            $device->pollingMethods()->save($deviceMethod);
+            $device->pollingMethods()->save($method);
         });
-        $device->unsetRelation('pollingMethods');
 
-        if ($deviceMethod->wasRecentlyCreated || $deviceMethod->wasChanged('enabled')) {
-            $this->setDeviceAvailability->execute($device);
-        }
+        $device->unsetRelation('pollingMethods');
+        $this->setDeviceAvailability->execute($device);
     }
 
     /**
-     * The secret to save for the given credentials, null when the secret does not change.
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function validated(array $fields): array
+    {
+        // port association mode used to be stored as an id
+        if (is_numeric($fields['port_association_mode'] ?? null)) {
+            $fields['port_association_mode'] = PortAssociationMode::getName((int) $fields['port_association_mode']) ?? $fields['port_association_mode'];
+        }
+
+        Validator::make($fields, [
+            ...Arr::only($this->snmp->definition()->rules(), self::FIELDS),
+            'snmpver' => ['nullable', Rule::in(array_keys(SnmpConfig::SECRET_TYPE_BY_VERSION))],
+        ])->validate();
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function settings(array $fields): array
+    {
+        $settings = Arr::only($fields, array_keys($this->snmp->definition()->fields()));
+
+        // v3 is the secret type, not a setting
+        if (in_array($fields['snmpver'] ?? null, ['v1', 'v2c'], true)) {
+            $settings['version'] = $fields['snmpver'];
+        }
+
+        return $settings;
+    }
+
+    /**
+     * The secret with the credentials applied, null when it does not change.
      *
      * @param  array<string, mixed>  $fields
      *
      * @throws ValidationException
      */
-    private function secret(Device $device, ?Secret $current, array $fields): ?Secret
+    private function changedSecret(Device $device, ?Secret $current, array $fields): ?Secret
     {
-        $type = $this->secretType($current?->secret_type, $fields);
+        $type = $this->secretType($fields);
         if (! $type instanceof SecretType) {
             return null;
         }
 
-        $sameType = $current?->secret_type === $type;
-        $given = Arr::only($fields, $type === SecretType::SnmpV3 ? self::V3_FIELDS : ['community']);
-        if ($sameType && empty($given)) {
+        $definition = $type->definition();
+        $secret = $current?->secret_type === $type ? $current : new Secret([
+            'secret_type' => $type,
+            'data' => $definition->schemaDefaults(),
+        ]);
+
+        $secret->data = [...$secret->data, ...Arr::only($fields, array_keys($definition->fields()))];
+        Validator::make($secret->data, $definition->rules())->validate();
+
+        if (! $secret->isDirty()) {
             return null;
         }
 
-        $definition = $type->definition();
-        $data = array_filter(
-            [...($sameType ? $current->data : $definition->schemaDefaults()), ...$given],
-            fn (mixed $value): bool => $value !== null && $value !== '',
-        );
-        Validator::make($data, $definition->rules())->validate();
-
-        if ($sameType) {
-            if ($this->sameData($data, $current->data)) {
-                return null;
-            }
-
-            if ($current->isOnlyUsedBy($device)) {
-                $current->data = $data;
-
-                return $current;
-            }
+        // other devices keep their credentials
+        if ($secret->exists && ! $secret->isOnlyUsedBy($device)) {
+            $secret = $secret->replicate(['description']);
         }
 
-        return new Secret([
-            'secret_type' => $type,
-            'description' => Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname),
-            'data' => $data,
-        ]);
+        $secret->description ??= Secret::defaultDescription(PollingMethodType::Snmp, $device->hostname);
+
+        return $secret;
     }
 
     /**
-     * The secret type the fields select: by snmpver, or by which credentials are given. Otherwise the current type.
+     * Selected by snmpver, or else by the credentials given.
      *
      * @param  array<string, mixed>  $fields
      */
-    private function secretType(?SecretType $current, array $fields): ?SecretType
+    private function secretType(array $fields): ?SecretType
     {
         if (isset($fields['snmpver'])) {
             return SnmpConfig::SECRET_TYPE_BY_VERSION[$fields['snmpver']];
         }
 
-        $hasCommunity = array_key_exists('community', $fields);
-        $hasV3 = Arr::hasAny($fields, self::V3_FIELDS);
-
-        if ($hasCommunity && ! $hasV3) {
+        if (array_key_exists('community', $fields)) {
             return SecretType::SnmpCommunity;
         }
 
-        if ($hasV3 && ! $hasCommunity) {
-            return SecretType::SnmpV3;
-        }
-
-        return $current;
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @param  array<string, mixed>  $original
-     */
-    private function sameData(array $data, array $original): bool
-    {
-        ksort($data);
-        ksort($original);
-
-        return $data === $original;
+        return Arr::hasAny($fields, array_keys(SecretType::SnmpV3->definition()->fields())) ? SecretType::SnmpV3 : null;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\EncryptedSecret;
 use App\Casts\SecretTypeCast;
+use App\Facades\LibrenmsConfig;
 use App\Models\Traits\HasStoredType;
 use App\Observers\SecretObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -88,6 +89,14 @@ class Secret extends BaseModel
         return $description;
     }
 
+    /**
+     * @return int[]
+     */
+    private static function defaultCredentialIds(): array
+    {
+        return array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', []));
+    }
+
     protected function storedTypeColumn(): string
     {
         return 'secret_type';
@@ -106,7 +115,7 @@ class Secret extends BaseModel
         }
 
         return $query->where(function (Builder $query) use ($user): void {
-            $defaultSecretIds = \App\Facades\LibrenmsConfig::get('snmp.default_credentials', []);
+            $defaultSecretIds = self::defaultCredentialIds();
             $query->whereHas('devices', function (Builder $query) use ($user): void {
                 $query->whereIntegerInRaw('devices.device_id', \Permissions::devicesForUser($user));
             });
@@ -138,9 +147,7 @@ class Secret extends BaseModel
      */
     public function isOnlyUsedBy(Device $device): bool
     {
-        $defaultSecretIds = array_map(intval(...), (array) \App\Facades\LibrenmsConfig::get('snmp.default_credentials', []));
-
-        return ! in_array($this->id, $defaultSecretIds, true)
+        return ! in_array($this->id, self::defaultCredentialIds(), true)
             && $this->devices()->where('devices.device_id', '!=', $device->device_id)->doesntExist();
     }
 }
