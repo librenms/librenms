@@ -243,17 +243,17 @@ class DevCollectSnmprec extends LnmsCommand
 
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
-            // Re-query if bulk response couldn't be parsed into numeric snmprec lines
-            if (empty($parsed) && ! empty($event->oids)) {
+            // Kept even when re-querying, in case the re-query fails: the last value wins when saving.
+            if (! empty($parsed)) {
+                $snmprecDataByContext[$event->options->context][] = $parsed;
+            }
+
+            // Re-query if the response couldn't be parsed into numeric snmprec lines. A -OQ response has no types,
+            // so only its empty values parse and they must not hide the rest of the response.
+            if ((empty($parsed) || $this->hasUnparsedValues($event->response)) && ! empty($event->oids)) {
                 $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
                 $this->isRequerying = false;
-
-                return;
-            }
-
-            if (! empty($parsed)) {
-                $snmprecDataByContext[$event->options->context][] = $parsed;
             }
         });
 
@@ -349,6 +349,16 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         return $result;
+    }
+
+    /**
+     * Whether a value of the response could not be converted, missing OIDs aside
+     */
+    private function hasUnparsedValues(SnmpResponse $snmpData): bool
+    {
+        return array_any(explode(PHP_EOL, $snmpData->raw()), fn ($line) => preg_match('/^\.[.\d]+ =/', $line)
+            && $this->parseOidLine($line) === null
+            && ! preg_match('/ = (No Such (Object|Instance)|No more variables)/', $line));
     }
 
     /**
