@@ -107,7 +107,7 @@ foreach ($data['sets'] as $set_name => $set_data) {
             //$metrics['set_' . $set_name . '_files_' .$log_name] = 0;
         }
 
-        uasort($app_data['sets'][$set_name]['log_sizes'], fn ($a, $b) => $b <=> $a);
+        uasort($app_data['sets'][$set_name]['log_sizes'], fn ($a, $b): int => $b <=> $a);
     }
 }
 

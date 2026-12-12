@@ -21,11 +21,11 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
     protected ?Connection $ldap_connection = null;
     protected $is_bound = false; // this variable tracks if bind has been called so we don't call it multiple times
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $this->connect();
 
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             // bind with sAMAccountName instead of full LDAP DN
             if (! empty($credentials['username']) && ! empty($credentials['password']) && ldap_bind($this->ldap_connection, $credentials['username'] . '@' . LibrenmsConfig::get('auth_ad_domain'), $credentials['password'])) {
                 $this->is_bound = true;
@@ -44,16 +44,17 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
                     }
 
                     throw new AuthenticationException();
-                } else {
-                    // group membership is not required and user is valid
-                    return true;
                 }
+
+                // group membership is not required and user is valid
+                return true;
             }
         }
 
         if (empty($credentials['password'])) {
             throw new AuthenticationException('A password is required');
-        } elseif (LibrenmsConfig::get('auth_ad_debug', false)) {
+        }
+        if (LibrenmsConfig::get('auth_ad_debug', false)) {
             ldap_get_option($this->ldap_connection, LDAP_OPT_DIAGNOSTIC_MESSAGE, $extended_error);
             throw new AuthenticationException(ldap_error($this->ldap_connection) . '<br />' . $extended_error);
         }
@@ -61,7 +62,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         throw new AuthenticationException(ldap_error($this->ldap_connection));
     }
 
-    protected function userInGroup($username, $groupname)
+    protected function userInGroup($username, $groupname): bool
     {
         $connection = $this->getConnection();
 
@@ -87,9 +88,11 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
             if (LibrenmsConfig::get('auth_ad_debug', false)) {
                 if ($result == false) {
                     throw new AuthenticationException("LDAP query failed for group '$groupname' using filter '$search_filter', last LDAP error: " . ldap_error($connection));
-                } elseif ((int) $result['count'] == 0) {
+                }
+                if ((int) $result['count'] === 0) {
                     throw new AuthenticationException("Failed to find group matching '$groupname' using filter '$search_filter'");
-                } elseif ((int) $result['count'] > 1) {
+                }
+                if ((int) $result['count'] > 1) {
                     throw new AuthenticationException("Multiple groups returned for '$groupname' using filter '$search_filter'");
                 }
             }
@@ -113,7 +116,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         return (int) $entries['count'] > 0;
     }
 
-    public function userExists($username, $throw_exception = false)
+    public function userExists($username, $throw_exception = false): bool
     {
         $connection = $this->getConnection();
 
@@ -166,7 +169,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         return array_unique($roles);
     }
 
-    public function getUserid($username)
+    public function getUserid($username): string|int|null
     {
         $connection = $this->getConnection();
 
@@ -192,9 +195,9 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
     /**
      * Bind to AD with the bind user if available, otherwise anonymous bind
      */
-    protected function init()
+    protected function init(): void
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             return;
         }
 
@@ -202,9 +205,9 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
         $this->bind();
     }
 
-    protected function connect()
+    protected function connect(): void
     {
-        if ($this->ldap_connection) {
+        if ($this->ldap_connection instanceof Connection) {
             // no need to re-connect
             return;
         }
@@ -242,7 +245,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 
     public function bind($credentials = [])
     {
-        if (! $this->ldap_connection) {
+        if (! $this->ldap_connection instanceof Connection) {
             $this->connect();
         }
 

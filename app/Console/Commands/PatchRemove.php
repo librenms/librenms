@@ -160,7 +160,7 @@ class PatchRemove extends LnmsCommand
         foreach ($requested as $input) {
             $pr = Patch::parseNumber($input);
             $patch = $pr === null ? null : $manager->get($pr);
-            if ($patch === null) {
+            if (! $patch instanceof Patch) {
                 $this->error(trans('commands.patch:remove.not_applied', ['pr' => $pr ?? $input]));
 
                 return null;
@@ -169,7 +169,7 @@ class PatchRemove extends LnmsCommand
         }
 
         // keep the order they were applied in
-        return array_values(array_filter($manager->all(), fn (Patch $patch) => in_array($patch, $patches, true)));
+        return array_values(array_filter($manager->all(), fn (Patch $patch): bool => in_array($patch, $patches, true)));
     }
 
     /**

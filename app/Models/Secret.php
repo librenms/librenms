@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\EncryptedSecret;
 use App\Casts\SecretTypeCast;
+use App\Facades\LibrenmsConfig;
 use App\Models\Traits\HasStoredType;
 use App\Observers\SecretObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -72,13 +73,28 @@ class Secret extends BaseModel
      */
     public static function defaultDescription(PollingMethodType $type, string $hostname): string
     {
-        $base = strtoupper($type->value) . ' ' . $hostname;
+        return static::uniqueDescription(strtoupper($type->value) . ' ' . $hostname);
+    }
+
+    /**
+     * The description, numbered when another secret has it.
+     */
+    public static function uniqueDescription(string $base): string
+    {
         $description = $base;
         for ($i = 2; static::where('description', $description)->exists(); $i++) {
             $description = "$base ($i)";
         }
 
         return $description;
+    }
+
+    /**
+     * @return int[]
+     */
+    private static function defaultCredentialIds(): array
+    {
+        return array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', []));
     }
 
     protected function storedTypeColumn(): string
@@ -99,7 +115,7 @@ class Secret extends BaseModel
         }
 
         return $query->where(function (Builder $query) use ($user): void {
-            $defaultSecretIds = \App\Facades\LibrenmsConfig::get('snmp.default_credentials', []);
+            $defaultSecretIds = self::defaultCredentialIds();
             $query->whereHas('devices', function (Builder $query) use ($user): void {
                 $query->whereIntegerInRaw('devices.device_id', \Permissions::devicesForUser($user));
             });
@@ -124,5 +140,14 @@ class Secret extends BaseModel
     public function isInUse(): bool
     {
         return $this->devices()->exists();
+    }
+
+    /**
+     * No other device uses this secret, and it is not one of the default credentials.
+     */
+    public function isOnlyUsedBy(Device $device): bool
+    {
+        return ! in_array($this->id, self::defaultCredentialIds(), true)
+            && $this->devices()->where('devices.device_id', '!=', $device->device_id)->doesntExist();
     }
 }

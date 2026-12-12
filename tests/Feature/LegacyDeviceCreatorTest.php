@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Actions\Device\DiscoverPollingMethod;
@@ -130,7 +132,7 @@ final class LegacyDeviceCreatorTest extends DBTestCase
 
         $probed = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed): RawSnmpResponse {
             $probed[] = "$config->version $config->community";
 
             return $config->community === 'second'
@@ -167,7 +169,7 @@ final class LegacyDeviceCreatorTest extends DBTestCase
         $v3 = $this->snmpSecret(['authlevel' => 'authNoPriv', 'authname' => 'user', 'authpass' => 'password1'], SecretType::SnmpV3);
         LibrenmsConfig::set('snmp.default_credentials', [$v2c->id, $v3->id]);
 
-        $this->assertTrue((new LegacyDeviceCreator(hostname: 'forced-v3.example.com', snmpver: 'v3', force: true))->execute());
+        $this->assertTrue(new LegacyDeviceCreator(hostname: 'forced-v3.example.com', snmpver: 'v3', force: true)->execute());
 
         $device = Device::where('hostname', 'forced-v3.example.com')->firstOrFail();
         $this->assertSame($v3->id, $device->pollingMethod(PollingMethodType::Snmp)->secret_id);

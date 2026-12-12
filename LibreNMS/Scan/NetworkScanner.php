@@ -38,7 +38,7 @@ use LibreNMS\Util\IP;
 class NetworkScanner
 {
     /** the addresses that are checked for known devices and pinged together */
-    private const BATCH_SIZE = 256;
+    private const int BATCH_SIZE = 256;
 
     public function __construct(
         private readonly KnownAddresses $knownAddresses,
@@ -88,7 +88,7 @@ class NetworkScanner
         foreach ($this->batches($this->withoutOverlaps($networks)) as $batch) {
             $batch = $this->withoutSkipped($batch, $options, $onResult);
             $ping = $options->icmpEnabled && $batch !== [] ? new PingBatch($batch) : null;
-            if ($ping !== null) {
+            if ($ping instanceof PingBatch) {
                 $pings[] = $ping;
             }
 
@@ -160,7 +160,7 @@ class NetworkScanner
         // a network can only be covered by a larger prefix, check the largest first.
         // not by addressCount(), a /30 and a /31 both yield two addresses
         $bySize = $networks;
-        uasort($bySize, fn (IP $a, IP $b) => ($b->host_bits - $b->cidr) <=> ($a->host_bits - $a->cidr));
+        uasort($bySize, fn (IP $a, IP $b): int => ($b->host_bits - $b->cidr) <=> ($a->host_bits - $a->cidr));
 
         $covering = [];
         /** @var array<int, IP[]> $kept */

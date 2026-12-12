@@ -79,7 +79,7 @@ class Oxidized extends BaseApi
         foreach ($this->hostnameCandidates($device) as $host) {
             $response = $this->request('/node/show/' . rawurlencode($host) . '?format=json');
 
-            if ($response === null) {
+            if (! $response instanceof Response) {
                 return null; // unreachable, do not keep trying
             }
 
@@ -105,7 +105,7 @@ class Oxidized extends BaseApi
     {
         $response = $this->request('/node/version?node_full=' . rawurlencode($nodeFull) . '&format=json');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -125,7 +125,7 @@ class Oxidized extends BaseApi
             . '&oid=' . rawurlencode($oid)
             . '&format=text');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -140,7 +140,7 @@ class Oxidized extends BaseApi
         $path = '/node/fetch/' . ($group ? rawurlencode($group) . '/' : '') . rawurlencode($node);
         $response = $this->request($path);
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -160,7 +160,7 @@ class Oxidized extends BaseApi
             . '&oid2=' . rawurlencode($oldOid)
             . '&format=text');
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -168,17 +168,56 @@ class Oxidized extends BaseApi
     }
 
     /**
-     * Ask oxidized to refresh the node list for the source (likely the LibreNMS API).
+     * All nodes known to Oxidized, or null if it is disabled or unreachable.
+     *
+     * @return array<int, array<string, mixed>>|null
      */
-    public function reloadNodes(): void
+    public function nodes(): ?array
+    {
+        $response = $this->request('/nodes?format=json');
+
+        return $response?->successful() ? (array) $response->json() : null;
+    }
+
+    /**
+     * Nodes whose config matches the given regex, or null if Oxidized is disabled or unreachable.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    public function searchConfigs(string $search): ?array
+    {
+        if (! $this->enabled) {
+            return null;
+        }
+
+        try {
+            $response = $this->getClient()->asForm()->post('/nodes/conf_search?format=json', ['search_in_conf_textbox' => $search]);
+        } catch (ConnectionException $e) {
+            Log::warning('Oxidized is not reachable: ' . $e->getMessage());
+
+            return null;
+        }
+
+        return $response->successful() ? (array) $response->json() : null;
+    }
+
+    /**
+     * Ask oxidized to refresh the node list for the source (likely the LibreNMS API).
+     * Returns null when disabled, false on failure, and true on a successful HTTP response.
+     */
+    public function reloadNodes(): ?bool
     {
         if ($this->enabled && LibrenmsConfig::get('oxidized.reload_nodes') === true) {
             try {
-                $this->getClient()->get('/reload.json');
+                return $this->getClient()->get('/reload.json')->successful();
             } catch (ConnectionException $e) {
                 Log::warning('Oxidized is not reachable: ' . $e->getMessage());
+
+                return false;
             }
         }
+
+        return null;
     }
 
     /**

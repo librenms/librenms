@@ -37,7 +37,7 @@ use Log;
 
 class InfluxDBv2 extends BaseDatastore
 {
-    private $client;
+    private ?\InfluxDB2\WriteApi $client = null;
 
     public function __construct()
     {
@@ -131,8 +131,8 @@ class InfluxDBv2 extends BaseDatastore
 
         $stat = Measurement::start('write');
         $tmp_fields = [];
-        $tmp_tags['hostname'] = $device->hostname;
-        foreach ($tags as $k => $v) {
+        $tmp_tags = [];
+        foreach ($this->seriesTags($tags, $meta) as $k => $v) {
             if (empty($v)) {
                 $v = '_blank_';
             }
@@ -165,7 +165,6 @@ class InfluxDBv2 extends BaseDatastore
         try {
             // Construct data points using the InfluxDB2\Point class
             $point = Point::measurement($measurement)
-              ->addTag('hostname', $device->hostname)
               ->time(microtime(true)); // Assuming you want to use the current time
 
             // Write the data points to the database using the WriteApi instance
@@ -190,19 +189,22 @@ class InfluxDBv2 extends BaseDatastore
         }
     }
 
-    private function forceType($data)
+    /**
+     * It is not trivial to detect if something is a float or an integer, and
+     * therefore may cause breakages on inserts.
+     * Just setting every number to a float gets around this, but may introduce
+     * inefficiencies.
+     */
+    private function forceType(int|float|string|bool|null $data): float|string|null
     {
-        /*
-         * It is not trivial to detect if something is a float or an integer, and
-         * therefore may cause breakages on inserts.
-         * Just setting every number to a float gets around this, but may introduce
-         * inefficiencies.
-         */
-
         if (is_numeric($data)) {
             return floatval($data);
         }
 
-        return $data === 'U' ? null : $data;
+        if (is_bool($data)) {
+            return (float) $data;
+        }
+
+        return $data === 'U' || $data === '' ? null : $data;
     }
 }

@@ -11,6 +11,9 @@ final class IpmiDefinition extends PollingMethodDefinition
         return 'fa-microchip';
     }
 
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
         return [

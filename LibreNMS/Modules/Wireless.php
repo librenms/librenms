@@ -12,6 +12,7 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
@@ -40,6 +41,9 @@ class Wireless implements Module, SupportsSubmodules
         return ['os', 'ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -51,7 +55,7 @@ class Wireless implements Module, SupportsSubmodules
     public function discover(OS $os): void
     {
         $submodules = $this->submodules ?? WirelessSensorType::values();
-        $types = array_filter(WirelessSensorType::cases(), fn (WirelessSensorType $type) => in_array($type->value, $submodules));
+        $types = array_filter(WirelessSensorType::cases(), fn (WirelessSensorType $type): bool => in_array($type->value, $submodules));
         $existingSensors = $os->getDevice()->wirelessSensors()->get()->groupBy('sensor_class');
 
         ModuleModelObserver::observe(WirelessSensor::class);
@@ -77,7 +81,7 @@ class Wireless implements Module, SupportsSubmodules
             }
 
             // convert legacy discovery data to Eloquent models
-            $sensors = collect($sensors)->map(function (\LibreNMS\Device\WirelessSensor $legacy) {
+            $sensors = collect($sensors)->map(function (\LibreNMS\Device\WirelessSensor $legacy): WirelessSensor {
                 $model = $legacy->toModel();
 
                 // legacy discovery auto-fetched sensors with null current values
@@ -88,7 +92,7 @@ class Wireless implements Module, SupportsSubmodules
                 }
 
                 return $model;
-            })->filter(fn (WirelessSensor $sensor) => is_numeric($sensor->sensor_current));
+            })->filter(fn (WirelessSensor $sensor): bool => is_numeric($sensor->sensor_current));
 
             // sync only models for this type
             $synced = $this->syncModels($os->getDevice(), 'wirelessSensors', $sensors, $existingSensors->get($type->value, new Collection));
@@ -188,7 +192,8 @@ class Wireless implements Module, SupportsSubmodules
             $sensor->sensor_type,
             $sensor->sensor_index,
         ];
-        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type);
+        $source = $os instanceof WirelessSensorRrdSource ? $os->wirelessSensorRrdSource($sensor) : null;
+        $rrd_def = RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type, source_ds: $source instanceof \LibreNMS\RRD\RrdPath ? 'sensor' : null, source_file: $source);
 
         $fields = [
             'sensor' => $sensor->sensor_current,

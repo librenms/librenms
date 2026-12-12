@@ -9,47 +9,7 @@ use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Clean;
 use LibreNMS\Util\IP;
 
-function add_service($device, $type, $desc, $ip = '', $param = '', $ignore = 0, $disabled = 0, $template_id = '', $name = '')
-{
-    // keep legacy signature, delegate to modern implementation
-    return \LibreNMS\Services::addService($device, $type, $desc, $ip, $param, $ignore, $disabled, $template_id, $name);
-}
-
-function service_get($device = null, $service = null)
-{
-    if (! is_null($service)) {
-        // Add a service filter to the SQL query.
-        $services = Service::query()->where('service_id', $service)->get();
-    } elseif (! is_null($device)) {
-        $services = Service::query()->where('device_id', $device)->get();
-    } else {
-        $services = Service::query()->get();
-    }
-
-    d_echo('Service Array: ' . print_r($services, true) . "\n");
-
-    return $services->toArray();
-}
-
-function edit_service($update = [], $service = null)
-{
-    if (! is_numeric($service)) {
-        return false;
-    }
-
-    return Service::query()->where('service_id', $service)->update($update);
-}
-
-function delete_service($service = null)
-{
-    if (! is_numeric($service)) {
-        return false;
-    }
-
-    return Service::query()->where('service_id', $service)->delete();
-}
-
-function poll_service($service)
+function poll_service($service): bool
 {
     $update = [];
     $old_status = $service['service_status'];
@@ -61,13 +21,13 @@ function poll_service($service)
     $check_parser = null;
 
     // if we have a script for this check, use it.
-    $check_script = \LibreNMS\Services::customCheckPath($service['service_type']);
+    $check_script = LibreNMS\Services::customCheckPath($service['service_type']);
     if (is_file($check_script)) {
         include $check_script;
     }
 
     // If we do not have a cmd from the check script, build one.
-    if ($check_cmd == '') {
+    if ($check_cmd === '') {
         $check_cmd = LibrenmsConfig::get('nagios_plugins') . '/check_' . $service['service_type'] . ' -H ' . ($service['service_ip'] ?: $service['hostname']);
         $check_cmd .= ' ' . $service['service_param'];
     }
@@ -147,17 +107,20 @@ function poll_service($service)
     }
 
     if (count($update) > 0) {
-        edit_service($update, $service['service_id']);
+        Service::query()->where('service_id', $service['service_id'])->update($update);
     }
 
     return true;
 }
 
-function check_service($command, ?callable $parser = null)
+/**
+ * @return array<int, mixed>
+ */
+function check_service($command, ?callable $parser = null): array
 {
     // Make our command safe.
     $parts = preg_split('~(?:\'[^\']*\'|"[^"]*")(*SKIP)(*F)|\h+~', trim((string) $command));
-    $safe_command = implode(' ', array_map(function ($part) {
+    $safe_command = implode(' ', array_map(function ($part): string {
         $trimmed = preg_replace('/^(\'(.*)\'|"(.*)")$/', '$2$3', $part);
 
         return escapeshellarg($trimmed);
@@ -174,23 +137,13 @@ function check_service($command, ?callable $parser = null)
     // Split out the response and the performance data.
     [$response, $perf] = explode('|', $response_string, 2) + ['', ''];
 
-    $metrics = \LibreNMS\Services::parsePerfdata($perf);
+    $metrics = LibreNMS\Services::parsePerfdata($perf);
 
     if ($parser) {
         $metrics = $parser($response_string, $metrics);
     } elseif (empty($metrics)) {
-        $metrics = \LibreNMS\Services::parseStats($response_string);
+        $metrics = LibreNMS\Services::parseStats($response_string);
     }
 
     return [$status, $response, $metrics];
-}
-
-/**
- * List all available services from nagios plugins directory
- *
- * @return array
- */
-function list_available_services()
-{
-    return \LibreNMS\Services::list();
 }

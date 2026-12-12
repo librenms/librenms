@@ -34,9 +34,9 @@ use Illuminate\Support\Facades\Log;
 
 class Unimus extends BaseApi
 {
-    private const DEVICE_ID_CACHE_TTL = 3600;
-    private const DEVICE_ID_MISS_TTL = 300;
-    private const NOT_FOUND_SENTINEL = -1;
+    private const int DEVICE_ID_CACHE_TTL = 3600;
+    private const int DEVICE_ID_MISS_TTL = 300;
+    private const int NOT_FOUND_SENTINEL = -1;
 
     private readonly bool $enabled;
     private readonly string $token;
@@ -86,7 +86,7 @@ class Unimus extends BaseApi
         foreach ($this->addressCandidates($device) as $address) {
             $response = $this->get('devices/findByAddress/' . rawurlencode($address));
 
-            if ($response === null) {
+            if (! $response instanceof Response) {
                 return null; // unreachable, do not cache
             }
 
@@ -116,7 +116,7 @@ class Unimus extends BaseApi
     {
         $response = $this->get("devices/$unimusDeviceId/backups/latest");
 
-        if ($response === null || ! $response->successful() || ! is_array($response->json('data'))) {
+        if (! $response instanceof Response || ! $response->successful() || ! is_array($response->json('data'))) {
             return null;
         }
 
@@ -130,12 +130,12 @@ class Unimus extends BaseApi
     {
         $response = $this->get("devices/$unimusDeviceId/backups", ['page' => $page, 'size' => $size]);
 
-        if ($response === null || ! $response->successful() || ! is_array($response->json('data'))) {
+        if (! $response instanceof Response || ! $response->successful() || ! is_array($response->json('data'))) {
             return null;
         }
 
         return [
-            'backups' => array_map(fn ($backup) => $this->normalizeBackup($backup), $response->json('data')),
+            'backups' => array_map(fn ($backup): array => $this->normalizeBackup($backup), $response->json('data')),
             'total' => (int) $response->json('paginator.totalCount', 0),
             'totalPages' => (int) $response->json('paginator.totalPages', 1),
             'page' => (int) $response->json('paginator.page', $page),
@@ -151,7 +151,7 @@ class Unimus extends BaseApi
     {
         $response = $this->get("devices/$unimusDeviceId/backups", ['page' => $page, 'size' => $size]);
 
-        if ($response === null || ! $response->successful() || ! is_array($response->json('data'))) {
+        if (! $response instanceof Response || ! $response->successful() || ! is_array($response->json('data'))) {
             return null;
         }
 
@@ -174,7 +174,7 @@ class Unimus extends BaseApi
     {
         $response = $this->get('backups/diff', ['origId' => $origId, 'revId' => $revId]);
 
-        if ($response === null || ! $response->successful()) {
+        if (! $response instanceof Response || ! $response->successful()) {
             return null;
         }
 
@@ -256,7 +256,7 @@ class Unimus extends BaseApi
      */
     private function normalizeDiffLines(array $lines): array
     {
-        return array_values(array_map(function ($line) {
+        return array_values(array_map(function ($line): array {
             if (is_array($line)) {
                 return [
                     'line' => isset($line['number']) ? (int) $line['number'] : null,

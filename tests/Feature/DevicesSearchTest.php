@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Device;
@@ -14,7 +16,7 @@ class DevicesSearchTest extends TestCase
     public function test_search_returns_devices(): void
     {
         $user = User::factory()->admin()->create(['enabled' => true]);
-        $device = Device::factory()->create(['hostname' => 'test-device.example.com']);
+        Device::factory()->create(['hostname' => 'test-device.example.com']);
 
         $response = $this->actingAs($user)
             ->getJson(route('ajax.search.devices', ['search' => 'test-device']));
@@ -27,7 +29,7 @@ class DevicesSearchTest extends TestCase
     public function test_search_respects_permissions(): void
     {
         $user = User::factory()->create(['enabled' => true]); // Normal user, no roles
-        $device = Device::factory()->create(['hostname' => 'test-device.example.com']);
+        Device::factory()->create(['hostname' => 'test-device.example.com']);
 
         // No permission given yet
 
@@ -41,7 +43,7 @@ class DevicesSearchTest extends TestCase
     public function test_search_includes_location_match(): void
     {
         $user = User::factory()->admin()->create(['enabled' => true]);
-        $device = Device::factory()->create([
+        Device::factory()->create([
             'hostname' => 'other',
             'location_id' => \App\Models\Location::factory()->create(['location' => 'Sweet Potato Warehouse'])->id,
         ]);
@@ -57,7 +59,7 @@ class DevicesSearchTest extends TestCase
     public function test_search_includes_serial_match(): void
     {
         $user = User::factory()->admin()->create(['enabled' => true]);
-        $device = Device::factory()->create([
+        Device::factory()->create([
             'hostname' => 'other',
             'serial' => 'SN12345',
         ]);
@@ -81,7 +83,7 @@ class DevicesSearchTest extends TestCase
             'device_id' => $device->device_id,
             'port_id' => \App\Models\Port::factory()->create(['device_id' => $device->device_id])->port_id,
             'mac_address' => $mac,
-            'vlan_id' => 1,
+            'vlan' => 1,
         ]);
 
         $response = $this->actingAs($user)

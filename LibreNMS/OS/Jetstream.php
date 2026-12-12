@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv6Address;
+use App\Models\PortPoe;
 use App\Models\PortVlan;
 use App\Models\Route;
 use App\Models\Vlan;
@@ -35,22 +36,28 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Discovery\Neighbors\PortFinder;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\RouteDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\Util\IPv6;
 use SnmpQuery;
 
-class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery
+class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, VlanDiscovery, VlanPortDiscovery, PoeDiscovery, PoePolling
 {
+    private ?PortFinder $portFinder = null;
+
     public function discoverIpv6Addresses(): Collection
     {
-        return \SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')
-            ->mapTable(function ($data, $ipv6ParaConfigIfIndex, $ipv6ParaConfigAddrType, $ipv6ParaConfigSourceType, $ipv6ParaConfigAddress) {
+        return SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')
+            ->mapTable(function ($data, $ipv6ParaConfigIfIndex, $ipv6ParaConfigAddrType, $ipv6ParaConfigSourceType, $ipv6ParaConfigAddress): ?Ipv6Address {
                 try {
                     $ip = IPv6::fromHexString($data['TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddress']);
 
@@ -81,8 +88,8 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
     public function discoverRoutes(): Collection
     {
         $routes = new Collection;
-        $routes = $routes->merge(\SnmpQuery::hideMib()->walk(['TPLINK-STATICROUTE-MIB::tpStaticRouteConfigTable'])
-        ->mapTable(function ($data) {
+        $routes = $routes->merge(SnmpQuery::hideMib()->walk(['TPLINK-STATICROUTE-MIB::tpStaticRouteConfigTable'])
+        ->mapTable(function ($data): ?Route {
             // iterface name "vlan[xxx]" where xxx=ifIndex
             if (preg_match('/^vlan([\d]+)$/i', (string) $data['tpStaticRouteItemInterfaceName'], $intName)) { //other TP-LINKs
                 $metric = $data['tpStaticRouteItemDistance'];
@@ -109,13 +116,13 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     'inetCidrRoutePolicy' => 'zeroDotZero.' . $ifIndex,
                     'inetCidrRoutePfxLen' => $data['tpStaticRouteItemMask'] ?? '',
                 ]);
-            } else {
-                return null;
             }
+
+            return null;
         }));
 
-        $routes = $routes->merge(\SnmpQuery::hideMib()->walk(['TPLINK-IPV6STATICROUTE-MIB::tpIPv6StaticRouteConfigTable'])
-        ->mapTable(function ($data) {
+        $routes = $routes->merge(SnmpQuery::hideMib()->walk(['TPLINK-IPV6STATICROUTE-MIB::tpIPv6StaticRouteConfigTable'])
+        ->mapTable(function ($data): ?Route {
             // iterface name "vlan[xxx]" where xxx=ifIndex
             if (preg_match('/^vlan([\d]+)$/i', (string) $data['tpIPv6StaticRouteItemInterfaceName'], $intName)) { //other TP-LINKs
                 $metric = $data['tpIPv6StaticRouteItemDistance'];
@@ -141,9 +148,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                     'inetCidrRoutePolicy' => 'zeroDotZero.' . $ifIndex,
                     'inetCidrRoutePfxLen' => $data['tpIPv6StaticRouteItemPrefixLen'] ?? '',
                 ]);
-            } else {
-                return null;
             }
+
+            return null;
         }));
 
         return $routes->filter();
@@ -156,7 +163,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         }
 
         return SnmpQuery::cache()->walk('TPLINK-DOT1Q-VLAN-MIB::vlanConfigTable')
-            ->mapTable(fn ($data, $vlan_id) => new Vlan([
+            ->mapTable(fn ($data, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_domain' => 1,
                 'vlan_name' => $data['TPLINK-DOT1Q-VLAN-MIB::dot1qVlanDescription'],
@@ -195,6 +202,9 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         return $ports;
     }
 
+    /**
+     * @return string[]
+     */
     private function jetstreamExpand($var): array
     {
         $result = [];
@@ -216,7 +226,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
         $ports = $this->lldpLocalPorts();
 
         return SnmpQuery::hideMib()->walk('TPLINK-LLDPINFO-MIB::lldpNeighborInfoTable')
-            ->mapTable(function (array $entry, $ifIndex, $neighborIndex = null) use ($ports) {
+            ->mapTable(function (array $entry, $ifIndex, $neighborIndex = null) use ($ports): ?Neighbor {
                 if ($neighborIndex === null) {
                     return null; // invalid index
                 }
@@ -253,5 +263,97 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
             'agent circuit id' => LldpPortIdSubtype::AgentCircuitId,
             default => LldpPortIdSubtype::Local,
         };
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function fdbBridgePorts(): array
+    {
+        $table = SnmpQuery::allowUnordered()->walk('Q-BRIDGE-MIB::dot1qTpFdbPort')->table(1);
+
+        return array_map(fn (array $data): array => $this->fixFdbMacIndexes($data['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? []), $table) ?: parent::fdbBridgePorts();
+    }
+
+    protected function fdbPortId(int|string $bridgePort, int|string $vlan): ?int
+    {
+        // TP-Link JetStream: ifIndex = bridge port + 49152
+        $port_id = PortCache::getIdFromIfIndex((int) $bridgePort + 49152, $this->getDeviceId());
+        if ($port_id) {
+            return $port_id;
+        }
+
+        // fallback: try name match (with and without space)
+        $this->portFinder ??= PortFinder::forDevice($this->getDeviceId());
+
+        return ($this->portFinder->byDescr('gigabitEthernet 1/0/' . $bridgePort) ?? $this->portFinder->byName('gigabitEthernet1/0/' . $bridgePort))->port_id ?? 0;
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function discoverPoe(): Collection
+    {
+        $supplies = $this->pollPoe();
+        if ($supplies->isEmpty()) {
+            return new Collection;
+        }
+
+        $poe = new Collection;
+        foreach ($this->getDevice()->ports as $port) {
+            // supplies are indexed by the last number of the port name
+            if (preg_match('#^[a-z]+ethernet \d+/\d+/(\d+)(?: : [a-z]+)?$#i', (string) $port->ifDescr, $matches) && $supplies->has($matches[1])) {
+                $poe->push($supplies->get($matches[1])->replicate()->fill(['port_id' => $port->port_id, 'poe_index' => $matches[1]]));
+            }
+        }
+
+        return $poe;
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower',
+            'TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($supplies)->filter(fn (array $supply): bool => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']))->map(fn (array $supply): PortPoe => new PortPoe([
+            // reported in 0.1W
+            'available' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerLimit'] / 10 : null,
+            'consumption' => isset($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower']) ? $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePower'] / 10 : null,
+            'class' => match ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoeClass'] ?? null) {
+                '0' => 0,
+                '1' => 1,
+                '2' => 2,
+                '3' => 3,
+                '4' => 4,
+                default => null, // class-not-defined(7)
+            },
+            'status' => match ((string) ($supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePowerStatus'] ?? '')) {
+                '' => null,
+                '0' => PoeStatus::Off,
+                '1' => PoeStatus::Starting,
+                '2' => PoeStatus::On,
+                '3' => PoeStatus::Overload,
+                '4' => PoeStatus::ShortCircuit,
+                '5' => PoeStatus::Nonstandard,
+                '6' => PoeStatus::VoltageHigh,
+                '7' => PoeStatus::VoltageLow,
+                '8' => PoeStatus::HardwareFault,
+                '9' => PoeStatus::OverTemperature,
+                default => PoeStatus::Unknown,
+            },
+            'enabled' => match ((string) $supply['TPLINK-POWER-OVER-ETHERNET-MIB::tpPoePortStatus']) {
+                '1' => true,
+                '0' => false,
+                default => null,
+            },
+        ]));
     }
 }

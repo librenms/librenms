@@ -21,7 +21,7 @@ class AlertScheduleFactory extends Factory
 
     public function recurring()
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'recurring' => 1,
         ]);
     }

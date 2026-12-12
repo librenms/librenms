@@ -58,10 +58,10 @@ class IPv6 extends IP
      * @return string Empty if not valid.
      */
     // Fuction is from https://php.net/manual/en/function.inet-ntop.php
-    public static function ntop($ip)
+    public static function ntop($ip): string|false
     {
         $len = strlen($ip);
-        if ($len == 16) {
+        if ($len === 16) {
             return inet_ntop(pack('A' . $len, $ip));
         }
 
@@ -73,9 +73,8 @@ class IPv6 extends IP
      *
      * @param  string  $ipv6
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv6, $exclude_reserved = false)
+    public static function isValid($ipv6, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV6;
         if ($exclude_reserved) {
@@ -85,10 +84,7 @@ class IPv6 extends IP
         return filter_var($ipv6, FILTER_VALIDATE_IP, $filter) !== false;
     }
 
-    /**
-     * @return bool
-     */
-    public function isLinkLocal()
+    public function isLinkLocal(): bool
     {
         return str_starts_with($this->uncompressed(), 'fe80:0000:0000:0000:');
     }
@@ -98,7 +94,7 @@ class IPv6 extends IP
      *
      * @return string|false
      */
-    public function compressed()
+    public function compressed(): string|false
     {
         return self::ntop(inet_pton($this->ip));
     }
@@ -109,7 +105,7 @@ class IPv6 extends IP
      * @param  int  $cidr  If not given will use the cidr stored with this IP
      * @return string
      */
-    public function getNetworkAddress($cidr = null)
+    public function getNetworkAddress($cidr = null): string|false
     {
         $cidr = (int) ($cidr ?? $this->cidr);
 
@@ -162,9 +158,8 @@ class IPv6 extends IP
      * Check if this IP address is contained inside the network
      *
      * @param  string  $network  should be in cidr format.
-     * @return mixed
      */
-    public function inNetwork($network)
+    public function inNetwork($network): bool
     {
         try {
             [$net, $cidr] = $this->extractCidr($network);
@@ -187,7 +182,7 @@ class IPv6 extends IP
             $shift = $cidr - 16 * ($index - 1);
             if ($shift > 0) {
                 $mask = ~(0xFFFF >> $shift) & 0xFFFF;
-                if (($net_bytes[$index] & $mask) != ($ip_bytes[$index] & $mask)) {
+                if (($net_bytes[$index] & $mask) !== ($ip_bytes[$index] & $mask)) {
                     return false;
                 }
             } else {
@@ -214,11 +209,11 @@ class IPv6 extends IP
         // mapped ipv4 to hex
         if (str_contains((string) $ip, '.') && str_contains((string) $ip, ':')) {
             $split = strrpos((string) $ip, ':');
-            $parts = array_map(fn ($part) => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
+            $parts = array_map(fn (string $part): string => dechex((int) $part), explode('.', substr((string) $ip, $split + 1)));
             $ip = substr((string) $ip, 0, $split); // extract prefix
 
             foreach ($parts as $pos => $part) {
-                if ($pos % 2 == 0) {
+                if ($pos % 2 === 0) {
                     $ip .= ':';
                 }
                 $ip .= str_pad($part, 2, '0', STR_PAD_LEFT);
@@ -237,10 +232,8 @@ class IPv6 extends IP
 
     /**
      * Convert this IP to an snmp index decimal encoded
-     *
-     * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         $ipv6_split = str_split(str_replace(':', '', $this->uncompressed()), 2);
 
@@ -249,10 +242,8 @@ class IPv6 extends IP
 
     /**
      * Convert this IP to an snmp string hex encoded
-     *
-     * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return implode(':', str_split(str_replace(':', '', $this->uncompressed()), 2));
     }

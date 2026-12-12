@@ -1,6 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 return [
+    'auth:test' => [
+        'description' => 'Test authentication and diagnose login failures',
+        'arguments' => [
+            'username' => 'Username to authenticate',
+        ],
+    ],
     'errors' => [
         'db_connect' => 'Failed to connect to the database. Check that the database service runs and that the connection settings are correct.',
         'db_auth' => 'Failed to connect to the database. Check the credentials: :error',
@@ -101,51 +109,61 @@ return [
     ],
     'dev:collect-snmprec' => [
         'description' => 'Collect SNMP data from a device for snmpsim test files',
-        'help' => "Collect the OIDs used by discovery and polling into an snmprec fixture.\n\n" .
-            "Example:\n  lnms dev:collect-snmprec 123 --variant=crs317 --modules=ports,sensors\n\n" .
+        'help' => "Collect the OIDs used by discovery and polling into tests/snmpsim/<os>_<model>.snmprec. The device must be detected as its own OS, not generic.\n\n" .
+            "Example:\n  lnms dev:collect-snmprec 123 -M wrt54g\n\n" .
             'Use -v to show captured OIDs, -vv for LibreNMS debug output, or -vvv for full verbose debug and SNMP output.',
         'arguments' => [
-            'device' => 'ID, IP, or hostname of the device to collect data from',
+            'device' => 'ID, IP, or hostname of the device to collect data from (asked for if omitted)',
         ],
         'options' => [
-            'variant' => 'Required fixture variant, usually the device model; use an empty value to explicitly select the base fixture',
+            'model' => 'Device model for the file name, for example WRT54G saves <os>_wrt54g.snmprec (asked for if omitted)',
             'modules' => 'Comma-delimited discovery/poller modules to collect data for',
-            'prefer-collected' => 'Use newly collected values when an OID already exists (other existing OIDs are preserved)',
-            'os' => 'Name of the OS to save test data for (only used if device is generic)',
-            'output' => 'Write to this snmprec file instead of the standard fixture path',
-            'full' => 'Walk the whole device instead of running discovery and polling modules',
+            'output' => 'Write to this snmprec file instead of the standard fixture path (--model is not used)',
+            'full' => 'Walk the whole device instead of running discovery and polling modules (requires --output; --model is not used)',
         ],
         'device_not_found' => 'Device \':device\' not found.',
-        'variant_required' => 'The --variant (-r) option is required to avoid accidentally updating the base fixture; use --variant= to select it explicitly.',
-        'variant_underscore' => 'Variant name cannot contain an underscore (_).',
-        'variant_single' => 'Only one variant can be collected at a time.',
-        'os_required' => 'OS (-o, --os) is required because device is generic.',
+        'device_required' => 'Specify the device, for example lnms dev:collect-snmprec 42.',
+        'no_devices' => 'There are no devices to collect data from. Add one with lnms device:add.',
+        'ask_device' => 'Which device do you want to collect data from?',
+        'model_required' => 'Specify the device model, for example -M wrt54g.',
+        'model_invalid' => 'Model name can only contain letters, numbers, dots (.), plus (+), and dashes (-).',
+        'invalid_module' => 'Invalid module name: :module',
+        'generic_device' => 'The device is detected as generic. Add detection for its OS first, then collect the test data. To get a full walk to work from, use --full --output=<file>.',
+        'walk_failed' => 'SNMP walk failed: :error',
+        'full_requires_output' => '--full requires --output, because a full walk is not saved as a test fixture.',
+        'existing_fixtures' => 'These test data files for \':os\' exist. Pick one to replace it, or type a new model to create a new file:',
+        'ask_model' => 'Which model is this device?',
+        'ask_model_hint' => 'Type the device model (for example WRT54G) to create :os_<model>.snmprec, or pick existing test data to replace it.',
+        'saving_as' => 'Saving as :file',
+        'file_new' => '(new)',
+        'file_replaced' => '(replaces the existing file)',
         'capturing_data' => 'Capturing SNMP data...',
-        'saved_snmprec' => 'Saved snmprec data :file',
-        'no_data' => 'No data for :file',
+        'saved_snmprec' => 'Saved :file',
+        'save_failed' => 'Could not write :file.',
+        'no_data' => 'No SNMP data was collected, so nothing was saved. Use -v to see the SNMP queries.',
+        'next_step' => 'Next, generate the JSON test data: lnms dev:generate-test-data :fixture',
+        'modules' => 'Modules: :modules',
+        'default_modules' => 'configured defaults',
         'verify_private_data' => 'Before you share these files, check that they contain no private data.',
     ],
     'dev:generate-test-data' => [
         'description' => 'Generate JSON test data from snmpsim recordings',
-        'help' => "Regenerate existing JSON fixtures, or explicitly recreate fixtures with --variant.\n\n" .
-            "Examples:\n  lnms dev:generate-test-data routeros\n  lnms dev:generate-test-data all\n  lnms dev:generate-test-data routeros --variant=crs317,wifi --modules=ports,sensors\n\n" .
+        'help' => "Regenerate existing JSON fixtures whose file name starts with the given prefix.\n\n" .
+            "Examples:\n  lnms dev:generate-test-data routeros\n  lnms dev:generate-test-data all\n  lnms dev:generate-test-data ios_ --modules=ports,sensors\n\n" .
             'Use -v to show discovery and poller output, -vv for LibreNMS debug output, or -vvv for full verbose debug and SNMP output.',
         'arguments' => [
-            'os' => 'Process existing JSON fixtures for this OS, including their variants, or specify "all" for all OS fixtures',
+            'prefix' => 'Process existing JSON fixtures starting with this prefix (ios matches iosxe and ios_*, ios_ only matches ios variants), or specify "all"',
         ],
         'options' => [
-            'variant' => 'Comma-delimited OS variants to process or recreate (requires an OS; use an empty value for the base fixture)',
-            'modules' => 'Comma-delimited modules to regenerate (default: existing fixture modules, or configured defaults with --variant)',
+            'modules' => 'Comma-delimited modules to regenerate (default: existing fixture modules)',
             'output' => 'Write one fixture to this file, or use - for standard output',
         ],
         'scope_required' => 'Specify an OS (or all).',
-        'variant_requires_os' => '--variant requires an OS.',
         'invalid_module' => 'Invalid module name: :module',
         'no_fixtures' => 'No matching JSON test fixtures found.',
-        'no_fixtures_for_os' => 'No matching JSON test fixtures found for OS ":os".',
-        'fixture_selection_note' => 'OS-wide selection is based on existing tests/data/*.json files so detection-only snmprec files are not included.',
-        'recreate_hint' => 'To recreate a deleted fixture, specify its variant explicitly with --variant (use --variant= for the base OS fixture).',
-        'output_single' => '--output can only be used with one OS/variant combination.',
+        'no_fixtures_for_prefix' => 'No matching JSON test fixtures found for prefix ":prefix".',
+        'fixture_selection_note' => 'Prefix selection is based on existing tests/data/*.json files. To create a new fixture, give the exact name of an existing tests/snmpsim/*.snmprec file.',
+        'output_single' => '--output can only be used with one fixture.',
         'combinations_found' => 'Multiple combinations (:count) found.',
         'labels' => [
             'os' => 'OS: :os',
@@ -201,6 +219,7 @@ return [
             'group' => 'Poller group (for distributed polling)',
             'ping-fallback' => 'Add the device as ping only if it does not respond to SNMP',
             'port-association-mode' => 'Sets how ports are mapped. ifName is suggested for Linux/Unix',
+            'secret' => 'Use an existing SNMP secret by ID. Omit the ID to select a secret interactively.',
             'community' => 'SNMP v1 or v2 community',
             'transport' => 'Transport to connect to the device',
             'port' => 'SNMP transport port',
@@ -217,11 +236,17 @@ return [
         'validation-errors' => [
             'port.between' => 'Port must be 1-65535',
             'poller-group.in' => 'The given poller-group does not exist',
+            'secret_ping_only' => 'The --secret and --ping-only options cannot be used together.',
+            'secret_credentials' => 'The --secret option cannot be combined with SNMP credential options.',
+            'secret_id' => 'The secret ID must be a positive integer.',
+            'secret_non_interactive' => 'Specify a secret ID with --secret=ID in non-interactive mode.',
+            'secret_no_choices' => 'No compatible SNMP secrets are available.',
         ],
         'messages' => [
             'save_failed' => 'Failed to save device :hostname',
             'try_force' => 'Use the --force option to skip the safety checks',
             'added' => 'Added device :hostname (:device_id)',
+            'select_secret' => 'Select an existing SNMP secret',
         ],
     ],
     'device:discover' => [
@@ -375,6 +400,10 @@ return [
         'bad_days_setting' => 'Syslog cleanup is disabled because the syslog_purge setting is invalid',
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
+    ],
+    'maintenance:submit-stats' => [
+        'description' => 'Submit anonymous usage statistics, if enabled',
+        'failed' => 'Could not submit stats: :error',
     ],
     'maintenance:discover-ssl-certificates' => [
         'description' => 'Discover SSL certificates on devices (HTTPS port 443)',
@@ -612,5 +641,11 @@ return [
         ],
         'success' => 'Successfully added user: :username',
         'wrong-auth' => 'Warning! You cannot log in with this user, because auth is not set to MySQL.',
+    ],
+    'maintenance:nvd-cve-scan' => [
+        'description' => 'Scan devices against the NIST NVD for known CVEs affecting their software version',
+        'disabled' => 'NVD CVE scanning is disabled. Enable it by setting :setting to true.',
+        'no_devices' => 'No devices to scan.',
+        'done' => 'NVD CVE scan complete: :scanned device(s) scanned, :vulnerable with known CVEs.',
     ],
 ];

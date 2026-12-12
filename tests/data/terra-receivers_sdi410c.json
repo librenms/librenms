@@ -12,7 +12,7 @@
                     "features": null,
                     "location": "sysLocation",
                     "os": "terra-receivers",
-                    "type": "appliance",
+                    "type": "audiovisual",
                     "serial": "sdi410C019461043",
                     "icon": "terra.svg"
                 }
@@ -24,7 +24,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.30631.1.8.1.1.3.0",
                     "processor_index": "0",
@@ -48,6 +47,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.1.1.0",
                     "sensor_index": "0",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Input",
                     "group": "Total",
                     "category": null,
@@ -74,6 +74,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.1.2.0",
                     "sensor_index": "1",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Output",
                     "group": "Total",
                     "category": null,
@@ -100,6 +101,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.27.11.0",
                     "sensor_index": "27.11.0",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Input 1 / DVB-S2 / 8PSK",
                     "group": "CCERR",
                     "category": null,
@@ -126,6 +128,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.27.8.0",
                     "sensor_index": "27.8.0",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Input 1 / DVB-S2 / 8PSK",
                     "group": null,
                     "category": null,
@@ -152,6 +155,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.2.3.0",
                     "sensor_index": "0",
                     "sensor_type": "TERRA-sdi410C-MIB::alarmInpsig",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Input 1 / DVB-S2 / 8PSK",
                     "group": "Tuner Lock",
                     "category": null,
@@ -178,6 +182,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.1.4.0",
                     "sensor_index": "0",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Chassis Temp (C)",
                     "group": null,
                     "category": null,
@@ -204,6 +209,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30631.1.8.1.27.3.0",
                     "sensor_index": "27.3.0",
                     "sensor_type": "terra-receivers",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Input 1 / DVB-S2 / 8PSK",
                     "group": null,
                     "category": null,

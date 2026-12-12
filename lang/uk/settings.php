@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Налаштування',
     'readonly' => 'Зазначено у config.php, для увімкнення видаліть з config.php.',

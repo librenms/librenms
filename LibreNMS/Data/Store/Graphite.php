@@ -27,6 +27,7 @@
 
 namespace LibreNMS\Data\Store;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Polling\Measure\Measurement;
 use Carbon\Carbon;
@@ -83,11 +84,12 @@ class Graphite extends BaseDatastore
 
         $timestamp = Carbon::now()->timestamp;
 
-        if ($measurement == 'ports') {
+        if ($measurement === 'ports') {
             $measurement = 'ports|' . $tags['ifName'];
         }
 
-        $hostname = $this->getDevice($meta)->hostname;
+        $identity = $meta['metric'] ?? null;
+        $hostname = $identity instanceof MetricIdentity ? $identity->group() : $this->getDevice($meta)->hostname;
 
         // metrics will be built as prefix.hostname.measurement.field value timestamp
         // metric fields can not contain . as this is used by graphite as a field separator
@@ -95,7 +97,7 @@ class Graphite extends BaseDatastore
         $measurement = preg_replace(['/\./', '/\//'], '_', $measurement);
         $measurement = preg_replace('/\|/', '.', (string) $measurement);
 
-        $measurement_name = preg_replace('/\./', '_', $meta['rrd_name'] ?? ''); // FIXME don't use rrd_name
+        $measurement_name = preg_replace('/\./', '_', $identity instanceof MetricIdentity ? array_values($identity->tagsInGroup()) : ($meta['rrd_name'] ?? '')); // FIXME don't use rrd_name
         $ms_name = is_array($measurement_name) ? implode('.', $measurement_name) : $measurement_name;
         // remove the port-id tags from the metric
         if (preg_match('/^port-id\d+/', (string) $ms_name)) {
@@ -113,11 +115,10 @@ class Graphite extends BaseDatastore
     }
 
     /**
-     * @param  string  $metric
      * @param  mixed  $value
      * @param  mixed  $timestamp
      */
-    private function writeData($metric, $value, $timestamp)
+    private function writeData(string $metric, $value, $timestamp): void
     {
         try {
             $stat = Measurement::start('write');
