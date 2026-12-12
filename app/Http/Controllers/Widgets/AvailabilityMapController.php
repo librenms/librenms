@@ -109,8 +109,6 @@ class AvailabilityMapController extends WidgetController
             if ($check_maintenance && $device->isUnderMaintenance()) {
                 $class = 'label-default';
                 $totals['maintenance']++;
-                // the new view draws maintenance tiles grey, so sort them as
-                // their own group; the old view draws the state class instead
                 $sort_state = $settings['type'] == 1 ? $state_name : 'maintenance';
             }
 
