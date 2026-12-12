@@ -62,7 +62,7 @@ class CaptureController implements DeviceTab
 
     public function data(Device $device, Request $request): array
     {
-        Gate::authorize('device.debug');
+        Gate::authorize('debug', $device);
 
         $jobs = $this->jobs($device);
         $section = $request->query('section', 'discovery');
