@@ -84,6 +84,7 @@ use LibreNMS\OS\Traits\HostResources;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
 use LibreNMS\OS\Traits\LldpMib;
+use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
 use LibreNMS\OS\Traits\MplsVpnMib;
 use LibreNMS\OS\Traits\NetstatsPolling;
@@ -149,6 +150,7 @@ class OS implements
     use LegacySensorDiscovery;
     use LegacySensorPolling;
     use UpsMib;
+    use LmSensorsMib;
     use NetstatsPolling;
     use Bgp4Mib;
     use BridgeMib;

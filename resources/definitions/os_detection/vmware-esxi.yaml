@@ -6,6 +6,9 @@ icon: vmware
 mib_dir: vmware
 ifname: true
 ifXmcbc: true
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery_modules:

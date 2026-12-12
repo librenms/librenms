@@ -3,6 +3,9 @@ text: Open-E
 group: unix
 type: storage
 icon: open-e
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_processor, text: 'Processor Usage' }
     - { graph: device_mempool, text: 'Memory Usage' }
