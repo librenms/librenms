@@ -141,11 +141,14 @@ class CheckDeprecatedSettings implements Validation
      */
     private function renameHints(string $old, string $new): array
     {
-        if (! new DynamicConfig()->isValidSetting($new)) {
-            return [trans('validation.validations.configuration.CheckDeprecatedSettings.move_config_php', [
+        // config.php overrides the database, so set the replacement in config.php if it is there or cannot be set with lnms
+        if (! new DynamicConfig()->isValidSetting($new) || Arr::has($this->configPhp(), $new)) {
+            $hints = [trans('validation.validations.configuration.CheckDeprecatedSettings.move_config_php', [
                 'old' => $this->configPhpKey($old),
                 'new' => $this->configPhpKey($new),
             ])];
+
+            return $this->inDatabase($old) ? [...$hints, "lnms config:set $old"] : $hints;
         }
 
         return [
@@ -163,7 +166,7 @@ class CheckDeprecatedSettings implements Validation
     {
         $hints = [];
 
-        if (Eloquent::isConnected() && Config::query()->where('config_name', $setting)->exists()) {
+        if ($this->inDatabase($setting)) {
             $hints[] = "lnms config:set $setting";
         }
 
@@ -172,6 +175,11 @@ class CheckDeprecatedSettings implements Validation
         }
 
         return $hints;
+    }
+
+    private function inDatabase(string $setting): bool
+    {
+        return Eloquent::isConnected() && Config::query()->where('config_name', $setting)->exists();
     }
 
     /**

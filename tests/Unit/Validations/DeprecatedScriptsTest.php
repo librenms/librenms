@@ -30,6 +30,7 @@ final class DeprecatedScriptsTest extends TestCase
     {
         file_put_contents($this->file, implode(PHP_EOL, [
             '# */5 * * * * librenms /opt/librenms/poller.php -h all',
+            ';ExecStart=/opt/librenms/poller.php -h all',
             '*/5 * * * * librenms /opt/librenms/cronic /opt/librenms/poller-wrapper.py 16',
             '33 */6 * * * librenms /opt/librenms/cronic /opt/librenms/discovery-wrapper.py 1',
         ]));
@@ -55,7 +56,7 @@ final class DeprecatedScriptsTest extends TestCase
             "$this->file:3: 0 * * * * root /opt/librenms/scripts/gen_smokeping.php > /etc/smokeping/librenms-targets",
         ], $result->getList());
         $this->assertSame([
-            'Replace discovery.php with lnms device:discover',
+            'Replace discovery.php -h <devices> with lnms device:discover <devices>',
             'Replace gen_smokeping.php with lnms smokeping:generate',
         ], $result->getFix());
     }

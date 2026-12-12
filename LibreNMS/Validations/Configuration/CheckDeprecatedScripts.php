@@ -31,16 +31,16 @@ use LibreNMS\ValidationResult;
 
 class CheckDeprecatedScripts implements Validation
 {
-    /** @var array<string, string> deprecated script => the command that replaces it */
+    /** @var array<string, array{string, string}> deprecated script => [its usage, the command that replaces it] */
     public const array SCRIPTS = [
-        'poller.php' => 'lnms device:poll',
-        'discovery.php' => 'lnms device:discover',
-        'delhost.php' => 'lnms device:remove',
-        'renamehost.php' => 'lnms device:rename',
-        'snmp-scan.py' => 'lnms scan:network',
-        'gen_smokeping.php' => 'lnms smokeping:generate',
-        'github-apply' => 'lnms patch:apply',
-        'github-remove' => 'lnms patch:remove',
+        'poller.php' => ['poller.php -h <devices>', 'lnms device:poll <devices>'],
+        'discovery.php' => ['discovery.php -h <devices>', 'lnms device:discover <devices>'],
+        'delhost.php' => ['delhost.php <device>', 'lnms device:remove <device>'],
+        'renamehost.php' => ['renamehost.php <device> <new hostname>', 'lnms device:rename <device> <new hostname>'],
+        'snmp-scan.py' => ['snmp-scan.py', 'lnms scan:network'],
+        'gen_smokeping.php' => ['gen_smokeping.php', 'lnms smokeping:generate'],
+        'github-apply' => ['github-apply', 'lnms patch:apply'],
+        'github-remove' => ['github-remove', 'lnms patch:remove'],
     ];
 
     /** @var string[] */
@@ -100,14 +100,14 @@ class CheckDeprecatedScripts implements Validation
             }
 
             foreach (file($file, FILE_IGNORE_NEW_LINES) ?: [] as $number => $line) {
-                if (preg_match('/^\s*(#|$)/', $line)) {
+                if (preg_match('/^\s*([#;]|$)/', $line)) {
                     continue;
                 }
 
-                foreach (self::SCRIPTS as $script => $command) {
+                foreach (self::SCRIPTS as $script => [$usage, $command]) {
                     if (preg_match('/(?<![\w.-])' . preg_quote($script, '/') . '(?![\w.-])/', $line)) {
                         $items[] = "$file:" . ($number + 1) . ': ' . trim($line);
-                        $fixes[$script] = trans('validation.validations.configuration.CheckDeprecatedScripts.fix', ['script' => $script, 'command' => $command]);
+                        $fixes[$script] = trans('validation.validations.configuration.CheckDeprecatedScripts.fix', ['script' => $usage, 'command' => $command]);
                     }
                 }
             }

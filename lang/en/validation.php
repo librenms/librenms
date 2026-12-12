@@ -138,7 +138,7 @@ return [
                 'fix' => 'Move each setting to its replacement, then remove it:',
                 'mail_transport' => 'Mail alert transport',
                 'fix_mail_transport' => 'Create a Mail alert transport (Alerts > Alert Transports) with the recipients you need and map it to your alert rules, then disable the Default Mail transport:',
-                'move_config_php' => 'Rename :old to :new in config.php',
+                'move_config_php' => 'Set :new in config.php to the value of :old',
                 'remove_config_php' => 'Remove :setting from config.php',
             ],
         ],

@@ -40,7 +40,14 @@ final class DeprecatedSettingsTest extends DBTestCase
 
         $fix = new CheckDeprecatedSettings()->validate()->getFix();
 
-        $this->assertContains("Rename \$config['oxidized']['group'] to \$config['oxidized']['maps']['group'] in config.php", $fix);
+        $this->assertSame(["Set \$config['oxidized']['maps']['group'] in config.php to the value of \$config['oxidized']['group']"], array_slice($fix, 1));
+    }
+
+    public function testRenamedToUndefinedSettingInDatabaseIsRemoved(): void
+    {
+        LibrenmsConfig::persist('oxidized.group', ['hostname' => []]);
+
+        $this->assertContains('lnms config:set oxidized.group', new CheckDeprecatedSettings()->validate()->getFix());
     }
 
     public function testDefaultMailTransport(): void
