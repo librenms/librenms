@@ -49,9 +49,11 @@ trait LmSensorsMib
 
         return SnmpQuery::walk('LM-SENSORS-MIB::lmSensors')
             ->throwIfConnectionError()
-            ->mapTable(function (array $row, string $index): ?Sensor {
+            ->mapTable(function (array $row, string $index): array {
+                $sensors = [];
+
                 if (isset($row['LM-SENSORS-MIB::lmTempSensorsDevice'], $row['LM-SENSORS-MIB::lmTempSensorsValue'])) {
-                    return new Sensor([
+                    $sensors[] = new Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => SensorType::Temperature->value,
                         'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.2.1.3.$index",
@@ -67,7 +69,7 @@ trait LmSensorsMib
                 }
 
                 if (isset($row['LM-SENSORS-MIB::lmFanSensorsDevice'], $row['LM-SENSORS-MIB::lmFanSensorsValue'])) {
-                    return new Sensor([
+                    $sensors[] = new Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => SensorType::Fanspeed->value,
                         'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.3.1.3.$index",
@@ -83,7 +85,7 @@ trait LmSensorsMib
                 }
 
                 if (isset($row['LM-SENSORS-MIB::lmVoltSensorsDevice'], $row['LM-SENSORS-MIB::lmVoltSensorsValue'])) {
-                    return new Sensor([
+                    $sensors[] = new Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => SensorType::Voltage->value,
                         'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.4.1.3.$index",
@@ -98,7 +100,7 @@ trait LmSensorsMib
                     ]);
                 }
 
-                return null;
-            })->filter()->values();
+                return $sensors;
+            })->collapse();
     }
 }
