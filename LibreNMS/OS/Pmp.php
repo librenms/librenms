@@ -533,7 +533,7 @@ class Pmp extends OS implements
      * FSK 900 MHz, 2.4 GHz: OID returns 100's of KHz
      * OFDM: OID returns 10's of KHz"
      */
-    private function freqDivisor()
+    private function freqDivisor(): int
     {
         $device = $this->getDeviceArray();
 

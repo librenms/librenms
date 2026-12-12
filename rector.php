@@ -35,10 +35,12 @@ use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeFromPropertyTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnDocblockForScalarArrayFromAssignsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstAndStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector;
@@ -56,6 +58,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringRe
 use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromStrictTernaryRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrowFunctionParamArrayWhereDimFetchRector;
 use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
@@ -109,6 +112,7 @@ return RectorConfig::configure()
     ->withCodeQualityLevel(0)
     ->withRules([
         AddArrayFunctionClosureParamTypeRector::class,
+        AddArrowFunctionParamArrayWhereDimFetchRector::class,
         AddArrowFunctionReturnTypeRector::class,
         AddFunctionVoidReturnTypeWhereNoReturnRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
@@ -122,6 +126,7 @@ return RectorConfig::configure()
         AssertComparisonToSpecificMethodRector::class,
         AssertEqualsToSameRector::class,
         AssertSameBoolNullToSpecificMethodRector::class,
+        BoolReturnTypeFromBooleanConstAndStrictReturnsRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
         ClosureReturnTypeRector::class,
@@ -130,6 +135,7 @@ return RectorConfig::configure()
         ExplicitNullableObjectInstanceRector::class,
         KnownMagicClassMethodTypeRector::class,
         NarrowObjectReturnTypeRector::class,
+        NumericReturnTypeFromStrictReturnsRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,
         PrivateMethodReturnTypeFromStrictNewArrayRector::class,
         RecastingRemovalRector::class,

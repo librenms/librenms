@@ -167,7 +167,7 @@ class SSOAuthorizer extends MysqlAuthorizer
         }
         if (LibrenmsConfig::get('sso.group_strategy') === 'map') {
             if (LibrenmsConfig::get('sso.group_level_map') && is_array(LibrenmsConfig::get('sso.group_level_map')) && LibrenmsConfig::get('sso.group_delimiter') && LibrenmsConfig::get('sso.group_attr')) {
-                return Arr::wrap(LegacyAuthLevel::tryFrom((int) $this->authSSOParseGroups())?->getName());
+                return Arr::wrap(LegacyAuthLevel::tryFrom($this->authSSOParseGroups())?->getName());
             }
             throw new AuthenticationException('group assignment by level map requested, but \'sso.group_level_map\', \'sso.group_attr\', or \'sso.group_delimiter\' are not set in your config');
         }
@@ -183,10 +183,8 @@ class SSOAuthorizer extends MysqlAuthorizer
 
     /**
      * Map a user to a permission level based on a table mapping, sso.static_level (default 0) if no matching group is found.
-     *
-     * @return int
      */
-    public function authSSOParseGroups()
+    public function authSSOParseGroups(): int
     {
         // Parse a delimited group list
         $groups = explode(LibrenmsConfig::get('sso.group_delimiter', ';'), $this->authSSOGetAttr(LibrenmsConfig::get('sso.group_attr')) ?? '');

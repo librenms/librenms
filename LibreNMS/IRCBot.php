@@ -603,9 +603,9 @@ class IRCBot
 
     //end sendMessage()
 
-    private function log($msg): bool
+    private function log(string $msg): bool
     {
-        $log = '[' . date('r') . '] IRCbot ' . trim((string) $msg) . "\n";
+        $log = '[' . date('r') . '] IRCbot ' . trim($msg) . "\n";
         echo $log;
         file_put_contents($this->config['log_dir'] . '/irc.log', $log, FILE_APPEND);
 

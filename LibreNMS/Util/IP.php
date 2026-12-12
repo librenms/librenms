@@ -300,7 +300,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      *
      * @return string ipv4 or ipv6
      */
-    public function getFamily()
+    public function getFamily(): string
     {
         return $this->host_bits == 32 ? 'ipv4' : 'ipv6';
     }

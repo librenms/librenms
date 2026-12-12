@@ -46,7 +46,7 @@ foreach ($argv as $item) {
 
 echo "Renamed $renamed_count files.\n";
 
-function rename_mib_file($file)
+function rename_mib_file($file): bool
 {
     if (! is_file($file)) {
         echo "Not a file: $file\n";

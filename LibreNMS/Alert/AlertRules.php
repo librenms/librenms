@@ -47,6 +47,7 @@ use LibreNMS\Enum\AlertState;
 use LibreNMS\Enum\MaintenanceStatus;
 use LibreNMS\Enum\Severity;
 use PDOException;
+use stdClass;
 
 readonly class AlertRules
 {
@@ -118,7 +119,7 @@ readonly class AlertRules
             return;
         }
 
-        $rows = array_map(function ($row): array {
+        $rows = array_map(function (stdClass $row): array {
             $row = (array) $row;
             if (isset($row['ip'])) {
                 $row['ip'] = inet6_ntop($row['ip']);
