@@ -6,7 +6,9 @@ use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\CodeQuality\Rector\If_\ConsecutiveNullCompareReturnsToNullCoalesceQueueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\Stmt\RemoveUselessAliasInUseStatementRector;
@@ -24,6 +26,7 @@ use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
@@ -137,8 +140,10 @@ return RectorConfig::configure()
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
         CatchExceptionNameMatchingTypeRector::class,
+        ChangeIfElseValueAssignToEarlyReturnRector::class,
         ClassMethodArrayDocblockParamFromLocalCallsRector::class,
         ClosureReturnTypeRector::class,
+        ConsecutiveNullCompareReturnsToNullCoalesceQueueRector::class,
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
         ExplicitNullableObjectInstanceRector::class,
@@ -174,6 +179,7 @@ return RectorConfig::configure()
         SeparateMultiUseImportsRector::class,
         SimplifyBoolIdenticalTrueRector::class,
         SimplifyIfElseWithSameContentRector::class,
+        SimplifyIfReturnBoolRector::class,
         SimplifyQuoteEscapeRector::class,
         SimplifyUselessVariableRector::class,
         SplitDoubleAssignRector::class,
