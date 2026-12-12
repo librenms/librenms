@@ -32,6 +32,8 @@ tags:
     description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
+  - name: Custom Maps
+    description: User-built network topology maps.
 paths:
   /health:
     get:
@@ -720,6 +722,54 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /custom-maps:
+    get:
+      tags: [Custom Maps]
+      operationId: listCustomMaps
+      summary: List custom maps
+      description: |
+        Returns the custom maps visible to the token's user. Supported filter fields are
+        `name` and `menuGroup`.
+      parameters:
+        - $ref: '#/components/parameters/CustomMapFields'
+        - $ref: '#/components/parameters/CustomMapSort'
+        - $ref: '#/components/parameters/FilterCustomMapName'
+        - $ref: '#/components/parameters/FilterCustomMapMenuGroup'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of custom maps.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /custom-maps/{customMap}:
+    parameters:
+      - $ref: '#/components/parameters/CustomMapId'
+    get:
+      tags: [Custom Maps]
+      operationId: getCustomMap
+      summary: Show a custom map
+      parameters:
+        - $ref: '#/components/parameters/CustomMapFields'
+      responses:
+        '200':
+          description: A single custom map.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     bearerAuth:
@@ -968,6 +1018,42 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'device,port', x-disabled: true }
+    CustomMapId:
+      name: customMap
+      in: path
+      required: true
+      description: Numeric custom map ID.
+      schema: { type: integer, minimum: 1 }
+    CustomMapFields:
+      name: fields[custom-maps]
+      in: query
+      description: Comma-separated names of custom map attributes to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,menuGroup', x-disabled: true }
+    CustomMapSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name`, `menuGroup`, `createdAt`, and `updatedAt`.
+        The map ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: name, x-disabled: true }
+    FilterCustomMapName:
+      name: filter[name]
+      in: query
+      description: Match a custom map's name.
+      schema: { type: string, maxLength: 100 }
+      example: Backbone
+    FilterCustomMapMenuGroup:
+      name: filter[menuGroup]
+      in: query
+      description: Match a custom map's menu group exactly.
+      schema: { type: string, maxLength: 100 }
+      examples:
+        default: { value: Core, x-disabled: true }
   responses:
     BadRequest:
       description: An unsupported or invalid query parameter. See `errors[].source.parameter`.
@@ -1514,6 +1600,40 @@ components:
                     devices: { type: integer, minimum: 0 }
                     ports: { type: integer, minimum: 0 }
                     sensors: { type: integer, minimum: 0 }
+    CustomMapDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CustomMap' }
+    CustomMapCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/CustomMap' }
+    CustomMap:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: custom-maps }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string }
+            menuGroup: { type: [string, 'null'] }
+            width: { type: string, description: 'CSS size, such as 800px or 100%.' }
+            height: { type: string, description: 'CSS size, such as 600px or 100%.' }
+            nodeAlign: { type: integer }
+            reverseArrows: { type: boolean }
+            edgeSeparation: { type: [integer, 'null'] }
+            createdAt: { $ref: '#/components/schemas/NullableDateTime' }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime' }
     ErrorDocument:
       type: object
       required: [jsonapi, errors]
