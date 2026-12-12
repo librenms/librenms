@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\BooleanAnd\RepeatedAndNotEqualToNotInArrayRector;
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
+use Rector\CodeQuality\Rector\FuncCall\SingleInArrayToCompareRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
 use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
 use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
@@ -190,6 +193,8 @@ return RectorConfig::configure()
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
+        RepeatedAndNotEqualToNotInArrayRector::class,
+        RepeatedOrEqualToInArrayRector::class,
         ReturnNullableTypeRector::class,
         ReturnTypeFromReturnCastRector::class,
         ReturnTypeFromReturnDirectArrayRector::class,
@@ -210,6 +215,7 @@ return RectorConfig::configure()
         SimplifyQuoteEscapeRector::class,
         SingularSwitchToIfRector::class,
         SimplifyUselessVariableRector::class,
+        SingleInArrayToCompareRector::class,
         SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
