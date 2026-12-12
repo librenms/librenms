@@ -18,7 +18,7 @@ final class ProxmoxApiDefinition extends PollingMethodDefinition
     {
         return [
             'hostname' => FieldDefinition::make('hostname', 'text')
-                ->placeholder('Default: device\'s hostname'),
+                ->placeholder("Default: device's hostname"),
 
             'port' => FieldDefinition::make('port', 'number')
                 ->min(1)

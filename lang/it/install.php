@@ -43,8 +43,8 @@ return [
     ],
     'install' => 'Installazione',
     'migrate' => [
-        'building_interrupt' => 'Non chiudere questa pagina o interromperai l\'importazione!',
-        'error' => 'Si è verificato un errore, controllare l\'output per i dettagli.',
+        'building_interrupt' => "Non chiudere questa pagina o interromperai l'importazione!",
+        'error' => "Si è verificato un errore, controllare l'output per i dettagli.",
         'migrate' => 'Versione database',
         'retry' => 'Riprova',
         'timeout' => 'Richiesta HTTP scaduta, la struttura del database potrebbe essere incoerente.',

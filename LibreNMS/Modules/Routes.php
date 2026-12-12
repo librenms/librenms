@@ -132,8 +132,8 @@ class Routes implements Module
                 } else {
                     return null;
                 }
-            } catch (InvalidIpException $e) {
-                Log::error('Failed to parse IP: ' . $e->getMessage());
+            } catch (InvalidIpException $invalidIpException) {
+                Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                 return null;
             }

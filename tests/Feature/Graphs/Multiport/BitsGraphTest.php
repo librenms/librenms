@@ -90,7 +90,7 @@ class BitsGraphTest extends TestCase
 
         $command = $this->graph((string) $port->port_id, $width)->getDebugCommand();
 
-        $this->assertMatchesRegularExpression('/\'AREA:ds0#[0-9A-F]{6}:' . preg_quote($label, '/') . ' *\'/', $command);
+        $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{6}:" . preg_quote($label, '/') . " *'/", $command);
     }
 
     public function test_inverse_swaps_in_and_out(): void

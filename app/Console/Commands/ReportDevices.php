@@ -61,8 +61,8 @@ class ReportDevices extends LnmsCommand
 
         try {
             $fields = collect(explode(',', $this->option('fields')))->map(fn ($field): SyntheticDeviceField => $this->getField($field));
-        } catch (\Exception $e) {
-            $this->error($e->getMessage());
+        } catch (\Exception $exception) {
+            $this->error($exception->getMessage());
 
             return 1;
         }

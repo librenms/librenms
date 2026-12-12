@@ -43,7 +43,7 @@ final class ComponentTest extends DBTestCase
     public function testDeleteComponent(): void
     {
         $target = \App\Models\Component::factory()->create(); /** @var \App\Models\Component $target */
-        $this->assertTrue(\App\Models\Component::where('id', $target->id)->exists(), 'Failed to create component, this shouldn\'t happen');
+        $this->assertTrue(\App\Models\Component::where('id', $target->id)->exists(), "Failed to create component, this shouldn't happen");
 
         $component = new Component();
         $component->deleteComponent($target->id);

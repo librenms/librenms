@@ -80,8 +80,8 @@ class DevSimulate extends LnmsCommand
         $this->line(trans('commands.dev:simulate.exit'));
         try {
             $this->snmpsim->wait();
-        } catch(ProcessSignaledException $e) {
-            $this->error($e->getMessage());
+        } catch(ProcessSignaledException $processSignaledException) {
+            $this->error($processSignaledException->getMessage());
 
             return 1;
         }

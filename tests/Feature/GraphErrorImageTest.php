@@ -70,8 +70,8 @@ class GraphErrorImageTest extends TestCase
         try {
             LegacyGraphScript::find($params->type, $params->subtype)->runGraph($auth, $params);
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertSame('Router NTP', $e->graphTitle);
+        } catch (GraphException $graphException) {
+            $this->assertSame('Router NTP', $graphException->graphTitle);
         }
     }
 

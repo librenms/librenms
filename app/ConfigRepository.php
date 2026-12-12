@@ -241,20 +241,20 @@ class ConfigRepository
             $this->invalidateCache(); // config has been changed, it will need to be reloaded
 
             return true;
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             if (class_exists(Log::class)) {
-                Log::error($e);
+                Log::error($exception);
             }
             if (Debug::isEnabled()) {
-                echo $e;
+                echo $exception;
             }
 
-            if ($e instanceof QueryException && $e->getCode() !== '42S02' && ! str_contains($e->getMessage(), 'no such table')) {
+            if ($exception instanceof QueryException && $exception->getCode() !== '42S02' && ! str_contains($exception->getMessage(), 'no such table')) {
                 // re-throw, else Config service provider get stuck in a loop
                 // if there is an error (database not connected)
                 // unless it is table not found (migrations have not been run yet)
 
-                throw $e;
+                throw $exception;
             }
 
             return false;
