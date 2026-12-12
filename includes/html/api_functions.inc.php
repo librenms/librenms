@@ -2644,19 +2644,25 @@ function update_device(Request $request): JsonResponse
     }
 
     // a single field, or an array of fields with an array of data
-    $isMultiple = is_array($data['field']);
-    $fields = $isMultiple ? $data['field'] : [$data['field']];
-    $values = $isMultiple ? $data['data'] ?? null : [$data['data'] ?? null];
+    if (is_array($data['field'])) {
+        $values = $data['data'] ?? null;
+        if (! is_array($values) || count($data['field']) !== count($values)) {
+            return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count((array) $values) . ')');
+        }
 
-    if (array_intersect($fields, ['device_id', 'hostname'])) {
+        $update = array_combine($data['field'], $values);
+        $updatedMessage = 'Device fields have been updated';
+        $failedMessage = 'Device fields failed to be updated';
+    } else {
+        $update = [$data['field'] => $data['data'] ?? null];
+        $updatedMessage = "Device {$data['field']} field has been updated";
+        $failedMessage = "Device {$data['field']} field failed to be updated";
+    }
+
+    if (array_intersect(array_keys($update), ['device_id', 'hostname'])) {
         return api_error(500, 'Device field is not allowed to be updated');
     }
 
-    if (! is_array($values) || count($fields) !== count($values)) {
-        return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($fields) . ') does not match the supplied data (' . count((array) $values) . ')');
-    }
-
-    $update = array_combine($fields, $values);
     if (array_key_exists('location', $update)) {
         $update['location_id'] = Location::firstOrCreate(['location' => $update['location']])->id;
         unset($update['location']);
@@ -2675,12 +2681,7 @@ function update_device(Request $request): JsonResponse
         return api_error(403, 'Insufficient permissions to update SNMP credentials');
     }
 
-    $subject = $isMultiple ? 'Device fields' : "Device {$data['field']} field";
-    if (! $saved) {
-        return api_error(500, "$subject failed to be updated");
-    }
-
-    return api_success_noresult(200, $isMultiple ? 'Device fields have been updated' : "$subject has been updated");
+    return $saved ? api_success_noresult(200, $updatedMessage) : api_error(500, $failedMessage);
 }
 
 function rename_device(Request $request): JsonResponse
