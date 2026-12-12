@@ -4,6 +4,9 @@ type: network
 icon: pbi
 group: pbi
 mib_dir: pbi
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_signal, text: 'Signal Strength' }
     - { graph: device_dbm, text: 'dBm' }

@@ -529,6 +529,21 @@
         "rfc1628_compat": {
             "type": "boolean"
         },
+        "sensors": {
+            "type": "object",
+            "properties": {
+                "sources": {
+                    "type": "object",
+                    "properties": {
+                        "lm-sensors": {
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
+        },
         "empty_ifdescr": {
             "type": "boolean"
         },
