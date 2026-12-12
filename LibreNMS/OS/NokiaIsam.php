@@ -147,6 +147,16 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery, TransceiverDiscovery
         4481 => '4481',
     ];
 
+    private const array PRODUCT_NAMES = [
+        'NFXS-B' => 'Shelf: ISAM 7330',
+        'NFXR-A' => 'Shelf: ISAM 7356',
+        'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
+        'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
+        'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
+        'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
+        'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
+    ];
+
     private const array SFP_INVENTORY_COLUMNS = [
         'sfpInvFiberType',
         'sfpInvAluPartNumber',
@@ -197,6 +207,55 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery, TransceiverDiscovery
         }
 
         return $ips->filter();
+    }
+
+    /**
+     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
+     * @return array<string, array<int|string, mixed>>
+     */
+    protected function walkSensorYaml(array $yaml): array
+    {
+        $walked = parent::walkSensorYaml($yaml);
+
+        return $this->sensorLookups(array_keys(($walked['SFP-MIB::sfpDiagRxPower'] ?? []) + ($walked['SFP-MIB::sfpDiagTxPower'] ?? []))) + $walked;
+    }
+
+    /**
+     * Slot names, board groups and SFP cage names the sensor yaml looks up
+     *
+     * @param  array<int|string>  $sfpIndexes  slot.cage of the SFPs with diagnostics
+     * @return array<string, array<int, int|string>>
+     */
+    private function sensorLookups(array $sfpIndexes): array
+    {
+        $slots = $this->slotNames();
+        $product = self::PRODUCT_NAMES[$this->holderType()] ?? 'Shelf:';
+        $lookups = ['nokiaIsamSlot' => [], 'nokiaIsamBoardGroup' => []];
+
+        $boards = SnmpQuery::walk([
+            'ASAM-EQUIP-MIB::eqptBoardContainerId',
+            'ASAM-EQUIP-MIB::eqptBoardIfSlotId',
+        ])->throwIfConnectionError()->table(1);
+        foreach ($boards as $slotId => $board) {
+            $lookups['nokiaIsamSlot'][$slotId] = $slots[$slotId] ?? $slotId;
+            if (isset($board['ASAM-EQUIP-MIB::eqptBoardContainerId'])) {
+                $rack = $board['ASAM-EQUIP-MIB::eqptBoardContainerId'] >> 4; // holder id: rack << 4 | shelf
+                $lookups['nokiaIsamBoardGroup'][$slotId] = $rack > 1 ? "Remote Shelf: $rack" : $product;
+            } else {
+                $lookups['nokiaIsamBoardGroup'][$slotId] = '';
+            }
+        }
+
+        // the description has the CLI name, entPhysicalIndex is slot * 10000 + cage (yaml has no arithmetic)
+        $positionBased = $this->isPositionBased();
+        foreach ($sfpIndexes as $index) {
+            $cage = (int) (explode('.', (string) $index)[1] ?? 0);
+            $lookups['nokiaIsamCageIndex'][$cage] = $cage > 0x100 && $cage <= 0x1FF ? 'xfp:' . ($cage & 0xFF) : $cage;
+            $lookups['nokiaIsamCage'][$cage] = $positionBased ? self::cageName($cage) : $lookups['nokiaIsamCageIndex'][$cage];
+            $lookups['nokiaIsamCageEntity'][$cage] = sprintf('%04d', $cage);
+        }
+
+        return $lookups;
     }
 
     /**
@@ -276,24 +335,29 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery, TransceiverDiscovery
      *
      * @return array<int, string>
      */
-    public function slotNames(): array
+    private function slotNames(): array
     {
         if (! $this->isPositionBased()) {
             return self::NUMBER_BASED_SLOTS;
         }
 
-        return self::POSITION_BASED_SLOTS[SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->value()] ?? [];
+        return self::POSITION_BASED_SLOTS[$this->holderType()] ?? [];
     }
 
-    public function isPositionBased(): bool
+    private function holderType(): string
     {
-        return (int) SnmpQuery::cache()->get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->value() === 2;
+        return (string) SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
+    }
+
+    private function isPositionBased(): bool
+    {
+        return (int) SnmpQuery::cache()->get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->throwIfConnectionError()->value() === 2;
     }
 
     /**
      * CLI name of an SFP cage, SFP-MIB numbers them as cage type << 8 | faceplate number
      */
-    public static function cageName(int $cage): string
+    private static function cageName(int $cage): string
     {
         $number = $cage & 0xFF;
 
