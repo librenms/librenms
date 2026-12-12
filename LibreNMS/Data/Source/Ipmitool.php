@@ -151,28 +151,40 @@ class Ipmitool
         $cmd = [$this->binary];
 
         if (! $this->isLocalhost()) {
-            array_push($cmd, '-H', $this->method->hostname, '-U', $this->method->username, '-P', $this->method->password, '-L', 'USER');
+            $cmd[] = '-H';
+            $cmd[] = $this->method->hostname;
+            $cmd[] = '-U';
+            $cmd[] = $this->method->username;
+            $cmd[] = '-P';
+            $cmd[] = $this->method->password;
+            $cmd[] = '-L';
+            $cmd[] = 'USER';
 
             if ($this->method->port) {
-                array_push($cmd, '-p', $this->method->port);
+                $cmd[] = '-p';
+                $cmd[] = $this->method->port;
             }
 
             if ($this->method->kgKey) {
-                array_push($cmd, '-y', $this->method->kgKey);
+                $cmd[] = '-y';
+                $cmd[] = $this->method->kgKey;
             }
 
             if ($this->method->ciphersuite) {
-                array_push($cmd, '-C', $this->method->ciphersuite);
+                $cmd[] = '-C';
+                $cmd[] = $this->method->ciphersuite;
             }
 
             if ($this->method->timeout) {
-                array_push($cmd, '-N', $this->method->timeout);
+                $cmd[] = '-N';
+                $cmd[] = $this->method->timeout;
             }
         }
 
         $type ??= $this->type;
         if ($type) {
-            array_push($cmd, '-I', $type);
+            $cmd[] = '-I';
+            $cmd[] = $type;
         }
 
         array_push($cmd, ...$args);

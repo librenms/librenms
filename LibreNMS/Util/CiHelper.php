@@ -206,7 +206,8 @@ class CiHelper
 
         if ($this->excludedPhpunitGroups) {
             foreach ($this->excludedPhpunitGroups as $group) {
-                array_push($phpunit_cmd, '--exclude-group', $group);
+                $phpunit_cmd[] = '--exclude-group';
+                $phpunit_cmd[] = $group;
             }
         }
 
@@ -215,7 +216,8 @@ class CiHelper
             echo 'Only checking os: ' . implode(', ', $this->os) . PHP_EOL;
             $filter = implode('|', $this->os);
             // include tests that don't have data providers and only data sets that match
-            array_push($phpunit_cmd, '--group', 'os');
+            $phpunit_cmd[] = '--group';
+            $phpunit_cmd[] = 'os';
             if ($this->flags['unit_modules'] || $this->flags['os-modules-only']) {
                 array_push($phpunit_cmd, '--filter', "/::testOS with data set \"($filter)/");
             } else {
@@ -226,17 +228,22 @@ class CiHelper
                     // If NOT in CI mode, explicity run testOSDetection for ALL OSes.
                     array_push($phpunit_cmd, '--filter', "/::test\w+$|::testOSDetection|with data set \"($filter)/");
                     // We also enable SVG and YAML tests
-                    array_push($phpunit_cmd, '--group', 'svg');
-                    array_push($phpunit_cmd, '--group', 'yaml');
+                    $phpunit_cmd[] = '--group';
+                    $phpunit_cmd[] = 'svg';
+                    $phpunit_cmd[] = '--group';
+                    $phpunit_cmd[] = 'yaml';
                 }
             }
         } elseif ($this->flags['unit_docs']) {
-            array_push($phpunit_cmd, '--group', 'docs');
+            $phpunit_cmd[] = '--group';
+            $phpunit_cmd[] = 'docs';
         } elseif ($this->flags['unit_svg']) {
-            array_push($phpunit_cmd, '--group', 'svg');
+            $phpunit_cmd[] = '--group';
+            $phpunit_cmd[] = 'svg';
         } elseif ($this->flags['unit_modules'] || $this->flags['os-modules-only']) {
             if ($this->flags['os-modules-only']) {
-                array_push($phpunit_cmd, '--filter', '/::testOS /');
+                $phpunit_cmd[] = '--filter';
+                $phpunit_cmd[] = '/::testOS /';
             }
             $phpunit_cmd[] = 'tests/Feature/OSModulesTest.php';
         }
@@ -289,7 +296,8 @@ class CiHelper
         $dusk_cmd = ['php', 'artisan', 'dusk'];
 
         if ($this->flags['fail-fast']) {
-            array_push($dusk_cmd, '--stop-on-error', '--stop-on-failure');
+            $dusk_cmd[] = '--stop-on-error';
+            $dusk_cmd[] = '--stop-on-failure';
         }
 
         return $this->execute('web', $dusk_cmd, false, $this->duskEnv);
@@ -307,7 +315,8 @@ class CiHelper
             $php_lint_cmd = [$this->checkPhpExec('parallel-lint')];
 
             // matches a substring of the relative path, leading / is treated as absolute path
-            array_push($php_lint_cmd, '--exclude', 'vendor/');
+            $php_lint_cmd[] = '--exclude';
+            $php_lint_cmd[] = 'vendor/';
 
             $files = $this->flags['full'] ? ['./'] : $this->changed['php'];
             $php_lint_cmd = array_merge($php_lint_cmd, $files);
@@ -415,7 +424,7 @@ class CiHelper
         $space = strrpos($name, ' ');
         $type = substr($name, $space ? $space + 1 : 0);
         $quiet = ($this->flags['ci'] && isset($this->ciDefaults['quiet'][$type])) ? $this->ciDefaults['quiet'][$type] : $this->flags['quiet'];
-        $streamOutput = ! ($silence || $quiet);
+        $streamOutput = ! $silence && ! $quiet;
 
         $proc->setTimeout(7200)->setIdleTimeout(3600);
         if ($streamOutput) {

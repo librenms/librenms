@@ -38,7 +38,7 @@ class LdapAuthorizer extends AuthorizerBase
                 }
 
                 $ldap_groups = $this->getGroupList();
-                if (empty($ldap_groups)) {
+                if ($ldap_groups === []) {
                     // no groups, don't check membership
                     return true;
                 }

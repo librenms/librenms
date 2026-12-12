@@ -754,7 +754,10 @@ function updateXML(&$output, &$rra): array
     return $new_array;
 }
 
-function removeComments(&$output)
+/**
+ * @return string[]
+ */
+function removeComments(&$output): ?array
 {
     $new_array = [];
     if (count($output)) {
@@ -784,6 +787,8 @@ function removeComments(&$output)
         /* transfer the new array back to the original array */
         return $new_array;
     }
+
+    return null;
 }
 
 function displayTime($pdp): string

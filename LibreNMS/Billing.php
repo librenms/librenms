@@ -432,12 +432,12 @@ class Billing
             $dateto = date('Y-m-d', strtotime((string) $data->bill_dateto));
             $datelabel = $datefrom . ' - ' . $dateto;
 
-            array_push($ticklabels, $datelabel);
-            array_push($in_data, $data->traf_in);
-            array_push($out_data, $data->traf_out);
-            array_push($tot_data, $data->traf_total);
-            array_push($allow_data, $allowed_val = ($data->bill_type == 'Quota' ? $data->bill_allowed : 0));
-            array_push($overuse_data, $data->bill_type == 'Quota' ? $data->bill_overuse : 0);
+            $ticklabels[] = $datelabel;
+            $in_data[] = $data->traf_in;
+            $out_data[] = $data->traf_out;
+            $tot_data[] = $data->traf_total;
+            $allow_data[] = $allowed_val = ($data->bill_type == 'Quota' ? $data->bill_allowed : 0);
+            $overuse_data[] = $data->bill_type == 'Quota' ? $data->bill_overuse : 0;
             $i++;
         }//end foreach
 
@@ -445,12 +445,12 @@ class Billing
             $y = (12 - $i);
             for ($x = 0; $x < $y; $x++) {
                 $allowed = (($x == '0') ? $allowed_val : '0');
-                array_push($in_data, '0');
-                array_push($out_data, '0');
-                array_push($tot_data, '0');
-                array_push($allow_data, $allowed);
-                array_push($overuse_data, '0');
-                array_push($ticklabels, '');
+                $in_data[] = '0';
+                $out_data[] = '0';
+                $tot_data[] = '0';
+                $allow_data[] = $allowed;
+                $overuse_data[] = '0';
+                $ticklabels[] = '';
             }
         }
 
@@ -510,10 +510,10 @@ class Billing
                 ->get();
 
             foreach ($billdata as $data) {
-                array_push($ticklabels, date('Y-m-d', $data->formatted_timestamp));
-                array_push($in_data, $data->traf_in ?? 0);
-                array_push($out_data, $data->traf_out ?? 0);
-                array_push($tot_data, $data->traf_total ?? 0);
+                $ticklabels[] = date('Y-m-d', $data->formatted_timestamp);
+                $in_data[] = $data->traf_in ?? 0;
+                $out_data[] = $data->traf_out ?? 0;
+                $tot_data[] = $data->traf_total ?? 0;
                 $average += $data->traf_total;
             }
 
@@ -522,10 +522,10 @@ class Billing
             // Add empty items for the days not yet passed
             $days = (date('j', $to - $from) - $ave_count - 1);
             for ($x = 0; $x < $days; $x++) {
-                array_push($ticklabels, '');
-                array_push($in_data, 0);
-                array_push($out_data, 0);
-                array_push($tot_data, 0);
+                $ticklabels[] = '';
+                $in_data[] = 0;
+                $out_data[] = 0;
+                $tot_data[] = 0;
             }
         } elseif ($imgtype == 'hour') {
             $billdata = BillData::query()
@@ -538,10 +538,10 @@ class Billing
                 ->get();
 
             foreach ($billdata as $data) {
-                array_push($ticklabels, sprintf('%02d', $data->hour) . ':00');
-                array_push($in_data, $data->traf_in ?? 0);
-                array_push($out_data, $data->traf_out ?? 0);
-                array_push($tot_data, $data->traf_total ?? 0);
+                $ticklabels[] = sprintf('%02d', $data->hour) . ':00';
+                $in_data[] = $data->traf_in ?? 0;
+                $out_data[] = $data->traf_out ?? 0;
+                $tot_data[] = $data->traf_total ?? 0;
                 $average += $data->traf_total;
             }
 
@@ -553,7 +553,7 @@ class Billing
         $average = $ave_count ? ($average / $ave_count) : 0;
         $tot_data_size = count($tot_data);
         for ($x = 0; $x <= $tot_data_size; $x++) {
-            array_push($ave_data, $average);
+            $ave_data[] = $average;
         }
 
         $graph_name = date('M j g:ia', $from) . ' - ' . date('M j g:ia', $to);

@@ -27,7 +27,7 @@ readonly class SensorObserver
 
     public function creating(Sensor $sensor): void
     {
-        self::calculateLimits($sensor);
+        $this->calculateLimits($sensor);
     }
 
     /**
@@ -51,7 +51,7 @@ readonly class SensorObserver
     {
         if ($sensor->sensor_custom === 'Reset') {
             // custom limits were removed by a user, use the limits from discovery
-            self::calculateLimits($sensor);
+            $this->calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
         } elseif ($sensor->sensor_custom === 'No') {
             // keep existing limits when discovery does not provide them
@@ -116,7 +116,7 @@ readonly class SensorObserver
         }
     }
 
-    private static function calculateLimits(Sensor $sensor): void
+    private function calculateLimits(Sensor $sensor): void
     {
         // fix inverted warn limits
         if ($sensor->sensor_limit_warn !== null && $sensor->sensor_limit_low_warn !== null && $sensor->sensor_limit_low_warn > $sensor->sensor_limit_warn) {

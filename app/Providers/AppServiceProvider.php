@@ -299,11 +299,8 @@ class AppServiceProvider extends ServiceProvider
 
             libxml_use_internal_errors(true);
             $xml = simplexml_load_string($value);
-            if ($xml !== false) {
-                return true;
-            }
 
-            return false;
+            return $xml !== false;
         });
 
         Validator::extend('array_keys_not_empty', function ($attribute, $value): bool {
@@ -311,7 +308,7 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            return array_all($value, fn ($_, $key): bool => ! (is_string($key) && strlen(trim($key)) === 0));
+            return array_all($value, fn ($_, $key): bool => ! is_string($key) || strlen(trim($key)) !== 0);
         });
 
         Validator::extend('date_or_relative', function ($attribute, $value, $parameters, $validator) {

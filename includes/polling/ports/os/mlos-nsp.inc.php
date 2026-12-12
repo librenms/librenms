@@ -42,7 +42,7 @@ foreach ($mlos_stats as $slotIndex => $slot) {
         $mlos_port['ifOperStatus'] = ($mlos_stats[$slotIndex][$portIndex]['intfPortIfOperStatus'] == 1 ? 'up' : 'down');
         $mlos_port['ifType'] = 'ethernetCsmacd';
         $mlos_port['ifAdminStatus'] = ($mlos_stats[$slotIndex][$portIndex]['intfPortIfAdminStatus'] == 1 ? 'up' : 'down');
-        array_push($mlos_ports, $mlos_port);
+        $mlos_ports[] = $mlos_port;
     }
 }
 

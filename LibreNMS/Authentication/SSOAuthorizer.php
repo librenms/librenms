@@ -197,7 +197,7 @@ class SSOAuthorizer extends MysqlAuthorizer
         if (LibrenmsConfig::get('sso.group_filter')) {
             foreach ($groups as $group) {
                 if (preg_match(LibrenmsConfig::get('sso.group_filter'), $group)) {
-                    array_push($valid_groups, $group);
+                    $valid_groups[] = $group;
                 }
             }
 

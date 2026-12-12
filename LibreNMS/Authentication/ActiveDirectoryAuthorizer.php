@@ -133,11 +133,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 
         $entries = ldap_get_entries($connection, $search);
 
-        if ($entries['count']) {
-            return true;
-        }
-
-        return false;
+        return (bool) $entries['count'];
     }
 
     public function getRoles(string $username): array|false

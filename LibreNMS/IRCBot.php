@@ -228,7 +228,7 @@ class IRCBot
     private function connectAlert(): bool
     {
         $container_dir = '/data';
-        if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
+        if (file_exists($container_dir) && posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
             $f = $container_dir . '/.ircbot.alert';
         } else {
             $f = $this->config['install_dir'] . '/.ircbot.alert';
@@ -277,7 +277,7 @@ class IRCBot
 
     //end read()
 
-    private function alertData()
+    private function alertData(): ?false
     {
         if (($alert = $this->read('alert')) !== false) {
             $alert = json_decode($alert, true);
@@ -301,7 +301,7 @@ class IRCBot
                 $severity = str_replace(['warning', 'critical', 'normal'], [$this->_color('Warning', 'yellow'), $this->_color('Critical', 'red'), $this->_color('Info', 'lightblue')], $alert['severity']) . $severity_extended . ' ';
             }
 
-            if ($alert['state'] == AlertState::RECOVERED and $this->config['irc_alert_utf8']) {
+            if ($alert['state'] == AlertState::RECOVERED && $this->config['irc_alert_utf8']) {
                 $severity = str_replace(['Warning', 'Critical'], ['̶W̶a̶r̶n̶i̶n̶g', '̶C̶r̶i̶t̶i̶c̶a̶l'], $severity);
             }
 
@@ -318,6 +318,8 @@ class IRCBot
                 }
             }
         }
+
+        return null;
     }
 
     //end alertData()
@@ -364,7 +366,7 @@ class IRCBot
 
     //end sendAlert()
 
-    private function getData()
+    private function getData(): int|false|null
     {
         if (($data = $this->read('irc')) !== false) {
             $this->last_activity = time();
@@ -437,6 +439,8 @@ class IRCBot
                 $this->handleCommand();
             }
         }
+
+        return null;
     }
 
     //end getData()
@@ -583,11 +587,7 @@ class IRCBot
 
     private function doAuth(): bool
     {
-        if ($this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick)) {
-            return true;
-        }
-
-        return false;
+        return $this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick);
     }
 
     //end doAuth()
@@ -721,7 +721,7 @@ class IRCBot
 
     //end _auth()
 
-    private function _reload($params)
+    private function _reload($params): bool|int|null
     {
         if ($this->user['user']->can('irc.reload')) {
             if ($params == 'external') {
@@ -734,11 +734,13 @@ class IRCBot
             if (LibrenmsConfig::getAll() != $this->config) {
                 $this->__construct();
 
-                return;
+                return null;
             }
         } else {
             return $this->respond('Permission denied.');
         }
+
+        return null;
     }
 
     //end _reload()
@@ -797,7 +799,7 @@ class IRCBot
         if ($params[0] > 1) {
             $num = $params[0];
         }
-        if (strlen($params[1]) > 0) {
+        if ((string) $params[1] !== '') {
             $hostname = preg_replace("/[^A-z0-9\.\-]/", '', $params[1]);
         }
 

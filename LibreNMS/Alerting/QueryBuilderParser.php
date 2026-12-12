@@ -147,7 +147,7 @@ class QueryBuilderParser implements \JsonSerializable
      */
     public function toSql(bool $expand = true): ?string
     {
-        if (empty($this->builder) || ! array_key_exists('condition', $this->builder)) {
+        if ($this->builder === [] || ! array_key_exists('condition', $this->builder)) {
             return null;
         }
 
@@ -264,7 +264,7 @@ class QueryBuilderParser implements \JsonSerializable
         $subject = preg_replace('/%([^%.]+)\./', '$1.', (string) $subject);
 
         // wrap entire macro result in parenthesis if needed
-        if (! (Str::startsWith($subject, '(') && Str::endsWith($subject, ')'))) {
+        if (! Str::startsWith($subject, '(') || ! Str::endsWith($subject, ')')) {
             $subject = "($subject)";
         }
 

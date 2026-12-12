@@ -100,7 +100,7 @@ class DynamicConfigItem implements \ArrayAccess
                 }
 
                 // check keys not empty
-                if (is_string($key) && strlen(trim($key)) === 0) {
+                if (is_string($key) && trim($key) === '') {
                     return false;
                 }
             }
@@ -179,7 +179,7 @@ class DynamicConfigItem implements \ArrayAccess
 
     public function hasUnits(): bool
     {
-        return isset($this->units);
+        return $this->units !== null;
     }
 
     public function getUnits(): string|array|null

@@ -2,11 +2,22 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\BooleanAnd\RepeatedAndNotEqualToNotInArrayRector;
+use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
+use Rector\CodeQuality\Rector\FuncCall\SingleInArrayToCompareRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
+use Rector\CodeQuality\Rector\If_\ConsecutiveNullCompareReturnsToNullCoalesceQueueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodeQuality\Rector\LogicalAnd\LogicalToBooleanRector;
+use Rector\CodeQuality\Rector\Switch_\SingularSwitchToIfRector;
+use Rector\CodeQuality\Rector\Ternary\UnnecessaryTernaryExpressionRector;
+use Rector\CodingStyle\Rector\Ternary\TernaryConditionVariableAssignmentRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
@@ -19,7 +30,9 @@ use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
@@ -124,11 +137,15 @@ return RectorConfig::configure()
         AssertSameBoolNullToSpecificMethodRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
+        ChangeIfElseValueAssignToEarlyReturnRector::class,
         ClosureReturnTypeRector::class,
+        ConsecutiveNullCompareReturnsToNullCoalesceQueueRector::class,
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
         ExplicitNullableObjectInstanceRector::class,
+        FlipNegatedTernaryInstanceofRector::class,
         KnownMagicClassMethodTypeRector::class,
+        LogicalToBooleanRector::class,
         NarrowObjectReturnTypeRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,
         PrivateMethodReturnTypeFromStrictNewArrayRector::class,
@@ -143,6 +160,8 @@ return RectorConfig::configure()
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
+        RepeatedAndNotEqualToNotInArrayRector::class,
+        RepeatedOrEqualToInArrayRector::class,
         ReturnNullableTypeRector::class,
         ReturnTypeFromReturnCastRector::class,
         ReturnTypeFromReturnDirectArrayRector::class,
@@ -155,11 +174,18 @@ return RectorConfig::configure()
         ReturnTypeFromStrictTypedPropertyRector::class,
         ReturnUnionTypeRector::class,
         SimplifyBoolIdenticalTrueRector::class,
+        SimplifyDeMorganBinaryRector::class,
         SimplifyIfElseWithSameContentRector::class,
+        SimplifyIfReturnBoolRector::class,
         SimplifyUselessVariableRector::class,
+        SingleInArrayToCompareRector::class,
+        SingularSwitchToIfRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
+        StrlenZeroToIdenticalEmptyStringRector::class,
+        TernaryConditionVariableAssignmentRector::class,
         TypedPropertyFromAssignsRector::class,
+        UnnecessaryTernaryExpressionRector::class,
         UnwrapSprintfOneArgumentRector::class,
         UseIdenticalOverEqualWithSameTypeRector::class,
     ]);

@@ -189,9 +189,9 @@ class DevCollectSnmprec extends LnmsCommand
                 label: __('commands.dev:collect-snmprec.ask_device'),
                 options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value): string|array|null => ! $this->findDevice($value) instanceof Device
-                    ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
-                    : null,
+                validate: fn (string $value): string|array|null => $this->findDevice($value) instanceof Device
+                    ? null
+                    : __('commands.dev:collect-snmprec.device_not_found', ['device' => $value]),
             );
         }
 
@@ -244,7 +244,7 @@ class DevCollectSnmprec extends LnmsCommand
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
             // Re-query if bulk response couldn't be parsed into numeric snmprec lines
-            if (empty($parsed) && ! empty($event->oids)) {
+            if (empty($parsed) && $event->oids !== []) {
                 $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
                 $this->isRequerying = false;
@@ -314,7 +314,7 @@ class DevCollectSnmprec extends LnmsCommand
 
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
-                if (! empty($reParsed)) {
+                if ($reParsed !== []) {
                     $snmprecDataByContext[$event->options->context][] = $reParsed;
                 }
             }

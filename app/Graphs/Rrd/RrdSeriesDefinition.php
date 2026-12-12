@@ -88,8 +88,8 @@ class RrdSeriesDefinition
         $overlaid = self::overlaid($this->options);
         $theme = new GraphTheme($params->isDark(), $this->options->palette, $overlaid && $inverted);
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
-        $traffic = ! $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme,
-            $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
+        $traffic = $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? new RrdTrafficDefinition($this->options->traffic, $params, $theme,
+            $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []) : null;
         $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;

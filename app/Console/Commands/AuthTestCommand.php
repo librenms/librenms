@@ -68,7 +68,7 @@ class AuthTestCommand extends LnmsCommand
             $authorizer->bind([]);
         }
 
-        if (! $authorizer->authenticate(compact('username', 'password'))) {
+        if (! $authorizer->authenticate(['username' => $username, 'password' => $password])) {
             return false;
         }
 

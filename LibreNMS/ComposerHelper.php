@@ -110,7 +110,7 @@ class ComposerHelper
             $packages[] = "$package:$version";
         }
 
-        if (empty($packages)) {
+        if ($packages === []) {
             return 0;
         }
 

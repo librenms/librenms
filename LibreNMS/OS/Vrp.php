@@ -652,24 +652,22 @@ class Vrp extends OS implements
             $collected = ['rtt' => $sla->rtt];
 
             // Let's gather some per-type fields.
-            switch ($rtt_type) {
-                case 'icmpAppl':
-                    $icmp = [
-                        //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
-                        //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
-                        'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
-                        'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
-                    ];
-                    $rrd_name = ['sla', $sla_nr, $rtt_type];
-                    $rrd_def = RrdDefinition::make()
-                        //->addDataset('MinRtt', 'GAUGE', 0, 300000)
-                        //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
-                    $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
-                    app('Datastore')->put($device, 'sla', $tags, $icmp);
-                    $collected = array_merge($collected, $icmp);
-                    break;
+            if ($rtt_type == 'icmpAppl') {
+                $icmp = [
+                    //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
+                    //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
+                    'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
+                    'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
+                ];
+                $rrd_name = ['sla', $sla_nr, $rtt_type];
+                $rrd_def = RrdDefinition::make()
+                    //->addDataset('MinRtt', 'GAUGE', 0, 300000)
+                    //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
+                $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
+                app('Datastore')->put($device, 'sla', $tags, $icmp);
+                $collected = array_merge($collected, $icmp);
             }
 
             d_echo('The following datasources were collected for #' . $sla->sla_nr . ":\n");

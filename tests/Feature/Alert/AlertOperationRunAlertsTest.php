@@ -1445,7 +1445,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             ]);
         }
 
-        return compact('device', 'operation', 'rule', 'segments');
+        return ['device' => $device, 'operation' => $operation, 'rule' => $rule, 'segments' => $segments];
     }
 
     /**

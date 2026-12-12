@@ -349,7 +349,7 @@ class PrinterSupplies implements Module
         }
 
         // Non-standard snmp values
-        if ($device['os'] == 'ricoh' || $device['os'] == 'nrg' || $device['os'] == 'lanier') {
+        if (in_array($device['os'], ['ricoh', 'nrg', 'lanier'])) {
             if ($raw_value == '-100') {
                 return 0;
             }

@@ -272,7 +272,7 @@ function dbRawSqlExpression(array $value): ?string
 {
     $expression = reset($value);
 
-    return count($value) === 1 && in_array($expression, ['NOW()'], true) ? $expression : null;
+    return count($value) === 1 && $expression === 'NOW()' ? $expression : null;
 }
 
 /**

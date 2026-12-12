@@ -304,7 +304,7 @@ class DevicesController extends Controller
             }
         }
 
-        if (! empty($filters)) {
+        if ($filters !== []) {
             $request->merge(['filter' => array_merge($request->input('filter', []), $filters)]);
         }
 

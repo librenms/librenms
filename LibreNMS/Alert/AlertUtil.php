@@ -732,7 +732,7 @@ class AlertUtil
             }
         }
 
-        if (! empty($tmp_contacts)) {
+        if ($tmp_contacts !== []) {
             // Validate contacts so we can fall back to default if configured.
             $mail = new PHPMailer();
             foreach ($tmp_contacts as $tmp_email => $tmp_name) {
@@ -748,7 +748,7 @@ class AlertUtil
             $tmp_contacts[$default_mail] = '';
         }
         // Send email to default contact if no other contact found
-        if (empty($tmp_contacts) && LibrenmsConfig::get('alert.default_if_none') && $default_mail) {
+        if ($tmp_contacts === [] && LibrenmsConfig::get('alert.default_if_none') && $default_mail) {
             $tmp_contacts[$default_mail] = '';
         }
 

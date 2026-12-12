@@ -60,7 +60,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running'], ['vmid' => 101, 'name' => 'db', 'status' => 'stopped'], ['vmid' => 200, 'status' => 'unknown']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running'], ['vmid' => 101, 'name' => 'db', 'status' => 'stopped'], ['vmid' => 200, 'status' => 'unknown']]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
             self::API . 'nodes/localhost/qemu/100/agent/get-osinfo' => Http::response(['data' => ['result' => ['pretty-name' => 'Debian GNU/Linux 12 (bookworm)']]]),
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [
@@ -237,7 +237,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [['vmid' => 101, 'status' => 'running', 'cpu' => 0.5]]]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 101, 'status' => 'running']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 101, 'status' => 'running']]),
             self::API . 'nodes/localhost/qemu/101/agent/get-fsinfo' => Http::response(null, 500),
         ]);
         $this->createVm('proxmox', 100, 'web');
@@ -328,7 +328,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [
                 ['vmid' => 100, 'name' => 'web', 'maxmem' => 4294967296, 'cpus' => 2, 'status' => 'stopped'],
             ]]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'name' => 'web', 'maxmem' => 4294967296, 'cpus' => 2, 'status' => 'stopped']], $containers),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'name' => 'web', 'maxmem' => 4294967296, 'cpus' => 2, 'status' => 'stopped']], $containers),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => $containers]),
             self::API . 'nodes/localhost/lxc/126/config' => Http::response(['data' => ['ostype' => 'alpine']]),
             self::API . 'nodes/localhost/lxc/127/config' => Http::response(null, 500),
@@ -394,7 +394,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [
                 ['vmid' => 100, 'name' => 'web', 'maxmem' => 1048576, 'cpus' => 1, 'status' => 'running', 'qmpstatus' => 'paused', 'cpu' => 0.5],
             ]]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running']]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
         ]);
         $module = new Vminfo;
@@ -419,7 +419,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
                 ['vmid' => 100, 'name' => 'web', 'maxmem' => 1048576, 'cpus' => 1, 'status' => 'stopped'],
                 ['vmid' => 900, 'name' => 'vm-template', 'maxmem' => 1048576, 'cpus' => 1, 'status' => 'stopped', 'template' => 1],
             ]]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests(
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests(
                 [['vmid' => 100, 'name' => 'web', 'status' => 'stopped'], ['vmid' => 900, 'name' => 'vm-template', 'status' => 'stopped', 'template' => 1]],
                 [['vmid' => 901, 'name' => 'ct-template', 'status' => 'stopped', 'template' => 1]],
             ),
@@ -444,7 +444,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [['vmid' => 100, 'status' => 'running', 'disk' => 5, 'maxdisk' => 10]]]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'status' => 'running']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'status' => 'running']]),
             self::API . 'nodes/localhost/qemu/100/agent/get-fsinfo' => Http::response(['data' => ['result' => $filesystems]]),
         ]);
         $this->createVm('proxmox', 100, 'web');
@@ -490,7 +490,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [['vmid' => 100, 'status' => 'stopped']]]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'status' => 'stopped']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'status' => 'stopped']]),
         ]);
         $this->createVm('proxmox', 100, 'web');
 
@@ -504,7 +504,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
      */
     public function testCpuComesFromTheClusterStatistics(): void
     {
-        $this->fakeCpu(self::clusterGuests(
+        $this->fakeCpu($this->clusterGuests(
             [['vmid' => 100, 'status' => 'running', 'cpu' => 0.4]],
             [['vmid' => 126, 'status' => 'running', 'cpu' => 0.1]],
         ));
@@ -517,7 +517,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
 
     public function testCpuOfTheNodeListsIsUsedWithoutClusterStatistics(): void
     {
-        $this->fakeCpu(self::clusterGuests([['vmid' => 100, 'status' => 'unknown']])); // no statistics, the container is missing
+        $this->fakeCpu($this->clusterGuests([['vmid' => 100, 'status' => 'unknown']])); // no statistics, the container is missing
 
         $cpu = $this->pollCpu();
 
@@ -575,7 +575,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
             self::API . 'nodes/localhost/qemu?full=1' => Http::response(['data' => [
                 ['vmid' => 100, 'name' => 'web', 'maxmem' => 4294967296, 'cpus' => 2, 'status' => 'running', 'disk' => 5, 'maxdisk' => 10],
             ]]),
-            self::API . 'cluster/resources?type=vm' => self::clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running']]),
+            self::API . 'cluster/resources?type=vm' => $this->clusterGuests([['vmid' => 100, 'name' => 'web', 'status' => 'running']]),
             self::API . 'nodes/localhost/lxc' => Http::response(['data' => []]),
             self::API . 'nodes/localhost/qemu/100/agent/*' => Http::failedConnection(),
         ]);
@@ -803,7 +803,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
      * @param  list<array<string, mixed>>  $vms
      * @param  list<array<string, mixed>>  $containers
      */
-    private static function clusterGuests(array $vms, array $containers = []): PromiseInterface
+    private function clusterGuests(array $vms, array $containers = []): PromiseInterface
     {
         return Http::response(['data' => [
             ...array_map(fn (array $vm): array => ['type' => 'qemu'] + $vm, $vms),

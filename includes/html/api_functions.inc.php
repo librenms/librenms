@@ -513,7 +513,7 @@ function maintenance_device(Request $request): JsonResponse
         return api_error(400, 'Duration not provided');
     }
 
-    empty($data['notes']) ? $notes = '' : $notes = $data['notes'];
+    $notes = empty($data['notes']) ? '' : $data['notes'];
     $title = $data['title'] ?? $device->display;
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
@@ -1751,7 +1751,7 @@ function add_edit_rule(Request $request): JsonResponse
     $tmp_devices = (array) ($data['devices'] ?? []);
     $groups = (array) ($data['groups'] ?? []);
     $locations = (array) ($data['locations'] ?? []);
-    if (empty($tmp_devices) && ! isset($rule_id)) {
+    if ($tmp_devices === [] && ! isset($rule_id)) {
         return api_error(400, 'Missing the devices or global device (-1)');
     }
 
@@ -3427,7 +3427,7 @@ function list_sensors(): JsonResponse
     return api_success($sensors, 'sensors');
 }
 
-function list_ip_addresses(Request $request)
+function list_ip_addresses(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 
@@ -3459,9 +3459,11 @@ function list_ip_addresses(Request $request)
 
         return api_success(array_merge($ipv4_addresses, $ipv6_addresses), 'ip_addresses', null, 200, $ip_addresses_count);
     }
+
+    return null;
 }
 
-function list_ip_networks(Request $request)
+function list_ip_networks(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 
@@ -3491,6 +3493,8 @@ function list_ip_networks(Request $request)
 
         return api_success(array_merge($ipv4_networks, $ipv6_networks), 'ip_networks', null, 200, $ip_networks_count);
     }
+
+    return null;
 }
 
 function list_arp(Request $request): JsonResponse
@@ -3674,8 +3678,8 @@ function add_service_for_host(Request $request): JsonResponse
     $service_ip = $data['ip'];
     $service_desc = $data['desc'] ?: '';
     $service_param = $data['param'] ?: '';
-    $service_ignore = $data['ignore'] ? true : false; // Default false
-    $service_disable = $data['disable'] ? true : false; // Default false
+    $service_ignore = (bool) $data['ignore']; // Default false
+    $service_disable = (bool) $data['disable']; // Default false
     $service_name = $data['name'] ?? '';
     $service_id = LibreNMS\Services::addService($device_id, $service_type, $service_desc, $service_ip, $service_param, (int) $service_ignore, (int) $service_disable, 0, $service_name);
     if ($service_id != false) {

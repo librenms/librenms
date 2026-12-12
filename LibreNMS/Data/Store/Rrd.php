@@ -90,7 +90,7 @@ class Rrd extends BaseDatastore
             self::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
             $rrd = $this->metricName($metric);
         } else {
-            $rrd = RrdPath::make($device_model->hostname, self::filenameString($rrd_name) . '.rrd');
+            $rrd = RrdPath::make($device_model->hostname, $this->filenameString($rrd_name) . '.rrd');
         }
 
         if (isset($meta['rrd_def'])) {
@@ -281,7 +281,7 @@ class Rrd extends BaseDatastore
      */
     public function name(string $hostname, array|string $filename): RrdPath
     {
-        return RrdPath::make($hostname, self::filenameString($filename) . '.rrd');
+        return RrdPath::make($hostname, $this->filenameString($filename) . '.rrd');
     }
 
     /**
@@ -377,7 +377,7 @@ class Rrd extends BaseDatastore
                 $filename = basename((string) $rrd, '.rrd');
                 $entry = explode($separator, $filename, 4 + $offset)[3 + $offset];
                 if ($entry) {
-                    array_push($entries, $entry);
+                    $entries[] = $entry;
                 }
             }
         }
@@ -508,7 +508,7 @@ class Rrd extends BaseDatastore
     /**
      * @param  string|string[]  $filename
      */
-    private static function filenameString(string|array $filename): string
+    private function filenameString(string|array $filename): string
     {
         return is_array($filename) ? implode('-', $filename) : $filename;
     }

@@ -120,12 +120,10 @@ trait ActiveDirectoryCommon
         );
         $entries = ldap_get_entries($connection, $result);
         if ((int) $entries['count'] > 0) {
-            $membername = $entries[0]['name'][0];
-        } else {
-            $membername = $username;
+            return $entries[0]['name'][0];
         }
 
-        return $membername;
+        return $username;
     }
 
     /**

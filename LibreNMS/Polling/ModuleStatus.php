@@ -44,23 +44,7 @@ class ModuleStatus implements \Stringable
             return false; // this module does not have polling
         }
 
-        if ($this->manual !== null) {
-            return $this->manual;
-        }
-
-        if ($this->device !== null) {
-            return $this->device;
-        }
-
-        if ($this->method !== null) {
-            return $this->method;
-        }
-
-        if ($this->os !== null) {
-            return $this->os;
-        }
-
-        return $this->global;
+        return $this->manual ?? $this->device ?? $this->method ?? $this->os ?? $this->global;
     }
 
     public function reason(): string

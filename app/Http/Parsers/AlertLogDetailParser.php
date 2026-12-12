@@ -78,7 +78,7 @@ class AlertLogDetailParser
         $this->parseApplication($alert_detail);
 
         // If no parser added fields, use fallback
-        if (empty($this->fields)) {
+        if ($this->fields === []) {
             $this->parseFallback($alert_detail);
         }
 
@@ -204,7 +204,7 @@ class AlertLogDetailParser
             $thresholds[] = 'High: ' . $sensor->sensor_limit;
         }
 
-        if (! empty($thresholds)) {
+        if ($thresholds !== []) {
             $this->addField('Thresholds', implode(', ', $thresholds));
         }
     }
@@ -319,7 +319,7 @@ class AlertLogDetailParser
             $usage[] = 'Total: ' . Number::formatSi($detail['mempool_total']);
         }
 
-        if (! empty($usage)) {
+        if ($usage !== []) {
             $this->addField('Usage', implode(', ', $usage));
         }
     }
