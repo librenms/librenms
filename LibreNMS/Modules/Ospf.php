@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
-use LibreNMS\Interfaces\Polling\OspfContext;
+use LibreNMS\Interfaces\OspfContext;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
@@ -83,14 +83,22 @@ class Ospf implements Module
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         foreach ($os->getDevice()->getVrfContexts() as $context_name) {
-            $snmp_context = $context_name === '' && $os instanceof OspfContext ? $os->ospfContext() : $context_name;
+            $snmp_contexts = $context_name === '' && $os instanceof OspfContext ? $os->getOspfContexts() : [$context_name];
 
             ModuleModelObserver::observe(OspfInstance::class, 'Processes');
 
             // Pull data from device
-            $ospf_instances_poll = SnmpQuery::context($snmp_context)
-                ->enumStrings()
-                ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+            $snmp_context = $context_name;
+            $ospf_instances_poll = [];
+            foreach ($snmp_contexts as $snmp_context) {
+                $ospf_instances_poll = SnmpQuery::context($snmp_context)
+                    ->enumStrings()
+                    ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+
+                if (! empty($ospf_instances_poll)) {
+                    break;
+                }
+            }
 
             $ospf_instances = new Collection();
             foreach ($ospf_instances_poll as $ospf_instance_id => $ospf_entry) {
