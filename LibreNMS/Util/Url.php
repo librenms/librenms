@@ -158,13 +158,11 @@ class Url
         }
 
         if ($overlib == 0) {
-            $link = $contents;
-        } else {
-            $contents = self::escapeBothQuotes($contents);
-            $link = Url::overlibLink($url, $text, $contents, $class);
+            return $contents;
         }
+        $contents = self::escapeBothQuotes($contents);
 
-        return $link;
+        return Url::overlibLink($url, $text, $contents, $class);
     }
 
     public static function portLink(?Port $port, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false, ?string $url = null): string
