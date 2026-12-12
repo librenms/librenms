@@ -124,7 +124,7 @@ class LdapAuthorizer extends AuthorizerBase
                 $escaped_member = ldap_escape($this->getMembername($username), '', LDAP_ESCAPE_FILTER);
                 $filter = "(&{$ldap_group_filter}(" . trim(LibrenmsConfig::get('auth_ldap_groupmemberattr', 'memberUid')) . '=' . $escaped_member . '))';
             }
-            $search = ldap_search($connection, LibrenmsConfig::get('auth_ldap_groupbase'), $filter);
+            $search = ldap_search($connection, LibrenmsConfig::get('auth_ldap_groupbase'), $filter, ['cn']);
             $entries = ldap_get_entries($connection, $search);
 
             $roles = [];
