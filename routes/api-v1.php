@@ -39,6 +39,9 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ArpEntryResource::class);
 
     Route::jsonApiResource('custom-maps', V1\CustomMapController::class, CustomMapResource::class);
+    Route::post('custom-maps', [V1\CustomMapController::class, 'store'])->name('custom-maps.store');
+    Route::get('custom-maps/{customMap}/layout', [V1\CustomMapLayoutController::class, 'show'])->name('custom-maps.layout');
+    Route::put('custom-maps/{customMap}/layout', [V1\CustomMapLayoutController::class, 'update'])->name('custom-maps.layout.update');
 
     Route::prefix('routing')->group(function (): void {
         Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, IsisAdjacencyResource::class);
