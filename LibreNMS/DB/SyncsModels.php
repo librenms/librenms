@@ -33,6 +33,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
+use LibreNMS\Interfaces\Models\HasSyncState;
 use LibreNMS\Interfaces\Models\Keyable;
 
 trait SyncsModels
@@ -58,6 +59,9 @@ trait SyncsModels
                         // fill attributes, ignoring mutators and fillable
                         $merged = array_merge($existing_row->getAttributes(), $this->updatableAttributes($existing_row, $models->get($exist_key)));
                         $existing_row->setRawAttributes($merged);
+                        if ($existing_row instanceof HasSyncState) {
+                            $existing_row->setSyncState($models->get($exist_key));
+                        }
                         $existing_row->save();
                     } else {
                         // delete extra rows at this key
@@ -143,6 +147,9 @@ trait SyncsModels
         foreach ($discovered as $new) {
             if ($found = $all->get($new->getCompositeKey())) {
                 $found->fill($this->updatableAttributes($found, $new));
+                if ($found instanceof HasSyncState) {
+                    $found->setSyncState($new);
+                }
             } else {
                 $all->put($new->getCompositeKey(), $new);
             }

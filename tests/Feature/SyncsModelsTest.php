@@ -121,6 +121,51 @@ final class SyncsModelsTest extends TestCase
         $this->assertEquals(70, $existing->sensor_limit);
     }
 
+    public function testSensorDiscoveryClearsUnavailableLimits(): void
+    {
+        $device = Device::factory()->create();
+        $existing = $this->existingSensor(Sensor::class, $device, ['sensor_limit' => 50, 'sensor_limit_warn' => 40]);
+
+        $discovered = $existing->replicate(['sensor_custom'])->forceFill(['sensor_limit_warn' => null])->withoutLimits('sensor_limit');
+        $this->syncDiscoveredSensor($discovered);
+
+        $existing->refresh();
+        $this->assertNull($existing->sensor_limit, 'Limits the device reports unavailable are cleared');
+        $this->assertEquals(40, $existing->sensor_limit_warn, 'Limits not provided by discovery are kept');
+    }
+
+    public function testSensorDiscoveryDoesNotGuessUnavailableLimitsAfterReset(): void
+    {
+        $device = Device::factory()->create();
+        $existing = $this->existingSensor(Sensor::class, $device, ['sensor_custom' => 'Reset', 'sensor_limit' => 50, 'sensor_current' => 30]);
+
+        $discovered = $existing->replicate(['sensor_custom'])->withoutLimits('sensor_limit');
+        $this->syncDiscoveredSensor($discovered);
+
+        $existing->refresh();
+        $this->assertSame('No', $existing->sensor_custom);
+        $this->assertNull($existing->sensor_limit);
+    }
+
+    public function testNewSensorDoesNotGuessUnavailableLimits(): void
+    {
+        $device = Device::factory()->create();
+        $sensor = Sensor::factory()->for($device)->make([
+            'sensor_class' => 'temperature',
+            'sensor_current' => 30,
+            'sensor_limit' => null,
+            'sensor_limit_warn' => null,
+            'sensor_limit_low_warn' => null,
+            'sensor_limit_low' => null,
+        ])->withoutLimits('sensor_limit');
+
+        $this->syncDiscoveredSensor($sensor);
+
+        $created = Sensor::where('device_id', $device->device_id)->firstOrFail();
+        $this->assertNull($created->sensor_limit, 'Limits the device reports unavailable are not guessed');
+        $this->assertEquals(20, $created->sensor_limit_low, 'Other missing limits are still guessed');
+    }
+
     public function testSyncKeepsCustomWirelessSensorLimits(): void
     {
         $device = Device::factory()->create();
@@ -193,6 +238,13 @@ final class SyncsModelsTest extends TestCase
         $discovered = $existing->replicate(['sensor_custom'])->forceFill($attributes);
 
         new SensorDiscovery($existing->device)
+            ->discover($discovered)
+            ->sync(sensor_class: $discovered->sensor_class, poller_type: $discovered->poller_type);
+    }
+
+    private function syncDiscoveredSensor(Sensor $discovered): void
+    {
+        new SensorDiscovery($discovered->device)
             ->discover($discovered)
             ->sync(sensor_class: $discovered->sensor_class, poller_type: $discovered->poller_type);
     }
