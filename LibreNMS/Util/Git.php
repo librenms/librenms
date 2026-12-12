@@ -37,7 +37,7 @@ class Git
 {
     use RuntimeClassCache;
 
-    private string|bool $install_dir;
+    private readonly string|bool $install_dir;
 
     public function __construct(int $cache = 0)
     {
