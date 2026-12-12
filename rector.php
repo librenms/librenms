@@ -38,6 +38,7 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
+use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromDimFetchAccessRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArrayDimAssignedObjectRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
@@ -162,6 +163,7 @@ return RectorConfig::configure()
         NumericReturnTypeFromStrictReturnsRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,
         PrivateMethodReturnTypeFromStrictNewArrayRector::class,
+        ReadOnlyPropertyRector::class,
         RecastingRemovalRector::class,
         RemoveAlwaysElseRector::class,
         RemoveArgumentFromDefaultParentCallRector::class,
