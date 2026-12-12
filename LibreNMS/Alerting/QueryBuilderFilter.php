@@ -72,9 +72,9 @@ class QueryBuilderFilter implements \JsonSerializable
     {
         $this->schema = new Schema();
 
-        if ($this->context == 'alert') {
+        if ($this->context === 'alert') {
             $this->generateMacroFilter('alert.macros.rule');
-        } elseif ($this->context == 'group') {
+        } elseif ($this->context === 'group') {
             $this->generateMacroFilter('alert.macros.group');
         }
 
@@ -163,7 +163,7 @@ class QueryBuilderFilter implements \JsonSerializable
             }
         }
 
-        if ($this->context == 'group') {
+        if ($this->context === 'group') {
             // CIDR fields are stored binary and skipped above, but they can be matched against networks
             foreach (self::CIDR_FIELDS as $cidr_field) {
                 $this->filter[$cidr_field] = [

@@ -176,7 +176,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
 
                 $sql = 'OCTET_LENGTH(' . $field . ') = ? AND ' . $field . ' BETWEEN ? AND ?';
-                if ($op == 'not_in_cidr') {
+                if ($op === 'not_in_cidr') {
                     $sql = 'NOT (' . $sql . ')';
                 }
 
