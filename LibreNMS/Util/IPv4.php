@@ -87,8 +87,6 @@ class IPv4 extends IP
 
     /**
      * Convert an IPv4 bit mask to a long. Generally used with long2ip() or bitwise operations.
-     *
-     * @return int
      */
     private function cidr2long($cidr): int
     {
