@@ -32,6 +32,8 @@ tags:
     description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
+  - name: Custom Maps
+    description: User-built network topology maps.
 paths:
   /health:
     get:
@@ -720,6 +722,128 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /custom-maps:
+    get:
+      tags: [Custom Maps]
+      operationId: listCustomMaps
+      summary: List custom maps
+      description: |
+        Returns the custom maps visible to the token's user. Supported filter fields are
+        `name` and `menuGroup`.
+      parameters:
+        - $ref: '#/components/parameters/CustomMapFields'
+        - $ref: '#/components/parameters/CustomMapSort'
+        - $ref: '#/components/parameters/FilterCustomMapName'
+        - $ref: '#/components/parameters/FilterCustomMapMenuGroup'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of custom maps.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      tags: [Custom Maps]
+      operationId: createCustomMap
+      summary: Create a custom map
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema: { $ref: '#/components/schemas/CustomMapCreateDocument' }
+      responses:
+        '201':
+          description: The created custom map.
+          headers:
+            Location:
+              description: URL of the created custom map.
+              schema: { type: string, format: uri }
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /custom-maps/{customMap}:
+    parameters:
+      - $ref: '#/components/parameters/CustomMapId'
+    get:
+      tags: [Custom Maps]
+      operationId: getCustomMap
+      summary: Show a custom map
+      parameters:
+        - $ref: '#/components/parameters/CustomMapFields'
+      responses:
+        '200':
+          description: A single custom map.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /custom-maps/{customMap}/layout:
+    parameters:
+      - $ref: '#/components/parameters/CustomMapId'
+    get:
+      tags: [Custom Maps]
+      operationId: getCustomMapLayout
+      summary: Show a custom map's layout
+      description: The full set of nodes and edges of a map, read and written together.
+      responses:
+        '200':
+          description: The map's nodes and edges.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapLayoutDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      tags: [Custom Maps]
+      operationId: updateCustomMapLayout
+      summary: Replace a custom map's layout
+      description: |
+        Replaces every node and edge of the map. A node or edge left out of the request is
+        deleted. A node or edge with no `id` is created; an edge may reference a node created
+        in the same request through that node's `tempId` instead of its not yet known id.
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema: { $ref: '#/components/schemas/CustomMapLayoutUpdate' }
+      responses:
+        '200':
+          description: The map's nodes and edges after the update.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/CustomMapLayoutDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     bearerAuth:
@@ -968,6 +1092,42 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'device,port', x-disabled: true }
+    CustomMapId:
+      name: customMap
+      in: path
+      required: true
+      description: Numeric custom map ID.
+      schema: { type: integer, minimum: 1 }
+    CustomMapFields:
+      name: fields[custom-maps]
+      in: query
+      description: Comma-separated names of custom map attributes to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,menuGroup', x-disabled: true }
+    CustomMapSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name`, `menuGroup`, `createdAt`, and `updatedAt`.
+        The map ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: name, x-disabled: true }
+    FilterCustomMapName:
+      name: filter[name]
+      in: query
+      description: Match a custom map's name.
+      schema: { type: string, maxLength: 100 }
+      example: Backbone
+    FilterCustomMapMenuGroup:
+      name: filter[menuGroup]
+      in: query
+      description: Match a custom map's menu group exactly.
+      schema: { type: string, maxLength: 100 }
+      examples:
+        default: { value: Core, x-disabled: true }
   responses:
     BadRequest:
       description: An unsupported or invalid query parameter. See `errors[].source.parameter`.
@@ -995,6 +1155,21 @@ components:
     NotAcceptable:
       description: The Accept header requests the JSON:API media type only with unsupported parameters.
       content: *errorContent
+    UnsupportedMediaType:
+      description: The request body did not use the application/vnd.api+json media type.
+      content: *errorContent
+    UnprocessableEntity:
+      description: The request body failed validation.
+      content:
+        application/vnd.api+json:
+          schema: { $ref: '#/components/schemas/ErrorDocument' }
+          example:
+            jsonapi: { version: '1.1' }
+            errors:
+              - status: '422'
+                title: Unprocessable Entity
+                detail: 'The data.attributes.name field is required.'
+                source: { pointer: /data/attributes/name }
     Unavailable:
       description: A required service is unavailable.
       content: *errorContent
@@ -1514,6 +1689,195 @@ components:
                     devices: { type: integer, minimum: 0 }
                     ports: { type: integer, minimum: 0 }
                     sensors: { type: integer, minimum: 0 }
+    CustomMapDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CustomMap' }
+    CustomMapCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/CustomMap' }
+    CustomMap:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: custom-maps }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          type: object
+          description: Attributes can be omitted through sparse fieldsets.
+          properties:
+            name: { type: string }
+            menuGroup: { type: [string, 'null'] }
+            width: { type: string, description: 'CSS size, such as 800px or 100%.' }
+            height: { type: string, description: 'CSS size, such as 600px or 100%.' }
+            nodeAlign: { type: integer }
+            reverseArrows: { type: boolean }
+            edgeSeparation: { type: [integer, 'null'] }
+            legend:
+              type: object
+              required: [x, y, steps, fontSize, hideInvalid, hideOverspeed, colours]
+              properties:
+                x: { type: [integer, 'null'] }
+                y: { type: [integer, 'null'] }
+                steps: { type: [integer, 'null'] }
+                fontSize: { type: [integer, 'null'] }
+                hideInvalid: { type: boolean }
+                hideOverspeed: { type: boolean }
+                colours: { type: [object, 'null'] }
+            background:
+              type: object
+              required: [type, data]
+              properties:
+                type: { type: [string, 'null'] }
+                data: { type: [object, 'null'] }
+            createdAt: { $ref: '#/components/schemas/NullableDateTime' }
+            updatedAt: { $ref: '#/components/schemas/NullableDateTime' }
+    CustomMapCreateDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, attributes]
+          properties:
+            type: { type: string, const: custom-maps }
+            attributes:
+              type: object
+              required: [name, width, height]
+              properties:
+                name: { type: string, maxLength: 100 }
+                menuGroup: { type: [string, 'null'], maxLength: 100 }
+                width: { type: string, pattern: '^[0-9]+(px|%)$' }
+                height: { type: string, pattern: '^[0-9]+(px|%)$' }
+    Point:
+      type: object
+      required: [x, y]
+      properties:
+        x: { type: integer }
+        y: { type: integer }
+    CustomMapNodeFont:
+      type: object
+      required: [face, size, color]
+      properties:
+        face: { type: string }
+        size: { type: integer }
+        color: { type: string }
+    CustomMapNodeColor:
+      type: object
+      properties:
+        background: { type: [string, 'null'] }
+        border: { type: [string, 'null'] }
+    CustomMapEdgeFont:
+      allOf:
+        - $ref: '#/components/schemas/CustomMapNodeFont'
+        - type: object
+          required: [align]
+          properties:
+            align: { type: string }
+    CustomMapLayoutDocument:
+      allOf:
+        - $ref: '#/components/schemas/MetaDocument'
+        - type: object
+          properties:
+            meta:
+              type: object
+              required: [nodes, edges]
+              properties:
+                nodes:
+                  type: array
+                  items: { $ref: '#/components/schemas/CustomMapNode' }
+                edges:
+                  type: array
+                  items: { $ref: '#/components/schemas/CustomMapEdge' }
+    CustomMapNode:
+      type: object
+      required: [id, label, shape, size, borderWidth, font, color, position]
+      properties:
+        id: { type: integer }
+        deviceId: { type: [integer, 'null'] }
+        linkedMapId: { type: [integer, 'null'] }
+        label: { type: string }
+        shape: { type: string }
+        icon: { type: [string, 'null'] }
+        image: { type: [string, 'null'] }
+        size: { type: integer }
+        borderWidth: { type: integer }
+        font: { $ref: '#/components/schemas/CustomMapNodeFont' }
+        color: { $ref: '#/components/schemas/CustomMapNodeColor' }
+        position: { $ref: '#/components/schemas/Point' }
+    CustomMapEdge:
+      type: object
+      required: [id, sourceNodeId, targetNodeId, isReversed, showPercentage, showBandwidth, style, font, midpoint]
+      properties:
+        id: { type: integer }
+        sourceNodeId: { type: integer }
+        targetNodeId: { type: integer }
+        portId: { type: [integer, 'null'] }
+        isReversed: { type: boolean }
+        showPercentage: { type: boolean }
+        showBandwidth: { type: boolean }
+        label: { type: [string, 'null'] }
+        fixedWidth: { type: [number, 'null'] }
+        style: { type: string }
+        font: { $ref: '#/components/schemas/CustomMapEdgeFont' }
+        midpoint: { $ref: '#/components/schemas/Point' }
+    CustomMapLayoutUpdate:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            type: object
+            required: [label, shape, size, borderWidth, font, color, position]
+            properties:
+              id: { type: integer, description: Omit to create a new node. }
+              tempId: { type: string, description: Lets an edge in the same request reference this new node. }
+              deviceId: { type: [integer, 'null'] }
+              linkedMapId: { type: [integer, 'null'] }
+              label: { type: string }
+              shape: { type: string }
+              icon: { type: [string, 'null'] }
+              image: { type: [string, 'null'] }
+              size: { type: integer }
+              borderWidth: { type: integer }
+              font: { $ref: '#/components/schemas/CustomMapNodeFont' }
+              color: { $ref: '#/components/schemas/CustomMapNodeColor' }
+              position: { $ref: '#/components/schemas/Point' }
+        edges:
+          type: array
+          items:
+            type: object
+            required: [sourceNodeId, targetNodeId, isReversed, showPercentage, showBandwidth, style, font, midpoint]
+            properties:
+              id: { type: integer, description: Omit to create a new edge. }
+              sourceNodeId:
+                description: An existing node id, or another node's tempId from the same request.
+                oneOf:
+                  - type: integer
+                  - type: string
+              targetNodeId:
+                description: An existing node id, or another node's tempId from the same request.
+                oneOf:
+                  - type: integer
+                  - type: string
+              portId: { type: [integer, 'null'] }
+              isReversed: { type: boolean }
+              showPercentage: { type: boolean }
+              showBandwidth: { type: boolean }
+              label: { type: [string, 'null'] }
+              fixedWidth: { type: [number, 'null'] }
+              style: { type: string }
+              font: { $ref: '#/components/schemas/CustomMapEdgeFont' }
+              midpoint: { $ref: '#/components/schemas/Point' }
     ErrorDocument:
       type: object
       required: [jsonapi, errors]
