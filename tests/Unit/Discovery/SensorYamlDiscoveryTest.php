@@ -27,17 +27,20 @@ final class SensorYamlDiscoveryTest extends TestCase
     {
         $walked = [
             'PowerNet-MIB::upsPhaseNumInputPhases' => [1 => ['PowerNet-MIB::upsPhaseNumInputPhases' => 3]],
-            'PowerNet-MIB::upsPhaseOutputPercentLoad' => ['1.1' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 40], '1.2' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => -1]],
-            'PowerNet-MIB::upsPhaseOutputCurrent' => ['1.1' => ['PowerNet-MIB::upsPhaseOutputCurrent' => 125]],
-            'PowerNet-MIB::upsPhaseInputVoltage' => ['1.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 230], '2.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 231], '3.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 232]],
+            'PowerNet-MIB::upsPhaseOutputPercentLoad' => ['1.1.1' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 40], '1.1.2' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 41], '1.1.3' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => -1]],
+            'PowerNet-MIB::upsPhaseOutputCurrent' => ['1.1.1' => ['PowerNet-MIB::upsPhaseOutputCurrent' => 125], '1.1.3' => ['PowerNet-MIB::upsPhaseOutputCurrent' => 127]],
+            'PowerNet-MIB::upsPhaseInputVoltage' => ['1.1.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 230], '1.1.2' => ['PowerNet-MIB::upsPhaseInputVoltage' => 229], '2.1.2' => ['PowerNet-MIB::upsPhaseInputVoltage' => 231], '3.1.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 232]],
             'PowerNet-MIB::upsHighPrecOutputCurrent' => [0 => ['PowerNet-MIB::upsHighPrecOutputCurrent' => 50]],
         ];
 
         $this->assertSame([
-            'load 1.1 Phase 1' => 40,
-            'voltage 3.1.3.1.1 Phase 1 Input' => 230,
-            'voltage 3.1.3.2.1 Phase 1 Bypass Input' => 231,
-            'current 1.1 Phase 1 Output' => 12.5,
+            'load 1.1.1 Phase 1' => 40,
+            'load 1.1.2 Phase 2' => 41,
+            'voltage 3.1.3.1.1.1 Phase 1 Input' => 230,
+            'voltage 3.1.3.1.1.2 Phase 2 Input' => 229,
+            'voltage 3.1.3.2.1.2 Phase 2 Bypass Input' => 231,
+            'current 1.1.1 Phase 1 Output' => 12.5,
+            'current 1.1.3 Phase 3 Output' => 12.7,
         ], $this->discoverApc($walked, [SensorType::Load, SensorType::Voltage, SensorType::Current]));
     }
 
