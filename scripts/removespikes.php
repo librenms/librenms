@@ -754,7 +754,10 @@ function updateXML(&$output, &$rra): array
     return $new_array;
 }
 
-function removeComments(&$output)
+/**
+ * @return string[]
+ */
+function removeComments(&$output): ?array
 {
     $new_array = [];
     if (count($output)) {
