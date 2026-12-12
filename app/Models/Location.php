@@ -26,27 +26,27 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Util\Dns;
 
 /**
  * @method static \Database\Factories\LocationFactory factory(...$parameters)
  */
-class Location extends Model
+class Location extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $fillable = ['location', 'lat', 'lng'];
     const CREATED_AT = null;
     const UPDATED_AT = 'timestamp';
 
-    private $location_regex = '/\[\s*(?<lat>[-+]?(?:[1-8]?\d(?:\.\d+)?|90(?:\.0+)?))\s*,\s*(?<lng>[-+]?(?:180(?:\.0+)?|(?:(?:1[0-7]\d)|(?:[1-9]?\d))(?:\.\d+)?))\s*\]/';
-    private $location_ignore_regex = '/\(.*?\)/';
+    private string $location_regex = '/\[\s*(?<lat>[-+]?(?:[1-8]?\d(?:\.\d+)?|90(?:\.0+)?))\s*,\s*(?<lng>[-+]?(?:180(?:\.0+)?|(?:(?:1[0-7]\d)|(?:[1-9]?\d))(?:\.\d+)?))\s*\]/';
+    private string $location_ignore_regex = '/\(.*?\)/';
 
     /**
      * @return array<string, string>
@@ -61,13 +61,10 @@ class Location extends Model
     }
 
     // ---- Helper Functions ----
-
     /**
      * Checks if this location has resolved latitude and longitude.
-     *
-     * @return bool
      */
-    public function hasCoordinates()
+    public function hasCoordinates(): bool
     {
         return ! (is_null($this->lat) || is_null($this->lng));
     }
@@ -76,7 +73,7 @@ class Location extends Model
      * Check if the coordinates are valid
      * Even though 0,0 is a valid coordinate, we consider it invalid for ease
      */
-    public function coordinatesValid()
+    public function coordinatesValid(): bool
     {
         return $this->lat && $this->lng &&
             abs($this->lat) <= 90 && abs($this->lng) <= 180;
@@ -117,15 +114,14 @@ class Location extends Model
      * Remove encoded GPS for nicer display
      *
      * @param  bool  $withCoords
-     * @return string
      */
-    public function display($withCoords = false)
+    public function display($withCoords = false): string
     {
         return (trim(preg_replace($this->location_regex, '', $this->location)) ?: $this->location)
             . ($withCoords && $this->coordinatesValid() ? " [$this->lat,$this->lng]" : '');
     }
 
-    protected function parseCoordinates()
+    protected function parseCoordinates(): bool
     {
         if (preg_match($this->location_regex, $this->location, $parsed)) {
             $this->fill($parsed);
@@ -136,7 +132,7 @@ class Location extends Model
         return false;
     }
 
-    protected function fetchCoordinates()
+    protected function fetchCoordinates(): bool
     {
         try {
             /** @var \LibreNMS\Interfaces\Geocoder $api */
@@ -156,22 +152,25 @@ class Location extends Model
     // ---- Query scopes ----
 
     /**
-     * @param  Builder  $query
-     * @param  User  $user
-     * @return Builder
+     * Locations with a device the user can reach, or without devices, see applyAccessRule().
+     *
+     * @param  Builder<Location>  $query
+     * @return Builder<Location>
      */
-    public function scopeHasAccess($query, $user)
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', Location::class)) {
-            return $query;
-        }
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereIn('locations.id', Device::query()->reachableBy($user)->select('devices.location_id'))
+                ->orWhereDoesntHave('devices')));
+    }
 
-        $ids = Device::hasAccess($user)
-            ->distinct()
-            ->whereNotNull('location_id')
-            ->pluck('location_id');
-
-        return $query->whereIntegerInRaw('id', $ids);
+    /**
+     * The v1 API search filter: the location name.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['location'], $query, $value, $config);
     }
 
     public function scopeInDeviceGroup($query, $deviceGroup)
@@ -183,7 +182,7 @@ class Location extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Device, $this>
+     * @return HasMany<Device, $this>
      */
     public function devices(): HasMany
     {

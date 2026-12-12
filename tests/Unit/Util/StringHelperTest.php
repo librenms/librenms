@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * StringHelperTest.php
  *
@@ -39,39 +41,37 @@ final class StringHelperTest extends TestCase
 
     /**
      * A basic feature test example.
-     *
-     * @return void
      */
     public function testInferEncoding(): void
     {
         $this->assertEquals(null, StringHelpers::inferEncoding(null));
-        $this->assertEquals('', StringHelpers::inferEncoding(''));
-        $this->assertEquals('~null', StringHelpers::inferEncoding('~null'));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
-        $this->assertEquals("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
+        $this->assertSame('', StringHelpers::inferEncoding(''));
+        $this->assertSame('~null', StringHelpers::inferEncoding('~null'));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
+        $this->assertSame("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
 
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
-        $this->assertEquals('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
-        $this->assertEquals('1号机 2号机', StringHelpers::inferEncoding("1\xBA\xC5\xBB\xFA 2\xBA\xC5\xBB\xFA"));
-        $this->assertEquals('A区 B区', StringHelpers::inferEncoding("A\xC7\xF8 B\xC7\xF8"));
-        $this->assertEquals('A区B区', StringHelpers::inferEncoding("A\xC7\xF8B\xC7\xF8"));
-        $this->assertEquals('丄丄', StringHelpers::inferEncoding("\x81\x41\x81\x41"));
-        $this->assertEquals('A機房', StringHelpers::inferEncoding("A\x99\x43\xB7\xBF"));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
+        $this->assertSame('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+        $this->assertSame('1号机 2号机', StringHelpers::inferEncoding("1\xBA\xC5\xBB\xFA 2\xBA\xC5\xBB\xFA"));
+        $this->assertSame('A区 B区', StringHelpers::inferEncoding("A\xC7\xF8 B\xC7\xF8"));
+        $this->assertSame('A区B区', StringHelpers::inferEncoding("A\xC7\xF8B\xC7\xF8"));
+        $this->assertSame('丄丄', StringHelpers::inferEncoding("\x81\x41\x81\x41"));
+        $this->assertSame('A機房', StringHelpers::inferEncoding("A\x99\x43\xB7\xBF"));
         // Western letters and punctuation inside words are valid GB pairs, but not GB text
-        $this->assertEquals('Informação e Comunicação', StringHelpers::inferEncoding("Informa\xE7\xE3o e Comunica\xE7\xE3o"));
-        $this->assertEquals('Größe und Größe', StringHelpers::inferEncoding("Gr\xF6\xDFe und Gr\xF6\xDFe"));
-        $this->assertEquals('It’s col·legi Madrid–Barcelona', StringHelpers::inferEncoding("It\x92s col\xB7legi Madrid\x96Barcelona"));
-        $this->assertEquals('INFORMAÇÃO E COMUNICAÇÃO', StringHelpers::inferEncoding("INFORMA\xC7\xC3O E COMUNICA\xC7\xC3O"));
-        $this->assertEquals('l’été et l’été', StringHelpers::inferEncoding("l\x92\xE9t\xE9 et l\x92\xE9t\xE9"));
-        $this->assertEquals('rock’n’roll, A–B–C', StringHelpers::inferEncoding("rock\x92n\x92roll, A\x96B\x96C"));
+        $this->assertSame('Informação e Comunicação', StringHelpers::inferEncoding("Informa\xE7\xE3o e Comunica\xE7\xE3o"));
+        $this->assertSame('Größe und Größe', StringHelpers::inferEncoding("Gr\xF6\xDFe und Gr\xF6\xDFe"));
+        $this->assertSame('It’s col·legi Madrid–Barcelona', StringHelpers::inferEncoding("It\x92s col\xB7legi Madrid\x96Barcelona"));
+        $this->assertSame('INFORMAÇÃO E COMUNICAÇÃO', StringHelpers::inferEncoding("INFORMA\xC7\xC3O E COMUNICA\xC7\xC3O"));
+        $this->assertSame('l’été et l’été', StringHelpers::inferEncoding("l\x92\xE9t\xE9 et l\x92\xE9t\xE9"));
+        $this->assertSame('rock’n’roll, A–B–C', StringHelpers::inferEncoding("rock\x92n\x92roll, A\x96B\x96C"));
 
         // Huawei SmartAX MA5608T returns GBK-encoded "风机盒" (fan box) in
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
-        $this->assertEquals('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
+        $this->assertSame('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
 
         config(['app.charset' => 'Shift_JIS']);
-        $this->assertEquals('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
+        $this->assertSame('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
     }
 
     public function testIsStringable(): void

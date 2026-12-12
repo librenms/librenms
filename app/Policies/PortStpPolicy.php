@@ -34,15 +34,17 @@ class PortStpPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortStp $portStp): bool
+    public function view(User $user, ?PortStp $portStp = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($portStp->device_id, $user)
+            && (! $portStp instanceof PortStp || Permissions::canAccessDevice($portStp->device_id, $user)
                 || Permissions::canAccessPort($portStp->port_id, $user));
     }
 }

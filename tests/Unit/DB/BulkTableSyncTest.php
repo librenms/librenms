@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\DB;
 
 use Illuminate\Database\Connection;
@@ -68,7 +70,7 @@ final class BulkTableSyncTest extends TestCase
         }
         $this->sync()->sync($rows);
         $this->sync(2)->sync($rows);
-        $rows = array_map(fn ($row) => array_replace($row, ['value' => 'second']), $rows);
+        $rows = array_map(fn (array $row): array => array_replace($row, ['value' => 'second']), $rows);
         $counts = $this->sync()->sync($rows);
 
         $this->assertSame(3, $counts['updated']);
@@ -123,7 +125,7 @@ final class BulkTableSyncTest extends TestCase
         $row = ['name' => 'a', 'group' => 'g', 'value' => 'known', 'score' => 42];
         $this->sync()->sync([$row], '2026-01-01 00:00:00');
         $counts = $this->sync()->sync([array_replace($row, ['value' => null])], '2026-01-02 00:00:00',
-            fn ($new, $old) => array_replace($new, ['value' => $old['value'], 'scope' => 2]));
+            fn ($new, $old): array => array_replace($new, ['value' => $old['value'], 'scope' => 2]));
 
         $entry = $this->db->table('entries')->sole();
         $this->assertSame(1, $counts['unchanged']);
@@ -145,7 +147,7 @@ final class BulkTableSyncTest extends TestCase
         $this->assertCount(6, $this->db->getQueryLog()); // three matching reads and three inserts
         $this->db->flushQueryLog();
 
-        $rows = array_map(fn ($row) => array_replace($row, ['value' => $row['name'], 'score' => $row['score'] + 1]), $rows);
+        $rows = array_map(fn ($row): array => array_replace($row, ['value' => $row['name'], 'score' => $row['score'] + 1]), $rows);
         $counts = $this->sync()->sync($rows);
         $this->assertSame(2005, $counts['updated']);
         $this->assertCount(6, $this->db->getQueryLog());

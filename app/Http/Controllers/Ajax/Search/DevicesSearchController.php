@@ -48,7 +48,7 @@ class DevicesSearchController extends GroupedSearchController
             ->limit($limit)
             ->get();
 
-        $results = $devices->map(fn (Device $device) => [
+        $results = $devices->map(fn (Device $device): array => [
             'name' => $device->display,
             'subtitle' => implode(' · ', array_filter([
                 LibrenmsConfig::getOsSetting($device->os, 'text'),

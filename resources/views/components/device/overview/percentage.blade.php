@@ -1,6 +1,5 @@
 @if($graphType)
-<x-popup {{ $attributes->class(['tw:block tw:w-full']) }} target-class="tw:block tw:w-full">
-    <a href="{{ $graphUrl }}" class="tw:block tw:w-full tw:text-inherit! tw:no-underline!">
+<a href="{{ $graphUrl }}" {{ $attributes->class(['tw:block tw:w-full tw:text-inherit! tw:no-underline!']) }}@if($popupData) data-graph-popup="{{ $popupData }}"@endif>
 @endif
 <div @if($graphType) class="tw:flex tw:w-full tw:min-w-0 tw:flex-col tw:gap-1" @else {{ $attributes->class(['tw:flex tw:w-full tw:min-w-0 tw:flex-col tw:gap-1']) }} @endif>
     <div
@@ -24,12 +23,5 @@
     </div>
 </div>
 @if($graphType)
-    </a>
-    @if($graphTitle)
-        <x-slot name="title">{{ $graphTitle }}</x-slot>
-    @endif
-    <x-slot name="body">
-        <x-graph-row loading="lazy" :type="$graphType" :vars="$graphVars"></x-graph-row>
-    </x-slot>
-</x-popup>
+</a>
 @endif

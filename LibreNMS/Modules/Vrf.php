@@ -61,6 +61,9 @@ class Vrf implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -72,7 +75,7 @@ class Vrf implements Module
     public function discover(OS $os): void
     {
         $this->answers = [];
-        $this->syncVrfs($os, fn () => $os->discoverVrfs(), true);
+        $this->syncVrfs($os, fn (): Collection => $os->discoverVrfs(), true);
     }
 
     /**
@@ -87,7 +90,7 @@ class Vrf implements Module
             return;
         }
 
-        $this->syncVrfs($os, fn () => $os instanceof VrfPolling ? $os->pollVrfs($os->getDevice()->vrfs) : $os->discoverVrfs(), false);
+        $this->syncVrfs($os, fn (): Collection => $os instanceof VrfPolling ? $os->pollVrfs($os->getDevice()->vrfs) : $os->discoverVrfs(), false);
     }
 
     /**
@@ -116,7 +119,7 @@ class Vrf implements Module
         $ifIndexes = $device->ports()->where('ifVrf', '!=', 0)->orderBy('ifIndex')->get(['ifVrf', 'ifIndex'])->groupBy('ifVrf');
 
         return [
-            'vrfs' => $device->vrfs()->orderBy('vrf_oid')->get()->map(fn (VrfModel $vrf) => $vrf->makeHidden(['vrf_id', 'device_id', 'context_failures', 'context_enabled', 'context_manual', 'vrf_manual'])->toArray() + [
+            'vrfs' => $device->vrfs()->orderBy('vrf_oid')->get()->map(fn (VrfModel $vrf): array => $vrf->makeHidden(['vrf_id', 'device_id', 'context_failures', 'context_enabled', 'context_manual', 'vrf_manual'])->toArray() + [
                 'ifIndices' => $ifIndexes->has($vrf->vrf_id) ? $ifIndexes->get($vrf->vrf_id)->pluck('ifIndex')->implode(',') : null,
             ])->all(),
         ];
@@ -132,7 +135,7 @@ class Vrf implements Module
     {
         $device = $os->getDevice();
         // copies, VrfPolling gets the saved VRFs and may return them changed
-        $existing = $device->vrfs->map(fn (VrfModel $vrf) => clone $vrf)->keyBy->getCompositeKey();
+        $existing = $device->vrfs->map(fn (VrfModel $vrf): VrfModel => clone $vrf)->keyBy->getCompositeKey();
         $manual = $existing->where('context_manual', true);
 
         try {
@@ -143,7 +146,7 @@ class Vrf implements Module
             return;
         }
 
-        $vrfs = $vrfs->filter(fn (VrfModel $vrf) => $vrf->vrf_oid !== null && $vrf->vrf_oid !== '' && $vrf->vrf_name && ! $vrf->vrf_manual)
+        $vrfs = $vrfs->filter(fn (VrfModel $vrf): bool => $vrf->vrf_oid !== null && $vrf->vrf_oid !== '' && $vrf->vrf_name && ! $vrf->vrf_manual)
             ->map(function (VrfModel $vrf): VrfModel {
                 if ($vrf->context_manual) {
                     $vrf->context_name = null; // VrfPolling hands back the saved VRFs, contexts users set are added below
@@ -181,6 +184,9 @@ class Vrf implements Module
     private function updateContextStatus(VrfModel $vrf, ?VrfModel $existing, bool $checkContexts): void
     {
         if ($vrf->context_name === null) {
+            if (! $vrf->context_manual) {
+                $vrf->context_name = null;
+            }
             $vrf->context_verified = false;
             $vrf->context_failures = 0;
 
@@ -188,7 +194,7 @@ class Vrf implements Module
         }
 
         $enabled = $existing->context_enabled ?? true;
-        $changed = $existing === null || $existing->context_name !== $vrf->context_name;
+        $changed = ! $existing instanceof VrfModel || $existing->context_name !== $vrf->context_name;
 
         if (! $checkContexts || ! $enabled) {
             if ($changed) {
@@ -227,15 +233,15 @@ class Vrf implements Module
     {
         foreach ($manual as $existing) {
             $context = (string) $existing->context_name;
-            if ($vrfs->contains(fn (VrfModel $vrf) => $vrf->context_name === $context)) {
+            if ($vrfs->contains(fn (VrfModel $vrf): bool => $vrf->context_name === $context)) {
                 Log::debug("Ignoring context $context, the device maps it");
                 continue;
             }
 
-            $sameName = fn (VrfModel $vrf) => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) == 0;
+            $sameName = fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, (string) $existing->vrf_name) === 0;
             $vrf = $existing->vrf_manual
                 ? $vrfs->first($sameName)
-                : ($vrfs->first(fn (VrfModel $vrf) => $vrf->vrf_oid === $existing->vrf_oid && $sameName($vrf))
+                : ($vrfs->first(fn (VrfModel $vrf): bool => $vrf->vrf_oid === $existing->vrf_oid && $sameName($vrf))
                     ?? $vrfs->first($sameName)
                     ?? $vrfs->firstWhere('vrf_oid', $existing->vrf_oid));
 
@@ -285,7 +291,7 @@ class Vrf implements Module
      */
     private function syncPorts(Device $device, Collection $members): void
     {
-        $members->each(fn (Port $port) => $port->isDirty('ifVrf') && $port->save());
+        $members->each(fn (Port $port): bool => $port->isDirty('ifVrf') && $port->save());
 
         $device->ports()->where('ifVrf', '!=', 0)->whereNotIn('port_id', $members->pluck('port_id'))->get()
             ->each(function (Port $port): void {

@@ -40,11 +40,11 @@ class IRCBot
 
     private $user;
 
-    private $last_activity = 0;
+    private int $last_activity = 0;
 
-    private $data = '';
+    private string $data = '';
 
-    private $authd = [];
+    private array $authd = [];
 
     private $debug = false;
 
@@ -52,17 +52,20 @@ class IRCBot
 
     private $port = '';
 
-    private $ssl = false;
+    private bool $ssl = false;
 
     private $pass = '';
 
     private $nick = 'LibreNMS';
 
-    private $tempnick = null;
+    private ?string $tempnick = null;
 
     private $chan = [];
 
-    private $commands = [
+    /**
+     * @var string[]
+     */
+    private array $commands = [
         'auth',
         'quit',
         'listdevices',
@@ -77,25 +80,25 @@ class IRCBot
         'join',
     ];
 
-    private $command = '';
+    private string|array $command = '';
 
-    private $external = [];
+    private array $external = [];
 
-    private $tick = 62500;
+    private int $tick = 62500;
 
-    private $j = 0;
+    private int $j = 0;
 
-    private $socket = [];
+    private array $socket = [];
 
-    private $floodcount = 0;
+    private int $floodcount = 0;
 
     private $max_retry = 5;
 
-    private $nickwait;
+    private int $nickwait;
 
-    private $buff;
+    private ?array $buff = null;
 
-    private $tokens;
+    private ?array $tokens = null;
 
     public function __construct()
     {
@@ -137,7 +140,7 @@ class IRCBot
 
     //end __construct()
 
-    private function loadExternal()
+    private function loadExternal(): bool
     {
         if (! $this->config['irc_external']) {
             return true;
@@ -222,7 +225,7 @@ class IRCBot
 
     //end init()
 
-    private function connectAlert()
+    private function connectAlert(): bool
     {
         $container_dir = '/data';
         if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
@@ -250,7 +253,7 @@ class IRCBot
 
     //end connect_alert()
 
-    private function read($buff)
+    private function read(string $buff): string|false
     {
         $r = fread($this->socket[$buff], 8192);
         $this->buff[$buff] .= $r;
@@ -277,7 +280,7 @@ class IRCBot
     private function alertData()
     {
         if (($alert = $this->read('alert')) !== false) {
-            $alert = json_decode((string) $alert, true);
+            $alert = json_decode($alert, true);
             if (! is_array($alert)) {
                 return false;
             }
@@ -319,7 +322,10 @@ class IRCBot
 
     //end alertData()
 
-    private function sendAlert($sendto, $severity, $alert)
+    /**
+     * @param  array<string, mixed>  $alert
+     */
+    private function sendAlert($sendto, string|array $severity, array $alert): void
     {
         $sendto = explode(' ', (string) $sendto)[0];
         $this->ircRaw('PRIVMSG ' . $sendto . ' :' . $severity . trim((string) $alert['title']));
@@ -338,7 +344,7 @@ class IRCBot
             $line = strip_tags((string) $line);
 
             // We don't need to repeat the title
-            if (trim($line) != trim((string) $alert['title'])) {
+            if (trim($line) !== trim((string) $alert['title'])) {
                 $this->log("Sending alert $line");
                 if ($this->config['irc_floodlimit'] > 100) {
                     $this->floodcount += strlen($line);
@@ -363,13 +369,13 @@ class IRCBot
         if (($data = $this->read('irc')) !== false) {
             $this->last_activity = time();
             $this->data = $data;
-            $ex = explode(' ', (string) $this->data);
+            $ex = explode(' ', $this->data);
             if ($ex[0] == 'PING') {
                 return $this->ircRaw('PONG ' . $ex[1]);
             }
 
             if ($ex[1] == 376 || $ex[1] == 422 || ($ex[1] == 'MODE' && $ex[2] == $this->nick)) {
-                if ($this->j == 2) {
+                if ($this->j === 2) {
                     $this->joinChan();
                     $this->j = 0;
                 }
@@ -435,7 +441,7 @@ class IRCBot
 
     //end getData()
 
-    private function joinChan($chan = false)
+    private function joinChan($chan = false): bool
     {
         if ($chan) {
             $this->chan[] = $chan;
@@ -450,17 +456,17 @@ class IRCBot
 
     //end joinChan()
 
-    private function handleCommand()
+    private function handleCommand(): bool
     {
         $this->command = str_replace(':.', '', $this->command);
-        $tmp = explode(':.' . $this->command . ' ', (string) $this->data);
+        $tmp = explode(':.' . $this->command . ' ', $this->data);
         $this->user = $this->getAuthdUser();
         $this->log('isAuthd-1? ' . $this->isAuthd());
         if (! $this->isAuthd() && (isset($this->config['irc_auth']))) {
             $this->hostAuth();
         }
         $this->log('isAuthd-2? ' . $this->isAuthd());
-        if ($this->isAuthd() || trim($this->command) == 'auth') {
+        if ($this->isAuthd() || trim($this->command) === 'auth') {
             $this->proceedCommand(str_replace("\n", '', trim($this->command)), trim($tmp[1]));
         }
 
@@ -471,15 +477,16 @@ class IRCBot
 
     //end handleCommand()
 
-    private function proceedCommand($command, $params)
+    private function proceedCommand(string $command, string $params)
     {
-        $command = strtolower((string) $command);
+        $command = strtolower($command);
         if (in_array($command, $this->commands)) {
             $this->chkdb();
             $this->log($command . " ( '" . $params . "' )");
 
             return $this->{'_' . $command}($params);
-        } elseif ($this->external[$command]) {
+        }
+        if ($this->external[$command]) {
             $this->chkdb();
             $this->log($command . " ( '" . $params . "' ) [Ext]");
 
@@ -491,18 +498,18 @@ class IRCBot
 
     //end proceedCommand()
 
-    private function respond($msg)
+    private function respond($msg): int|false
     {
-        $chan = $this->getChan($this->data);
+        $chan = $this->getChan();
 
-        return $this->sendMessage($msg, strstr((string) $chan, '#') ? $chan : $this->getUser($this->data));
+        return $this->sendMessage($msg, strstr($chan, '#') ? $chan : $this->getUser($this->data));
     }
 
     //end respond()
 
-    private function getChan($param)
+    private function getChan(): string
     {
-        $data = explode('PRIVMSG ', (string) $this->data, 3);
+        $data = explode('PRIVMSG ', $this->data, 3);
         $data = explode(' ', $data[1], 2);
 
         return $data[0];
@@ -510,25 +517,25 @@ class IRCBot
 
     //end getChan()
 
-    private function getUser($param)
+    private function getUser(string $param): string
     {
-        $arrData = explode('!', (string) $param, 2);
+        $arrData = explode('!', $param, 2);
 
         return str_replace(':', '', $arrData[0]);
     }
 
     //end getUser()
 
-    private function getUserHost($param)
+    private function getUserHost(string $param): string
     {
-        $arrData = explode(' ', (string) $param, 2);
+        $arrData = explode(' ', $param, 2);
 
         return str_replace(':', '', $arrData[0]);
     }
 
     //end getUserHost()
 
-    private function connect($try = 0)
+    private function connect(int|float $try = 0)
     {
         if ($try > $this->max_retry) {
             $this->log('Failed too many connection attempts, aborting');
@@ -566,16 +573,15 @@ class IRCBot
             }
 
             return $this->connect($try + 1);
-        } else {
-            stream_set_blocking($this->socket['irc'], false);
-
-            return true;
         }
+        stream_set_blocking($this->socket['irc'], false);
+
+        return true;
     }
 
     //end connect()
 
-    private function doAuth()
+    private function doAuth(): bool
     {
         if ($this->ircRaw('USER ' . $this->nick . ' 0 ' . $this->nick . ' :' . $this->nick) && $this->ircRaw('NICK ' . $this->nick)) {
             return true;
@@ -586,18 +592,18 @@ class IRCBot
 
     //end doAuth()
 
-    private function sendMessage($message, $chan)
+    private function sendMessage($message, string $chan): int|false
     {
         if ($this->debug) {
-            $this->log("Sending 'PRIVMSG " . trim((string) $chan) . ' :' . trim((string) $message) . "'");
+            $this->log("Sending 'PRIVMSG " . trim($chan) . ' :' . trim((string) $message) . "'");
         }
 
-        return $this->ircRaw('PRIVMSG ' . trim((string) $chan) . ' :' . trim((string) $message));
+        return $this->ircRaw('PRIVMSG ' . trim($chan) . ' :' . trim((string) $message));
     }
 
     //end sendMessage()
 
-    private function log($msg)
+    private function log($msg): bool
     {
         $log = '[' . date('r') . '] IRCbot ' . trim((string) $msg) . "\n";
         echo $log;
@@ -625,15 +631,15 @@ class IRCBot
 
     //end chkdb()
 
-    private function isAuthd()
+    private function isAuthd(): bool
     {
         if ($this->user['expire'] >= time()) {
             $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
 
             return true;
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     //end isAuthd()
@@ -645,7 +651,7 @@ class IRCBot
 
     //end getAuthUser()
 
-    private function hostAuth()
+    private function hostAuth(): bool
     {
         $this->log('HostAuth');
         foreach ($this->config['irc_auth'] as $nms_user => $hosts) {
@@ -654,7 +660,7 @@ class IRCBot
                 if ($this->debug) {
                     $this->log("HostAuth on irc matching $host to " . $this->getUserHost($this->data));
                 }
-                if (preg_match("/$host/", (string) $this->getUserHost($this->data))) {
+                if (preg_match("/$host/", $this->getUserHost($this->data))) {
                     $user = User::firstWhere('username', $nms_user);
                     $this->user['user'] = $user;
                     $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
@@ -672,45 +678,44 @@ class IRCBot
 
     //end hostAuth
 
-    private function ircRaw($params)
+    private function ircRaw(string $params): int|false
     {
         return fwrite($this->socket['irc'], $params . "\r\n");
     }
 
     //end irc_raw()
 
-    private function _auth($params)
+    private function _auth($params): int|false
     {
         $params = explode(' ', (string) $params, 2);
-        if (strlen($params[0]) == 64) {
+        if (strlen($params[0]) === 64) {
             $stored = $this->tokens[$this->getUser($this->data)] ?? '';
             if (is_string($stored) && hash_equals($stored, $params[0])) {
                 $this->user['expire'] = (time() + ($this->config['irc_authtime'] * 3600));
 
                 return $this->respond('Authenticated.');
-            } else {
-                return $this->respond('Nope.');
+            }
+
+            return $this->respond('Nope.');
+        }
+        $user = User::firstWhere('username', $params[0]);
+        if ($user && $user->email && $user->username == $params[0]) {
+            $token = hash('gost', openssl_random_pseudo_bytes(1024));
+            $this->tokens[$this->getUser($this->data)] = $token;
+            $this->user['user'] = $user;
+            if ($this->debug) {
+                $this->log("Auth for '" . $params[0] . "', ID: '" . $user->user_id . "', Token: '" . $token . "', Mail: '" . $user->email . "'");
+            }
+
+            try {
+                Mail::send($user->email, 'LibreNMS IRC-Bot Authtoken', "Your Authtoken for the IRC-Bot:\r\n\r\n" . $token . "\r\n\r\n");
+
+                return $this->respond('Token sent!');
+            } catch (\Exception $e) {
+                return $this->respond('Sorry, seems like mail doesnt like us. ' . $e->getMessage());
             }
         } else {
-            $user = User::firstWhere('username', $params[0]);
-            if ($user && $user->email && $user->username == $params[0]) {
-                $token = hash('gost', openssl_random_pseudo_bytes(1024));
-                $this->tokens[$this->getUser($this->data)] = $token;
-                $this->user['user'] = $user;
-                if ($this->debug) {
-                    $this->log("Auth for '" . $params[0] . "', ID: '" . $user->user_id . "', Token: '" . $token . "', Mail: '" . $user->email . "'");
-                }
-
-                try {
-                    Mail::send($user->email, 'LibreNMS IRC-Bot Authtoken', "Your Authtoken for the IRC-Bot:\r\n\r\n" . $token . "\r\n\r\n");
-
-                    return $this->respond('Token sent!');
-                } catch (\Exception $e) {
-                    return $this->respond('Sorry, seems like mail doesnt like us. ' . $e->getMessage());
-                }
-            } else {
-                return $this->respond('Who are you again?');
-            }
+            return $this->respond('Who are you again?');
         }//end if
     }
 
@@ -738,31 +743,31 @@ class IRCBot
 
     //end _reload()
 
-    private function _join($params)
+    private function _join($params): bool|int
     {
         if ($this->user['user']->can('irc.join')) {
             return $this->joinChan($params);
-        } else {
-            return $this->respond('Permission denied.');
         }
+
+        return $this->respond('Permission denied.');
     }
 
     //end _join()
 
-    private function _quit($params)
+    private function _quit()
     {
         if ($this->user['user']->can('irc.quit')) {
             $this->ircRaw('QUIT :Requested');
 
             return exit;
-        } else {
-            return $this->respond('Permission denied.');
         }
+
+        return $this->respond('Permission denied.');
     }
 
     //end _quit()
 
-    private function _help($params)
+    private function _help(): int|false
     {
         $msg = implode(', ', $this->commands);
         if (count($this->external) > 0) {
@@ -774,10 +779,9 @@ class IRCBot
 
     //end _help()
 
-    private function _version($params)
+    private function _version(): int|false
     {
         $version = Version::get();
-
         $msg = $this->config['project_name'] . ', Version: ' . $version->name() . ', DB schema: ' . $version->databaseMigrationCount() . ', PHP: ' . PHP_VERSION;
 
         return $this->respond($msg);
@@ -785,7 +789,7 @@ class IRCBot
 
     //end _version()
 
-    private function _log($params)
+    private function _log($params): bool
     {
         $num = 1;
         $hostname = '';
@@ -806,11 +810,11 @@ class IRCBot
             $response .= $this->_color($device->display, null, null, 'bold') . ' ';
             if ($this->config['irc_alert_utf8']) {
                 if (preg_match('/critical alert/', (string) $logline->message)) {
-                    $response .= preg_replace('/critical alert/', (string) $this->_color('critical alert', 'red'), (string) $logline->message) . ' ';
+                    $response .= preg_replace('/critical alert/', $this->_color('critical alert', 'red'), (string) $logline->message) . ' ';
                 } elseif (preg_match('/warning alert/', (string) $logline->message)) {
-                    $response .= preg_replace('/warning alert/', (string) $this->_color('warning alert', 'yellow'), (string) $logline->message) . ' ';
+                    $response .= preg_replace('/warning alert/', $this->_color('warning alert', 'yellow'), (string) $logline->message) . ' ';
                 } elseif (preg_match('/recovery/', (string) $logline->message)) {
-                    $response .= preg_replace('/recovery/', (string) $this->_color('recovery', 'green'), (string) $logline->message) . ' ';
+                    $response .= preg_replace('/recovery/', $this->_color('recovery', 'green'), (string) $logline->message) . ' ';
                 } else {
                     $response .= $logline->message . ' ';
                 }
@@ -842,11 +846,10 @@ class IRCBot
 
     //end _log()
 
-    private function _down($params)
+    private function _down(): int|false
     {
         $devices = Device::hasAccess($this->user['user'])->isDown()
             ->select(['device_id', 'display'])->get();
-
         $msg = $devices->pluck('display')->implode(', ');
 
         return $this->respond($msg ?: 'Nothing to show :)');
@@ -854,7 +857,7 @@ class IRCBot
 
     //end _down()
 
-    private function _device($params)
+    private function _device($params): int|false
     {
         $params = explode(' ', (string) $params);
         $hostname = $params[0];
@@ -872,7 +875,7 @@ class IRCBot
 
     //end _device()
 
-    private function _port($params)
+    private function _port($params): int|false
     {
         $params = explode(' ', (string) $params);
         $hostname = $params[0];
@@ -901,10 +904,9 @@ class IRCBot
 
     //end _port()
 
-    private function _listdevices($params)
+    private function _listdevices(): int|false
     {
         $devices = Device::hasAccess($this->user['user'])->pluck('hostname');
-
         $msg = $devices->implode(', ');
 
         return $this->respond($msg ?: 'Nothing to show..?');
@@ -912,7 +914,7 @@ class IRCBot
 
     //end _listdevices()
 
-    private function _status($params)
+    private function _status($params): int|false
     {
         $params = explode(' ', (string) $params);
         $statustype = $params[0];
@@ -995,7 +997,7 @@ class IRCBot
 
     //end _status()
 
-    private function _color($text, $fg_color, $bg_color = null, $other = null)
+    private function _color($text, ?string $fg_color, ?string $bg_color = null, $other = null): string
     {
         $colors = [
             'white' => '00',
@@ -1042,9 +1044,9 @@ class IRCBot
 
     // end _color
 
-    private function _html2irc($string)
+    private function _html2irc(string $string): ?string
     {
-        $string = urldecode((string) $string);
+        $string = urldecode($string);
         $string = preg_replace('#<b>#i', chr(2), $string);
         $string = preg_replace('#</b>#i', chr(2), (string) $string);
         $string = preg_replace('#<i>#i', chr(22), (string) $string);

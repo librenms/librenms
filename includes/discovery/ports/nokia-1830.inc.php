@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Nokia 1830 PSS/PSD Ports Discovery
  *

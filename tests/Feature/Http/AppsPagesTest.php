@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\Rrd;
@@ -75,7 +77,7 @@ final class AppsPagesTest extends TestCase
 
         $this->get(route('apps.index', ['app' => 'drbd', 'instance' => 'alpha']))
             ->assertOk()
-            ->assertViewHas('applications', fn ($applications) => $applications->modelKeys() === [$visible->app_id]);
+            ->assertViewHas('applications', fn ($applications): bool => $applications->modelKeys() === [$visible->app_id]);
 
         $this->get(route('apps.index', ['app' => 'apache']))
             ->assertOk()
@@ -184,7 +186,7 @@ final class AppsPagesTest extends TestCase
         $ceph = Application::factory()->for($device)->create(['app_type' => 'ceph']);
         $shoutcast = Application::factory()->for($device)->create(['app_type' => 'shoutcast']);
         $other = $shoutcast->app_id . '0';
-        Rrd::partialMock()->shouldReceive('getRrdFiles')->andReturnUsing(fn (string $hostname, array $prefix) => match ($prefix[1] . '-' . ($prefix[3] ?? '')) {
+        Rrd::partialMock()->shouldReceive('getRrdFiles')->andReturnUsing(fn (string $hostname, array $prefix): array => match ($prefix[1] . '-' . ($prefix[3] ?? '')) {
             'ceph-pool' => ["host-pool-a/app-ceph-$ceph->app_id-pool-rbd.rrd"],
             'shoutcast-' => [
                 "host-pool-a/app-shoutcast-$shoutcast->app_id-radio-one.example_8000.rrd",

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\RRD\Backend;
 
 use App\Facades\LibrenmsConfig;
@@ -214,7 +216,7 @@ abstract class BackendContractTestCase extends TestCase
             $this->create(RrdPath::make('host1', $file));
         }
 
-        $files = array_map(fn (RrdPath $path) => $path->relativePath(), $this->backend->list('host1', 'port'));
+        $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $this->backend->list('host1', 'port'));
         sort($files);
 
         $this->assertSame(['host1/port-id1.rrd', 'host1/port-id2.rrd'], $files);
@@ -264,7 +266,7 @@ abstract class BackendContractTestCase extends TestCase
         $this->assertSame(['first', 'second'], array_keys($export));
         $this->assertSame(array_keys($export['first']), array_keys($export['second']));
         // rows are at the end of their interval
-        $this->assertSame([$start + 300 => 10.0, $start + 600 => 20.0, $start + 900 => 30.0], array_filter($export['first'], fn (?float $value) => $value !== null));
+        $this->assertSame([$start + 300 => 10.0, $start + 600 => 20.0, $start + 900 => 30.0], array_filter($export['first'], fn (?float $value): bool => $value !== null));
         $this->assertContains(null, $export['second'], 'unknown values are null');
     }
 

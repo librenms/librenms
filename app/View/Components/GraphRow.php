@@ -17,14 +17,7 @@ class GraphRow extends Component
     /**
      * Create a new component instance.
      *
-     * @param  string  $type
-     * @param  string|null  $title
-     * @param  string  $loading
-     * @param  string  $aspect
      * @param  int|string  $columns  Either a number or 'responsive' aka auto columns
-     * @param  array  $graphs
-     * @param  Port|int|null  $port
-     * @param  Device|int|null  $device
      */
     public function __construct(
         public string $type = '',
@@ -59,7 +52,7 @@ class GraphRow extends Component
         $max = max(array_column($this->graphs, 'width') + [0]);
 
         if (! $max) {
-            $max = $this->aspect == 'wide' ? Graph::DEFAULT_WIDE_WIDTH : Graph::DEFAULT_NORMAL_WIDTH;
+            $max = $this->aspect === 'wide' ? Graph::DEFAULT_WIDE_WIDTH : Graph::DEFAULT_NORMAL_WIDTH;
         }
 
         // width * columns, unless there is less graphs than columns

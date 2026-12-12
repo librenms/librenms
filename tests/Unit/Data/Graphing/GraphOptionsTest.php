@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data\Graphing;
 
 use App\Data\Graphing\GraphOptions;

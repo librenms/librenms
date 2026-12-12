@@ -1,4 +1,8 @@
 os: fortiadc
+nvd:
+    vendor: fortinet
+    product: fortiadc
+    part: a
 text: 'Fortinet Application Deliver Controller'
 type: loadbalancer
 icon: fortinet

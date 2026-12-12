@@ -83,6 +83,24 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 mib_dir: juniper
 ```
 
+`nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
+up known CVEs for a device's version. See
+[CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
+feature. Set it only when the OS corresponds to a product in the
+[NVD CPE dictionary](https://nvd.nist.gov/products/cpe/search); omit it
+otherwise and the OS is not scanned. `vendor` and `product` must match
+the CPE exactly. `part` is optional and defaults to `o` (operating
+system); use `a` for an application or `h` for hardware. Check the
+part NVD actually uses rather than assuming: NVD sometimes files a
+network OS under `a` (for example IP Infusion OcNOS is
+`cpe:2.3:a:ipinfusion:ocnos`), and the wrong part matches no records.
+
+```yaml
+nvd:
+    vendor: cisco
+    product: ios
+```
+
 Do not set modules to `false` in the OS definition. That is what discovery is for.
 Discovery dynamically tests whether the device supports each module. Only use
 `discovery_modules` or `poller_modules` to enable optional modules that are disabled
@@ -149,6 +167,17 @@ collection, use `LibreNMS/OS/<os>.php`.
 - `features` the features of the device, for example a list of the
   enabled software features.
 - `serial` the main serial number of the device.
+
+##### ENTITY-MIB fallback
+
+If `version`, `serial` or `hardware` are empty and not defined in the OS
+discovery YAML, they are filled from the ENTITY-MIB chassis entry
+(`entPhysicalSoftwareRev`, `entPhysicalSerialNum`, `entPhysicalModelName`).
+This needs the `entity-physical` discovery module enabled.
+
+Only add these OIDs to your OS if the chassis values are wrong or need a
+regex. Override `discoverEntityMibOS()` in your OS class to change or
+disable the fallback.
 
 ##### Yaml based OS discovery
 

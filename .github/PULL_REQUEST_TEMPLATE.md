@@ -1,16 +1,10 @@
-Please give a short description what your pull request is for
+### What and why
 
-DO NOT DELETE THE UNDERLYING TEXT
+<!-- The problem, and how this change fixes it, in your own words. -->
 
-#### Please note
+Discussion or issue (if the [contribution guidelines](https://docs.librenms.org/Developing/Code-Guidelines/) require one): #
 
-> Please read this information carefully. Pull requests may be closed without explanation 
-> due to influx of low quality LLM generated pull requests.
-> You can run `./lnms dev:check` to check your code before submitting.
-
-- [ ] Have you followed our [code guidelines?](https://docs.librenms.org/Developing/Code-Guidelines/)
-- [ ] If my Pull Request does some changes/fixes/enhancements in the WebUI, I have inserted a screenshot of it.
-- [ ] If my Pull Request makes discovery/polling/yaml changes, I have added/updated [test data](https://docs.librenms.org/Developing/os/Test-Units/).
+- [ ] I followed the [contribution guidelines](https://docs.librenms.org/Developing/Code-Guidelines/) and wrote or fully reviewed every line.
 
 #### Testers
 

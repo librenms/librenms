@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'affects_availability' => 'Affects availability',
     'methods' => [

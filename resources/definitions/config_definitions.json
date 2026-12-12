@@ -1577,6 +1577,10 @@
             "default": false,
             "type": "boolean"
         },
+        "datastore.descriptive_labels": {
+            "default": true,
+            "type": "boolean"
+        },
         "dateformat.byminute": {
             "default": "Y-m-d H:i",
             "type": "text"
@@ -1839,6 +1843,13 @@
         },
         "discovery_modules.ports-stack": {
             "order": 250,
+            "group": "discovery",
+            "section": "discovery_modules",
+            "default": true,
+            "type": "boolean"
+        },
+        "discovery_modules.ports-poe": {
+            "order": 251,
             "group": "discovery",
             "section": "discovery_modules",
             "default": true,
@@ -5465,6 +5476,27 @@
             "section": "mac_oui",
             "order": 0,
             "type": "boolean"
+        },
+        "nvd.enabled": {
+            "default": false,
+            "group": "external",
+            "section": "nvd",
+            "order": 0,
+            "type": "boolean"
+        },
+        "nvd.api_key": {
+            "default": "",
+            "group": "external",
+            "section": "nvd",
+            "order": 1,
+            "type": "password"
+        },
+        "nvd.base_url": {
+            "default": "https://services.nvd.nist.gov/rest/json",
+            "group": "external",
+            "section": "nvd",
+            "order": 2,
+            "type": "text"
         },
         "mib_dir": {
             "type": "directory"
