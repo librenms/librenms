@@ -121,8 +121,8 @@ class SocialiteController extends Controller
             $this->setRolesFromClaim($provider, $user);
 
             return redirect()->intended();
-        } catch (AuthenticationException $e) {
-            toast()->error($e->getMessage());
+        } catch (AuthenticationException $authenticationException) {
+            toast()->error($authenticationException->getMessage());
 
             return redirect()->route('login')->with('block_auto_redirect', true);
         }

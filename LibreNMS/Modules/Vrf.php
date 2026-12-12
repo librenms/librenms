@@ -140,8 +140,8 @@ class Vrf implements Module
 
         try {
             $vrfs = $fetch();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, VRFs were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, VRFs were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -172,8 +172,8 @@ class Vrf implements Module
 
         try {
             $this->syncPorts($device, $os->discoverVrfPorts($synced));
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, VRF interfaces were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, VRF interfaces were not updated: ' . $snmpConnectionException->getMessage());
         }
     }
 

@@ -18,7 +18,7 @@ use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\GraphFactory;
-use App\Http\Resources\Api\V0\DeviceResource as DeviceResource;
+use App\Http\Resources\Api\V0\DeviceResource;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
@@ -171,8 +171,8 @@ function api_get_graph(Request $request, array $additional = []): JsonResponse|I
         }
 
         return response($image->data, 200, ['Content-Type' => $image->mediaType()]);
-    } catch (GraphException $e) {
-        return api_error($e->httpStatus(), $e->getMessage());
+    } catch (GraphException $graphException) {
+        return api_error($graphException->httpStatus(), $graphException->getMessage());
     }
 }
 
@@ -1496,9 +1496,9 @@ function add_edit_alert_template(Request $request)
         Blade::render($vars['template'], $test_data);
         Blade::render($vars['title'], $test_data);
         Blade::render($vars['title_rec'], $test_data);
-    } catch (Exception $e) {
+    } catch (Exception $exception) {
         $message = 'Template failed to be parsed, please check the syntax. ';
-        $message .= $e->getMessage();
+        $message .= $exception->getMessage();
 
         return api_error(400, $message);
     }

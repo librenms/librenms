@@ -44,9 +44,9 @@ class AuthTestCommand extends LnmsCommand
 
         try {
             $success = $this->authenticateLegacy($username, $password);
-        } catch (Throwable $e) {
-            report($e);
-            $this->error('Error: ' . $e::class . ': ' . $e->getMessage());
+        } catch (Throwable $throwable) {
+            report($throwable);
+            $this->error('Error: ' . $throwable::class . ': ' . $throwable->getMessage());
             $success = false;
         }
 

@@ -72,8 +72,8 @@ class PluginManager implements PluginManagerInterface
 
                 return true;
             }
-        } catch (Exception $e) {
-            Log::error("Error when loading hook $implementationClass of type $hookType for $pluginName: " . $e->getMessage());
+        } catch (Exception $exception) {
+            Log::error("Error when loading hook $implementationClass of type $hookType for $pluginName: " . $exception->getMessage());
         }
 
         return false;
@@ -164,8 +164,8 @@ class PluginManager implements PluginManagerInterface
         try {
             $valid = array_keys($this->validPlugins);
             Plugin::versionTwo()->whereNotIn('plugin_name', $valid)->get()->each->delete();
-        } catch (QueryException $qe) {
-            Log::error('Failed to clean up plugins: ' . $qe->getMessage());
+        } catch (QueryException $queryException) {
+            Log::error('Failed to clean up plugins: ' . $queryException->getMessage());
         }
     }
 

@@ -90,8 +90,8 @@ final class IpmiPollingMethod extends PollingMethod
 
         try {
             return ProbeResult::success(['sdr' => $ipmi->sdr()]);
-        } catch (IpmiConnectionFailed $e) {
-            return ProbeResult::failure(errorMessage: $e->getMessage());
+        } catch (IpmiConnectionFailed $ipmiConnectionFailed) {
+            return ProbeResult::failure(errorMessage: $ipmiConnectionFailed->getMessage());
         }
     }
 

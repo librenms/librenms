@@ -44,7 +44,8 @@ use LibreNMS\Util\Url;
 #[ObservedBy([DeviceObserver::class])]
 class Device extends BaseModel
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
 
     public $timestamps = false;
     protected $primaryKey = 'device_id';

@@ -21,7 +21,10 @@ use LibreNMS\Util\ModuleList;
 
 class DispatchPollingWork implements ShouldQueue, ShouldBeUniqueUntilProcessing
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /** seconds between dispatcher runs, keep in sync with the schedule in routes/console.php */
     public const INTERVAL = 10;

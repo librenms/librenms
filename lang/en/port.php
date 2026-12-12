@@ -65,7 +65,7 @@ return [
         'selected_polling_help' => 'Only fetch statistics for ports that are up. Ports that are down or admin down are skipped, which speeds up polling devices with many unused ports.',
         'settings_updated' => 'Port settings updated',
         'rrd_tune' => 'RRD tune',
-        'rrd_tune_help' => 'Set the maximum of each port\'s RRD files to the port speed, which removes impossible spikes from graphs. Individual ports can be changed in the table.',
+        'rrd_tune_help' => "Set the maximum of each port's RRD files to the port speed, which removes impossible spikes from graphs. Individual ports can be changed in the table.",
         'rrd_tune_port_override' => 'This port is set differently than the device setting',
         'module_disabled' => 'The ports polling module is disabled for this device, no ports will be polled.',
         'summary' => 'Port polling summary',

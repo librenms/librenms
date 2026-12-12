@@ -533,7 +533,8 @@ class RancidProvider implements ConfigBackupProvider
         foreach (explode("\n", $diff) as $line) {
             if (str_starts_with($line, '@@')) {
                 if ($skipComments) {
-                    $origLine = $revLine = 1;
+                    $origLine = 1;
+                    $revLine = 1;
                 } elseif (preg_match('/@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/', $line, $m)) {
                     $origLine = (int) $m[1];
                     $revLine = (int) $m[2];

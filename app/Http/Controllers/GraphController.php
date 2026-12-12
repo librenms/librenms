@@ -27,13 +27,13 @@ class GraphController extends Controller
         try {
             $image = $graphRequest->graph()->render();
             $status = 200;
-        } catch (GraphException $e) {
+        } catch (GraphException $graphException) {
             if (Debug::isEnabled()) {
-                throw $e;
+                throw $graphException;
             }
 
-            $image = Graph::errorImage($graphRequest->graphParams(), $e);
-            $status = $e->httpStatus();
+            $image = Graph::errorImage($graphRequest->graphParams(), $graphException);
+            $status = $graphException->httpStatus();
         }
 
         if (Debug::isEnabled()) {

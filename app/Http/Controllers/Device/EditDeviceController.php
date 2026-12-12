@@ -129,8 +129,8 @@ class EditDeviceController
                     toast()->error(__('Device record update error'));
                 }
             }
-        } catch (HostRenameException $e) {
-            toast()->error($e->getMessage());
+        } catch (HostRenameException $hostRenameException) {
+            toast()->error($hostRenameException->getMessage());
         }
 
         return response()->redirectToRoute('device.edit', $device->device_id);

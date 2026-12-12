@@ -302,8 +302,8 @@ class GraphsPageController extends Controller
     {
         try {
             return app(GraphFactory::class)->graphFor(new GraphParameters($graphVars))->getDebugCommand();
-        } catch (\Throwable $e) {
-            Log::error('RRDTool Command Error: ' . $e->getMessage(), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            Log::error('RRDTool Command Error: ' . $throwable->getMessage(), ['exception' => $throwable]);
 
             return null;
         }

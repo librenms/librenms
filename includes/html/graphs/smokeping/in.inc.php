@@ -58,7 +58,9 @@ foreach (range(1, $pings) as $p) {
     $rrd_options[] = 'CDEF:p' . $i . 'p' . $p . '=pin' . $i . 'p' . $p . ',UN,0,pin' . $i . 'p' . $p . ',IF';
 }
 
-$pings_options = $m_options = $sdev_options = '';
+$pings_options = '';
+$m_options = '';
+$sdev_options = '';
 
 foreach (range(2, $pings) as $p) {
     $pings_options .= ',p' . $i . 'p' . $p . ',UN,+';

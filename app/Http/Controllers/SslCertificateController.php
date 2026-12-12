@@ -61,10 +61,10 @@ class SslCertificateController extends Controller
 
         try {
             $cert->updateFromHost();
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return redirect()->route('ssl-certificates.create')
                 ->withInput()
-                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $e->getMessage()])]);
+                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $throwable->getMessage()])]);
         }
 
         $cert->save();

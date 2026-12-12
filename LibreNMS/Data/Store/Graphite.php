@@ -48,8 +48,8 @@ class Graphite extends BaseDatastore
             if (self::isEnabled() && $host && $port) {
                 $this->connection = $socketFactory->createClient("$host:$port");
             }
-        } catch (\Exception $e) {
-            d_echo($e->getMessage());
+        } catch (\Exception $exception) {
+            d_echo($exception->getMessage());
         }
 
         if ($this->connection) {
@@ -131,8 +131,8 @@ class Graphite extends BaseDatastore
             $this->connection->write("$line\n");
 
             $this->recordStatistic($stat->end());
-        } catch (\Socket\Raw\Exception $e) {
-            Log::error('Graphite write error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::error('Graphite write error: ' . $exception->getMessage());
         }
     }
 }

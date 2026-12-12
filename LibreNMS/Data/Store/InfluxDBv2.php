@@ -85,8 +85,8 @@ class InfluxDBv2 extends BaseDatastore
                 'batchSize' => $batch_size,
                 'maxRetries' => $max_retry,
             ]);
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (__construct) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (__construct) API Exception: ' . $apiException->getMessage());
         }
     }
 
@@ -94,8 +94,8 @@ class InfluxDBv2 extends BaseDatastore
     {
         try {
             $this->client->close();
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (__destruct) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (__destruct) API Exception: ' . $apiException->getMessage());
         }
     }
 
@@ -184,8 +184,8 @@ class InfluxDBv2 extends BaseDatastore
             $this->client->write($point);
 
             $this->recordStatistic($stat->end());
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (put) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (put) API Exception: ' . $apiException->getMessage());
         }
     }
 

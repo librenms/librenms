@@ -68,10 +68,10 @@ class AlertOperationController extends Controller
                 'message' => 'Operation created',
                 'id' => $op->id,
             ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $throwable->getMessage(),
             ], 422);
         }
     }
@@ -92,10 +92,10 @@ class AlertOperationController extends Controller
                 'status' => 'ok',
                 'message' => 'Operation updated',
             ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $throwable->getMessage(),
             ], 422);
         }
     }

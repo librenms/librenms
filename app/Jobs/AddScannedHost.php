@@ -41,7 +41,9 @@ use LibreNMS\Util\Dns;
 
 class AddScannedHost implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
 
     public int $tries = 1; // a scan is repeated on its own schedule, don't retry
 

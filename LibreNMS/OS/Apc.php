@@ -139,7 +139,10 @@ class Apc extends OS implements OSDiscovery
 
             $phase = (int) ($row['PowerNet-MIB::rPDULoadStatusPhaseNumber'] ?? 0);
             $bank = (int) ($row['PowerNet-MIB::rPDULoadStatusBankNumber'] ?? 0);
-            $descr = $low = $warn = $high = null;
+            $descr = null;
+            $low = null;
+            $warn = null;
+            $high = null;
 
             if ($phase) {
                 $limits = $phaseLimits[$phase] ?? [];

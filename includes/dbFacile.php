@@ -47,8 +47,8 @@ function dbInsert($data, $table): ?int
                 return (int) $lastInsertId;
             }
         }
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return null;
@@ -101,8 +101,8 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
 
     try {
         return Eloquent::DB()->update($sql, $data);
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return false;
@@ -129,8 +129,8 @@ function dbFetchRows($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $all;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -157,8 +157,8 @@ function dbFetchRow($sql = null, $parameters = []): ?array
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $row === false ? null : $row;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -184,8 +184,8 @@ function dbFetchCell($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $value === false ? null : $value;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return null;

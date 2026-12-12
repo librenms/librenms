@@ -192,8 +192,8 @@ class Oxidized extends BaseApi
 
         try {
             $response = $this->getClient()->asForm()->post('/nodes/conf_search?format=json', ['search_in_conf_textbox' => $search]);
-        } catch (ConnectionException $e) {
-            Log::warning('Oxidized is not reachable: ' . $e->getMessage());
+        } catch (ConnectionException $connectionException) {
+            Log::warning('Oxidized is not reachable: ' . $connectionException->getMessage());
 
             return null;
         }
@@ -271,8 +271,8 @@ class Oxidized extends BaseApi
 
         try {
             return $this->getClient()->get($uri);
-        } catch (ConnectionException $e) {
-            Log::warning('Oxidized is not reachable: ' . $e->getMessage());
+        } catch (ConnectionException $connectionException) {
+            Log::warning('Oxidized is not reachable: ' . $connectionException->getMessage());
             $this->lastError = 'unreachable';
 
             return null;

@@ -140,8 +140,8 @@ class Dns implements Geocoder
             $ret = $this->resolver->query($domain, $record);
 
             return $ret->answer;
-        } catch (\NetDNS2\Exception $e) {
-            Log::debug('NetDNS2\Resolver::query(' . $domain . ', ' . $record . ') failed: ' . $e->getMessage());
+        } catch (\NetDNS2\Exception $exception) {
+            Log::debug('NetDNS2\Resolver::query(' . $domain . ', ' . $record . ') failed: ' . $exception->getMessage());
 
             return [];
         }

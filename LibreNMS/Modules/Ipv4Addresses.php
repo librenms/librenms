@@ -111,8 +111,8 @@ class Ipv4Addresses implements Module
                 $pfxLen = (empty($tmp[1])) ? intval($prefix) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug($addr . ' - ' . $pfxLen);
                 $tst = new IPv4($addr . '/' . $pfxLen);
-            } catch (InvalidIpException $e) {
-                Log::error('Failed to parse IP: ' . $e->getMessage());
+            } catch (InvalidIpException $invalidIpException) {
+                Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                 return null;
             }

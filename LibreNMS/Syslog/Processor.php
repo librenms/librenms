@@ -288,8 +288,8 @@ class Processor
                 'msg' => $entry->msg,
                 'timestamp' => $entry->timestamp,
             ]);
-        } catch (QueryException $e) {
-            Log::error("Failed to store syslog message from $entry->host: " . $e->getMessage());
+        } catch (QueryException $queryException) {
+            Log::error("Failed to store syslog message from $entry->host: " . $queryException->getMessage());
         }
     }
 

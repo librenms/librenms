@@ -227,9 +227,9 @@ class FirstRunController extends Controller
                 // runs in this process until there are workers, then the page will read the results the job stored
                 Bus::dispatchSync($job);
                 $this->send(['type' => 'done', 'seconds' => round(microtime(true) - $start, 1)]);
-            } catch (Throwable $e) {
-                Log::error('First run scan failed: ' . $e->getMessage(), ['exception' => $e]);
-                $this->send(['type' => 'error', 'message' => $e->getMessage()]);
+            } catch (Throwable $throwable) {
+                Log::error('First run scan failed: ' . $throwable->getMessage(), ['exception' => $throwable]);
+                $this->send(['type' => 'error', 'message' => $throwable->getMessage()]);
             }
         }, 200, [
             'Content-Type' => 'application/x-ndjson',
