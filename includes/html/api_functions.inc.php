@@ -3424,7 +3424,7 @@ function list_sensors(): JsonResponse
     return api_success($sensors, 'sensors');
 }
 
-function list_ip_addresses(Request $request)
+function list_ip_addresses(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 
@@ -3460,7 +3460,7 @@ function list_ip_addresses(Request $request)
     return null;
 }
 
-function list_ip_networks(Request $request)
+function list_ip_networks(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 

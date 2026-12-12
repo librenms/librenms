@@ -277,7 +277,7 @@ class IRCBot
 
     //end read()
 
-    private function alertData()
+    private function alertData(): ?false
     {
         if (($alert = $this->read('alert')) !== false) {
             $alert = json_decode($alert, true);
@@ -366,7 +366,7 @@ class IRCBot
 
     //end sendAlert()
 
-    private function getData()
+    private function getData(): int|false|null
     {
         if (($data = $this->read('irc')) !== false) {
             $this->last_activity = time();
@@ -721,7 +721,7 @@ class IRCBot
 
     //end _auth()
 
-    private function _reload($params)
+    private function _reload($params): bool|int|null
     {
         if ($this->user['user']->can('irc.reload')) {
             if ($params == 'external') {
