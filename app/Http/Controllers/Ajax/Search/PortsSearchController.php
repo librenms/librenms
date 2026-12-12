@@ -26,13 +26,13 @@ class PortsSearchController extends GroupedSearchController
                     ->orWhere('port_descr_descr', 'like', $like)
                     ->orWhere('ifPhysAddress', 'like', $like);
 
-                $mac = strtolower(str_replace([':', '-', '.'], '', (string) $like));
+                $mac = strtolower(str_replace([':', '-', '.'], '', $like));
                 if (ctype_xdigit($mac)) {
                     $q->orWhere('ifPhysAddress', 'like', '%' . $mac . '%');
                 }
             })
             ->orderBy('ifDescr')->limit($limit)->get()
-            ->map(fn (Port $port) => [
+            ->map(fn (Port $port): array => [
                 'name' => $port->getLabel(),
                 'subtitle' => implode(' · ', array_filter([
                     $port->device?->display,

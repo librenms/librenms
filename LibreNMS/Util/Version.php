@@ -211,18 +211,18 @@ class Version
     public static function registerAboutCommand(): void
     {
         // spaces affect sorting, but not output
-        AboutCommand::add('LibreNMS', fn () => [
+        AboutCommand::add('LibreNMS', fn (): array => [
             '  Version' => Version::get()->name(),
             ' Last Update' => Version::get()->date(),
             ' Update Channel' => Version::get()->release(),
 
         ]);
-        AboutCommand::add('Environment', fn () => ['OS' => Version::get()->os()]);
-        AboutCommand::add('Drivers', fn () => [
+        AboutCommand::add('Environment', fn (): array => ['OS' => Version::get()->os()]);
+        AboutCommand::add('Drivers', fn (): array => [
             'Database  Server' => Version::get()->databaseServer(),
             'Database Migrations' => Version::get()->database(),
         ]);
-        AboutCommand::add('External Tools', fn () => [
+        AboutCommand::add('External Tools', fn (): array => [
             'Python' => Version::get()->python(),
             'RRDTool' => Version::get()->rrdtool(),
             'SNMP' => Version::get()->netSnmp(),

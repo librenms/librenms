@@ -100,9 +100,7 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        $result = Eloquent::DB()->update($sql, (array) $data);
-
-        return $result;
+        return Eloquent::DB()->update($sql, $data);
     } catch (PDOException $pdoe) {
         dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
     }
@@ -197,7 +195,7 @@ function dbFetchCell($sql, $parameters = [])
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbHandleException(QueryException $exception)
+function dbHandleException(QueryException $exception): void
 {
     $message = $exception->getMessage();
 
@@ -230,12 +228,13 @@ function dbHandleException(QueryException $exception)
  * These may be question marks, or ":email" type
  *
  * @param  array  $values
- * @return array
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
+ *
+ * @return string[]
  */
-function dbPlaceHolders(&$values)
+function dbPlaceHolders(&$values): array
 {
     $data = [];
     foreach ($values as $key => $value) {
@@ -280,13 +279,12 @@ function dbRawSqlExpression(array $value): ?string
  * Generate a string of placeholders to pass to fill in a list
  * result will look like this: (?, ?, ?, ?)
  *
- * @param  $count
  * @return string placholder list
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbGenPlaceholders($count)
+function dbGenPlaceholders($count): string
 {
     return '(' . implode(',', array_fill(0, $count, '?')) . ')';
 }

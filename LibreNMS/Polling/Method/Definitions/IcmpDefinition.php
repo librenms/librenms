@@ -11,6 +11,9 @@ final class IcmpDefinition extends PollingMethodDefinition
         return 'fa-arrow-right-arrow-left';
     }
 
+    /**
+     * @return FieldDefinition[]
+     */
     public function fields(): array
     {
         return [

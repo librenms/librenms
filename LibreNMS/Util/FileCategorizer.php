@@ -38,7 +38,7 @@ class FileCategorizer extends Categorizer
         parent::__construct($items);
 
         if (getenv('CIHELPER_DEBUG')) {
-            $this->setSkippable(fn ($item) => in_array($item, [
+            $this->setSkippable(fn ($item): bool => in_array($item, [
                 '.github/workflows/test.yml',
                 'LibreNMS/Util/CiHelper.php',
                 'LibreNMS/Util/FileCategorizer.php',
@@ -54,7 +54,7 @@ class FileCategorizer extends Categorizer
         $this->addCategory('svg', fn ($item) => Str::endsWith($item, '.svg') ? $item : false);
         $this->addCategory('resources', fn ($item) => (str_starts_with((string) $item, 'resources/') && ! str_starts_with((string) $item, 'resources/definitions/os_')) ? $item : false);
         $this->addCategory('full-checks', fn ($item) => in_array($item, ['composer.lock', '.github/workflows/test.yml']) ? $item : false);
-        $this->addCategory('os-files', function ($item) {
+        $this->addCategory('os-files', function ($item): array|false {
             if (($os_name = $this->osFromFile($item)) !== null) {
                 return ['os' => $os_name, 'file' => $item];
             }
@@ -82,7 +82,7 @@ class FileCategorizer extends Categorizer
         return $this->categorized;
     }
 
-    private function validateOs($os)
+    private function validateOs(string|array|null $os): string|array|null
     {
         return file_exists("resources/definitions/os_detection/$os.yaml") ? $os : null;
     }
@@ -93,7 +93,7 @@ class FileCategorizer extends Categorizer
 
         foreach ($this->items as $file) {
             if (Str::startsWith($file, 'mibs/')) {
-                $mibs[] = basename((string) $file, '.mib');
+                $mibs[] = basename($file, '.mib');
             }
         }
 
@@ -128,15 +128,18 @@ class FileCategorizer extends Categorizer
         }
     }
 
-    private function osFromFile($file)
+    private function osFromFile($file): string|array|null
     {
         if (Str::startsWith($file, 'resources/definitions/os_')) {
-            return basename((string) $file, '.yaml');
-        } elseif (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
-            return $this->validateOs(basename((string) $file, '.inc.php'));
-        } elseif (preg_match('#LibreNMS/OS/[^/]+.php#', (string) $file)) {
+            return basename($file, '.yaml');
+        }
+        if (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
+            return $this->validateOs(basename($file, '.inc.php'));
+        }
+        if (preg_match('#LibreNMS/OS/[^/]+.php#', (string) $file)) {
             return $this->osFromClass(basename((string) $file, '.php'));
-        } elseif (preg_match(self::TESTS_REGEX, (string) $file, $matches)) {
+        }
+        if (preg_match(self::TESTS_REGEX, (string) $file, $matches)) {
             if ($this->validateOs($matches[3])) {
                 return $matches[3];
             }
@@ -151,10 +154,9 @@ class FileCategorizer extends Categorizer
     /**
      * convert class name to os name
      *
-     * @param  string  $class
      * @return string|null
      */
-    private function osFromClass($class)
+    private function osFromClass(string $class): string|array|null
     {
         preg_match_all('/[A-Z][a-z0-9]*/', $class, $segments);
         $osname = implode('-', array_map(strtolower(...), $segments[0]));

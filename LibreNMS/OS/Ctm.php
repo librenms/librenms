@@ -44,6 +44,6 @@ class Ctm extends OS
             }
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
     }
 }

@@ -41,12 +41,8 @@ class Aos6LbdStateChangeForAutoRecovery implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $before = $trap->getOidData($trap->findOid('ALCATEL-IND1-LBD-MIB::alaLbdPreviousStateAutoRecovery'));
         $current = $trap->getOidData($trap->findOid('ALCATEL-IND1-LBD-MIB::alaLbdCurrentStateAutoRecovery'));

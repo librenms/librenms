@@ -9,7 +9,7 @@ use LibreNMS\Snmptrap\Trap;
 
 class EesPowerAlarm implements SnmptrapHandler
 {
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trapOid = $trap->getTrapOid();
 

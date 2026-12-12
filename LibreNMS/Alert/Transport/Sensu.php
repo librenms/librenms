@@ -83,6 +83,10 @@ class Sensu extends Transport
         throw new AlertTransportDeliveryException($alert_data, $result->status(), $result->body(), json_encode($data), $sensu_opts);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     * @return array<string, array<string, array<string, mixed>>|array<string, mixed>>
+     */
     private function generateData(array $alert_data, int $status, int $offset = 0): array
     {
         $namespace = $this->config['sensu-namespace'] ?: 'default';
@@ -114,6 +118,9 @@ class Sensu extends Transport
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function generateAnnotations(array $alert_data): array
     {
         return array_filter([

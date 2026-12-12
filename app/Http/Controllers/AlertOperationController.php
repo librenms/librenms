@@ -139,7 +139,7 @@ class AlertOperationController extends Controller
             if (! is_array($transportsRaw)) {
                 $transportsRaw = [];
             }
-            $transportsRaw = array_values(array_filter($transportsRaw, fn ($t) => $t !== null && $t !== ''));
+            $transportsRaw = array_values(array_filter($transportsRaw, fn ($t): bool => $t !== null && $t !== ''));
             if ($transportsRaw === []) {
                 throw new \InvalidArgumentException('Each segment must have at least one transport or transport group.');
             }

@@ -60,7 +60,7 @@ class SecretPolicy
      */
     public function delete(User $user, ?Secret $secret = null): bool
     {
-        if ($secret && $secret->isInUse()) {
+        if ($secret instanceof Secret && $secret->isInUse()) {
             return false;
         }
 

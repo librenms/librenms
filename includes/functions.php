@@ -22,9 +22,8 @@ use Illuminate\Support\Str;
  *
  * @param  array  $port
  * @param  array  $device
- * @return bool
  */
-function is_port_valid($port, $device)
+function is_port_valid($port, $device): bool
 {
     // check empty values first
     if (empty($port['ifDescr'])) {
@@ -112,7 +111,7 @@ function is_port_valid($port, $device)
  * @param  array  $port
  * @param  array  $device
  */
-function port_fill_missing_and_trim(&$port, $device)
+function port_fill_missing_and_trim(&$port, $device): void
 {
     $port['ifDescr'] = isset($port['ifDescr']) ? trim($port['ifDescr']) : null;
     $port['ifAlias'] = isset($port['ifAlias']) ? trim($port['ifAlias']) : null;
@@ -149,16 +148,16 @@ function port_fill_missing_and_trim(&$port, $device)
  */
 function create_state_index($state_name, $states = []): void
 {
-    app('sensor-discovery')->withStateTranslations($state_name, array_map(fn ($state) => new StateTranslation([
+    app('sensor-discovery')->withStateTranslations($state_name, array_map(fn (array $state): StateTranslation => new StateTranslation([
         'state_descr' => $state['descr'],
         'state_value' => $state['value'],
         'state_generic_value' => $state['generic'],
     ]), $states));
 }
 
-function hytera_h2f($number, $nd)
+function hytera_h2f($number, $nd): ?string
 {
-    return \LibreNMS\OS\Hytera::hexToFloat((string) $number, (int) $nd);
+    return LibreNMS\OS\Hytera::hexToFloat((string) $number, (int) $nd);
 }
 
 /**
@@ -178,7 +177,7 @@ function get_device_oid_limit($device): int
  * @param  string  $sql
  * @return int exit code
  */
-function lock_and_purge($table, $sql)
+function lock_and_purge($table, $sql): int
 {
     $purge_name = $table . '_purge';
     $lock = Cache::lock($purge_name, 86000);
@@ -187,7 +186,7 @@ function lock_and_purge($table, $sql)
 
         $name = str_replace('_', ' ', ucfirst($table));
         if (is_numeric($purge_days)) {
-            if (\Illuminate\Support\Facades\DB::table($table)->whereRaw($sql, [$purge_days])->delete()) {
+            if (DB::table($table)->whereRaw($sql, [$purge_days])->delete()) {
                 echo "$name cleared for entries over $purge_days days\n";
             }
         }
@@ -207,7 +206,7 @@ function lock_and_purge($table, $sql)
  * @param  string  $msg
  * @return int exit code
  */
-function lock_and_purge_query($table, $sql, $msg)
+function lock_and_purge_query($table, $sql, $msg): int
 {
     $purge_name = $table . '_purge';
 

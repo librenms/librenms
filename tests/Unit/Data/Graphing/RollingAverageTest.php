@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data\Graphing;
 
 use App\Data\Graphing\RollingAverage;
@@ -36,7 +38,7 @@ class RollingAverageTest extends TestCase
     {
         $averages = RollingAverage::forStyle(new SeriesStyle(rollingAverages: true), new GraphTheme(false, 'test'), $range);
 
-        $this->assertSame($names, array_map(fn (RollingAverage $average) => $average->name, $averages));
+        $this->assertSame($names, array_map(fn (RollingAverage $average): string => $average->name, $averages));
     }
 
     public function test_each_keeps_its_color_whatever_is_left_out(): void

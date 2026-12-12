@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ConfigTest.php
  *
@@ -219,10 +221,8 @@ final class ConfigTest extends TestCase
 
     /**
      * Pass an anonymous function which will be passed the config variable to modify before it is set
-     *
-     * @param  callable  $function
      */
-    private function setConfig($function)
+    private function setConfig(\Closure $function): void
     {
         $instance = $this->app->make('librenms-config');
         $config = $this->config->getValue($instance);

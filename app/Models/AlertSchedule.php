@@ -29,6 +29,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Date;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -51,7 +52,7 @@ class AlertSchedule extends Model
     protected $fillable = ['title', 'notes', 'recurring', 'behavior'];
 
     private $timezone;
-    private $days = [
+    private array $days = [
         'Mo' => 1,
         'Tu' => 2,
         'We' => 3,
@@ -79,18 +80,15 @@ class AlertSchedule extends Model
 
     // ---- Accessors/Mutators ----
 
-    public function getRecurringDayAttribute()
+    /**
+     * @return Attribute<string[], string[]|int[]|string|null>
+     */
+    protected function recurringDay(): Attribute
     {
-        if (empty($this->attributes['recurring_day'])) {
-            return [];
-        }
-
-        return explode(',', str_replace(array_values($this->days), array_keys($this->days), $this->attributes['recurring_day']));
-    }
-
-    public function setRecurringDayAttribute($days)
-    {
-        $this->attributes['recurring_day'] = is_array($days) ? implode(',', $days) : $days;
+        return Attribute::make(
+            get: fn (?string $days): array => empty($days) ? [] : explode(',', str_replace(array_values($this->days), array_keys($this->days), $days)),
+            set: fn (array|string|null $days): ?string => is_array($days) ? implode(',', $days) : $days,
+        );
     }
 
     public function getStartAttribute()
@@ -98,7 +96,7 @@ class AlertSchedule extends Model
         return Date::parse($this->attributes['start'], 'UTC')->tz($this->timezone);
     }
 
-    public function setStartAttribute($start)
+    public function setStartAttribute($start): void
     {
         $this->attributes['start'] = $this->fromDateTime(Date::parse($start)->tz('UTC'));
     }
@@ -108,7 +106,7 @@ class AlertSchedule extends Model
         return Date::parse($this->attributes['end'], 'UTC')->tz($this->timezone);
     }
 
-    public function setEndAttribute($end)
+    public function setEndAttribute($end): void
     {
         $this->attributes['end'] = $this->fromDateTime(Date::parse($end)->tz('UTC'));
     }
@@ -135,22 +133,22 @@ class AlertSchedule extends Model
         return $this->end->toTimeString('minute');
     }
 
-    public function setStartRecurringDtAttribute($date)
+    public function setStartRecurringDtAttribute($date): void
     {
         $this->start = $this->start->setDateFrom(Date::parse($date, $this->timezone));
     }
 
-    public function setStartRecurringHrAttribute($time)
+    public function setStartRecurringHrAttribute($time): void
     {
         $this->start = $this->start->setTimeFrom(Date::parse($time, $this->timezone));
     }
 
-    public function setEndRecurringDtAttribute($date)
+    public function setEndRecurringDtAttribute($date): void
     {
         $this->end = $this->end->setDateFrom(Date::parse($date ?: '9000-09-09', $this->timezone));
     }
 
-    public function setEndRecurringHrAttribute($time)
+    public function setEndRecurringHrAttribute($time): void
     {
         $this->end = $this->end->setTimeFrom(Date::parse($time, $this->timezone));
     }
@@ -224,7 +222,7 @@ class AlertSchedule extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Device, $this>
+     * @return MorphToMany<Device, $this>
      */
     public function devices(): MorphToMany
     {
@@ -232,7 +230,7 @@ class AlertSchedule extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\DeviceGroup, $this>
+     * @return MorphToMany<DeviceGroup, $this>
      */
     public function deviceGroups(): MorphToMany
     {
@@ -240,7 +238,7 @@ class AlertSchedule extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\Location, $this>
+     * @return MorphToMany<Location, $this>
      */
     public function locations(): MorphToMany
     {

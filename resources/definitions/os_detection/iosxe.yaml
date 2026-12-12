@@ -1,4 +1,7 @@
 os: iosxe
+nvd:
+    vendor: cisco
+    product: ios_xe
 group: cisco
 text: 'Cisco IOS-XE'
 type: network

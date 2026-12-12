@@ -193,7 +193,7 @@ class FirstRunController extends Controller
         $missing = array_keys(array_filter([
             'fping' => $options->icmpEnabled,
             'snmpget' => $options->snmpConfigs !== [],
-        ], fn (bool $required, string $binary) => $required && $binaries->find($binary) === null, ARRAY_FILTER_USE_BOTH));
+        ], fn (bool $required, string $binary): bool => $required && $binaries->find($binary) === null, ARRAY_FILTER_USE_BOTH));
         if ($missing !== []) {
             throw ValidationException::withMessages(['networks' => __('first_run.scan.missing_binary', ['binary' => implode(', ', $missing)])]);
         }
@@ -250,8 +250,8 @@ class FirstRunController extends Controller
         $unmask = Gate::forUser($user)->allows('unmask', Secret::class);
 
         return Secret::hasAccess($user)->whereIn('id', $ids)->whereIn('secret_type', [SecretType::SnmpCommunity, SecretType::SnmpV3])->get()
-            ->sortBy(fn (Secret $secret) => array_search($secret->id, $ids))
-            ->map(fn (Secret $secret) => $secret->secret_type === SecretType::SnmpCommunity ? [
+            ->sortBy(fn (Secret $secret): int|string|false => array_search($secret->id, $ids))
+            ->map(fn (Secret $secret): array => $secret->secret_type === SecretType::SnmpCommunity ? [
                 'id' => $secret->id,
                 'type' => 'community',
                 'community' => $unmask ? (string) ($secret->data['community'] ?? '') : SecretDefinition::MASK,
@@ -332,7 +332,7 @@ class FirstRunController extends Controller
         }
 
         $device = $result->device;
-        if ($device !== null) {
+        if ($device instanceof Device) {
             $line['device'] = [
                 'name' => $device->display,
                 'sysName' => $device->sysName,
@@ -369,7 +369,7 @@ class FirstRunController extends Controller
     private function communitySecretId(string $community, User $user): int
     {
         $existing = Secret::hasAccess($user)->where('secret_type', SecretType::SnmpCommunity)->get()
-            ->first(fn (Secret $secret) => ($secret->data['community'] ?? null) === $community);
+            ->first(fn (Secret $secret): bool => ($secret->data['community'] ?? null) === $community);
 
         return $existing->id ?? Secret::create([
             'description' => Secret::uniqueDescription(__('first_run.credentials.community_description')),
@@ -386,7 +386,7 @@ class FirstRunController extends Controller
     private function validateV3(array $data, string $errorKey): array
     {
         $definition = SecretType::SnmpV3->definition();
-        $labels = collect($definition->fields())->map(fn (FieldDefinition $field) => $field->label ?? $field->key)->all();
+        $labels = collect($definition->fields())->map(fn (FieldDefinition $field): string => $field->label ?? $field->key)->all();
         $rules = $definition->rules();
         // net-snmp refuses shorter passphrases
         $rules['authpass'] = [...(array) $rules['authpass'], 'min:8'];
@@ -394,7 +394,7 @@ class FirstRunController extends Controller
 
         $validator = Validator::make($data, $rules, attributes: $labels);
         if ($validator->fails()) {
-            throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($messages, $field) => ["$errorKey.$field" => $messages])->all());
+            throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($messages, $field): array => ["$errorKey.$field" => $messages])->all());
         }
 
         return $validator->validated();
@@ -412,7 +412,7 @@ class FirstRunController extends Controller
                 'authlevel' => SnmpV3SecretDefinition::DEFAULT_AUTHLEVEL,
                 'authalgo' => SnmpV3SecretDefinition::DEFAULT_AUTHALGO,
                 'cryptoalgo' => SnmpV3SecretDefinition::DEFAULT_CRYPTOALGO,
-            ], array_filter($data, fn ($value) => $value !== null && $value !== '')),
+            ], array_filter($data, fn ($value): bool => $value !== null && $value !== '')),
         ])->id;
     }
 }

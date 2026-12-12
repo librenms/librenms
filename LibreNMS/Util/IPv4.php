@@ -53,9 +53,8 @@ class IPv4 extends IP
      *
      * @param  string  $ipv4
      * @param  bool  $exclude_reserved  Exclude reserved IP ranges.
-     * @return bool
      */
-    public static function isValid($ipv4, $exclude_reserved = false)
+    public static function isValid($ipv4, $exclude_reserved = false): bool
     {
         $filter = FILTER_FLAG_IPV4;
         if ($exclude_reserved) {
@@ -69,9 +68,8 @@ class IPv4 extends IP
      * Convert an IPv4 network mask to a bit mask.  For example: 255.255.255.0 -> 24
      *
      * @param  string  $netmask
-     * @return int
      */
-    public static function netmask2cidr($netmask)
+    public static function netmask2cidr($netmask): int
     {
         $long = ip2long($netmask);
         $base = ip2long('255.255.255.255');
@@ -81,10 +79,8 @@ class IPv4 extends IP
 
     /**
      * Returns the netmask of this IP address. For example: 255.255.255.0
-     *
-     * @return string
      */
-    public function getNetmask()
+    public function getNetmask(): string
     {
         return long2ip($this->cidr2long($this->cidr));
     }
@@ -103,9 +99,8 @@ class IPv4 extends IP
      * Check if this IP address is contained inside the network.
      *
      * @param  string  $network  should be in cidr format.
-     * @return mixed
      */
-    public function inNetwork($network)
+    public function inNetwork($network): bool
     {
         try {
             [$net, $cidr] = $this->extractCidr($network);
@@ -118,16 +113,15 @@ class IPv4 extends IP
 
         $mask = $this->cidr2long($cidr);
 
-        return (ip2long($this->ip) & $mask) == (ip2long($net) & $mask);
+        return (ip2long($this->ip) & $mask) === (ip2long($net) & $mask);
     }
 
     /**
      * Get the network address of this IP
      *
      * @param  int  $cidr  if not given will use the cidr stored with this IP
-     * @return string
      */
-    public function getNetworkAddress($cidr = null)
+    public function getNetworkAddress($cidr = null): string
     {
         $cidr ??= $this->cidr;
 
@@ -152,30 +146,24 @@ class IPv4 extends IP
 
     /**
      * Convert this IP to an snmp index decimal encoded
-     *
-     * @return string
      */
-    public function toSnmpIndex()
+    public function toSnmpIndex(): string
     {
         return (string) $this->ip;
     }
 
     /**
      * Convert this IP to an snmp string
-     *
-     * @return string
      */
-    public function toSnmpString()
+    public function toSnmpString(): string
     {
         return (string) $this->ip;
     }
 
     /**
      * Calculate missing prefix from IPv4 according to RFC
-     *
-     * @return string
      */
-    public static function classfullNetmaskFromRfc($ipv4 = '')
+    public static function classfullNetmaskFromRfc($ipv4 = ''): string
     {
         $prefix = '';
         if (preg_match('/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/', (string) $ipv4, $tmp)) {

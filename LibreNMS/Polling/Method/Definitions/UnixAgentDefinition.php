@@ -11,6 +11,9 @@ final class UnixAgentDefinition extends PollingMethodDefinition
         return 'fa-terminal';
     }
 
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
         return [

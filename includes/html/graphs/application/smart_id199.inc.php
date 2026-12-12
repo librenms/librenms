@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'CRC Err Cnt';
 $unitlen = 20;
 $bigdescrlen = 15;

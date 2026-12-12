@@ -71,7 +71,7 @@ class GraylogController extends SimpleTableController
         $range = (int) $request->input('range', 0);
         $limit = (int) $request->input('rowCount', 10);
         $page = (int) $request->input('current', 1);
-        $offset = (int) (($page - 1) * $limit);
+        $offset = ($page - 1) * $limit;
         $loglevel = $request->input('loglevel') ?? LibrenmsConfig::get('graylog.loglevel');
 
         $query = $api->buildSimpleQuery($search, $device) .
@@ -104,13 +104,17 @@ class GraylogController extends SimpleTableController
         ], 500);
     }
 
+    /**
+     * @param  array<string, mixed>  $message
+     * @return array<string, mixed>
+     */
     private function formatMessage(array $message): array
     {
-        if ($this->timezone) {
+        if ($this->timezone instanceof DateTimeZone) {
             $graylogTime = new DateTime($message['message']['timestamp']);
             $offset = $this->timezone->getOffset($graylogTime);
 
-            $timeInterval = DateInterval::createFromDateString((string) $offset . 'seconds');
+            $timeInterval = DateInterval::createFromDateString($offset . 'seconds');
             $graylogTime->add($timeInterval);
             $displayTime = $graylogTime->format('Y-m-d H:i:s');
         } else {
@@ -161,7 +165,7 @@ class GraylogController extends SimpleTableController
         if (! isset($this->deviceLinkCache[$source])) {
             $device = Device::findByIp($source) ?: Device::findByHostname($source);
 
-            $this->deviceLinkCache[$source] = $device
+            $this->deviceLinkCache[$source] = $device instanceof Device
                 ? Blade::render('<x-device-link :device="$device"/>', ['device' => $device])
                 : htmlspecialchars($source);
         }

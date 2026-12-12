@@ -37,9 +37,9 @@ use Log;
 class Prometheus extends BaseDatastore
 {
     private $client;
-    private $base_uri;
+    private readonly string $base_uri;
 
-    private $enabled;
+    private bool $enabled;
     private $prefix;
 
     public function __construct()

@@ -14,7 +14,10 @@ class ArrisDsr4410md extends OS implements
     WirelessSnrDiscovery,
     WirelessQualityDiscovery
 {
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.1166.1.621.11.9.0';
 
@@ -31,7 +34,10 @@ class ArrisDsr4410md extends OS implements
         ];
     }
 
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.1166.1.621.16.6.8.0';
 
@@ -48,7 +54,10 @@ class ArrisDsr4410md extends OS implements
         ];
     }
 
-    public function discoverWirelessQuality()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessQuality(): array
     {
         $oid = '.1.3.6.1.4.1.1166.1.621.11.8.0';
 

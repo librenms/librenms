@@ -18,7 +18,10 @@ class HorizonQuantum extends OS implements
     WirelessErrorsDiscovery,
     WirelessRateDiscovery
 {
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemSNR', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -42,7 +45,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmRadioIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmRadioActualTransmitPowerdBm', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -66,7 +72,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemChannelizedRSL', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -90,7 +99,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessErrors()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessErrors(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmWirelessEnetPortIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmWirelessEnetPortRxFramesErrors', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -111,7 +123,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');

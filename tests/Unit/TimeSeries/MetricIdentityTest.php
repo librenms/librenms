@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\TimeSeries;
 
 use App\Data\TimeSeries\MetricIdentity;
@@ -11,7 +13,7 @@ class MetricIdentityTest extends TestCase
     {
         $identity = new MetricIdentity('mempool', ['hostname' => 'host.example.com', 'mempool_index' => 10]);
 
-        $this->assertEquals('mempool', $identity->measurement);
+        $this->assertSame('mempool', $identity->measurement);
         $this->assertEquals(['hostname' => 'host.example.com', 'mempool_index' => 10], $identity->tags);
     }
 

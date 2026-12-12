@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BgpPeersTest.php
  *
@@ -113,7 +115,7 @@ final class BgpPeersTest extends DBTestCase
         (new BgpPeers)->discover($os);
 
         $peers = $this->device->bgppeers()->orderBy('context_name')->get();
-        $this->assertSame([['', 65001, null], ['vrf-b', 65002, $vrf->vrf_id]], $peers->map(fn (BgpPeer $peer) => [$peer->context_name, $peer->bgpPeerRemoteAs, $peer->vrf_id])->all());
+        $this->assertSame([['', 65001, null], ['vrf-b', 65002, $vrf->vrf_id]], $peers->map(fn (BgpPeer $peer): array => [$peer->context_name, $peer->bgpPeerRemoteAs, $peer->vrf_id])->all());
         $this->assertSame([5, 7], $this->device->bgpPeersCbgp()->orderBy('context_name')->pluck('AcceptedPrefixes')->all(), 'Address families are kept per context');
     }
 
@@ -128,7 +130,7 @@ final class BgpPeersTest extends DBTestCase
         $this->assertSame(['', 'vrf-b'], $this->device->bgppeers()->orderBy('context_name')->pluck('context_name')->all());
 
         $datastore = Mockery::mock(DataStorageInterface::class);
-        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement) => $measurement == 'bgp');
+        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement): bool => $measurement == 'bgp');
 
         (new BgpPeers)->poll($os, $datastore);
     }
@@ -156,7 +158,7 @@ final class BgpPeersTest extends DBTestCase
         LibrenmsConfig::set('autodiscovery.bgp', true);
         $this->device->bgppeers()->create($this->peerAttributes('10.0.0.1'));
         $this->app->instance(AutoDiscoverDevice::class, Mockery::mock(AutoDiscoverDevice::class, function ($mock): void {
-            $mock->shouldReceive('execute')->once()->withArgs(fn ($hostname) => in_array($hostname, ['10.0.0.2', gethostbyaddr('10.0.0.2')]));
+            $mock->shouldReceive('execute')->once()->withArgs(fn ($hostname): bool => in_array($hostname, ['10.0.0.2', gethostbyaddr('10.0.0.2')]));
         }));
         $os = $this->os([
             $this->peer('10.0.0.1'),
@@ -219,7 +221,7 @@ final class BgpPeersTest extends DBTestCase
         ]);
 
         $datastore = Mockery::mock(DataStorageInterface::class);
-        $datastore->shouldReceive('put')->times(3)->withArgs(fn ($device, $measurement) => $measurement == 'bgp');
+        $datastore->shouldReceive('put')->times(3)->withArgs(fn ($device, $measurement): bool => $measurement == 'bgp');
 
         (new BgpPeers)->poll($os, $datastore);
 
@@ -270,7 +272,7 @@ final class BgpPeersTest extends DBTestCase
         $walked = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')
-            ->andReturnUsing(function (string $target, string $oid) use ($values, $index, &$walked) {
+            ->andReturnUsing(function (string $target, string $oid) use ($values, $index, &$walked): RawSnmpResponse {
                 $walked[] = $oid;
                 $column = explode('::', $oid)[1];
 
@@ -292,7 +294,7 @@ final class BgpPeersTest extends DBTestCase
             $peer->update(['bgpPeerInTotalMessages' => 11, 'bgpPeerOutTotalMessages' => 22]);
 
             $datastore = Mockery::mock(DataStorageInterface::class);
-            $datastore->shouldReceive('put')->once()->withArgs(function ($device, $measurement, $tags, $fields) use ($expectedReceived, $expectedSent) {
+            $datastore->shouldReceive('put')->once()->withArgs(function ($device, $measurement, $tags, $fields) use ($expectedReceived, $expectedSent): bool {
                 $this->assertSame('bgp', $measurement);
                 $this->assertSame($expectedReceived ?? 11, $fields['bgpPeerInTotal']);
                 $this->assertSame($expectedSent ?? 22, $fields['bgpPeerOutTotal']);
@@ -319,8 +321,8 @@ final class BgpPeersTest extends DBTestCase
         (new BgpPeers)->discover($this->os($peers, [$this->family('10.0.0.1', ['afi' => 'ipv6', 'safi' => 'vpn', 'AcceptedPrefixes' => 10, 'AdvertisedPrefixes' => 3])]));
 
         $datastore = Mockery::mock(DataStorageInterface::class);
-        $datastore->shouldReceive('put')->withArgs(fn ($device, $measurement) => $measurement == 'bgp');
-        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields) => $measurement == 'cbgp' && $tags['afi'] == 'ipv6' && $tags['safi'] == 'vpn' && $fields['AcceptedPrefixes'] == 15);
+        $datastore->shouldReceive('put')->withArgs(fn ($device, $measurement): bool => $measurement == 'bgp');
+        $datastore->shouldReceive('put')->once()->withArgs(fn ($device, $measurement, $tags, $fields): bool => $measurement == 'cbgp' && $tags['afi'] == 'ipv6' && $tags['safi'] == 'vpn' && $fields['AcceptedPrefixes'] == 15);
 
         (new BgpPeers)->poll($this->os($peers, [$this->family('10.0.0.1', ['afi' => 'ipv6', 'safi' => 'vpn', 'AcceptedPrefixes' => 15, 'AdvertisedPrefixes' => 3])]), $datastore);
 
@@ -356,9 +358,9 @@ final class BgpPeersTest extends DBTestCase
         $os->shouldReceive('getDevice')->andReturn($this->device);
         $os->shouldReceive('getDeviceArray')->andReturn($this->device->toArray());
         $os->shouldReceive('discoverBgpLocalAs')->andReturn(65000);
-        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception ? throw $exception : collect($peers)->map(fn (array $peer) => new BgpPeer($peer)));
+        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception instanceof SnmpException ? throw $exception : collect($peers)->map(fn (array $peer): BgpPeer => new BgpPeer($peer)));
         if ($families !== null) {
-            $os->shouldReceive('discoverBgpAddressFamilies')->andReturnUsing(fn () => collect($families)->map(fn (array $family) => new BgpPeerCbgp($family)));
+            $os->shouldReceive('discoverBgpAddressFamilies')->andReturnUsing(fn () => collect($families)->map(fn (array $family): BgpPeerCbgp => new BgpPeerCbgp($family)));
         }
 
         /** @var OS $os */

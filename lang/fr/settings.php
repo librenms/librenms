@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'readonly' => 'Dejà configuré dans config.php, le supprimer avant de pouvoir l\'éditer ici',
     'groups' => [

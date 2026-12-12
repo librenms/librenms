@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $units = '';
 $units_descr = 'Operations/sec';
 $total_units = 'B';

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data;
 
 use App\Facades\LibrenmsConfig;
@@ -36,7 +38,7 @@ final class RrdStoreTest extends TestCase
         LibrenmsConfig::set('rrd.step', 300);
         $definition = RrdDefinition::make()->addDataset('a', 'GAUGE');
         $this->backend->shouldReceive('update')->once()->andThrow(new RrdNotFoundException('No such file'));
-        $this->backend->shouldReceive('create')->once()->withArgs(fn ($rrd, $def) => $rrd->relativePath() === 'rrd-store-test/test.rrd' && $def->getStep() === 60);
+        $this->backend->shouldReceive('create')->once()->withArgs(fn ($rrd, $def): bool => $rrd->relativePath() === 'rrd-store-test/test.rrd' && $def->getStep() === 60);
         $this->backend->shouldReceive('update')->once()->with(Mockery::any(), [5], null);
 
         (new Rrd)->write('test', ['a' => 5, 'unused' => 1], [], ['device' => $this->device, 'rrd_def' => $definition, 'rrd_step' => 60]);
@@ -55,7 +57,7 @@ final class RrdStoreTest extends TestCase
     public function testCreatesMissingRemoteFileAfterRrdcachedStatErrorZero(): void
     {
         $definition = RrdDefinition::make()->addDataset('a', 'GAUGE');
-        $rrd = Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/test.rrd');
+        $rrd = Mockery::on(fn (RrdPath $path): bool => $path->relativePath() === 'rrd-store-test/test.rrd');
         $this->backend->shouldReceive('update')->once()->with($rrd, [5], null)->ordered()
             ->andThrow(RrdException::parse('ERROR: rrdcached@rrdcached:42217: stat failed with error 0.'));
         $this->backend->shouldReceive('remote')->andReturnTrue();
@@ -70,7 +72,7 @@ final class RrdStoreTest extends TestCase
     public function testKeepsExistingRemoteFileAfterRrdcachedStatErrorZero(): void
     {
         $definition = RrdDefinition::make()->addDataset('a', 'GAUGE');
-        $rrd = Mockery::on(fn (RrdPath $path) => $path->relativePath() === 'rrd-store-test/test.rrd');
+        $rrd = Mockery::on(fn (RrdPath $path): bool => $path->relativePath() === 'rrd-store-test/test.rrd');
         $this->backend->shouldReceive('update')->once()->with($rrd, [5], null)
             ->andThrow(RrdException::parse('ERROR: rrdcached@rrdcached:42217: stat failed with error 0'));
         $this->backend->shouldReceive('remote')->andReturnTrue();

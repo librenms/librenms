@@ -75,7 +75,7 @@ class Dhcpatriot extends Shared\Unix
 
         $load = $sensors->where('sensor_class', 'load');
         if ($load->isNotEmpty()) {
-            $sizes = SnmpQuery::numeric()->get($load->map(fn ($sensor) => $this->poolSizeOid($sensor->sensor_oid))->unique()->values()->all())->values();
+            $sizes = SnmpQuery::numeric()->get($load->map(fn ($sensor): string => $this->poolSizeOid($sensor->sensor_oid))->unique()->values()->all())->values();
 
             foreach ($load as $sensor) {
                 $size = $sizes[$this->poolSizeOid($sensor->sensor_oid)] ?? null;

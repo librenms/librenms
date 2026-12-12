@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Actions\Device\BuildPollingMethodCandidates;
@@ -119,7 +121,7 @@ final class DiscoverPollingMethodTest extends DBTestCase
     private function fakeSnmp(array &$probed, callable $replies): void
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed, $replies) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed, $replies): RawSnmpResponse {
             $probed[] = [$config->version, $config->community];
 
             return $replies($config)

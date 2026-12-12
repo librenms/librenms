@@ -27,14 +27,14 @@ class UsageGraph extends AbstractSeriesGraph
     {
         $mempool = $this->findMempool();
 
-        return $mempool !== null && $this->canView($mempool);
+        return $mempool instanceof Mempool && $this->canView($mempool);
     }
 
     public function getPageContext(): GraphPageContext
     {
         $mempool = $this->findMempool();
 
-        return new GraphPageContext($mempool?->device, subtitle: $mempool ? __('graph.mempool.subtitle', ['descr' => $mempool->mempool_descr]) : null);
+        return new GraphPageContext($mempool?->device, subtitle: $mempool instanceof Mempool ? __('graph.mempool.subtitle', ['descr' => $mempool->mempool_descr]) : null);
     }
 
     public function getTitle(): string
@@ -44,6 +44,9 @@ class UsageGraph extends AbstractSeriesGraph
         return $mempool->device?->shortDisplayName() . '::' . $mempool->mempool_descr;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $mempool = $this->mempool();

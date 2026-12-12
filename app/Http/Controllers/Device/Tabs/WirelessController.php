@@ -84,8 +84,8 @@ class WirelessController extends Controller implements DeviceTab
             'classes' => $classes,
             'metric' => $metric,
             'options' => collect(['overview' => __('Overview')])
-                ->merge(collect($classes)->mapWithKeys(fn (WirelessSensorType $class) => [$class->value => __("wireless.$class->value.short")]))
-                ->map(fn ($text, $metric) => ['text' => $text, 'link' => route('device.wireless', ['device' => $device->device_id, 'metric' => $metric === 'overview' ? null : $metric])])
+                ->merge(collect($classes)->mapWithKeys(fn (WirelessSensorType $class): array => [$class->value => __("wireless.$class->value.short")]))
+                ->map(fn ($text, $metric): array => ['text' => $text, 'link' => route('device.wireless', ['device' => $device->device_id, 'metric' => $metric === 'overview' ? null : $metric])])
                 ->all(),
             'sensors' => $metric ? $device->wirelessSensors()->where('sensor_class', $metric)->orderBy('sensor_descr')->get() : collect(),
         ]);

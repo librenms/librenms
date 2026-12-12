@@ -28,17 +28,27 @@ namespace LibreNMS\OS\Traits;
 
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Util\StringHelpers;
 
 trait EntityMib
 {
-    public function discoverEntityPhysical(): Collection
+    /**
+     * Walk the entPhysicalTable once per discovery run, the OS module and the entity-physical module share it.
+     */
+    protected function entPhysicalTable(): SnmpResponse
     {
-        $snmpQuery = \SnmpQuery::hideMib()->enumStrings();
+        $snmpQuery = \SnmpQuery::cache()->hideMib()->enumStrings();
         if (isset($this->entityVendorTypeMib)) {
             $snmpQuery = $snmpQuery->mibs([$this->entityVendorTypeMib]);
         }
-        $data = $snmpQuery->walk('ENTITY-MIB::entPhysicalTable');
+
+        return $snmpQuery->walk('ENTITY-MIB::entPhysicalTable');
+    }
+
+    public function discoverEntityPhysical(): Collection
+    {
+        $data = $this->entPhysicalTable();
 
         if (! $data->isValid()) {
             return new Collection;
@@ -46,7 +56,7 @@ trait EntityMib
 
         $entPhysicalToIfIndexMap = $this->getIfIndexEntPhysicalMap();
 
-        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap) {
+        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap): EntPhysical {
             if (isset($data['entPhysicalDescr'])) {
                 $data['entPhysicalDescr'] = StringHelpers::inferEncoding($data['entPhysicalDescr']);
             }

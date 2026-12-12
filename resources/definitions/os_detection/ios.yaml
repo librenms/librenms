@@ -1,4 +1,7 @@
 os: ios
+nvd:
+    vendor: cisco
+    product: ios
 group: cisco
 text: 'Cisco IOS'
 type: network

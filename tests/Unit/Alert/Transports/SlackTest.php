@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SlackTest.php
  *
@@ -50,7 +52,7 @@ final class SlackTest extends TestCase
         $mock_device = Device::factory()->make();
         $slack->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(fn (Request $request) => $request->url() == 'https://slack.com/some/webhook' &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&
         $request->hasHeader('Content-Type', 'application/json') &&
         $request->data() == [
@@ -87,7 +89,7 @@ final class SlackTest extends TestCase
         $mock_device = Device::factory()->make();
         $slack->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(fn (Request $request) => $request->url() == 'https://slack.com/some/webhook' &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&
         $request->hasHeader('Content-Type', 'application/json') &&
         $request->data() == [
@@ -127,7 +129,7 @@ final class SlackTest extends TestCase
         $mock_device = Device::factory()->make();
         $slack->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(fn (Request $request) => $request->url() == 'https://slack.com/some/webhook' &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&
         $request->hasHeader('Content-Type', 'application/json') &&
         $request->data() == [

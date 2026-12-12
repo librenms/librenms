@@ -87,7 +87,7 @@ class Port extends DeviceRelatedModel
     /**
      * Initialize this class
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -226,7 +226,7 @@ class Port extends DeviceRelatedModel
 
     // ---- Accessors/Mutators ----
 
-    public function getIfPhysAddressAttribute($mac)
+    public function getIfPhysAddressAttribute($mac): ?string
     {
         if (! empty($mac)) {
             return preg_replace('/(..)(..)(..)(..)(..)(..)/', '\\1:\\2:\\3:\\4:\\5:\\6', (string) $mac);
@@ -355,9 +355,20 @@ class Port extends DeviceRelatedModel
         ]);
     }
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): Builder
     {
         return $this->hasPortAccess($query, $user);
+    }
+
+    /**
+     * Ports the user can reach, without the port.view check: for items that belong to ports.
+     *
+     * @param  Builder<Port>  $query
+     * @return Builder<Port>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::wherePortReachable($query, $user, 'ports.port_id', 'ports.device_id');
     }
 
     public function scopeInPortGroup($query, $portGroup)

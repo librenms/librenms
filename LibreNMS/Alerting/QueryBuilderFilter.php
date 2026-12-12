@@ -32,7 +32,7 @@ use LibreNMS\DB\Schema;
 
 class QueryBuilderFilter implements \JsonSerializable
 {
-    private static $table_blacklist = [
+    private static array $table_blacklist = [
         'alert_device_map',
         'alert_faults',
         'alert_location_map',
@@ -53,8 +53,8 @@ class QueryBuilderFilter implements \JsonSerializable
         'users_widgets',
     ];
 
-    private $filter = [];
-    private $schema;
+    private array $filter = [];
+    private ?Schema $schema = null;
 
     /**
      * QueryBuilderFilter constructor.
@@ -74,7 +74,7 @@ class QueryBuilderFilter implements \JsonSerializable
         $this->generateTableFilter();
     }
 
-    private function generateMacroFilter($config_location)
+    private function generateMacroFilter(string $config_location): void
     {
         $macros = LibrenmsConfig::get($config_location, []);
         krsort($macros);
@@ -103,7 +103,7 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function generateTableFilter()
+    private function generateTableFilter(): void
     {
         $db_schema = $this->schema->getSchema();
         $valid_tables = array_diff(array_keys($this->schema->getAllRelationshipPaths()), self::$table_blacklist);
@@ -136,9 +136,9 @@ class QueryBuilderFilter implements \JsonSerializable
                         'id' => $field,
                         'type' => 'string',
                     ];
-                } elseif ($type == 'enum') {// format enums as radios
+                } elseif ($type === 'enum') {// format enums as radios
                     $values = explode(',', substr((string) $column_type, 4));
-                    $values = array_map(fn ($val) => trim($val, "()' "), $values);
+                    $values = array_map(fn ($val): string => trim($val, "()' "), $values);
 
                     $this->filter[$field] = [
                         'id' => $field,
@@ -157,16 +157,19 @@ class QueryBuilderFilter implements \JsonSerializable
         }
     }
 
-    private function getColumnType($type)
+    private function getColumnType($type): ?string
     {
         if (Str::startsWith($type, ['varchar', 'text', 'double', 'float'])) {
             return 'string';
-        } elseif (Str::startsWith($type, ['int', 'tinyint', 'smallint', 'mediumint', 'bigint'])) {
+        }
+        if (Str::startsWith($type, ['int', 'tinyint', 'smallint', 'mediumint', 'bigint'])) {
             //TODO implement field selection and change back to integer
             return 'string';
-        } elseif (Str::startsWith($type, ['timestamp', 'datetime'])) {
+        }
+        if (Str::startsWith($type, ['timestamp', 'datetime'])) {
             return 'datetime';
-        } elseif (Str::startsWith($type, 'enum')) {
+        }
+        if (Str::startsWith($type, 'enum')) {
             return 'enum';
         }
 
@@ -179,13 +182,13 @@ class QueryBuilderFilter implements \JsonSerializable
      *
      * @link https://php.net/manual/en/jsonserializable.jsonserialize.php
      *
-     * @return mixed data which can be serialized by <b>json_encode</b>,
+     * @return array data which can be serialized by <b>json_encode</b>,
      *               which is a value of any type other than a resource.
      *
      * @since 5.4.0
      */
     #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         $filter = $this->filter;
         asort($filter);

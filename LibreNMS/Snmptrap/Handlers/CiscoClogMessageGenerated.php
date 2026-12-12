@@ -36,12 +36,8 @@ class CiscoClogMessageGenerated implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $EventID = explode('.', $trap->findOid('CISCO-SYSLOG-MIB::clogMessageGenerated'));
 
@@ -61,11 +57,11 @@ class CiscoClogMessageGenerated implements SnmptrapHandler
 
         // Special cases
         // Set LibreNMS Eventlog severity colour to green for Link Up
-        if ($Facility == 'LINK' && $Name == 'UPDOWN' && $CiscoSeverity == 'error' && str_ends_with($MsgTxt, 'changed state to up')) {
+        if ($Facility === 'LINK' && $Name === 'UPDOWN' && $CiscoSeverity === 'error' && str_ends_with($MsgTxt, 'changed state to up')) {
             $Name = 'UP';
             $SeverityColour = Severity::Ok;
         }
-        if ($Facility == 'LINK' && $Name == 'UPDOWN' && $CiscoSeverity == 'error' && str_ends_with($MsgTxt, 'changed state to down')) {
+        if ($Facility === 'LINK' && $Name === 'UPDOWN' && $CiscoSeverity === 'error' && str_ends_with($MsgTxt, 'changed state to down')) {
             $Name = 'DOWN';
         }
 

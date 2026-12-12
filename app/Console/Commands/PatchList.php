@@ -27,7 +27,7 @@ class PatchList extends LnmsCommand
             return 0;
         }
 
-        $rows = array_map(fn (Patch $patch) => [
+        $rows = array_map(fn (Patch $patch): array => [
             $patch->pr,
             $patch->title,
             $patch->author,

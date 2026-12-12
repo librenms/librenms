@@ -45,8 +45,10 @@ class Tachyon extends OS implements
 {
     /**
      * Discover wireless clients.
+     *
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         $oid = '.1.3.6.1.4.1.57344.1.2.5.0';
@@ -68,8 +70,10 @@ class Tachyon extends OS implements
 
     /**
      * Discover wireless frequency.
+     *
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -97,9 +101,9 @@ class Tachyon extends OS implements
      * Discover wireless TX power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -127,9 +131,9 @@ class Tachyon extends OS implements
      * Discover wireless RX RSSI.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -158,9 +162,9 @@ class Tachyon extends OS implements
      * Discover wireless TX/RX rates.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -203,9 +207,9 @@ class Tachyon extends OS implements
      * Discover wireless link distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -234,9 +238,9 @@ class Tachyon extends OS implements
      * Discover wireless SNR.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();

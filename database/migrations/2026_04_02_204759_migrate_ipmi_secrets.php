@@ -75,7 +75,7 @@ return new class extends Migration
                             'ciphersuite' => isset($attribs['ipmi_ciphersuite']) && $attribs['ipmi_ciphersuite'] !== '' ? (int) $attribs['ipmi_ciphersuite'] : null,
                             'timeout' => isset($attribs['ipmi_timeout']) ? (int) $attribs['ipmi_timeout'] : null,
                             'type' => empty($attribs['ipmi_type']) ? null : $attribs['ipmi_type'], // detected, so it is not detected again
-                        ], fn ($v) => $v !== null); // only values that were set
+                        ], fn ($v): bool => $v !== null); // only values that were set
 
                         $pollingMethods[] = [
                             'device_id' => $deviceId,

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AvailabilityTest.php
  *
@@ -154,7 +156,7 @@ final class AvailabilityTest extends InMemoryDbTestCase
     private function storedAvailability(OS $os): array
     {
         return AvailabilityModel::where('device_id', $os->getDeviceId())->orderBy('duration')->pluck('availability_perc', 'duration')
-            ->map(fn ($percent) => (float) $percent)->all();
+            ->map(fn ($percent): float => (float) $percent)->all();
     }
 
     private function mockFping(FpingResponse $response): Fping&MockInterface

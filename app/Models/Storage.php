@@ -56,7 +56,7 @@ class Storage extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
     {
         try {
             [$this->storage_size, $this->storage_used, $this->storage_free, $this->storage_perc]
-                = Number::fillMissingRatio($total, $used, $free, $percent, 0, $this->storage_units);
+                = array_map(intval(...), Number::fillMissingRatio($total, $used, $free, $percent, 0, $this->storage_units));
         } catch (InsufficientDataException $e) {
             Log::debug($e->getMessage());
 

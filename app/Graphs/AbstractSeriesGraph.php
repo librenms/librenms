@@ -26,7 +26,7 @@ abstract class AbstractSeriesGraph extends AbstractGraph
     {
         $device = $this->getPageContext()->device;
 
-        return $device === null ? [] : [$device->device_id];
+        return ! $device instanceof \App\Models\Device ? [] : [$device->device_id];
     }
 
     protected function options(): GraphOptions
@@ -92,7 +92,7 @@ abstract class AbstractSeriesGraph extends AbstractGraph
                     'margin' => $options->scaleMargin,
                 ],
                 series: GraphDataSeries::fromReadings($series, $data, $theme, $invert, $this->params->to - $this->params->from),
-                thresholds: array_map(fn (Threshold $threshold) => [
+                thresholds: array_map(fn (Threshold $threshold): array => [
                     'value' => $threshold->value,
                     'label' => $threshold->label,
                     'color' => '#' . $theme->color($threshold->role),

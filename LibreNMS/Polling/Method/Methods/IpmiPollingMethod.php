@@ -84,7 +84,7 @@ final class IpmiPollingMethod extends PollingMethod
 
         $ipmi = Ipmitool::init($device, $config);
 
-        if (! $ipmi) {
+        if (! $ipmi instanceof Ipmitool) {
             return ProbeResult::failure();
         }
 
@@ -95,6 +95,9 @@ final class IpmiPollingMethod extends PollingMethod
         }
     }
 
+    /**
+     * @return SecretType[]
+     */
     public function secretTypes(): array
     {
         return [SecretType::Ipmi];

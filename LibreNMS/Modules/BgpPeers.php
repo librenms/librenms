@@ -77,6 +77,9 @@ class BgpPeers implements Module
         return ['ports', 'vrf', 'ipv4-addresses', 'ipv6-addresses'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -118,7 +121,7 @@ class BgpPeers implements Module
         }
 
         if (LibrenmsConfig::get('autodiscovery.bgp')) {
-            $synced->filter(fn (BgpPeer $peer) => $peer->wasRecentlyCreated && IP::isValid($peer->bgpPeerIdentifier))->each(function (BgpPeer $peer) use ($device): void {
+            $synced->filter(fn (BgpPeer $peer): bool => $peer->wasRecentlyCreated && IP::isValid($peer->bgpPeerIdentifier))->each(function (BgpPeer $peer) use ($device): void {
                 app(AutoDiscoverDevice::class)->execute(gethostbyaddr($peer->bgpPeerIdentifier) ?: $peer->bgpPeerIdentifier, $device, 'BGP');
             });
         }
@@ -252,10 +255,10 @@ class BgpPeers implements Module
             return [$peers, new Collection];
         }
 
-        $sessions = $peers->map(fn (BgpPeer $peer) => "$peer->bgpPeerIdentifier|$peer->context_name")->flip();
+        $sessions = $peers->map(fn (BgpPeer $peer): string => "$peer->bgpPeerIdentifier|$peer->context_name")->flip();
         $families = $os->discoverBgpAddressFamilies($peers)
             ->filter(fn (BgpPeerCbgp $family) => $sessions->has("$family->bgpPeerIdentifier|$family->context_name"))
-            ->unique(fn (BgpPeerCbgp $family) => $family->getCompositeKey())
+            ->unique(fn (BgpPeerCbgp $family): string => $family->getCompositeKey())
             ->values();
 
         return [$peers, $families];

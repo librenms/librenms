@@ -87,7 +87,7 @@ class Vrf extends DeviceRelatedModel implements HasSyncProtectedAttributes, Keya
      */
     public static function isDefaultName(?string $name): bool
     {
-        return $name !== null && strcasecmp($name, 'default') == 0;
+        return $name !== null && strcasecmp($name, 'default') === 0;
     }
 
     public function isDefault(): bool
@@ -117,7 +117,7 @@ class Vrf extends DeviceRelatedModel implements HasSyncProtectedAttributes, Keya
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Port, $this>
+     * @return HasMany<Port, $this>
      */
     public function ports(): HasMany
     {

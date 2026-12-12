@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\SensorType;
 
-$f5_chassis = [];
 // Get the Chassis Temperature values
 //Pull the sysChassisTempTable table from the snmpwalk
 $f5_chassis = snmpwalk_cache_multi_oid($device, 'sysChassisTempTable', [], 'F5-BIGIP-SYSTEM-MIB');

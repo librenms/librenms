@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\View\Components;
 
+use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Facades\Blade;
 use LibreNMS\Tests\TestCase;
 
@@ -9,6 +12,8 @@ class GraphTest extends TestCase
 {
     public function testPopupGraphForwardsTypeAndVariables(): void
     {
+        LibrenmsConfig::set('web_mouseover', true);
+
         $html = Blade::render(
             <<<'BLADE'
                 <x-graph type="device_bits" :vars="['device' => 42]" popup popup-title="Traffic" />
@@ -18,11 +23,35 @@ class GraphTest extends TestCase
         $this->assertStringContainsString('type=device_bits', $html);
         $this->assertStringContainsString('device=42', $html);
         $this->assertStringNotContainsString('type=&', $html);
-        $this->assertGreaterThanOrEqual(5, substr_count($html, 'type=device_bits'));
+        $this->assertMatchesRegularExpression('/data-graph-popup="([^"]+)"/', $html);
+
+        preg_match('/data-graph-popup="([^"]+)"/', $html, $matches);
+        $popup = json_decode(html_entity_decode($matches[1], ENT_QUOTES), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame([
+            'type' => 'device_bits',
+            'vars' => ['device' => 42],
+            'title' => 'Traffic',
+        ], $popup);
+    }
+
+    public function testPopupGraphOmitsPopupDataWhenMouseoverDisabled(): void
+    {
+        LibrenmsConfig::set('web_mouseover', false);
+
+        $html = Blade::render(
+            <<<'BLADE'
+                <x-graph type="device_bits" :vars="['device' => 42]" popup popup-title="Traffic" />
+            BLADE
+        );
+
+        $this->assertStringNotContainsString('data-graph-popup', $html);
     }
 
     public function testFullWidthPopupGraphUsesBlockWidthWrappers(): void
     {
+        LibrenmsConfig::set('web_mouseover', true);
+
         $html = Blade::render(
             <<<'BLADE'
                 <x-graph type="device_processor" :vars="['device' => 42]" popup class="tw:w-full" img-class="tw:w-full tw:h-auto" />
@@ -30,9 +59,7 @@ class GraphTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression('/<a[^>]+class="[^"]*tw:w-full[^"]*tw:inline-block|<a[^>]+class="[^"]*tw:inline-block[^"]*tw:w-full/', $html);
-        $this->assertMatchesRegularExpression('/<span[^>]+class="[^"]*tw:block[^"]*tw:w-full/', $html);
-        $this->assertStringContainsString('tw:max-w-[calc(100vw-1rem)]', $html);
-        $this->assertStringContainsString('tw:z-9999', $html);
+        $this->assertStringContainsString('data-graph-popup="', $html);
     }
 
     public function testWideGraphUsesTheSessionViewportToSetItsDimensions(): void

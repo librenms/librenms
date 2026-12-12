@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Notification;
@@ -47,7 +49,7 @@ class NotificationControllerTest extends TestCase
     {
         $user = User::factory()->create(['enabled' => 1]);
 
-        $notification = Notification::create([
+        Notification::create([
             'title' => 'Sample Alert',
             'body' => 'Sample notification body',
             'checksum' => hash('sha512', 'sample-alert'),

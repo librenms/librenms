@@ -30,6 +30,9 @@ class DiscoveryArp implements Module
         return ['arp-table'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

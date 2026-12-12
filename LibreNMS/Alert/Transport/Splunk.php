@@ -43,8 +43,6 @@ class Splunk extends Transport
 
         switch ($alert_data['state']) {
             case AlertState::RECOVERED:
-                $severity = 6;
-                break;
             case AlertState::ACKNOWLEDGED:
                 $severity = 6;
                 break;

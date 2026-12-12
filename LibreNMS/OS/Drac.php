@@ -42,7 +42,7 @@ class Drac extends OS
             foreach ($yaml as $class => $section) {
                 $yaml[$class]['data'] = array_values(array_filter(
                     $section['data'] ?? [],
-                    fn (array $item) => ! str_starts_with((string) ($item['num_oid'] ?? ''), self::CHASSIS_STATUS_OID),
+                    fn (array $item): bool => ! str_starts_with((string) ($item['num_oid'] ?? ''), self::CHASSIS_STATUS_OID),
                 ));
             }
         }

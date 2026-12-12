@@ -9,8 +9,6 @@ class UserObserver
 {
     /**
      * Handle the user "deleted" event.
-     *
-     * @param  User  $user
      */
     public function deleted(User $user): void
     {

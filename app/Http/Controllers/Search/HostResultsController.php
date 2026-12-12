@@ -56,9 +56,9 @@ class HostResultsController extends Controller
         $terms = $request->terms();
 
         // filters narrow a list, opening a host from that list asks for it directly
-        if (count($terms) == 1 && ($request->filters() === [] || $request->validated('view') !== null)) {
+        if (count($terms) === 1 && ($request->filters() === [] || $request->validated('view') !== null)) {
             $response = $this->hostResponse($request, $terms[0], $dns);
-            if ($response !== null) {
+            if ($response instanceof JsonResponse) {
                 return $response;
             }
         }
@@ -72,7 +72,7 @@ class HostResultsController extends Controller
     private function hostResponse(HostSearchRequest $request, SearchTerm $term, Dns $dns): ?JsonResponse
     {
         $target = $this->hostTarget($term, $dns);
-        if ($target === null) {
+        if (! $target instanceof HostKey) {
             return null;
         }
 
@@ -127,7 +127,7 @@ class HostResultsController extends Controller
      */
     private function nameUrl(HostRecord $host, ?IP $searchedIp = null): ?string
     {
-        $ips = collect($searchedIp === null ? $host->ips : [$searchedIp])
+        $ips = collect(! $searchedIp instanceof IP ? $host->ips : [$searchedIp])
             ->reject(fn (IP $ip): bool => $ip->inNetworks(self::LOCAL_NETWORKS))
             ->take(3)
             ->map(fn (IP $ip): string => $ip->compressed())
@@ -202,7 +202,7 @@ class HostResultsController extends Controller
     private function summary(HostSearchRequest $request, HostListQuery $query, int $total): string
     {
         $terms = $request->terms();
-        $network = count($terms) == 1 && $request->filters() === [] && $terms[0]->isNetwork ? $terms[0]->ip : null;
+        $network = count($terms) === 1 && $request->filters() === [] && $terms[0]->isNetwork ? $terms[0]->ip : null;
         if ($network instanceof IPv4) {
             $parts = [__('search.list.network_seen', ['count' => $total, 'size' => number_format($network->addressCount())])];
         } else {
@@ -236,9 +236,9 @@ class HostResultsController extends Controller
                 'resolved' => $resolved,
                 'hasFilters' => $request->filters() !== [],
                 'subnet' => $subnet,
-                'network' => $term?->ip !== null ? $subnet?->network : null,
-                'ouiPrefix' => $mac ? implode(':', array_slice($mac->array(), 0, 3)) : null,
-                'vendor' => $mac && LibrenmsConfig::get('mac_oui.enabled') ? $mac->vendor() : null,
+                'network' => $term?->ip instanceof IP ? $subnet?->network : null,
+                'ouiPrefix' => $mac instanceof Mac ? implode(':', array_slice($mac->array(), 0, 3)) : null,
+                'vendor' => $mac instanceof Mac && LibrenmsConfig::get('mac_oui.enabled') ? $mac->vendor() : null,
             ])->render(),
         ]);
     }

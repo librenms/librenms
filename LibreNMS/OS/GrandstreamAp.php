@@ -98,6 +98,9 @@ class GrandstreamAp extends OS implements
         return $data;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessChannel(): array
     {
         $sensors = [];
@@ -125,6 +128,8 @@ class GrandstreamAp extends OS implements
     /**
      * Discover wireless tx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
+     *
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {

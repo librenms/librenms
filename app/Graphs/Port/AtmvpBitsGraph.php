@@ -10,6 +10,9 @@ use App\Data\Graphing\SeriesRole;
  */
 class AtmvpBitsGraph extends AtmvpGraph
 {
+    /**
+     * @return array<string, \App\Data\Graphing\DataSeries>
+     */
     public function getSeries(): array
     {
         return $this->duplex('inpacketoctets', 'outpacketoctets', 'bps', SeriesRole::In, SeriesRole::Out, scale: 8, percentileLines: true);

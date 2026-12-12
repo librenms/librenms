@@ -42,7 +42,8 @@ class CheckDispatcherService implements \LibreNMS\Interfaces\Validation
     {
         if (PollerCluster::isQueueWorker(false)->exists()) {
             return $this->checkDispatchService();
-        } elseif (LibrenmsConfig::get('schedule_type.poller') == 'dispatcher') {
+        }
+        if (LibrenmsConfig::get('schedule_type.poller') == 'dispatcher') {
             // We have explicity set the scheduler to be the dispatcher, but no nodes have registered
             return ValidationResult::fail(trans('validation.validations.poller.CheckDispatcherService.fail'));
         }

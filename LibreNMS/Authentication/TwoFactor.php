@@ -52,7 +52,7 @@ class TwoFactor
     /**
      * Base32 Decoding dictionary
      */
-    private static $base32 = [
+    private static array $base32 = [
         'A' => 0,
         'B' => 1,
         'C' => 2,
@@ -90,14 +90,12 @@ class TwoFactor
     /**
      * Base32 Encoding dictionary
      */
-    private static $base32_enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    private static string $base32_enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
     /**
      * Generate Secret Key
-     *
-     * @return string
      */
-    public static function genKey()
+    public static function genKey(): string
     {
         // RFC 4226 recommends 160bits Secret Keys, that's 20 Bytes for the lazy ones.
         $crypto = false;
@@ -131,31 +129,30 @@ class TwoFactor
      * @param  int|bool  $counter  Counter, if false timestamp is used
      * @return bool|int
      */
-    public static function verifyHOTP($key, $otp, $counter = false)
+    public static function verifyHOTP($key, $otp, $counter = false): int|float|bool
     {
         if (self::oathHOTP($key, $counter) == $otp) {
             return true;
+        }
+        if ($counter === false) {
+            //TimeBased HOTP requires lookbehind and lookahead.
+            $counter = floor(microtime(true) / self::KEY_INTERVAL);
+            $initcount = $counter - ((self::OTP_WINDOW + 1) * self::KEY_INTERVAL);
+            $endcount = $counter + (self::OTP_WINDOW * self::KEY_INTERVAL);
+            $totp = true;
         } else {
-            if ($counter === false) {
-                //TimeBased HOTP requires lookbehind and lookahead.
-                $counter = floor(microtime(true) / self::KEY_INTERVAL);
-                $initcount = $counter - ((self::OTP_WINDOW + 1) * self::KEY_INTERVAL);
-                $endcount = $counter + (self::OTP_WINDOW * self::KEY_INTERVAL);
-                $totp = true;
-            } else {
-                //Counter based HOTP only has lookahead, not lookbehind.
-                $initcount = $counter - 1;
-                $endcount = $counter + self::OTP_WINDOW;
-                $totp = false;
-            }
-            while (++$initcount <= $endcount) {
-                if (self::oathHOTP($key, $initcount) == $otp) {
-                    if (! $totp) {
-                        return $initcount;
-                    } else {
-                        return true;
-                    }
+            //Counter based HOTP only has lookahead, not lookbehind.
+            $initcount = $counter - 1;
+            $endcount = $counter + self::OTP_WINDOW;
+            $totp = false;
+        }
+        while (++$initcount <= $endcount) {
+            if (self::oathHOTP($key, $initcount) == $otp) {
+                if (! $totp) {
+                    return $initcount;
                 }
+
+                return true;
             }
         }
 
@@ -167,9 +164,8 @@ class TwoFactor
      *
      * @param  string  $key  Secret Key
      * @param  int|bool  $counter  Optional Counter, Defaults to Timestamp
-     * @return string
      */
-    private static function oathHOTP($key, $counter = false)
+    private static function oathHOTP($key, $counter = false): string
     {
         if ($counter === false) {
             $counter = floor(microtime(true) / self::KEY_INTERVAL);
@@ -204,9 +200,8 @@ class TwoFactor
      * @param  string  $username
      * @param  string  $key
      * @param  bool  $counter  if type is counter (false for time based)
-     * @return string
      */
-    public static function generateUri($username, $key, $counter = false)
+    public static function generateUri($username, $key, $counter = false): string
     {
         $title = 'LibreNMS:' . urlencode($username);
 

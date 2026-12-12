@@ -50,9 +50,8 @@ class StringHelpers
      * Convert a camel or studly case string to Title case (with spaces)
      *
      * @param  string  $string
-     * @return string
      */
-    public static function camelToTitle($string)
+    public static function camelToTitle($string): string
     {
         return ucwords(implode(' ', preg_split('/(?=[A-Z])/', $string)));
     }
@@ -61,7 +60,6 @@ class StringHelpers
      * Sometimes devices store strings as non-unicode strings and return them directly.
      * NetSnmp parses those as UTF-8, try to convert the string if it contains non-printable ascii characters.
      *
-     * @param  string|null  $string
      * @return string
      */
     public static function inferEncoding(?string $string): ?string
@@ -79,7 +77,7 @@ class StringHelpers
         $charset = config('app.charset');
 
         if (($converted = @iconv((string) $charset, 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         // Detect GB multi-byte pattern: strict GB2312 range (0xA1-0xF7, 0xA1-0xFE)
@@ -92,7 +90,7 @@ class StringHelpers
             // GB pattern detected, prioritize GB family encodings
             foreach (['GB18030', 'GBK', 'GB2312'] as $encoding) {
                 if (($converted = @iconv($encoding, 'UTF-8', $string)) !== false) {
-                    return (string) $converted;
+                    return $converted;
                 }
             }
         }
@@ -101,15 +99,15 @@ class StringHelpers
             // Windows-1252 decodes almost any string, but where CP850 has accented letters it has symbols,
             // such as ó (0xA2) and ¢: prefer CP850 when it gives more letters inside words
             if ($charset !== 'CP850' && ($cp850 = @iconv('CP850', 'UTF-8', $string)) !== false
-                && self::nonAsciiInWords($cp850) > self::nonAsciiInWords((string) $converted)) {
+                && self::nonAsciiInWords($cp850) > self::nonAsciiInWords($converted)) {
                 return $cp850;
             }
 
-            return (string) $converted;
+            return $converted;
         }
 
         if ($charset !== 'CP850' && ($converted = @iconv('CP850', 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         \Log::debug('Failed to convert string: ' . $string);
@@ -141,7 +139,7 @@ class StringHelpers
     {
         $pre_format = str_replace(['-', '_'], ' ', $name);
         $class = str_replace(' ', '', ucwords(strtolower($pre_format)));
-        $class = preg_replace_callback('/^(\d)(.)/', function ($matches) {
+        $class = preg_replace_callback('/^(\d)(.)/', function ($matches): string {
             $numbers = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
             return $numbers[$matches[1]] . strtoupper($matches[2]);

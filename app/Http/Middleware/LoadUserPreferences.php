@@ -11,9 +11,6 @@ class LoadUserPreferences
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  Request  $request
-     * @param  Closure  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -49,11 +46,8 @@ class LoadUserPreferences
     /**
      * Fetch preferences from the database
      * Load all preferences at once if we need to query the database
-     *
-     * @param  Request  $request
-     * @param  array  $preferences
      */
-    private function loadPreferences($request, $preferences)
+    private function loadPreferences(Request $request, array $preferences): void
     {
         if (! $request->session()->has('preferences') && ! is_null($request->user())) {
             $loaded = $request->user()->preferences()->whereIn('pref', $preferences)->pluck('value', 'pref');
@@ -61,12 +55,7 @@ class LoadUserPreferences
         }
     }
 
-    /**
-     * @param  Request  $request
-     * @param  string  $pref
-     * @param  callable  $callable
-     */
-    private function setPreference($request, $pref, $callable)
+    private function setPreference(Request $request, string $pref, Closure $callable): void
     {
         $value = $request->session()->get("preferences.$pref");
         if ($value !== null) {

@@ -86,7 +86,7 @@ trait SafHpiSensors
 
         foreach ($table as $index => $row) {
             $parts = explode('.', (string) $index);
-            if (count($parts) != 4) {
+            if (count($parts) !== 4) {
                 continue;
             }
 
@@ -99,7 +99,7 @@ trait SafHpiSensors
             $type = (int) ($row['type'] ?? 0);
 
             // category 2 is threshold, a reading with limits
-            if ($category == 2 && isset($numeric[$type]) && $numeric[$type][1] == ($row['units'] ?? null)) {
+            if ($category === 2 && isset($numeric[$type]) && $numeric[$type][1] == ($row['units'] ?? null)) {
                 $value = $state['value'] ?? '';
                 if (! is_numeric($value)) {
                     continue;
@@ -107,7 +107,7 @@ trait SafHpiSensors
 
                 $class = $numeric[$type][0];
                 // empty memory slots read 0 degrees
-                if ($class === SensorType::Temperature && (float) $value == 0.0) {
+                if ($class === SensorType::Temperature && (float) $value === 0.0) {
                     continue;
                 }
 
@@ -170,7 +170,7 @@ trait SafHpiSensors
                 default => [null, []],
             };
 
-            $current = collect($translations)->first(fn (StateTranslation $translation) => $translation->state_descr === ($state['event'] ?? null));
+            $current = collect($translations)->first(fn (StateTranslation $translation): bool => $translation->state_descr === ($state['event'] ?? null));
             if ($stateName === null || $current === null) {
                 continue;
             }
@@ -198,7 +198,7 @@ trait SafHpiSensors
      */
     private function walkSafHpiColumns(string $entry, array $columns, bool $required = true): array
     {
-        $response = SnmpQuery::allowUnordered()->numeric()->walk(array_map(fn ($column) => "$entry.$column", array_keys($columns)));
+        $response = SnmpQuery::allowUnordered()->numeric()->walk(array_map(fn (int|string $column): string => "$entry.$column", array_keys($columns)));
         if ($required) {
             $response->throwIfConnectionError();
         }

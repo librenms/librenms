@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP 인스턴스 정보',
     'stp_ports' => 'STP 포트',

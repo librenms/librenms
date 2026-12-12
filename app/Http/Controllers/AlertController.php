@@ -55,7 +55,7 @@ class AlertController extends Controller
         ]);
     }
 
-    public function ack(Request $request, AlertFault $fault): \Illuminate\Http\JsonResponse
+    public function ack(Request $request, AlertFault $fault): JsonResponse
     {
         $alert = Alert::query()->where('rule_id', $fault->rule_id)->where('device_id', $fault->device_id)->first();
         if ($alert) {

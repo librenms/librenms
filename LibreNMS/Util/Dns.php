@@ -52,7 +52,7 @@ class Dns implements Geocoder
         $addresses = app(self::class)->getAddresses($device->hostname);
 
         $transport = (new SnmpPollingMethod)->transport($device);
-        if ($transport == 'udp6' || $transport == 'tcp6') {
+        if ($transport === 'udp6' || $transport === 'tcp6') {
             foreach ($addresses as $address) {
                 if (IPv6::isValid($address)) {
                     return $address;
@@ -82,7 +82,7 @@ class Dns implements Geocoder
             return [];
         }
 
-        return array_map(function ($info) {
+        return array_map(function (\AddressInfo $info) {
             $explaned = socket_addrinfo_explain($info);
 
             return $explaned['ai_addr']['sin6_addr'] ?? $explaned['ai_addr']['sin_addr'];

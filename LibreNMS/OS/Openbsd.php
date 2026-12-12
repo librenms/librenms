@@ -40,7 +40,7 @@ class Openbsd extends Unix implements OSPolling
 {
     public function pollOS(DataStorageInterface $datastore): void
     {
-        $oids = \SnmpQuery::get([
+        $oids = SnmpQuery::get([
             'OPENBSD-PF-MIB::pfStateCount.0',
             'OPENBSD-PF-MIB::pfStateSearches.0',
             'OPENBSD-PF-MIB::pfStateInserts.0',

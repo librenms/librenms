@@ -167,7 +167,7 @@ class PatchManager
     {
         $warnings = [];
         $existing = $this->get($patch->pr);
-        if ($existing) {
+        if ($existing instanceof Patch) {
             $warnings = $this->unapply($existing);
         }
 
@@ -424,7 +424,7 @@ class PatchManager
      */
     private function unwindSteps(Patch $patch, array $later): array
     {
-        $steps = array_map(fn (Patch $other) => [$other, true], array_reverse($later));
+        $steps = array_map(fn (Patch $other): array => [$other, true], array_reverse($later));
         $steps[] = [$patch, true];
 
         return $steps;
@@ -514,7 +514,7 @@ class PatchManager
             return;
         }
 
-        $records = array_values(array_map(fn (Patch $patch) => $patch->toArray(), $this->patches));
+        $records = array_values(array_map(fn (Patch $patch): array => $patch->toArray(), $this->patches));
         file_put_contents($index, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
     }
 

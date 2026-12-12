@@ -32,6 +32,8 @@ class ProxmoxApiSecretDefinition extends SecretDefinition
 {
     /**
      * @inheritDoc
+     *
+     * @return array<string, FieldDefinition>
      */
     public function fields(): array
     {

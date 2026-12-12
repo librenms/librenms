@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
-tone_instructions: 'Be brief. Only comment on real bugs, security issues, or clear regressions. Skip style, naming, and speculative suggestions.'
+tone_instructions: 'Be brief. Report bugs, security issues, regressions and breaks of the LibreNMS code guidelines (name the rule). Skip generic style and speculative ideas. One comment per problem; group repeats.'
 
 reviews:
   # Only the most important feedback
@@ -27,7 +27,7 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-    auto_pause_after_reviewed_commits: 3
+    auto_pause_after_reviewed_commits: 6
 
   pre_merge_checks:
     title:
@@ -36,6 +36,18 @@ reviews:
       mode: 'off'
     issue_assessment:
       mode: 'off'
+    custom_checks:
+      - name: 'Single concern'
+        mode: warning
+        instructions: >-
+          Fail if the PR mixes unrelated changes: style-only edits to files the change does not need,
+          unrelated MIBs, benchmark or scratch files, test data for OSes the PR does not touch,
+          or several independent features. Name the files that look unrelated.
+      - name: 'Describes why'
+        mode: warning
+        instructions: >-
+          Fail if the description does not say, in plain words, what problem is fixed or what
+          device/feature is added and why. Restating the diff or leaving only the template is not enough.
 
   # Each enabled finishing touch adds a checkbox to the main comment
   finishing_touches:
@@ -83,6 +95,12 @@ reviews:
       enabled: false
     pylint:
       enabled: false
+
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - 'doc/Developing/Code-Guidelines.md'
+      - 'doc/Developing/Support-New-OS.md'
 
 chat:
   art: false

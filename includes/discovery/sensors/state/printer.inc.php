@@ -60,7 +60,7 @@ if ($state) {
         ];
     $bit_flags = StringHelpers::bitsToIndices($state);
     $is_critical = false;
-    if (count($bit_flags) == 0) {
+    if (count($bit_flags) === 0) {
         $state = 0;
     } else {
         for ($i = 0; $i < count($bit_flags); $i++) {

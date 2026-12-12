@@ -8,9 +8,7 @@ class LogFileFormatter extends NoColorFormatter
     {
         parent::__construct(
             "[%datetime%][%level_name%] %message% %context% %extra%\n",
-            'Y-m-d\TH:i:s',
-            true,
-            true
+            'Y-m-d\TH:i:s'
         );
     }
 }

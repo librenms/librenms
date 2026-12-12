@@ -37,7 +37,7 @@ foreach ($oids as $ifIndex => $data) {
         $descr = $port?->ifName;
         $oid = '.1.3.6.1.4.1.89.90.1.2.1.3.' . $ifIndex . '.6';
 
-        app('sensor-discovery')->discover(new \App\Models\Sensor([
+        app('sensor-discovery')->discover(new App\Models\Sensor([
             'poller_type' => 'snmp',
             'sensor_class' => 'voltage',
             'sensor_oid' => $oid,

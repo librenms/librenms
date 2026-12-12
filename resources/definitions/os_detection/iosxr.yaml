@@ -1,4 +1,8 @@
 os: iosxr
+nvd:
+    vendor: cisco
+    product: ios_xr
+    part: o
 group: cisco
 text: 'Cisco IOS-XR'
 type: network

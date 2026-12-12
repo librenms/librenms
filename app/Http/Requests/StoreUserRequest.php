@@ -20,6 +20,8 @@ class StoreUserRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Validation\ConditionalRules[]|string[]|Password[]|\Illuminate\Validation\Rules\Unique[]|string>
      */
     public function rules(): array
     {

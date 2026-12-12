@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $dsdescr = 'Flows/s ';
 $dsprefix = 'flows_';
 

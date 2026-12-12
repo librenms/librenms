@@ -65,7 +65,7 @@ final class SnmpPollingMethod extends PollingMethod
     public function config(Device $device, ?DevicePollingMethod $deviceMethod = null): SnmpConfig
     {
         $secret = $this->secretData($deviceMethod?->secret);
-        assert($secret === null || $secret instanceof SnmpCommunitySecretData || $secret instanceof SnmpV3SecretData);
+        assert(! $secret instanceof \LibreNMS\Polling\Secrets\Data\SecretData || $secret instanceof SnmpCommunitySecretData || $secret instanceof SnmpV3SecretData);
 
         return SnmpConfig::make(($deviceMethod->settings ?? []) + $this->defaults($device), $secret);
     }
@@ -114,6 +114,8 @@ final class SnmpPollingMethod extends PollingMethod
 
     /**
      * A community for v1 and v2c, or a v3 secret.
+     *
+     * @return SecretType[]
      */
     public function secretTypes(): array
     {

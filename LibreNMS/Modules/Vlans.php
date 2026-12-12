@@ -52,6 +52,9 @@ class Vlans implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -74,7 +77,7 @@ class Vlans implements Module
      */
     public function discover(OS $os): void
     {
-        $vlans = $os->discoverVlans()->filter(fn (?Vlan $data) => ! empty($data->vlan_vlan))->each(function (Vlan $data): void {
+        $vlans = $os->discoverVlans()->filter(fn (?Vlan $data): bool => ! empty($data->vlan_vlan))->each(function (Vlan $data): void {
             if (empty($data->vlan_name)) {
                 $data->vlan_name = 'VLAN ' . $data->vlan_vlan; // default VLAN name
             }
@@ -84,7 +87,7 @@ class Vlans implements Module
         $vlans = $this->syncModels($os->getDevice(), 'vlans', $vlans);
         ModuleModelObserver::done();
 
-        $ports = $os->discoverVlanPorts($vlans)->filter(fn (PortVlan $data) => ! empty($data->vlan) && ! empty($data->port_id))->each(function (PortVlan $data): void {
+        $ports = $os->discoverVlanPorts($vlans)->filter(fn (PortVlan $data): bool => ! empty($data->vlan) && ! empty($data->port_id))->each(function (PortVlan $data): void {
             $data->priority ??= 0;
             $data->state ??= 'unknown';
             $data->cost ??= 0;
@@ -125,7 +128,7 @@ class Vlans implements Module
     public function dump(Device $device, string $type): ?array
     {
         // skip testing the poller as is the same as discovery.
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

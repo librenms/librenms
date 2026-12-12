@@ -53,6 +53,9 @@ class PortsController implements DeviceTab
 {
     private bool $detail = true;
     private array $settings = [];
+    /**
+     * @var array<string, int|string>
+     */
     private array $defaults = [
         'perPage' => 32,
         'sort' => 'ifIndex',
@@ -95,7 +98,7 @@ class PortsController implements DeviceTab
 
         $this->loadSettings($request);
         $tab = $this->parseTab($request);
-        $this->detail = $tab == 'detail';
+        $this->detail = $tab === 'detail';
         $data = match ($tab) {
             'nd' => [],
             'links' => $this->linksData($device),
@@ -150,7 +153,7 @@ class PortsController implements DeviceTab
 
         $data = [
             'ports' => $ports,
-            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port) => $this->findPortNeighbors($port)),
+            'neighbors' => $ports->keyBy('port_id')->map(fn (Port $port): array => $this->findPortNeighbors($port)),
             'graphs' => [
                 'bits' => [['type' => 'port_bits', 'title' => trans('Traffic'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
                 'upkts' => [['type' => 'port_upkts', 'title' => trans('Packets (Unicast)'), 'vars' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-30d'], ['from' => '-1y']]]],
@@ -162,7 +165,7 @@ class PortsController implements DeviceTab
         if ($this->detail) {
             $data['neighbor_ports'] = Port::with('device')
                 ->hasAccess($request->user())
-                ->whereIn('port_id', $data['neighbors']->map(fn ($a) => array_keys($a))->flatten())
+                ->whereIn('port_id', $data['neighbors']->map(fn ($a): array => array_keys($a))->flatten())
                 ->get()->keyBy('port_id');
         }
 
@@ -265,6 +268,9 @@ class PortsController implements DeviceTab
         return $neighbors;
     }
 
+    /**
+     * @param  array<int, mixed>  $neighbors
+     */
     private function addPortNeighbor(array &$neighbors, string $type, int $port_id): void
     {
         if (empty($neighbors[$port_id])) {
@@ -284,6 +290,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function transceiversData(Device $device): array
     {
         $device->load(['transceivers.port']);
@@ -293,6 +302,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function xdslData(Device $device): array
     {
         $device->portsAdsl->load('port');
@@ -304,6 +316,9 @@ class PortsController implements DeviceTab
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function linksData(Device $device): array
     {
         $device->links->load(['port', 'remotePort', 'remoteDevice']);
@@ -334,6 +349,9 @@ class PortsController implements DeviceTab
         ] + PortPoe::summarize($ports->map(fn (Port $port) => $port->poe)->filter());
     }
 
+    /**
+     * @return array<string, LengthAwarePaginator<int, PortSecurity>>
+     */
     private function portSecurityData(Device $device): array
     {
         return [
@@ -492,6 +510,9 @@ class PortsController implements DeviceTab
         return $view === 'neighbours' ? 'links' : $view;
     }
 
+    /**
+     * @param  array<string, mixed>  $saved
+     */
     private function migrateFilterSettings(array $saved, Request $request): array
     {
         $filter = [];
@@ -545,23 +566,23 @@ class PortsController implements DeviceTab
             ],
         ]];
 
-        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status) => $status->label());
+        $statuses = $readings->pluck('status')->filter()->unique()->sortBy(fn (PoeStatus $status): string => $status->label());
         if ($statuses->isNotEmpty()) {
             $fields[] = [
                 'key' => 'poe.status',
                 'label' => __('port.poe.filter.status'),
                 'type' => 'select',
-                'options' => $statuses->mapWithKeys(fn (PoeStatus $status) => [$status->value => $status->label()])->all(),
+                'options' => $statuses->mapWithKeys(fn (PoeStatus $status): array => [$status->value => $status->label()])->all(),
             ];
         }
 
-        $classes = $readings->pluck('class')->filter(fn (?int $class) => $class !== null)->unique()->sort();
+        $classes = $readings->pluck('class')->filter(fn (?int $class): bool => $class !== null)->unique()->sort();
         if ($classes->isNotEmpty()) {
             $fields[] = [
                 'key' => 'poe.class',
                 'label' => __('port.poe.filter.class'),
                 'type' => 'select',
-                'options' => $classes->mapWithKeys(fn (int $class) => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
+                'options' => $classes->mapWithKeys(fn (int $class): array => [(string) $class => __('port.poe.class_number', ['class' => $class])])->all(),
             ];
         }
 

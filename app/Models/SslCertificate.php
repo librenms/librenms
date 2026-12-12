@@ -6,7 +6,6 @@ use AcmePhp\Ssl\Exception\CertificateParsingException;
 use App\Facades\LibrenmsConfig;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Jalle19\CertificateParser\Parser;
@@ -46,7 +45,7 @@ use Jalle19\CertificateParser\Provider\StreamSocketProvider;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read Device|null $device
  */
-class SslCertificate extends Model
+class SslCertificate extends BaseModel
 {
     use SoftDeletes;
 
@@ -117,18 +116,16 @@ class SslCertificate extends Model
     }
 
     /**
-     * Scope to certificates the user is allowed to see (linked to device they have access to, or no device).
+     * Certificates on devices the user can reach, and certificates not on a device, see applyAccessRule().
      *
      * @param  Builder<SslCertificate>  $query
-     * @param  mixed  $user
      * @return Builder<SslCertificate>
      */
-    protected function scopeHasAccess(Builder $query, $user): Builder
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        return $query->where(function (Builder $q) use ($user): void {
-            $q->whereNull('device_id')
-                ->orWhereIn('device_id', Device::hasAccess($user)->select('device_id'));
-        });
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => \Permissions::canAccessAllDevices($user) ? $query : $query
+            ->where(fn (Builder $query): Builder => $query->whereNull($this->qualifyColumn('device_id'))
+                ->orWhereIntegerInRaw($this->qualifyColumn('device_id'), \Permissions::devicesForUser($user))));
     }
 
     public function isExpired(): bool

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\Device;
@@ -33,6 +35,11 @@ class NetSnmpTest extends TestCase
         $this->optionsParser = new NetSnmpOptions();
     }
 
+    /**
+     * @param  array<string, string>  $secretData
+     * @param  array<string, float|int|string>  $settings
+     * @param  array<string, string>  $deviceAttrs
+     */
     private function makeDeviceWithSnmpConfig(array $secretData = [], array $settings = [], array $deviceAttrs = []): Device
     {
         $device = new Device(array_merge(['hostname' => 'router1.example.com'], $deviceAttrs));
@@ -127,7 +134,7 @@ class NetSnmpTest extends TestCase
 
     public function testBuildCliIpv6Transport(): void
     {
-        $build = fn (string $transport, string $target) => $this->optionsParser->buildCli('snmpget', $target, ['sysDescr.0'], SnmpConfig::make(
+        $build = fn (string $transport, string $target): array => $this->optionsParser->buildCli('snmpget', $target, ['sysDescr.0'], SnmpConfig::make(
             ['transport' => $transport, 'port' => 161] + (new SnmpPollingMethod)->defaults(),
             new SnmpCommunitySecretData(community: 'public'),
         ), new SnmpQueryOptions());
@@ -571,7 +578,7 @@ class NetSnmpTest extends TestCase
 
         $contexts = [];
         $backend = \Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->twice()->andReturnUsing(function ($target, $oids, $config, SnmpQueryOptions $options) use (&$contexts) {
+        $backend->shouldReceive('get')->twice()->andReturnUsing(function ($target, $oids, $config, SnmpQueryOptions $options) use (&$contexts): RawSnmpResponse {
             $contexts[] = $options->context;
 
             return new RawSnmpResponse('SNMPv2-MIB::sysName.0 = STRING: router1', '', 0);
