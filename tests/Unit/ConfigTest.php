@@ -248,11 +248,6 @@ final class ConfigTest extends TestCase
         $this->assertFalse(LibrenmsConfig::has('forget.me.sub'));
     }
 
-    /**
-     * config.php is @included with $config passed by reference, so assignments made in that file
-     * must end up in the loaded config. A rector cleanup (#21671) removed the by-reference
-     * parameter and silently discarded every config.php setting; fixed in #21682.
-     */
     public function testUserConfigFileIsLoaded(): void
     {
         $dir = sys_get_temp_dir() . '/librenms_config_test_' . getmypid();
