@@ -38,10 +38,6 @@ use LibreNMS\Util\Url;
 
 class AvailabilityMapController extends WidgetController
 {
-    // Rank of each drawn tile state for order_by=status: problems first,
-    // then healthy, then ignored/disabled. Service states (down, warn, up)
-    // are a subset of the device states in the same relative order, so one
-    // list covers both.
     private const STATE_ORDER = ['down' => 0, 'warn' => 1, 'ignored-down' => 2, 'maintenance' => 3, 'up' => 4, 'ignored-up' => 5, 'disabled' => 6];
 
     protected string $name = 'availability-map';
@@ -189,7 +185,6 @@ class AvailabilityMapController extends WidgetController
         match ($this->getSettings()['order_by']) {
             'status' => usort($data, fn ($l, $r) => (self::STATE_ORDER[$l['state']] <=> self::STATE_ORDER[$r['state']]) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
             'label' => usort($data, fn ($l, $r) => strcasecmp((string) $l['label'], (string) $r['label'])),
-            // device display name (tooltip starts with the display name)
             default => usort($data, fn ($l, $r) => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
         };
     }
