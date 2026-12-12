@@ -66,7 +66,7 @@ final class DeviceGroupControllerTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device-groups.index'))
             ->assertOk()
-            ->assertSee('IN CIDR', false)
+            ->assertSee('IN CIDR &quot;149.217.128.0/24&quot;', false)
             ->assertSee('NOT IN CIDR', false);
     }
 

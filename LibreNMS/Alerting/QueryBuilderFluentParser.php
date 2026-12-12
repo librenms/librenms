@@ -69,7 +69,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 continue;
             }
 
-            if (isset($rule['rules'])) {
+            if (array_key_exists('condition', $rule)) {
                 $invalid = self::findInvalidCidrRule($rule);
                 if ($invalid !== null) {
                     return $invalid;

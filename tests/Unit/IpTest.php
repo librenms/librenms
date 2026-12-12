@@ -276,22 +276,18 @@ final class IpTest extends TestCase
 
     public function testParseRange(): void
     {
-        // CIDR network
         $this->assertSame(
             [(string) inet_pton('192.0.2.0'), (string) inet_pton('192.0.2.255')],
             IP::parseRange('192.0.2.0/24')
         );
-        // single address
         $this->assertSame(
             [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.5')],
             IP::parseRange('192.0.2.5')
         );
-        // address range
         $this->assertSame(
             [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.9')],
             IP::parseRange('192.0.2.5-192.0.2.9')
         );
-        // reversed range is normalized
         $this->assertSame(
             [(string) inet_pton('192.0.2.5'), (string) inet_pton('192.0.2.9')],
             IP::parseRange('192.0.2.9-192.0.2.5')
@@ -305,7 +301,6 @@ final class IpTest extends TestCase
             [(string) inet_pton('49.101.53.48'), (string) inet_pton('57.57.57.57')],
             IP::parseRange('57.57.57.57-49.101.53.48')
         );
-        // ipv6
         $this->assertSame(
             [(string) inet_pton('2001:db8::'), (string) inet_pton('2001:db8:ffff:ffff:ffff:ffff:ffff:ffff')],
             IP::parseRange('2001:db8::/32')

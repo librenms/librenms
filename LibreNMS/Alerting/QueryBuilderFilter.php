@@ -164,7 +164,6 @@ class QueryBuilderFilter implements \JsonSerializable
         }
 
         if ($this->context === 'group') {
-            // CIDR fields are stored binary and skipped above, but they can be matched against networks
             foreach (self::CIDR_FIELDS as $cidr_field) {
                 $this->filter[$cidr_field] = [
                     'id' => $cidr_field,

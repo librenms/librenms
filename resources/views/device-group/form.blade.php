@@ -92,8 +92,8 @@
             operators: {
                 regexp: 'regex',
                 not_regex: 'not regex',
-                in_cidr: 'in CIDR',
-                not_in_cidr: 'not in CIDR'
+                in_cidr: {!! json_encode(__('in CIDR')) !!},
+                not_in_cidr: {!! json_encode(__('not in CIDR')) !!}
             }
         },
         sqlOperators: {
