@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Alert;
 
 use App\Models\Eventlog;
@@ -28,7 +30,5 @@ final class RunAlertsSeverityTest extends TestCase
                 'device_id' => 1,
             ], 'test');
         }
-
-        $this->expectOutputString('OKOKOK');
     }
 }

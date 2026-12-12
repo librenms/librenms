@@ -31,7 +31,7 @@ class BitsGraph extends AbstractSeriesGraph
         $ports = $this->ports();
 
         return $ports->count() === count($this->portIds())
-            && $ports->every(fn (Port $port) => $port->device !== null && $this->canView($port));
+            && $ports->every(fn (Port $port): bool => $port->device !== null && $this->canView($port));
     }
 
     public function getPageContext(): GraphPageContext
@@ -54,9 +54,15 @@ class BitsGraph extends AbstractSeriesGraph
         return __('graph.multiport.title');
     }
 
+    /** @return list<int> */
+    public function getAnnotationDeviceIds(): array
+    {
+        return $this->ports()->pluck('device_id')->unique()->values()->all();
+    }
+
     public function getSeries(): array
     {
-        return $this->portTrafficSeries($this->ports(), fn (Port $port) => $port->device?->shortDisplayName() . ' ' . $port->getShortLabel());
+        return $this->portTrafficSeries($this->ports(), fn (Port $port): string => $port->device?->shortDisplayName() . ' ' . $port->getShortLabel());
     }
 
     /**
@@ -64,7 +70,7 @@ class BitsGraph extends AbstractSeriesGraph
      */
     private function ports(): Collection
     {
-        if ($this->ports === null) {
+        if (! $this->ports instanceof Collection) {
             $found = Port::with('device')->whereIntegerInRaw('port_id', $this->portIds())->get()->keyBy('port_id');
             $this->ports = collect($this->portIds())->map(fn (int $id) => $found->get($id))->filter()->values();
         }

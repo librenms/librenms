@@ -13,7 +13,7 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 /**
  * One rrdtool xport reads all series, which gives them the same points.
  */
-class RrdSeriesReader
+readonly class RrdSeriesReader
 {
     // rrdtool does not export fewer rows
     private const int MIN_POINTS = 10;
@@ -22,8 +22,8 @@ class RrdSeriesReader
     private const array CONSOLIDATIONS = ['avg' => 'AVERAGE', 'min' => 'MIN', 'max' => 'MAX'];
 
     public function __construct(
-        private readonly RrdFileResolver $rrdFiles,
-        private readonly RrdBackendInterface $backend,
+        private RrdFileResolver $rrdFiles,
+        private RrdBackendInterface $backend,
     ) {
     }
 
@@ -82,7 +82,7 @@ class RrdSeriesReader
 
         $values = [];
         foreach ($ids as $key => $id) {
-            $read = fn (string $name) => isset($export[$id . $name]) ? array_values($export[$id . $name]) : null;
+            $read = fn (string $name): ?array => isset($export[$id . $name]) ? array_values($export[$id . $name]) : null;
             $avg = $read('avg') ?? [];
             $min = $read('min');
             $max = $read('max');

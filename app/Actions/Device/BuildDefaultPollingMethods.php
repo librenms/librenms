@@ -41,7 +41,7 @@ readonly class BuildDefaultPollingMethods
         $version = $type === PollingMethodType::Snmp ? ($data['settings']['version'] ?? null) : null;
         $requiredSecretType = is_string($version) ? (SnmpConfig::SECRET_TYPE_BY_VERSION[$version] ?? null) : null;
 
-        if ($secret !== null) {
+        if ($secret instanceof \App\Models\Secret) {
             if ($requiredSecretType !== null && $secret->secret_type !== $requiredSecretType) {
                 throw ValidationException::withMessages([
                     $errorKeyPrefix . 'settings.version' => __('poller.snmp_version_secret_mismatch', [
@@ -84,7 +84,7 @@ readonly class BuildDefaultPollingMethods
             }
 
             $type = PollingMethodType::tryFromKnown($methodName);
-            if ($type !== null) {
+            if ($type instanceof PollingMethodType) {
                 $pollingMethods->push($this->buildMethod($device, $type, $data, $errorKeyPrefix === '' ? '' : "$errorKeyPrefix$methodName."));
             }
         }

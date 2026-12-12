@@ -59,7 +59,7 @@ function device_permitted($device_id)
  * @param  string  $text
  * @param  int[]  $color
  */
-function graph_error($text, $short = null, $color = [128, 0, 0])
+function graph_error($text, $short = null, $color = [128, 0, 0]): void
 {
     header('Content-Type: ' . ImageFormat::forGraph()->mediaType());
     echo LibreNMS\Util\Graph::error($text, $short, 300, null, $color);
@@ -127,11 +127,11 @@ function get_ports_from_type($given_types)
  * @param  string  $transparency  value of desired transparency applied to rrdtool options (values 01 - 99)
  * @return array containing transparency and stacked setup
  */
-function generate_stacked_graphs($force_stack = false, $transparency = '88')
+function generate_stacked_graphs($force_stack = false, $transparency = '88'): array
 {
     if (LibrenmsConfig::get('webui.graph_stacked') == true || $force_stack == true) {
         return ['transparency' => $transparency, 'stacked' => '1'];
-    } else {
-        return ['transparency' => '', 'stacked' => '-1'];
     }
+
+    return ['transparency' => '', 'stacked' => '-1'];
 }

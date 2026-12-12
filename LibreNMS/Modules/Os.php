@@ -52,6 +52,9 @@ class Os implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -73,6 +76,7 @@ class Os implements Module
         ]);
 
         $os->discoverOS($device);
+        $os->discoverEntityMibOS();
 
         // reset type if user overrode it
         if ($device->getAttrib('override_device_type') && $device->isDirty('type')) {

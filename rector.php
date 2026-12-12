@@ -2,8 +2,62 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
+use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
+use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
+use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
+use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
+use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
+use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromDimFetchAccessRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArrayDimAssignedObjectRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockReturnArrayFromDirectArrayInstanceRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeFromPropertyTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnDocblockForScalarArrayFromAssignsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNativeCallRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedCallRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnUnionTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
+use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromStrictTernaryRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -29,8 +83,83 @@ return RectorConfig::configure()
         ExportToReflectionFunctionRector::class => [
             __DIR__ . '/app/Http/Controllers/Table/Traits/SensorTrait.php', // Rector trait parent bug
         ],
+        DeclareStrictTypesTestsRector::class => [
+            __DIR__ . '/tests/Unit/FunctionsTest.php', // testNumberAsUnsigned() passes a numeric string on purpose
+        ],
+        RemoveUnusedPrivateMethodParameterRector::class => [
+            __DIR__ . '/app/ConfigRepository.php', // $config is used by the included config.php
+            __DIR__ . '/tests/Feature/GraphAuthorizationTest.php', // $vars is used by the required auth.inc.php
+        ],
+        ReturnTypeFromStrictTypedCallRector::class => [
+            __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
+        ],
+        ReturnUnionTypeRector::class => [
+            __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
+        ],
+        AddArrowFunctionReturnTypeRector::class => [
+            __DIR__ . '/LibreNMS/RRD/Backend/PhpRrd.php', // rrd_xport() returns false on error, its stub says array
+        ],
+        DocblockReturnArrayFromDirectArrayInstanceRector::class => [
+            __DIR__ . '/LibreNMS/Util/Number.php', // fillMissingRatio() values are stored in int casted model attributes
+        ],
     ])
     ->withPhpSets()
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)
-    ->withCodeQualityLevel(0);
+    ->withCodeQualityLevel(0)
+    ->withRules([
+        AddArrayFunctionClosureParamTypeRector::class,
+        AddArrowFunctionReturnTypeRector::class,
+        AddFunctionVoidReturnTypeWhereNoReturnRector::class,
+        AddMethodCallBasedStrictParamTypeRector::class,
+        AddParamArrayDocblockFromDimFetchAccessRector::class,
+        AddParamTypeFromPropertyTypeRector::class,
+        AddReturnDocblockForArrayDimAssignedObjectRector::class,
+        AddReturnDocblockForCommonObjectDenominatorRector::class,
+        AddReturnDocblockForJsonArrayRector::class,
+        AddReturnDocblockForScalarArrayFromAssignsRector::class,
+        AddVoidReturnTypeWhereNoReturnRector::class,
+        AssertComparisonToSpecificMethodRector::class,
+        AssertEqualsToSameRector::class,
+        AssertSameBoolNullToSpecificMethodRector::class,
+        BoolReturnTypeFromBooleanConstReturnsRector::class,
+        BoolReturnTypeFromBooleanStrictReturnsRector::class,
+        ClosureReturnTypeRector::class,
+        DeclareStrictTypesTestsRector::class,
+        DocblockReturnArrayFromDirectArrayInstanceRector::class,
+        ExplicitNullableObjectInstanceRector::class,
+        KnownMagicClassMethodTypeRector::class,
+        NarrowObjectReturnTypeRector::class,
+        NumericReturnTypeFromStrictScalarReturnsRector::class,
+        PrivateMethodReturnTypeFromStrictNewArrayRector::class,
+        RecastingRemovalRector::class,
+        RemoveAlwaysElseRector::class,
+        RemoveArgumentFromDefaultParentCallRector::class,
+        RemoveConcatAutocastRector::class,
+        RemoveDuplicatedCaseInSwitchRector::class,
+        RemoveNextSameValueConditionRector::class,
+        RemoveNullArgOnNullDefaultParamRector::class,
+        RemoveUnusedPrivateMethodParameterRector::class,
+        RemoveUselessParamTagRector::class,
+        RemoveUselessReturnTagRector::class,
+        RemoveVoidDocblockFromMagicMethodRector::class,
+        ReturnNullableTypeRector::class,
+        ReturnTypeFromReturnCastRector::class,
+        ReturnTypeFromReturnDirectArrayRector::class,
+        ReturnTypeFromReturnNewRector::class,
+        ReturnTypeFromStrictFluentReturnRector::class,
+        ReturnTypeFromStrictNativeCallRector::class,
+        ReturnTypeFromStrictNewArrayRector::class,
+        ReturnTypeFromStrictTernaryRector::class,
+        ReturnTypeFromStrictTypedCallRector::class,
+        ReturnTypeFromStrictTypedPropertyRector::class,
+        ReturnUnionTypeRector::class,
+        SimplifyBoolIdenticalTrueRector::class,
+        SimplifyIfElseWithSameContentRector::class,
+        SimplifyUselessVariableRector::class,
+        StringReturnTypeFromStrictScalarReturnsRector::class,
+        StringReturnTypeFromStrictStringReturnsRector::class,
+        TypedPropertyFromAssignsRector::class,
+        UnwrapSprintfOneArgumentRector::class,
+        UseIdenticalOverEqualWithSameTypeRector::class,
+    ]);

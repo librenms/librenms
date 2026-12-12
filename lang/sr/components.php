@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'notification-subscription-status' => [
         'no-support' => 'Ovaj pregledać ne podržava forsirana obaveštenja',

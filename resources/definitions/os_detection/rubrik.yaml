@@ -3,6 +3,9 @@ text: 'Rubrik'
 type: storage
 icon: rubrik
 group: unix
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

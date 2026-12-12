@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\TimeSeries\LegacyMetric;
@@ -25,7 +27,7 @@ class RrdFileResolverTest extends TestCase
 
     private function pathMatcher(string $relative): Mockery\Matcher\Closure
     {
-        return Mockery::on(fn ($path) => $path instanceof RrdPath && $path->relativePath() === $relative);
+        return Mockery::on(fn ($path): bool => $path instanceof RrdPath && $path->relativePath() === $relative);
     }
 
     private function renamed(): MetricIdentity
@@ -141,7 +143,7 @@ class RrdFileResolverTest extends TestCase
     {
         $metric = new MetricIdentity('processor', ['hostname' => 'localhost', 'type' => 'hr', 'index' => 1]);
 
-        $paths = array_map(fn (RrdPath $path) => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
+        $paths = array_map(fn (RrdPath $path): string => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
 
         $this->assertSame(['localhost/processor-hr-1.rrd'], $paths);
     }

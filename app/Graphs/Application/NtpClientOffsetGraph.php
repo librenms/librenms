@@ -8,6 +8,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class NtpClientOffsetGraph extends ApplicationGraph
 {
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         // stored in milliseconds

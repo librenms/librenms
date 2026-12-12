@@ -57,7 +57,6 @@ class PollerCluster extends Model
 
     /**
      * @param  array|string  $groups
-     * @return void
      */
     public function setPollerGroupsAttribute($groups): void
     {
@@ -95,7 +94,6 @@ class PollerCluster extends Model
     /**
      * Get the value of a setting (falls back to the global value if not set on this node)
      *
-     * @param  string  $name
      * @return mixed
      *
      * @throws InvalidNameException
@@ -119,7 +117,7 @@ class PollerCluster extends Model
      * @param  \Illuminate\Support\Collection<int, mixed>|bool|null  $groups  optionally supply full list of poller groups to avoid fetching multiple times
      * @return array[]
      */
-    public function configDefinition($groups = null)
+    public function configDefinition($groups = null): array
     {
         if ($groups === null || $groups === true) {
             $groups = PollerGroup::list();
@@ -359,7 +357,7 @@ class PollerCluster extends Model
 
     // ---- Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PollerClusterStat, $this>
+     * @return HasMany<PollerClusterStat, $this>
      */
     public function stats(): HasMany
     {

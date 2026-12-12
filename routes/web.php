@@ -20,6 +20,7 @@ use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\AuthLogController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CustomoidController;
+use App\Http\Controllers\CveController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardWidgetController;
 use App\Http\Controllers\Device;
@@ -30,6 +31,7 @@ use App\Http\Controllers\DevicesController;
 use App\Http\Controllers\FaultsController;
 use App\Http\Controllers\FirstRunController;
 use App\Http\Controllers\GraphController;
+use App\Http\Controllers\GraphAnnotationsController;
 use App\Http\Controllers\GraphDataController;
 use App\Http\Controllers\GraphsPageController;
 use App\Http\Controllers\Install;
@@ -143,6 +145,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('device-dependencies', [DeviceDependencyController::class, 'index'])->name('device-dependencies.index');
     Route::post('device-groups/{device_group}/rediscover', [DeviceGroupController::class, 'rediscover'])->name('device-groups.rediscover');
     Route::get('graph-data', GraphDataController::class)->name('graph.data');
+    Route::get('graph-annotations', GraphAnnotationsController::class)->name('graph.annotations');
     Route::get('graphs/{path?}', GraphsPageController::class)->where('path', '.*')->name('graphs');
     Route::any('inventory', App\Http\Controllers\InventoryController::class)->middleware('saved-filter:inventory')->name('inventory');
     Route::get('inventory/purge', [App\Http\Controllers\InventoryController::class, 'purge'])->name('inventory.purge');
@@ -269,6 +272,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('overview', [OverviewController::class, 'index'])->name('overview');
     Route::get('/', [OverviewController::class, 'index'])->name('home');
     Route::get('vminfo', [VminfoController::class, 'index'])->name('vminfo.index');
+    Route::get('vulnerabilities', [CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
     Route::get('apps', [AppsController::class, 'index'])->name('apps.index');
     Route::get('apps/{vars}', [AppsController::class, 'legacy'])->where('vars', '.+');
 
@@ -329,7 +333,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('', [DeviceController::class, 'destroy'])->name('destroy');
 
         Route::get('', [DeviceController::class, 'index'])->whereNumber('device')->name('overview');
-        foreach (['accesspoints', 'capture', 'config', 'inventory', 'latency', 'mef', 'munin', 'nac', 'notes', 'printer', 'processes', 'services', 'tnmsne', 'vlans', 'vm'] as $tab) {
+        foreach (['accesspoints', 'capture', 'config', 'inventory', 'latency', 'mef', 'munin', 'nac', 'notes', 'printer', 'processes', 'services', 'tnmsne', 'vlans', 'vm', 'vulnerabilities'] as $tab) {
             Route::get($tab, [DeviceController::class, 'index'])
                 ->whereNumber('device')->defaults('tab', $tab)->name($tab);
         }
@@ -341,6 +345,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('ports/portsecurity', [DeviceController::class, 'index'])
             ->whereNumber('device')->defaults('tab', 'ports')->defaults('view', 'portsecurity')
             ->middleware('saved-filter:device.port-security')->name('ports.security');
+        Route::get('vulnerabilities', [DeviceController::class, 'index'])
+            ->whereNumber('device')->defaults('tab', 'vulnerabilities')
+            ->middleware('saved-filter:device.cves')->name('vulnerabilities');
 
         Route::get('faults', [Device\Tabs\FaultsController::class, 'index'])
             ->middleware('saved-filter:device.faults')->name('faults');
@@ -462,7 +469,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::put('settings/{name}', [SettingsController::class, 'update'])->name('settings.update');
     Route::delete('settings/{name}', [SettingsController::class, 'destroy'])->name('settings.destroy');
 
-    Route::resource('roles', RoleController::class);
+    Route::resource('roles', RoleController::class)->except(['show']);
 
     Route::post('alert/transports/{transport}/test', [AlertTransportController::class, 'test'])->name('alert.transports.test');
     Route::get('alert-transports', [AlertTransportController::class, 'index'])->name('alert-transports.index');
@@ -592,6 +599,8 @@ Route::middleware(['auth'])->group(function (): void {
             Route::post('alert-schedule', Table\AlertScheduleController::class)->name('table.alert-schedule');
             Route::post('access-points', Table\AccessPointController::class)->name('table.access-points');
             Route::post('customers', Table\CustomersController::class)->name('table.customers');
+            Route::post('cves', Table\CveController::class)->name('table.cves');
+            Route::get('cves/export', [Table\CveController::class, 'export'])->name('table.cves.export');
             Route::post('diskio', Table\DiskioController::class)->name('table.diskio');
             Route::post('device', Table\DeviceController::class)->name('table.device');
             Route::post('device-dependencies', Table\DeviceDependenciesController::class)->name('table.device-dependencies');
