@@ -12,6 +12,7 @@
  * the source code distribution for details.
  */
 
+use App\Actions\Device\UpdateLegacySnmpFields;
 use App\Casts\CompressedJson;
 use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
@@ -59,14 +60,17 @@ use App\Models\UserPref;
 use App\Models\Vlan;
 use App\Models\Vrf;
 use App\Models\WirelessSensor;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
@@ -2635,56 +2639,49 @@ function update_device(Request $request): JsonResponse
     }
 
     $data = json_decode($request->getContent(), true);
-    $bad_fields = ['device_id', 'hostname'];
     if (empty($data['field'])) {
         return api_error(400, 'Device field to patch has not been supplied');
     }
 
-    if (is_string($data['field']) && in_array($data['field'], $bad_fields, true)) {
+    // a single field, or an array of fields with an array of data
+    if (is_array($data['field'])) {
+        $values = $data['data'] ?? null;
+        if (! is_array($values) || count($data['field']) !== count($values)) {
+            return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count((array) $values) . ')');
+        }
+
+        $update = array_combine($data['field'], $values);
+        $updatedMessage = 'Device fields have been updated';
+        $failedMessage = 'Device fields failed to be updated';
+    } else {
+        $update = [$data['field'] => $data['data'] ?? null];
+        $updatedMessage = "Device {$data['field']} field has been updated";
+        $failedMessage = "Device {$data['field']} field failed to be updated";
+    }
+
+    if (array_intersect(array_keys($update), ['device_id', 'hostname'])) {
         return api_error(500, 'Device field is not allowed to be updated');
     }
 
-    if (is_array($data['field']) && is_array($data['data'])) {
-        foreach ($data['field'] as $tmp_field) {
-            if (in_array($tmp_field, $bad_fields, true)) {
-                return api_error(500, 'Device field is not allowed to be updated');
-            }
-        }
-        if (count($data['field']) === count($data['data'])) {
-            $update = [];
-            for ($x = 0; $x < count($data['field']); $x++) {
-                $field = $data['field'][$x];
-                $field_data = $data['data'][$x];
-
-                if ($field === 'location') {
-                    $field = 'location_id';
-                    $field_data = Location::firstOrCreate(['location' => $field_data])->id;
-                }
-
-                $update[$field] = $field_data;
-            }
-            if ($device->fill($update)->save()) {
-                return api_success_noresult(200, 'Device fields have been updated');
-            }
-
-            return api_error(500, 'Device fields failed to be updated');
-        }
-
-        return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count($data['data']) . ')');
+    if (array_key_exists('location', $update)) {
+        $update['location_id'] = Location::firstOrCreate(['location' => $update['location']])->id;
+        unset($update['location']);
     }
 
-    $field = $data['field'];
-    $field_data = $data['data'] ?? null;
-    if ($field === 'location') {
-        $field = 'location_id';
-        $field_data = Location::firstOrCreate(['location' => $field_data])->id;
+    try {
+        // legacy SNMP fields are saved to the SNMP polling method and secret
+        $saved = DB::transaction(function () use ($request, $device, $update): bool {
+            app(UpdateLegacySnmpFields::class)->execute($device, $update, $request->user());
+
+            return $device->fill(Arr::except($update, UpdateLegacySnmpFields::FIELDS))->save();
+        });
+    } catch (ValidationException $e) {
+        return api_error(422, $e->validator->messages());
+    } catch (AuthorizationException) {
+        return api_error(403, 'Insufficient permissions to update SNMP credentials');
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
-        return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
-    }
-
-    return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
+    return $saved ? api_success_noresult(200, $updatedMessage) : api_error(500, $failedMessage);
 }
 
 function rename_device(Request $request): JsonResponse
