@@ -132,6 +132,7 @@ return [
         'POSEIDON-MIB::sensAlarmStateChanged' => LibreNMS\Snmptrap\Handlers\PoseidonSensAlarmStateChanged::class,
         'POSEIDON-MIB::tsTrapAlarmEnd' => LibreNMS\Snmptrap\Handlers\PoseidonTsTrapAlarmEnd::class,
         'POSEIDON-MIB::tsTrapAlarmStart' => LibreNMS\Snmptrap\Handlers\PoseidonTsTrapAlarmStart::class,
+        'POWER-ETHERNET-MIB::pethPsePortOnOffNotification' => LibreNMS\Snmptrap\Handlers\PoePortOnOff::class,
         'PowerNet-MIB::outletOff' => LibreNMS\Snmptrap\Handlers\ApcPduOutletOff::class,
         'PowerNet-MIB::outletOn' => LibreNMS\Snmptrap\Handlers\ApcPduOutletOn::class,
         'PowerNet-MIB::outletReboot' => LibreNMS\Snmptrap\Handlers\ApcPduOutletReboot::class,
