@@ -2663,7 +2663,7 @@ function update_device(Request $request): JsonResponse
 
                 $update[$field] = $field_data;
             }
-            if ($device->fill($update)->save()) {
+            if (resolve(App\Actions\Device\UpdateDeviceFields::class)->execute($device, $update)) {
                 return api_success_noresult(200, 'Device fields have been updated');
             }
 
@@ -2680,7 +2680,7 @@ function update_device(Request $request): JsonResponse
         $field_data = Location::firstOrCreate(['location' => $field_data])->id;
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
+    if (resolve(App\Actions\Device\UpdateDeviceFields::class)->execute($device, [$field => $field_data])) {
         return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
     }
 

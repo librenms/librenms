@@ -1595,10 +1595,18 @@ Input (JSON):
 - field: The column name within the database (can be an array of fields)
 - data: The data to update the column with (can be an array of data))
 
+SNMP fields (`snmpver`, `community`, `authlevel`, `authname`, `authalgo`, `authpass`,
+`cryptoalgo`, `cryptopass`, `port`, `transport`) update the device's SNMP polling method.
+Credentials shared with other devices are copied rather than changed.
+
 Examples:
 
 ```curl
 curl -X PATCH -d '{"field": "notes", "data": "This server should be kept online"}' -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/devices/localhost
+```
+
+```curl
+curl -X PATCH -d '{"field": ["snmpver", "authlevel", "authname", "authpass"], "data": ["v3", "authNoPriv", "user", "password"]}' -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/devices/localhost
 ```
 
 Output:

@@ -822,13 +822,66 @@ final class BasicApiTest extends DBTestCase
 
         // Multi field update
         $res = $this->json('PATCH', "/api/v0/devices/{$device->device_id}", [
-            'field' => ['sysName', 'purpose'],
-            'data' => ['Core Switch', 'Production Core'],
+            'field' => ['sysName', 'purpose', 'version'],
+            'data' => ['Core Switch', 'Production Core', '1.2.3'],
         ], ['X-Auth-Token' => $token->plainTextToken]);
         $res->assertStatus(200)
             ->assertJsonPath('status', 'ok');
         $this->assertSame('core switch', $device->fresh()->sysName);
         $this->assertSame('Production Core', $device->fresh()->purpose);
+        $this->assertSame('1.2.3', $device->fresh()->version);
+    }
+
+    public function testUpdateDeviceSnmpCredentials(): void
+    {
+        $headers = ['X-Auth-Token' => User::factory()->admin()->create()->createToken('test')->plainTextToken];
+        [$device, $other] = Device::factory()->count(2)->create();
+        $shared = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'public']]);
+        foreach ([$device, $other] as $target) {
+            DevicePollingMethod::factory()->create(['device_id' => $target->device_id, 'method_type' => PollingMethodType::Snmp, 'secret_id' => $shared->id, 'settings' => ['port' => 1161]]);
+        }
+
+        // a shared secret is copied, the other device keeps it
+        $this->json('PATCH', "/api/v0/devices/{$device->hostname}", [
+            'field' => ['authlevel', 'authname', 'authalgo', 'authpass', 'cryptopass', 'cryptoalgo', 'snmpver', 'purpose'],
+            'data' => ['authPriv', 'user', 'SHA', 'auth-secret', 'crypto-secret', 'AES', 'v3', 'Updated'],
+        ], $headers)->assertStatus(200)->assertDontSee('auth-secret');
+
+        $secret = $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret;
+        $this->assertNotSame($shared->id, $secret->id);
+        $this->assertSame(SecretType::SnmpV3, $secret->secret_type);
+        $this->assertEquals(['authlevel' => 'authPriv', 'authname' => 'user', 'authalgo' => 'SHA', 'authpass' => 'auth-secret', 'cryptopass' => 'crypto-secret', 'cryptoalgo' => 'AES'], $secret->data);
+        $this->assertSame(1161, $device->fresh()->polling()->snmp()->port);
+        $this->assertSame('Updated', $device->fresh()->purpose);
+        $this->assertSame(['community' => 'public'], $shared->fresh()->data);
+        $this->assertSame($shared->id, $other->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+
+        // a secret only this device uses is updated in place, other values are kept
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", ['field' => 'authpass', 'data' => 'new-secret'], $headers)->assertStatus(200);
+        $this->assertSame($secret->id, $device->fresh()->pollingMethod(PollingMethodType::Snmp)->secret_id);
+        $this->assertEquals(['authpass' => 'new-secret'] + $secret->data, $secret->fresh()->data);
+    }
+
+    public function testUpdateDeviceSnmpValidation(): void
+    {
+        $headers = ['X-Auth-Token' => User::factory()->admin()->create()->createToken('test')->plainTextToken];
+        $device = Device::factory()->create(['purpose' => 'Original']);
+
+        // a device without snmp gets the method
+        $this->json('PATCH', "/api/v0/devices/{$device->device_id}", ['field' => ['community', 'snmpver'], 'data' => ['public', 'v1']], $headers)->assertStatus(200);
+        $this->assertSame('public', $device->fresh()->polling()->snmp()->community);
+        $this->assertSame('v1', $device->fresh()->polling()->snmp()->version);
+
+        foreach ([
+            [['authlevel', 'authname', 'authalgo', 'snmpver'], ['authNoPriv', 'user', 'INVALID', 'v3']],
+            [['snmpver'], ['v4']],
+            [['port'], [70000]],
+            [['authpass'], ['not-for-a-community']],
+        ] as [$fields, $values]) {
+            $this->json('PATCH', "/api/v0/devices/{$device->device_id}", ['field' => [...$fields, 'purpose'], 'data' => [...$values, 'Changed']], $headers)->assertStatus(422);
+            $this->assertSame('Original', $device->fresh()->purpose);
+            $this->assertSame('v1', $device->fresh()->polling()->snmp()->version);
+        }
     }
 
     public function testGetDevicesByGroup(): void
