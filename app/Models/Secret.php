@@ -132,4 +132,15 @@ class Secret extends BaseModel
     {
         return $this->devices()->exists();
     }
+
+    /**
+     * No other device uses this secret, and it is not one of the default credentials.
+     */
+    public function isOnlyUsedBy(Device $device): bool
+    {
+        $defaultSecretIds = array_map(intval(...), (array) \App\Facades\LibrenmsConfig::get('snmp.default_credentials', []));
+
+        return ! in_array($this->id, $defaultSecretIds, true)
+            && $this->devices()->where('devices.device_id', '!=', $device->device_id)->doesntExist();
+    }
 }

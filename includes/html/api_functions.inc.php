@@ -12,6 +12,7 @@
  * the source code distribution for details.
  */
 
+use App\Actions\Device\UpdateLegacySnmpFields;
 use App\Casts\CompressedJson;
 use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
@@ -59,14 +60,17 @@ use App\Models\UserPref;
 use App\Models\Vlan;
 use App\Models\Vrf;
 use App\Models\WirelessSensor;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
@@ -2663,11 +2667,8 @@ function update_device(Request $request): JsonResponse
 
                 $update[$field] = $field_data;
             }
-            if ($device->fill($update)->save()) {
-                return api_success_noresult(200, 'Device fields have been updated');
-            }
 
-            return api_error(500, 'Device fields failed to be updated');
+            return api_save_device_fields($request, $device, $update, 'Device fields have been updated', 'Device fields failed to be updated');
         }
 
         return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count($data['data']) . ')');
@@ -2680,11 +2681,29 @@ function update_device(Request $request): JsonResponse
         $field_data = Location::firstOrCreate(['location' => $field_data])->id;
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
-        return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
+    return api_save_device_fields($request, $device, [$field => $field_data], 'Device ' . $data['field'] . ' field has been updated', 'Device ' . $data['field'] . ' field failed to be updated');
+}
+
+/**
+ * Save device fields, legacy SNMP fields are saved to the SNMP polling method and secret.
+ *
+ * @param  array<string, mixed>  $update
+ */
+function api_save_device_fields(Request $request, Device $device, array $update, string $success, string $failure): JsonResponse
+{
+    try {
+        $saved = DB::transaction(function () use ($request, $device, $update): bool {
+            app(UpdateLegacySnmpFields::class)->execute($device, $update, $request->user());
+
+            return $device->fill(Arr::except($update, UpdateLegacySnmpFields::FIELDS))->save();
+        });
+    } catch (ValidationException $e) {
+        return api_error(422, $e->validator->messages());
+    } catch (AuthorizationException) {
+        return api_error(403, 'Insufficient permissions to update SNMP credentials');
     }
 
-    return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
+    return $saved ? api_success_noresult(200, $success) : api_error(500, $failure);
 }
 
 function rename_device(Request $request): JsonResponse
