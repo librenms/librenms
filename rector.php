@@ -13,6 +13,8 @@ use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\Stmt\RemoveUselessAliasInUseStatementRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodeQuality\Rector\Ternary\UnnecessaryTernaryExpressionRector;
+use Rector\CodingStyle\Rector\Ternary\TernaryConditionVariableAssignmentRector;
 use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
@@ -28,6 +30,7 @@ use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
@@ -147,6 +150,7 @@ return RectorConfig::configure()
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
         ExplicitNullableObjectInstanceRector::class,
+        FlipNegatedTernaryInstanceofRector::class,
         KnownMagicClassMethodTypeRector::class,
         NarrowBoolDocblockReturnTypeRector::class,
         NarrowObjectReturnTypeRector::class,
@@ -185,7 +189,9 @@ return RectorConfig::configure()
         SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
+        TernaryConditionVariableAssignmentRector::class,
         TypedPropertyFromAssignsRector::class,
+        UnnecessaryTernaryExpressionRector::class,
         UnwrapSprintfOneArgumentRector::class,
         UseIdenticalOverEqualWithSameTypeRector::class,
     ]);

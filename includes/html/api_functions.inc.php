@@ -517,7 +517,7 @@ function maintenance_device(Request $request): JsonResponse
         return api_error(400, 'Duration not provided');
     }
 
-    empty($data['notes']) ? $notes = '' : $notes = $data['notes'];
+    $notes = empty($data['notes']) ? '' : $data['notes'];
     $title = $data['title'] ?? $device->display;
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
@@ -3675,8 +3675,8 @@ function add_service_for_host(Request $request): JsonResponse
     $service_ip = $data['ip'];
     $service_desc = $data['desc'] ?: '';
     $service_param = $data['param'] ?: '';
-    $service_ignore = $data['ignore'] ? true : false; // Default false
-    $service_disable = $data['disable'] ? true : false; // Default false
+    $service_ignore = (bool) $data['ignore']; // Default false
+    $service_disable = (bool) $data['disable']; // Default false
     $service_name = $data['name'] ?? '';
     $service_id = LibreNMS\Services::addService($device_id, $service_type, $service_desc, $service_ip, $service_param, (int) $service_ignore, (int) $service_disable, 0, $service_name);
     if ($service_id != false) {
