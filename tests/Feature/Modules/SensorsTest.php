@@ -644,6 +644,11 @@ EOT;
                 return new Collection;
             }
 
+            public function discoverLmSensors(): Collection
+            {
+                return new Collection;
+            }
+
             protected function discoverLegacySensors(array $types): Collection
             {
                 return new Collection;
