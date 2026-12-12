@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Models\Device;
@@ -81,7 +83,7 @@ final class VlanPortsTest extends DBTestCase
             $query->shouldReceive($option)->andReturnSelf();
         }
         $query->shouldReceive('get')->andReturn(new SnmpResponse(['Q-BRIDGE-MIB::dot1qVlanVersionNumber.0' => '2']));
-        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use ($walks) {
+        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use ($walks): SnmpResponse {
             $values = [];
             foreach ((array) $oids as $oid) {
                 $values += $walks[$oid] ?? [];
@@ -95,7 +97,7 @@ final class VlanPortsTest extends DBTestCase
         $ports = $this->device->ports()->pluck('ifIndex', 'port_id');
 
         return OS::make($deviceArray)->discoverVlanPorts(collect())
-            ->map(fn (PortVlan $portVlan) => [(int) $portVlan->vlan, (int) $ports[$portVlan->port_id], (int) $portVlan->untagged])
+            ->map(fn (PortVlan $portVlan): array => [(int) $portVlan->vlan, (int) $ports[$portVlan->port_id], (int) $portVlan->untagged])
             ->sort()->values()->all();
     }
 }
