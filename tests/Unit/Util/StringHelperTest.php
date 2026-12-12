@@ -58,11 +58,9 @@ final class StringHelperTest extends TestCase
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
         $this->assertSame('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
 
-        // CP850 (Lexmark printers in Spanish) has letters where Windows-1252 has symbols: ¢ £ ‚ ‡
         $this->assertSame('Tóner negro', StringHelpers::inferEncoding("T\xA2ner negro"));
         $this->assertSame('Trayecto pap dúplex', StringHelpers::inferEncoding("Trayecto pap d\xA3plex"));
         $this->assertSame('Sécurité Français', StringHelpers::inferEncoding("S\x82curit\x82 Fran\x87ais"));
-        // Windows-1252 is kept when CP850 does not give more letters inside words
         $this->assertSame('Ubicación España', StringHelpers::inferEncoding("Ubicaci\xF3n Espa\xF1a"));
         $this->assertSame('Sécurité', StringHelpers::inferEncoding("S\xE9curit\xE9"));
         $this->assertSame('It’s here', StringHelpers::inferEncoding("It\x92s here"));
