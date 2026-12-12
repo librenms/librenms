@@ -95,6 +95,9 @@ class DevSimulate extends LnmsCommand
         return 0;
     }
 
+    /**
+     * @param  string[]  $files
+     */
     private function started(array $files): void
     {
         // set up removal shutdown function before adding, so a failure part way still cleans up

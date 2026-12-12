@@ -30,6 +30,7 @@ use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArray
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockReturnArrayFromDirectArrayInstanceRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
@@ -39,6 +40,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstAndS
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NarrowBoolDocblockReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
@@ -129,11 +131,13 @@ return RectorConfig::configure()
         BoolReturnTypeFromBooleanConstAndStrictReturnsRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
+        ClassMethodArrayDocblockParamFromLocalCallsRector::class,
         ClosureReturnTypeRector::class,
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
         ExplicitNullableObjectInstanceRector::class,
         KnownMagicClassMethodTypeRector::class,
+        NarrowBoolDocblockReturnTypeRector::class,
         NarrowObjectReturnTypeRector::class,
         NumericReturnTypeFromStrictReturnsRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,

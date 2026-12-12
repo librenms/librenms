@@ -656,6 +656,9 @@ class Alaxala extends OS implements MempoolsDiscovery, ProcessorDiscovery
         return null;
     }
 
+    /**
+     * @param  string[]  $oids
+     */
     private function firstSnmpValueWithOid(Device $device, array $oids, string $mib, bool $enumStrings = false): ?array
     {
         foreach ($oids as $oid) {
