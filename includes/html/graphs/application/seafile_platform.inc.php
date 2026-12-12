@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Client Platform';
 $unitlen = 20;
 $bigdescrlen = 20;

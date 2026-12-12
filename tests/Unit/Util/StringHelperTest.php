@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * StringHelperTest.php
  *
@@ -43,18 +45,18 @@ final class StringHelperTest extends TestCase
     public function testInferEncoding(): void
     {
         $this->assertEquals(null, StringHelpers::inferEncoding(null));
-        $this->assertEquals('', StringHelpers::inferEncoding(''));
-        $this->assertEquals('~null', StringHelpers::inferEncoding('~null'));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
-        $this->assertEquals("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
+        $this->assertSame('', StringHelpers::inferEncoding(''));
+        $this->assertSame('~null', StringHelpers::inferEncoding('~null'));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
+        $this->assertSame("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
 
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
-        $this->assertEquals('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
+        $this->assertSame('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
 
         // Huawei SmartAX MA5608T returns GBK-encoded "风机盒" (fan box) in
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
-        $this->assertEquals('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
+        $this->assertSame('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
 
         // CP850 (Lexmark printers in Spanish) has letters where Windows-1252 has symbols: ¢ £ ‚ ‡
         $this->assertEquals('Tóner negro', StringHelpers::inferEncoding("T\xA2ner negro"));
@@ -72,7 +74,7 @@ final class StringHelperTest extends TestCase
         $this->assertEquals("Hello\u{A0}World 25°C", StringHelpers::inferEncoding("Hello\xA0World 25\xB0C"));
 
         config(['app.charset' => 'Shift_JIS']);
-        $this->assertEquals('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
+        $this->assertSame('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
     }
 
     public function testIsStringable(): void

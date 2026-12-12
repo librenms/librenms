@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Models\Traits;
 
 use App\Models\Traits\Filterable;
@@ -40,8 +42,6 @@ class FilterableTest extends TestCase
 
     /**
      * @param  array<string, string|int|null>  $deviceAttrs
-     * @param  string|null  $location
-     * @param  string|null  $region
      */
     private function device(array $deviceAttrs, ?string $location = null, ?string $region = null): void
     {
@@ -76,7 +76,7 @@ class FilterableTest extends TestCase
     public function test_filter_validation_rules_rejects_unknown_operator(): void
     {
         $rules = FilterableDevice::filterValidationRules();
-        $closure = collect($rules['filter.*'])->first(fn ($r) => $r instanceof \Closure);
+        $closure = collect($rules['filter.*'])->first(fn ($r): bool => $r instanceof \Closure);
 
         $failed = false;
         $closure('filter.hostname', ['bogus_op' => 'value'], function () use (&$failed): void {
@@ -89,7 +89,7 @@ class FilterableTest extends TestCase
     public function test_filter_validation_rules_accepts_known_operator(): void
     {
         $rules = FilterableDevice::filterValidationRules();
-        $closure = collect($rules['filter.*'])->first(fn ($r) => $r instanceof \Closure);
+        $closure = collect($rules['filter.*'])->first(fn ($r): bool => $r instanceof \Closure);
 
         $failed = false;
         $closure('filter.hostname', ['eq' => 'router1'], function () use (&$failed): void {

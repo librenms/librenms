@@ -53,7 +53,7 @@ trait CiscoPowerEthernet
             'CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortMaxPwrDrawn',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->map(fn (array $supply) => new PortPoe([
+        return collect($supplies)->map(fn (array $supply): PortPoe => new PortPoe([
             'allocated' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAllocated'] / 1000 : null,
             'available' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrAvailable'] / 1000 : null,
             'consumption' => isset($supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption']) ? $supply['CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPsePortPwrConsumption'] / 1000 : null,

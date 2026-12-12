@@ -3,6 +3,9 @@ text: 'Cisco Wireless Access Point'
 type: wireless
 group: unix
 icon: cisco
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\OS;
 
 use App\Facades\DeviceCache;
@@ -54,7 +56,7 @@ final class DracTest extends InMemoryDbTestCase
      */
     private function chassisStatusWalks(): array
     {
-        return array_values(array_filter($this->walked, fn (string $oid) => (bool) preg_match('/^DELL-RAC-MIB::drs[A-Za-z]+CurrStatus$/', $oid)));
+        return array_values(array_filter($this->walked, fn (string $oid): bool => (bool) preg_match('/^DELL-RAC-MIB::drs[A-Za-z]+CurrStatus$/', $oid)));
     }
 
     /**

@@ -5,6 +5,9 @@ icon: quantastor
 ifXmcbc: true
 ifname: true
 mib_dir: osnexus
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

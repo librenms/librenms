@@ -139,7 +139,7 @@ class GraphsPageController extends Controller
         }
 
         return [
-            array_map(fn ($availType) => [
+            array_map(fn ($availType): array => [
                 'value' => $this->graphUrl($request, ['type' => "{$type}_{$availType}"]),
                 'text' => $this->subtypeLabel($type, $availType),
             ], $graphSubtypes),
@@ -252,7 +252,7 @@ class GraphsPageController extends Controller
      */
     private function entityTitle(?Device $device, ?Port $port): string
     {
-        if ($port !== null) {
+        if ($port instanceof Port) {
             return $device?->display . ' :: Port ' . $port->getFullLabel();
         }
 
@@ -321,6 +321,6 @@ class GraphsPageController extends Controller
             $changes
         );
 
-        return route('graphs', array_filter($params, fn ($v) => $v !== null));
+        return route('graphs', array_filter($params, fn ($v): bool => $v !== null));
     }
 }

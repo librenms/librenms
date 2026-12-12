@@ -2,70 +2,53 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\IsisAdjacency;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\IsisAdjacency
+ * @mixin IsisAdjacency
  */
 class IsisAdjacencyResource extends JsonApiResource
 {
+    public static string $model = IsisAdjacency::class;
+
     public function toType(Request $request): string
     {
         return 'isis-adjacencies';
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<Field>
      */
-    public function toAttributes(Request $request): array
+    public function fields(): array
     {
         return [
-            'ifIndex' => $this->ifIndex,
-            'circuitAdministrativeStatus' => $this->isisCircAdminState,
-            'level1Metric' => $this->isisCircLevelMetricL1,
-            'level1WideMetric' => $this->isisCircLevelWideMetricL1,
-            'level2Metric' => $this->isisCircLevelMetricL2,
-            'level2WideMetric' => $this->isisCircLevelWideMetricL2,
-            'state' => $this->isisISAdjState,
-            'neighborSystemType' => $this->isisISAdjNeighSysType,
-            'neighborSystemId' => $this->isisISAdjNeighSysID,
-            'neighborPriority' => is_numeric($this->isisISAdjNeighPriority) ? (int) $this->isisISAdjNeighPriority : null,
-            'lastUpTime' => $this->isisISAdjLastUpTime,
-            'neighborAreaAddress' => $this->isisISAdjAreaAddress,
-            'neighborIpAddressType' => $this->isisISAdjIPAddrType,
-            'neighborIpAddress' => $this->isisISAdjIPAddrAddress,
+            Field::attribute('ifIndex', 'ifIndex')->sortable()->filterable(),
+            Field::attribute('circuitAdministrativeStatus', 'isisCircAdminState'),
+            Field::attribute('level1Metric', 'isisCircLevelMetricL1'),
+            Field::attribute('level1WideMetric', 'isisCircLevelWideMetricL1'),
+            Field::attribute('level2Metric', 'isisCircLevelMetricL2'),
+            Field::attribute('level2WideMetric', 'isisCircLevelWideMetricL2'),
+            Field::attribute('state', 'isisISAdjState')->sortable()->filterable(),
+            Field::attribute('neighborSystemType', 'isisISAdjNeighSysType'),
+            Field::attribute('neighborSystemId', 'isisISAdjNeighSysID')->sortable()->filterable(),
+            Field::computed('neighborPriority', fn (): ?int => is_numeric($this->isisISAdjNeighPriority) ? (int) $this->isisISAdjNeighPriority : null),
+            Field::attribute('lastUpTime', 'isisISAdjLastUpTime'),
+            Field::attribute('neighborAreaAddress', 'isisISAdjAreaAddress'),
+            Field::attribute('neighborIpAddressType', 'isisISAdjIPAddrType'),
+            Field::attribute('neighborIpAddress', 'isisISAdjIPAddrAddress')->sortable()->filterable(),
         ];
     }
 
     /**
-     * @return array<string, class-string<JsonApiResource>>
+     * @return list<Relationship>
      */
-    public function toRelationships(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'device' => DeviceResource::class,
-            'port' => PortResource::class,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            'device' => route('api.v1.routing.isis-adjacencies.device', $this->id),
-            'port' => route('api.v1.routing.isis-adjacencies.port', $this->id),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function toLinks(Request $request): array
-    {
-        return [
-            'self' => route('api.v1.routing.isis-adjacencies.show', $this->id),
+            Relationship::toOne('device', DeviceResource::class)->required(),
+            Relationship::toOne('port', PortResource::class),
         ];
     }
 }

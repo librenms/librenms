@@ -61,6 +61,8 @@ class PortFieldController extends SelectController
 
     /**
      * Defines search fields will be searched in order
+     *
+     * @return \Illuminate\Support\Stringable[]
      */
     protected function searchFields(Request $request): array
     {

@@ -43,8 +43,6 @@ class Device
     /**
      * Set the primary device.
      * This will be fetched by getPrimary()
-     *
-     * @param  int  $device_id
      */
     public function setPrimary(int $device_id): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // This is a list of stats. Can be mostly regenerated as bia the command below.
 // suricata_stat_check -c | jq -S .data.totals | grep -E -v '[\{\}]' | sed "s/^. *\"/    '/" | sed "s/\".*$/' => 1,/"
 //

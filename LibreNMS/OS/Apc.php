@@ -121,7 +121,7 @@ class Apc extends OS implements OSDiscovery
             'PowerNet-MIB::rPDULoadStatusBankNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $phaseRows = array_filter($rows, fn (array $row) => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
+        $phaseRows = array_filter($rows, fn (array $row): bool => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
         if (empty($phaseRows)) {
             return $sensors;
         }
@@ -143,7 +143,7 @@ class Apc extends OS implements OSDiscovery
 
             if ($phase) {
                 $limits = $phaseLimits[$phase] ?? [];
-                $descr = count($phaseRows) == 1 ? 'Output' : "Phase $phase";
+                $descr = count($phaseRows) === 1 ? 'Output' : "Phase $phase";
                 $low = $limits['PowerNet-MIB::rPDULoadPhaseConfigLowLoadThreshold'] ?? null;
                 $warn = $limits['PowerNet-MIB::rPDULoadPhaseConfigNearOverloadThreshold'] ?? null;
                 $high = $limits['PowerNet-MIB::rPDULoadPhaseConfigOverloadThreshold'] ?? null;
@@ -392,7 +392,7 @@ class Apc extends OS implements OSDiscovery
             ]));
         }
 
-        return $sensors->filter(fn (Sensor $sensor) => is_numeric($sensor->sensor_current))->values();
+        return $sensors->filter(fn (Sensor $sensor): bool => is_numeric($sensor->sensor_current))->values();
     }
 
     /**
@@ -470,7 +470,7 @@ class Apc extends OS implements OSDiscovery
 
             // the filter alarm can be disabled, 1 is enabled
             $weeks = $values["PowerNet-MIB::$interval.0"] ?? null;
-            $alarm = $name != 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
+            $alarm = $name !== 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
 
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::Runtime->value,

@@ -9,8 +9,6 @@ class SocialiteWasCalledListener
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -19,8 +17,6 @@ class SocialiteWasCalledListener
 
     /**
      * Handle the event.
-     *
-     * @param  \SocialiteProviders\Manager\SocialiteWasCalled  $event
      */
     public function handle(\SocialiteProviders\Manager\SocialiteWasCalled $event): void
     {

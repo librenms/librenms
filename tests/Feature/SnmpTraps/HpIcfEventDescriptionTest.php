@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HpIcfEventDescriptionTest.php
  *
@@ -36,8 +38,6 @@ final class HpIcfEventDescriptionTest extends SnmpTrapTestCase
 
     /**
      * Test HpIcfEventDescription.php handler with a warning event and a matching port
-     *
-     * @return void
      */
     public function testExcessiveLinkStateTransitions(): void
     {
@@ -62,8 +62,6 @@ SNMPv2-MIB::snmpTrapEnterprise.0 HP-ICF-OID::hpSwitchJ9576",
 
     /**
      * Test HpIcfEventDescription.php handler with an info event without a port
-     *
-     * @return void
      */
     public function testManagerLogin(): void
     {
@@ -86,8 +84,6 @@ SNMPv2-MIB::snmpTrapEnterprise.0 HP-ICF-OID::hpSwitchJ9576",
 
     /**
      * Test HpIcfEventDescription.php handler with a port that does not exist on the device
-     *
-     * @return void
      */
     public function testPortNotFound(): void
     {

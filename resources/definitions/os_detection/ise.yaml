@@ -2,6 +2,9 @@ os: ise
 text: 'Cisco Identity Services Engine'
 type: security
 icon: cisco
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

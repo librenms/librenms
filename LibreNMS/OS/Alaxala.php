@@ -409,7 +409,7 @@ class Alaxala extends OS implements MempoolsDiscovery, ProcessorDiscovery
         return $processors;
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $device = $this->getDevice();
         $mib = $this->findMib();
