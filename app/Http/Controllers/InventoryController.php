@@ -20,7 +20,7 @@ class InventoryController extends Controller
             'model' => 'nullable|string',
             'serial' => 'nullable|string',
         ]);
-        if (array_filter($legacy, fn ($value) => $value !== null)) {
+        if (array_filter($legacy, fn ($value): bool => $value !== null)) {
             $filter = array_filter([
                 'device_id' => isset($legacy['device']) ? ['eq' => $legacy['device']] : null,
                 'entPhysicalDescr' => isset($legacy['descr']) ? ['contains' => $legacy['descr']] : null,
@@ -40,6 +40,9 @@ class InventoryController extends Controller
         ]);
     }
 
+    /**
+     * @return array<int, array<string, mixed[]|bool|string>|array<string, mixed[]|string>>
+     */
     private function filterFields(): array
     {
         return [

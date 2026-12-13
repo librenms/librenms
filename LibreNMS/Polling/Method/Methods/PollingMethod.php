@@ -72,7 +72,7 @@ abstract class PollingMethod
      */
     protected function secretData(?Secret $secret): ?SecretData
     {
-        if ($secret === null) {
+        if (! $secret instanceof Secret) {
             return null;
         }
 

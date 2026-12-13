@@ -2,9 +2,13 @@ modules:
     os:
         hardware:
             - ESI-MIB::genProductNumber.0
-            - ZEBRA-QL-MIB::zql-device-product-name
-        serial: ESI-MIB::genSerialNumber.0
-        version: ESI-MIB::genVersion.0
+            - ZEBRA-QL-MIB::zql-device-product-name.0
+        serial:
+            - ESI-MIB::genSerialNumber.0
+            - ZEBRA-MIB::zbrGeneralUniqueId.0
+        version:
+            - ESI-MIB::genVersion.0
+            - ZEBRA-MIB::zbrGeneralFirmwareVersion.0
         sysDescr_regex: '/(?<features>(wireless|wired))/i'
     sensors:
         count:

@@ -53,7 +53,7 @@ class Ipmitool
     public static function init(?Device $device = null, ?IpmiConfig $config = null): ?self
     {
         $device ??= DeviceCache::getPrimary();
-        if ($config === null && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
+        if (! $config instanceof IpmiConfig && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
             return null;
         }
 
@@ -67,7 +67,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @return string
      *
      * @throws IpmiConnectionFailed
      */
@@ -92,7 +91,7 @@ class Ipmitool
                     $this->type = $ipmi_type;
 
                     $method = $this->device->pollingMethod(PollingMethodType::Ipmi);
-                    if ($method) {
+                    if ($method instanceof \App\Models\DevicePollingMethod) {
                         $settings = $method->settings ?? [];
                         $settings['type'] = $ipmi_type;
                         $method->settings = $settings;
@@ -145,7 +144,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $args
-     * @param  string|null  $type
      * @return string[]
      */
     private function createCommand(array $args = [], ?string $type = null): array
@@ -194,8 +192,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @param  string|null  $ipmi_type
-     * @return ProcessResult
      */
     private function runCommand(array $commands, ?string $ipmi_type = null): ProcessResult
     {

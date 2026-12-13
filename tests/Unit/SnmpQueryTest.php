@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\Device;
@@ -30,6 +32,11 @@ class SnmpQueryTest extends TestCase
         $this->device = $this->makeDeviceWithSnmpConfig();
     }
 
+    /**
+     * @param  array<string, string|null>  $secretData
+     * @param  array<string, int>  $settings
+     * @param  array<string, int>  $deviceAttrs
+     */
     private function makeDeviceWithSnmpConfig(array $secretData = [], array $settings = [], array $deviceAttrs = [], \LibreNMS\Enum\SecretType $secretType = \LibreNMS\Enum\SecretType::SnmpCommunity): Device
     {
         $device = new Device(array_merge(['hostname' => '10.1.2.3'], $deviceAttrs));
@@ -63,7 +70,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) => $target === '10.1.2.3'
+            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $target === '10.1.2.3'
                 && $config->community === 'test-community'
                 && $oids === ['sysDescr.0']
                 && $options->oidFormat === SnmpOidOutput::Numeric
@@ -84,12 +91,12 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid) => $oid === 'ifDescr')
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'ifDescr')
             ->andReturn(new SnmpResponse(['ifDescr.1' => 'eth0']));
 
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid) => $oid === 'ifType')
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'ifType')
             ->andReturn(new SnmpResponse(['ifType.1' => 'ethernetCsmacd']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);
@@ -103,7 +110,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('next')
             ->once()
-            ->withArgs(fn (string $target, array $oids) => $oids === ['sysDescr.0'])
+            ->withArgs(fn (string $target, array $oids): bool => $oids === ['sysDescr.0'])
             ->andReturn(new SnmpResponse(['sysObjectID.0' => '.1.3.6.1.4.1']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);
@@ -119,12 +126,12 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids) => $oids === ['oid1', 'oid2'])
+            ->withArgs(fn (string $target, array $oids): bool => $oids === ['oid1', 'oid2'])
             ->andReturn(new SnmpResponse(['oid1' => '1', 'oid2' => '2']));
 
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids) => $oids === ['oid3'])
+            ->withArgs(fn (string $target, array $oids): bool => $oids === ['oid3'])
             ->andReturn(new SnmpResponse(['oid3' => '3']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($device);
@@ -139,12 +146,12 @@ class SnmpQueryTest extends TestCase
         // First OID fails (exitCode 1)
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid) => $oid === 'unsupportedOid')
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'unsupportedOid')
             ->andReturn(new SnmpResponse([], 'Timeout: No Response', 1));
 
         // Second OID should never be queried because of abortOnFailure
         $mockBackend->shouldNotReceive('walk')
-            ->withArgs(fn (string $target, string $oid) => $oid === 'secondOid');
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'secondOid');
 
         $query = new SnmpQueryBuilder($mockBackend)
             ->device($this->device)
@@ -162,7 +169,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids) => $oids === ['sysDescr.0'])
+            ->withArgs(fn (string $target, array $oids): bool => $oids === ['sysDescr.0'])
             ->andReturn(new SnmpResponse(['sysDescr.0' => 'CachedLinux']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -182,7 +189,7 @@ class SnmpQueryTest extends TestCase
         $mockTranslate = Mockery::mock(SnmpTranslatorInterface::class);
         $mockTranslate->shouldReceive('translate')
             ->once()
-            ->withArgs(fn (string $oid, SnmpQueryOptions $options) => $oid === 'IF-MIB::ifTable')
+            ->withArgs(fn (string $oid, SnmpQueryOptions $options): bool => $oid === 'IF-MIB::ifTable')
             ->andReturn('.1.3.6.1.2.1.2.2');
 
         $query = new SnmpQueryBuilder($mockBackend, $mockTranslate)
@@ -207,7 +214,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) => $options->context === 'vlan-100')
+            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->context === 'vlan-100')
             ->andReturn(new SnmpResponse(['val' => '1']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -222,10 +229,10 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) => $options->numericIndexes === true
+            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->numericIndexes
                 && $options->oidFormat === SnmpOidOutput::Suffix
                 && $options->numericEnums === false
-                && $options->tolerateUnorderedIndexes === true)
+                && $options->tolerateUnorderedIndexes)
             ->andReturn(new SnmpResponse(['test' => '1']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -241,8 +248,8 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) => $options->applyDisplayHints === false
-                && $options->allowUnderscores === true)
+            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->applyDisplayHints === false
+                && $options->allowUnderscores)
             ->andReturn(new SnmpResponse(['test' => '793']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -264,7 +271,7 @@ class SnmpQueryTest extends TestCase
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);
         $query->get('sysDescr.0');
 
-        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\SnmpQueryExecuted::class, fn (\App\Events\SnmpQueryExecuted $event) => $event->target === $this->device->pollerTarget()
+        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\SnmpQueryExecuted::class, fn (\App\Events\SnmpQueryExecuted $event): bool => $event->target === $this->device->pollerTarget()
             && $event->method === 'snmpget'
             && $event->oids === ['sysDescr.0']
             && $event->duration >= 0
@@ -278,11 +285,11 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) => $options->quickPrint === SnmpQuickPrint::Equals
-                    && $options->extendedIndex === true
+            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->quickPrint === SnmpQuickPrint::Equals
+                    && $options->extendedIndex
                     && $options->printUnits === false
-                    && $options->numericEnums === true
-                    && $options->numericTimeticks === true)
+                    && $options->numericEnums
+                    && $options->numericTimeticks)
             ->andReturn(new SnmpResponse(['sysDescr.0' => 'Linux']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);
@@ -294,7 +301,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('get')
             ->once()
-            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) => $options->oidFormat === SnmpOidOutput::Suffix)
+            ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->oidFormat === SnmpOidOutput::Suffix)
             ->andReturn(new SnmpResponse(['sysDescr.0' => 'Linux']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device)->hideMib();
@@ -309,7 +316,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) => $options->allowBulk === false)
+            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->allowBulk === false)
             ->andReturn(new SnmpResponse(['laLoadInt' => '1']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);

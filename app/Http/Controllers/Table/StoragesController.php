@@ -97,6 +97,9 @@ class StoragesController extends TableController
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $graph_array
+     */
     private function usageBar(Storage $storage, array $graph_array): string
     {
         $storage_size = Number::formatBi($storage->storage_size);

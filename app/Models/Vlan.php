@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vlan extends DeviceRelatedModel
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
     protected $primaryKey = 'vlan_id';
     protected array $filterable = ['vlan_vlan'];
     public $timestamps = false;

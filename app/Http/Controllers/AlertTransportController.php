@@ -70,7 +70,7 @@ class AlertTransportController extends Controller
         return response()->json(['message' => __('Alert transport :name updated', ['name' => $transport->transport_name])]);
     }
 
-    public function test(Request $request, AlertTransport $transport): \Illuminate\Http\JsonResponse
+    public function test(Request $request, AlertTransport $transport): JsonResponse
     {
         $this->authorize('update', $transport);
 
@@ -81,7 +81,7 @@ class AlertTransportController extends Controller
         try {
             $result = $transport->instance()->deliverAlert($alert_data);
 
-            if ($result === true) {
+            if ($result) {
                 return response()->json(['status' => 'ok']);
             }
         } catch (AlertTransportDeliveryException $e) {

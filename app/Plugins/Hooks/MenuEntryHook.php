@@ -44,6 +44,9 @@ abstract class MenuEntryHook implements \LibreNMS\Interfaces\Plugins\Hooks\MenuE
         return [];
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     final public function handle(string $pluginName, array $settings, Application $app): array
     {
         return [Str::start($this->view, "$pluginName::"), $app->call($this->data(...), [

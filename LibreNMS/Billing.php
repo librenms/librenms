@@ -111,7 +111,7 @@ class Billing
         $oldestStart = new DateTime(self::getDates($bill->bill_day, 3, $now)[0]);
         $oldestEnd = $oldestStart->format('Y-m-d H:i:s');
         $latestEnd = min($currentStart, $now)->format('Y-m-d H:i:s');
-        if ($history === null) {
+        if (! $history instanceof Collection) {
             $history = $bill->history()
                 ->whereRaw('LOWER(bill_type) = ?', ['cdr'])
                 ->where('bill_dateto', '>=', $oldestEnd)
@@ -120,7 +120,7 @@ class Billing
                 ->orderByDesc('bill_hist_id')
                 ->get(['bill_dateto', 'rate_95th']);
         } else {
-            $history = $history->filter(fn (BillHistory $row) => $row->bill_dateto >= $oldestEnd && $row->bill_dateto < $latestEnd);
+            $history = $history->filter(fn (BillHistory $row): bool => $row->bill_dateto >= $oldestEnd && $row->bill_dateto < $latestEnd);
         }
 
         $points = [];
@@ -202,8 +202,9 @@ class Billing
             ->toBase()
             ->get();
 
-        $measurement = max(0, (int) round($buckets->count() / 100 * $percentile) - 2);
-        $rate_at = fn (string $rate): float => round($buckets->pluck($rate)->map(fn ($value) => (float) $value)->sort()->values()[$measurement] ?? 0, 2);
+        // Select the nearest-rank percentile and convert its one-based rank to a zero-based index.
+        $measurement = max(0, (int) ceil($buckets->count() * $percentile / 100) - 1);
+        $rate_at = fn (string $rate): float => round($buckets->pluck($rate)->map(fn ($value): float => (float) $value)->sort()->values()[$measurement] ?? 0, 2);
 
         return [
             'rate_agg' => $rate_at('rate_agg'),
@@ -403,6 +404,9 @@ class Billing
         return $result;
     }
 
+    /**
+     * @return array<string, list|string>
+     */
     public static function getHistoricTransferGraphData($bill_id): array
     {
         $i = '0';
@@ -543,7 +547,7 @@ class Billing
 
             $ave_count = count($tot_data);
         } else {
-            throw new \InvalidArgumentException('Unknown graph type, expected day or hour');
+            throw new InvalidArgumentException('Unknown graph type, expected day or hour');
         }//end if
 
         $average = $ave_count ? ($average / $ave_count) : 0;

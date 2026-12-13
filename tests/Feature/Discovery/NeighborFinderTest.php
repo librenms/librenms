@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NeighborFinderTest.php
  *
@@ -177,6 +179,14 @@ final class NeighborFinderTest extends DBTestCase
             'ports' => [
                 'Port 1 Gigabit Ethernet' => ['ifIndex' => 1],
                 'Port 2 Gigabit Ethernet' => ['ifIndex' => 2],
+            ],
+        ],
+        'mr1.neighbor.test' => [
+            'os' => 'merakimr',
+            'sysName' => 'mr1',
+            'ports' => [
+                'wired0' => ['ifIndex' => 1],
+                'wired1' => ['ifIndex' => 2],
             ],
         ],
         '172.19.7.15' => [
@@ -527,6 +537,31 @@ final class NeighborFinderTest extends DBTestCase
                 'device' => 'gs108t.neighbor.test',
                 'port' => null,
             ],
+            'merakimr eth0 with numeric portId' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '0', 'portDescr' => 'eth0'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired0',
+            ],
+            'merakimr eth0 with Port 0 portId' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => 'Port 0', 'portDescr' => 'eth0'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired0',
+            ],
+            'merakimr eth1 port' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '1', 'portDescr' => 'eth1'],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired1',
+            ],
+            'merakimr empty portDescr falls back to Port N' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => 'Port 1', 'portDescr' => ''],
+                'device' => 'mr1.neighbor.test',
+                'port' => 'wired1',
+            ],
+            'merakimr non-ethernet portDescr does not map to wired' => [
+                'neighbor' => ['sysName' => 'mr1', 'portId' => '0', 'portDescr' => 'wifi0'],
+                'device' => 'mr1.neighbor.test',
+                'port' => null,
+            ],
         ];
     }
 
@@ -593,7 +628,7 @@ final class NeighborFinderTest extends DBTestCase
         $foundDevice = $finder->findDevice($neighbor);
         $this->assertSame($device, $foundDevice?->hostname, 'Found the wrong device');
 
-        $foundPort = $foundDevice ? $finder->findPort($neighbor, $foundDevice) : null;
+        $foundPort = $foundDevice instanceof Device ? $finder->findPort($neighbor, $foundDevice) : null;
         $this->assertSame($port, $foundPort?->ifName, 'Found the wrong port');
     }
 

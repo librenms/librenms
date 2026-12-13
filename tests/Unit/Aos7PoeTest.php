@@ -1,19 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
-use App\Facades\LibrenmsConfig;
+use App\Facades\DeviceCache;
+use App\Models\Device;
+use App\Models\Port;
+use App\Models\PortPoe;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
 
 class Aos7PoeTest extends TestCase
 {
+    use DatabaseTransactions;
+
+    private Device $device;
+
     public function testCapturedPowerIsMappedToVirtualChassisPorts(): void
     {
-        $maximumOid = 'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum';
-        $actualOid = 'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual';
-        $oids = [1 => $maximumOid, 2 => $actualOid];
+        $oids = [1 => 'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum', 2 => 'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'];
         $values = [];
         foreach (file(base_path('tests/snmpsim/aos7.snmprec'), FILE_IGNORE_NEW_LINES) as $record) {
             if (preg_match('/^1\.3\.6\.1\.4\.1\.6486\.801\.1\.2\.1\.27\.1\.1\.1\.1\.([12])\.(\d+\.\d+)\|2\|(\d+)$/', $record, $matches)) {
@@ -23,71 +33,66 @@ class Aos7PoeTest extends TestCase
         $this->assertCount(96, $values);
 
         $query = \Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('walk')->once()->with([$maximumOid, $actualOid])->andReturn(new SnmpResponse($values));
+        $query->shouldReceive('walk')->once()->with(['POWER-ETHERNET-MIB::pethPsePortAdminEnable', ...array_values($oids)])->andReturn(new SnmpResponse($values));
         $this->app->instance(SnmpQueryBuilder::class, $query);
-        LibrenmsConfig::set('enable_ports_poe', true);
 
         // Deliberately use unrelated ifIndexes to verify mapping by physical port name.
-        $port_stats = [
-            71 => ['ifName' => '1/1/3'],
-            72 => ['ifName' => '2/1/1'],
-            73 => ['ifName' => '1/1/1'],
-            74 => ['ifName' => '1/2/1'],
-            75 => ['ifName' => 'Loopback0'],
-        ];
-        $port_stats = $this->pollPortStats($port_stats);
+        $ports = $this->ports([
+            71 => '1/1/3',
+            72 => '2/1/1',
+            73 => '1/1/1',
+            74 => '1/2/1',
+            75 => 'Loopback0',
+        ]);
+        $power = $this->discoverPoe();
 
-        $this->assertSame('10000', $port_stats[71][$actualOid]);
-        $this->assertSame('9700', $port_stats[72][$actualOid]);
-        $this->assertSame('0', $port_stats[73][$actualOid]);
-        $this->assertSame('95000', $port_stats[71][$maximumOid]);
-        $this->assertSame(['ifName' => '1/2/1'], $port_stats[74]);
-        $this->assertSame(['ifName' => 'Loopback0'], $port_stats[75]);
+        $this->assertEqualsCanonicalizing([$ports[71], $ports[72], $ports[73]], $power->keys()->all());
+        $this->assertSame(10.0, $power[$ports[71]]->consumption);
+        $this->assertSame(9.7, $power[$ports[72]]->consumption);
+        $this->assertSame(95.0, $power[$ports[71]]->available);
     }
 
-    public function testDisabledPoeDoesNotQuerySnmp(): void
+    public function testIdlePortReportsZeroConsumptionAndUnknownUnavailableMetrics(): void
     {
         $query = \Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldNotReceive('walk');
+        $query->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum.1.1' => '95000',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual.1.1' => '0',
+        ]));
         $this->app->instance(SnmpQueryBuilder::class, $query);
-        LibrenmsConfig::set('enable_ports_poe', false);
-        $port_stats = [71 => ['ifName' => '1/1/3']];
-        $port_stats = $this->pollPortStats($port_stats);
-        $this->assertSame([71 => ['ifName' => '1/1/3']], $port_stats);
-    }
 
-    public function testIdlePortWritesZeroConsumptionAndUnknownUnavailableMetrics(): void
-    {
-        $device = ['os' => 'aos7'];
-        $port_id = 71;
-        // The outer polling loop may still contain the previous port's name.
-        $ifName = '1/1/2';
-        $this_port = [
-            'ifName' => '1/1/1',
-            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum' => '95000',
-            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual' => '0',
-        ];
-        $datastore = \Mockery::mock();
-        $datastore->shouldReceive('put')->once()->with($device, 'poe', \Mockery::on(fn ($tags) => $tags['ifName'] === '1/1/1'), [
-            'PortPwrAllocated' => null,
-            'PortPwrAvailable' => '95000',
-            'PortConsumption' => '0',
-            'PortMaxPwrDrawn' => null,
-        ]);
-        $this->app->instance('Datastore', $datastore);
-        $this->expectOutputString('PoE(AOS7) ');
-        require base_path('includes/polling/ports/port-poe.inc.php');
+        $ports = $this->ports([71 => '1/1/1']);
+        $power = $this->discoverPoe();
+
+        $this->assertSame([
+            'allocated' => null,
+            'available' => 95.0,
+            'consumption' => 0.0,
+            'peak' => null,
+        ], $power[$ports[71]]->only(['allocated', 'available', 'consumption', 'peak']));
     }
 
     /**
-     * @param  array<int, array<string, string|null>>  $port_stats
-     * @return array<int, array<string, string|null>>
+     * @param  array<int, string>  $ifNames
+     * @return array<int, int> port_id by ifIndex
      */
-    private function pollPortStats(array $port_stats): array
+    private function ports(array $ifNames): array
     {
-        $fetched_data_string = '';
-        require base_path('includes/polling/ports/os/aos7.inc.php');
+        $this->device = Device::factory()->create(['os' => 'aos7']);
+        DeviceCache::setPrimary($this->device->device_id);
 
-        return $port_stats;
+        return array_map(fn (string $ifName) => Port::factory()->for($this->device)->create(['ifName' => $ifName])->port_id, $ifNames);
+    }
+
+    /**
+     * @return Collection<int, PortPoe> by port_id
+     */
+    private function discoverPoe(): Collection
+    {
+        $attributes = DeviceCache::refresh($this->device->device_id)->toArray();
+        $os = OS::make($attributes);
+        $this->assertInstanceOf(OS\Aos7::class, $os);
+
+        return $os->discoverPoe()->whereNotNull('port_id')->keyBy('port_id');
     }
 }

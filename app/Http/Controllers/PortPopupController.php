@@ -75,6 +75,6 @@ class PortPopupController
             return $default;
         }
 
-        return array_map(fn ($f) => ['from' => (string) $f], (array) $request->input('from'));
+        return array_map(fn ($f): array => ['from' => (string) $f], (array) $request->input('from'));
     }
 }

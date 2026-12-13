@@ -2,6 +2,8 @@
 @php
     $button = 'tw:h-10 tw:min-w-10 tw:px-2 tw:inline-flex tw:items-center tw:justify-center tw:gap-1 tw:rounded tw:border tw:border-gray-300 tw:dark:border-dark-gray-100 tw:bg-transparent tw:text-lg tw:text-gray-700 tw:dark:text-gray-200 tw:hover:bg-gray-100 tw:dark:hover:bg-dark-gray-300 tw:disabled:opacity-40 tw:disabled:pointer-events-none';
     $menu = 'tw:absolute tw:right-0 tw:top-full tw:mt-1 tw:z-20 tw:rounded-md tw:border tw:border-gray-300 tw:dark:border-dark-gray-100 tw:bg-white tw:dark:bg-dark-gray-400 tw:shadow-lg tw:text-left';
+    $settingsMenu = $menu . ' tw:w-80 tw:max-w-[calc(100vw-2rem)] tw:max-h-[calc(100vh-10rem)] tw:overflow-y-auto';
+    $activeDot = 'tw:absolute tw:-top-1 tw:-right-1 tw:w-2.5 tw:h-2.5 tw:rounded-full tw:bg-blue-600 tw:ring-2 tw:ring-white tw:dark:ring-dark-gray-500';
     $menuItem = 'tw:flex tw:w-full tw:items-center tw:gap-2 tw:px-3 tw:py-2 tw:border-0 tw:bg-transparent tw:text-gray-700 tw:dark:text-gray-200 tw:hover:bg-gray-100 tw:dark:hover:bg-dark-gray-300 tw:whitespace-nowrap';
     $heading = 'tw:mb-1 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-gray-500 tw:dark:text-dark-white-400';
     $segments = 'tw:inline-flex tw:max-w-full tw:shrink-0 tw:rounded tw:border tw:border-gray-300 tw:dark:border-dark-gray-100 tw:overflow-hidden';
@@ -48,6 +50,7 @@
 <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:mt-3 tw:mb-2">
     <div x-ref="graphPickerGroup" class="tw:w-full tw:sm:w-[40ch]">
         <x-date-range-picker data-graph-picker :start="$graphFrom" :end="$graphTo" :reload="! $drawInBrowser"
+                             x-on:graph-close-menus.window="closeDropdown()"
                              class="tw:w-full tw:text-center tw:px-3 tw:py-1.5 tw:border tw:border-gray-300 tw:rounded-md tw:bg-gray-100! tw:hover:bg-gray-200! tw:dark:bg-white! tw:dark:hover:bg-gray-200!"></x-date-range-picker>
     </div>
 
@@ -73,8 +76,42 @@
         @endif
     </div>
 
-    <div x-ref="graphActions" class="tw:flex tw:items-center tw:gap-1">
-        <div class="tw:relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+    <div x-ref="graphActions" class="tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:justify-center tw:gap-1">
+        @if ($annotationSources !== [])
+            <div class="tw:relative" x-data="graphSettingsMenu" x-effect="open && placeMenu()"
+                 x-on:resize.window="open && placeMenu()" x-on:click.outside="open = false" x-on:graph-close-menus.window="open = false"
+                 x-on:keydown.escape="if (open) { open = false; $refs.logControlsButton.focus() }">
+                <button type="button" x-ref="logControlsButton" class="{{ $button }} tw:relative"
+                        x-on:click="open = ! open" :aria-expanded="open" aria-controls="graph-annotation-sources" :disabled="state.loading"
+                        title="{{ __('graph.annotations.title') }}" aria-label="{{ __('graph.annotations.title') }}">
+                    <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+                    <span x-show="logSources.length" x-cloak class="{{ $activeDot }}" aria-hidden="true"></span>
+                </button>
+                <div id="graph-annotation-sources" x-show="open" x-cloak :style="menuStyle" class="{{ $settingsMenu }}">
+                    <section class="{{ $section }}" aria-label="{{ __('graph.annotations.title') }}"
+                             x-data="{ availableLogSources: @js(array_keys($annotationSources)) }">
+                        @if (count($annotationSources) > 1)
+                            <div class="tw:border-b tw:border-gray-200 tw:pb-2.5 tw:dark:border-dark-gray-100">
+                                <x-toggle size="compact" label-first :label="__('graph.annotations.all_sources')"
+                                          x-bind:checked="logSources.length === availableLogSources.length"
+                                          x-on:change="setLogSources($el.checked ? availableLogSources : [])"></x-toggle>
+                            </div>
+                        @endif
+                        @foreach ($annotationSources as $source => $label)
+                            <x-toggle size="compact" label-first value="{{ $source }}" x-bind:checked="logSources.includes($el.value)"
+                                      x-on:change="toggleLogSource($el.value, $el.checked)">
+                                <span class="tw:inline-flex tw:items-center tw:gap-2">
+                                    <span class="tw:size-2.5 tw:shrink-0 tw:rounded-full tw:bg-current {{ $annotationColors[$source] }}" aria-hidden="true"></span>
+                                    {{ $label }}
+                                </span>
+                            </x-toggle>
+                        @endforeach
+                    </section>
+                </div>
+            </div>
+        @endif
+        <div class="tw:relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false"
+             x-on:graph-close-menus.window="open = false">
             <button type="button" class="{{ $button }}" x-on:click="open = ! open" :aria-expanded="open" title="{{ __('graph.share') }}" aria-label="{{ __('graph.share') }}">
                 <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
             </button>
@@ -95,14 +132,15 @@
         </div>
 
         <div class="tw:relative" x-data="graphSettingsMenu" x-effect="open && placeMenu()"
-             x-on:resize.window="open && placeMenu()" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+             x-on:resize.window="open && placeMenu()" x-on:click.outside="open = false" x-on:keydown.escape="open = false"
+             x-on:graph-close-menus.window="open = false">
             <button type="button" class="{{ $button }} tw:relative" x-on:click="open = ! open" :aria-expanded="open" title="{{ __('graph.settings') }}" aria-label="{{ __('graph.settings') }}">
                 <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 @if ($drawInBrowser)
-                    <span x-show="viewChanged()" x-cloak class="tw:absolute tw:-top-1 tw:-right-1 tw:w-2.5 tw:h-2.5 tw:rounded-full tw:bg-blue-600 tw:ring-2 tw:ring-white tw:dark:ring-dark-gray-500"></span>
+                    <span x-show="viewChanged()" x-cloak class="{{ $activeDot }}"></span>
                 @endif
             </button>
-            <div x-show="open" x-cloak :style="menuStyle" class="{{ $menu }} tw:w-80 tw:max-w-[calc(100vw-2rem)] tw:max-h-[calc(100vh-10rem)] tw:overflow-y-auto tw:divide-y tw:divide-gray-200 tw:dark:divide-dark-gray-100">
+            <div x-show="open" x-cloak :style="menuStyle" class="{{ $settingsMenu }} tw:divide-y tw:divide-gray-200 tw:dark:divide-dark-gray-100">
                 <section class="{{ $section }}" aria-labelledby="graph-settings-view">
                     <div id="graph-settings-view" class="{{ $sectionTitle }}">{{ __('graph.settings_view') }}</div>
 

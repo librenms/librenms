@@ -21,7 +21,7 @@ if ($oids = snmp_walk($device, '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.2', '-Osqn')) {
         [$dataoid,$dataval] = explode(' ', $data);
         $oidparts = explode('.', $dataoid);
         $oididx = $oidparts[count($oidparts) - 1];
-        if ($data and $dataval == '1') {
+        if ($data and $dataval === '1') {
             $value_oid = '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.' . $oididx;
             $descr_oid = '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.5.' . $oididx;
             $value = SnmpQuery::get($value_oid)->value();

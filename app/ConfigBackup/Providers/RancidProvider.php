@@ -367,7 +367,7 @@ class RancidProvider implements ConfigBackupProvider
             return $content;
         }
 
-        return implode("\n", array_filter(explode("\n", $content), fn ($line) => ! $this->isComment($line)));
+        return implode("\n", array_filter(explode("\n", $content), fn (string $line): bool => ! $this->isComment($line)));
     }
 
     /**
@@ -402,7 +402,7 @@ class RancidProvider implements ConfigBackupProvider
                 }
 
                 $repo = ['path' => $bare['repo'], 'file' => ''];
-                $paths = array_map(fn ($name) => $bare['prefix'] . $name, $names);
+                $paths = array_map(fn (string $name): string => $bare['prefix'] . $name, $names);
                 $tree = $this->git(['ls-tree', '--name-only', 'HEAD', '--', ...$paths], $repo);
                 if ($tree === null) {
                     $this->logFailure($device, $repo);
@@ -476,7 +476,7 @@ class RancidProvider implements ConfigBackupProvider
         }
 
         // a config file name never spans directories
-        $candidates = array_filter($candidates, fn ($name) => $name && ! preg_match('#[/\\\\]|\.\.#', $name));
+        $candidates = array_filter($candidates, fn ($name): bool => $name && ! preg_match('#[/\\\\]|\.\.#', $name));
 
         return array_values(array_unique($candidates));
     }
@@ -533,7 +533,8 @@ class RancidProvider implements ConfigBackupProvider
         foreach (explode("\n", $diff) as $line) {
             if (str_starts_with($line, '@@')) {
                 if ($skipComments) {
-                    $origLine = $revLine = 1;
+                    $origLine = 1;
+                    $revLine = 1;
                 } elseif (preg_match('/@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/', $line, $m)) {
                     $origLine = (int) $m[1];
                     $revLine = (int) $m[2];

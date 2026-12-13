@@ -42,7 +42,7 @@ class PhpSnmp implements SnmpBackendInterface
     {
         $snmp = $this->buildSnmp($target, $config, $options);
 
-        return $snmp ? $this->runCommand('get', $snmp, $config, $oids, $options) : new NetSnmp()->get($target, $oids, $config, $options);
+        return $snmp instanceof \SNMP ? $this->runCommand('get', $snmp, $config, $oids) : new NetSnmp()->get($target, $oids, $config, $options);
     }
 
     public function walk(string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse
@@ -50,7 +50,7 @@ class PhpSnmp implements SnmpBackendInterface
         // php-snmp always walks v2c/v3 with GETBULK, net-snmp can walk without it
         $snmp = $config->bulk && $options->allowBulk ? $this->buildSnmp($target, $config, $options) : null;
 
-        return $snmp ? $this->runCommand('walk', $snmp, $config, [$oid], $options) : new NetSnmp()->walk($target, $oid, $config, $options);
+        return $snmp instanceof \SNMP ? $this->runCommand('walk', $snmp, $config, [$oid]) : new NetSnmp()->walk($target, $oid, $config, $options);
     }
 
     /**
@@ -60,7 +60,7 @@ class PhpSnmp implements SnmpBackendInterface
     {
         $snmp = $this->buildSnmp($target, $config, $options);
 
-        return $snmp ? $this->runCommand('getnext', $snmp, $config, $oids, $options) : new NetSnmp()->next($target, $oids, $config, $options);
+        return $snmp instanceof \SNMP ? $this->runCommand('getnext', $snmp, $config, $oids) : new NetSnmp()->next($target, $oids, $config, $options);
     }
 
     /**
@@ -127,7 +127,7 @@ class PhpSnmp implements SnmpBackendInterface
             return false;
         }
 
-        if ($config->version == 'v3') {
+        if ($config->version === 'v3') {
             // Dummy SNMP object to check security settings are supported
             $snmp = new \SNMP(\SNMP::VERSION_3, 'localhost', 'root', 1000000, 3);
             try {
@@ -158,7 +158,8 @@ class PhpSnmp implements SnmpBackendInterface
 
         if ($authlevel === 'authpriv') {
             return (bool) $snmp->setSecurity('authPriv', $authalgo, $config->authpass, $cryptoalgo, $config->cryptopass, $context ?: '');
-        } elseif ($authlevel === 'authnopriv') {
+        }
+        if ($authlevel === 'authnopriv') {
             return (bool) $snmp->setSecurity('authNoPriv', $authalgo, $config->authpass, '', '', $context ?: ''); /** @phpstan-ignore argument.type */
         }
 
@@ -239,13 +240,13 @@ class PhpSnmp implements SnmpBackendInterface
      *
      * @param  string[]  $oids
      */
-    private function runCommand(string $cmd, \SNMP $snmp, SnmpConfig $config, array $oids, SnmpQueryOptions $options): SnmpResponse
+    private function runCommand(string $cmd, \SNMP $snmp, SnmpConfig $config, array $oids): SnmpResponse
     {
         // PHP-SNMP generates some errors - set the error handler to capture them
         $missing = [];
         $errors = '';
         set_error_handler(function (int $err_severity, string $err_msg, string $err_filename, int $err_line) use (&$missing, &$errors): bool {
-            if (preg_match('/\'([^\']+)\': (No Such Object available on this agent at this OID|No Such Instance currently exists at this OID)/', $err_msg, $matches)) {
+            if (preg_match("/'([^']+)': (No Such Object available on this agent at this OID|No Such Instance currently exists at this OID)/", $err_msg, $matches)) {
                 $missing[$matches[1]] = $matches[2];
             } elseif (preg_match('/Invalid object identifier: (\S+)/', $err_msg, $matches)) {
                 $errors .= "$matches[1]: Unknown Object Identifier\n";

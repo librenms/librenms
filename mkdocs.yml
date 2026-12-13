@@ -174,6 +174,7 @@ nav:
     - Applications: Extensions/Applications
     - Billing Module: Extensions/Billing-Module.md
     - Configuration: Support/Configuration.md
+    - CVE Matching: Extensions/CVE-Matching.md
     - Dashboards: Extensions/Dashboards.md
     - Interface Description Parsing: Extensions/Interface-Description-Parsing.md
     - Network Maps:
@@ -283,6 +284,7 @@ nav:
   - Contributing + Developing:
     - Contributing:
       - Getting Started: Developing/Getting-Started.md
+      - Contribution Guidelines: Developing/Code-Guidelines.md
       - Using Git: Developing/Using-Git.md
       - Validating Code: Developing/Validating-Code.md
       - Code Structure: Developing/Code-Structure.md

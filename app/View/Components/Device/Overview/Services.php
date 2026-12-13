@@ -15,7 +15,7 @@ class Services extends Component
      */
     public array $counts;
 
-    /** @var array<int, array{service: \App\Models\Service, status: string, name: string}> */
+    /** @var array<int, array{service: Service, status: string, name: string}> */
     public array $serviceLabels;
 
     public string $servicesUrl;

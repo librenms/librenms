@@ -72,6 +72,7 @@
                 options: { ...options, ...view },
                 state: { loading: interactive, refreshing: false, zoomed: false, features: null },
                 showHelp: false,
+                logSources: [],
                 // the settings for all graphs are set once, so they start closed
                 preferencesOpen: remembered(PREFERENCES_OPEN),
                 // the picker is being set to what the graph shows
@@ -113,6 +114,17 @@
 
                 graph() {
                     return root.querySelector('#page-graph')?.timeSeriesGraph;
+                },
+
+                toggleLogSource(source, checked) {
+                    this.setLogSources(checked
+                        ? [...this.logSources, source]
+                        : this.logSources.filter((item) => item !== source));
+                },
+
+                setLogSources(sources) {
+                    this.logSources = sources;
+                    this.graph()?.setAnnotationSources(sources);
                 },
 
                 // an image graph is drawn again for the new range

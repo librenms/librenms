@@ -110,12 +110,40 @@ class Availability
      */
     public static function availability(Device $device, int $duration, int $precision = 3): float
     {
-        $now = time();
+        return self::availabilities($device, [$duration], $precision)[$duration];
+    }
 
-        $found_outages = $device->outages()
-            ->where(fn ($q) => $q->where('up_again', '>=', $now - $duration)->orWhereNull('up_again'))
+    /**
+     * Get the availability of this device for several time periods, reading the outages once
+     *
+     * @param  int[]  $durations  time periods to calculate for
+     * @return array<int, float> availability keyed by duration
+     */
+    public static function availabilities(Device $device, array $durations, int $precision = 3): array
+    {
+        if ($durations === []) {
+            return [];
+        }
+
+        $now = time();
+        $outages = $device->outages()
+            ->where(fn ($q) => $q->where('up_again', '>=', $now - max($durations))->orWhereNull('up_again'))
             ->orderBy('going_down')->get();
 
+        $availabilities = [];
+        foreach ($durations as $duration) {
+            $found_outages = $outages->filter(fn (DeviceOutage $outage): bool => $outage->up_again === null || $outage->up_again >= $now - $duration);
+            $availabilities[$duration] = self::calculate($device, $found_outages, $duration, $now, $precision);
+        }
+
+        return $availabilities;
+    }
+
+    /**
+     * @param  Collection<int, DeviceOutage>  $found_outages  outages that ended in the time period or are ongoing
+     */
+    private static function calculate(Device $device, Collection $found_outages, int $duration, int $now, int $precision): float
+    {
         // no recorded outages found, so use current status
         if ($found_outages->isEmpty()) {
             return $device->status ? 100 : 0;

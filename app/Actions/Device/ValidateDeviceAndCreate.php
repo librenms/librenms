@@ -100,7 +100,7 @@ readonly class ValidateDeviceAndCreate
         }
 
         // The OS is detected via SNMP, without it the device is ping only
-        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m) => $m->method_type === PollingMethodType::Snmp && $m->enabled);
+        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m): bool => $m->method_type === PollingMethodType::Snmp && $m->enabled);
         if (! $hasSnmp && $device->os === 'generic') {
             $device->os = 'ping';
         }

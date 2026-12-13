@@ -105,7 +105,7 @@ class QueryBuilderParser implements \JsonSerializable
             } elseif (Str::contains($rule['field'], '.')) {
                 [$table, $column] = explode('.', (string) $rule['field']);
 
-                if ($table == 'macros') {
+                if ($table === 'macros') {
                     $tables = array_merge($this->expandMacro($rule['field'], true), $tables);
                 } else {
                     $tables[] = $table;
@@ -188,9 +188,9 @@ class QueryBuilderParser implements \JsonSerializable
 
         if ($wrap) {
             return "($sql)";
-        } else {
-            return "$sql";
         }
+
+        return "$sql";
     }
 
     /**
@@ -247,11 +247,10 @@ class QueryBuilderParser implements \JsonSerializable
         while ($count++ < $depth_limit && Str::contains($subject, 'macros.')) {
             $subject = preg_replace_callback('/%?macros.([^ =()]+)/', function ($matches) use ($macros) {
                 $name = $matches[1];
-                if (isset($macros[$name])) {
-                    return $macros[$name];
-                } else {
-                    return $matches[0]; // this isn't a macro, don't replace
-                }
+
+                return $macros[$name] ?? $matches[0];
+                // this isn't a macro, don't replace
+
             }, (string) $subject);
         }
 
@@ -350,8 +349,6 @@ class QueryBuilderParser implements \JsonSerializable
 
     /**
      * Get an array of this rule ready for jQuery QueryBuilder
-     *
-     * @return array
      */
     public function toArray(): array
     {

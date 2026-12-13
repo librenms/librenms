@@ -84,17 +84,20 @@ final class IpmiPollingMethod extends PollingMethod
 
         $ipmi = Ipmitool::init($device, $config);
 
-        if (! $ipmi) {
+        if (! $ipmi instanceof Ipmitool) {
             return ProbeResult::failure();
         }
 
         try {
             return ProbeResult::success(['sdr' => $ipmi->sdr()]);
-        } catch (IpmiConnectionFailed $e) {
-            return ProbeResult::failure(errorMessage: $e->getMessage());
+        } catch (IpmiConnectionFailed $ipmiConnectionFailed) {
+            return ProbeResult::failure(errorMessage: $ipmiConnectionFailed->getMessage());
         }
     }
 
+    /**
+     * @return SecretType[]
+     */
     public function secretTypes(): array
     {
         return [SecretType::Ipmi];

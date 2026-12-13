@@ -67,7 +67,7 @@ class DevicesController extends Controller
             'graph' => $graph,
             'detailed' => $view === 'detail',
             'devices' => $devices,
-            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate) {
+            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate): array {
                 $graph = array_merge($graphTemplate, ['device' => $device->device_id]);
 
                 return [

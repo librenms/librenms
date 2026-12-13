@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php. Remove it from config.php to enable this field.',
@@ -829,6 +831,9 @@ return [
             'ports-stack' => [
                 'description' => 'Ports Stack',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+            ],
             'processors' => [
                 'description' => 'Processors',
             ],
@@ -905,9 +910,6 @@ return [
         'distributed_poller_memcached_port' => [
             'description' => 'Memcached port',
             'help' => 'The port for the memcached server. Default is 11211',
-        ],
-        'enable_ports_etherlike' => [
-            'description' => 'Enable etherlike graphs for ports',
         ],
         'email_auto_tls' => [
             'description' => 'Auto TLS support',
@@ -1410,19 +1412,19 @@ return [
                 'ca' => [
                     'location' => [
                         'description' => 'SSL Certificate Authority Location',
-                        'help' => 'File or directory path to CA certificate(s) for verifying the broker\'s key.',
+                        'help' => "File or directory path to CA certificate(s) for verifying the broker's key.",
                     ],
                 ],
                 'certificate' => [
                     'location' => [
                         'description' => 'SSL Certificate Location',
-                        'help' => 'Path to client\'s public key (PEM) used for authentication.',
+                        'help' => "Path to client's public key (PEM) used for authentication.",
                     ],
                 ],
                 'key' => [
                     'location' => [
                         'description' => 'SSL Certificate Key Location',
-                        'help' => 'Path to client\'s private key (PEM) used for authentication.',
+                        'help' => "Path to client's private key (PEM) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Certificate Key Password',
@@ -1432,11 +1434,11 @@ return [
                 'keystore' => [
                     'location' => [
                         'description' => 'SSL Keystore Certificate Location',
-                        'help' => 'Path to client\'s keystore (PKCS#12) used for authentication.',
+                        'help' => "Path to client's keystore (PKCS#12) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Keystore Key Password',
-                        'help' => 'Client\'s keystore (PKCS#12) password.',
+                        'help' => "Client's keystore (PKCS#12) password.",
                     ],
                 ],
             ],
@@ -1894,6 +1896,14 @@ return [
             ],
             'xdsl' => [
                 'description' => 'xDSL',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet readings and status for each port',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => 'Ethernet Statistics',
+                'help' => 'Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions',
             ],
             'printer-supplies' => [
                 'description' => 'Printer Supplies',

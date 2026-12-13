@@ -161,7 +161,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
                 continue;
             }
 
-            if ($package = $this->parsePackageLine($manager, $line)) {
+            if (($package = $this->parsePackageLine($manager, $line)) instanceof Package) {
                 $packages->push($package);
             }
         }

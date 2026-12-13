@@ -81,7 +81,7 @@ class Boss extends OS implements OSDiscovery, VlanDiscovery, VlanPortDiscovery
         }
 
         return SnmpQuery::walk('RAPID-CITY::rcVlanName')
-            ->mapTable(fn ($vlan, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlan, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlan['RAPID-CITY::rcVlanName'] ?? '',
                 'vlan_domain' => 1,

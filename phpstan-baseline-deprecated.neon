@@ -3894,7 +3894,7 @@ parameters:
 				Please use SnmpQuery instead$#
 			'''
 			identifier: function.deprecated
-			count: 22
+			count: 14
 			path: includes/polling/ports.inc.php
 
 		-
@@ -4112,6 +4112,15 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/polling/ucd-mib.inc.php
+
+		-
+			message: '''
+				#^Call to deprecated function snmp_get\(\)\:
+				Please use SnmpQuery instead$#
+			'''
+			identifier: function.deprecated
+			count: 2
+			path: tests/Feature/Modules/SensorsTest.php
 
 		-
 			message: '''

@@ -1,0 +1,24 @@
+modules:
+    os:
+        hardware:
+            - MOXA-IO-E1210-MIB::serverModel.0
+            - MOXA-IO-E1211-MIB::serverModel.0
+            - MOXA-IO-E1212-MIB::serverModel.0
+            - MOXA-IO-E1213-MIB::serverModel.0
+            - MOXA-IO-E1214-MIB::serverModel.0
+            - MOXA-IO-E1240-MIB::serverModel.0
+            - MOXA-IO-E1241-MIB::serverModel.0
+            - MOXA-IO-E1242-MIB::serverModel.0
+            - MOXA-IO-E1260-MIB::serverModel.0
+            - MOXA-IO-E1262-MIB::serverModel.0
+        version:
+            - MOXA-IO-E1210-MIB::firmwareVersion.0
+            - MOXA-IO-E1211-MIB::firmwareVersion.0
+            - MOXA-IO-E1212-MIB::firmwareVersion.0
+            - MOXA-IO-E1213-MIB::firmwareVersion.0
+            - MOXA-IO-E1214-MIB::firmwareVersion.0
+            - MOXA-IO-E1240-MIB::firmwareVersion.0
+            - MOXA-IO-E1241-MIB::firmwareVersion.0
+            - MOXA-IO-E1242-MIB::firmwareVersion.0
+            - MOXA-IO-E1260-MIB::firmwareVersion.0
+            - MOXA-IO-E1262-MIB::firmwareVersion.0
