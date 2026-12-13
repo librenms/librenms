@@ -569,6 +569,7 @@ function maintenance_device(Request $request): JsonResponse
  * Optional alert rules to limit a maintenance schedule to.
  * Returns an empty list when none were given, or null when the input is invalid.
  *
+ * @param  array<string, mixed>  $data
  * @return int[]|null
  */
 function api_maintenance_rule_ids(array $data): ?array
