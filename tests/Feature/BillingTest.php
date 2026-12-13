@@ -49,8 +49,8 @@ class BillingTest extends DBTestCase
         $this->getJson("/api/v0/bills/$bill->bill_id?period=previous", $headers)
             ->assertOk()
             ->assertJsonCount(1, 'bills')
-            ->assertJsonPath('bills.0.bill_id', fn ($id) => (int) $id === $bill->bill_id)
-            ->assertJsonPath('bills.0.rate_95th', fn ($rate) => (int) $rate === 12345);
+            ->assertJsonPath('bills.0.bill_id', fn ($id): bool => (int) $id === $bill->bill_id)
+            ->assertJsonPath('bills.0.rate_95th', fn ($rate): bool => (int) $rate === 12345);
 
         $this->getJson('/api/v0/bills?period=previous', $headers)
             ->assertOk()
