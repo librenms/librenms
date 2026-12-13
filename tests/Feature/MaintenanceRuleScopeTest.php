@@ -106,6 +106,11 @@ final class MaintenanceRuleScopeTest extends DBTestCase
             'rules' => ['cellular'],
         ], $this->adminHeaders())->assertStatus(400);
 
+        $this->json('POST', "/api/v0/devices/$device->hostname/maintenance", [
+            'duration' => '1:00',
+            'rules' => true,
+        ], $this->adminHeaders())->assertStatus(400);
+
         $this->assertSame($count, AlertSchedule::count());
     }
 

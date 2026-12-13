@@ -577,6 +577,10 @@ function api_maintenance_rule_ids(array $data): ?array
         return [];
     }
 
+    if (is_bool($data['rules'])) {
+        return null;
+    }
+
     $rules = is_array($data['rules']) ? $data['rules'] : explode(',', (string) $data['rules']);
     $rule_ids = [];
     foreach ($rules as $rule) {
