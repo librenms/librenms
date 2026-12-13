@@ -42,7 +42,7 @@ abstract class WidgetController extends Controller
     /** @var array Set default values for settings */
     protected $defaults = [];
 
-    private $show_settings = false;
+    private bool $show_settings = false;
     protected $settings;
 
     /**
@@ -137,18 +137,17 @@ abstract class WidgetController extends Controller
     }
 
     /**
-     * @param  View|string  $view
      * @param  string  $title
      * @param  array  $settings
      * @param  string  $status
      */
-    private function formatResponse($view, $title, $settings, $status = 'ok'): JsonResponse
+    private function formatResponse(View|string $view, $title, $settings, $status = 'ok'): JsonResponse
     {
         if ($view instanceof View) {
             $html = $view->__toString();
             $show_settings = (int) Str::startsWith($view->getName(), 'widgets.settings.');
         } else {
-            $html = (string) $view;
+            $html = $view;
             $show_settings = (int) $this->show_settings;
         }
 

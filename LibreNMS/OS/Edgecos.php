@@ -121,7 +121,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
      *
      * @return Collection<Processor>
      */
-    public function discoverProcessors(): \Illuminate\Support\Collection
+    public function discoverProcessors(): Collection
     {
         $device = $this->getDevice();
 
@@ -152,7 +152,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         }
 
         if (isset($oid)) {
-            $value = \SnmpQuery::get($oid)->value();
+            $value = SnmpQuery::get($oid)->value();
             if (is_numeric($value)) {
                 return collect([
                     new Processor([

@@ -47,8 +47,8 @@ function dbInsert($data, $table): ?int
                 return (int) $lastInsertId;
             }
         }
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return null;
@@ -100,9 +100,9 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        return Eloquent::DB()->update($sql, (array) $data);
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+        return Eloquent::DB()->update($sql, $data);
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return false;
@@ -129,8 +129,8 @@ function dbFetchRows($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $all;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -157,8 +157,8 @@ function dbFetchRow($sql = null, $parameters = []): ?array
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $row === false ? null : $row;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -184,8 +184,8 @@ function dbFetchCell($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $value === false ? null : $value;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return null;
@@ -228,12 +228,13 @@ function dbHandleException(QueryException $exception): void
  * These may be question marks, or ":email" type
  *
  * @param  array  $values
- * @return array
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
+ *
+ * @return string[]
  */
-function dbPlaceHolders(&$values)
+function dbPlaceHolders(&$values): array
 {
     $data = [];
     foreach ($values as $key => $value) {
@@ -283,7 +284,7 @@ function dbRawSqlExpression(array $value): ?string
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbGenPlaceholders($count)
+function dbGenPlaceholders($count): string
 {
     return '(' . implode(',', array_fill(0, $count, '?')) . ')';
 }

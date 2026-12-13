@@ -73,7 +73,7 @@ class UserPref extends BaseModel
     public function getValueAttribute($value)
     {
         $decoded = json_decode((string) $value, true);
-        if (json_last_error() == JSON_ERROR_NONE) {
+        if (json_last_error() === JSON_ERROR_NONE) {
             return $decoded;
         }
 
@@ -98,7 +98,7 @@ class UserPref extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

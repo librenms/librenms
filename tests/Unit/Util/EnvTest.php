@@ -54,13 +54,13 @@ final class EnvTest extends TestCase
 
     public function testSetEnv(): void
     {
-        $this->assertEquals("ONE=one\nTWO=2\$\nTHREE=\"space space\"\n", EnvHelper::setEnv("ONE=one\nTWO=\n", [
+        $this->assertSame("ONE=one\nTWO=2\$\nTHREE=\"space space\"\n", EnvHelper::setEnv("ONE=one\nTWO=\n", [
             'ONE' => 'zero',
             'TWO' => '2$',
             'THREE' => 'space space',
         ]));
 
-        $this->assertEquals("A=a\nB=b\nC=c\nD=d\n", EnvHelper::setEnv("#A=\nB=b\nF=blah\nC=\n", [
+        $this->assertSame("A=a\nB=b\nC=c\nD=d\n", EnvHelper::setEnv("#A=\nB=b\nF=blah\nC=\n", [
             'C' => 'c',
             'D' => 'd',
             'B' => 'nope',
@@ -68,7 +68,7 @@ final class EnvTest extends TestCase
         ], ['F', 'A']));
 
         // replace
-        $this->assertEquals("#COMMENT=something\nCOMMENT=else\n", EnvHelper::setEnv("COMMENT=nothing\n#COMMENT=something", [
+        $this->assertSame("#COMMENT=something\nCOMMENT=else\n", EnvHelper::setEnv("COMMENT=nothing\n#COMMENT=something", [
             'COMMENT' => 'else',
         ], ['COMMENT']));
     }

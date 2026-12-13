@@ -342,8 +342,8 @@ class PatchManager
             }
 
             Log::debug("GitHub API returned {$response->status()} for pull request #$pr");
-        } catch (\Exception $e) {
-            Log::debug("Could not reach GitHub API: {$e->getMessage()}");
+        } catch (\Exception $exception) {
+            Log::debug("Could not reach GitHub API: {$exception->getMessage()}");
         }
 
         return null;
@@ -621,8 +621,8 @@ class PatchManager
     {
         try {
             $response = Http::client()->timeout(120)->get($url);
-        } catch (\Exception $e) {
-            throw new PatchException("Could not download $description: {$e->getMessage()}");
+        } catch (\Exception $exception) {
+            throw new PatchException("Could not download $description: {$exception->getMessage()}");
         }
 
         if ($response->status() === 404) {

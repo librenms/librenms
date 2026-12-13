@@ -80,8 +80,8 @@ class DevSimulate extends LnmsCommand
         $this->line(trans('commands.dev:simulate.exit'));
         try {
             $this->snmpsim->wait();
-        } catch(ProcessSignaledException $e) {
-            $this->error($e->getMessage());
+        } catch(ProcessSignaledException $processSignaledException) {
+            $this->error($processSignaledException->getMessage());
 
             return 1;
         }
@@ -95,6 +95,9 @@ class DevSimulate extends LnmsCommand
         return 0;
     }
 
+    /**
+     * @param  string[]  $files
+     */
     private function started(array $files): void
     {
         // set up removal shutdown function before adding, so a failure part way still cleans up
@@ -106,7 +109,7 @@ class DevSimulate extends LnmsCommand
             progress(
                 label: trans('commands.dev:simulate.adding'),
                 steps: $files,
-                callback: fn (string $file, Progress $progress) => $progress->hint($this->addDevice($file)),
+                callback: fn (string $file, Progress $progress): Progress => $progress->hint($this->addDevice($file)),
             );
         } else {
             foreach ($files as $file) {

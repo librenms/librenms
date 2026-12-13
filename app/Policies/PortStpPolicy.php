@@ -44,7 +44,7 @@ class PortStpPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portStp === null || Permissions::canAccessDevice($portStp->device_id, $user)
+            && (! $portStp instanceof PortStp || Permissions::canAccessDevice($portStp->device_id, $user)
                 || Permissions::canAccessPort($portStp->port_id, $user));
     }
 }

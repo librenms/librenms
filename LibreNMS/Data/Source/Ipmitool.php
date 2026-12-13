@@ -91,7 +91,7 @@ class Ipmitool
                     $this->type = $ipmi_type;
 
                     $method = $this->device->pollingMethod(PollingMethodType::Ipmi);
-                    if ($method) {
+                    if ($method instanceof \App\Models\DevicePollingMethod) {
                         $settings = $method->settings ?? [];
                         $settings['type'] = $ipmi_type;
                         $method->settings = $settings;

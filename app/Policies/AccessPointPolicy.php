@@ -44,6 +44,6 @@ class AccessPointPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($accessPoint === null || Permissions::canAccessDevice($accessPoint->device_id, $user));
+            && (! $accessPoint instanceof AccessPoint || Permissions::canAccessDevice($accessPoint->device_id, $user));
     }
 }

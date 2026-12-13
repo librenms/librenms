@@ -109,7 +109,7 @@ class PerDeviceProcess
 
         // 0 devices actioned, maybe there were none
         if ($this->results->hasNoAttempts()) {
-            if ($this->deviceSpec == 'new') {
+            if ($this->deviceSpec === 'new') {
                 $output->writeln(__('commands.errors.no_new_devices'));
 
                 return 0; // no new devices is normal

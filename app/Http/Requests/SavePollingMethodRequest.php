@@ -90,7 +90,7 @@ class SavePollingMethodRequest extends FormRequest
             $type = $this->pollingType();
             $device = $this->route('device');
 
-            if ($type instanceof PollingMethodType && $this->isCreating() && $device instanceof Device && $device->pollingMethod($type)) {
+            if ($type instanceof PollingMethodType && $this->isCreating() && $device instanceof Device && $device->pollingMethod($type) instanceof \App\Models\DevicePollingMethod) {
                 $validator->errors()->add('method_type', __('poller.method_exists'));
             }
         });

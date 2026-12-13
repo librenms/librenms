@@ -16,7 +16,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('viewAny', PortGroup::class);
 
@@ -31,7 +31,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('create', PortGroup::class);
 
@@ -74,7 +74,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function edit(PortGroup $portGroup)
+    public function edit(PortGroup $portGroup): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('update', $portGroup);
 
@@ -122,7 +122,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function destroy(PortGroup $portGroup)
+    public function destroy(PortGroup $portGroup): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('delete', $portGroup);
 

@@ -218,7 +218,7 @@ class PackagesPageTest extends TestCase
         Package::factory()->for(Device::factory())->create(['name' => 'pkgtest-opt-d', 'manager' => 'mgr-c', 'arch' => 'arch-c']);
 
         $admin = $this->admin();
-        $options = fn (string $key, User $user, ?int $deviceId = null) => collect(Package::filterFieldDefinitions($user, $deviceId))->firstWhere('key', $key)['options'];
+        $options = fn (string $key, User $user, ?int $deviceId = null): array => collect(Package::filterFieldDefinitions($user, $deviceId))->firstWhere('key', $key)['options'];
 
         $this->assertSame(['mgr-a', 'mgr-b'], $options('manager', $admin, $device->device_id));
         $this->assertSame(['arch-a', 'arch-b'], $options('arch', $admin, $device->device_id));

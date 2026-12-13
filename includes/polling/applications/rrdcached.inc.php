@@ -47,7 +47,7 @@ if (! empty($agent_data['app'][$name])) {
         $data = str_replace("<<<rrdcached>>>\n", '', $data);
     }
     if (strlen($data) < 100) {
-        $socket = (string) \App\Facades\LibrenmsConfig::get('rrdcached');
+        $socket = (string) App\Facades\LibrenmsConfig::get('rrdcached');
         if (str_starts_with($socket, 'unix:/')) {
             $socket_file = substr($socket, 5);
             if (file_exists($socket_file)) {

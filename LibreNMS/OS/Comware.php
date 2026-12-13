@@ -31,14 +31,130 @@ use App\Models\Device;
 use App\Models\Mempool;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
+use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
+use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
+use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\OS;
 use SnmpQuery;
 
-class Comware extends OS implements MempoolsDiscovery, ProcessorDiscovery, TransceiverDiscovery
+class Comware extends OS implements
+    MempoolsDiscovery,
+    ProcessorDiscovery,
+    TransceiverDiscovery,
+    WirelessApCountDiscovery,
+    WirelessClientsDiscovery
 {
+    /**
+     * @return array<int, WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
+    {
+        $value = SnmpQuery::get('HH3C-DOT11-ACMT-MIB::hh3cDot11APConnectCount.0')->value();
+
+        if (! is_numeric($value)) {
+            return [];
+        }
+
+        return [
+            new WirelessSensor(
+                WirelessSensorType::ApCount,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.25506.2.75.1.1.2.1.0',
+                'h3c-wlan',
+                1,
+                'Connected APs',
+                (int) $value
+            ),
+        ];
+    }
+
+    /**
+     * @return array<int, WirelessSensor>
+     */
+    public function discoverWirelessClients(): array
+    {
+        $sensors = [];
+        $totalValue = SnmpQuery::get('HH3C-DOT11-ACMT-MIB::hh3cDot11StationConnectCount.0')->value();
+
+        if (is_numeric($totalValue)) {
+            $sensors[] = new WirelessSensor(
+                WirelessSensorType::Clients,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.25506.2.75.1.1.2.2.0',
+                'h3c-wlan',
+                1,
+                'Wireless Clients',
+                (int) $totalValue
+            );
+        }
+
+        $ssidPrefix = '1.3.6.1.4.1.25506.2.75.2.1.4.1.4.';
+        $clientOid = '.1.3.6.1.4.1.25506.2.75.2.2.6.1.6';
+
+        $ssidValues = SnmpQuery::numeric()->walk('HH3C-DOT11-APMT-MIB::hh3cDot11SSID')->values();
+        $clientValues = SnmpQuery::numeric()->walk('HH3C-DOT11-APMT-MIB::hh3cDot11BSSStationCurAssocSum')->values();
+
+        $ssidGroups = [];
+
+        // Match BSS client counters to SSIDs using their shared index.
+        foreach ($ssidValues as $fullOid => $ssid) {
+            $fullOid = ltrim((string) $fullOid, '.');
+
+            if (! str_starts_with($fullOid, $ssidPrefix)) {
+                continue;
+            }
+
+            $index = substr($fullOid, strlen($ssidPrefix));
+            $ssid = trim(trim((string) $ssid), '"');
+
+            if ($ssid === '') {
+                continue;
+            }
+
+            $ssidGroups[$ssid][] = $clientOid . '.' . $index;
+        }
+
+        // Aggregate client counts across all BSS instances of each SSID.
+        foreach ($ssidGroups as $ssid => $oids) {
+            $total = 0;
+            $valid = 0;
+
+            foreach ($oids as $oid) {
+                $value = $clientValues[ltrim($oid, '.')]
+                    ?? $clientValues[$oid]
+                    ?? null;
+
+                if (is_numeric($value)) {
+                    $total += (int) $value;
+                    $valid++;
+                }
+            }
+
+            if ($valid !== count($oids)) {
+                continue;
+            }
+
+            $sensors[] = new WirelessSensor(
+                WirelessSensorType::Clients,
+                $this->getDeviceId(),
+                $oids,
+                'h3c-ssid',
+                'ssid-' . substr(sha1($ssid), 0, 12),
+                'SSID: ' . $ssid,
+                $total,
+                1,
+                1,
+                'sum'
+            );
+        }
+
+        return $sensors;
+    }
+
     public function discoverOS(Device $device): void
     {
         parent::discoverOS($device); // yaml
@@ -79,7 +195,7 @@ class Comware extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
 
     public function discoverTransceivers(): Collection
     {
-        return \SnmpQuery::cache()->enumStrings()->walk('HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverInfoTable')->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
+        return SnmpQuery::cache()->enumStrings()->walk('HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverInfoTable')->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
             'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
             'index' => $ifIndex,
             'type' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverType'] ?? null,

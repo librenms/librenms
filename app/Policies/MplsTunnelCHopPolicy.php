@@ -44,6 +44,6 @@ class MplsTunnelCHopPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mplsTunnelCHop === null || Permissions::canAccessDevice($mplsTunnelCHop->device_id, $user));
+            && (! $mplsTunnelCHop instanceof MplsTunnelCHop || Permissions::canAccessDevice($mplsTunnelCHop->device_id, $user));
     }
 }

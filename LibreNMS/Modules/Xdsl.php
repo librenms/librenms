@@ -50,11 +50,11 @@ class Xdsl implements Module
     use RequiresPollingMethod;
 
     /** @var string[] */
-    private $trimAdminString = ['adslAtucInvVendorID', 'adslAturInvVendorID', 'adslAturInvVersionNumber', 'adslAtucInvVersionNumber'];
+    private array $trimAdminString = ['adslAtucInvVendorID', 'adslAturInvVendorID', 'adslAturInvVersionNumber', 'adslAtucInvVersionNumber'];
     /** @var string[] */
-    private $adslTenthValues = ['adslAtucCurrSnrMgn', 'adslAtucCurrAtn', 'adslAtucCurrOutputPwr', 'adslAturCurrSnrMgn', 'adslAturCurrAtn', 'adslAturCurrOutputPwr'];
+    private array $adslTenthValues = ['adslAtucCurrSnrMgn', 'adslAtucCurrAtn', 'adslAtucCurrOutputPwr', 'adslAturCurrSnrMgn', 'adslAturCurrAtn', 'adslAturCurrOutputPwr'];
     /** @var string[] */
-    private $vdslTenthValues = ['xdsl2LineStatusActAtpDs', 'xdsl2LineStatusActAtpUs'];
+    private array $vdslTenthValues = ['xdsl2LineStatusActAtpDs', 'xdsl2LineStatusActAtpUs'];
     /** @var string[] */
     private $ifNameMap;
 
@@ -66,6 +66,9 @@ class Xdsl implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -228,6 +231,9 @@ class Xdsl implements Module
         return $this->syncModels($os->getDevice(), 'portsVdsl', $vdslPorts);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function storeAdsl(PortAdsl $port, array $data, int $ifIndex, OS $os, DataStorageInterface $datastore): void
     {
         $rrd_def = RrdDefinition::make()
@@ -288,6 +294,9 @@ class Xdsl implements Module
         ], $fields);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function storeVdsl(PortVdsl $port, array $data, int $ifIndex, OS $os, DataStorageInterface $datastore): void
     {
         // Attainable

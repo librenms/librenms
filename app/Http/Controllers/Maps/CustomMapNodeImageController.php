@@ -47,7 +47,7 @@ class CustomMapNodeImageController extends Controller
         ]);
     }
 
-    public function show(CustomMapNodeImage $image)
+    public function show(CustomMapNodeImage $image): \Illuminate\Contracts\Routing\ResponseFactory|Response
     {
         $this->authorize('viewAny', CustomMap::class);
 

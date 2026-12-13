@@ -70,7 +70,7 @@ final class BulkTableSyncTest extends TestCase
         }
         $this->sync()->sync($rows);
         $this->sync(2)->sync($rows);
-        $rows = array_map(fn ($row): array => array_replace($row, ['value' => 'second']), $rows);
+        $rows = array_map(fn (array $row): array => array_replace($row, ['value' => 'second']), $rows);
         $counts = $this->sync()->sync($rows);
 
         $this->assertSame(3, $counts['updated']);
@@ -147,7 +147,7 @@ final class BulkTableSyncTest extends TestCase
         $this->assertCount(6, $this->db->getQueryLog()); // three matching reads and three inserts
         $this->db->flushQueryLog();
 
-        $rows = array_map(fn ($row): array => array_replace($row, ['value' => $row['name'], 'score' => $row['score'] + 1]), $rows);
+        $rows = array_map(fn (array $row): array => array_replace($row, ['value' => $row['name'], 'score' => $row['score'] + 1]), $rows);
         $counts = $this->sync()->sync($rows);
         $this->assertSame(2005, $counts['updated']);
         $this->assertCount(6, $this->db->getQueryLog());

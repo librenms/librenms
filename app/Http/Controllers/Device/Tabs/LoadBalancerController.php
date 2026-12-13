@@ -213,7 +213,7 @@ class LoadBalancerController extends Controller implements DeviceTab
         if ($sort) {
             $value = $fields[$sort][1];
             $direction = $sorting['order'] == 'desc' ? -1 : 1;
-            $items = $items->sort(fn (LoadBalancerItem $a, LoadBalancerItem $b) => $direction * $this->compare($value($a), $value($b)));
+            $items = $items->sort(fn (LoadBalancerItem $a, LoadBalancerItem $b): int => $direction * $this->compare($value($a), $value($b)));
         }
 
         return [

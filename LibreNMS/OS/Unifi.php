@@ -56,7 +56,7 @@ class Unifi extends OS implements
         Traits\FrogfootResources::discoverProcessors as discoverFrogfootProcessors;
     }
 
-    private $ccqDivisor = 10;
+    private int $ccqDivisor = 10;
 
     public function discoverOS(Device $device): void
     {
@@ -170,8 +170,6 @@ class Unifi extends OS implements
 
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessCcq(): array
     {
@@ -264,7 +262,7 @@ class Unifi extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
@@ -272,8 +270,6 @@ class Unifi extends OS implements
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
     public function discoverWirelessPower(): array
     {

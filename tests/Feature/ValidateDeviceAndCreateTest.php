@@ -57,7 +57,7 @@ final class ValidateDeviceAndCreateTest extends DBTestCase
 
         $tried = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$tried): RawSnmpResponse {
             $tried[] = $config->community;
 
             return $config->community === 'correct'
@@ -117,8 +117,8 @@ final class ValidateDeviceAndCreateTest extends DBTestCase
         try {
             app(ValidateDeviceAndCreate::class)->execute($device, collect([$snmp]), force: true);
             $this->fail('An IPMI secret was saved for SNMP');
-        } catch (ValidationException $e) {
-            $this->assertArrayHasKey('secret_id', $e->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('secret_id', $validationException->errors());
         }
         $this->assertFalse($device->exists);
     }

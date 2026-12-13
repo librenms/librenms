@@ -57,11 +57,10 @@ trait GeocodingHelper
             $response_data = $response->json();
             if ($this->checkResponse($response, $response_data)) {
                 return $this->parseLatLng($response_data);
-            } else {
-                Log::error('Geocoding failed.', ['response' => $response_data]);
             }
-        } catch (Exception $e) {
-            Log::error('Geocoding failed: ' . $e->getMessage());
+            Log::error('Geocoding failed.', ['response' => $response_data]);
+        } catch (Exception $exception) {
+            Log::error('Geocoding failed: ' . $exception->getMessage());
         }
 
         return [];

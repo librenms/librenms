@@ -70,7 +70,7 @@ final class PerDeviceMethodResults
     public function result(PollingMethodType $type): ?ProbeResult
     {
         $deviceMethod = $this->device->pollingMethod($type);
-        if ($deviceMethod === null || ! $deviceMethod->enabled) {
+        if (! $deviceMethod instanceof DevicePollingMethod || ! $deviceMethod->enabled) {
             return null;
         }
 
@@ -123,7 +123,7 @@ final class PerDeviceMethodResults
     public function dataSource(PollingMethodType $type, string $interface): ?object
     {
         $deviceMethod = $this->device->pollingMethod($type);
-        if ($deviceMethod === null || ! $deviceMethod->enabled || ! app(PollingMethodRegistry::class)->get($type)->providesData($interface)) {
+        if (! $deviceMethod instanceof DevicePollingMethod || ! $deviceMethod->enabled || ! app(PollingMethodRegistry::class)->get($type)->providesData($interface)) {
             return null;
         }
 
@@ -172,9 +172,9 @@ final class PerDeviceMethodResults
 
         try {
             $result = $method->probe($this->device, $method->config($this->device, $deviceMethod));
-        } catch (Throwable $e) {
+        } catch (Throwable $throwable) {
             // A method that cannot be checked counts as failed
-            $result = ProbeResult::failure(errorMessage: $this->checkError($deviceMethod->method_type->value, $e));
+            $result = ProbeResult::failure(errorMessage: $this->checkError($deviceMethod->method_type->value, $throwable));
         }
 
         $deviceMethod->last_check_successful = $result->isSuccess();

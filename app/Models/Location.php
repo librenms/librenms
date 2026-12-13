@@ -26,6 +26,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,14 +38,15 @@ use LibreNMS\Util\Dns;
  */
 class Location extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $fillable = ['location', 'lat', 'lng'];
     const CREATED_AT = null;
     const UPDATED_AT = 'timestamp';
 
-    private $location_regex = '/\[\s*(?<lat>[-+]?(?:[1-8]?\d(?:\.\d+)?|90(?:\.0+)?))\s*,\s*(?<lng>[-+]?(?:180(?:\.0+)?|(?:(?:1[0-7]\d)|(?:[1-9]?\d))(?:\.\d+)?))\s*\]/';
-    private $location_ignore_regex = '/\(.*?\)/';
+    private string $location_regex = '/\[\s*(?<lat>[-+]?(?:[1-8]?\d(?:\.\d+)?|90(?:\.0+)?))\s*,\s*(?<lng>[-+]?(?:180(?:\.0+)?|(?:(?:1[0-7]\d)|(?:[1-9]?\d))(?:\.\d+)?))\s*\]/';
+    private string $location_ignore_regex = '/\(.*?\)/';
 
     /**
      * @return array<string, string>
@@ -59,13 +61,10 @@ class Location extends BaseModel
     }
 
     // ---- Helper Functions ----
-
     /**
      * Checks if this location has resolved latitude and longitude.
-     *
-     * @return bool
      */
-    public function hasCoordinates()
+    public function hasCoordinates(): bool
     {
         return ! (is_null($this->lat) || is_null($this->lng));
     }
@@ -74,7 +73,7 @@ class Location extends BaseModel
      * Check if the coordinates are valid
      * Even though 0,0 is a valid coordinate, we consider it invalid for ease
      */
-    public function coordinatesValid()
+    public function coordinatesValid(): bool
     {
         return $this->lat && $this->lng &&
             abs($this->lat) <= 90 && abs($this->lng) <= 180;
@@ -86,9 +85,8 @@ class Location extends BaseModel
      * then call geocoding API to resolve latitude and longitude.
      *
      * @param  string  $hostname
-     * @return bool
      */
-    public function lookupCoordinates($hostname = null)
+    public function lookupCoordinates($hostname = null): bool
     {
         if ($this->location && $this->parseCoordinates()) {
             return true;
@@ -115,15 +113,14 @@ class Location extends BaseModel
      * Remove encoded GPS for nicer display
      *
      * @param  bool  $withCoords
-     * @return string
      */
-    public function display($withCoords = false)
+    public function display($withCoords = false): string
     {
         return (trim(preg_replace($this->location_regex, '', $this->location)) ?: $this->location)
             . ($withCoords && $this->coordinatesValid() ? " [$this->lat,$this->lng]" : '');
     }
 
-    protected function parseCoordinates()
+    protected function parseCoordinates(): bool
     {
         if (preg_match($this->location_regex, $this->location, $parsed)) {
             $this->fill($parsed);
@@ -134,7 +131,7 @@ class Location extends BaseModel
         return false;
     }
 
-    protected function fetchCoordinates()
+    protected function fetchCoordinates(): bool
     {
         try {
             /** @var \LibreNMS\Interfaces\Geocoder $api */
@@ -167,6 +164,14 @@ class Location extends BaseModel
                 ->orWhereDoesntHave('devices')));
     }
 
+    /**
+     * The v1 API search filter: the location name.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['location'], $query, $value, $config);
+    }
+
     public function scopeInDeviceGroup($query, $deviceGroup)
     {
         return $query->whereHas('devices.groups', function ($query) use ($deviceGroup): void {
@@ -176,7 +181,7 @@ class Location extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Device, $this>
+     * @return HasMany<Device, $this>
      */
     public function devices(): HasMany
     {

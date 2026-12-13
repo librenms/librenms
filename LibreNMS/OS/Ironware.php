@@ -65,7 +65,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
                 managementIp: IP::fromHexString($entry['snFdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['snFdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor): bool => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor instanceof Neighbor && $neighbor->sysName !== '')
             ->values();
     }
 

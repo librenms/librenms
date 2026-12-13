@@ -54,7 +54,7 @@ class Html
      *
      * @param  array  $graph_array
      * @param  bool  $print
-     * @return array
+     * @return string[]
      */
     public static function graphRow($graph_array, $print = false): array
     {

@@ -44,6 +44,6 @@ class DiskIoPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($diskIo === null || Permissions::canAccessDevice($diskIo->device_id, $user));
+            && (! $diskIo instanceof DiskIo || Permissions::canAccessDevice($diskIo->device_id, $user));
     }
 }

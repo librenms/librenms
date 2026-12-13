@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alert' => [
         'title' => 'Alerts',
@@ -359,6 +361,11 @@ return [
         'viewAll' => ['label' => 'View all virtual machines', 'description' => 'See virtual machines on every device.'],
         'view' => ['label' => 'View virtual machines', 'description' => 'See virtual machines on devices the user can access.'],
         'update' => ['label' => 'Edit virtual machines', 'description' => 'Change virtual machine data.'],
+    ],
+
+    'vulnerability' => [
+        'title' => 'Vulnerabilities',
+        'view' => ['label' => 'View vulnerabilities', 'description' => 'See known CVEs on the vulnerabilities page and for devices the user can access.'],
     ],
 
     'wireless-sensor' => [

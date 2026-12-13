@@ -40,7 +40,7 @@ class Pseudowire extends PortRelatedModel
     protected $primaryKey = 'pseudowire_id';
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {
@@ -48,7 +48,7 @@ class Pseudowire extends PortRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function peerDevice(): BelongsTo
     {
@@ -56,7 +56,7 @@ class Pseudowire extends PortRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Pseudowire, $this>
+     * @return HasMany<Pseudowire, $this>
      */
     public function endpoints(): HasMany
     {

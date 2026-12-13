@@ -222,6 +222,9 @@ final class StringHelperBitsToIndicesTest extends TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return array<string, int[][]|string[]>
+     */
     public static function hexDataProvider(): array
     {
         return [

@@ -124,9 +124,9 @@ class InfluxDB extends BaseDatastore
                 $this->flushBatch();
             }
             $this->recordStatistic($stat->end());
-        } catch (\InfluxDB\Exception $e) {
-            Log::error('InfluxDB exception: ' . $e->getMessage());
-            Log::debug($e->getTraceAsString());
+        } catch (\InfluxDB\Exception $exception) {
+            Log::error('InfluxDB exception: ' . $exception->getMessage());
+            Log::debug($exception->getTraceAsString());
         }
     }
 
@@ -143,9 +143,9 @@ class InfluxDB extends BaseDatastore
             Log::debug('Flushing InfluxDB batch of ' . count($this->batchPoints) . ' points');
         }
         try {
-            $this->connection->writePoints($this->batchPoints, \InfluxDB\Database::PRECISION_SECONDS); // Added timestamps are in seconds
-        } catch (\InfluxDB\Exception $e) {
-            Log::error('InfluxDB batch write failed: ' . $e->getMessage());
+            $this->connection->writePoints($this->batchPoints, Database::PRECISION_SECONDS); // Added timestamps are in seconds
+        } catch (\InfluxDB\Exception $exception) {
+            Log::error('InfluxDB batch write failed: ' . $exception->getMessage());
         }
         $this->batchPoints = []; // Clear the batch after writing
     }

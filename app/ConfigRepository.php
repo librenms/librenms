@@ -95,7 +95,7 @@ class ConfigRepository
      *
      * @param  array<string, mixed>  $config  (this should be $this->config)
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(array &$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
@@ -241,20 +241,20 @@ class ConfigRepository
             $this->invalidateCache(); // config has been changed, it will need to be reloaded
 
             return true;
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             if (class_exists(Log::class)) {
-                Log::error($e);
+                Log::error($exception);
             }
             if (Debug::isEnabled()) {
-                echo $e;
+                echo $exception;
             }
 
-            if ($e instanceof QueryException && $e->getCode() !== '42S02' && ! str_contains($e->getMessage(), 'no such table')) {
+            if ($exception instanceof QueryException && $exception->getCode() !== '42S02' && ! str_contains($exception->getMessage(), 'no such table')) {
                 // re-throw, else Config service provider get stuck in a loop
                 // if there is an error (database not connected)
                 // unless it is table not found (migrations have not been run yet)
 
-                throw $e;
+                throw $exception;
             }
 
             return false;
@@ -492,15 +492,11 @@ class ConfigRepository
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault(string $key, $value, $format_values = []): void
+    private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
     }
 

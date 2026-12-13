@@ -39,10 +39,10 @@ use Throwable;
 class DatabaseInconsistentException extends \Exception implements UpgradeableException
 {
     /**
-     * @param  \LibreNMS\ValidationResult[]  $validationResults
+     * @param  ValidationResult[]  $validationResults
      */
     public function __construct(/**
-     * @var \LibreNMS\ValidationResult[]
+     * @var ValidationResult[]
      */
     private $validationResults, $message = '', $code = 0, ?Throwable $previous = null)
     {

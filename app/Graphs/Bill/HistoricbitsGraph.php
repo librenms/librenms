@@ -49,7 +49,7 @@ class HistoricbitsGraph extends BillGraph
         $graph = $this->newGraph($graph_data['graph_name'] ?? __('graph.bill.graph'), __('graph.bill.bits_per_second'), 'datlin', [0, 0, $graph_data['from'], $graph_data['to']]);
         $graph->legend->Pos(0.52, 0.90, 'center');
         $graph->xaxis->SetTextLabelInterval(2);
-        $graph->xaxis->SetLabelFormatCallback(function ($aVal) use ($dur) {
+        $graph->xaxis->SetLabelFormatCallback(function ($aVal) use ($dur): string {
             if ($dur < 172800) {
                 return date('H:i', $aVal);
             }
@@ -73,7 +73,7 @@ class HistoricbitsGraph extends BillGraph
         $lineplot_in->SetFillColor('lightgreen@0.4');
         $lineplot_in->SetWeight(1);
 
-        $lineplot_out = new LinePlot(array_map(fn ($x) => $x * -1, $graph_data['out_data']), $ticks);
+        $lineplot_out = new LinePlot(array_map(fn ($x): int|float => $x * -1, $graph_data['out_data']), $ticks);
         $lineplot_out->SetLegend(__('graph.bill.traffic_out'));
         $lineplot_out->SetColor('darkblue');
         $lineplot_out->SetFillColor('lightblue@0.4');
@@ -84,11 +84,11 @@ class HistoricbitsGraph extends BillGraph
         $graph->Add($lineplot_out);
 
         $bill_type = strtolower((string) $graph_data['bill_type']);
-        if ($bill_type == 'cdr') {
+        if ($bill_type === 'cdr') {
             $lineplot_95th = new LinePlot([$graph_data['rate_95th'], $graph_data['rate_95th']], [$xmin, $xmax]);
             $lineplot_95th->SetColor('red');
             $graph->Add($lineplot_95th);
-        } elseif ($bill_type == 'quota') {
+        } elseif ($bill_type === 'quota') {
             $lineplot_ave = new LinePlot([$graph_data['rate_average'], $graph_data['rate_average']], [$xmin, $xmax]);
             $lineplot_ave->SetColor('red');
             $graph->Add($lineplot_ave);

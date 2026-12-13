@@ -54,7 +54,7 @@ class QueryBuilderFilter implements \JsonSerializable
     ];
 
     private array $filter = [];
-    private ?Schema $schema = null;
+    private readonly Schema $schema;
 
     /**
      * QueryBuilderFilter constructor.
@@ -136,7 +136,7 @@ class QueryBuilderFilter implements \JsonSerializable
                         'id' => $field,
                         'type' => 'string',
                     ];
-                } elseif ($type == 'enum') {// format enums as radios
+                } elseif ($type === 'enum') {// format enums as radios
                     $values = explode(',', substr((string) $column_type, 4));
                     $values = array_map(fn ($val): string => trim($val, "()' "), $values);
 

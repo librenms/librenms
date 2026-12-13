@@ -92,7 +92,6 @@ class RrdDefinition implements \Stringable
      * @param  int  $heartbeat  Heartbeat for this dataset. Uses the global setting if null.
      * @param  string  $source_ds  Dataset to copy data from an existing rrd file
      * @param  RrdPath|null  $source_file  File to copy data from (may be ommitted copy from the current file)
-     * @return static
      */
     public function addDataset($name, $type, $min = null, $max = null, $heartbeat = null, $source_ds = null, $source_file = null): static
     {
@@ -183,7 +182,7 @@ class RrdDefinition implements \Stringable
             $values[$this->escapeName($name)] = $value;
         }
 
-        return array_map(fn ($ds) => $values[$ds] ?? null, array_keys($this->dataSets));
+        return array_map(fn (int|string $ds) => $values[$ds] ?? null, array_keys($this->dataSets));
     }
 
     /**
@@ -249,7 +248,6 @@ class RrdDefinition implements \Stringable
      * Remove all invalid characters from the name and truncate to 19 characters.
      *
      * @param  string  $name
-     * @return string
      */
     private function escapeName($name): string
     {

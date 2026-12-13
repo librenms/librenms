@@ -3,13 +3,16 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\PortsFdb;
 use Illuminate\Http\Request;
 
 /**
- * @mixin \App\Models\PortsFdb
+ * @mixin PortsFdb
  */
 class FdbEntryResource extends JsonApiResource
 {
+    public static string $model = PortsFdb::class;
+
     public function toType(Request $request): string
     {
         return 'fdb-entries';
@@ -29,13 +32,13 @@ class FdbEntryResource extends JsonApiResource
     }
 
     /**
-     * @return array<string, class-string<JsonApiResource>>
+     * @return list<Relationship>
      */
-    public function toRelationships(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'device' => DeviceResource::class,
-            'port' => PortResource::class,
+            Relationship::toOne('device', DeviceResource::class)->required(),
+            Relationship::toOne('port', PortResource::class),
         ];
     }
 }

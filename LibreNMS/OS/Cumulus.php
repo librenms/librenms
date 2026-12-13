@@ -61,7 +61,7 @@ class Cumulus extends \LibreNMS\OS
 
     public function discoverOS(Device $device): void
     {
-        $response = \SnmpQuery::next([
+        $response = SnmpQuery::next([
             'ENTITY-MIB::entPhysicalDescr',
             'ENTITY-MIB::entPhysicalSoftwareRev',
             'ENTITY-MIB::entPhysicalSerialNum',

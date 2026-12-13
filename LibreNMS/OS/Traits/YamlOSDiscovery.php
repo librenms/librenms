@@ -160,6 +160,9 @@ trait YamlOSDiscovery
         return SnmpQuery::options($numeric ? '-OUQn' : '-OUQ')->get($oids)->values();
     }
 
+    /**
+     * @param  array<string, mixed>  $os_yaml
+     */
     private function replaceStringsInFields(Device $device, array $os_yaml): void
     {
         foreach ($this->osFields as $field) {

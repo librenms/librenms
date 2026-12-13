@@ -44,7 +44,7 @@ class PortAdslPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portAdsl === null || Permissions::canAccessPort($portAdsl->port_id, $user)
+            && (! $portAdsl instanceof PortAdsl || Permissions::canAccessPort($portAdsl->port_id, $user)
                 || ($portAdsl->port !== null && Permissions::canAccessDevice($portAdsl->port->device_id, $user)));
     }
 }

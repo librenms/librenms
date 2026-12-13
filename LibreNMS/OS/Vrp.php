@@ -102,7 +102,7 @@ class Vrp extends OS implements
         $inventory = $this->discoverBaseEntityPhysical();
 
         // add additional data from Huawei MIBs
-        $extra = \SnmpQuery::walk([
+        $extra = SnmpQuery::walk([
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBoardType',
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
         ])->table(1);
@@ -128,7 +128,7 @@ class Vrp extends OS implements
         $entityToIfIndex = $this->getIfIndexEntPhysicalMap();
 
         // Walk through the MIB table for transceiver information
-        return \SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex) {
+        return SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex): ?Transceiver {
             // Skip inactive transceivers
             if (isset($data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType']) && $data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType'] === 'inactive') {
                 return null;
@@ -516,6 +516,9 @@ class Vrp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         $sensors = [];
@@ -699,6 +702,7 @@ class Vrp extends OS implements
         $ports = new Collection;
 
         $maxVlanId = $vlans->max('vlan_vlan');
+        $existingVlanIds = array_flip($vlans->pluck('vlan_vlan')->all());
 
         $portsIndexes = SnmpQuery::walk('HUAWEI-L2IF-MIB::hwL2IfPortIfIndex')->pluck();
 
@@ -715,19 +719,20 @@ class Vrp extends OS implements
         }
 
         foreach ($tagged as $baseport => $vlanArray) {
+            $portId = PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0; // ifIndex from device
             foreach (['Low', 'High'] as $hilo) {
                 foreach (['TrunkAllowPass', 'HybridTagged'] as $pType) {
                     $oid = 'HUAWEI-L2IF-MIB::hwL2If' . $pType . 'VlanList' . $hilo;
                     if (! empty($vlanArray[$oid])) {
                         $vlansOnPort = StringHelpers::bitsToIndices($vlanArray[$oid]);
                         foreach ($vlansOnPort as $vlanIdOnPort) {
-                            $vlanIdOnPort = ($hilo == 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
-                            if ($vlans->contains('vlan_vlan', $vlanIdOnPort)) {
+                            $vlanIdOnPort = ($hilo === 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
+                            if (isset($existingVlanIds[$vlanIdOnPort])) {
                                 $ports->push(new PortVlan([
                                     'vlan' => $vlanIdOnPort,
                                     'baseport' => $baseport,
                                     'untagged' => 0,
-                                    'port_id' => PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0, // ifIndex from device
+                                    'port_id' => $portId,
                                 ]));
                             }
                         }
@@ -843,7 +848,7 @@ class Vrp extends OS implements
      */
     private function mergeVrpBgpSession(array &$sessions, ?string $instance, ?IP $address, array $row): void
     {
-        if ($instance === null || $address === null) {
+        if ($instance === null || ! $address instanceof IP) {
             return;
         }
 

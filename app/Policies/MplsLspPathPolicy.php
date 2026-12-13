@@ -44,6 +44,6 @@ class MplsLspPathPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mplsLspPath === null || Permissions::canAccessDevice($mplsLspPath->device_id, $user));
+            && (! $mplsLspPath instanceof MplsLspPath || Permissions::canAccessDevice($mplsLspPath->device_id, $user));
     }
 }

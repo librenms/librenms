@@ -34,6 +34,6 @@ class UcdDiskioPolicy
     {
         return $this->viewAll($user)
             || ($this->hasGlobalPermission($user, 'view', true)
-                && ($ucdDiskio === null || Permissions::canAccessDevice($ucdDiskio->device_id, $user)));
+                && (! $ucdDiskio instanceof UcdDiskio || Permissions::canAccessDevice($ucdDiskio->device_id, $user)));
     }
 }

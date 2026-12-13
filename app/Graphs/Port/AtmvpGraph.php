@@ -72,7 +72,7 @@ abstract class AtmvpGraph extends PortGraph
         $port = $this->requestedPort();
         $vpId = $this->params->input->int('vp');
 
-        if ($port === null || $vpId === null) {
+        if (! $port instanceof \App\Models\Port || $vpId === null) {
             return null;
         }
 

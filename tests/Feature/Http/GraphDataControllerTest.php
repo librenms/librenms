@@ -60,7 +60,7 @@ class GraphDataControllerTest extends TestCase
     public function testMinAndMaxAreOnlySentWhenTheyDifferFromTheAverage(): void
     {
         $device = Device::factory()->create();
-        $this->fakeRrdFiles('localhost/netstats-ip.rrd')->shouldReceive('xport')->andReturnUsing(fn (array $options) => ['ds0min' => $this->timed([1.0, null]), 'ds1max' => $this->timed([3.0, null])] + $this->export($options, [2.0, null]));
+        $this->fakeRrdFiles('localhost/netstats-ip.rrd')->shouldReceive('xport')->andReturnUsing(fn (array $options): array => ['ds0min' => $this->timed([1.0, null]), 'ds1max' => $this->timed([3.0, null])] + $this->export($options, [2.0, null]));
 
         $response = $this->actingAs($this->adminUser())->getJson("/graph-data?type=device_netstat_ip&device=$device->device_id");
 

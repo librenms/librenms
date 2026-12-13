@@ -31,7 +31,7 @@ class RrdLegendTest extends TestCase
      */
     private function columns(RrdLegend $legend): array
     {
-        return array_map(fn (string $value) => preg_replace('/^GPRINT:(\w+(:[A-Z]+)?):.*/', '$1', $value), $legend->values('ds0', 'bps'));
+        return array_map(fn (string $value): ?string => preg_replace('/^GPRINT:(\w+(:[A-Z]+)?):.*/', '$1', $value), $legend->values('ds0', 'bps'));
     }
 
     /**

@@ -70,8 +70,8 @@ class DevGenerateTestData extends LnmsCommand
 
         try {
             $osList = $this->findOsWithData($prefix, $modules);
-        } catch (InvalidModuleException $e) {
-            $this->error($e->getMessage());
+        } catch (InvalidModuleException $invalidModuleException) {
+            $this->error($invalidModuleException->getMessage());
 
             return 1;
         }
@@ -107,7 +107,7 @@ class DevGenerateTestData extends LnmsCommand
                 hint: trans_choice('commands.dev:generate-test-data.progress.fixtures', count($osList), ['count' => count($osList)])
             ) : null;
 
-            if ($progressBar) {
+            if ($progressBar instanceof Progress) {
                 $this->registerProgressListeners($progressBar);
             }
             $progressBar?->start();
@@ -158,8 +158,8 @@ class DevGenerateTestData extends LnmsCommand
                 }
                 $this->info(__('commands.dev:generate-test-data.ready'));
             }
-        } catch (RuntimeException $e) {
-            $this->error($e->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            $this->error($runtimeException->getMessage());
 
             return 1;
         } finally {
@@ -237,7 +237,7 @@ class DevGenerateTestData extends LnmsCommand
             $names = collect(glob(base_path('tests/data/*.json')))
                 ->merge(glob(base_path('tests/snmpsim/*.snmprec')))
                 ->map(fn ($f): string => pathinfo($f, PATHINFO_FILENAME));
-            $osList = $names->map(fn ($n) => ModuleTestHelper::extractVariant($n)[0]);
+            $osList = $names->map(fn ($n): string => ModuleTestHelper::extractVariant($n)[0]);
 
             return $this->filterCompletions(
                 $names->merge($osList)->unique()->prepend('all')->all(),

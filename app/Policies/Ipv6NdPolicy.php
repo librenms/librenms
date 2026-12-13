@@ -44,7 +44,7 @@ class Ipv6NdPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ipv6Nd === null || Permissions::canAccessDevice($ipv6Nd->device_id, $user)
+            && (! $ipv6Nd instanceof Ipv6Nd || Permissions::canAccessDevice($ipv6Nd->device_id, $user)
                 || Permissions::canAccessPort($ipv6Nd->port_id, $user));
     }
 }

@@ -85,7 +85,7 @@ trait LldpMib
 
         $addresses = $this->lldpManagementAddresses('.1.3.111.2.802.1.1.13.1.4.2.1.3', 4);
 
-        return $remTable->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null) use ($addresses) {
+        return $remTable->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null) use ($addresses): ?Neighbor {
             if ($remIndex === null) {
                 return null; // invalid index
             }

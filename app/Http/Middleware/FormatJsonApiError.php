@@ -45,7 +45,7 @@ class FormatJsonApiError
 
             throw $e;
         } catch (QueryException $e) {
-            if (DatabaseConnectException::upgrade($e) !== null) {
+            if (DatabaseConnectException::upgrade($e) instanceof DatabaseConnectException) {
                 return $this->generateJsonApiErrorResponse(503);
             }
 
@@ -76,7 +76,7 @@ class FormatJsonApiError
             ? $this->validationErrorResponse($exception)
             : $this->generateJsonApiErrorResponse($response->getStatusCode(), $this->originalMessage($response));
 
-        if ($errorResponse === null) {
+        if (! $errorResponse instanceof Response) {
             return $response;
         }
 

@@ -40,7 +40,7 @@ class VminfoPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($vminfo === null || Permissions::canAccessDevice($vminfo->device_id, $user));
+            && (! $vminfo instanceof Vminfo || Permissions::canAccessDevice($vminfo->device_id, $user));
     }
 
     /**

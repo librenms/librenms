@@ -36,10 +36,8 @@ class CiscoNSRejectRegNotify implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $Code = $trap->getOidData($trap->findOid('CISCO-NS-MIB::fcNameServerRejectReasonCode'));
         $Exp = $trap->getOidData($trap->findOid('CISCO-NS-MIB::fcNameServerRejReasonCodeExp'));

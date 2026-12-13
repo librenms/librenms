@@ -94,10 +94,8 @@ class TwoFactor
 
     /**
      * Generate Secret Key
-     *
-     * @return string
      */
-    public static function genKey()
+    public static function genKey(): string
     {
         // RFC 4226 recommends 160bits Secret Keys, that's 20 Bytes for the lazy ones.
         $crypto = false;
@@ -131,7 +129,7 @@ class TwoFactor
      * @param  int|bool  $counter  Counter, if false timestamp is used
      * @return bool|int
      */
-    public static function verifyHOTP($key, $otp, $counter = false)
+    public static function verifyHOTP($key, $otp, $counter = false): int|float|bool
     {
         if (self::oathHOTP($key, $counter) == $otp) {
             return true;
@@ -166,7 +164,6 @@ class TwoFactor
      *
      * @param  string  $key  Secret Key
      * @param  int|bool  $counter  Optional Counter, Defaults to Timestamp
-     * @return string
      */
     private static function oathHOTP($key, $counter = false): string
     {
@@ -176,7 +173,8 @@ class TwoFactor
 
         $length = strlen($key);
         $x = -1;
-        $y = $z = 0;
+        $y = 0;
+        $z = 0;
         $kbin = '';
         while (++$x < $length) {
             $y <<= 5;
@@ -203,7 +201,6 @@ class TwoFactor
      * @param  string  $username
      * @param  string  $key
      * @param  bool  $counter  if type is counter (false for time based)
-     * @return string
      */
     public static function generateUri($username, $key, $counter = false): string
     {

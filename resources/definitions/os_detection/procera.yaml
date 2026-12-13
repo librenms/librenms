@@ -5,6 +5,9 @@ text: 'Procera Networks'
 icon: procera
 bad_if_regexp: '/^pl[0-9]+$/'
 processor_stacked: true
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

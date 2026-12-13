@@ -35,13 +35,13 @@ use Illuminate\Support\Collection;
 use LibreNMS\Enum\LldpPortIdSubtype;
 use LibreNMS\Util\IP;
 
-class PortFinder
+readonly class PortFinder
 {
     /**
      * @param  Collection<int, Port>  $ports  ports of a single device
      */
     public function __construct(
-        private readonly Collection $ports,
+        private Collection $ports,
     ) {
     }
 

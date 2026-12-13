@@ -38,10 +38,8 @@ class Mgnt2TrapNmsAlarm implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $alarmObj = $trap->getOidData($trap->findOid('EKINOPS-MGNT2-NMS-MIB::mgnt2AlmLogObjectClassIdentifier'));
         $sourcePm = $trap->getOidData($trap->findOid('EKINOPS-MGNT2-NMS-MIB::mgnt2AlmLogSourcePm'));
@@ -59,11 +57,11 @@ class Mgnt2TrapNmsAlarm implements SnmptrapHandler
         }
 
         // Changing other to unknown
-        if ($probCause == 'other') {
+        if ($probCause === 'other') {
             $probCause = 'Unknown';
         }
 
-        if ($alarmObj == 'port') {
+        if ($alarmObj === 'port') {
             $msg = "Alarm on slot $slot, $sourcePm Port: $portType $portNum Issue: $probSpecific Possible Cause: $probCause";
         } else {
             $msg = "Alarm on slot $slot, $sourcePm Issue: $probSpecific Possible Cause: $probCause";

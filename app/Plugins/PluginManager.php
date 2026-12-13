@@ -39,7 +39,7 @@ class PluginManager implements PluginManagerInterface
 {
     /** @var Collection<string, Collection<int, array{plugin_name: string, instance: object}>> */
     private ?Collection $hooks = null;
-    /** @var Collection<string, \App\Models\Plugin> */
+    /** @var Collection<string, Plugin> */
     private $plugins;
 
     private array $validPlugins = [];
@@ -72,8 +72,8 @@ class PluginManager implements PluginManagerInterface
 
                 return true;
             }
-        } catch (Exception $e) {
-            Log::error("Error when loading hook $implementationClass of type $hookType for $pluginName: " . $e->getMessage());
+        } catch (Exception $exception) {
+            Log::error("Error when loading hook $implementationClass of type $hookType for $pluginName: " . $exception->getMessage());
         }
 
         return false;
@@ -164,8 +164,8 @@ class PluginManager implements PluginManagerInterface
         try {
             $valid = array_keys($this->validPlugins);
             Plugin::versionTwo()->whereNotIn('plugin_name', $valid)->get()->each->delete();
-        } catch (QueryException $qe) {
-            Log::error('Failed to clean up plugins: ' . $qe->getMessage());
+        } catch (QueryException $queryException) {
+            Log::error('Failed to clean up plugins: ' . $queryException->getMessage());
         }
     }
 
@@ -194,7 +194,7 @@ class PluginManager implements PluginManagerInterface
     }
 
     /**
-     * @return Collection<string, \App\Models\Plugin>
+     * @return Collection<string, Plugin>
      */
     protected function getPlugins(): Collection
     {
@@ -224,6 +224,9 @@ class PluginManager implements PluginManagerInterface
             ->filter(fn ($hook) => app()->call([$hook['instance'], 'authorize'], $this->fillArgs($args, $hook['plugin_name'])));
     }
 
+    /**
+     * @param  array<string, mixed>  $args
+     */
     protected function fillArgs(array $args, string $pluginName): array
     {
         if (isset($args['settings'])) {

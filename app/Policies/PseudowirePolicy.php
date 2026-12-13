@@ -44,6 +44,6 @@ class PseudowirePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($pseudowire === null || Permissions::canAccessDevice($pseudowire->device_id, $user));
+            && (! $pseudowire instanceof Pseudowire || Permissions::canAccessDevice($pseudowire->device_id, $user));
     }
 }

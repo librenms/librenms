@@ -16,7 +16,7 @@ class CheckSnmpExitCode
             return;
         }
 
-        if ($event->device) {
+        if ($event->device instanceof \App\Models\Device) {
             if (str_starts_with($event->response->stderr, 'Invalid authentication protocol specified')) {
                 Eventlog::log('Unsupported SNMP authentication algorithm - ' . $event->response->exitCode, $event->device, 'poller', Severity::Error);
             } elseif (str_starts_with($event->response->stderr, 'Invalid privacy protocol specified')) {

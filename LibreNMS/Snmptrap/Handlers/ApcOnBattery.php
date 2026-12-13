@@ -37,10 +37,8 @@ class ApcOnBattery implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $message = $trap->getOidData($trap->findOid('PowerNet-MIB::mtrapargsString'));
         $trap->log($message, Severity::Warning);
