@@ -1077,7 +1077,7 @@ function list_available_wireless_graphs(Request $request)
 
         if (isset($type)) {
             if (isset($sensor_id)) {
-                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ?', [$sensor_id]);
+                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ? AND `device_id` = ?', [$sensor_id, $device_id]);
             } else {
                 foreach (dbFetchRows('SELECT `sensor_id`, `sensor_descr` FROM `wireless_sensors` WHERE `device_id` = ? AND `sensor_class` = ? AND `sensor_deleted` = 0', [$device_id, $type]) as $graph) {
                     $graphs[] = [
