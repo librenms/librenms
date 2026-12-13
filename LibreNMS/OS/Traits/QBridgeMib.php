@@ -31,7 +31,6 @@ namespace LibreNMS\OS\Traits;
 use App\Facades\PortCache;
 use App\Models\PortVlan;
 use App\Models\Vlan;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
@@ -123,7 +122,7 @@ trait QBridgeMib
                 'Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts',
                 'Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts',
             ])->table(1);
-        } elseif (is_array(Arr::first(Arr::first($port_data)))) {
+        } elseif (is_array(array_first(array_first($port_data)))) {
             // collapse timefilter from dot1qVlanCurrentTable results to only the newest
             // some agents (EtherWAN) leave out dot1qVlanTimeMark, their rows are already keyed by VLAN
             $port_data = array_reduce($port_data, function ($result, $time_data) {
