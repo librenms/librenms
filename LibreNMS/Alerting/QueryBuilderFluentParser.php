@@ -177,7 +177,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
 
                 return $query->whereNested(
-                    function (Builder $q) use ($field, $first, $last) {
+                    function (Builder $q) use ($field, $first, $last): void {
                         // OCTET_LENGTH separates packed IPv4/IPv6 ranges; no
                         // builder equivalent — field is whitelisted, values bound.
                         $q->whereRaw('OCTET_LENGTH(' . $field . ') = ?', [strlen($first)])
