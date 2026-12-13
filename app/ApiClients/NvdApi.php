@@ -68,7 +68,9 @@ class NvdApi extends BaseApi
      */
     public function cves(array $params): array
     {
-        return $this->getClient()->get('cves/2.0', $params)->throw()->json() ?? [];
+      $query = str_replace(['%3A', '%2A'], [':', '*'], http_build_query($params));
+
+      return $this->getClient()->get('cves/2.0?' . $query)->throw()->json() ?? [];
     }
 
     /**
