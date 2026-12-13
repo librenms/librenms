@@ -2252,13 +2252,13 @@ function list_bills(Request $request): JsonResponse
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {
-        $sql .= '`bill_id` = ?';
+        $sql .= '`bills`.`bill_id` = ?';
         $param[] = $bill_id;
     } else {
         $sql = '1';
     }
     if (Gate::denies('viewAll', App\Models\Bill::class)) {
-        $sql .= ' AND `bill_id` IN (SELECT `bill_id` FROM `bill_perms` WHERE `user_id` = ?)';
+        $sql .= ' AND `bills`.`bill_id` IN (SELECT `bill_id` FROM `bill_perms` WHERE `user_id` = ?)';
         $param[] = Auth::id();
     }
 
