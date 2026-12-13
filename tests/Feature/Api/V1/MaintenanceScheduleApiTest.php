@@ -186,7 +186,7 @@ final class MaintenanceScheduleApiTest extends DBTestCase
         ];
         $ids = 'filter[id][in]=' . implode(',', array_map(fn (AlertSchedule $schedule) => $schedule->schedule_id, array_merge(...array_values($statuses))));
         $expect = function (AlertSchedule ...$schedules): array {
-            $ids = array_map(fn (AlertSchedule $schedule) => (string) $schedule->schedule_id, $schedules);
+            $ids = array_map(fn (AlertSchedule $schedule): string => (string) $schedule->schedule_id, $schedules);
             sort($ids);
 
             return $ids;
