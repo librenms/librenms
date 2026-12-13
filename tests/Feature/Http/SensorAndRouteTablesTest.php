@@ -17,8 +17,8 @@ final class SensorAndRouteTablesTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private const PAYLOAD = '<b>x</b>';
-    private const ESCAPED = '&lt;b&gt;x&lt;/b&gt;';
+    private const string PAYLOAD = '<b>x</b>';
+    private const string ESCAPED = '&lt;b&gt;x&lt;/b&gt;';
 
     public function testStateSensorValueIsEscaped(): void
     {
