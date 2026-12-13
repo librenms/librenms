@@ -1443,7 +1443,8 @@ function list_alert_rules(Request $request): JsonResponse
     $id = $request->route('id');
 
     $rules = App\Http\Resources\AlertRule::collection(
-        App\Models\AlertRule::when($id, fn ($query) => $query->where('id', $id))
+        App\Models\AlertRule::query()->hasAccess($request->user())
+        ->when($id, fn ($query) => $query->where('id', $id))
         ->with([
             'devices:device_id',
             'groups:id',

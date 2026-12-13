@@ -148,6 +148,23 @@ final class ApiDevicePermissionsTest extends DBTestCase
         $this->json('GET', '/api/v0/logs/authlog', [], $headers)->assertForbidden();
     }
 
+    public function testAlertRulesAreLimitedToRulesForPermittedDevices(): void
+    {
+        $allowedRule = AlertRule::factory()->create();
+        $allowedRule->devices()->attach($this->allowed->device_id);
+        $deniedRule = AlertRule::factory()->create();
+        $deniedRule->devices()->attach($this->denied->device_id);
+        $user = User::factory()->create();
+        $user->assignRole('user');
+        $user->devicesOwned()->attach($this->allowed->device_id);
+        Permissions::invalidateCache();
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        $this->assertEquals([$allowedRule->id], $this->json('GET', '/api/v0/rules', [], $headers)->assertOk()->json('rules.*.id'));
+        $this->json('GET', "/api/v0/rules/$allowedRule->id", [], $headers)->assertOk()->assertJsonPath('rules.0.id', $allowedRule->id);
+        $this->json('GET', "/api/v0/rules/$deniedRule->id", [], $headers)->assertOk()->assertJsonPath('rules', []);
+    }
+
     public function testAdminSeesAllDevices(): void
     {
         AuthLog::factory()->create();
