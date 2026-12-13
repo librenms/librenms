@@ -2245,10 +2245,10 @@ function list_bills(Request $request): JsonResponse
     $param = [];
     $sql = '';
 
-    if (! empty($bill_custid)) {
+    if ($bill_custid !== null && $bill_custid !== '') {
         $sql .= '`bill_custid` = ?';
         $param[] = $bill_custid;
-    } elseif (! empty($bill_ref)) {
+    } elseif ($bill_ref !== null && $bill_ref !== '') {
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {
