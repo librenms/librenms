@@ -263,7 +263,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
         return $this->runWithAbort(
             $oids,
-            function ($singleOid) use ($target, $config, $os) {
+            function ($singleOid) use ($target, $config, $os): SnmpResponse {
                 $options = $this->options->createPerWalkInstance($os, $singleOid);
 
                 return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn (): SnmpResponse => $this->backend->walk($target, $singleOid, $config, $options));
@@ -318,7 +318,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
         return $this->runWithAbort(
             $chunks,
             fn ($chunk): SnmpResponse => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
-            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group): string => implode(',', $group), $chunks)) . ' aborting.'
+            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn (array $group): string => implode(',', $group), $chunks)) . ' aborting.'
         );
     }
 

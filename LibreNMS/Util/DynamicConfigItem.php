@@ -137,7 +137,7 @@ class DynamicConfigItem implements \ArrayAccess
         return $this->value;
     }
 
-    public function getOptions()
+    public function getOptions(): mixed
     {
         return array_reduce($this->options, function ($result, $option) {
             $key = $this->optionTranslationKey($option);
@@ -182,7 +182,7 @@ class DynamicConfigItem implements \ArrayAccess
         return isset($this->units);
     }
 
-    public function getUnits()
+    public function getUnits(): string|array|null
     {
         return $this->hasUnits() ? __($this->units) : '';
     }
@@ -195,7 +195,7 @@ class DynamicConfigItem implements \ArrayAccess
         return $trans === $key ? $this->name : $trans;
     }
 
-    public function getHelp()
+    public function getHelp(): string|array|null
     {
         return __($this->helpTranslationKey());
     }
@@ -225,7 +225,7 @@ class DynamicConfigItem implements \ArrayAccess
      * @param  mixed  $value  The value that was validated
      * @return string
      */
-    public function getValidationMessage($value)
+    public function getValidationMessage($value): string|array|null
     {
         return $this->validate
             ? implode(" \n", $this->buildValidator($value)->messages()->all())

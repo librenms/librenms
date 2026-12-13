@@ -77,7 +77,7 @@ class FinalizeController extends InstallationController implements InstallerStep
 
         try {
             $this->writeConfigFile();
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $config = $this->getConfigFileContents();
             $config_message = trans('install.finish.config_not_written');
         }
@@ -86,9 +86,9 @@ class FinalizeController extends InstallationController implements InstallerStep
             $this->writeEnvFile();
             $success = true;
             session()->flush();
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $env = $this->getEnvFileContents();
-            $messages[] = $e->getMessage();
+            $messages[] = $exception->getMessage();
             $env_message = trans('install.finish.env_not_written');
         }
 
@@ -103,7 +103,7 @@ class FinalizeController extends InstallationController implements InstallerStep
         ]);
     }
 
-    private function writeEnvFile()
+    private function writeEnvFile(): string
     {
         $env = EnvHelper::writeEnv(
             $this->envVars(),
@@ -120,6 +120,9 @@ class FinalizeController extends InstallationController implements InstallerStep
         return $env;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function envVars(): array
     {
         $this->configureDatabase();

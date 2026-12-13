@@ -44,7 +44,7 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv6;
 use LibreNMS\Util\SearchTerm;
 
-class HostListQuery
+readonly class HostListQuery
 {
     public const SOURCES = ['neighbor', 'fdb', 'interface', 'device'];
 
@@ -57,7 +57,7 @@ class HostListQuery
      * @param  list<SearchTerm>  $terms  empty lists every host
      * @param  array<string, array<string, mixed>>  $filters
      */
-    public function __construct(private readonly array $terms, private readonly array $filters, private readonly User $user)
+    public function __construct(private array $terms, private array $filters, private User $user)
     {
     }
 
@@ -272,7 +272,7 @@ class HostListQuery
             return null;
         }
 
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): AnyBuilder => $this->whereIp($q, "$table.$column", $term, $alternateColumn));
 
         $query->join('ports', 'ports.port_id', '=', "$table.port_id");
 
@@ -291,7 +291,7 @@ class HostListQuery
         }
 
         $query = Port::hasAccess($this->user)->isNotDeleted()->whereNotNull('ports.ifPhysAddress')->where('ports.ifPhysAddress', '!=', '');
-        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
+        $this->matchAny($query, $terms, fn (Builder $q, SearchTerm $term): AnyBuilder => $this->whereMac($q, 'ports.ifPhysAddress', $term));
         if ($this->isSourceSelected('neighbor')) {
             $this->exceptMacsWithIp($query, 'ports.ifPhysAddress');
         }
@@ -455,7 +455,7 @@ class HostListQuery
     private function orWhereMac(Builder $query, string $column, SearchTerm $term): void
     {
         if ($term->isAddressLike()) {
-            $query->orWhere(fn (Builder $mac): \Illuminate\Contracts\Database\Query\Builder => $this->whereMac($mac, $column, $term));
+            $query->orWhere(fn (Builder $mac): AnyBuilder => $this->whereMac($mac, $column, $term));
         }
     }
 

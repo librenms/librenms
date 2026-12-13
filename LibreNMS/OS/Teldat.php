@@ -53,7 +53,7 @@ class Teldat extends OS implements
      * @param  int  $ifIndex
      * @return string with Short Interface Name
      */
-    public function shortIfName($ifName, $ifIndex)
+    public function shortIfName($ifName, $ifIndex): string|array|null
     {
         return $ifName == '' ? strval($ifIndex) : preg_replace('/cellular/', 'Ce', $ifName);
     }
@@ -252,7 +252,7 @@ class Teldat extends OS implements
      *
      * @return WirelessSensor[]
      */
-    public function discoverWirelessCell()
+    public function discoverWirelessCell(): array
     {
         $sensors = [];
         $ifNames = [];

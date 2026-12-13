@@ -110,7 +110,7 @@ if ($exec) {
 echo "Composer not available, please manually install composer.\n";
 exit(1);
 
-function curl_fetch($url, $proxy, $use_https, $output = false)
+function curl_fetch($url, $proxy, $use_https, $output = false): bool|string
 {
     $curl = curl_init();
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);

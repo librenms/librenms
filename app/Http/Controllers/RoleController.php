@@ -88,6 +88,9 @@ class RoleController
         return redirect()->route('roles.index');
     }
 
+    /**
+     * @param  string[]  $permissions
+     */
     private function ensurePermissionsExist(array $permissions): void
     {
         foreach ($permissions as $permission) {
@@ -123,6 +126,9 @@ class RoleController
         return Yaml::parseFile(resource_path('definitions/permissions.yaml'));
     }
 
+    /**
+     * @return array<string, mixed[]|string>
+     */
     private function getPermissionData(): array
     {
         $definitions = $this->getDefinitions();

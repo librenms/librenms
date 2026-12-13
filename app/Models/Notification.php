@@ -126,7 +126,7 @@ class Notification extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\NotificationAttrib, $this>
+     * @return HasMany<NotificationAttrib, $this>
      */
     public function attribs(): HasMany
     {

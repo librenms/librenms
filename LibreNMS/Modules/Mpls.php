@@ -52,6 +52,9 @@ class Mpls implements Module
         return ['ports', 'vrf'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

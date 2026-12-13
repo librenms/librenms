@@ -306,7 +306,7 @@ class BillController extends Controller
         $now = now();
         $usageVar = $bill->isCdr() ? ['95th' => 'yes'] : ['ave' => 'yes'];
 
-        $graph = $view == 'accurate'
+        $graph = $view === 'accurate'
             ? ['type' => 'bill_historicbits', 'width' => 1190, 'height' => 250, 'vars' => ['id' => $bill->bill_id, ...$usageVar]]
             : ['type' => 'bill_bits', 'width' => 1000, 'height' => 200, 'vars' => ['id' => $bill->bill_id, 'total' => 1, 'dir' => $bill->dir_95th, ...$usageVar]];
 

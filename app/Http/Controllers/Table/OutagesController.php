@@ -41,6 +41,7 @@ use LibreNMS\Util\Url;
 class OutagesController extends TableController
 {
     protected ?string $model = DeviceOutage::class;
+    protected bool $countTotal = false;
 
     public function rules(): array
     {

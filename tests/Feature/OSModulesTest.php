@@ -164,9 +164,9 @@ final class OSModulesTest extends DBTestCase
 
         try {
             return ModuleTestHelper::findOsWithData($modules, base_path: $baseDir);
-        } catch (InvalidModuleException $e) {
+        } catch (InvalidModuleException $invalidModuleException) {
             // special case for exception
-            return [[false, false, $e->getMessage()]];
+            return [[false, false, $invalidModuleException->getMessage()]];
         }
     }
 

@@ -37,6 +37,6 @@ class VlanPolicy
             return true;
         }
 
-        return $vlan === null || Permissions::canAccessDevice($vlan->device_id, $user);
+        return ! $vlan instanceof Vlan || Permissions::canAccessDevice($vlan->device_id, $user);
     }
 }

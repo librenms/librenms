@@ -62,7 +62,7 @@ return new class extends Migration
             if (is_null($column->COLUMN_DEFAULT) || $column->COLUMN_DEFAULT == 'NULL') {
                 //
             } else {
-                $default = "DEFAULT '" . trim($column->COLUMN_DEFAULT, '\'') . "'";
+                $default = "DEFAULT '" . trim($column->COLUMN_DEFAULT, "'") . "'";
             }
 
             $sql = "ALTER TABLE `{$column->TABLE_NAME}`

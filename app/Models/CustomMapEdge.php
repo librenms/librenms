@@ -47,7 +47,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMap, $this>
+     * @return BelongsTo<CustomMap, $this>
      */
     public function map(): BelongsTo
     {
@@ -55,7 +55,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Port, $this>
+     * @return BelongsTo<Port, $this>
      */
     public function port(): BelongsTo
     {
@@ -63,7 +63,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapEdge, $this>
+     * @return HasMany<CustomMapEdge, $this>
      */
     public function edges(): HasMany
     {
@@ -71,7 +71,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMapNode, $this>
+     * @return BelongsTo<CustomMapNode, $this>
      */
     public function node1(): BelongsTo
     {
@@ -79,7 +79,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMapNode, $this>
+     * @return BelongsTo<CustomMapNode, $this>
      */
     public function node2(): BelongsTo
     {

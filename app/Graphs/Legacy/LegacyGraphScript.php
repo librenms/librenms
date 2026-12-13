@@ -94,7 +94,7 @@ final readonly class LegacyGraphScript
             }
         }
 
-        if ($port === null && ($scope['port'] ?? null) instanceof Port) {
+        if (! $port instanceof Port && ($scope['port'] ?? null) instanceof Port) {
             $port = $scope['port'];
         }
 
@@ -136,10 +136,10 @@ final readonly class LegacyGraphScript
                 'noagg' => ! $params->visible('aggregate'),
                 'rrd_options' => [],
             ]);
-        } catch (GraphException $e) {
-            $e->graphTitle ??= $legacyParams->title ?: null;
+        } catch (GraphException $graphException) {
+            $graphException->graphTitle ??= $legacyParams->title ?: null;
 
-            throw $e;
+            throw $graphException;
         }
 
         return new LegacyGraphResult(

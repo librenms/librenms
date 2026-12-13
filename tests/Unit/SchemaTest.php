@@ -122,7 +122,7 @@ final class SchemaTest extends TestCase
             {
             }
 
-            public function getSchema()
+            public function getSchema(): array
             {
                 return $this->mockSchema;
             }

@@ -36,7 +36,7 @@ use LibreNMS\Tests\TestCase;
 
 final class PermissionsTest extends TestCase
 {
-    private function devicePermissionData($user)
+    private function devicePermissionData($user): \Illuminate\Support\Collection
     {
         $user_id = $user instanceof User ? $user->user_id : (is_numeric($user) ? (int) $user : \Auth::id());
 
@@ -64,7 +64,7 @@ final class PermissionsTest extends TestCase
         $perms = \Mockery::mock(\LibreNMS\Cache\PermissionsCache::class)->makePartial();
         $perms->shouldAllowMockingProtectedMethods();
         $perms->shouldReceive('canViewAll')->andReturnFalse()->byDefault();
-        $perms->shouldReceive('getDevicePermissions')->andReturnUsing(fn ($user) => self::devicePermissionData($user));
+        $perms->shouldReceive('getDevicePermissions')->andReturnUsing(fn ($user): \Illuminate\Support\Collection => self::devicePermissionData($user));
 
         $device = Device::factory()->make(['device_id' => 54]); /** @var Device $device */
         $user = User::factory()->make(['user_id' => 43]); /** @var User $user */
@@ -90,7 +90,7 @@ final class PermissionsTest extends TestCase
     public function testDevicesForUser(): void
     {
         $perms = \Mockery::mock(\LibreNMS\Cache\PermissionsCache::class)->makePartial();
-        $perms->shouldReceive('getDevicePermissions')->andReturnUsing(fn ($user) => self::devicePermissionData($user));
+        $perms->shouldReceive('getDevicePermissions')->andReturnUsing(fn ($user): \Illuminate\Support\Collection => self::devicePermissionData($user));
 
         $this->assertEquals(collect([54, 32]), $perms->devicesForUser(43));
         $user = User::factory()->make(['user_id' => 43]); /** @var User $user */

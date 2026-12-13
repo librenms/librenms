@@ -129,6 +129,9 @@ class SmOs extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRssi()
     {
         $sensors[] = new WirelessSensor(

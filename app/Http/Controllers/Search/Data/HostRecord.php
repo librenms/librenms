@@ -31,7 +31,7 @@ use App\Models\Port;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Mac;
 
-class HostRecord
+readonly class HostRecord
 {
     /**
      * @param  list<IP>  $ips
@@ -41,13 +41,13 @@ class HostRecord
      * @param  bool  $severalMacs  devices report different MACs for an address in the same context, a device only keeps the latest so this can't tell if they are in use at the same time
      */
     public function __construct(
-        public readonly array $ips,
-        public readonly array $macs,
-        public readonly array $locations,
-        public readonly array $entries,
-        public readonly ?Port $interface,
-        public readonly ?Device $device,
-        public readonly bool $severalMacs,
+        public array $ips,
+        public array $macs,
+        public array $locations,
+        public array $entries,
+        public ?Port $interface,
+        public ?Device $device,
+        public bool $severalMacs,
     ) {
     }
 

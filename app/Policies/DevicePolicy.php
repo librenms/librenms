@@ -46,7 +46,7 @@ class DevicePolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($device === null || Permissions::canAccessDevice($device, $user));
+            && (! $device instanceof Device || Permissions::canAccessDevice($device, $user));
     }
 
     /**
@@ -74,6 +74,16 @@ class DevicePolicy
     public function delete(User $user, ?Device $device = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $device);
+    }
+
+    /**
+     * Determine whether the user can debug the device (capture snmpwalk, polling and discovery output).
+     * Without a device, whether the user can debug the ones they can view.
+     */
+    public function debug(User $user, ?Device $device = null): bool
+    {
+        return $this->hasGlobalPermission($user, 'debug')
             && $this->view($user, $device);
     }
 

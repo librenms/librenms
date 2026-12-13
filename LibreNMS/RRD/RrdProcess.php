@@ -28,7 +28,7 @@ class RrdProcess
     {
         $this->rrd_dir = Str::finish(LibrenmsConfig::get('rrd_dir', LibrenmsConfig::get('install_dir') . '/rrd'), '/');
         // set up process factory
-        if (! $processFactory instanceof \Closure) {
+        if (! $processFactory instanceof Closure) {
             $command = [$binaries->path('rrdtool'), '-'];
             $env = ['LC_ALL' => 'C']; // force english/standard output
             if (LibrenmsConfig::get('rrdcached', '')) {

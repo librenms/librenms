@@ -24,6 +24,9 @@ class HrDevice implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -48,7 +51,7 @@ class HrDevice implements Module
             ->walk([
                 'HOST-RESOURCES-MIB::hrProcessorLoad',
                 'HOST-RESOURCES-MIB::hrDeviceTable',
-            ])->mapTable(function (array $hrDevice, int $hrDeviceIndex) {
+            ])->mapTable(function (array $hrDevice, int $hrDeviceIndex): \App\Models\HrDevice {
                 $model = new \App\Models\HrDevice($hrDevice);
                 $model->hrDeviceIndex = $hrDeviceIndex;
 

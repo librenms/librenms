@@ -42,7 +42,7 @@ class ComponentPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($component === null || Permissions::canAccessDevice($component->device_id, $user));
+            && (! $component instanceof Component || Permissions::canAccessDevice($component->device_id, $user));
     }
 
     /**

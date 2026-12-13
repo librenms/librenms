@@ -115,6 +115,9 @@ EKINOPS-MGNT2-NMS-MIB::mgnt2EventLogChassisId {{ ip }}",
         );
     }
 
+    /**
+     * @return array<string, int|lowercase-string>
+     */
     public static function genEkiEvent(): array
     {
         return [

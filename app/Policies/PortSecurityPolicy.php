@@ -44,7 +44,7 @@ class PortSecurityPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portSecurity === null || Permissions::canAccessDevice($portSecurity->device_id, $user)
+            && (! $portSecurity instanceof PortSecurity || Permissions::canAccessDevice($portSecurity->device_id, $user)
                 || Permissions::canAccessPort($portSecurity->port_id, $user));
     }
 }

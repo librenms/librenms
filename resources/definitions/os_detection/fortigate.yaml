@@ -1,4 +1,7 @@
 os: fortigate
+nvd:
+    vendor: fortinet
+    product: fortios
 text: 'Fortinet Fortigate'
 type: firewall
 icon: fortinet

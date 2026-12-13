@@ -57,7 +57,7 @@ final class WirelessTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device.wireless', ['device' => $device, 'metric' => 'nope']))
             ->assertOk()
-            ->assertViewHas('metric', null)
+            ->assertViewHas('metric')
             ->assertDontSee('Radio');
     }
 

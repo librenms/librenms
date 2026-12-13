@@ -34,7 +34,7 @@ function discover_sensor($unused, SensorType|string $class, $device, $oid, $inde
         $divisor = 1;
     }
 
-    app('sensor-discovery')->discover(new \App\Models\Sensor([
+    app('sensor-discovery')->discover(new App\Models\Sensor([
         'poller_type' => $poller_type,
         'sensor_class' => $class,
         'device_id' => $device['device_id'],

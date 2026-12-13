@@ -35,10 +35,8 @@ class OspfTxRetransmit implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $ospfRouterId = $trap->getOidData($trap->findOid('OSPF-MIB::ospfRouterId'));
         $ospfPacketType = $trap->getOidData($trap->findOid('OSPF-TRAP-MIB::ospfPacketType'));
@@ -47,7 +45,7 @@ class OspfTxRetransmit implements SnmptrapHandler
         $ospfNbrRtrId = $trap->getOidData($trap->findOid('OSPF-MIB::ospfNbrRtrId'));
         $ospfLsdbLsid = $trap->getOidData($trap->findOid('OSPF-MIB::ospfLsdbLsid'));
 
-        if ($ospfPacketType != 'lsUpdate') {
+        if ($ospfPacketType !== 'lsUpdate') {
             $trap->log('SNMP TRAP: ' . $device->hostname . "(Router ID: $ospfRouterId) sent a $ospfPacketType packet to $ospfNbrRtrId.");
 
             return;

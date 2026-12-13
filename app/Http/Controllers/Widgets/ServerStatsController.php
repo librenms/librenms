@@ -61,7 +61,7 @@ class ServerStatsController extends WidgetController
         return parent::getTitle();
     }
 
-    public function getView(Request $request): \Illuminate\View\View|string
+    public function getView(Request $request): View|string
     {
         $data = $this->getSettings();
 

@@ -60,7 +60,7 @@ class Ipv4Network extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ipv4Address, $this>
+     * @return HasMany<Ipv4Address, $this>
      */
     public function ipv4(): HasMany
     {
@@ -68,7 +68,7 @@ class Ipv4Network extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\Port, \App\Models\Ipv4Address, $this>
+     * @return HasManyThrough<Port, Ipv4Address, $this>
      */
     public function connectedPorts(): HasManyThrough
     {

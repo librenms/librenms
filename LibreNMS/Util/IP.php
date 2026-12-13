@@ -73,9 +73,9 @@ abstract class IP implements \IteratorAggregate, \Stringable
             if (strlen($hex) === 32) {
                 return new IPv6(implode(':', str_split($hex, 4)));
             }
-        } catch (InvalidIpException $e) {
+        } catch (InvalidIpException $invalidIpException) {
             if (! $ignore_errors) {
-                throw $e;
+                throw $invalidIpException;
             }
         }
 
@@ -155,7 +155,6 @@ abstract class IP implements \IteratorAggregate, \Stringable
      * Get the network of this IP in cidr format.
      *
      * @param  int  $cidr  If not given will use the cidr stored with this IP
-     * @return string
      */
     public function getNetwork($cidr = null): string
     {
@@ -245,7 +244,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      */
     public function inNetworks($networks): bool
     {
-        return array_any((array) $networks, fn ($network) => $this->inNetwork($network));
+        return array_any((array) $networks, fn ($network): mixed => $this->inNetwork($network));
     }
 
     /**
@@ -301,7 +300,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      *
      * @return string ipv4 or ipv6
      */
-    public function getFamily()
+    public function getFamily(): string
     {
         return $this->host_bits == 32 ? 'ipv4' : 'ipv6';
     }

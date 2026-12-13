@@ -40,7 +40,7 @@ class ProcessorPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($processor === null || Permissions::canAccessDevice($processor->device_id, $user));
+            && (! $processor instanceof Processor || Permissions::canAccessDevice($processor->device_id, $user));
     }
 
     /**

@@ -71,7 +71,7 @@ class EditRoutingController
                     return;
                 }
 
-                $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, $value) == 0);
+                $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, $value) === 0);
                 if ($vrf !== null) {
                     $fail(__('VRF :vrf exists, set its context in the table.', ['vrf' => $vrf->vrf_name]));
                 }

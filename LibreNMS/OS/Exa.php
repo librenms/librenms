@@ -53,12 +53,12 @@ class Exa extends OS implements OSDiscovery, TransceiverDiscovery
         foreach ($cards as $card) {
             $card_count[$card] = ($card_count[$card] ?? 0) + 1;
         }
-        $device->features = implode(', ', array_map(fn ($card): string => ($card_count[$card] > 1 ? $card_count[$card] . 'x ' : '') . $card, array_keys($card_count)));
+        $device->features = implode(', ', array_map(fn (int|string $card): string => ($card_count[$card] > 1 ? $card_count[$card] . 'x ' : '') . $card, array_keys($card_count)));
     }
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('E7-Calix-MIB::e7OltPonPortTable')->mapTable(function ($data, $shelf, $card, $port) {
+        return SnmpQuery::cache()->walk('E7-Calix-MIB::e7OltPonPortTable')->mapTable(function ($data, $shelf, $card, $port): ?Transceiver {
             if ($data['E7-Calix-MIB::e7OltPonPortStatus'] == 0) {
                 return null;
             }

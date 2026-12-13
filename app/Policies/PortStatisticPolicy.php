@@ -44,7 +44,7 @@ class PortStatisticPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portStatistic === null || Permissions::canAccessPort($portStatistic->port_id, $user)
+            && (! $portStatistic instanceof PortStatistic || Permissions::canAccessPort($portStatistic->port_id, $user)
                 || ($portStatistic->port !== null && Permissions::canAccessDevice($portStatistic->port->device_id, $user)));
     }
 }

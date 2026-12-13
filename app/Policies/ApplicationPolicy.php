@@ -40,7 +40,7 @@ class ApplicationPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($application === null || Permissions::canAccessDevice($application->device_id, $user));
+            && (! $application instanceof Application || Permissions::canAccessDevice($application->device_id, $user));
     }
 
     /**

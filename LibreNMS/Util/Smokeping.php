@@ -52,7 +52,7 @@ class Smokeping
                 foreach (array_diff(scandir($dir), ['.', '..']) as $file) {
                     if (stripos($file, '.rrd') !== false) {
                         if (str_contains($file, '~')) {
-                            [$target, $slave] = explode('~', (string) $this->filenameToHostname($file));
+                            [$target, $slave] = explode('~', $this->filenameToHostname($file));
                             $this->files['in'][$target][$slave] = $file;
                             $this->files['out'][$slave][$target] = $file;
                         } else {
@@ -142,7 +142,7 @@ class Smokeping
         return ! empty($this->getFiles()['out'][$this->device->hostname]);
     }
 
-    private function filenameToHostname($name)
+    private function filenameToHostname(string $name): string
     {
         if (LibrenmsConfig::get('smokeping.integration') === true) {
             $name = str_replace('_', '.', $name);

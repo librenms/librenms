@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 
 return new class extends Migration
 {
-    /** @var Illuminate\Support\Collection<string, mixed> */
+    /** @var Collection<string, mixed> */
     private $map;
 
     /**

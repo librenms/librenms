@@ -44,6 +44,6 @@ class Ospfv3PortPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ospfv3Port === null || Permissions::canAccessDevice($ospfv3Port->device_id, $user));
+            && (! $ospfv3Port instanceof Ospfv3Port || Permissions::canAccessDevice($ospfv3Port->device_id, $user));
     }
 }

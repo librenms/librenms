@@ -37,10 +37,8 @@ class Mgnt2TrapNmsEvent implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $eventObj = $trap->getOidData($trap->findOid('EKINOPS-MGNT2-NMS-MIB::mgnt2EventLogObjectClassIdentifier'));
         $sourcePm = $trap->getOidData($trap->findOid('EKINOPS-MGNT2-NMS-MIB::mgnt2EventLogSourcePm'));
@@ -55,7 +53,7 @@ class Mgnt2TrapNmsEvent implements SnmptrapHandler
             $logReason = "$logReason Additional info: $logAdd";
         }
 
-        if ($eventObj == 'port') {
+        if ($eventObj === 'port') {
             $msg = "Event on slot $slot, $sourcePm Port: $portType $portNum. Reason: $logReason";
         } else {
             $msg = "Event on slot $slot, $sourcePm Reason: $logReason";

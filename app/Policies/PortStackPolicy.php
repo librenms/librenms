@@ -44,6 +44,6 @@ class PortStackPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($portStack === null || Permissions::canAccessDevice($portStack->device_id, $user));
+            && (! $portStack instanceof PortStack || Permissions::canAccessDevice($portStack->device_id, $user));
     }
 }

@@ -48,7 +48,7 @@ final class SimpleTemplateTest extends TestCase
     public function testStaticParseMethod(): void
     {
         $result = SimpleTemplate::parse('Hello {{ name }}!', ['name' => 'World']);
-        $this->assertEquals('Hello World!', $result);
+        $this->assertSame('Hello World!', $result);
     }
 
     public function testSetVariable(): void

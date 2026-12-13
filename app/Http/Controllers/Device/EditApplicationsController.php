@@ -78,6 +78,6 @@ class EditApplicationsController
      */
     private function types(): array
     {
-        return array_map(fn ($file): string => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
+        return array_map(fn (string $file): string => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
     }
 }

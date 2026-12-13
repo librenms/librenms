@@ -39,7 +39,7 @@ class CustomoidPolicy
     {
         return $this->viewAll($user)
             || ($this->hasGlobalPermission($user, 'view', true)
-                && ($customoid === null || Permissions::canAccessDevice($customoid->device_id, $user)));
+                && (! $customoid instanceof Customoid || Permissions::canAccessDevice($customoid->device_id, $user)));
     }
 
     /**

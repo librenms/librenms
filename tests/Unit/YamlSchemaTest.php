@@ -99,7 +99,7 @@ final class YamlSchemaTest extends TestCase
         $this->assertEmpty($errors, implode("\n", $errors) . "\nFiles with errors: $count\n\n");
     }
 
-    private function listFiles($pattern): array
+    private function listFiles(string $pattern): array
     {
         return collect(glob($pattern))
             ->reduce(function ($array, $file) {
@@ -127,8 +127,8 @@ final class YamlSchemaTest extends TestCase
             $data = str_ends_with($filePath, '.json')
             ? json_decode(file_get_contents($filePath))
             : Yaml::parse(file_get_contents($filePath));
-        } catch (ParseException $e) {
-            throw new ExpectationFailedException("$filePath Could not be parsed", null, $e);
+        } catch (ParseException $parseException) {
+            throw new ExpectationFailedException("$filePath Could not be parsed", null, $parseException);
         }
 
         try {
@@ -137,9 +137,9 @@ final class YamlSchemaTest extends TestCase
                 $schema,
                 Constraint::CHECK_MODE_TYPE_CAST | Constraint::CHECK_MODE_VALIDATE_SCHEMA | Constraint::CHECK_MODE_EXCEPTIONS
             );
-        } catch (JsonDecodingException|ValidationException $e) {
+        } catch (JsonDecodingException|ValidationException $parseException) {
             // Output the filename so we know what file failed
-            $error = $e->getMessage();
+            $error = $parseException->getMessage();
             if (str_contains($error, 'Error validating /discovery/')) {
                 $error = 'Discovery must contain an identifier sysObjectID or sysDescr';
             }

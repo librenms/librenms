@@ -47,9 +47,9 @@ class AlertOperation extends BaseModel
     /**
      * Rules using this operation (for delete guard).
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertRule, $this>
+     * @return HasMany<AlertRule, $this>
      */
-    public function alertRules(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function alertRules(): HasMany
     {
         return $this->hasMany(AlertRule::class, 'alert_operation_id');
     }

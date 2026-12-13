@@ -167,7 +167,7 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
 
         Log::info('Transceivers discovery started');
 
-        return $snmpData->mapTable(function ($data, $unit, $portIndex) {
+        return $snmpData->mapTable(function ($data, $unit, $portIndex): ?Transceiver {
             $ifIndex = $portIndex + 0x3FFFFFFF; // 0x3FFFFFFF is the const (until we find it's not) to move from portIndex to ifIndex
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId());
             if (is_null($port_id)) {

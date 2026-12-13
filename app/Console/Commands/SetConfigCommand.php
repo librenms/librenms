@@ -154,7 +154,7 @@ class SetConfigCommand extends LnmsCommand
         return null;
     }
 
-    private function erase($setting, $parent = null)
+    private function erase($setting, ?string $parent = null)
     {
         if ($parent) {
             $data = LibrenmsConfig::get($parent);
@@ -189,7 +189,7 @@ class SetConfigCommand extends LnmsCommand
         return array_keys($array) === range(0, count($array) - 1);
     }
 
-    private function forgetWithIndex(&$data, $matches): void
+    private function forgetWithIndex(&$data, string $matches): void
     {
         // detect sequentially numeric indexed array so we can re-index the array
         if ($this->hasSequentialIndex($data)) {

@@ -36,7 +36,7 @@ class AlertRulePolicy
      */
     public function view(User $user, ?AlertRule $alertRule = null): bool
     {
-        if ($alertRule === null) {
+        if (! $alertRule instanceof AlertRule) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

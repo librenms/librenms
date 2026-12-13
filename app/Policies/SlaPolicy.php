@@ -44,6 +44,6 @@ class SlaPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($sla === null || Permissions::canAccessDevice($sla->device_id, $user));
+            && (! $sla instanceof Sla || Permissions::canAccessDevice($sla->device_id, $user));
     }
 }

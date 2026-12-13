@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\PortPoe;

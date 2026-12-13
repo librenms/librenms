@@ -197,10 +197,10 @@ final class FdbTableTest extends DBTestCase
     public function testNumericLookingMacsAreMatchedIndependentlyOnRediscovery(): void
     {
         $macs = ['000000000e01', '000000000e02'];
-        $this->discover(fn (): array => array_map(fn ($mac): PortsFdb => $this->fdb($mac, 0), $macs));
+        $this->discover(fn (): array => array_map(fn (string $mac): PortsFdb => $this->fdb($mac, 0), $macs));
         $ids = $this->device->portsFdb()->orderBy('ports_fdb_id')->pluck('ports_fdb_id')->all();
 
-        $this->discover(fn (): array => array_map(fn ($mac): PortsFdb => $this->fdb($mac, 0), $macs));
+        $this->discover(fn (): array => array_map(fn (string $mac): PortsFdb => $this->fdb($mac, 0), $macs));
 
         $this->assertCount(2, $ids);
         $this->assertSame($ids, $this->device->portsFdb()->orderBy('ports_fdb_id')->pluck('ports_fdb_id')->all());

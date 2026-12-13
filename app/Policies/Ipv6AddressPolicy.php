@@ -42,7 +42,7 @@ class Ipv6AddressPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($ipv6Address === null || Permissions::canAccessPort($ipv6Address->port_id, $user)
+            && (! $ipv6Address instanceof Ipv6Address || Permissions::canAccessPort($ipv6Address->port_id, $user)
                 || ($ipv6Address->port !== null && Permissions::canAccessDevice($ipv6Address->port->device_id, $user)));
     }
 }

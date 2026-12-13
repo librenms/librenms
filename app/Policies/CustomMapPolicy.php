@@ -36,7 +36,7 @@ class CustomMapPolicy
      */
     public function view(User $user, ?CustomMap $customMap = null): bool
     {
-        if ($customMap === null) {
+        if (! $customMap instanceof CustomMap) {
             return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 

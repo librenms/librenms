@@ -29,6 +29,7 @@ namespace App\Http\Controllers\Table;
 use App\Http\Controllers\PaginatedAjaxController;
 use Countable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +47,7 @@ abstract class TableController extends PaginatedAjaxController
 {
     /** @var class-string|null The model class to use */
     protected ?string $model = null;
+    protected bool $countTotal = true;
 
     protected function sortFields(Request $request): array
     {
@@ -79,6 +81,8 @@ abstract class TableController extends PaginatedAjaxController
         if ($limit < 0) {
             $limit = $query->count();
             $page = null;
+        } elseif (! $this->countTotal) {
+            return $this->formatResponse($query->simplePaginate($limit, ['*'], 'page', $page));
         }
         $paginator = $query->paginate($limit, ['*'], 'page', $page);
 
@@ -86,7 +90,7 @@ abstract class TableController extends PaginatedAjaxController
     }
 
     /**
-     * @param  LengthAwarePaginator|Countable  $paginator
+     * @param  LengthAwarePaginator|Paginator|Countable  $paginator
      */
     protected function formatResponse($paginator): JsonResponse
     {
@@ -94,8 +98,16 @@ abstract class TableController extends PaginatedAjaxController
             'current' => $paginator->currentPage(),
             'rowCount' => $paginator->count(),
             'rows' => collect($paginator->items())->map($this->formatItem(...)),
-            'total' => $paginator->total(),
+            'total' => $paginator instanceof LengthAwarePaginator ? $paginator->total() : $this->lookAheadTotal($paginator),
         ]);
+    }
+
+    /**
+     * Rows seen so far, plus one when there is a next page so the pager offers it.
+     */
+    private function lookAheadTotal(Paginator $paginator): int
+    {
+        return ($paginator->currentPage() - 1) * $paginator->perPage() + count($paginator->items()) + (int) $paginator->hasMorePages();
     }
 
     /**
@@ -186,7 +198,7 @@ abstract class TableController extends PaginatedAjaxController
 
         // If formatItem returns an array, process it to remove HTML
         if (is_array($formatted)) {
-            return array_map(fn ($value) => is_string($value) ? trim(strip_tags($value)) : $value, $formatted);
+            return array_map(fn (int|float|string|bool $value): string|int|float|bool => is_string($value) ? trim(strip_tags($value)) : $value, $formatted);
         }
 
         return $item->toArray();

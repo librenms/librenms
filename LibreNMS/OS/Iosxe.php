@@ -29,10 +29,13 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\IsisAdjacency;
+use App\Models\Sensor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\IsIsDiscovery;
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
@@ -155,5 +158,122 @@ class Iosxe extends Ciscowlc implements
     protected function formatIsIsId(string $raw): string
     {
         return str_replace(' ', '.', trim($raw));
+    }
+
+    /**
+     * Stratix IOS-XE agents reject GETNEXT/GETBULK on CISCO-DLR-MIB, so probe ring IDs 1..32 with GET.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('cisco-dlr', SensorType::State)]
+    protected function discoverCiscoDlrStateSensors(): Collection
+    {
+        $networkStatusOids = array_map(
+            fn (int $ring): string => "CISCO-DLR-MIB::ciscoDlrRingNetworkStatus.$ring",
+            range(1, 32),
+        );
+
+        $activeRings = [];
+        foreach (SnmpQuery::get($networkStatusOids)->throwIfConnectionError()->pluck() as $ring => $status) {
+            if (is_numeric($status)) {
+                $activeRings[(int) $ring] = (int) $status;
+            }
+        }
+
+        if ($activeRings === []) {
+            return new Collection;
+        }
+
+        $columns = [
+            'ciscoDlrRingNetworkStatus' => [
+                'oid' => 'CISCO-DLR-MIB::ciscoDlrRingNetworkStatus',
+                'num_oid' => '.1.3.6.1.4.1.9.9.865.1.1.1.4.',
+                'descr' => 'Network Status',
+                'states' => [
+                    ['value' => 0, 'generic' => 2, 'descr' => 'undefined'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'ringNormal'],
+                    ['value' => 2, 'generic' => 2, 'descr' => 'ringFault'],
+                    ['value' => 3, 'generic' => 2, 'descr' => 'ringUnexcpectedLoop'],
+                    ['value' => 4, 'generic' => 2, 'descr' => 'ringPartialFault'],
+                    ['value' => 5, 'generic' => 1, 'descr' => 'ringRapidFaultRestore'],
+                ],
+            ],
+            'ciscoDlrRingDeviceState' => [
+                'oid' => 'CISCO-DLR-MIB::ciscoDlrRingDeviceState',
+                'num_oid' => '.1.3.6.1.4.1.9.9.865.1.1.1.5.',
+                'descr' => 'Device State',
+                'states' => [
+                    ['value' => 0, 'generic' => 2, 'descr' => 'undefined'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'supBackup'],
+                    ['value' => 2, 'generic' => 0, 'descr' => 'supActive'],
+                    ['value' => 3, 'generic' => 0, 'descr' => 'normalRing'],
+                    ['value' => 4, 'generic' => 1, 'descr' => 'nonDlr'],
+                ],
+            ],
+            'ciscoDlrRingGatewayDeviceStatus' => [
+                'oid' => 'CISCO-DLR-MIB::ciscoDlrRingGatewayDeviceStatus',
+                'num_oid' => '.1.3.6.1.4.1.9.9.865.1.1.1.6.',
+                'descr' => 'Gateway Status',
+                'states' => [
+                    ['value' => 0, 'generic' => 2, 'descr' => 'undefined'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'nonGateway'],
+                    ['value' => 2, 'generic' => 0, 'descr' => 'activeGateway'],
+                    ['value' => 3, 'generic' => 0, 'descr' => 'backupGateway'],
+                    ['value' => 4, 'generic' => 2, 'descr' => 'faultGateway'],
+                    ['value' => 5, 'generic' => 0, 'descr' => 'nonSupportedGateway'],
+                    ['value' => 6, 'generic' => 1, 'descr' => 'partialFaultGateway'],
+                ],
+            ],
+            'ciscoDlrRingGatewayDeviceState' => [
+                'oid' => 'CISCO-DLR-MIB::ciscoDlrRingGatewayDeviceState',
+                'num_oid' => '.1.3.6.1.4.1.9.9.865.1.1.1.7.',
+                'descr' => 'Gateway State',
+                'states' => [
+                    ['value' => 0, 'generic' => 3, 'descr' => 'undefined'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'gatewayIdle'],
+                    ['value' => 2, 'generic' => 0, 'descr' => 'activeListen'],
+                    ['value' => 3, 'generic' => 0, 'descr' => 'activeNormal'],
+                    ['value' => 4, 'generic' => 2, 'descr' => 'fault'],
+                    ['value' => 5, 'generic' => 0, 'descr' => 'backupNormal'],
+                    ['value' => 6, 'generic' => 2, 'descr' => 'lossUplink'],
+                    ['value' => 7, 'generic' => 1, 'descr' => 'partialNetworkfault'],
+                ],
+            ],
+        ];
+
+        $otherOids = [];
+        foreach (array_keys($activeRings) as $ring) {
+            foreach ($columns as $stateName => $column) {
+                if ($stateName !== 'ciscoDlrRingNetworkStatus') {
+                    $otherOids[] = "{$column['oid']}.$ring";
+                }
+            }
+        }
+        $otherValues = SnmpQuery::get($otherOids)->throwIfConnectionError()->valuesByIndex();
+
+        $sensors = new Collection;
+        foreach ($activeRings as $ring => $networkStatus) {
+            foreach ($columns as $stateName => $column) {
+                $value = $stateName === 'ciscoDlrRingNetworkStatus'
+                    ? $networkStatus
+                    : ($otherValues[$ring][$column['oid']] ?? null);
+
+                if (! is_numeric($value)) {
+                    continue;
+                }
+
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => $column['num_oid'] . $ring,
+                    'sensor_index' => (string) $ring,
+                    'sensor_type' => $stateName,
+                    'sensor_descr' => "DLR Ring $ring - {$column['descr']}",
+                    'sensor_current' => (int) $value,
+                    'group' => 'DLR',
+                ])->withStates($column['states']));
+            }
+        }
+
+        return $sensors;
     }
 }

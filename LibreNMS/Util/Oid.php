@@ -30,10 +30,10 @@ use Cache;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Exceptions\InvalidOidException;
 
-class Oid implements \Stringable
+readonly class Oid implements \Stringable
 {
     public function __construct(
-        public readonly string $oid
+        public string $oid
     ) {
     }
 
@@ -48,7 +48,7 @@ class Oid implements \Stringable
     public static function encodeString(string $string): static
     {
         $oid = strlen($string);
-        for ($i = 0; $i != strlen($string); $i++) {
+        for ($i = 0; $i !== strlen($string); $i++) {
             $oid .= '.' . ord($string[$i]);
         }
 

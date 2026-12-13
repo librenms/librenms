@@ -57,6 +57,8 @@ class Mempools implements Module, RemovesMethodData
 
     /**
      * In order of preference, SNMP knows more about the device than the agent, so its mempools are preferred.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {

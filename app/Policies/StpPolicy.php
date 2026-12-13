@@ -44,6 +44,6 @@ class StpPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($stp === null || Permissions::canAccessDevice($stp->device_id, $user));
+            && (! $stp instanceof Stp || Permissions::canAccessDevice($stp->device_id, $user));
     }
 }

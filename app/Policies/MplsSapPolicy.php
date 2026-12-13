@@ -44,6 +44,6 @@ class MplsSapPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($mplsSap === null || Permissions::canAccessDevice($mplsSap->device_id, $user));
+            && (! $mplsSap instanceof MplsSap || Permissions::canAccessDevice($mplsSap->device_id, $user));
     }
 }

@@ -201,7 +201,7 @@ if (! empty($f5CertEntry) || ! empty($ltmBwcEntry) || ! empty($ltmVirtualServEnt
             if (str_contains((string) $oid, '1.3.6.1.4.1.3375.2.2.10.1.2.1.1.')) {
                 [$null, $index] = explode('1.3.6.1.4.1.3375.2.2.10.1.2.1.1.', (string) $oid);
                 $result['type'] = 'f5-ltm-vs';
-                $result['UID'] = (string) $index;
+                $result['UID'] = $index;
                 $result['label'] = $value;
                 // The UID is far too long to have in a RRD filename, use a hash of it instead.
                 $result['hash'] = hash('crc32', $result['UID']);
@@ -255,7 +255,7 @@ if (! empty($f5CertEntry) || ! empty($ltmBwcEntry) || ! empty($ltmVirtualServEnt
             if (str_contains((string) $oid, '1.3.6.1.4.1.3375.2.2.13.1.3.1.1.')) {
                 [$null, $index] = explode('1.3.6.1.4.1.3375.2.2.13.1.3.1.1.', (string) $oid);
                 $result['type'] = 'f5-ltm-bwc';
-                $result['UID'] = (string) $index;
+                $result['UID'] = $index;
                 $result['label'] = $value;
                 // The UID is far too long to have in a RRD filename, use a hash of it instead.
                 $result['hash'] = hash('crc32', $result['UID']);
@@ -278,7 +278,7 @@ if (! empty($f5CertEntry) || ! empty($ltmBwcEntry) || ! empty($ltmVirtualServEnt
             if (str_contains((string) $oid, '1.3.6.1.4.1.3375.2.2.5.1.2.1.1.')) {
                 [$null, $index] = explode('1.3.6.1.4.1.3375.2.2.5.1.2.1.1.', (string) $oid);
                 $result['type'] = 'f5-ltm-pool';
-                $result['UID'] = (string) $index;
+                $result['UID'] = $index;
                 $result['label'] = $value;
                 // The UID is far too long to have in a RRD filename, use a hash of it instead.
                 $result['hash'] = hash('crc32', $result['UID']);
@@ -325,7 +325,7 @@ if (! empty($f5CertEntry) || ! empty($ltmBwcEntry) || ! empty($ltmVirtualServEnt
             if (str_contains((string) $oid, '1.3.6.1.4.1.3375.2.2.5.3.2.1.1.')) {
                 [$null, $index] = explode('1.3.6.1.4.1.3375.2.2.5.3.2.1.1.', (string) $oid);
                 $result['type'] = 'f5-ltm-poolmember';
-                $result['UID'] = (string) $index;
+                $result['UID'] = $index;
                 $result['label'] = $value;
                 // The UID is far too long to have in a RRD filename, use a hash of it instead.
                 $result['hash'] = hash('crc32', $result['UID']);

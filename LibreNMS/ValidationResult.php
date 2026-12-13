@@ -35,10 +35,8 @@ class ValidationResult
     public const SUCCESS = 2;
     public const INFO = 3;
     private string $list_description = '';
-    /** @var array */
-    private $list;
-    /** @var string|null */
-    private $fixer;
+    private ?array $list = null;
+    private ?string $fixer = null;
 
     /**
      * ValidationResult constructor.
@@ -135,9 +133,6 @@ class ValidationResult
         return ! empty($this->fix);
     }
 
-    /**
-     * @return string|array|null
-     */
     public function getFix(): string|array|null
     {
         return $this->fix;
@@ -197,6 +192,9 @@ class ValidationResult
         return $this->list_description;
     }
 
+    /**
+     * @return array<string, mixed[]|int|string|null>
+     */
     public function toArray(): array
     {
         $resultStatus = $this->getStatus();

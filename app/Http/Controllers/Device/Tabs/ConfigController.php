@@ -100,7 +100,7 @@ class ConfigController extends Controller implements DeviceTab
             'can_refresh' => $provider instanceof RefreshableConfigBackupProvider && Gate::allows('configBackupRefresh', $device),
         ];
 
-        if ($provider === null) {
+        if (! $provider instanceof ConfigBackupProvider) {
             $error = ConfigBackupProvider::ERROR_DEVICE_NOT_FOUND;
 
             return array_merge($empty, ['error' => $error, 'error_message' => $this->errorMessage($error, null)]);
@@ -130,7 +130,7 @@ class ConfigController extends Controller implements DeviceTab
         ]);
 
         $provider = $this->manager->providerFor($device);
-        if ($provider === null) {
+        if (! $provider instanceof ConfigBackupProvider) {
             return $this->errorResponse(ConfigBackupProvider::ERROR_DEVICE_NOT_FOUND);
         }
 
@@ -152,7 +152,7 @@ class ConfigController extends Controller implements DeviceTab
         ]);
 
         $provider = $this->manager->providerFor($device);
-        if ($provider === null) {
+        if (! $provider instanceof ConfigBackupProvider) {
             return $this->errorResponse(ConfigBackupProvider::ERROR_DEVICE_NOT_FOUND);
         }
 
@@ -188,7 +188,7 @@ class ConfigController extends Controller implements DeviceTab
         ]);
 
         $provider = $this->manager->providerFor($device);
-        if ($provider === null) {
+        if (! $provider instanceof ConfigBackupProvider) {
             return $this->errorResponse(ConfigBackupProvider::ERROR_DEVICE_NOT_FOUND);
         }
 

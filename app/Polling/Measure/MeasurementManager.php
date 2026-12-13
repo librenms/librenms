@@ -39,13 +39,13 @@ class MeasurementManager
     const NO_COLOR = '%n';
 
     /**
-     * @var \Illuminate\Support\Collection<string, MeasurementCollection>
+     * @var Collection<string, MeasurementCollection>
      */
     private static ?Collection $categories = null;
 
     public function __construct()
     {
-        if (self::$categories === null) {
+        if (! self::$categories instanceof Collection) {
             self::$categories = new Collection;
             self::$categories->put('snmp', new MeasurementCollection());
             self::$categories->put('snmp_backend', new MeasurementCollection());

@@ -68,7 +68,7 @@ class Processor extends DeviceRelatedModel implements HasMetrics, Keyable
     protected function processorDescr(): Attribute
     {
         return Attribute::make(
-            set: function (?string $value) {
+            set: function (?string $value): string {
                 $descr = trim(preg_replace('/ {2,}/', ' ', (string) $value));
 
                 return $descr === '' ? 'Processor' : substr($descr, 0, 64);
@@ -93,7 +93,7 @@ class Processor extends DeviceRelatedModel implements HasMetrics, Keyable
     protected function processorUsage(): Attribute
     {
         return Attribute::make(
-            set: function (?string $value, array $attributes) {
+            set: function (?string $value, array $attributes): int|float|null {
                 // no number in the value (empty or an error string), usage is unknown
                 if ($value === null || ! preg_match('/\d/', $value)) {
                     return null;

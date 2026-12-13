@@ -70,6 +70,9 @@ return new class extends Migration
         }
     }
 
+    /**
+     * @param  array<int, mixed>  $rolesByUserId
+     */
     private function getLevel(array $rolesByUserId, int $user_id): int
     {
         if (! isset($rolesByUserId[$user_id])) {

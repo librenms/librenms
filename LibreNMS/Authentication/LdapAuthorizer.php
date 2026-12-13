@@ -89,15 +89,13 @@ class LdapAuthorizer extends AuthorizerBase
         } catch (AuthenticationException $e) {
             if ($throw_exception) {
                 throw $e;
-            } else {
-                echo $e->getMessage() . PHP_EOL;
             }
+            echo $e->getMessage() . PHP_EOL;
         } catch (ErrorException $e) {
             if ($throw_exception) {
                 throw new AuthenticationException('Could not verify user', false, 0, $e);
-            } else {
-                echo $e->getMessage() . PHP_EOL;
             }
+            echo $e->getMessage() . PHP_EOL;
         }
 
         return false;
@@ -147,8 +145,8 @@ class LdapAuthorizer extends AuthorizerBase
             }
 
             return array_unique($roles);
-        } catch (AuthenticationException $e) {
-            echo $e->getMessage() . PHP_EOL;
+        } catch (AuthenticationException $authenticationException) {
+            echo $authenticationException->getMessage() . PHP_EOL;
         }
 
         return false;
@@ -172,8 +170,8 @@ class LdapAuthorizer extends AuthorizerBase
 
                 return $entries[0][$uid_attr][0];
             }
-        } catch (AuthenticationException $e) {
-            echo $e->getMessage() . PHP_EOL;
+        } catch (AuthenticationException $authenticationException) {
+            echo $authenticationException->getMessage() . PHP_EOL;
         }
 
         return -1;
@@ -323,6 +321,7 @@ class LdapAuthorizer extends AuthorizerBase
 
     /**
      * @param  array  $entry  ldap entry array
+     * @return array<string, mixed>
      */
     private function ldapToUser(array $entry): array
     {

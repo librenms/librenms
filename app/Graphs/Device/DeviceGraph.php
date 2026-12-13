@@ -16,7 +16,7 @@ abstract class DeviceGraph extends AbstractSeriesGraph
     {
         $device = $this->getPageContext()->device;
 
-        return $device !== null && $this->canView($device);
+        return $device instanceof Device && $this->canView($device);
     }
 
     /**

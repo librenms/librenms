@@ -99,7 +99,7 @@ trait SafHpiSensors
             $type = (int) ($row['type'] ?? 0);
 
             // category 2 is threshold, a reading with limits
-            if ($category == 2 && isset($numeric[$type]) && $numeric[$type][1] == ($row['units'] ?? null)) {
+            if ($category === 2 && isset($numeric[$type]) && $numeric[$type][1] == ($row['units'] ?? null)) {
                 $value = $state['value'] ?? '';
                 if (! is_numeric($value)) {
                     continue;

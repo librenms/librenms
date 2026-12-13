@@ -44,7 +44,8 @@ use LibreNMS\Util\Url;
 #[ObservedBy([DeviceObserver::class])]
 class Device extends BaseModel
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
 
     public $timestamps = false;
     protected $primaryKey = 'device_id';
@@ -353,10 +354,7 @@ class Device extends BaseModel
         return Time::formatInterval($time, $short);
     }
 
-    /**
-     * @return string
-     */
-    public function logo()
+    public function logo(): string
     {
         $base_name = pathinfo($this->icon, PATHINFO_FILENAME);
         $options = [
@@ -420,7 +418,7 @@ class Device extends BaseModel
      *
      * Only checks on root nodes (where max_depth is 1 or 0)
      */
-    public function validateStandalone()
+    public function validateStandalone(): void
     {
         if ($this->max_depth === 0 && $this->children()->count() > 0) {
             $this->max_depth = 1; // has children
@@ -677,7 +675,7 @@ class Device extends BaseModel
             });
     }
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): Builder
     {
         return $this->hasDeviceAccess($query, $user);
     }
@@ -746,16 +744,16 @@ class Device extends BaseModel
         if (empty($deviceSpec)) {
             return $query;
         }
-        if ($deviceSpec == 'all') {
+        if ($deviceSpec === 'all') {
             return $query;
         }
-        if ($deviceSpec == 'new') {
+        if ($deviceSpec === 'new') {
             return $query->whereNull('last_discovered');
         }
-        if ($deviceSpec == 'even') {
+        if ($deviceSpec === 'even') {
             return $query->whereRaw('device_id % 2 = 0');
         }
-        if ($deviceSpec == 'odd') {
+        if ($deviceSpec === 'odd') {
             return $query->whereRaw('device_id % 2 = 1');
         }
         if (is_numeric($deviceSpec)) {
@@ -847,6 +845,16 @@ class Device extends BaseModel
     public function availability(): HasMany
     {
         return $this->hasMany(Availability::class, 'device_id');
+    }
+
+    /**
+     * @return BelongsToMany<Cve, $this>
+     */
+    public function cves(): BelongsToMany
+    {
+        return $this->belongsToMany(Cve::class, 'device_cve', 'device_id', 'cve_id')
+            ->withPivot('matched_version')
+            ->withTimestamps();
     }
 
     /**
@@ -1028,9 +1036,9 @@ class Device extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Link>
+     * @return Collection<int, Link>
      */
-    public function allLinks(): \Illuminate\Support\Collection
+    public function allLinks(): Collection
     {
         return $this->links->merge($this->remoteLinks);
     }

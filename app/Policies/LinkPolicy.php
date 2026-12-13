@@ -39,7 +39,7 @@ class LinkPolicy
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($link === null || (
+            && (! $link instanceof Link || (
                 (Permissions::canAccessDevice($link->local_device_id, $user) || Permissions::canAccessPort($link->local_port_id, $user))
                 && ($link->remote_device_id == 0 || Permissions::canAccessDevice($link->remote_device_id, $user) || Permissions::canAccessPort($link->remote_port_id, $user))
             ));

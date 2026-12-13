@@ -156,7 +156,7 @@ class Bgp
             return null;
         }
 
-        $zone = array_reduce(array_slice($octets, $addressLength), fn (int $zone, string $octet) => $zone * 256 + (int) $octet, 0) ?: null;
+        $zone = array_reduce(array_slice($octets, $addressLength), fn (int $zone, string $octet): int => $zone * 256 + (int) $octet, 0) ?: null;
 
         return IP::fromSnmpString(implode('.', array_slice($octets, 0, $addressLength)), true);
     }

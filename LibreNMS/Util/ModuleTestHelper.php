@@ -239,7 +239,7 @@ class ModuleTestHelper
         LibrenmsConfig::set('rrdtool_version', '1.7.2'); // don't detect rrdtool version, rrdtool is not install on ci
 
         // don't allow external DNS queries that could fail
-        app()->bind(AutonomousSystem::class, function ($app, $parameters) {
+        app()->bind(AutonomousSystem::class, function ($app, $parameters): AutonomousSystem {
             $asn = $parameters['asn'] ?? 0;
 
             return new class((int) $asn) extends AutonomousSystem
@@ -284,8 +284,8 @@ class ModuleTestHelper
             $device_id = $new_device->device_id;
 
             $this->qPrint("Added device: $device_id\n");
-        } catch (\Exception $e) {
-            echo $this->file_name . ': ' . $e->getMessage() . PHP_EOL;
+        } catch (\Exception $exception) {
+            echo $this->file_name . ': ' . $exception->getMessage() . PHP_EOL;
 
             return null;
         }

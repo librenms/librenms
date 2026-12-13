@@ -13,7 +13,7 @@ class MetricIdentityTest extends TestCase
     {
         $identity = new MetricIdentity('mempool', ['hostname' => 'host.example.com', 'mempool_index' => 10]);
 
-        $this->assertEquals('mempool', $identity->measurement);
+        $this->assertSame('mempool', $identity->measurement);
         $this->assertEquals(['hostname' => 'host.example.com', 'mempool_index' => 10], $identity->tags);
     }
 

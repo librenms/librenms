@@ -49,8 +49,6 @@ IMPORTS
     CLApMode,
     CLApNtpStatus, CLDot11Band
         FROM CISCO-LWAPP-TC-MIB
-    cldRegulatoryDomain
-        FROM CISCO-LWAPP-DOT11-MIB
     cLWlanIndex
         FROM CISCO-LWAPP-WLAN-MIB
     Unsigned64
@@ -9964,8 +9962,8 @@ ciscoLwappApIfRegulatoryDomainMismatchNotif NOTIFICATION-TYPE
     OBJECTS         {
                         cLApName,
                         cLApDot11IfType,
-                        cLApDot11IfRegDomain,
-                        cldRegulatoryDomain
+                        cLApDot11IfRegDomain
+                        -- cldRegulatoryDomain removed: circular import with CISCO-LWAPP-DOT11-MIB
                     }
     STATUS          current
     DESCRIPTION
