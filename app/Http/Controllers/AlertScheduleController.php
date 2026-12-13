@@ -52,7 +52,7 @@ class AlertScheduleController extends Controller
         return response()->json(array_merge($alertSchedule->toArray(), [
             'targets' => $targets->values(),
             'rules' => $alertSchedule->alertRules()->get(['alert_rules.id', 'alert_rules.name'])
-                ->map(fn (AlertRule $rule) => ['id' => $rule->id, 'text' => $rule->name])->values(),
+                ->map(fn (AlertRule $rule): array => ['id' => $rule->id, 'text' => $rule->name])->values(),
         ]));
     }
 

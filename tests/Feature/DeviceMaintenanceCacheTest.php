@@ -89,11 +89,11 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->alertRules()->attach($rule);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
-        $this->assertEquals(MaintenanceStatus::None, $cache->statusFor($device->device_id, $otherRule->id));
-        $this->assertEquals(MaintenanceStatus::None, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
+        $this->assertSame(MaintenanceStatus::None, $cache->statusFor($device->device_id, $otherRule->id));
+        $this->assertSame(MaintenanceStatus::None, $cache->statusFor($device->device_id));
         $this->assertFalse($device->isUnderMaintenance());
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $device->getMaintenanceStatus($rule->id));
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $device->getMaintenanceStatus($rule->id));
     }
 
     public function testRuleScopedScheduleThroughDeviceGroup(): void
@@ -108,8 +108,8 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->alertRules()->attach($rule);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id, $rule->id));
-        $this->assertEquals(MaintenanceStatus::None, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id, $rule->id));
+        $this->assertSame(MaintenanceStatus::None, $cache->statusFor($device->device_id));
     }
 
     public function testMostRestrictiveStatusWinsForRule(): void
@@ -126,9 +126,9 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $ruleOnly->alertRules()->attach($rule);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
-        $this->assertEquals(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id, $otherRule->id));
-        $this->assertEquals(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
+        $this->assertSame(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id, $otherRule->id));
+        $this->assertSame(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id));
     }
 
     public function testRuleScopedRunAlertsDoesNotLiftDeviceWideMaintenance(): void
@@ -144,7 +144,7 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $ruleOnly->alertRules()->attach($rule);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id, $rule->id));
     }
 
     public function testInactiveRuleScopedScheduleIsIgnored(): void
@@ -161,7 +161,7 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->alertRules()->attach($rule);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::None, $cache->statusFor($device->device_id, $rule->id));
+        $this->assertSame(MaintenanceStatus::None, $cache->statusFor($device->device_id, $rule->id));
     }
 
     private function activeSchedule(MaintenanceBehavior $behavior): AlertSchedule
