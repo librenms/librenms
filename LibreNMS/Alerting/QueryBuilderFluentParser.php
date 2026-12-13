@@ -74,7 +74,8 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 if ($invalid !== null) {
                     return $invalid;
                 }
-            } elseif (in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
+            } elseif (in_array($rule['field'] ?? '', QueryBuilderFilter::CIDR_FIELDS, true)
+                && in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
                 && ! self::isValidCidrValue($rule['value'] ?? null)) {
                 return is_string($rule['value'] ?? null) ? $rule['value'] : '';
             }
@@ -175,12 +176,15 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                     return $query->whereRaw('1 = 0', [], $condition);
                 }
 
-                $sql = 'OCTET_LENGTH(' . $field . ') = ? AND ' . $field . ' BETWEEN ? AND ?';
-                if ($op === 'not_in_cidr') {
-                    $sql = 'NOT (' . $sql . ')';
-                }
-
-                return $query->whereRaw($sql, [strlen($first), $first, $last], $condition);
+                return $query->whereNested(
+                    function (Builder $q) use ($field, $first, $last) {
+                        // OCTET_LENGTH separates packed IPv4/IPv6 ranges; no
+                        // builder equivalent — field is whitelisted, values bound.
+                        $q->whereRaw('OCTET_LENGTH(' . $field . ') = ?', [strlen($first)])
+                            ->whereBetween($field, [$first, $last]);
+                    },
+                    $condition . ($op === 'not_in_cidr' ? ' not' : ''),
+                );
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }

@@ -68,7 +68,7 @@ class QueryBuilderFilter implements \JsonSerializable
      *
      * @param  string  $context  alert|group
      */
-    public function __construct(private readonly string $context = 'alert')
+    public function __construct(private readonly string $context = 'alert', private readonly bool $withCidrFields = false)
     {
         $this->schema = new Schema();
 
@@ -163,7 +163,7 @@ class QueryBuilderFilter implements \JsonSerializable
             }
         }
 
-        if ($this->context === 'group') {
+        if ($this->context === 'group' && $this->withCidrFields) {
             foreach (self::CIDR_FIELDS as $cidr_field) {
                 $this->filter[$cidr_field] = [
                     'id' => $cidr_field,

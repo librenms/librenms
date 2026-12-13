@@ -81,9 +81,10 @@ final class QueryBuilderTest extends TestCase
         $this->assertEquals($query[1], $qbq->getBindings(), 'Fluent bindings do not match');
     }
 
-    public function testCidrFieldOnlyInGroupContext(): void
+    public function testCidrFieldOnlyInDeviceGroupContext(): void
     {
-        $this->assertContains('devices.ip', array_column(new QueryBuilderFilter('group')->jsonSerialize(), 'id'));
+        $this->assertContains('devices.ip', array_column(new QueryBuilderFilter('group', withCidrFields: true)->jsonSerialize(), 'id'));
+        $this->assertNotContains('devices.ip', array_column(new QueryBuilderFilter('group')->jsonSerialize(), 'id'));
         $this->assertNotContains('devices.ip', array_column(new QueryBuilderFilter('alert')->jsonSerialize(), 'id'));
     }
 
@@ -95,7 +96,8 @@ final class QueryBuilderTest extends TestCase
         $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
 
         $this->assertNotNull($query);
-        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?', $query->toSql());
+        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ?', $query->toSql());
+        $this->assertStringContainsString('between ? and ?', $query->toSql());
         $this->assertSame([4, (string) inet_pton('149.217.128.0'), (string) inet_pton('149.217.128.255')], $query->getBindings());
     }
 
@@ -107,7 +109,8 @@ final class QueryBuilderTest extends TestCase
         $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
 
         $this->assertNotNull($query);
-        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?', $query->toSql());
+        $this->assertStringContainsString('OCTET_LENGTH(devices.ip) = ?', $query->toSql());
+        $this->assertStringContainsString('between ? and ?', $query->toSql());
         $this->assertSame(
             [16, (string) inet_pton('2001:db8::'), (string) inet_pton('2001:db8:ffff:ffff:ffff:ffff:ffff:ffff')],
             $query->getBindings()
@@ -122,7 +125,7 @@ final class QueryBuilderTest extends TestCase
         $query = QueryBuilderFluentParser::fromJson($builder)->toQuery();
 
         $this->assertNotNull($query);
-        $this->assertStringContainsString('NOT (OCTET_LENGTH(devices.ip) = ? AND devices.ip BETWEEN ? AND ?)', $query->toSql());
+        $this->assertStringContainsString('not (OCTET_LENGTH(devices.ip) = ?', $query->toSql());
     }
 
     public function testInvalidCidrDoesNotBreakQuery(): void

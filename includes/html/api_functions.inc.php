@@ -2843,16 +2843,17 @@ function add_device_group(Request $request): JsonResponse
     }
 
     if (! empty($data['rules'])) {
-        // Only use the rules if they are able to be parsed by the QueryBuilder
-        $rules = json_decode((string) $data['rules'], true);
-        $query = QueryBuilderParser::fromJson($rules)->toSql();
-        if (empty($query)) {
-            return api_error(500, "We couldn't parse your rule");
-        }
+        $ruleData = json_decode((string) $data['rules'], true);
 
-        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
         if ($invalid !== null) {
             return api_error(422, "Rules resulted in invalid CIDR: $invalid");
+        }
+
+        // Only use the rules if they are able to be parsed by the QueryBuilder
+        $query = QueryBuilderParser::fromJson($ruleData)->toSql();
+        if (empty($query)) {
+            return api_error(500, "We couldn't parse your rule");
         }
     }
 
@@ -2902,16 +2903,17 @@ function update_device_group(Request $request): JsonResponse
     }
 
     if (! empty($data['rules'])) {
-        // Only use the rules if they are able to be parsed by the QueryBuilder
-        $rules = json_decode((string) $data['rules'], true);
-        $query = QueryBuilderParser::fromJson($rules)->toSql();
-        if (empty($query)) {
-            return api_error(500, "We couldn't parse your rule");
-        }
+        $ruleData = json_decode((string) $data['rules'], true);
 
-        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
         if ($invalid !== null) {
             return api_error(422, "Rules resulted in invalid CIDR: $invalid");
+        }
+
+        // Only use the rules if they are able to be parsed by the QueryBuilder
+        $query = QueryBuilderParser::fromJson($ruleData)->toSql();
+        if (empty($query)) {
+            return api_error(500, "We couldn't parse your rule");
         }
     }
 

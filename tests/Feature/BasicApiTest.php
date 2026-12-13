@@ -904,6 +904,25 @@ final class BasicApiTest extends DBTestCase
         $this->assertDatabaseMissing('device_groups', ['name' => 'api-bad-cidr']);
     }
 
+    public function testDeviceGroupApiRejectsArrayCidrValue(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $res = $this->json('POST', '/api/v0/devicegroups', [
+            'name' => 'api-array-cidr',
+            'desc' => 'array value',
+            'type' => 'dynamic',
+            'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => ['149.217.128.0/24', '10.0.0.0/8']],
+            ]]),
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+
+        $res->assertStatus(422);
+        $this->assertDatabaseMissing('device_groups', ['name' => 'api-array-cidr']);
+    }
+
     public function testDeviceGroupApiRejectsInvalidCidrLeafWithRulesKey(): void
     {
         /** @var User $admin */

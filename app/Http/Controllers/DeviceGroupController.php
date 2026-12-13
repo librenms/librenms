@@ -46,7 +46,7 @@ class DeviceGroupController extends Controller
 
         return view('device-group.create', [
             'device_group' => new DeviceGroup(),
-            'filters' => json_encode(new QueryBuilderFilter('group')),
+            'filters' => json_encode(new QueryBuilderFilter('group', withCidrFields: true)),
         ]);
     }
 
@@ -105,7 +105,7 @@ class DeviceGroupController extends Controller
 
         return view('device-group.edit', [
             'device_group' => $deviceGroup,
-            'filters' => json_encode(new QueryBuilderFilter('group')),
+            'filters' => json_encode(new QueryBuilderFilter('group', withCidrFields: true)),
         ]);
     }
 
