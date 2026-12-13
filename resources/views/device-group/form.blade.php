@@ -90,10 +90,10 @@
         ],
         lang: {
             operators: {
-                regexp: 'regex',
-                not_regex: 'not regex',
-                in_cidr: {!! json_encode(__('in CIDR')) !!},
-                not_in_cidr: {!! json_encode(__('not in CIDR')) !!}
+                regexp: {{ Js::from(__('regex')) }},
+                not_regex: {{ Js::from(__('not regex')) }},
+                in_cidr: {{ Js::from(__('in CIDR')) }},
+                not_in_cidr: {{ Js::from(__('not in CIDR')) }}
             }
         },
         sqlOperators: {
