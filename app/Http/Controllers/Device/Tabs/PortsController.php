@@ -474,6 +474,9 @@ class PortsController implements DeviceTab
         }
     }
 
+    /**
+     * @param  array<int|string, \Closure(mixed $q): mixed|string>  $relationships
+     */
     private function getFilteredPortsQuery(Device $device, array $relationships = [], ?Request $request = null): Builder
     {
         $orderBy = match ($this->settings['sort']) {

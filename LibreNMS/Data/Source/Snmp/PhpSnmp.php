@@ -246,7 +246,7 @@ class PhpSnmp implements SnmpBackendInterface
         $missing = [];
         $errors = '';
         set_error_handler(function (int $err_severity, string $err_msg, string $err_filename, int $err_line) use (&$missing, &$errors): bool {
-            if (preg_match('/\'([^\']+)\': (No Such Object available on this agent at this OID|No Such Instance currently exists at this OID)/', $err_msg, $matches)) {
+            if (preg_match("/'([^']+)': (No Such Object available on this agent at this OID|No Such Instance currently exists at this OID)/", $err_msg, $matches)) {
                 $missing[$matches[1]] = $matches[2];
             } elseif (preg_match('/Invalid object identifier: (\S+)/', $err_msg, $matches)) {
                 $errors .= "$matches[1]: Unknown Object Identifier\n";

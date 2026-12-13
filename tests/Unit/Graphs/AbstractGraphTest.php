@@ -22,9 +22,9 @@ class AbstractGraphTest extends TestCase
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertSame('Graph Error', $e->getMessage());
-            $this->assertInstanceOf(RuntimeException::class, $e->getPrevious());
+        } catch (GraphException $graphException) {
+            $this->assertSame('Graph Error', $graphException->getMessage());
+            $this->assertInstanceOf(RuntimeException::class, $graphException->getPrevious());
         }
     }
 
@@ -49,9 +49,9 @@ class AbstractGraphTest extends TestCase
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (NoGraphData $e) {
-            $this->assertSame($error, $e);
-            $this->assertSame('Device::Test', $e->graphTitle);
+        } catch (NoGraphData $noGraphData) {
+            $this->assertSame($error, $noGraphData);
+            $this->assertSame('Device::Test', $noGraphData->graphTitle);
         }
     }
 
@@ -62,8 +62,8 @@ class AbstractGraphTest extends TestCase
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertNull($e->graphTitle);
+        } catch (GraphException $graphException) {
+            $this->assertNull($graphException->graphTitle);
         }
     }
 

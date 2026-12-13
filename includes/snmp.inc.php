@@ -164,7 +164,7 @@ function snmp_get_multi_oid($device, $oids, $options = '-OUQn', $mib = null, $mi
  * @param  array|string  $options
  * @param  string  $mib
  * @param  string  $mibdir
- * @return bool|string
+ * @return false|string
  *
  * @deprecated Please use SnmpQuery instead
  */
@@ -406,7 +406,7 @@ function snmpwalk_group($device, $oid, $mib = '', $depth = 1, $array = [], $mibd
  *
  * @internal param $string
  *
- * @return bool|array
+ * @return false|array
  *
  * @deprecated Please use SnmpQuery instead
  */

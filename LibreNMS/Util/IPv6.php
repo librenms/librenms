@@ -91,8 +91,6 @@ class IPv6 extends IP
 
     /**
      * Remove extra 0s from this IPv6 address to make it easier to read.
-     *
-     * @return string|false
      */
     public function compressed(): string|false
     {

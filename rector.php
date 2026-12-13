@@ -6,7 +6,16 @@ use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\CodeQuality\Rector\If_\ConsecutiveNullCompareReturnsToNullCoalesceQueueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
+use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
+use Rector\CodingStyle\Rector\Stmt\RemoveUselessAliasInUseStatementRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodeQuality\Rector\Ternary\UnnecessaryTernaryExpressionRector;
+use Rector\CodingStyle\Rector\Ternary\TernaryConditionVariableAssignmentRector;
+use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
@@ -17,28 +26,37 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\If_\SimplifyIfElseWithSameContentRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\Stmt\RemoveNextSameValueConditionRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
+use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromDimFetchAccessRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArrayDimAssignedObjectRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockReturnArrayFromDirectArrayInstanceRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeFromPropertyTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnDocblockForScalarArrayFromAssignsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstAndStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NarrowBoolDocblockReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector;
@@ -56,6 +74,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringRe
 use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromStrictTernaryRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrowFunctionParamArrayWhereDimFetchRector;
 use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
@@ -90,6 +109,9 @@ return RectorConfig::configure()
             __DIR__ . '/app/ConfigRepository.php', // $config is used by the included config.php
             __DIR__ . '/tests/Feature/GraphAuthorizationTest.php', // $vars is used by the required auth.inc.php
         ],
+        RemoveDefaultValueFromAssignedPropertyRector::class => [
+            __DIR__ . '/app/Plugins/PluginManager.php', // readonly $hooks would be narrowed by PHPStan to Collection<never, never>
+        ],
         ReturnTypeFromStrictTypedCallRector::class => [
             __DIR__ . '/app/Models/AlertSchedule.php', // Larastan reads the accessor return type as the type writable to the attribute
         ],
@@ -109,6 +131,7 @@ return RectorConfig::configure()
     ->withCodeQualityLevel(0)
     ->withRules([
         AddArrayFunctionClosureParamTypeRector::class,
+        AddArrowFunctionParamArrayWhereDimFetchRector::class,
         AddArrowFunctionReturnTypeRector::class,
         AddFunctionVoidReturnTypeWhereNoReturnRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
@@ -122,26 +145,38 @@ return RectorConfig::configure()
         AssertComparisonToSpecificMethodRector::class,
         AssertEqualsToSameRector::class,
         AssertSameBoolNullToSpecificMethodRector::class,
+        BoolReturnTypeFromBooleanConstAndStrictReturnsRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
         BoolReturnTypeFromBooleanStrictReturnsRector::class,
+        CatchExceptionNameMatchingTypeRector::class,
+        ChangeIfElseValueAssignToEarlyReturnRector::class,
+        ClassMethodArrayDocblockParamFromLocalCallsRector::class,
         ClosureReturnTypeRector::class,
+        ConsecutiveNullCompareReturnsToNullCoalesceQueueRector::class,
         DeclareStrictTypesTestsRector::class,
         DocblockReturnArrayFromDirectArrayInstanceRector::class,
         ExplicitNullableObjectInstanceRector::class,
+        FlipNegatedTernaryInstanceofRector::class,
         KnownMagicClassMethodTypeRector::class,
+        NarrowBoolDocblockReturnTypeRector::class,
         NarrowObjectReturnTypeRector::class,
+        NumericReturnTypeFromStrictReturnsRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,
         PrivateMethodReturnTypeFromStrictNewArrayRector::class,
+        ReadOnlyPropertyRector::class,
         RecastingRemovalRector::class,
         RemoveAlwaysElseRector::class,
         RemoveArgumentFromDefaultParentCallRector::class,
         RemoveConcatAutocastRector::class,
+        RemoveDefaultValueFromAssignedPropertyRector::class,
         RemoveDuplicatedCaseInSwitchRector::class,
         RemoveNextSameValueConditionRector::class,
         RemoveNullArgOnNullDefaultParamRector::class,
         RemoveUnusedPrivateMethodParameterRector::class,
+        RemoveUselessAliasInUseStatementRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
+        RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
         ReturnNullableTypeRector::class,
         ReturnTypeFromReturnCastRector::class,
@@ -154,12 +189,18 @@ return RectorConfig::configure()
         ReturnTypeFromStrictTypedCallRector::class,
         ReturnTypeFromStrictTypedPropertyRector::class,
         ReturnUnionTypeRector::class,
+        SeparateMultiUseImportsRector::class,
         SimplifyBoolIdenticalTrueRector::class,
         SimplifyIfElseWithSameContentRector::class,
+        SimplifyIfReturnBoolRector::class,
+        SimplifyQuoteEscapeRector::class,
         SimplifyUselessVariableRector::class,
+        SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
+        TernaryConditionVariableAssignmentRector::class,
         TypedPropertyFromAssignsRector::class,
+        UnnecessaryTernaryExpressionRector::class,
         UnwrapSprintfOneArgumentRector::class,
         UseIdenticalOverEqualWithSameTypeRector::class,
     ]);

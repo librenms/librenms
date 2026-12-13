@@ -67,8 +67,8 @@ final class DiscoverDevicePollingMethodsTest extends DBTestCase
 
         try {
             app(DiscoverDevicePollingMethods::class)->execute($device, $pollingMethods);
-        } catch (HostUnreachableException $e) {
-            return $e->getReasons();
+        } catch (HostUnreachableException $hostUnreachableException) {
+            return $hostUnreachableException->getReasons();
         }
 
         $this->fail('Expected HostUnreachableException');

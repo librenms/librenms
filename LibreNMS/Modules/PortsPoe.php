@@ -57,8 +57,8 @@ class PortsPoe implements Module
 
         try {
             $discovered = $os->discoverPoe();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, keeping the discovered PoE ports: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered PoE ports: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -93,8 +93,8 @@ class PortsPoe implements Module
 
         try {
             $readings = $os->pollPoe();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, PoE readings were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, PoE readings were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }

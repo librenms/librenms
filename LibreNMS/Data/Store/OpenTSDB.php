@@ -46,8 +46,8 @@ class OpenTSDB extends BaseDatastore
             if (self::isEnabled() && $host && $port) {
                 $this->connection = $socketFactory->createClient("$host:$port");
             }
-        } catch (\Socket\Raw\Exception $e) {
-            Log::debug('OpenTSDB Error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::debug('OpenTSDB Error: ' . $exception->getMessage());
         }
 
         if ($this->connection) {
@@ -107,8 +107,8 @@ class OpenTSDB extends BaseDatastore
             $this->connection->write("$line\n"); // send $line into OpenTSDB
 
             $this->recordStatistic($stat->end());
-        } catch (\Socket\Raw\Exception $e) {
-            Log::error('OpenTSDB Error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::error('OpenTSDB Error: ' . $exception->getMessage());
         }
     }
 

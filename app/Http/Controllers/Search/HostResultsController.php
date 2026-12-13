@@ -127,7 +127,7 @@ class HostResultsController extends Controller
      */
     private function nameUrl(HostRecord $host, ?IP $searchedIp = null): ?string
     {
-        $ips = collect(! $searchedIp instanceof IP ? $host->ips : [$searchedIp])
+        $ips = collect($searchedIp instanceof IP ? [$searchedIp] : $host->ips)
             ->reject(fn (IP $ip): bool => $ip->inNetworks(self::LOCAL_NETWORKS))
             ->take(3)
             ->map(fn (IP $ip): string => $ip->compressed())
