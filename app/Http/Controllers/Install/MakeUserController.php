@@ -84,8 +84,8 @@ class MakeUserController extends InstallationController implements InstallerStep
                     $this->markStepComplete();
                 }
             }
-        } catch (\Exception $e) {
-            $message = $e->getMessage();
+        } catch (\Exception $exception) {
+            $message = $exception->getMessage();
         }
 
         return redirect()->back()->with('message', $message);

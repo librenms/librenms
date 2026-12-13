@@ -145,8 +145,8 @@ class LdapAuthorizer extends AuthorizerBase
             }
 
             return array_unique($roles);
-        } catch (AuthenticationException $e) {
-            echo $e->getMessage() . PHP_EOL;
+        } catch (AuthenticationException $authenticationException) {
+            echo $authenticationException->getMessage() . PHP_EOL;
         }
 
         return false;
@@ -170,8 +170,8 @@ class LdapAuthorizer extends AuthorizerBase
 
                 return $entries[0][$uid_attr][0];
             }
-        } catch (AuthenticationException $e) {
-            echo $e->getMessage() . PHP_EOL;
+        } catch (AuthenticationException $authenticationException) {
+            echo $authenticationException->getMessage() . PHP_EOL;
         }
 
         return -1;

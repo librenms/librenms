@@ -67,12 +67,12 @@ class Graph
 
         try {
             return app(GraphAccess::class)->trusted(fn () => app(GraphFactory::class)->graphFor($params)->render());
-        } catch (GraphException $e) {
+        } catch (GraphException $graphException) {
             if (Debug::isEnabled()) {
-                throw $e;
+                throw $graphException;
             }
 
-            return self::errorImage($params, $e);
+            return self::errorImage($params, $graphException);
         }
     }
 

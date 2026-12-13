@@ -10,7 +10,8 @@ use Illuminate\Queue\SerializesModels;
 
 class PollingDevice
 {
-    use Dispatchable, SerializesModels;
+    use Dispatchable;
+    use SerializesModels;
 
     public function __construct(
         public Device $device

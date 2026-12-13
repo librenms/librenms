@@ -122,7 +122,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListSaysWhatWasNotSearched(): void
     {
-        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 60)));
+        $list = implode(' ', array_map(fn (int $last): string => "192.0.2.$last", range(1, 60)));
 
         $response = $this->results(['q' => $list])->assertJson(['total' => 50]);
 

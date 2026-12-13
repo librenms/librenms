@@ -161,8 +161,8 @@ class Kafka extends BaseDatastore
                     error_log($error_msg);
                 }
             }
-        } catch (\Throwable $e) {
-            $error_msg = 'KAFKA: SafeFlush | failed with exception. Error: ' . $e->getMessage() . '. Trace: ' . $e->getTraceAsString();
+        } catch (\Throwable $throwable) {
+            $error_msg = 'KAFKA: SafeFlush | failed with exception. Error: ' . $throwable->getMessage() . '. Trace: ' . $throwable->getTraceAsString();
             error_log($error_msg);
         } finally {
             // Reset the client to null to avoid further operations
@@ -264,11 +264,11 @@ class Kafka extends BaseDatastore
 
             // end
             $this->recordStatistic($stat->end());
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             Log::error('KAFKA: Put failed with exception', [
                 'device_id' => $device_data->device_id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error' => $throwable->getMessage(),
+                'trace' => $throwable->getTraceAsString(),
             ]);
         }
     }

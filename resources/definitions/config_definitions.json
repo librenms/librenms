@@ -5477,6 +5477,27 @@
             "order": 0,
             "type": "boolean"
         },
+        "nvd.enabled": {
+            "default": false,
+            "group": "external",
+            "section": "nvd",
+            "order": 0,
+            "type": "boolean"
+        },
+        "nvd.api_key": {
+            "default": "",
+            "group": "external",
+            "section": "nvd",
+            "order": 1,
+            "type": "password"
+        },
+        "nvd.base_url": {
+            "default": "https://services.nvd.nist.gov/rest/json",
+            "group": "external",
+            "section": "nvd",
+            "order": 2,
+            "type": "text"
+        },
         "mib_dir": {
             "type": "directory"
         },

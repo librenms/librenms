@@ -152,11 +152,7 @@ abstract class SelectController extends PaginatedAjaxController
             return false;
         }
 
-        if ($request->has('term') && ! str_contains(strtolower((string) $item['text']), strtolower($request->term))) {
-            return false;
-        }
-
-        return true;
+        return ! ($request->has('term') && ! str_contains(strtolower((string) $item['text']), strtolower($request->term)));
     }
 
     protected function filterById(EloquentBuilder|Builder $query, ?string $id): EloquentBuilder|Builder

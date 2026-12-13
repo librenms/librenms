@@ -247,4 +247,25 @@ final class ConfigTest extends TestCase
         LibrenmsConfig::forget('forget.me');
         $this->assertFalse(LibrenmsConfig::has('forget.me.sub'));
     }
+
+    public function testUserConfigFileIsLoaded(): void
+    {
+        $dir = sys_get_temp_dir() . '/librenms_config_test_' . getmypid();
+        mkdir($dir);
+        file_put_contents($dir . '/config.php', "<?php\n\$config['configphp.regression'] = 'loaded';\n");
+
+        try {
+            $repo = new \ReflectionClass(ConfigRepository::class)->newInstanceWithoutConstructor();
+            $this->config->setValue($repo, ['install_dir' => $dir]);
+
+            /** @var array<string, mixed> $config */
+            $config = [];
+            new \ReflectionMethod(ConfigRepository::class, 'loadUserConfigFile')->invokeArgs($repo, [&$config]);
+
+            $this->assertSame('loaded', $config['configphp.regression'] ?? null, 'config.php values must be merged into the config by reference');
+        } finally {
+            @unlink($dir . '/config.php');
+            @rmdir($dir);
+        }
+    }
 }

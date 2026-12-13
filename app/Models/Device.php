@@ -44,7 +44,8 @@ use LibreNMS\Util\Url;
 #[ObservedBy([DeviceObserver::class])]
 class Device extends BaseModel
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
 
     public $timestamps = false;
     protected $primaryKey = 'device_id';
@@ -844,6 +845,16 @@ class Device extends BaseModel
     public function availability(): HasMany
     {
         return $this->hasMany(Availability::class, 'device_id');
+    }
+
+    /**
+     * @return BelongsToMany<Cve, $this>
+     */
+    public function cves(): BelongsToMany
+    {
+        return $this->belongsToMany(Cve::class, 'device_cve', 'device_id', 'cve_id')
+            ->withPivot('matched_version')
+            ->withTimestamps();
     }
 
     /**
