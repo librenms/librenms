@@ -22,7 +22,6 @@ use App\Http\Resources\Api\V0\DeviceResource;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
-use App\Models\AlertRule;
 use App\Models\AlertTemplate;
 use App\Models\AlertTemplateMap;
 use App\Models\AuthLog;
@@ -588,7 +587,7 @@ function api_maintenance_rule_ids(array $data): ?array
     }
     $rule_ids = array_values(array_unique($rule_ids));
 
-    return AlertRule::query()->whereIn('id', $rule_ids)->count() === count($rule_ids) ? $rule_ids : null;
+    return App\Models\AlertRule::query()->whereIn('id', $rule_ids)->count() === count($rule_ids) ? $rule_ids : null;
 }
 
 function device_under_maintenance(Request $request)

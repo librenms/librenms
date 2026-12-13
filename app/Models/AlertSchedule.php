@@ -266,7 +266,7 @@ class AlertSchedule extends Model
     /**
      * Alert rules this schedule is limited to. No rules means the schedule applies to all rules.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\AlertRule, $this>
+     * @return MorphToMany<AlertRule, $this>
      */
     public function alertRules(): MorphToMany
     {
