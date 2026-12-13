@@ -46,7 +46,7 @@ class Mail extends Transport
             default => $this->config['email'] ?? $alert_data['contacts'] ?? [], // contacts is only used by legacy synthetic transport
         };
 
-        if (is_array($emails) && count($emails) == 0) {
+        if (is_array($emails) && count($emails) === 0) {
             $device = DeviceCache::get($alert_data['device_id']);
             Eventlog::log('No e-mail recipients found for transport ' . $alert_data['transport_name'], $device, 'alert', Severity::Notice);
 
@@ -65,8 +65,8 @@ class Mail extends Transport
 
         try {
             return \LibreNMS\Util\Mail::send($emails, $alert_data['title'], $msg, $html, $this->config['bcc'] ?? false, $this->config['attach-graph'] ?? null);
-        } catch (Exception $e) {
-            throw new AlertTransportDeliveryException($alert_data, 0, $e->getMessage());
+        } catch (Exception $exception) {
+            throw new AlertTransportDeliveryException($alert_data, 0, $exception->getMessage());
         }
     }
 

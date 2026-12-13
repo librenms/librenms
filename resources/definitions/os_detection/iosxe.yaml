@@ -1,4 +1,7 @@
 os: iosxe
+nvd:
+    vendor: cisco
+    product: ios_xe
 group: cisco
 text: 'Cisco IOS-XE'
 type: network
@@ -33,8 +36,6 @@ discovery_modules:
     slas: true
     cisco-otv: true
     cisco-pw: true
-    vrf: true
-    cisco-vrf-lite: true
     cisco-qfp: true
     xdsl: true
 discovery:

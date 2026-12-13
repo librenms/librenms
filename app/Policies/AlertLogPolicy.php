@@ -16,13 +16,23 @@ class AlertLogPolicy
             || $this->hasGlobalPermission($user, 'view', true);
     }
 
-    public function view(User $user, AlertLog $alertLog): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?AlertLog $alertLog = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($alertLog->device_id, $user);
+            && (! $alertLog instanceof AlertLog || Permissions::canAccessDevice($alertLog->device_id, $user));
     }
 }

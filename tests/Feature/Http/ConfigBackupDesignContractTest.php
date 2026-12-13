@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ConfigBackupDesignContractTest.php
  *
@@ -229,7 +231,7 @@ class ConfigBackupDesignContractTest extends TestCase
         $groups = $response->json('groups');
         $this->assertCount(1, $groups);
         $this->assertSame('COMMON', $groups[0]['type']);
-        $this->assertEmpty(array_filter($groups, fn ($g) => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
+        $this->assertEmpty(array_filter($groups, fn (array $g): bool => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
     }
 
     /**
@@ -283,13 +285,14 @@ class ConfigBackupDesignContractTest extends TestCase
         ]);
 
         $view = $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'config']))
+            ->get(route('device.config', ['device' => $device]))
             ->assertOk();
 
         // Alpine & Viewer Components
         $view->assertSee('data-config-backups', false);
         $view->assertSee('x-config-highlight="selected.content"', false);
-        $view->assertSee('class="config-highlight line-numbers', false);
+        $view->assertSee('class="config-highlight ', false);
+        $view->assertSee('x-ignore', false);
 
         // Diff Table Header Contract (Concept B)
         $view->assertSee('diffRangeSummaryText', false);

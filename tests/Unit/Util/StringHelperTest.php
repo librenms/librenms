@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * StringHelperTest.php
  *
@@ -39,23 +41,25 @@ final class StringHelperTest extends TestCase
 
     /**
      * A basic feature test example.
-     *
-     * @return void
      */
     public function testInferEncoding(): void
     {
         $this->assertEquals(null, StringHelpers::inferEncoding(null));
-        $this->assertEquals('', StringHelpers::inferEncoding(''));
-        $this->assertEquals('~null', StringHelpers::inferEncoding('~null'));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
-        $this->assertEquals("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
+        $this->assertSame('', StringHelpers::inferEncoding(''));
+        $this->assertSame('~null', StringHelpers::inferEncoding('~null'));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
+        $this->assertSame("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
 
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
-        $this->assertEquals('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
-        $this->assertEquals('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
+        $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
+        $this->assertSame('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+
+        // Huawei SmartAX MA5608T returns GBK-encoded "风机盒" (fan box) in
+        // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
+        $this->assertSame('MA5610&MA5616风机盒', StringHelpers::inferEncoding("MA5610&MA5616\xB7\xE7\xBB\xFA\xBA\xD0"));
 
         config(['app.charset' => 'Shift_JIS']);
-        $this->assertEquals('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
+        $this->assertSame('コンサート', StringHelpers::inferEncoding(base64_decode('g1KDk4NUgVuDZw==')));
     }
 
     public function testIsStringable(): void
@@ -123,5 +127,30 @@ final class StringHelperTest extends TestCase
         $this->assertSame('plain text', StringHelpers::decodeSnmpHexText('plain text'));
         $this->assertSame('41 42', StringHelpers::decodeSnmpHexText('41 42'));
         $this->assertSame('', StringHelpers::decodeSnmpHexText(''));
+    }
+
+    public function testHasNumber(): void
+    {
+        $this->assertTrue(StringHelpers::hasNumber('123'));
+        $this->assertTrue(StringHelpers::hasNumber('123.45'));
+        $this->assertTrue(StringHelpers::hasNumber('123.'));
+        $this->assertTrue(StringHelpers::hasNumber('.30'));
+        $this->assertTrue(StringHelpers::hasNumber('.5'));
+        $this->assertTrue(StringHelpers::hasNumber('-123'));
+        $this->assertTrue(StringHelpers::hasNumber('-123.45'));
+        $this->assertTrue(StringHelpers::hasNumber('-.30'));
+        $this->assertTrue(StringHelpers::hasNumber('  123'));
+        $this->assertTrue(StringHelpers::hasNumber('  .30'));
+        $this->assertTrue(StringHelpers::hasNumber('0'));
+        $this->assertTrue(StringHelpers::hasNumber('0.0'));
+        $this->assertTrue(StringHelpers::hasNumber('123abc'));
+
+        $this->assertFalse(StringHelpers::hasNumber(''));
+        $this->assertFalse(StringHelpers::hasNumber('abc'));
+        $this->assertFalse(StringHelpers::hasNumber('abc123'));
+        $this->assertFalse(StringHelpers::hasNumber('.'));
+        $this->assertFalse(StringHelpers::hasNumber('-.'));
+        $this->assertFalse(StringHelpers::hasNumber('  abc'));
+        $this->assertFalse(StringHelpers::hasNumber('  .'));
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpQueryInterface.php
  *
@@ -104,13 +106,18 @@ interface SnmpQueryInterface
     public function enumStrings(): SnmpQueryInterface;
 
     /**
+     * Apply MIB DISPLAY-HINTs to output values (default is true).
+     * Disabling outputs raw values, for example 793 instead of 79.3 or a hex string instead of a MAC.
+     */
+    public function displayHints(bool $apply = true): SnmpQueryInterface;
+
+    /**
      * Set option(s) for net-snmp command line.
      * Some options may break parsing, but you can manually parse the raw output if needed.
      * This will override other options set such as setting numeric.  Call with no options to reset to default.
      * Try to avoid setting options this way to keep the API generic.
      *
      * @param  SnmpQueryOptions|string[]|string|null  $options
-     * @return $this
      */
     public function options(SnmpQueryOptions|array|string|null $options = []): SnmpQueryInterface;
 
@@ -119,7 +126,6 @@ interface SnmpQueryInterface
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse;
 
@@ -128,7 +134,6 @@ interface SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse;
 
@@ -137,7 +142,6 @@ interface SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse;
 

@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Data\Store;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
@@ -39,9 +40,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 {
     /**
      * Legacy factory method to initialize and create the Datastore(s)
-     *
-     * @param  array  $options
-     * @return Datastore
      */
     public static function init(array $options = []): Datastore
     {
@@ -67,7 +65,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      *
      * @param  DatastoreContract[]  $stores
      */
-    public function __construct(protected array $stores)
+    public function __construct(protected array $stores, private readonly MetricNames $metricNames = new MetricNames)
     {
     }
 
@@ -80,8 +78,6 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Disable a datastore for the rest of this run
-     *
-     * @param  string  $name
      */
     public function disable(string $name): void
     {
@@ -104,7 +100,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      *   rrd_oldname array|string: old rrd filename to rename, will be processed with rrd_name()
      *   rrd_step             int: rrd step, defaults to 300
      *
-     * @param  array  $device
+     * @param  array|Device  $device
      * @param  string  $measurement  Name of this measurement
      * @param  array  $tags  tags for the data (or to control rrdtool)
      * @param  array|mixed  $fields  The data to update in an associative array, the order must be consistent with rrd_def,
@@ -138,6 +134,22 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     public function write(string $measurement, array $fields, array $tags = [], array $meta = []): void
     {
+        $metric = $meta['metric'] ?? null;
+        $legacy = $metric instanceof MetricIdentity ? $this->metricNames->storedAs($metric) : null;
+
+        if ($legacy instanceof \App\Data\TimeSeries\LegacyMetric) {
+            // stored under the names it always had
+            $measurement = $legacy->measurement;
+            $tags = $legacy->tagsOf($metric);
+            unset($meta['metric']);
+
+            if ($rrdName = $legacy->rrdNameOf($metric)) {
+                $meta['rrd_name'] = $rrdName;
+            }
+        } elseif ($metric instanceof MetricIdentity) {
+            $tags = $this->metricNames->tagsOf($metric);
+        }
+
         foreach ($this->stores as $store) {
             $store->write($measurement, $fields, $tags, $meta);
         }
@@ -151,7 +163,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     private function rrdTagFilter(array &$tags): array
     {
-        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag) => str_starts_with($tag, 'rrd_'));
+        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag): bool => str_starts_with($tag, 'rrd_'));
 
         $tags = $filteredTags; // Update the original array with remaining tags
 
@@ -170,11 +182,9 @@ class Datastore implements WriteInterface, DataStorageInterface
 
     /**
      * Get the measurements for all datastores, keyed by datastore name
-     *
-     * @return Collection
      */
     public function getStats(): Collection
     {
-        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store) => [$store->getName() => $store->getStats()]);
+        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store): array => [$store->getName() => $store->getStats()]);
     }
 }

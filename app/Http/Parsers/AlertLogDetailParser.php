@@ -7,7 +7,6 @@ use App\Models\Sensor;
 use App\Models\StateTranslation;
 use Illuminate\Support\Str;
 use LibreNMS\Util\Number;
-use LibreNMS\Util\Url;
 
 /**
  * Alert log detail parser that converts alert details into structured arrays
@@ -20,8 +19,8 @@ class AlertLogDetailParser
     /**
      * Parse alert details into structured array
      *
-     * @param  array  $alert_details
      * @return array{sections: array<int, array{title?: string, items: array<int, array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}>}>}
+     * @param  array<string, mixed>  $alert_details
      */
     public function parse(array $alert_details): array
     {
@@ -62,9 +61,6 @@ class AlertLogDetailParser
     /**
      * Parse a single item using available parsers or fallback
      *
-     * @param  int  $row
-     * @param  array  $alert_detail
-     * @param  string|null  $type
      * @return array{row: int, type?: string, fields: array<int, array{label: string, value: string, url?: string}>}
      */
     private function parseItem(int $row, array $alert_detail, ?string $type = null): array
@@ -119,6 +115,9 @@ class AlertLogDetailParser
     // Entity Parsers
     // ========================================
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseBill(array $detail): void
     {
         if (empty($detail['bill_id'])) {
@@ -128,10 +127,13 @@ class AlertLogDetailParser
         $this->addField(
             'Bill',
             $detail['bill_name'] ?? 'Bill',
-            Url::generate(['page' => 'bill', 'bill_id' => $detail['bill_id']])
+            route('bill.show', $detail['bill_id'])
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parsePort(array $detail): void
     {
         if (empty($detail['port_id'])) {
@@ -143,7 +145,7 @@ class AlertLogDetailParser
         $this->addField(
             'Port',
             $port->getLabel(),
-            Url::portUrl($port)
+            route('device.port', ['device' => $port->device_id, 'port' => $port])
         );
 
         if ($port->ifAlias && $port->ifAlias != $port->ifDescr) {
@@ -155,6 +157,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseSensor(array $detail): void
     {
         if (empty($detail['sensor_id'])) {
@@ -175,13 +180,13 @@ class AlertLogDetailParser
         $this->addField(
             'Sensor',
             $sensor->sensor_descr,
-            Url::sensorUrl($sensor)
+            route('device.health', ['device' => $sensor->device_id, 'metric' => $sensor->sensor_class])
         );
 
         if ($sensor->sensor_class == 'state') {
             $this->addField('State', $value . ' (numerical: ' . $sensor->sensor_current . ')');
         } else {
-            $this->addField('Value', $value . ' (' . $sensor->sensor_class . ')');
+            $this->addField('Value', $value . ' (' . $sensor->classDescr() . ')');
         }
 
         // Add thresholds if any exist
@@ -204,6 +209,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseAccessPoint(array $detail): void
     {
         if (empty($detail['accesspoint_id'])) {
@@ -213,10 +221,13 @@ class AlertLogDetailParser
         $this->addField(
             'Access Point',
             $detail['name'] ?? 'Access Point',
-            Url::deviceUrl($detail['device_id'] ?? 0, ['tab' => 'accesspoints', 'ap' => $detail['accesspoint_id']])
+            route('device.accesspoints.show', ['device' => $detail['device_id'] ?? 0, 'accessPoint' => $detail['accesspoint_id']])
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseService(array $detail): void
     {
         if (empty($detail['service_id'])) {
@@ -231,7 +242,7 @@ class AlertLogDetailParser
         $this->addField(
             'Service',
             $service_name,
-            Url::deviceUrl($detail['device_id'] ?? 0, ['tab' => 'services', 'view' => 'detail'])
+            route('device.services', ['device' => $detail['device_id'] ?? 0, 'view' => 'details'])
         );
 
         $service_host = ! empty($detail['service_ip'])
@@ -253,6 +264,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseBgpPeer(array $detail): void
     {
         if (empty($detail['bgpPeer_id'])) {
@@ -262,7 +276,7 @@ class AlertLogDetailParser
         $this->addField(
             'BGP Peer',
             $detail['bgpPeerIdentifier'] ?? 'BGP Peer',
-            Url::deviceUrl($detail['device_id'] ?? 0, ['tab' => 'routing', 'proto' => 'bgp'])
+            route('device.routing.bgp', ['device' => $detail['device_id'] ?? 0])
         );
 
         if (! empty($detail['bgpPeerDescr'])) {
@@ -278,6 +292,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseMempool(array $detail): void
     {
         if (empty($detail['mempool_id'])) {
@@ -287,7 +304,7 @@ class AlertLogDetailParser
         $this->addField(
             'Memory Pool',
             $detail['mempool_descr'] ?? 'Memory Pool',
-            Url::graphPageUrl('mempool_usage', ['id' => $detail['mempool_id']])
+            route('graphs', ['type' => 'mempool_usage', 'id' => $detail['mempool_id']])
         );
 
         // Build usage statistics
@@ -307,6 +324,9 @@ class AlertLogDetailParser
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $detail
+     */
     private function parseApplication(array $detail): void
     {
         if (empty($detail['app_id'])) {
@@ -318,7 +338,7 @@ class AlertLogDetailParser
         $this->addField(
             'Application',
             $app_type,
-            Url::deviceUrl($detail['device_id'] ?? 0, ['tab' => 'apps', 'app' => $app_type])
+            route('device.apps', ['device' => $detail['device_id'] ?? 0, 'app' => $app_type])
         );
 
         if (! empty($detail['app_status'])) {

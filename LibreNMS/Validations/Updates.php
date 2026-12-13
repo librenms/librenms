@@ -27,10 +27,13 @@
 namespace LibreNMS\Validations;
 
 use App\Facades\LibrenmsConfig;
+use App\Patches\Patch;
+use App\Patches\PatchManager;
 use DateTime;
 use DateTimeZone;
 use Exception;
 use LibreNMS\ComposerHelper;
+use LibreNMS\Util\Binaries;
 use LibreNMS\Util\EnvHelper;
 use LibreNMS\Util\Git;
 use LibreNMS\ValidationResult;
@@ -63,9 +66,9 @@ class Updates extends BaseValidation
         // check if users on master update channel are up to date
         if (LibrenmsConfig::get('update_channel') == 'master') {
             $git = Git::make();
-            if ($git->commitHash() != $git->remoteHash()) {
+            if ($git->commitHash() !== $git->remoteHash()) {
                 if (! $git->commitDate()) {
-                    $process = new Process(['git', 'show', '--quiet', '--pretty=%H|%ct'], base_path());
+                    $process = new Process([resolve(Binaries::class)->path('git'), 'show', '--quiet', '--pretty=%H|%ct'], base_path());
                     $process->run();
                     $error = rtrim($process->getErrorOutput());
 
@@ -86,13 +89,13 @@ class Updates extends BaseValidation
             }
 
             $branch = $git->branch();
-            if ($branch != 'master') {
-                if ($branch == 'php53') {
+            if ($branch !== 'master') {
+                if ($branch === 'php53') {
                     $validator->warn(
                         'You are on the PHP 5.3 support branch, this will prevent automatic updates.',
                         'Update to PHP 5.6.4 or newer (PHP ' . Php::PHP_RECOMMENDED_VERSION . ' recommended) to continue to receive updates.'
                     );
-                } elseif ($branch == 'php56') {
+                } elseif ($branch === 'php56') {
                     $validator->warn(
                         'You are on the PHP 5.6/7.0 support branch, this will prevent automatic updates.',
                         'Update to PHP ' . Php::PHP_MIN_VERSION . ' or newer (PHP ' . Php::PHP_RECOMMENDED_VERSION . ' recommended) to continue to receive updates.'
@@ -108,15 +111,30 @@ class Updates extends BaseValidation
 
         // TODO check update channel stable version
 
+        // test patches are listed separately from other modified files
+        $patches = app(PatchManager::class)->all();
+        $patchedFiles = [];
+        if ($patches) {
+            $result = ValidationResult::warn(
+                'You have pull requests applied for testing, they will prevent automatic updates that change the same files.',
+                'When you are done testing, remove them with: lnms patch:remove'
+            );
+            $result->setList('Pull requests', array_map(fn (Patch $patch): string => $patch->label() . " ($patch->state)", array_values($patches)));
+            $validator->result($result);
+
+            $patchedFiles = array_merge(...array_map(fn (Patch $patch): array => $patch->paths(), array_values($patches)));
+        }
+
         // check for modified files
         $modifiedcmd = 'git -C ' . escapeshellarg($validator->getBaseDir()) . ' diff --name-only --exit-code';
         $validator->execAsUser($modifiedcmd, $cmdoutput, $code);
+        $cmdoutput = array_values(array_diff($cmdoutput ?? [], $patchedFiles));
         if ($code !== 0 && ! empty($cmdoutput)) {
             // Check so it's not only plugins that "pests" the diff
             if (! ($cmdoutput === ['composer.json', 'composer.lock'] && ComposerHelper::getPlugins())) {
                 $result = ValidationResult::warn(
                     'Your local git contains modified files, this could prevent automatic updates.',
-                    'You can fix this with ./scripts/github-remove'
+                    'If you do not need these changes, you can discard them with: lnms patch:remove --reset'
                 );
 
                 $result->setList('Modified Files', $cmdoutput);

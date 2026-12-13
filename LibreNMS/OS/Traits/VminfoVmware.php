@@ -50,10 +50,10 @@ trait VminfoVmware
 
         $vm_info = \SnmpQuery::hideMib()->walk('VMWARE-VMINFO-MIB::vmwVmTable');
 
-        return $vm_info->mapTable(function ($data, $vmwVmVMID) {
+        return $vm_info->mapTable(function ($data, $vmwVmVMID): Vminfo {
             $data['vm_type'] = 'vmware';
             $data['vmwVmVMID'] = $vmwVmVMID;
-            $data['vmwVmState'] = PowerState::STATES[$data['vmwVmState']] ?? PowerState::UNKNOWN;
+            $data['vmwVmState'] = PowerState::parse($data['vmwVmState']);
 
             /*
              * If VMware Tools is not running then don't overwrite the GuestOS with the error

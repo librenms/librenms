@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\Enum\SensorType;
+
 if ($oids = snmp_walk($device, '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.2', '-Osqn')) {
     $oids = trim((string) $oids);
     foreach (explode("\n", $oids) as $data) {
@@ -19,7 +21,7 @@ if ($oids = snmp_walk($device, '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.2', '-Osqn')) {
         [$dataoid,$dataval] = explode(' ', $data);
         $oidparts = explode('.', $dataoid);
         $oididx = $oidparts[count($oidparts) - 1];
-        if ($data and $dataval == '2') {
+        if ($data and $dataval === '2') {
             $value_oid = '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.' . $oididx;
             $descr_oid = '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.5.' . $oididx;
             $value = SnmpQuery::get($value_oid)->value();
@@ -27,7 +29,7 @@ if ($oids = snmp_walk($device, '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.2', '-Osqn')) {
             if (! strstr((string) $descr, 'No') and ! strstr((string) $value, 'No')) {
                 $descr = str_replace('"', '', $descr);
                 $descr = trim($descr);
-                discover_sensor(null, 'fanspeed', $device, $value_oid, $oididx, 'nos', $descr, '1', '1', null, null, '80', '100', $value);
+                discover_sensor(null, SensorType::Fanspeed, $device, $value_oid, $oididx, 'nos', $descr, '1', '1', null, null, '80', '100', $value);
             }
         }
     }

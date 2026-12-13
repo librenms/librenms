@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP-ის გაშვებული ასლის ინფორმაცია',
     'stp_ports' => 'STP-ის პორტები',

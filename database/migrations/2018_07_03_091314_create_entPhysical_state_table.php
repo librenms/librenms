@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('entPhysical_state', function (Blueprint $table) {
+        Schema::create('entPhysical_state', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('device_id');
             $table->string('entPhysicalIndex', 64);
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -143,8 +145,8 @@ class UserControllerTest extends TestCase
 
         $user->refresh();
         $this->assertEquals('Modified Name', $user->realname);
-        $this->assertEquals(1, (int) $user->enabled, 'User should NOT be able to change their own enabled status');
-        $this->assertEquals(1, (int) $user->can_modify_passwd, 'User should NOT be able to change their own password modification permission');
+        $this->assertSame(1, (int) $user->enabled, 'User should NOT be able to change their own enabled status');
+        $this->assertSame(1, (int) $user->can_modify_passwd, 'User should NOT be able to change their own password modification permission');
         $this->assertFalse($user->hasRole('admin'), 'User should NOT be able to assign themselves roles');
     }
 
@@ -186,8 +188,8 @@ class UserControllerTest extends TestCase
         $response->assertRedirect();
 
         $targetUser->refresh();
-        $this->assertEquals(0, (int) $targetUser->enabled);
-        $this->assertEquals(0, (int) $targetUser->can_modify_passwd);
+        $this->assertSame(0, (int) $targetUser->enabled);
+        $this->assertSame(0, (int) $targetUser->can_modify_passwd);
     }
 
     public function testAdminCanUncheckRestrictedFields(): void
@@ -210,8 +212,8 @@ class UserControllerTest extends TestCase
 
         $response->assertRedirect();
         $targetUser->refresh();
-        $this->assertEquals(0, (int) $targetUser->enabled);
-        $this->assertEquals(0, (int) $targetUser->can_modify_passwd);
+        $this->assertSame(0, (int) $targetUser->enabled);
+        $this->assertSame(0, (int) $targetUser->can_modify_passwd);
 
         // To explicitly set them to false.
         $response = $this->actingAs($admin)->put(route('users.update', $targetUser), [
@@ -221,8 +223,8 @@ class UserControllerTest extends TestCase
 
         $response->assertRedirect();
         $targetUser->refresh();
-        $this->assertEquals(0, (int) $targetUser->enabled);
-        $this->assertEquals(0, (int) $targetUser->can_modify_passwd);
+        $this->assertSame(0, (int) $targetUser->enabled);
+        $this->assertSame(0, (int) $targetUser->can_modify_passwd);
     }
 
     public function testAdminWithManagePermissionCanViewUserPermissionsPage(): void

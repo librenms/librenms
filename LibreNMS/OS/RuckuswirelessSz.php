@@ -3,9 +3,14 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use App\Models\EntPhysical;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Discovery\EntityPhysicalDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\OS;
@@ -13,25 +18,25 @@ use LibreNMS\Util\Oid;
 use SnmpQuery;
 
 class RuckuswirelessSz extends OS implements
+    EntityPhysicalDiscovery,
     WirelessClientsDiscovery,
     WirelessApCountDiscovery
 {
     public function discoverOS(Device $device): void
     {
-        $sz = SnmpQuery::get([
-            'RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsSerialNumber.0',
-            'RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0',
-        ]);
+        $sz = $this->getSystemStats();
         $device->serial = $sz->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsSerialNumber.0');
 
-        $system = SnmpQuery::walk('RUCKUS-CTRL-MIB::ruckusCTRLSystemNodeTable')->table(1);
-        $system = $system[$device->serial] ?? Arr::first($system, default: []);
+        $nodes = $this->getNodes();
+        $system = $nodes[$device->serial] ?? Arr::first($nodes, default: []);
 
         $device->hardware = $system['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeModel'] ?? null;
         $device->version = $system['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeVersion'] ?? null;
 
+        // licenses are pooled across all nodes in the cluster
         $ap_count = $sz->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0');
-        $ap_license = $system['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense'] ?? '?';
+        $licenses = array_column($nodes, 'RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense');
+        $ap_license = empty($licenses) ? '?' : array_sum($licenses);
         $device->features = "Licenses: $ap_count/$ap_license";
 
         $ruckuscountry = SnmpQuery::next('RUCKUS-CTRL-MIB::ruckusCtrlZoneCountryCode')->value();
@@ -40,6 +45,9 @@ class RuckuswirelessSz extends OS implements
         }
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         // clients - Discover Per SSID Client Count
@@ -74,35 +82,122 @@ class RuckuswirelessSz extends OS implements
         return $sensors;
     }
 
-    // ap-count - Discover System Connected APs
-
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount(): array
     {
-        $apconnected = SnmpQuery::walk('RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApConnected')->table(1);
-
         $apstatus = [];
-        foreach ($apconnected as $sn => $connect) {
-            if (isset($connect['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApConnected'])) {
+        foreach ($this->getNodes() as $sn => $node) {
+            if (isset($node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApConnected'])) {
                 $oid = '.1.3.6.1.4.1.25053.1.8.1.1.1.1.1.1.19.' . Oid::encodeString($sn);
+                $name = $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeName'] ?? $sn;
                 $apstatus[] = new WirelessSensor(
                     WirelessSensorType::ApCount,
                     $this->getDeviceId(),
                     $oid,
                     'ruckuswireless-sz',
                     "$sn",
-                    'Connected APs',
-                    $connect['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApConnected'],
+                    "Connected APs: $name",
+                    $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApConnected'],
+                );
+            }
+        }
+
+        // ap-count - Discover Connected APs per AP Zone, indexed by zone domain id + zone id (2x 16 byte UUID)
+        $zones = SnmpQuery::numericIndex()->walk([
+            'RUCKUS-CTRL-MIB::ruckusCtrlZoneName',
+            'RUCKUS-CTRL-MIB::ruckusCtrlZoneNumApConnected',
+        ])->valuesByIndex();
+        foreach ($zones as $index => $zone) {
+            if (isset($zone['RUCKUS-CTRL-MIB::ruckusCtrlZoneNumApConnected'])) {
+                $zone_id = vsprintf(str_repeat('%02x', 16), array_slice(explode('.', $index), 16));
+                $apstatus[] = new WirelessSensor(
+                    WirelessSensorType::ApCount,
+                    $this->getDeviceId(),
+                    '.1.3.6.1.4.1.25053.1.8.1.1.1.1.3.1.9.' . $index,
+                    'ruckuswireless-sz',
+                    "zone.$zone_id",
+                    'Connected APs zone: ' . ($zone['RUCKUS-CTRL-MIB::ruckusCtrlZoneName'] ?? $zone_id),
+                    $zone['RUCKUS-CTRL-MIB::ruckusCtrlZoneNumApConnected'],
                 );
             }
         }
 
         // ap-count - Discover System Total APs
-        $total = (int) SnmpQuery::get('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0')->value();
+        $total = (int) $this->getSystemStats()->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0');
         if ($total > 1) {
             $oid = '.1.3.6.1.4.1.25053.1.4.1.1.1.15.1.0'; //RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0
             $apstatus[] = new WirelessSensor(WirelessSensorType::ApCount, $this->getDeviceId(), $oid, 'ruckuswireless-sz', 'total', 'Total APs', $total);
         }
 
         return $apstatus;
+    }
+
+    public function discoverEntityPhysical(): Collection
+    {
+        $inventory = new Collection;
+
+        // sort by serial so the entPhysicalIndex stays stable regardless of walk order
+        $nodes = $this->getNodes();
+        ksort($nodes);
+
+        $index = 1;
+        foreach ($nodes as $sn => $node) {
+            $inventory->push(new EntPhysical([
+                'entPhysicalIndex' => $index++,
+                'entPhysicalDescr' => $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeMgmtIp'] ?? null,
+                'entPhysicalClass' => 'chassis',
+                'entPhysicalName' => $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeName'] ?? $sn,
+                'entPhysicalModelName' => $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeModel'] ?? null,
+                'entPhysicalSerialNum' => $sn,
+                'entPhysicalMfgName' => 'Ruckus Wireless',
+                'entPhysicalSoftwareRev' => $node['RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeVersion'] ?? null,
+            ]));
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * Controller serial and total AP count, shared by os and wireless discovery
+     */
+    private function getSystemStats(): SnmpResponse
+    {
+        return SnmpQuery::cache()->get([
+            'RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsSerialNumber.0',
+            'RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0',
+        ]);
+    }
+
+    /**
+     * Controller nodes in this SmartZone cluster, keyed by node serial
+     */
+    private function getNodes(): array
+    {
+        return SnmpQuery::cache()->walk('RUCKUS-CTRL-MIB::ruckusCTRLSystemNodeTable')->table(1);
+    }
+
+    /**
+     * AP licenses are per node, the cluster total is the sum, remaining is polled from the consumed oid
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        $values = parent::pollSensors($sensors);
+        $licenses = $sensors->where('sensor_class', 'count')->whereIn('sensor_index', ['licenses.total', 'licenses.remaining']);
+
+        if ($licenses->isNotEmpty()) {
+            $total = array_sum(SnmpQuery::walk('RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense')->values());
+
+            foreach ($licenses as $sensor) {
+                if ($sensor->sensor_index === 'licenses.total') {
+                    $values[$sensor->sensor_id] = $total;
+                } elseif (is_numeric($values[$sensor->sensor_id] ?? null)) {
+                    $values[$sensor->sensor_id] = $total - $values[$sensor->sensor_id];
+                }
+            }
+        }
+
+        return $values;
     }
 }

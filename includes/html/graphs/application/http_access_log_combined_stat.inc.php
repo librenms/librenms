@@ -16,7 +16,8 @@ if (! isset($vars['log_stat'])) {
     d_echo('$vars["log_stat"] undef');
 
     return;
-} elseif ($vars['log_stat'] == 'bytes'
+}
+if ($vars['log_stat'] == 'bytes'
           || $vars['log_stat'] == 'bytes_max'
           || $vars['log_stat'] == 'bytes_mean'
           || $vars['log_stat'] == 'bytes_median'
@@ -26,7 +27,8 @@ if (! isset($vars['log_stat'])) {
           || $vars['log_stat'] == 'size'
           || $vars['log_stat'] == 'error_size') {
     $unit_text = $vars['log_stat'] . ' Bytes';
-} else {
+}
+else {
     $unit_text = $vars['log_stat'] . ' Count';
 }
 

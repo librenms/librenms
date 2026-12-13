@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('mibdefs', function (Blueprint $table) {
+        Schema::create('mibdefs', function (Blueprint $table): void {
             $table->string('module');
             $table->string('mib');
             $table->string('object_type');
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -1,8 +1,8 @@
 <?php
 
+use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
-use LibreNMS\Enum\PortAssociationMode;
 use LibreNMS\Enum\Severity;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Debug;
@@ -188,7 +188,6 @@ $shared_oids = [
 ];
 
 $dot3_oids = [
-    'dot3StatsIndex',
     'dot3StatsDuplexStatus',
 ];
 
@@ -212,12 +211,12 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
 } elseif ($device['os'] === 'exalink-fusion') {
     require 'ports/exalink-fusion.inc.php';
 } else {
-    $selected_attrib = DeviceCache::get($device['device_id'] ?? null)->getAttrib('selected_ports');
-    if ($selected_attrib !== null ? $selected_attrib == 'true' : LibrenmsConfig::getOsSetting($device['os'], 'polling.selected_ports')) {
+    $selected_ports = DeviceCache::get($device['device_id'] ?? null)->selectedPortPolling();
+    if ($selected_ports->isEnabled()) {
         $fetched_data_string .= '(Selected ports polling): ';
 
         // remove the deleted and disabled ports and mark them skipped
-        $polled_ports = array_filter($ports, function ($port) use ($ports) {
+        $polled_ports = array_filter($ports, function (array $port) use ($ports): bool {
             $ports[$port['ifIndex']]['skipped'] = true;
 
             return ! ($port['deleted'] || $port['disabled']);
@@ -225,7 +224,7 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
 
         // only try to guess if we should walk base oids if selected_ports is set only globally
         $walk_base = false;
-        if (! LibrenmsConfig::has("os.{$device['os']}.polling.selected_ports") && $selected_attrib === null) {
+        if ($selected_ports->os === null && $selected_ports->device === null) {
             // if less than 5 ports or less than 10% of the total ports are skipped, walk the base oids instead of get
             $polled_port_count = count($polled_ports);
             $total_port_count = count($ports);
@@ -309,9 +308,6 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         }
         if ($device['os'] != 'asa') {
             $fetched_data_string .= 'dot3StatsDuplexStatus ';
-            if (LibrenmsConfig::get('enable_ports_poe') || LibrenmsConfig::get('enable_ports_etherlike')) {
-                $port_stats = snmpwalk_cache_oid($device, 'dot3StatsIndex', $port_stats, 'EtherLike-MIB');
-            }
             $dot3StatsDuplexStatusSnmpFlags = '-OQUs';
             if ($device['os'] == 'bintec-beip-plus') {
                 $dot3StatsDuplexStatusSnmpFlags = '-Cc';
@@ -327,105 +323,15 @@ if (file_exists($os_file)) {
     require $os_file;
 }
 
-if (LibrenmsConfig::get('enable_ports_poe')) {
-    // Code by OS device
-
-    if ($device['os'] == 'ios' || $device['os'] == 'iosxe') {
-        $fetched_data_string .= 'cpeExtPsePortTable ';
-        $port_stats_poe = snmpwalk_cache_oid($device, 'cpeExtPsePortTable', [], 'CISCO-POWER-ETHERNET-EXT-MIB');
-        $port_ent_to_if = snmpwalk_cache_oid($device, 'portIfIndex', [], 'CISCO-STACK-MIB');
-
-        if (! $port_ent_to_if) {
-            $ifTable_ifDescr = snmpwalk_cache_oid($device, 'ifDescr', [], 'IF-MIB');
-            $port_ent_to_if = [];
-            foreach ($ifTable_ifDescr as $if_index => $if_descr) {
-                /*
-                The ...EthernetX/Y/Z SNMP entries on Catalyst 9x00 iosxe
-                are cpeExtStuff.X.Z instead of cpeExtStuff.X.Y.Z
-                We need to ignore the middle subslot number so this is slot.port
-                */
-                if (preg_match('/^[a-z]+ethernet(\d+)\/(\d+)(?:\/(\d+))?$/i', (string) $if_descr['ifDescr'], $matches)) {
-                    $port_ent_to_if[$matches[1] . '.' . ($matches[3] ?? $matches[2])] = ['portIfIndex' => $if_index];
-                }
-            }
-        }
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            //We replace the ENTITY EntIndex by the IfIndex using the portIfIndex table (stored in $port_ent_to_if).
-            //Result is merged into $port_stats
-            if ($port_ent_to_if[$p_index] && $port_ent_to_if[$p_index]['portIfIndex'] && $port_stats[$port_ent_to_if[$p_index]['portIfIndex']]) {
-                $port_stats[$port_ent_to_if[$p_index]['portIfIndex']] += $p_stats;
-            }
-        }
-    } elseif ($device['os'] == 'vrp') {
-        $fetched_data_string .= 'HwPoePortTable ';
-
-        $vrp_poe_oids = [
-            'hwPoePortReferencePower',
-            'hwPoePortMaximumPower',
-            'hwPoePortConsumingPower',
-            'hwPoePortPeakPower',
-            'hwPoePortEnable',
-        ];
-
-        foreach ($vrp_poe_oids as $oid) {
-            $port_stats = snmpwalk_cache_oid($device, $oid, $port_stats, 'HUAWEI-POE-MIB');
-        }
-    } elseif ($device['os'] == 'linksys-ss') {
-        $fetched_data_string .= 'rlPethPsePort ';
-
-        $linksys_poe_oids = [
-            'pethPsePortAdminEnable',
-            'rlPethPsePortPowerLimit',
-            'rlPethPsePortOutputPower',
-        ];
-
-        $port_stats_temp = [];
-        foreach ($linksys_poe_oids as $oid) {
-            $port_stats_temp = snmpwalk_cache_oid($device, $oid, $port_stats_temp, 'LINKSYS-POE-MIB:POWER-ETHERNET-MIB');
-        }
-        foreach ($port_stats_temp as $key => $value) {
-            //remove the group index and only keep the ifIndex
-            [$group_id, $if_id] = explode('.', (string) $key);
-            $port_stats[$if_id] = array_merge($port_stats[$if_id], $value);
-        }
-    } elseif ($device['os'] == 'jetstream') {
-        $fetched_data_string .= 'tpPoePortConfigTable ';
-        $port_stats_poe = snmpwalk_cache_oid($device, 'tpPoePortConfigTable', [], 'TPLINK-POWER-OVER-ETHERNET-MIB');
-        $ifTable_ifDescr = snmpwalk_cache_oid($device, 'ifDescr', [], 'IF-MIB');
-
-        $port_ent_to_if = [];
-        foreach ($ifTable_ifDescr as $if_index => $if_descr) {
-            if (preg_match('/^[a-z]+ethernet \d+\/\d+\/(\d+)$/i', (string) $if_descr['ifDescr'], $matches)) {
-                $port_ent_to_if[$matches[1]] = $if_index;
-            }
-        }
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            $if_id = $port_ent_to_if[$p_index];
-            if (is_array($port_stats[$if_id])) {
-                $port_stats[$if_id] = array_merge($port_stats[$if_id], $p_stats);
-            }
-        }
-    } elseif ($device['os'] == 'ironware') {
-        $fetched_data_string .= 'snAgentPoePortTable ';
-        $port_stats_poe = SnmpQuery::hideMib()->walk('FOUNDRY-POE-MIB::snAgentPoePortTable')->table(1);
-
-        foreach ($port_stats_poe as $p_index => $p_stats) {
-            if (is_array($port_stats[$p_index])) {
-                $port_stats[$p_index] = array_merge($port_stats[$p_index], $p_stats);
-            }
-        }
-    }
-}
-
 if (isset($device['os_group']) && $device['os_group'] == 'cisco' && $device['os'] != 'asa') {
     foreach ($pagp_oids as $oid) {
         $pagp_port_stats = snmpwalk_cache_oid($device, $oid, [], 'CISCO-PAGP-MIB');
     }
     if (count($pagp_port_stats) > 0) {
         foreach ($pagp_port_stats as $p_index => $p_stats) {
-            $port_stats[$p_index]['pagpOperationMode'] = $p_stats['pagpOperationMode'];
+            if (isset($p_stats['pagpOperationMode'])) {
+                $port_stats[$p_index]['pagpOperationMode'] = $p_stats['pagpOperationMode'];
+            }
         }
         foreach ($pagp_extended_oids as $oid) {
             $port_stats = snmpwalk_cache_oid($device, $oid, $port_stats, 'CISCO-PAGP-MIB');
@@ -462,10 +368,7 @@ d_echo($port_stats);
 // The port association configuration allows to choose between association via ifIndex, ifName,
 // or maybe other means in the future. The default port association mode still is ifIndex for
 // compatibility reasons.
-$port_association_mode = LibrenmsConfig::get('default_port_association_mode');
-if ($device['port_association_mode']) {
-    $port_association_mode = PortAssociationMode::getName($device['port_association_mode']);
-}
+$port_association_mode = DeviceCache::get($device['device_id'] ?? null)->polling()->snmp()->portAssociationMode;
 
 $ports_found = [];
 // New interface detection
@@ -637,7 +540,7 @@ foreach ($ports as $port) {
 
         // update ifLastChange. only in the db, not rrd
         if (isset($this_port['ifLastChange']) && is_numeric($this_port['ifLastChange'])) {
-            if ((int) $this_port['ifLastChange'] != (int) $port['ifLastChange']) {
+            if ((int) $this_port['ifLastChange'] !== (int) $port['ifLastChange']) {
                 $port['update']['ifLastChange'] = $this_port['ifLastChange'];
             }
         } elseif ($port['ifLastChange'] != 0) {
@@ -677,7 +580,7 @@ foreach ($ports as $port) {
         foreach ($data_oids as $oid) {
             $current_oid = $this_port[$oid] ?? null;
 
-            if ($oid == 'ifAlias') {
+            if ($oid === 'ifAlias') {
                 $ifAlias_override = DeviceCache::getPrimary()->getAttrib('ifName:' . $port['ifName']);
                 if ($ifAlias_override !== null) {
                     // handle legacy '1' setting, otherwise use value set by override
@@ -687,7 +590,7 @@ foreach ($ports as $port) {
                     $current_oid = $this_port['ifAlias'];
                 }
             }
-            if ($oid == 'ifSpeed') {
+            if ($oid === 'ifSpeed') {
                 $ifSpeed_override = DeviceCache::getPrimary()->getAttrib('ifSpeed:' . $port['ifName']);
                 $current_oid = $ifSpeed_override ?? $current_oid;
             }
@@ -700,7 +603,7 @@ foreach ($ports as $port) {
                 // if the value is different, update it
 
                 // rrdtune if needed
-                if ($oid == 'ifSpeed') {
+                if ($oid === 'ifSpeed') {
                     $port_tune = DeviceCache::getPrimary()->getAttrib('ifName_tune:' . $port['ifName']);
                     $device_tune = DeviceCache::getPrimary()->getAttrib('override_rrdtool_tune');
                     if ($port_tune == 'true' ||
@@ -719,7 +622,7 @@ foreach ($ports as $port) {
                     $port['update'][$oid . '_prev'] = $port[$oid];
                 }
 
-                if ($oid == 'ifSpeed') {
+                if ($oid === 'ifSpeed') {
                     $old = Number::formatSi($port[$oid], 2, 0, 'bps');
                     $new = Number::formatSi($current_oid, 2, 0, 'bps');
                 } else {
@@ -778,6 +681,10 @@ foreach ($ports as $port) {
             foreach ($port_attribs as $attrib) {
                 $attrib_key = 'port_descr_' . $attrib;
                 $attrib_value = $port_ifAlias[$attrib] ?? null;
+                if ($attrib === 'speed') {
+                    // a circuit speed set in the web ui overrides the description
+                    $attrib_value = DeviceCache::getPrimary()->getAttrib('port_descr_speed:' . $port['ifName']) ?? $attrib_value;
+                }
                 if ($attrib_value != $port[$attrib_key]) {
                     $port['update'][$attrib_key] = $attrib_value;
 
@@ -898,8 +805,9 @@ foreach ($ports as $port) {
             $fields['ifInBits_rate'] = $current_port_stats['ifInBits_rate'];
             $fields['ifOutBits_rate'] = $current_port_stats['ifOutBits_rate'];
 
-            if ($tune_port === true) {
-                Rrd::tune('port', $rrdfile, $this_port['ifSpeed']);
+            $tune_limits = $tune_port ? LibreNMS\RRD\PortRrd::tuneLimits((int) $this_port['ifSpeed']) : [];
+            if ($tune_limits !== [] && Rrd::tune($rrdfile, $tune_limits)) {
+                $tune_limits = [];
             }
 
             $tags = [
@@ -911,6 +819,11 @@ foreach ($ports as $port) {
                 'rrd_def' => $rrd_def,
             ];
             app('Datastore')->put($device, 'ports', $tags, $fields);
+
+            // The datastore may have just created the RRD.
+            if ($tune_limits !== []) {
+                Rrd::tune($rrdfile, $tune_limits);
+            }
 
             // End Update IF-MIB
             // Update PAgP
@@ -926,17 +839,7 @@ foreach ($ports as $port) {
                     }
                 }
             }
-
             // End Update PAgP
-            // Do EtherLike-MIB
-            if (LibrenmsConfig::get('enable_ports_etherlike')) {
-                include 'ports/port-etherlike.inc.php';
-            }
-
-            // Do PoE MIBs
-            if (LibrenmsConfig::get('enable_ports_poe')) {
-                include 'ports/port-poe.inc.php';
-            }
 
             if ($device['os'] == 'ios' || $device['os'] == 'iosxe') {
                 include 'ports/cisco-if-extension.inc.php';

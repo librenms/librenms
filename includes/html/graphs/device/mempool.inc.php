@@ -16,7 +16,7 @@ $mempool_classes = [
     'swap' => 5,
     'virtual' => 6,
 ];
-$mempools = DeviceCache::get($device['device_id'])->mempools->sort(function (Mempool $a_weight, Mempool $b_weight) use ($mempool_classes) {
+$mempools = DeviceCache::get($device['device_id'])->mempools->sort(function (Mempool $a_weight, Mempool $b_weight) use ($mempool_classes): int {
     $a_weight = $mempool_classes[$a_weight->mempool_class] ?? 99;
     $b_weight = $mempool_classes[$b_weight->mempool_class] ?? 99;
 
@@ -40,17 +40,17 @@ if (! $swap_present) {
     $graph_params->scale_min = 0;
 }
 
-$colors = \App\Facades\LibrenmsConfig::get('graph_colours.varied');
+$colors = App\Facades\LibrenmsConfig::get('graph_colours.varied');
 $legend_sections = [0 => [], 1 => [], 2 => []];
 $section = 0;
 $free_indexes = [];
 $rrd_options[] = 'COMMENT:                            Min   Max    Cur      \\n';
 
-/** @var \App\Models\Mempool $mempool */
+/** @var Mempool $mempool */
 foreach ($mempools as $index => $mempool) {
     $color = $colors[$index % 8];
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($mempool->mempool_descr, 22);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($mempool->mempool_descr, 22);
     $rrd_filename = Rrd::name($device['hostname'], ['mempool', $mempool->mempool_type, $mempool->mempool_class, $mempool->mempool_index]);
 
     if (Rrd::checkRrdExists($rrd_filename)) {

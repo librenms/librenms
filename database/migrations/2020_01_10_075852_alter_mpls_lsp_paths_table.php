@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('mpls_lsp_paths', function (Blueprint $table) {
+        Schema::table('mpls_lsp_paths', function (Blueprint $table): void {
             $table->unsignedInteger('mplsLspPathOperMetric')->nullable()->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('mpls_lsp_paths', function (Blueprint $table) {
+        Schema::table('mpls_lsp_paths', function (Blueprint $table): void {
             $table->unsignedInteger('mplsLspPathOperMetric')->change();
         });
     }

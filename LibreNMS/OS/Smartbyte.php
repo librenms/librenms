@@ -37,7 +37,7 @@ class Smartbyte extends OS implements TransceiverDiscovery
 {
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('NMS-OPTICAL-MIB::opticalModuleInfoTable')->mapTable(function ($data, $index) {
+        return SnmpQuery::cache()->walk('NMS-OPTICAL-MIB::opticalModuleInfoTable')->mapTable(function ($data, $index): ?Transceiver {
             $ifIndex = $data['NMS-OPTICAL-MIB::opticalPortIndex'];
 
             if (empty($data['NMS-OPTICAL-MIB::opticalTransceiverType'])) {
