@@ -122,6 +122,8 @@ final class ApiV1Test extends DBTestCase
             ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id", $headers)->assertOk()],
             ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$recurring->schedule_id", $headers)->assertOk()],
             ['/maintenance-schedules/{maintenanceSchedule}/devices', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/devices", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/device-groups', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/device-groups", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/locations', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/locations", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {

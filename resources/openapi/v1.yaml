@@ -111,7 +111,7 @@ paths:
         - $ref: '#/components/parameters/FilterOs'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses: &deviceCollectionResponses
+      responses:
         '200':
           description: A page of devices.
           content:
@@ -297,13 +297,13 @@ paths:
         Returns the locations visible to the token's user: every location with the view all
         permission, otherwise locations with a device the user can view and locations without
         devices. Supported filter fields are `id`, `search`, `name`, and `hasFixedCoordinates`.
-      parameters:
+      parameters: &locationCollectionParameters
         - $ref: '#/components/parameters/LocationFields'
         - $ref: '#/components/parameters/LocationSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses:
+      responses: &locationCollectionResponses
         '200':
           description: A page of locations.
           content:
@@ -784,6 +784,30 @@ paths:
         the same sorts and filters as listing devices.
       parameters: *deviceCollectionParameters
       responses: *deviceCollectionResponses
+  /maintenance-schedules/{maintenanceSchedule}/device-groups:
+    parameters:
+      - $ref: '#/components/parameters/MaintenanceScheduleId'
+    get:
+      tags: [Maintenance]
+      operationId: listMaintenanceScheduleDeviceGroups
+      summary: List a maintenance schedule's device groups
+      description: |
+        Returns the device groups added to the schedule that are visible to the token's
+        user. Supports the same sorts and filters as listing device groups.
+      parameters: *deviceGroupCollectionParameters
+      responses: *deviceGroupCollectionResponses
+  /maintenance-schedules/{maintenanceSchedule}/locations:
+    parameters:
+      - $ref: '#/components/parameters/MaintenanceScheduleId'
+    get:
+      tags: [Maintenance]
+      operationId: listMaintenanceScheduleLocations
+      summary: List a maintenance schedule's locations
+      description: |
+        Returns the locations added to the schedule that are visible to the token's
+        user. Supports the same sorts and filters as listing locations.
+      parameters: *locationCollectionParameters
+      responses: *locationCollectionResponses
 components:
   securitySchemes:
     bearerAuth:
@@ -1422,6 +1446,16 @@ components:
           type: object
           properties:
             devices:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            deviceGroups:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            locations:
               type: object
               required: [links]
               properties:

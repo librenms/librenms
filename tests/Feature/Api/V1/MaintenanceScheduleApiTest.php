@@ -7,6 +7,8 @@ namespace LibreNMS\Tests\Feature\Api\V1;
 use App\Facades\LibrenmsConfig;
 use App\Models\AlertSchedule;
 use App\Models\Device;
+use App\Models\DeviceGroup;
+use App\Models\Location;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -260,6 +262,35 @@ final class MaintenanceScheduleApiTest extends DBTestCase
             ->assertJsonPath('data.0.id', (string) $attached->device_id);
     }
 
+    public function testDeviceGroupsAndLocationsRelationships(): void
+    {
+        $schedule = $this->schedule();
+        $group = DeviceGroup::factory()->create();
+        $location = Location::factory()->create();
+        DeviceGroup::factory()->create();
+        Location::factory()->create();
+        $schedule->deviceGroups()->attach($group);
+        $schedule->locations()->attach($location);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->getJson(self::URI . "/$schedule->schedule_id")
+            ->assertOk()
+            ->assertJsonPath('data.relationships.deviceGroups.links.related', route('api.v1.maintenance-schedules.deviceGroups', $schedule->schedule_id))
+            ->assertJsonPath('data.relationships.locations.links.related', route('api.v1.maintenance-schedules.locations', $schedule->schedule_id));
+
+        $this->getJson(self::URI . "/$schedule->schedule_id/device-groups")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.type', 'device-groups')
+            ->assertJsonPath('data.0.id', (string) $group->id);
+
+        $this->getJson(self::URI . "/$schedule->schedule_id/locations")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.type', 'locations')
+            ->assertJsonPath('data.0.id', (string) $location->id);
+    }
+
     public function testDevicesRelationshipOnlyListsAccessibleDevices(): void
     {
         $schedule = $this->schedule();
@@ -346,6 +377,6 @@ final class MaintenanceScheduleApiTest extends DBTestCase
             'recurringEndTime',
             'timezone',
         ], array_keys($data['attributes']));
-        $this->assertSame(['devices'], array_keys($data['relationships']));
+        $this->assertSame(['devices', 'deviceGroups', 'locations'], array_keys($data['relationships']));
     }
 }

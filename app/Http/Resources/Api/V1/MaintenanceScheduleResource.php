@@ -3,16 +3,19 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\AlertSchedule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use LibreNMS\Enum\AlertScheduleStatus;
 use LibreNMS\Enum\MaintenanceBehavior;
 
 /**
- * @mixin \App\Models\AlertSchedule
+ * @mixin AlertSchedule
  */
 class MaintenanceScheduleResource extends JsonApiResource
 {
+    public static string $model = AlertSchedule::class;
+
     private const array STATUSES = [
         'scheduled' => AlertScheduleStatus::SET,
         'active' => AlertScheduleStatus::ACTIVE,
@@ -65,14 +68,14 @@ class MaintenanceScheduleResource extends JsonApiResource
     }
 
     /**
-     * Devices is a to-many relationship, it has a related link but may not be included.
-     *
-     * @return array<string, string>
+     * @return list<Relationship>
      */
-    protected function toRelationshipLinks(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'devices' => route('api.v1.maintenance-schedules.devices', $this->schedule_id),
+            Relationship::toMany('devices', DeviceResource::class),
+            Relationship::toMany('deviceGroups', DeviceGroupResource::class),
+            Relationship::toMany('locations', LocationResource::class),
         ];
     }
 }
