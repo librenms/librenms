@@ -2288,24 +2288,24 @@ function list_bills(Request $request): JsonResponse
         $overuse = '';
 
         if (strtolower((string) $bill['bill_type']) === 'cdr') {
-            $allowed = Number::formatSi($bill['bill_cdr'], 2, 0, '') . 'bps';
+            $allowed = Number::formatSi($bill['bill_allowed'], 2, 0, '') . 'bps';
             $used = Number::formatSi($rate_data['rate_95th'], 2, 0, '') . 'bps';
-            if ($bill['bill_cdr'] > 0) {
-                $percent = Number::calculatePercent($rate_data['rate_95th'], $bill['bill_cdr']);
+            if ($bill['bill_allowed'] > 0) {
+                $percent = Number::calculatePercent($rate_data['rate_95th'], $bill['bill_allowed']);
             } else {
                 $percent = '-';
             }
-            $overuse = $rate_data['rate_95th'] - $bill['bill_cdr'];
+            $overuse = $rate_data['rate_95th'] - $bill['bill_allowed'];
             $overuse = (($overuse <= 0) ? '-' : Number::formatSi($overuse, 2, 0, ''));
         } elseif (strtolower((string) $bill['bill_type']) === 'quota') {
-            $allowed = Billing::formatBytes($bill['bill_quota']);
+            $allowed = Billing::formatBytes($bill['bill_allowed']);
             $used = Billing::formatBytes($rate_data['total_data']);
-            if ($bill['bill_quota'] > 0) {
-                $percent = Number::calculatePercent($rate_data['total_data'], $bill['bill_quota']);
+            if ($bill['bill_allowed'] > 0) {
+                $percent = Number::calculatePercent($rate_data['total_data'], $bill['bill_allowed']);
             } else {
                 $percent = '-';
             }
-            $overuse = $rate_data['total_data'] - $bill['bill_quota'];
+            $overuse = $rate_data['total_data'] - $bill['bill_allowed'];
             $overuse = (($overuse <= 0) ? '-' : Billing::formatBytes($overuse));
         }
         $bill['allowed'] = $allowed;
