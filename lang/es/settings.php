@@ -690,7 +690,7 @@ return [
         ],
         'auth_ldap_userdn' => [
             'description' => 'Use full user DN',
-            'help' => 'Uses a user\'s full DN as the value of the member attribute in a group instead of member: username using the prefix and suffix. (it\'s member: uid=username,ou=groups,dc=domain,dc=com)',
+            'help' => "Uses a user's full DN as the value of the member attribute in a group instead of member: username using the prefix and suffix. (it's member: uid=username,ou=groups,dc=domain,dc=com)",
         ],
         'auth_ldap_userlist_filter' => [
             'description' => 'Custom LDAP User filter',
@@ -1312,27 +1312,27 @@ return [
         ],
         'ignore_mount' => [
             'description' => 'Mountpoints to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of this Mountpoints',
+            'help' => "Don't monitor Disc Usage of this Mountpoints",
         ],
         'ignore_mount_network' => [
             'description' => 'Ignore Network Mountpoints',
-            'help' => 'Don\'t monitor Disc Usage of Network Mountpoints',
+            'help' => "Don't monitor Disc Usage of Network Mountpoints",
         ],
         'ignore_mount_optical' => [
             'description' => 'Ignore Optical Drives',
-            'help' => 'Don\'t monitor Disc Usage of optical Drives',
+            'help' => "Don't monitor Disc Usage of optical Drives",
         ],
         'ignore_mount_removable' => [
             'description' => 'Ignore Removable Drives',
-            'help' => 'Don\'t monitor Disc Usage of removable Devices',
+            'help' => "Don't monitor Disc Usage of removable Devices",
         ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions',
+            'help' => "Don't monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions",
         ],
         'ignore_mount_string' => [
             'description' => 'Mountpoints containing String to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which contains at least one of this Strings',
+            'help' => "Don't monitor Disc Usage of Mountpoints which contains at least one of this Strings",
         ],
         'influxdb' => [
             'db' => [
@@ -1504,19 +1504,19 @@ return [
                 'ca' => [
                     'location' => [
                         'description' => 'SSL Certificate Authority Location',
-                        'help' => 'File or directory path to CA certificate(s) for verifying the broker\'s key.',
+                        'help' => "File or directory path to CA certificate(s) for verifying the broker's key.",
                     ],
                 ],
                 'certificate' => [
                     'location' => [
                         'description' => 'SSL Certificate Location',
-                        'help' => 'Path to client\'s public key (PEM) used for authentication.',
+                        'help' => "Path to client's public key (PEM) used for authentication.",
                     ],
                 ],
                 'key' => [
                     'location' => [
                         'description' => 'SSL Certificate Key Location',
-                        'help' => 'Path to client\'s private key (PEM) used for authentication.',
+                        'help' => "Path to client's private key (PEM) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Certificate Key Password',
@@ -1526,11 +1526,11 @@ return [
                 'keystore' => [
                     'location' => [
                         'description' => 'SSL Keystore Certificate Location',
-                        'help' => 'Path to client\'s keystore (PKCS#12) used for authentication.',
+                        'help' => "Path to client's keystore (PKCS#12) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Keystore Key Password',
-                        'help' => 'Client\'s keystore (PKCS#12) password.',
+                        'help' => "Client's keystore (PKCS#12) password.",
                     ],
                 ],
             ],

@@ -26,7 +26,10 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Device;
+use App\Models\Sensor;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
@@ -45,6 +48,68 @@ class AviatWtm extends OS implements
     WirelessSnrDiscovery,
     WirelessPowerDiscovery
 {
+    public function discoverOS(Device $device): void
+    {
+        parent::discoverOS($device);
+
+        if (empty($device->version)) {
+            $entities = $this->entPhysicalTable()->table(1);
+
+            $fallback = null;
+            foreach ($entities as $entity) {
+                $version = trim((string) ($entity['entPhysicalSoftwareRev'] ?? ''));
+                if ($version === '') {
+                    continue;
+                }
+
+                if (str_ends_with(trim((string) ($entity['entPhysicalName'] ?? '')), '/SPM')) {
+                    $device->version = $version;
+
+                    return;
+                }
+
+                $fallback ??= $version;
+            }
+
+            if ($fallback !== null) {
+                $device->version = $fallback;
+            }
+        }
+    }
+
+    /**
+     * AOS 6.x sets both entPhySensorScale and entPhySensorPrecision for the same scale,
+     * and emits 1000000000 for RFC 3433 overflow sentinel readings.
+     */
+    protected function entitySensor(Sensor $sensor, array $entry): ?Sensor
+    {
+        $rawValue = $entry['entPhySensorValue'] ?? null;
+        if ($rawValue == 1000000000) {
+            return null;
+        }
+
+        $scaleName = $entry['entPhySensorScale'] ?? null;
+        $precision = $entry['entPhySensorPrecision'] ?? null;
+        if ($scaleName !== null && $scaleName !== 'units' && is_numeric($precision) && $precision > 0 && is_numeric($rawValue)) {
+            $scale = self::entitySensorScale($scaleName, 0);
+            if ($scale === null) {
+                return null;
+            }
+
+            [$divisor, $multiplier] = $scale;
+            $current = $rawValue * $multiplier / $divisor;
+            if ($sensor->sensor_class === SensorType::Temperature->value && $current > 200) {
+                return null;
+            }
+
+            $sensor->sensor_divisor = $divisor;
+            $sensor->sensor_multiplier = $multiplier;
+            $sensor->sensor_current = $current;
+        }
+
+        return $sensor;
+    }
+
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
@@ -106,7 +171,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.3.2.1.1.12.$index",
                 'aviat-wtm-carrier-rx-rate',
                 $index,
-                'TX Capacity (' . ($name[$index] ?? '') . ')',
+                'RX Capacity (' . ($name[$index] ?? '') . ')',
                 $data['aviatModemCurCapacityRx'],
                 1000
             );

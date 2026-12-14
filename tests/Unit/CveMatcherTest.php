@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Unit;
 
 use App\ApiClients\NvdApi;
+use App\Facades\LibrenmsConfig;
 use App\Services\Nvd\CveMatcher;
 use LibreNMS\Tests\TestCase;
 use Mockery;
@@ -67,6 +68,30 @@ class CveMatcherTest extends TestCase
 
         $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.1')['cve_count']);
         $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.2')['cve_count']);
+    }
+
+    public function testConfiguredOsCpesMatchTheirNvdVersionCriteria(): void
+    {
+        $cases = [
+            ['iosxr', '7.5.3', ['vendor' => 'cisco', 'product' => 'ios_xr', 'part' => 'o']],
+            ['fortiadc', '7.6.4', ['vendor' => 'fortinet', 'product' => 'fortiadc', 'part' => 'a']],
+        ];
+
+        foreach ($cases as [$os, $version, $expectedCpe]) {
+            $cpe = LibrenmsConfig::getOsSetting($os, 'nvd');
+            $this->assertSame($expectedCpe, $cpe, "Unexpected NVD CPE mapping for {$os}");
+
+            $result = $this->matcher($this->response(
+                [],
+                7.5,
+                criteriaVersion: $version,
+                part: $cpe['part'],
+                vendor: $cpe['vendor'],
+                product: $cpe['product'],
+            ))->summarize($cpe['part'], $cpe['vendor'], $cpe['product'], $version);
+
+            $this->assertSame(1, $result['cve_count'], "NVD version criteria did not match {$os} {$version}");
+        }
     }
 
     public function testDateBoundedEntryDoesNotMatchVersionNumber(): void

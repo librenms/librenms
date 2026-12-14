@@ -72,7 +72,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertSame(
             ['api'],
             array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
-            'The due segment\'s transport should be notified'
+            "The due segment's transport should be notified"
         );
 
         // alerts.alerted is advanced to the active state
@@ -702,7 +702,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $recovery = collect($objs)->first(fn ($obj): bool => (int) $obj['state'] === AlertState::RECOVERED);
         $this->assertNotNull($recovery, 'Per-entity rules send a recovery as each entity clears');
         $this->assertSame($recoveredLog->id, $recovery['uid'], 'Recovery must use the fault RECOVERED log, not a later BETTER log');
-        $this->assertSame($recoveredActiveLog->id, $recovery['id'], 'elapsed/previousLog must be the recovered fault\'s prior incident');
+        $this->assertSame($recoveredActiveLog->id, $recovery['id'], "elapsed/previousLog must be the recovered fault's prior incident");
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The recovered fault must be closed after delivery');
         $keep = AlertFault::query()
             ->where('rule_id', $context['rule']->id)

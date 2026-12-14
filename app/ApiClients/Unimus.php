@@ -195,8 +195,8 @@ class Unimus extends BaseApi
 
         try {
             $response = $this->getClient()->patch("jobs/backup?id=$unimusDeviceId");
-        } catch (ConnectionException $e) {
-            Log::warning('Unimus is not reachable: ' . $e->getMessage());
+        } catch (ConnectionException $connectionException) {
+            Log::warning('Unimus is not reachable: ' . $connectionException->getMessage());
             $this->lastError = 'unreachable';
 
             return false;
@@ -301,8 +301,8 @@ class Unimus extends BaseApi
 
         try {
             return $this->getClient()->get($uri, $query);
-        } catch (ConnectionException $e) {
-            Log::warning('Unimus is not reachable: ' . $e->getMessage());
+        } catch (ConnectionException $connectionException) {
+            Log::warning('Unimus is not reachable: ' . $connectionException->getMessage());
             $this->lastError = 'unreachable';
 
             return null;

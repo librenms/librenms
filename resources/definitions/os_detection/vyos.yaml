@@ -4,6 +4,9 @@ group: unix
 type: network
 ifname: true
 mib_dir: vyos
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

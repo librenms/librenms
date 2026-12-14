@@ -26,7 +26,7 @@ return [
         'arguments' => [
             'search' => 'Sök efter en inställning, matchande konfigurationsnamn eller beskrivning',
         ],
-        'not_found' => 'Inga inställningar hittades som matchar \':search\'',
+        'not_found' => "Inga inställningar hittades som matchar ':search'",
     ],
     'config:set' => [
         'description' => 'Ställ in konfigurationsvärde (eller avaktiverat)',

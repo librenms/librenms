@@ -37,7 +37,7 @@ class Git
 {
     use RuntimeClassCache;
 
-    private string|bool $install_dir;
+    private readonly string|bool $install_dir;
 
     public function __construct(int $cache = 0)
     {
@@ -204,6 +204,9 @@ class Git
         });
     }
 
+    /**
+     * @param  bool[]|string[]  $options
+     */
     private function run(string $command, array $options): Process
     {
         $version_process = new Process(array_merge([resolve(Binaries::class)->path('git'), $command], $options), $this->install_dir);

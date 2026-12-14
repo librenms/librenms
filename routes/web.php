@@ -148,7 +148,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('graph-annotations', GraphAnnotationsController::class)->name('graph.annotations');
     Route::get('graphs/{path?}', GraphsPageController::class)->where('path', '.*')->name('graphs');
     Route::any('inventory', App\Http\Controllers\InventoryController::class)->middleware('saved-filter:inventory')->name('inventory');
-    Route::get('inventory/purge', [App\Http\Controllers\InventoryController::class, 'purge'])->name('inventory.purge');
+    Route::delete('inventory/purge', [App\Http\Controllers\InventoryController::class, 'purge'])->name('inventory.purge');
     Route::get('outages', [OutagesController::class, 'index'])->name('outages');
     Route::get('oxidized', [OxidizedController::class, 'index'])->name('oxidized');
     Route::post('oxidized/search', [OxidizedController::class, 'search'])->name('oxidized.search');

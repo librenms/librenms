@@ -85,9 +85,8 @@ class Location extends BaseModel
      * then call geocoding API to resolve latitude and longitude.
      *
      * @param  string  $hostname
-     * @return bool
      */
-    public function lookupCoordinates($hostname = null)
+    public function lookupCoordinates($hostname = null): bool
     {
         if ($this->location && $this->parseCoordinates()) {
             return true;

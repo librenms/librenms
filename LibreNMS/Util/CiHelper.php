@@ -391,6 +391,7 @@ class CiHelper
      * @param  string  $name  name for status output
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
+     * @param  string[]  $command
      */
     private function execute(string $name, array $command, bool $silence = false, $env = null): int
     {

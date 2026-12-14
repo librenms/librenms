@@ -78,11 +78,11 @@ class GraphViewOptionsTest extends TestCase
         $this->assertFalse($shared->mirror);
         $this->assertSame('stack', $shared->stacking);
         $this->assertSame('graph', $shared->scale, 'left out is the default');
-        $this->assertFalse($shared->range, 'the shading is the viewer\'s');
-        $this->assertSame('linear', $shared->line_style, 'the line style is the viewer\'s');
-        $this->assertSame(['avg'], $shared->columns, 'the legend is the viewer\'s');
-        $this->assertSame([50.0], $shared->hidden_percentiles, 'the legend is the viewer\'s');
-        $this->assertSame(300, $shared->height, 'the size is the viewer\'s');
+        $this->assertFalse($shared->range, "the shading is the viewer's");
+        $this->assertSame('linear', $shared->line_style, "the line style is the viewer's");
+        $this->assertSame(['avg'], $shared->columns, "the legend is the viewer's");
+        $this->assertSame([50.0], $shared->hidden_percentiles, "the legend is the viewer's");
+        $this->assertSame(300, $shared->height, "the size is the viewer's");
     }
 
     public function test_an_address_without_view_options_is_the_graph_as_it_defines(): void

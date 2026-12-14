@@ -215,7 +215,7 @@ class Plugins
         return count(self::$plugins);
     }
 
-    public static function scanNew()
+    public static function scanNew(): int
     {
         $countInstalled = 0;
 
@@ -234,7 +234,7 @@ class Plugins
         return $countInstalled;
     }
 
-    public static function scanRemoved()
+    public static function scanRemoved(): int
     {
         $countRemoved = 0;
 
