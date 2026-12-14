@@ -31,14 +31,10 @@ use App\Models\Device;
 use App\Models\Port;
 use App\Models\Sensor;
 use App\Models\Transceiver;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
-use LibreNMS\Enum\SnmpOidOutput;
-use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\OS;
@@ -100,61 +96,6 @@ class Ifotec extends OS implements OSDiscovery, TransceiverDiscovery
         }
 
         return $transceivers;
-    }
-
-    public function pollSensors(EloquentCollection $sensors): array
-    {
-        $values = parent::pollSensors($sensors);
-
-        $statusOids = [];
-        foreach ($sensors->where('sensor_type', 'ifotecSfp') as $sensor) {
-            $values[$sensor->sensor_id] ??= '';
-
-            $statusOid = $this->powerStatusOid((string) $sensor->sensor_oid);
-            if ($statusOid !== null) {
-                $statusOids[$sensor->sensor_id] = $statusOid;
-            }
-        }
-
-        if (empty($statusOids)) {
-            return $values;
-        }
-
-        $statuses = SnmpQuery::options(new SnmpQueryOptions(
-            oidFormat: SnmpOidOutput::Numeric,
-            numericEnums: true,
-            quickPrint: SnmpQuickPrint::Equals,
-        ))->get(array_values(array_unique($statusOids)))->values();
-
-        foreach ($statusOids as $sensorId => $statusOid) {
-            if (self::isNoData($statuses[$statusOid] ?? null)) {
-                $values[$sensorId] = '';
-            }
-        }
-
-        return $values;
-    }
-
-    private function powerStatusOid(string $sensorOid): ?string
-    {
-        $prefix = '.1.3.6.1.4.1.21362.101.5.1.1.';
-        if (! str_starts_with($sensorOid, $prefix)) {
-            return null;
-        }
-
-        $parts = explode('.', substr($sensorOid, strlen($prefix)));
-        if (count($parts) !== 3) {
-            return null;
-        }
-
-        [$column, $sysIndex, $sfpIndex] = $parts;
-        $statusColumn = match ((int) $column) {
-            10 => 15,
-            16 => 21,
-            default => null,
-        };
-
-        return $statusColumn === null ? null : "$prefix$statusColumn.$sysIndex.$sfpIndex";
     }
 
     /**
