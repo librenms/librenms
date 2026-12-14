@@ -38,6 +38,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Modules\DiscoveryProtocols;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
@@ -61,6 +62,8 @@ final class DiscoveryProtocolsTest extends DBTestCase
         LibrenmsConfig::set('autodiscovery.ospfv3', false);
         LibrenmsConfig::set('discovery.fdb_neighbors', true);
         LibrenmsConfig::set('discovery_by_ip', false);
+        LibrenmsConfig::set('nets', []);
+        LibrenmsConfig::set('autodiscovery.nets-exclude', []);
         LibrenmsConfig::set('autodiscovery.xdp_exclude.sysname_regexp', []);
         LibrenmsConfig::set('autodiscovery.xdp_exclude.sysdesc_regexp', []);
         LibrenmsConfig::set('autodiscovery.cdp_exclude.platform_regexp', []);
@@ -187,13 +190,13 @@ final class DiscoveryProtocolsTest extends DBTestCase
             'device_id' => $this->device->device_id,
             'port_id' => $this->localPort->port_id,
             'mac_address' => $switchCpu->ifPhysAddress,
-            'vlan_id' => 1,
+            'vlan' => 1,
         ]);
         PortsFdb::forceCreate([
             'device_id' => $switch->device_id,
             'port_id' => $switchUplink->port_id,
             'mac_address' => $this->localPort->ifPhysAddress,
-            'vlan_id' => 1,
+            'vlan' => 1,
         ]);
 
         $rockwell = Device::factory()->create([
@@ -232,13 +235,13 @@ final class DiscoveryProtocolsTest extends DBTestCase
             'device_id' => $this->device->device_id,
             'port_id' => $this->localPort->port_id,
             'mac_address' => $switchCpu->ifPhysAddress,
-            'vlan_id' => 1,
+            'vlan' => 1,
         ]);
         PortsFdb::forceCreate([
             'device_id' => $switch->device_id,
             'port_id' => $switchUplink->port_id,
             'mac_address' => $this->localPort->ifPhysAddress,
-            'vlan_id' => 1,
+            'vlan' => 1,
         ]);
 
         (new DiscoveryProtocols)->discover($this->os());
@@ -260,12 +263,13 @@ final class DiscoveryProtocolsTest extends DBTestCase
 
     public function testSingleFdbMacCreatesPingOnlyDeviceAndInferredLink(): void
     {
+        LibrenmsConfig::set('nets', ['203.0.113.0/24']);
         $mac = 'feed00000004';
         PortsFdb::forceCreate([
             'device_id' => $this->device->device_id,
             'port_id' => $this->localPort->port_id,
             'mac_address' => $mac,
-            'vlan_id' => 3478,
+            'vlan' => 3478,
         ]);
         Ipv4Mac::forceCreate([
             'device_id' => $this->device->device_id,
@@ -274,20 +278,31 @@ final class DiscoveryProtocolsTest extends DBTestCase
             'ipv4_address' => '203.0.113.12',
         ]);
 
-        app()->bind(ValidateDeviceAndCreate::class, function ($app, array $parameters): ValidateDeviceAndCreate {
-            $candidate = $parameters['device'];
-            $validator = Mockery::mock(ValidateDeviceAndCreate::class, [$candidate]);
-            $validator->shouldReceive('execute')
-                ->once()
-                ->andReturnUsing(fn (): bool => $candidate->save());
+        app()->bind(ValidateDeviceAndCreate::class, fn (): object => new class
+        {
+            public function execute(Device $device, Collection $pollingMethods): bool
+            {
+                $device->poller_group = $device->poller_group ?: LibrenmsConfig::get('default_poller_group', 0);
+                $device->status_reason = '';
 
-            return $validator;
+                if (! $device->save()) {
+                    return false;
+                }
+
+                foreach ($pollingMethods as $pollingMethod) {
+                    $pollingMethod->device_id = $device->device_id;
+                    $pollingMethod->save();
+                }
+
+                return true;
+            }
         });
 
         (new DiscoveryProtocols)->discover($this->os());
 
         $pingOnlyDevice = Device::where('hostname', '203.0.113.12')->sole();
-        $this->assertTrue($pingOnlyDevice->snmp_disable);
+        $this->assertTrue($pingOnlyDevice->polling()->isEnabled(PollingMethodType::Icmp));
+        $this->assertFalse($pingOnlyDevice->polling()->isEnabled(PollingMethodType::Snmp));
         $this->assertSame('ping', $pingOnlyDevice->os);
 
         $link = $this->device->links()->sole();
@@ -298,6 +313,88 @@ final class DiscoveryProtocolsTest extends DBTestCase
         $this->assertStringContainsString('may be behind an unmanaged bridge', $link->remote_version);
     }
 
+    public function testFdbInferencePreservesLinkToUnknownProtocolNeighbor(): void
+    {
+        $this->localPort->ifPhysAddress = 'feed00000001';
+        $this->localPort->save();
+
+        $switch = Device::factory()->create(['type' => 'network']);
+        $switchCpu = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000002',
+        ]);
+        $switchUplink = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000003',
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $switchCpu->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $switch->device_id,
+            'port_id' => $switchUplink->port_id,
+            'mac_address' => $this->localPort->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+
+        (new DiscoveryProtocols)->discover($this->os(lldp: [
+            $this->neighbor(['sysName' => 'unmanaged-switch.dp.test', 'portId' => 'Gi0/2']),
+        ]));
+
+        $link = $this->device->links()->sole();
+        $this->assertSame('lldp', $link->protocol);
+        $this->assertSame('unmanaged-switch.dp.test', $link->remote_hostname);
+        $this->assertSame(0, $link->remote_device_id);
+    }
+
+    public function testFdbEndpointDoesNotCreateDeviceOutsideConfiguredNets(): void
+    {
+        $this->assertFdbEndpointIsNotCreated(['198.51.100.0/24'], []);
+    }
+
+    public function testFdbEndpointDoesNotCreateDeviceInExcludedNets(): void
+    {
+        $this->assertFdbEndpointIsNotCreated(['203.0.113.0/24'], ['203.0.113.0/24']);
+    }
+
+    /**
+     * @param  list<string>  $nets
+     * @param  list<string>  $excludedNets
+     */
+    private function assertFdbEndpointIsNotCreated(array $nets, array $excludedNets): void
+    {
+        LibrenmsConfig::set('nets', $nets);
+        LibrenmsConfig::set('autodiscovery.nets-exclude', $excludedNets);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'vlan' => 3478,
+        ]);
+        Ipv4Mac::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'ipv4_address' => '203.0.113.12',
+        ]);
+
+        (new DiscoveryProtocols)->discover($this->os());
+
+        $this->assertDatabaseMissing('devices', ['hostname' => '203.0.113.12']);
+        $link = $this->device->links()->sole();
+        $this->assertSame(0, $link->remote_device_id);
+        $this->assertSame('203.0.113.12', $link->remote_hostname);
+    }
+
     public function testMultipleFdbMacsDoNotCreateAnInferredEndpoint(): void
     {
         foreach (['feed00000004', 'feed00000005'] as $mac) {
@@ -305,7 +402,7 @@ final class DiscoveryProtocolsTest extends DBTestCase
                 'device_id' => $this->device->device_id,
                 'port_id' => $this->localPort->port_id,
                 'mac_address' => $mac,
-                'vlan_id' => 3478,
+                'vlan' => 3478,
             ]);
         }
 
