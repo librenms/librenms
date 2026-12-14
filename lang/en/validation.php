@@ -121,6 +121,27 @@ return [
                 'timeout' => 'The RRD file check took too long and was skipped. Run :command to check and fix all rrd files.',
             ],
         ],
+        'configuration' => [
+            'CheckDeprecatedScripts' => [
+                'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
+                'list' => 'Entries',
+                'fix' => 'Replace :script with :command',
+            ],
+            'CheckDeprecatedTransports' => [
+                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
+                'list' => 'Transports',
+                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
+            ],
+            'CheckDeprecatedSettings' => [
+                'warn' => 'Deprecated settings are in use. Support for these settings will be removed in the next release.',
+                'list' => 'Settings',
+                'fix' => 'Move each setting to its replacement, then remove it:',
+                'mail_transport' => 'Mail alert transport',
+                'fix_mail_transport' => 'Create a Mail alert transport (Alerts > Alert Transports) with the recipients you need and map it to your alert rules, then disable the Default Mail transport:',
+                'move_config_php' => 'Set :new in config.php to the value of :old',
+                'remove_config_php' => 'Remove :setting from config.php',
+            ],
+        ],
         'smokeping' => [
             'smokepingdir_absolutepath_rrdcached' => 'Smokeping data directory must sit within the librenms rrd_dir where using rrdcached.  See https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms for instructions on how to fix.',
         ],
