@@ -46,6 +46,7 @@ use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\RemovesMethodData;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
@@ -53,7 +54,7 @@ use LibreNMS\Util\ProgressList;
 use LibreNMS\Util\UserFuncHelper;
 
 /**
- * Sensors of the SNMP, IPMI and unix agent polling methods, each method has its own sensors (poller_type).
+ * Sensors of SNMP and the polling methods with a sensors data source, each method has its own sensors (poller_type).
  * Submodules are sensor classes.
  */
 class Sensors implements Module, RemovesMethodData, SupportsSubmodules
@@ -76,7 +77,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
      */
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
+        return [PollingMethodType::Snmp, ...app(PollingMethodRegistry::class)->providing(SensorsDiscovery::class)];
     }
 
     public function setSubmodules(?array $submodules): void
