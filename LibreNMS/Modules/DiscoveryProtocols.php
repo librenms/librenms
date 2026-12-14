@@ -38,7 +38,7 @@ use App\Models\Link;
 use App\Models\Port;
 use App\Models\PortsFdb;
 use App\Observers\ModuleModelObserver;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder; use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Discovery\Neighbors\Neighbor;
@@ -278,7 +278,7 @@ class DiscoveryProtocols implements Module
             $candidatePorts = Port::query()
                 ->where('device_id', '!=', $device->device_id)
                 ->whereIn('ifPhysAddress', $learnedMacs)
-                ->whereHas('device', fn ($query) => $query->where('type', 'network'))
+                ->whereHas('device', fn (Builder $query): Builder => $query->where('type', 'network'))
                 ->get(['port_id', 'device_id'])
                 ->groupBy('device_id');
             if ($candidatePorts->count() !== 1) {
@@ -349,7 +349,7 @@ class DiscoveryProtocols implements Module
             ->where('mac_address', $mac)
             ->distinct()
             ->pluck('ipv4_address')
-            ->filter(fn ($address): bool => is_string($address) && IP::isValid($address))
+            ->filter(fn (mixed $address): bool => is_string($address) && IP::isValid($address))
             ->unique()
             ->values();
         $ip = $addresses->count() === 1 ? $addresses->first() : null;
