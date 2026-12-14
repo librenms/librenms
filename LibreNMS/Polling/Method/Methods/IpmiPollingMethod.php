@@ -93,7 +93,7 @@ final class IpmiPollingMethod extends PollingMethod
         }
 
         $deviceMethod = $device->pollingMethod(PollingMethodType::Ipmi);
-        if ($deviceMethod !== null && $ipmi->type() !== $config->type) {
+        if ($deviceMethod instanceof DevicePollingMethod && $ipmi->type() !== $config->type) {
             $deviceMethod->settings = [...$deviceMethod->settings ?? [], 'type' => $ipmi->type()];
         }
 
