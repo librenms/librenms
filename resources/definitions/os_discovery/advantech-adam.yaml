@@ -83,9 +83,9 @@ modules:
                     states:
                         - { descr: 'Unknown',        value: 0, generic: 2 }
                         - { descr: 'Digital Output', value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 0 }
-                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
+                        - { descr: 'Pulse Output',   value: 2, generic: 0 }
+                        - { descr: 'LowToHighDelay', value: 3, generic: 0 }
+                        - { descr: 'HighToLowDelay', value: 4, generic: 0 }
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::counterTable
                     value: ADVANTECH-IO-COMMON-MIB::counterModeCode
