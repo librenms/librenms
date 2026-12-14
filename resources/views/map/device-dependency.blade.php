@@ -10,6 +10,9 @@
 @if($group_name)
 &nbsp;<big><b>{{ $group_name }}</b></big>
 @endif
+@if($location_select)
+&nbsp;<select id="location-filter" class="input-sm"></select>
+@endif
 <div class="pull-right">
     <input type="checkbox" class="custom-control-input" id="hideisolated" onChange="updateHighlight(this)" checked>
     <label class="custom-control-label" for="hideisolated">{{ __('Hide Independent Devices') }}</label>
@@ -124,8 +127,15 @@
 @else
         var group = null;
 @endif
+        var location_id = @json($location?->id);
+@if($location_select)
+        if (! location_id) {
+            $("#alert").text(@json(__('Select a location')));
+            return;
+        }
+@endif
 
-        $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", group: group, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
+        $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", group: group, location: location_id, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
             .done(function( data ) {
                 let device_count = Object.keys(data).length;
                 if (device_count === 0) {
@@ -249,6 +259,13 @@
                 $("#alert-row").hide();
             });
     }
+
+@if($location_select)
+    init_select2('#location-filter', 'location', {}, {{ Js::from($location ? ['id' => $location->id, 'text' => $location->location] : null) }}, @json(__('Select a location')));
+    $('#location-filter').on('change', function () {
+        window.location.href = route('maps.devicedependency', {location: this.value || 0});
+    });
+@endif
 
     // initial load pause countdown in case load is long
     $(document).ready(function () {

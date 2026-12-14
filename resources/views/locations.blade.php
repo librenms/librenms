@@ -117,6 +117,9 @@
                             buttons += ' disabled title="{{ __('Location must have devices to show graphs') }}"';
                         }
                         buttons += '><i class="fa fa-area-chart" aria-hidden="true"></i><span class="hidden-sm"> {{ __('Traffic') }}</span></button>';
+                        @if($device_dependencies)
+                        buttons += ' <a class="btn btn-xs btn-default" href="' + route('maps.devicedependency', {location: Number(row.id)}) + '"><i class="fa fa-chain" aria-hidden="true"></i><span class="hidden-sm"> {{ __('Dependencies') }}</span></a>';
+                        @endif
 
                         @can('location.update')
                         var edit = document.createElement('button');

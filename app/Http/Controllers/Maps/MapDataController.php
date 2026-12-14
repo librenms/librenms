@@ -275,6 +275,7 @@ class MapDataController extends Controller
     protected static function deviceList(Request $request)
     {
         $group_id = $request->group;
+        $location_id = $request->integer('location');
         $devices = $request->devices;
         $valid_loc = $request->location_valid;
         $disabled = $request->disabled;
@@ -287,6 +288,10 @@ class MapDataController extends Controller
 
         if ($group_id) {
             $deviceQuery->inDeviceGroup($group_id);
+        }
+
+        if ($location_id) {
+            $deviceQuery->where('location_id', $location_id);
         }
 
         if ($devices) {
@@ -330,32 +335,20 @@ class MapDataController extends Controller
             });
         }
 
-        if (! $group_id) {
-            if ($linkType == 'depends') {
-                return $deviceQuery->with([
-                    'parents' => function ($q) use ($request): void {
-                        $q->hasAccess($request->user());
-                    },
-                    'children' => function ($q) use ($request): void {
-                        $q->hasAccess($request->user());
-                    }, ])
-                ->get();
-            }
-
-            return $deviceQuery->get();
-        }
-
         if ($linkType == 'depends') {
-            return $deviceQuery->with([
-                'parents' => function ($q) use ($request, $group_id): void {
-                    $q->hasAccess($request->user())
-                        ->inDeviceGroup($group_id);
-                },
-                'children' => function ($q) use ($request, $group_id): void {
-                    $q->hasAccess($request->user())
-                        ->inDeviceGroup($group_id);
-                }, ])
-            ->get();
+            $related = function ($q) use ($request, $group_id, $location_id): void {
+                $q->hasAccess($request->user());
+
+                if ($group_id) {
+                    $q->inDeviceGroup($group_id);
+                }
+
+                if ($location_id) {
+                    $q->where('devices.location_id', $location_id);
+                }
+            };
+
+            return $deviceQuery->with(['parents' => $related, 'children' => $related])->get();
         }
 
         return $deviceQuery->get();

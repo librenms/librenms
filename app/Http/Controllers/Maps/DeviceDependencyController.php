@@ -30,6 +30,7 @@ use App\Facades\LibrenmsConfig;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\DeviceGroup;
+use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use LibreNMS\Util\NetworkMapOptions;
@@ -46,11 +47,18 @@ class DeviceDependencyController extends Controller
             ->select(['id', 'name'])
             ->firstWhere('id', $group_id) : null;
 
+        $location_id = $request->integer('location');
+        $location = $location_id ? Location::hasAccess($request->user())
+            ->select(['id', 'location'])
+            ->firstWhere('id', $location_id) : null;
+
         $data = [
             'page_refresh' => LibrenmsConfig::get('page_refresh', 300),
             'group_id' => $deviceGroup?->id,
             'options' => NetworkMapOptions::dependencyMap(),
             'group_name' => $deviceGroup?->name,
+            'location_select' => $request->has('location'),
+            'location' => $location,
             'highlight_style' => [
                 'color' => [
                     'highlight' => [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Facades\LibrenmsConfig;
 use App\Models\Location;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use LibreNMS\Util\Html;
 
 class LocationController extends Controller
@@ -20,6 +21,7 @@ class LocationController extends Controller
                 'tile_url' => LibrenmsConfig::get('leaflet.tile_url', '{s}.tile.openstreetmap.org'),
             ],
             'graph_template' => '',
+            'device_dependencies' => DB::table('device_relationships')->exists(),
         ];
 
         LibrenmsConfig::set('enable_lazy_load', false);

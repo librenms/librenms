@@ -226,6 +226,10 @@
                                     @endforeach
                                 </ul></li>
                         @endif
+                        @if($device_location_dependencies)
+                        <li><a href="{{ route('maps.devicedependency', ['location' => 0]) }}"><i class="fa fa-chain fa-fw fa-lg"
+                                                                            aria-hidden="true"></i> {{ __('Device Location Dependencies') }}</a></li>
+                        @endif
                         @if($links)
                         <li><a href="{{ route('maps.network') }}"><i class="fa fa-sitemap fa-fw fa-lg"
                                                           aria-hidden="true"></i> {{ __('Network') }}</a></li>
