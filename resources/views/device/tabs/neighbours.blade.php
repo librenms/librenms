@@ -29,11 +29,16 @@
                     {{$link->remote_hostname}}
                     <br />{{$link->remote_platform}}
                 @endif
+                @if($link->protocol === 'fdb' && ! $link->remote_port_id)
+                    <br /><small>FDB-inferred endpoint; not necessarily directly connected</small>
+                @endif
                 </td>
                 <td>
                 @if($link->remotePort)
                     <x-port-link :port="$link->remotePort" />
                     <br />{{$link->remotePort->ifAlias}}
+                @elseif($link->protocol === 'fdb' && $link->remote_port)
+                    MAC: {{$link->remote_port}}
                 @else
                     {{$link->remote_port}}
                 @endif
@@ -65,7 +70,17 @@ $.post( '{{ route('maps.getdevicelinks') }}', {device: {{$device->device_id}}, l
 
             network_edges.add(this_edge);
             devices[link['ldev']] = true;
-            devices[link['rdev']] = true;
+            if (link['endpoint']) {
+                network_nodes.add({
+                    id: link['rdev'],
+                    label: link['endpoint']['label'],
+                    title: link['endpoint']['title'],
+                    shape: 'ellipse',
+                    color: {border: '#8a6d3b', background: '#fff8e5'},
+                });
+            } else {
+                devices[link['rdev']] = true;
+            }
         });
 
         $.post( '{{ route('maps.getdevices') }}', {devices: Object.keys(devices)})

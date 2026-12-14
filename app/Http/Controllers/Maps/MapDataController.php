@@ -657,7 +657,34 @@ class MapDataController extends Controller
         $link_types = $request->link_types;
 
         foreach ($link_types as $link_type) {
-            if ($link_type == 'mac') {
+            if ($link_type === 'fdb') {
+                foreach ($this->fdbMapLinks($request) as $link) {
+                    $localPort = $link->port;
+                    $endpointId = $link->remote_device_id
+                        ? (int) $link->remote_device_id
+                        : 'fdb-endpoint-' . $link->id;
+                    $link_list['fdb-' . $link->id] = [
+                        'ldev' => $link->local_device_id,
+                        'rdev' => $endpointId,
+                        'ifnames' => $localPort->ifName . ' <> FDB inferred',
+                        'style' => [
+                            'dashes' => [4, 6],
+                            'width' => $this->linkSpeedWidth($localPort->ifSpeed),
+                            'color' => [
+                                'border' => '#8a6d3b',
+                                'highlight' => '#8a6d3b',
+                                'color' => '#8a6d3b',
+                            ],
+                        ],
+                        'endpoint' => $link->remote_device_id ? null : [
+                            'label' => $link->remote_hostname,
+                            'title' => 'FDB-inferred endpoint; not necessarily directly connected. MAC: ' . $link->remote_port,
+                        ],
+                    ];
+                }
+
+                continue;
+            } elseif ($link_type == 'mac') {
                 $remote_port_attr = 'macLinkedPorts';
             } elseif ($link_type == 'xdp') {
                 $remote_port_attr = 'xdpLinkedPorts';
@@ -744,6 +771,67 @@ class MapDataController extends Controller
         }
 
         return response()->json($link_list);
+    }
+
+    /**
+     * Return persisted FDB-inferred links, including endpoints with no LibreNMS device record.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Link>
+     */
+    private function fdbMapLinks(Request $request): \Illuminate\Database\Eloquent\Collection
+    {
+        $links = Link::hasAccess($request->user())
+            ->with(['device', 'port', 'remoteDevice'])
+            ->where('protocol', 'fdb')
+            ->whereHas('device', function (Builder $query) use ($request): void {
+                if (! is_null($request->disabled)) {
+                    $query->where('disabled', $request->disabled ? '<>' : '=', 0);
+                }
+                if (! is_null($request->disabled_alerts)) {
+                    $query->where('disable_notify', $request->disabled_alerts ? '<>' : '=', 0);
+                }
+                if ($request->group) {
+                    $query->whereIn('device_id', function ($query) use ($request): void {
+                        $query->select('device_id')
+                            ->from('device_group_device')
+                            ->where('device_group_id', $request->group);
+                    });
+                }
+                if (Gate::denies('viewAll', Device::class)) {
+                    $query->whereIntegerInRaw('device_id', \Permissions::devicesForUser($request->user()));
+                }
+            })
+            ->whereHas('port', fn (Builder $query) => $query->where('ifOperStatus', IfOperStatus::Up))
+            ->where(function (Builder $query) use ($request): void {
+                $query->where('remote_device_id', 0)
+                    ->orWhereHas('remoteDevice', function (Builder $query) use ($request): void {
+                        if (! is_null($request->disabled)) {
+                            $query->where('disabled', $request->disabled ? '<>' : '=', 0);
+                        }
+                        if (! is_null($request->disabled_alerts)) {
+                            $query->where('disable_notify', $request->disabled_alerts ? '<>' : '=', 0);
+                        }
+                        if ($request->group) {
+                            $query->whereIn('device_id', function ($query) use ($request): void {
+                                $query->select('device_id')
+                                    ->from('device_group_device')
+                                    ->where('device_group_id', $request->group);
+                            });
+                        }
+                        if (Gate::denies('viewAll', Device::class)) {
+                            $query->whereIntegerInRaw('device_id', \Permissions::devicesForUser($request->user()));
+                        }
+                    });
+            });
+
+        if ($request->device) {
+            $links->where(function (Builder $query) use ($request): void {
+                $query->where('local_device_id', $request->device)
+                    ->orWhere('remote_device_id', $request->device);
+            });
+        }
+
+        return $links->get();
     }
 
     // GET Device Links grouped by geographic locations
