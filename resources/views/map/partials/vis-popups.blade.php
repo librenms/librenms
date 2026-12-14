@@ -160,7 +160,7 @@
                 return;
             }
 
-            const deviceUrl = options.deviceUrl ?? ((nodeId) => route('device.popup', {device: nodeId}));
+            const deviceUrl = options.deviceUrl ?? ((nodeId) => String(nodeId).startsWith('fdb-endpoint-') ? null : route('device.popup', {device: nodeId}));
             const portUrl = options.portUrl ?? (options.ports ? (edgeId) => route('port.popup', {port: String(edgeId).split('.')[0], from: '-1d'}) : null);
 
             network.setOptions({interaction: {hover: true}});
