@@ -157,7 +157,7 @@ final class SnmpPollingMethod extends PollingMethod
         /** @var array<int, int> $ids */
         $ids = (array) LibrenmsConfig::get('snmp.default_credentials', []);
 
-        return Secret::whereIn('secret_type', $deviceMethod->defaultSecretType !== null ? [$deviceMethod->defaultSecretType] : $this->secretTypes())
+        return Secret::whereIn('secret_type', $deviceMethod->defaultSecretType instanceof SecretType ? [$deviceMethod->defaultSecretType] : $this->secretTypes())
             ->whereIn('id', $ids)
             ->get()
             ->sortBy(fn (Secret $secret): int|false => array_search($secret->id, $ids))
