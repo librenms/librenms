@@ -8,6 +8,7 @@ use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\If_\ConsecutiveNullCompareReturnsToNullCoalesceQueueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\Switch_\SingularSwitchToIfRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
@@ -17,6 +18,7 @@ use Rector\CodeQuality\Rector\Ternary\UnnecessaryTernaryExpressionRector;
 use Rector\CodingStyle\Rector\Ternary\TernaryConditionVariableAssignmentRector;
 use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Array_\RemoveDuplicatedArrayKeyRector;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
@@ -38,6 +40,7 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
+use Rector\PHPUnit\PHPUnit90\Rector\MethodCall\AssertRegExpRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromDimFetchAccessRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForArrayDimAssignedObjectRector;
@@ -144,6 +147,7 @@ return RectorConfig::configure()
         AddVoidReturnTypeWhereNoReturnRector::class,
         AssertComparisonToSpecificMethodRector::class,
         AssertEqualsToSameRector::class,
+        AssertRegExpRector::class,
         AssertSameBoolNullToSpecificMethodRector::class,
         BoolReturnTypeFromBooleanConstAndStrictReturnsRector::class,
         BoolReturnTypeFromBooleanConstReturnsRector::class,
@@ -169,6 +173,7 @@ return RectorConfig::configure()
         RemoveArgumentFromDefaultParentCallRector::class,
         RemoveConcatAutocastRector::class,
         RemoveDefaultValueFromAssignedPropertyRector::class,
+        RemoveDuplicatedArrayKeyRector::class,
         RemoveDuplicatedCaseInSwitchRector::class,
         RemoveNextSameValueConditionRector::class,
         RemoveNullArgOnNullDefaultParamRector::class,
@@ -194,6 +199,7 @@ return RectorConfig::configure()
         SimplifyIfElseWithSameContentRector::class,
         SimplifyIfReturnBoolRector::class,
         SimplifyQuoteEscapeRector::class,
+        SingularSwitchToIfRector::class,
         SimplifyUselessVariableRector::class,
         SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
