@@ -53,11 +53,6 @@ foreach ($groups as $group => $group_def) {
     }
 }
 
-$tags = [
-    'name' => $name,
-    'app_id' => $app->app_id,
-];
-
 $metrics = [];
 $app_data = [
     'frontends' => [],
@@ -128,8 +123,18 @@ foreach ($data as $pxname => $services) {
                 $app_data['gated'][$group][$item_rrd] = true;
             }
 
-            $tags['rrd_def'] = $rrd_defs[$group];
-            $tags['rrd_name'] = ['app', $name, $app->app_id, $item_rrd . '_-_' . $group];
+            $tags = [
+                'name' => $name,
+                'app_id' => $app->app_id,
+                'type' => $type,
+                'proxy' => $pxname,
+                'group' => $group,
+                'rrd_def' => $rrd_defs[$group],
+                'rrd_name' => ['app', $name, $app->app_id, $item_rrd . '_-_' . $group],
+            ];
+            if ($type === 'srv' || $type === 'li') {
+                $tags['server'] = $svname;
+            }
             app('Datastore')->put($device, 'app', $tags, $rrd_fields);
 
             if ($group_def['totals'] && ($type === 'fe' || $type === 'be')) {
@@ -202,8 +207,14 @@ foreach ($sums as $group => $type_sums) {
         }
     }
 
-    $tags['rrd_def'] = $total_rrd_defs[$group];
-    $tags['rrd_name'] = ['app', $name, $app->app_id, 'totals_-_' . $group];
+    $tags = [
+        'name' => $name,
+        'app_id' => $app->app_id,
+        'type' => 'totals',
+        'group' => $group,
+        'rrd_def' => $total_rrd_defs[$group],
+        'rrd_name' => ['app', $name, $app->app_id, 'totals_-_' . $group],
+    ];
     app('Datastore')->put($device, 'app', $tags, $total_fields);
 
     foreach ($total_fields as $ds => $value) {
@@ -214,11 +225,17 @@ foreach ($sums as $group => $type_sums) {
 }
 
 // counts of frontends/backends/servers/listeners by state, handy for alerting
-$tags['rrd_def'] = RrdDefinition::make();
+$counts_rrd_def = RrdDefinition::make();
 foreach ($counts as $ds => $value) {
-    $tags['rrd_def']->addDataset($ds, 'GAUGE', 0);
+    $counts_rrd_def->addDataset($ds, 'GAUGE', 0);
 }
-$tags['rrd_name'] = ['app', $name, $app->app_id, 'counts'];
+$tags = [
+    'name' => $name,
+    'app_id' => $app->app_id,
+    'type' => 'counts',
+    'rrd_def' => $counts_rrd_def,
+    'rrd_name' => ['app', $name, $app->app_id, 'counts'],
+];
 app('Datastore')->put($device, 'app', $tags, $counts);
 
 foreach ($counts as $ds => $value) {
