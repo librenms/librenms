@@ -17,6 +17,7 @@ try {
 $haproxy_shared = require base_path('includes/haproxy-shared.inc.php');
 $groups = $haproxy_shared['groups'];
 $no_total = $haproxy_shared['no_total'];
+$rrd_file_name = $haproxy_shared['rrd_file_name'];
 
 // numeric representation of the status string
 $status_codes = [
@@ -130,7 +131,7 @@ foreach ($data as $pxname => $services) {
                 'proxy' => $pxname,
                 'group' => $group,
                 'rrd_def' => $rrd_defs[$group],
-                'rrd_name' => ['app', $name, $app->app_id, $item_rrd . '_-_' . $group],
+                'rrd_name' => ['app', $name, $app->app_id, $rrd_file_name($item_rrd . '_-_' . $group)],
             ];
             if ($type === 'srv' || $type === 'li') {
                 $tags['server'] = $svname;

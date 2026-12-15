@@ -32,7 +32,7 @@ if (($haproxy_graph_def['rrd'] ?? null) == 'counts') {
     $haproxy_rrd .= '_-_' . $haproxy_graph_def['group'];
 }
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $haproxy_rrd]);
+$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $haproxy_shared['rrd_file_name']($haproxy_rrd)]);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($rrd_filename)) {

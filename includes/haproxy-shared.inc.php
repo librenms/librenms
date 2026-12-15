@@ -18,9 +18,19 @@
  * DS names are limited to 19 chars, so the longer ones are shortened.
  * DS names must be unique across all groups, as they are also used for
  * the metric names.
+ *
+ * rrd_file_name maps an RRD name to the one used for the file. HAProxy
+ * allows ':' in names, which Rrd::safeName() would turn into '_', making
+ * 'a:b' and 'a_b' share a file. ',' is kept by safeName() but not allowed
+ * by HAProxy, so ':' becomes ','. The raw name is still used for the gated
+ * keys in the app data.
+ *
+ * Takes the RRD name, such as 'fe_-_web:443_-_core', and returns the name
+ * to pass as the last part of rrd_name, such as 'fe_-_web,443_-_core'.
  */
 
 return [
+    'rrd_file_name' => static fn (string $rrd_name): string => str_replace(':', ',', $rrd_name),
     'groups' => [
         'core' => [
             'types' => ['fe', 'be', 'srv', 'li'],
