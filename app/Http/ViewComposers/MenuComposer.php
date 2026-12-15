@@ -115,8 +115,6 @@ class MenuComposer
         //Maps
         $vars['links'] = Link::exists();
         $vars['device_dependencies'] = DB::table('device_relationships')->exists();
-        $vars['device_group_dependencies'] = $vars['device_groups']->isNotEmpty() && DB::table('device_group_device')->exists();
-        $vars['device_location_dependencies'] = $vars['device_dependencies'] && $user->can('viewAny', Location::class);
 
         $vars['custommaps_groups'] = CustomMap::select(['custom_map_id', 'name', 'menu_group'])
             ->hasAccess($user)->orderBy('name')->toBase()->get()

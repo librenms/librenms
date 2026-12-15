@@ -274,8 +274,10 @@ class MapDataController extends Controller
 
     protected static function deviceList(Request $request)
     {
+        $request->validate(Device::filterValidationRules());
+
         $group_id = $request->group;
-        $location_id = $request->integer('location');
+        $filters = $request->array('filter');
         $devices = $request->devices;
         $valid_loc = $request->location_valid;
         $disabled = $request->disabled;
@@ -290,8 +292,8 @@ class MapDataController extends Controller
             $deviceQuery->inDeviceGroup($group_id);
         }
 
-        if ($location_id) {
-            $deviceQuery->where('location_id', $location_id);
+        if ($filters) {
+            $deviceQuery->applyFilters($filters);
         }
 
         if ($devices) {
@@ -336,15 +338,15 @@ class MapDataController extends Controller
         }
 
         if ($linkType == 'depends') {
-            $related = function ($q) use ($request, $group_id, $location_id): void {
+            $related = function ($q) use ($request, $group_id, $filters): void {
                 $q->hasAccess($request->user());
 
                 if ($group_id) {
                     $q->inDeviceGroup($group_id);
                 }
 
-                if ($location_id) {
-                    $q->where('devices.location_id', $location_id);
+                if ($filters) {
+                    $q->applyFilters($filters);
                 }
             };
 

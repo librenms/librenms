@@ -31,6 +31,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Location;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use LibreNMS\Util\NetworkMapOptions;
@@ -38,27 +39,21 @@ use LibreNMS\Util\NetworkMapOptions;
 class DeviceDependencyController extends Controller
 {
     // Device Dependency Map
-    public function dependencyMap(Request $request): View
+    public function dependencyMap(Request $request): View|RedirectResponse
     {
         $this->authorize('viewAny', Device::class);
 
-        $group_id = $request->integer('group');
-        $deviceGroup = $group_id ? DeviceGroup::hasAccess($request->user())
-            ->select(['id', 'name'])
-            ->firstWhere('id', $group_id) : null;
+        if ($request->has('group')) {
+            return redirect()->route('maps.devicedependency', ['filter' => ['groups.id' => ['eq' => $request->integer('group')]]]);
+        }
 
-        $location_id = $request->integer('location');
-        $location = $location_id ? Location::hasAccess($request->user())
-            ->select(['id', 'location'])
-            ->firstWhere('id', $location_id) : null;
+        $request->validate(Device::filterValidationRules());
 
         $data = [
             'page_refresh' => LibrenmsConfig::get('page_refresh', 300),
-            'group_id' => $deviceGroup?->id,
             'options' => NetworkMapOptions::dependencyMap(),
-            'group_name' => $deviceGroup?->name,
-            'location_select' => $request->has('location'),
-            'location' => $location,
+            'filter' => $request->array('filter'),
+            'filterFields' => $this->filterFields($request),
             'highlight_style' => [
                 'color' => [
                     'highlight' => [
@@ -71,5 +66,40 @@ class DeviceDependencyController extends Controller
         ];
 
         return view('map.device-dependency', $data);
+    }
+
+    /**
+     * @return array<array{key: string, label: string, type: string, endpoint?: string, search?: bool}>
+     */
+    private function filterFields(Request $request): array
+    {
+        $fields = [
+            [
+                'key' => 'search',
+                'label' => __('Search'),
+                'type' => 'text',
+                'search' => true,
+            ],
+        ];
+
+        if ($request->user()->can('viewAny', Location::class)) {
+            $fields[] = [
+                'key' => 'location_id',
+                'label' => __('Location'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.location'),
+            ];
+        }
+
+        if ($request->user()->can('viewAny', DeviceGroup::class)) {
+            $fields[] = [
+                'key' => 'groups.id',
+                'label' => __('device.device_group'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.device-group'),
+            ];
+        }
+
+        return $fields;
     }
 }

@@ -7,6 +7,7 @@ namespace LibreNMS\Tests\Feature\Http;
 use App\Models\Device;
 use App\Models\Location;
 use App\Models\User;
+use App\Models\UserPref;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 
@@ -14,7 +15,7 @@ final class DeviceDependencyMapTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testLocationLimitsDevicesAndDependencies(): void
+    public function testFilterLimitsDevicesAndDependencies(): void
     {
         $site = Location::factory()->create();
         $other = Location::factory()->create();
@@ -24,7 +25,10 @@ final class DeviceDependencyMapTest extends TestCase
         $switch->parents()->attach([$router->device_id, $remote->device_id]);
 
         $data = $this->actingAs(User::factory()->admin()->create(['enabled' => 1]))
-            ->postJson(route('maps.getdevices'), ['link_type' => 'depends', 'location' => $site->id])
+            ->postJson(route('maps.getdevices'), [
+                'link_type' => 'depends',
+                'filter' => ['location_id' => ['eq' => $site->id]],
+            ])
             ->assertOk()
             ->json();
 
@@ -32,14 +36,20 @@ final class DeviceDependencyMapTest extends TestCase
         $this->assertSame([$router->device_id], array_values($data[$switch->device_id]['parents']));
     }
 
-    public function testMapShowsSelectedLocation(): void
+    public function testSavedFilterIsApplied(): void
     {
-        $site = Location::factory()->create(['location' => 'Dependency map test site']);
+        $admin = User::factory()->admin()->create(['enabled' => 1]);
+        UserPref::setPref($admin, 'filters.device-dependency', ['location_id' => ['eq' => '1']]);
 
-        $this->actingAs(User::factory()->admin()->create(['enabled' => 1]))
-            ->get(route('maps.devicedependency', ['location' => $site->id]))
+        $this->actingAs($admin)->get(route('maps.devicedependency'))
             ->assertOk()
-            ->assertSee('id="location-filter"', false)
-            ->assertSee('Dependency map test site');
+            ->assertViewHas('filter', ['location_id' => ['eq' => '1']]);
+    }
+
+    public function testLegacyGroupLinkRedirectsToFilter(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(['enabled' => 1]))
+            ->get(route('maps.devicedependency', ['group' => 5]))
+            ->assertRedirect(route('maps.devicedependency', ['filter' => ['groups.id' => ['eq' => 5]]]));
     }
 }
