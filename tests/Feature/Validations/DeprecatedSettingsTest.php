@@ -16,9 +16,6 @@ final class DeprecatedSettingsTest extends DBTestCase
 
     public function testDisabledWithoutDeprecatedSettings(): void
     {
-        LibrenmsConfig::set('alert.transports.mail', false);
-        LibrenmsConfig::set('alerts.email.enable', false);
-
         $this->assertFalse(new CheckDeprecatedSettings()->enabled());
     }
 
@@ -41,13 +38,13 @@ final class DeprecatedSettingsTest extends DBTestCase
     {
         LibrenmsConfig::persist('oxidized.group', [
             'sysname' => [['regex' => '/^lon-sw/', 'group' => 'london']],
-            'os' => [['match' => 'edgeos', 'value' => 'wireless']],
+            'os' => [['match' => 'edgeos', 'value' => 'café']],
         ]);
         $expected = [
             'sysName' => [['regex' => '/^lon-sw/', 'value' => 'london']],
-            'os' => [['match' => 'edgeos', 'value' => 'wireless']],
+            'os' => [['match' => 'edgeos', 'value' => 'café']],
         ];
-        $json = (string) json_encode($expected, JSON_UNESCAPED_SLASHES);
+        $json = (string) json_encode($expected, JSON_UNESCAPED_SLASHES); // ASCII only, escapeshellarg() can drop other characters
 
         $this->assertSame([
             'Rename oxidized.group to oxidized.maps.group:',
@@ -74,7 +71,7 @@ final class DeprecatedSettingsTest extends DBTestCase
             'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
             '  1. In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
             '    Specified Email: noc@example.com',
-            '  2. Add those transports to the alert operations your alert rules use.',
+            '  2. In Alerts > Operations, add those transports to the operations your alert rules use.',
             '  3. Remove the old settings:',
             '    lnms config:set alert.transports.mail',
             '    lnms config:set alerts.email.enable',
@@ -87,9 +84,8 @@ final class DeprecatedSettingsTest extends DBTestCase
         LibrenmsConfig::persist('alerts.email.enable', true);
 
         $this->assertSame([
-            'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
-            '  Remove the old settings:',
-            '    lnms config:set alerts.email.enable',
+            'Remove the old email alerting settings. They are not sending any emails:',
+            '  lnms config:set alerts.email.enable',
         ], new CheckDeprecatedSettings()->validate()->getFix());
     }
 

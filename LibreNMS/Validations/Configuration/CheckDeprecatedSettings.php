@@ -117,7 +117,7 @@ class CheckDeprecatedSettings implements Validation
             }
         }
 
-        $oldAlerting = array_values(array_filter(self::OLD_ALERTING, $this->usesOldAlerting(...)));
+        $oldAlerting = array_values(array_filter(self::OLD_ALERTING, fn (string $setting): bool => ! empty(LibrenmsConfig::get($setting))));
         if (! empty($oldAlerting)) {
             array_push($items, ...$oldAlerting);
             array_push($fixes, ...$this->oldAlertingHints($oldAlerting));
@@ -131,7 +131,7 @@ class CheckDeprecatedSettings implements Validation
      */
     private function renameHints(string $old, string $new): array
     {
-        $hints = ["lnms config:set $new " . escapeshellarg((string) json_encode($this->replacementValue($old), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))];
+        $hints = ["lnms config:set $new " . escapeshellarg((string) json_encode($this->replacementValue($old), JSON_UNESCAPED_SLASHES))];
 
         // config.php overrides the database
         if (Arr::has($this->configPhp(), $new)) {
@@ -181,29 +181,20 @@ class CheckDeprecatedSettings implements Validation
         return $hints;
     }
 
-    private function usesOldAlerting(string $setting): bool
-    {
-        $value = LibrenmsConfig::get($setting);
-
-        // the default of alert.transports.mail is not a boolean and does not enable it
-        return $setting === 'alert.transports.mail' ? $value === true : ! empty($value);
-    }
-
     /**
      * @param  string[]  $settings
      * @return string[]
      */
     private function oldAlertingHints(array $settings): array
     {
-        $remove = $this->indent($this->indent(array_merge(...array_map($this->removeHints(...), $settings))));
+        $removeHints = array_merge(...array_map($this->removeHints(...), $settings));
         // without alert.transports.mail, the old alerting does not send any emails
-        $contactTypes = in_array('alert.transports.mail', $settings) ? $this->contactTypes() : [];
+        $contactTypes = LibrenmsConfig::get('alert.transports.mail') === true ? $this->contactTypes() : [];
 
         if (empty($contactTypes)) {
             return [
-                $this->trans('mail'),
-                '  ' . $this->trans('mail_remove'),
-                ...$remove,
+                $this->trans('mail_unused'),
+                ...$this->indent($removeHints),
             ];
         }
 
@@ -213,7 +204,7 @@ class CheckDeprecatedSettings implements Validation
             ...$this->indent($this->indent($contactTypes)),
             '  2. ' . $this->trans('mail_operations'),
             '  3. ' . $this->trans('mail_remove'),
-            ...$remove,
+            ...$this->indent($this->indent($removeHints)),
         ];
     }
 
