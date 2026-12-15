@@ -308,7 +308,7 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            return array_all($value, fn ($_, $key): bool => ! (is_string($key) && trim($key) === ''));
+            return array_all($value, fn ($_, $key): bool => ! is_string($key) || trim($key) !== '');
         });
 
         Validator::extend('date_or_relative', function ($attribute, $value, $parameters, $validator) {
