@@ -219,7 +219,7 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         $polled_ports = array_filter($ports, function (array $port) use ($ports): bool {
             $ports[$port['ifIndex']]['skipped'] = true;
 
-            return ! ($port['deleted'] || $port['disabled']);
+            return ! $port['deleted'] && ! $port['disabled'];
         });
 
         // only try to guess if we should walk base oids if selected_ports is set only globally
