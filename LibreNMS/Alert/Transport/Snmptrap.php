@@ -51,21 +51,16 @@ class Snmptrap extends Transport
         $cmd = [$binary];
 
         if ($pdu === 'INFORM') {
-            $cmd[] = '-v';
-            $cmd[] = '2c';
-            $cmd[] = '-Ci';
+            array_push($cmd, '-v', '2c', '-Ci');
         } else {
             // TRAPv2 (default)
-            $cmd[] = '-v';
-            $cmd[] = '2c';
+            array_push($cmd, '-v', '2c');
         }
 
         // Additional MIB search path
-        $cmd[] = '-M';
-        $cmd[] = '+' . $mibdir;
+        array_push($cmd, '-M', '+' . $mibdir);
         // Community string
-        $cmd[] = '-c';
-        $cmd[] = $community;
+        array_push($cmd, '-c', $community);
         // Target: transport:host:port
         $cmd[] = $transport . ':' . $host . ':' . $port;
         // sysUpTime OID (empty string = use agent uptime)

@@ -290,12 +290,10 @@ class Rrdtool implements RrdBackendInterface
         $arguments = [];
         foreach ($limits as $ds => $limit) {
             if (array_key_exists('min', $limit)) {
-                $arguments[] = '--minimum';
-                $arguments[] = $ds . ':' . ($limit['min'] ?? 'U');
+                array_push($arguments, '--minimum', $ds . ':' . ($limit['min'] ?? 'U'));
             }
             if (array_key_exists('max', $limit)) {
-                $arguments[] = '--maximum';
-                $arguments[] = $ds . ':' . ($limit['max'] ?? 'U');
+                array_push($arguments, '--maximum', $ds . ':' . ($limit['max'] ?? 'U'));
             }
         }
 
