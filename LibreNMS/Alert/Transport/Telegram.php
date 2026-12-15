@@ -42,12 +42,12 @@ class Telegram extends Transport
     {
         try {
             return $this->sendAlert($alert_data);
-        } catch (ConnectionException $e) {
+        } catch (ConnectionException $connectionException) {
             // The client exception quotes the request URL, and the bot token is part of that URL.
             throw new AlertTransportDeliveryException(
                 $alert_data,
                 0,
-                str_replace((string) $this->config['telegram-token'], '<redacted>', $e->getMessage())
+                str_replace((string) $this->config['telegram-token'], '<redacted>', $connectionException->getMessage())
             );
         }
     }
