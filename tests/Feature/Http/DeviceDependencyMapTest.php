@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserPref;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
+use Spatie\Permission\Models\Permission;
 
 final class DeviceDependencyMapTest extends TestCase
 {
@@ -63,6 +64,18 @@ final class DeviceDependencyMapTest extends TestCase
         $this->actingAs($admin)->get(route('maps.devicedependency'))
             ->assertOk()
             ->assertViewHas('filter', ['location_id' => ['eq' => '1']]);
+    }
+
+    public function testSavedFilterForHiddenFieldIsDropped(): void
+    {
+        Permission::findOrCreate('device.viewAll');
+        $user = User::factory()->create(['enabled' => 1]);
+        $user->givePermissionTo('device.viewAll');
+        UserPref::setPref($user, 'filters.device-dependency', ['location_id' => ['eq' => '1'], 'search' => ['eq' => 'sw']]);
+
+        $this->actingAs($user)->get(route('maps.devicedependency'))
+            ->assertOk()
+            ->assertViewHas('filter', ['search' => ['eq' => 'sw']]);
     }
 
     public function testLegacyGroupLinkRedirectsToFilter(): void

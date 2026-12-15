@@ -48,12 +48,13 @@ class DeviceDependencyController extends Controller
         }
 
         $request->validate(Device::filterValidationRules());
+        $filterFields = $this->filterFields($request);
 
         $data = [
             'page_refresh' => LibrenmsConfig::get('page_refresh', 300),
             'options' => NetworkMapOptions::dependencyMap(),
-            'filter' => $request->array('filter'),
-            'filterFields' => $this->filterFields($request),
+            'filter' => array_intersect_key($request->array('filter'), array_flip(array_column($filterFields, 'key'))),
+            'filterFields' => $filterFields,
             'highlight_style' => [
                 'color' => [
                     'highlight' => [
