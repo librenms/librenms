@@ -181,23 +181,23 @@ return [
             ],
             'admins' => [
                 'description' => 'Issue alerts to admins (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Use a Mail alert transport with Contact Type "Role" set to Admin instead.',
             ],
             'default_copy' => [
                 'description' => 'Copy all email alerts to default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_if_none' => [
                 'description' => 'cannot set in webui? (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_mail' => [
                 'description' => 'Default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_only' => [
                 'description' => 'Send alerts to default contact only (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". When enabled, the other contact settings are ignored. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'disable' => [
                 'description' => 'Disable alerting',
@@ -209,11 +209,11 @@ return [
             ],
             'fixed-contacts' => [
                 'description' => 'Disable contact changes for active alerts',
-                'help' => 'If enabled, changes to sysContact or user emails do not apply while an alert is active',
+                'help' => 'Only used by "Enable email alerting". If enabled, changes to sysContact or user emails do not apply while an alert is active. Mail alert transports always use the current contacts.',
             ],
             'globals' => [
                 'description' => 'Issue alerts to read only users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Also includes admins. Use Mail alert transports with Contact Type "Role" set to Global Read and Admin instead.',
             ],
             'scheduled_maintenance_default_behavior' => [
                 'description' => 'Default behavior for scheduled maintenance',
@@ -226,12 +226,12 @@ return [
             ],
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Use a Mail alert transport with Contact Type "Device sysContact" instead.',
             ],
             'transports' => [
                 'mail' => [
-                    'description' => 'Enable email alerting',
-                    'help' => 'Mail alerting transport',
+                    'description' => 'Enable email alerting (deprecated)',
+                    'help' => 'Not needed for Mail alert transports. Sends an extra email to the deprecated contacts in General Alert Settings. Use Mail alert transports and choose the recipients with Contact Type instead.',
                 ],
             ],
             'tolerance_window' => [
@@ -240,7 +240,7 @@ return [
             ],
             'users' => [
                 'description' => 'Issue alerts to normal users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Only used by "Enable email alerting". Sends to users with access to the device, port or bill. Use a Mail alert transport with Contact Type "Owner(s)" instead.',
             ],
         ],
         'alert_log_purge' => [
@@ -925,7 +925,7 @@ return [
         ],
         'email_attach_graphs' => [
             'description' => 'Attach graph images',
-            'help' => 'Generates a graph when an alert occurs and embeds it in the email.',
+            'help' => 'Generates a graph when an alert occurs and embeds it in the email. The Include Graphs option of a Mail alert transport overrides this.',
         ],
         'email_backend' => [
             'description' => 'How to deliver mail',

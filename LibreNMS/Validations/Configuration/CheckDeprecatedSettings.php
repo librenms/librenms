@@ -58,6 +58,7 @@ class CheckDeprecatedSettings implements Validation
 
     /** @var string[] settings of the old alerting system, replaced by alert transports */
     public const array OLD_ALERTING = [
+        'alert.transports.mail',
         'alerts.email.enable',
         'alerts.email.default',
         'alerts.email.default_only',
@@ -116,19 +117,10 @@ class CheckDeprecatedSettings implements Validation
             }
         }
 
-        if (LibrenmsConfig::get('alert.transports.mail') === true) {
-            $items[] = 'alert.transports.mail';
-            $fixes[] = $this->trans('step_mail');
-            $fixes[] = '  ' . $this->trans('step_mail_recipients');
-            array_push($fixes, ...$this->indent($this->removeHints('alert.transports.mail')));
-        }
-
-        foreach (self::OLD_ALERTING as $setting) {
-            if (! empty(LibrenmsConfig::get($setting))) {
-                $items[] = $setting;
-                $fixes[] = $this->trans('step_old_alerting', ['setting' => $setting]);
-                array_push($fixes, ...$this->indent($this->removeHints($setting)));
-            }
+        $oldAlerting = array_values(array_filter(self::OLD_ALERTING, $this->usesOldAlerting(...)));
+        if (! empty($oldAlerting)) {
+            array_push($items, ...$oldAlerting);
+            array_push($fixes, ...$this->oldAlertingHints($oldAlerting));
         }
 
         return $this->found = ['items' => $items, 'fixes' => $fixes];
@@ -187,6 +179,80 @@ class CheckDeprecatedSettings implements Validation
         }
 
         return $hints;
+    }
+
+    private function usesOldAlerting(string $setting): bool
+    {
+        $value = LibrenmsConfig::get($setting);
+
+        // the default of alert.transports.mail is not a boolean and does not enable it
+        return $setting === 'alert.transports.mail' ? $value === true : ! empty($value);
+    }
+
+    /**
+     * @param  string[]  $settings
+     * @return string[]
+     */
+    private function oldAlertingHints(array $settings): array
+    {
+        $remove = $this->indent($this->indent(array_merge(...array_map($this->removeHints(...), $settings))));
+        // without alert.transports.mail, the old alerting does not send any emails
+        $contactTypes = in_array('alert.transports.mail', $settings) ? $this->contactTypes() : [];
+
+        if (empty($contactTypes)) {
+            return [
+                $this->trans('mail'),
+                '  ' . $this->trans('mail_remove'),
+                ...$remove,
+            ];
+        }
+
+        return [
+            $this->trans('mail'),
+            '  1. ' . $this->trans('mail_transports'),
+            ...$this->indent($this->indent($contactTypes)),
+            '  2. ' . $this->trans('mail_operations'),
+            '  3. ' . $this->trans('mail_remove'),
+            ...$remove,
+        ];
+    }
+
+    /**
+     * The Mail alert transport contact types with the same recipients as AlertUtil::getContacts()
+     *
+     * @return string[]
+     */
+    private function contactTypes(): array
+    {
+        $contactTypes = [];
+        $defaultOnly = LibrenmsConfig::get('alert.default_only') === true || LibrenmsConfig::get('alerts.email.default_only') === true;
+        $defaultMail = LibrenmsConfig::get('alert.default_mail');
+
+        if ($defaultMail && ($defaultOnly || LibrenmsConfig::get('alert.default_copy') || LibrenmsConfig::get('alert.default_if_none'))) {
+            $contactTypes[] = "Specified Email: $defaultMail";
+        }
+
+        if ($defaultOnly) {
+            return $contactTypes;
+        }
+
+        if (LibrenmsConfig::get('alert.syscontact')) {
+            $contactTypes[] = 'Device sysContact';
+        }
+
+        if (LibrenmsConfig::get('alert.users')) {
+            $contactTypes[] = 'Owner(s)';
+        }
+
+        if (LibrenmsConfig::get('alert.globals') || LibrenmsConfig::get('alert.admins')) {
+            $contactTypes[] = 'Role: Admin';
+        }
+
+        if (LibrenmsConfig::get('alert.globals')) {
+            $contactTypes[] = 'Role: Global Read';
+        }
+
+        return $contactTypes;
     }
 
     /**

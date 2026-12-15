@@ -60,14 +60,37 @@ final class DeprecatedSettingsTest extends DBTestCase
         $this->assertEquals($expected, LibrenmsConfig::get('oxidized.maps.group'));
     }
 
-    public function testDefaultMailTransport(): void
+    public function testOldEmailAlertingIsOneMessage(): void
     {
-        LibrenmsConfig::set('alert.transports.mail', true);
+        LibrenmsConfig::persist('alert.transports.mail', true);
+        LibrenmsConfig::persist('alerts.email.enable', true);
+        LibrenmsConfig::set('alert.default_only', true);
+        LibrenmsConfig::set('alert.default_mail', 'noc@example.com');
 
         $result = new CheckDeprecatedSettings()->validate();
 
-        $this->assertSame(['alert.transports.mail'], $result->getList());
-        $this->assertContains("  Remove \$config['alert']['transports']['mail'] from config.php", $result->getFix());
+        $this->assertSame(['alert.transports.mail', 'alerts.email.enable'], $result->getList());
+        $this->assertSame([
+            'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
+            '  1. In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
+            '    Specified Email: noc@example.com',
+            '  2. Add those transports to the alert operations your alert rules use.',
+            '  3. Remove the old settings:',
+            '    lnms config:set alert.transports.mail',
+            '    lnms config:set alerts.email.enable',
+        ], $result->getFix());
+    }
+
+    public function testOldEmailAlertingWithoutRecipientsIsOnlyRemoved(): void
+    {
+        LibrenmsConfig::set('alert.transports.mail', false);
+        LibrenmsConfig::persist('alerts.email.enable', true);
+
+        $this->assertSame([
+            'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
+            '  Remove the old settings:',
+            '    lnms config:set alerts.email.enable',
+        ], new CheckDeprecatedSettings()->validate()->getFix());
     }
 
     public function testOldAlertingAndDeviceDisplaySettings(): void
@@ -79,16 +102,23 @@ final class DeprecatedSettingsTest extends DBTestCase
         $this->assertSame(['force_hostname_to_sysname', 'alerts.email.default'], new CheckDeprecatedSettings()->validate()->getList());
     }
 
-    public function testMailRecipientsAreMovedBeforeOldAlertingSettingsAreRemoved(): void
+    public function testMailTransportsForEachEnabledContact(): void
     {
         LibrenmsConfig::set('alert.transports.mail', true);
-        LibrenmsConfig::set('alerts.email.default', 'noc@example.com');
+        LibrenmsConfig::set('alert.default_only', false);
+        LibrenmsConfig::set('alert.default_mail', 'noc@example.com');
+        LibrenmsConfig::set('alert.default_copy', true);
+        LibrenmsConfig::set('alert.syscontact', true);
+        LibrenmsConfig::set('alert.users', true);
+        LibrenmsConfig::set('alert.admins', false);
+        LibrenmsConfig::set('alert.globals', true);
 
-        $fix = new CheckDeprecatedSettings()->validate()->getFix();
-
-        $this->assertLessThan(
-            array_search("  Remove \$config['alerts']['email']['default'] from config.php", $fix, true),
-            array_search('  ' . trans('validation.validations.configuration.CheckDeprecatedSettings.step_mail_recipients'), $fix, true),
-        );
+        $this->assertSame([
+            '    Specified Email: noc@example.com',
+            '    Device sysContact',
+            '    Owner(s)',
+            '    Role: Admin',
+            '    Role: Global Read',
+        ], array_slice(new CheckDeprecatedSettings()->validate()->getFix(), 2, 5));
     }
 }
