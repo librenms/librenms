@@ -102,7 +102,7 @@ final class KudosityTest extends TestCase
 
         $this->expectException(AlertTransportDeliveryException::class);
         $this->expectExceptionCode(401);
-        $this->expectExceptionMessage('Unauthorized');
+        $this->expectExceptionMessageIsOrContains('Unauthorized');
 
         $this->transport('61400000001')->deliverAlert(AlertData::testData($mock_device));
     }
@@ -122,11 +122,33 @@ final class KudosityTest extends TestCase
             $this->transport("61400000001\n61400000002")->deliverAlert(AlertData::testData($mock_device));
             $this->fail('Expected AlertTransportDeliveryException');
         } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
-            $this->assertStringContainsString('61400000001: Invalid recipient', $alertTransportDeliveryException->getMessage());
+            $this->assertStringContainsString('61400000001: HTTP 400 Invalid recipient', $alertTransportDeliveryException->getMessage());
             $this->assertStringNotContainsString('61400000002', $alertTransportDeliveryException->getMessage());
         }
 
         Http::assertSentCount(2);
+    }
+
+    public function testConnectionFailureStillSendsToEveryRecipient(): void
+    {
+        Http::fake([
+            'api.transmitmessage.com/*' => Http::sequence()
+                ->pushFailedConnection('Connection timed out')
+                ->push(['id' => 'test-message-id'], 201),
+        ]);
+
+        /** @var Device $mock_device */
+        $mock_device = Device::factory()->make();
+
+        try {
+            $this->transport("61400000001\n61400000002")->deliverAlert(AlertData::testData($mock_device));
+            $this->fail('Expected AlertTransportDeliveryException');
+        } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
+            $this->assertStringContainsString('61400000001: connection failed', $alertTransportDeliveryException->getMessage());
+            $this->assertStringNotContainsString('61400000002', $alertTransportDeliveryException->getMessage());
+        }
+
+        Http::assertSent(fn (Request $request): bool => $request['recipient'] === '61400000002');
     }
 
     public function testFallsBackToMessageWhenTitleIsEmpty(): void

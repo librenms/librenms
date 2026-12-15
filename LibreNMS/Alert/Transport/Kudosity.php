@@ -24,6 +24,7 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use Illuminate\Http\Client\ConnectionException;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
 use LibreNMS\Util\Http;
@@ -33,6 +34,11 @@ class Kudosity extends Transport
     private const string API_URL = 'https://api.transmitmessage.com/v2/sms';
 
     /**
+     * Send the alert as one SMS per recipient. POST /v2/sms takes a single
+     * recipient, so every recipient is tried and failures are reported together.
+     * The SMS carries the alert title, like the Clickatell, SignalWire and
+     * SMSEagle transports, and falls back to the body when the title is empty.
+     *
      * @param  array<string, mixed>  $alert_data
      */
     public function deliverAlert(array $alert_data): bool
@@ -55,14 +61,13 @@ class Kudosity extends Transport
             throw new AlertTransportDeliveryException($alert_data, 0, 'No recipient number configured', $alert_data['msg']);
         }
 
-        // SMS gets the short alert title (as Clickatell, SignalWire and SMSEagle do), not the multi-line template body
-        $message = trim((string) ($alert_data['title'] ?? '')) ?: (string) $alert_data['msg'];
+        $title = trim((string) ($alert_data['title'] ?? ''));
+        $message = $title !== '' ? $title : (string) $alert_data['msg'];
 
         $errors = [];
         $status = 0;
         $data = [];
 
-        // POST /v2/sms takes one recipient per request
         foreach ($recipients as $recipient) {
             $data = [
                 'recipient' => $recipient,
@@ -70,15 +75,21 @@ class Kudosity extends Transport
                 'message' => $message,
             ];
 
-            $res = Http::client()
-                ->withHeaders(['x-api-key' => $this->config['kudosity-api-key']])
-                ->acceptJson()
-                ->post(self::API_URL, $data);
+            try {
+                $res = Http::client()
+                    ->withHeaders(['x-api-key' => $this->config['kudosity-api-key']])
+                    ->acceptJson()
+                    ->post(self::API_URL, $data);
+            } catch (ConnectionException $connectionException) {
+                $errors[] = "$recipient: connection failed: " . $connectionException->getMessage();
+
+                continue;
+            }
 
             if (! $res->successful()) {
                 $status = $res->status();
                 $error = $res->json('status');
-                $errors[] = "$recipient: " . (is_string($error) ? $error : $res->body());
+                $errors[] = "$recipient: HTTP $status " . (is_string($error) ? $error : $res->body());
             }
         }
 
