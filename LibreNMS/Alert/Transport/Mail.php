@@ -122,8 +122,8 @@ class Mail extends Transport
             ],
             'validation' => [
                 'mail-contact' => 'required|in:email,sysContact,owners,role',
-                'email' => 'required_if:mail-contact,email|prohibited_unless:mail-contact,email|email',
-                'role' => 'required_if:mail-contact,role|prohibited_unless:mail-contact,role|exists:roles,name',
+                'email' => 'exclude_unless:mail-contact,email|required|email',
+                'role' => 'exclude_unless:mail-contact,role|required|exists:roles,name',
             ],
         ];
     }

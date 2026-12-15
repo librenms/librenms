@@ -137,9 +137,6 @@ class AlertTransportController extends Controller
 
         $template = Transport::getClass($validated['type'])::configTemplate();
         $input = $request->input('config', []);
-        if ($validated['type'] === 'mail' && ($input['mail-contact'] ?? null) !== 'role' && in_array($input['role'] ?? null, [null, ''], true)) {
-            unset($input['role']);
-        }
         Validator::make($input, $template['validation'] ?? [])->validate();
 
         $config = [];

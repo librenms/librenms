@@ -143,6 +143,47 @@ final class AlertTransportControllerTest extends TestCase
         ], $transport->transport_config);
     }
 
+    #[TestWith(['role', '', 'admin'])]
+    #[TestWith(['role', 'old@example.com', 'admin'])]
+    #[TestWith(['owners', '', ''])]
+    #[TestWith(['sysContact', '', ''])]
+    public function testStoreIgnoresEmailForOtherContactTypes(string $contact, string $email, string $role): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), [
+                'name' => 'Contact Mail',
+                'type' => 'mail',
+                'is_default' => false,
+                'config' => [
+                    'mail-contact' => $contact,
+                    'email' => $email,
+                    'role' => $role,
+                    'bcc' => false,
+                    'attach-graph' => true,
+                ],
+            ])
+            ->assertCreated();
+
+        $transport = AlertTransport::where('transport_name', 'Contact Mail')->sole();
+        $this->assertSame($contact, $transport->transport_config['mail-contact']);
+        $this->assertSame($role ?: null, $transport->transport_config['role']);
+    }
+
+    public function testStoreRequiresEmailForEmailContact(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), [
+                'name' => 'Missing Email',
+                'type' => 'mail',
+                'config' => ['mail-contact' => 'email', 'email' => '', 'role' => ''],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email')
+            ->assertJsonMissingValidationErrors('role');
+
+        $this->assertDatabaseMissing('alert_transports', ['transport_name' => 'Missing Email']);
+    }
+
     #[TestWith([null])]
     #[TestWith([''])]
     #[TestWith(['nonexistent-alert-role'])]
