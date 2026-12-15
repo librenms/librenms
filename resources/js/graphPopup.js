@@ -44,11 +44,13 @@ function renderPopupContent(container, config) {
     for (const from of PERIODS) {
         const a = document.createElement('a');
         a.className = 'tw:inline-block';
-        a.href = window.route('graphs', cleanParams({
-            type: config.type,
-            from,
-            ...linkBaseVars,
-        }));
+        a.href = window.route('graphs', {
+            _query: cleanParams({
+                type: config.type,
+                from,
+                ...linkBaseVars,
+            }),
+        });
 
         const img = document.createElement('img');
         img.className = 'graph-image';
@@ -56,15 +58,17 @@ function renderPopupContent(container, config) {
         img.height = GRAPH_HEIGHT;
         img.loading = 'lazy';
         img.alt = config.type;
-        img.src = window.route('graph', cleanParams({
-            type: config.type,
-            legend,
-            absolute_size: 0,
-            width: GRAPH_WIDTH,
-            height: GRAPH_HEIGHT,
-            from,
-            ...baseVars,
-        }));
+        img.src = window.route('graph', {
+            _query: cleanParams({
+                type: config.type,
+                legend,
+                absolute_size: 0,
+                width: GRAPH_WIDTH,
+                height: GRAPH_HEIGHT,
+                from,
+                ...baseVars,
+            }),
+        });
 
         a.appendChild(img);
         gridEl.appendChild(a);
