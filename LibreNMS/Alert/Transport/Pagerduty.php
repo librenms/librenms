@@ -111,7 +111,7 @@ class Pagerduty extends Transport
                 ],
             ],
             'validation' => [
-                'region' => 'in:EU,US,CUSTOM',
+                'region' => 'required|in:EU,US,CUSTOM',
                 'custom-url' => 'exclude_unless:region,CUSTOM|required|url',
             ],
         ];

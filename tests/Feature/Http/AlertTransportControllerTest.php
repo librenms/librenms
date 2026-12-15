@@ -193,6 +193,17 @@ final class AlertTransportControllerTest extends TestCase
             ->assertJsonValidationErrors('custom-url');
     }
 
+    #[TestWith(['pagerduty', 'region'])]
+    #[TestWith(['api', 'api-method'])]
+    #[TestWith(['messagebirdvoice', 'messagebird-voice'])]
+    public function testStoreRequiresSelectWithoutDefault(string $type, string $field): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), ['name' => 'Blank Select', 'type' => $type, 'config' => [$field => '']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+    }
+
     public function testStoreRequiresEmailForEmailContact(): void
     {
         $this->actingAs($this->admin())
