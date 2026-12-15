@@ -97,6 +97,7 @@ class Mail extends Transport
                     'name' => 'email',
                     'descr' => 'Email address of contact',
                     'type' => 'text',
+                    'visible_if' => ['mail-contact' => 'email'],
                 ],
                 [
                     'title' => 'Role',
@@ -104,6 +105,7 @@ class Mail extends Transport
                     'descr' => 'Role of users to mail',
                     'type' => 'select',
                     'options' => $roles,
+                    'visible_if' => ['mail-contact' => 'role'],
                 ],
                 [
                     'title' => 'BCC',

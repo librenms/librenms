@@ -136,7 +136,15 @@ class AlertTransportController extends Controller
         ]);
 
         $template = Transport::getClass($validated['type'])::configTemplate();
-        $input = $request->input('config', []);
+        // blank fields arrive as null, drop them so optional fields are not validated
+        $input = array_filter($validated['config'] ?? [], fn ($value): bool => $value !== null);
+        foreach ($template['config'] as $field) {
+            foreach ($field['visible_if'] ?? [] as $name => $value) {
+                if (($input[$name] ?? null) !== $value) {
+                    unset($input[$field['name']]);
+                }
+            }
+        }
         Validator::make($input, $template['validation'] ?? [])->validate();
 
         $config = [];
