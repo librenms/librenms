@@ -68,6 +68,7 @@ return [
             'mac_oui' => ['name' => 'Mac OUI Lookup Integration'],
             'peeringdb' => ['name' => 'PeeringDB Integration'],
             'nfsen' => ['name' => 'NfSen Integration'],
+            'nvd' => ['name' => 'NVD CVE Matching Integration'],
             'unix-agent' => ['name' => 'Unix-Agent Integration'],
             'smokeping' => ['name' => 'SmokePing Integration'],
             'snmptrapd' => ['name' => 'SNMP Traps Integration'],
@@ -1619,6 +1620,20 @@ return [
         'no_proxy' => [
             'description' => 'Proxy Exceptions',
             'help' => 'Set this as a fallback if the no_proxy environment variable is not available. Comma separated list of IPs, hosts, or domains to ignore.',
+        ],
+        'nvd' => [
+            'enabled' => [
+                'description' => 'Enable CVE matching',
+                'help' => 'Scan devices daily for known vulnerabilities in the NIST National Vulnerability Database (NVD) and show the results. Only devices with a supported OS and a discovered version are matched.',
+            ],
+            'api_key' => [
+                'description' => 'NVD API key',
+                'help' => 'Optional but strongly recommended. Scans are much slower without a key. Request a free key at https://nvd.nist.gov/developers/request-an-api-key',
+            ],
+            'base_url' => [
+                'description' => 'NVD API base URL',
+                'help' => 'Only change this if you access the NVD API through a proxy or mirror.',
+            ],
         ],
         'opentsdb' => [
             'enable' => [
