@@ -40,7 +40,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DatabaseController extends InstallationController implements InstallerStep
 {
     const KEYS = ['host', 'username', 'password', 'database', 'port', 'unix_socket'];
-    protected $step = 'database';
+    protected string $step = 'database';
 
     public function index(Request $request)
     {
