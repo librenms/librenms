@@ -295,6 +295,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function discoverMplsSaps($svcs): Collection
     {
+        $svcs = $svcs->keyBy('svc_oid');
+
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
@@ -310,7 +312,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 return null;
             }
 
-            $svc = $svcs->firstWhere('svc_oid', $svcId);
+            $svc = $svcs->get($svcId);
             if (! $svc) {
                 return null;
             }
@@ -597,6 +599,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function pollMplsSaps($svcs): Collection
     {
+        $svcs = $svcs->keyBy('svc_oid');
+
         // cache a ifIndex -> ifName
         $ifIndexNames = $this->getDevice()->ports()->pluck('ifName', 'ifIndex');
 
@@ -615,7 +619,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 return null;
             }
 
-            $svc = $svcs->firstWhere('svc_oid', $svcId);
+            $svc = $svcs->get($svcId);
             if (! $svc) {
                 return null;
             }
