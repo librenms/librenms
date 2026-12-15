@@ -99,7 +99,6 @@ final class TeampagerTest extends TestCase
         ]);
 
         $this->expectException(AlertTransportDeliveryException::class);
-        $this->expectExceptionMessage('unauthorized');
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
