@@ -174,7 +174,7 @@ class CheckDeprecatedSettings implements Validation
             $hints[] = "lnms config:set $setting";
         }
 
-        if (empty($hints) || Arr::has($this->configPhp(), $setting)) {
+        if ($hints === [] || Arr::has($this->configPhp(), $setting)) {
             $hints[] = $this->trans('remove_config_php', ['setting' => $this->configPhpKey($setting)]);
         }
 
