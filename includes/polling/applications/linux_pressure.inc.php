@@ -38,17 +38,31 @@ $pressure_sources = [
 
 // Only present if the extend is ran with -c or -r.
 $cgroups = [];
+// real cgroup names keyed by their ID, for the page and graphs to find the RRDs by
+$cgroup_ids = [];
 foreach ($returned['data']['cgroups'] ?? [] as $cgroup => $cgroup_pressure) {
+    // The ID used in RRD names. Rrd::safeName would turn both foo@bar.service and
+    // foo_bar.service into foo_bar.service, so instead every byte outside
+    // [A-Za-z0-9.,-] is escaped as _XX hex, _ included. This can not collide,
+    // is already RRD safe, and never contains the ___ separator.
+    // system.slice/getty@tty1.service -> system.slice_2Fgetty_40tty1.service
+    $cgroup_id = preg_replace_callback(
+        '/[^A-Za-z0-9.,\-]/',
+        fn (array $match): string => sprintf('_%02X', ord($match[0])),
+        (string) $cgroup
+    );
+
     // The longest RRD a cgroup can have is the one for memory some.
-    $longest_rrd_filename = implode('-', ['app', $name, $app->app_id, 'cgroup___' . $cgroup . '___memory___some']) . '.rrd';
+    $longest_rrd_filename = implode('-', ['app', $name, $app->app_id, 'cgroup___' . $cgroup_id . '___memory___some']) . '.rrd';
     if (strlen($longest_rrd_filename) > 255) {
         Log::info($name . ': skipping cgroup "' . $cgroup . '" as the name is too long for a RRD filename');
         continue;
     }
 
     $cgroups[] = $cgroup;
+    $cgroup_ids[$cgroup_id] = $cgroup;
     $pressure_sources[] = [
-        'rrd_prefix' => 'cgroup___' . $cgroup,
+        'rrd_prefix' => 'cgroup___' . $cgroup_id,
         'metric_prefix' => 'cgroup_' . $cgroup,
         // just avg300 so a pile of cgroups does not turn into a even bigger pile of metrics
         'cgroup' => $cgroup,
@@ -135,6 +149,7 @@ if (count($added_cgroups) > 0 || count($removed_cgroups) > 0) {
 
 $app->data = [
     'cgroups' => $cgroups,
+    'cgroup_ids' => $cgroup_ids,
     'system_pressure' => $system_pressure,
     'cgroup_pressure' => $cgroup_pressure,
 ];

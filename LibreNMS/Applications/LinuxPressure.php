@@ -4,7 +4,6 @@ namespace LibreNMS\Applications;
 
 use App\Facades\Rrd;
 use App\Models\Application;
-use LibreNMS\Data\Store\Rrd as RrdStore;
 
 class LinuxPressure extends ApplicationDefinition
 {
@@ -45,17 +44,14 @@ class LinuxPressure extends ApplicationDefinition
      * - overview :: a table of the latest averages for the system and every cgroup
      * - compare :: one pressure type graphed across every cgroup, picked by the compare option
      *
-     * Cgroup names have slashes in them, so the RRD safe form of the name is what is
-     * used in the cgroup option and the real name is only used as the label.
+     * Cgroup names have slashes in them, so the cgroup ID the poller uses in RRD names
+     * is what is used in the cgroup option and the real name is only used as the label.
      */
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {
         $data = $application->data ?? [];
 
-        $cgroupLabels = [];
-        foreach ($data['cgroups'] ?? [] as $cgroup) {
-            $cgroupLabels[RrdStore::safeName($cgroup)] = $cgroup;
-        }
+        $cgroupLabels = $data['cgroup_ids'] ?? [];
         $hasCgroups = $cgroupLabels !== [];
 
         $compareTypes = $this->compareTypes($data['cgroup_pressure'] ?? []);
@@ -128,7 +124,7 @@ class LinuxPressure extends ApplicationDefinition
      * Adds one table with a row for the system wide pressure and one per cgroup, with
      * avg10, avg60, and avg300 columns for each pressure type. Missing values show as '-'.
      *
-     * @param  array<string, string>  $cgroupLabels  real cgroup names keyed by their RRD safe name
+     * @param  array<string, string>  $cgroupLabels  real cgroup names keyed by their cgroup ID
      * @param  array<string, array{resource: string, stall_type: string, label: string}>  $compareTypes  pressure types to make columns for
      */
     private function overviewTable(ApplicationPage $page, Application $application, array $cgroupLabels, array $compareTypes): void
@@ -143,10 +139,10 @@ class LinuxPressure extends ApplicationDefinition
         $rowSources = [
             ['label' => 'System', 'url' => $application->deviceAppsUrl(), 'pressure' => $application->data['system_pressure'] ?? []],
         ];
-        foreach ($cgroupLabels as $safeCgroup => $cgroup) {
+        foreach ($cgroupLabels as $cgroupId => $cgroup) {
             $rowSources[] = [
                 'label' => $cgroup,
-                'url' => $application->deviceAppsUrl(['cgroup' => $safeCgroup]),
+                'url' => $application->deviceAppsUrl(['cgroup' => $cgroupId]),
                 'pressure' => $application->data['cgroup_pressure'][$cgroup] ?? [],
             ];
         }
@@ -192,7 +188,7 @@ class LinuxPressure extends ApplicationDefinition
     /**
      * Adds a graph per stall type and average, each with a line per resource.
      *
-     * @param  ?string  $selectedCgroup  RRD safe cgroup name, or null for the system wide pressure
+     * @param  ?string  $selectedCgroup  cgroup ID, or null for the system wide pressure
      */
     private function resourceGraphs(ApplicationPage $page, Application $application, ?string $selectedCgroup): void
     {
@@ -212,7 +208,7 @@ class LinuxPressure extends ApplicationDefinition
      * Adds the per resource graphs. IRQ is left out when its RRD does not exist, as only
      * 6.1+ kernels with CONFIG_IRQ_TIME_ACCOUNTING report it.
      *
-     * @param  ?string  $selectedCgroup  RRD safe cgroup name, or null for the system wide pressure
+     * @param  ?string  $selectedCgroup  cgroup ID, or null for the system wide pressure
      */
     private function pressureGraphs(ApplicationPage $page, Application $application, ?string $selectedCgroup): void
     {

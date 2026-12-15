@@ -6,7 +6,8 @@
 // how a graph draws lines from more than one cgroup.
 //
 // If $vars['cgroup'] is set, the graph is for that cgroup instead of the system wide
-// pressure. It is the RRD safe form of the cgroup name, as the real one has slashes.
+// pressure. It is the cgroup ID the poller uses in RRD names, the keys of
+// $app->data['cgroup_ids'], as the real name has slashes.
 
 $name = 'linux_pressure';
 $colours = 'rainbow';

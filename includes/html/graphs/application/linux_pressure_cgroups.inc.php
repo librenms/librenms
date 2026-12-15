@@ -20,9 +20,9 @@ if ($average === 'total') {
 
 $pressure_lines = [];
 $descr_len = 16;
-foreach ($app->data['cgroups'] ?? [] as $cgroup) {
+foreach ($app->data['cgroup_ids'] ?? [] as $cgroup_id => $cgroup) {
     $pressure_lines[] = [
-        'rrd_prefix' => 'cgroup___' . $cgroup,
+        'rrd_prefix' => 'cgroup___' . $cgroup_id,
         'resource' => $resource,
         'stall_type' => $stall_type,
         'ds' => $average,
