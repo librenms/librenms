@@ -115,15 +115,11 @@ class LinuxPressure extends ApplicationDefinition
      */
     private function compareTypes(array $cgroupPressure): array
     {
-        $compareTypes = array_filter(self::PRESSURE_TYPES, function (string $pressureKey) use ($cgroupPressure): bool {
-            foreach ($cgroupPressure as $pressure) {
-                if (isset($pressure[$pressureKey])) {
-                    return true;
-                }
-            }
-
-            return false;
-        }, ARRAY_FILTER_USE_KEY);
+        $compareTypes = array_filter(
+            self::PRESSURE_TYPES,
+            fn (string $pressureKey): bool => array_any($cgroupPressure, fn (array $pressure): bool => isset($pressure[$pressureKey])),
+            ARRAY_FILTER_USE_KEY,
+        );
 
         return $compareTypes === [] ? self::PRESSURE_TYPES : $compareTypes;
     }
