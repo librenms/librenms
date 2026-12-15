@@ -107,11 +107,12 @@ class Pagerduty extends Transport
                     'type' => 'text',
                     'name' => 'custom-url',
                     'descr' => 'Custom PagerDuty API URL',
+                    'visible_if' => ['region' => 'CUSTOM'],
                 ],
             ],
             'validation' => [
-                'region' => 'in:EU,US,CUSTOM',
-                'custom-url' => 'url',
+                'region' => 'required|in:EU,US,CUSTOM',
+                'custom-url' => 'exclude_unless:region,CUSTOM|required|url',
             ],
         ];
     }
