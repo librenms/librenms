@@ -33,7 +33,7 @@ class Oceanstor extends OS implements OSDiscovery
     /**
      * ISM-STORAGE-SVC-MIB::deviceType values (from the MIB DESCRIPTION)
      */
-    private const DEVICE_TYPES = [
+    private const array DEVICE_TYPES = [
         0 => 'V1500',
         1 => 'V1800',
         2 => 'S2100',
