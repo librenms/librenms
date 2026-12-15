@@ -133,13 +133,7 @@ class Haproxy extends ApplicationDefinition
         // http only graphs are skipped if it is known to not be http,
         // for the totals that is if no frontends or backends are http
         if ($viewType === 'totals') {
-            $isHttp = false;
-            foreach ([...array_values($frontends), ...array_values($backends)] as $info) {
-                if (($info['mode'] ?? null) === 'http') {
-                    $isHttp = true;
-                    break;
-                }
-            }
+          $isHttp = array_any([...array_values($frontends), ...array_values($backends)], fn($info): bool => ($info['mode'] ?? null) === 'http');
         } else {
             $isHttp = ! isset($itemInfo['mode']) || $itemInfo['mode'] === 'http';
         }

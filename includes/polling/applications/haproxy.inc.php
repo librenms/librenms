@@ -7,9 +7,9 @@ $name = 'haproxy';
 
 try {
     $data = json_app_get($device, $name)['data'];
-} catch (JsonAppException $e) {
-    echo PHP_EOL . "$name:{$e->getCode()}:{$e->getMessage()}" . PHP_EOL;
-    update_application($app, "{$e->getCode()}:{$e->getMessage()}");
+} catch (JsonAppException $jsonAppException) {
+    echo PHP_EOL . "$name:{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}" . PHP_EOL;
+    update_application($app, "{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}");
 
     return;
 }
@@ -106,7 +106,7 @@ foreach ($data as $pxname => $services) {
         $counts[$type . '_' . $state]++;
 
         $is_http = ($row['mode'] ?? null) == 'http';
-        $id = ($type == 'fe' || $type == 'be') ? $pxname : $pxname . '_-_' . $svname;
+        $id = ($type === 'fe' || $type === 'be') ? $pxname : $pxname . '_-_' . $svname;
         $item_rrd = $type . '_-_' . $id;
 
         $item_fields = [];
@@ -132,7 +132,7 @@ foreach ($data as $pxname => $services) {
             $tags['rrd_name'] = ['app', $name, $app->app_id, $item_rrd . '_-_' . $group];
             app('Datastore')->put($device, 'app', $tags, $rrd_fields);
 
-            if ($group_def['totals'] && ($type == 'fe' || $type == 'be')) {
+            if ($group_def['totals'] && ($type === 'fe' || $type === 'be')) {
                 $sums[$group][$type] ??= [];
                 foreach ($rrd_fields as $ds => $value) {
                     if (! in_array($ds, $no_total) && is_numeric($value)) {
@@ -145,7 +145,7 @@ foreach ($data as $pxname => $services) {
         }
 
         // not graphed as -1 means never, but handy for alerting
-        if ($type == 'be' || $type == 'srv') {
+        if ($type === 'be' || $type === 'srv') {
             $item_fields['lastsess'] = $row['lastsess'] ?? null;
         }
 
@@ -163,14 +163,14 @@ foreach ($data as $pxname => $services) {
             'status' => $status_string,
             'mode' => $row['mode'] ?? null,
         ];
-        if ($type == 'srv' || $type == 'be') {
+        if ($type === 'srv' || $type === 'be') {
             $info['lastchg'] = $row['lastchg'] ?? null;
             $info['lastsess'] = $row['lastsess'] ?? null;
             $info['act'] = $row['act'] ?? null;
             $info['bck'] = $row['bck'] ?? null;
             $info['weight'] = $row['weight'] ?? null;
         }
-        if ($type == 'srv') {
+        if ($type === 'srv') {
             $info['addr'] = $row['addr'] ?? null;
             $info['check_status'] = $row['check_status'] ?? null;
             $info['check_desc'] = $row['check_desc'] ?? null;
