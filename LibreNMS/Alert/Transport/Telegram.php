@@ -52,6 +52,9 @@ class Telegram extends Transport
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function sendAlert(array $alert_data): bool
     {
         $url_send_message = self::BASE_URL . "{$this->config['telegram-token']}/sendMessage";
