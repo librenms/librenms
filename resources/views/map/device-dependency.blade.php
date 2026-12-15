@@ -108,6 +108,7 @@
     }
 
     var refreshHighlight = null;
+    var device_request = null;
     function refreshMap() {
         var highlight = $("#highlight_node").val();
         refreshHighlight = parseInt(highlight);
@@ -119,7 +120,8 @@
         }
         var hide_isolated = $("#hideisolated").is(':checked') ? 1 : 0;
 
-        $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", filter: device_filter, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
+        device_request?.abort();
+        device_request = $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", filter: device_filter, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
             .done(function( data ) {
                 let device_count = Object.keys(data).length;
                 if (device_count === 0) {
@@ -238,9 +240,6 @@
                         }
                     });
                 }
-
-                $("#alert").text("");
-                $("#alert-row").hide();
             });
     }
 

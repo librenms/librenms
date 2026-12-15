@@ -36,6 +36,25 @@ final class DeviceDependencyMapTest extends TestCase
         $this->assertSame([$router->device_id], array_values($data[$switch->device_id]['parents']));
     }
 
+    public function testHighlightedDeviceOutsideFilterIsIgnored(): void
+    {
+        $site = Location::factory()->create();
+        Device::factory()->create(['location_id' => $site->id]);
+        $hidden = Device::factory()->create();
+        $admin = User::factory()->admin()->create(['enabled' => 1]);
+
+        foreach ([1, -1] as $showpath) {
+            $this->actingAs($admin)
+                ->postJson(route('maps.getdevices'), [
+                    'link_type' => 'depends',
+                    'filter' => ['location_id' => ['eq' => $site->id]],
+                    'highlight_node' => $hidden->device_id,
+                    'showpath' => $showpath,
+                ])
+                ->assertOk();
+        }
+    }
+
     public function testSavedFilterIsApplied(): void
     {
         $admin = User::factory()->admin()->create(['enabled' => 1]);

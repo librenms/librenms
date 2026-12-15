@@ -588,7 +588,7 @@ class MapDataController extends Controller
                 }
             }
 
-            if ($request->showpath > 0 && $request->highlight_node > 0) {
+            if ($request->showpath > 0 && isset($device_list[$request->highlight_node])) {
                 // Highlight all parents if required
                 $processed_parents = [];
                 $this_parents = $device_list[$request->highlight_node]['parents'];
@@ -596,6 +596,10 @@ class MapDataController extends Controller
                 while ($this_parents->count() > 0) {
                     $next_parents = collect();
                     foreach ($this_parents as $parent_id) {
+                        // Ignore if a parent is found that has been filtered from the device list
+                        if (! array_key_exists($parent_id, $device_list)) {
+                            continue;
+                        }
                         if (array_key_exists($parent_id, $processed_parents)) {
                             continue;
                         }
@@ -606,7 +610,7 @@ class MapDataController extends Controller
                     }
                     $this_parents = $next_parents;
                 }
-            } elseif ($request->showpath < 0 && $request->highlight_node > 0) {
+            } elseif ($request->showpath < 0 && isset($device_list[$request->highlight_node])) {
                 // Highlight all children if required
                 $processed_children = [];
                 $this_children = $device_list[$request->highlight_node]['children'];
