@@ -17,6 +17,8 @@ try {
 $haproxy_shared = require base_path('includes/haproxy-shared.inc.php');
 $groups = $haproxy_shared['groups'];
 $no_total = $haproxy_shared['no_total'];
+$total_sum = $haproxy_shared['total_sum'];
+$total_backend = $haproxy_shared['total_backend'];
 $rrd_file_name = $haproxy_shared['rrd_file_name'];
 
 // numeric representation of the status string
@@ -197,15 +199,24 @@ foreach ($data as $pxname => $services) {
     }
 }
 
-// totals... frontend values are preferred, falling back to backend
-// values for the ones only backends have, such as econ, eresp, and wretr
-// only done for groups that had at least one item
+// totals... only done for groups that had at least one item
+//   total_sum: frontend and backend added together, such as the cache counters
+//   total_backend: backend only, such as the H2 backend streams
+//   default: frontend preferred, falling back to backend for the ones only
+//            backends have, such as econ, eresp, and wretr
 foreach ($sums as $group => $type_sums) {
     $total_fields = [];
     foreach ($groups[$group]['fields'] as [$ds, $ds_type]) {
-        if (! in_array($ds, $no_total)) {
-            $total_fields[$ds] = $type_sums['fe'][$ds] ?? $type_sums['be'][$ds] ?? null;
+        if (in_array($ds, $no_total)) {
+            continue;
         }
+        $fe_sum = $type_sums['fe'][$ds] ?? null;
+        $be_sum = $type_sums['be'][$ds] ?? null;
+        $total_fields[$ds] = match (true) {
+            in_array($ds, $total_sum) => ($fe_sum === null && $be_sum === null) ? null : ($fe_sum ?? 0) + ($be_sum ?? 0),
+            in_array($ds, $total_backend) => $be_sum,
+            default => $fe_sum ?? $be_sum,
+        };
     }
 
     $tags = [

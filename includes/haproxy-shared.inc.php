@@ -285,4 +285,14 @@ return [
         'qmax', 'qtime', 'ctime', 'rtime', 'ttime', 'qtime_max', 'ctime_max', 'rtime_max', 'ttime_max',
         'weight', 'uweight',
     ],
+    // DS counted on whichever proxy the rule is in, so the totals add the
+    // frontend and backend sums together
+    'total_sum' => [
+        'cache_lookups', 'cache_hits',
+    ],
+    // DS only meaningful for backends, though frontends report them as zero,
+    // so the totals use the backend sum alone
+    'total_backend' => [
+        'h2_be_open_streams', 'h2_be_tot_streams',
+    ],
 ];
