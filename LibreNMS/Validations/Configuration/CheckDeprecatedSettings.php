@@ -31,7 +31,6 @@ use App\Models\Config;
 use Illuminate\Support\Arr;
 use LibreNMS\DB\Eloquent;
 use LibreNMS\Interfaces\Validation;
-use LibreNMS\Util\DynamicConfig;
 use LibreNMS\ValidationResult;
 
 class CheckDeprecatedSettings implements Validation
@@ -76,9 +75,9 @@ class CheckDeprecatedSettings implements Validation
     {
         $found = $this->find();
 
-        return ValidationResult::warn(trans('validation.validations.configuration.CheckDeprecatedSettings.warn'))
+        return ValidationResult::warn($this->trans('warn'))
             ->setFix($found['fixes'])
-            ->setList(trans('validation.validations.configuration.CheckDeprecatedSettings.list'), $found['items']);
+            ->setList($this->trans('list'), $found['items']);
     }
 
     /**
@@ -103,37 +102,36 @@ class CheckDeprecatedSettings implements Validation
 
         foreach (self::RENAMED as $old => $new) {
             if (LibrenmsConfig::has($old)) {
-                $items[] = "$old => $new";
-                array_push($fixes, ...$this->renameHints($old, $new));
+                $items[] = $old;
+                $fixes[] = $this->trans('step_rename', ['old' => $old, 'new' => $new]);
+                array_push($fixes, ...$this->indent($this->renameHints($old, $new)));
             }
         }
 
         foreach (self::DEVICE_DISPLAY as $setting) {
             if (LibrenmsConfig::has($setting)) {
-                $items[] = "$setting => device_display_default";
-                array_push($fixes, ...$this->removeHints($setting));
+                $items[] = $setting;
+                $fixes[] = $this->trans('step_device_display', ['setting' => $setting]);
+                array_push($fixes, ...$this->indent($this->removeHints($setting)));
             }
+        }
+
+        if (LibrenmsConfig::get('alert.transports.mail') === true) {
+            $items[] = 'alert.transports.mail';
+            $fixes[] = $this->trans('step_mail');
+            $fixes[] = '  ' . $this->trans('step_mail_recipients');
+            array_push($fixes, ...$this->indent($this->removeHints('alert.transports.mail')));
         }
 
         foreach (self::OLD_ALERTING as $setting) {
             if (! empty(LibrenmsConfig::get($setting))) {
-                $items[] = "$setting => " . trans('validation.validations.configuration.CheckDeprecatedSettings.mail_transport');
-                array_push($fixes, ...$this->removeHints($setting));
+                $items[] = $setting;
+                $fixes[] = $this->trans('step_old_alerting', ['setting' => $setting]);
+                array_push($fixes, ...$this->indent($this->removeHints($setting)));
             }
         }
 
-        // the Default Mail transport uses the deprecated alert.* contact settings
-        if (LibrenmsConfig::get('alert.transports.mail') === true) {
-            $items[] = 'alert.transports.mail => ' . trans('validation.validations.configuration.CheckDeprecatedSettings.mail_transport');
-            $fixes[] = trans('validation.validations.configuration.CheckDeprecatedSettings.fix_mail_transport');
-            array_push($fixes, ...$this->removeHints('alert.transports.mail'));
-        }
-
-        if (! empty($fixes)) {
-            array_unshift($fixes, trans('validation.validations.configuration.CheckDeprecatedSettings.fix'));
-        }
-
-        return $this->found = ['items' => $items, 'fixes' => array_values(array_unique($fixes))];
+        return $this->found = ['items' => $items, 'fixes' => $fixes];
     }
 
     /**
@@ -141,20 +139,34 @@ class CheckDeprecatedSettings implements Validation
      */
     private function renameHints(string $old, string $new): array
     {
-        // config.php overrides the database, so set the replacement in config.php if it is there or cannot be set with lnms
-        if (! new DynamicConfig()->isValidSetting($new) || Arr::has($this->configPhp(), $new)) {
-            $hints = [trans('validation.validations.configuration.CheckDeprecatedSettings.move_config_php', [
-                'old' => $this->configPhpKey($old),
-                'new' => $this->configPhpKey($new),
-            ])];
+        $hints = ["lnms config:set $new " . escapeshellarg((string) json_encode($this->replacementValue($old), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))];
 
-            return $this->inDatabase($old) ? [...$hints, "lnms config:set $old"] : $hints;
+        // config.php overrides the database
+        if (Arr::has($this->configPhp(), $new)) {
+            $hints[] = $this->trans('remove_config_php', ['setting' => $this->configPhpKey($new)]);
         }
 
-        return [
-            "lnms config:set $new " . escapeshellarg((string) json_encode(LibrenmsConfig::get($old), JSON_UNESCAPED_SLASHES)),
-            ...$this->removeHints($old),
-        ];
+        return [...$hints, ...$this->removeHints($old)];
+    }
+
+    private function replacementValue(string $old): mixed
+    {
+        $value = LibrenmsConfig::get($old);
+
+        if ($old !== 'oxidized.group' || ! is_array($value)) {
+            return $value;
+        }
+
+        // the old format used sysname and group, which oxidized.maps does not accept
+        $maps = [];
+        foreach ($value as $field => $entries) {
+            $maps[$field === 'sysname' ? 'sysName' : $field] = array_map(
+                fn (array $entry): array => isset($entry['group']) ? [...Arr::except($entry, 'group'), 'value' => $entry['value'] ?? $entry['group']] : $entry,
+                $entries,
+            );
+        }
+
+        return $maps;
     }
 
     /**
@@ -171,10 +183,27 @@ class CheckDeprecatedSettings implements Validation
         }
 
         if (empty($hints) || Arr::has($this->configPhp(), $setting)) {
-            $hints[] = trans('validation.validations.configuration.CheckDeprecatedSettings.remove_config_php', ['setting' => $this->configPhpKey($setting)]);
+            $hints[] = $this->trans('remove_config_php', ['setting' => $this->configPhpKey($setting)]);
         }
 
         return $hints;
+    }
+
+    /**
+     * @param  string[]  $hints
+     * @return string[]
+     */
+    private function indent(array $hints): array
+    {
+        return array_map(fn (string $hint): string => "  $hint", $hints);
+    }
+
+    /**
+     * @param  array<string, string>  $replace
+     */
+    private function trans(string $key, array $replace = []): string
+    {
+        return trans("validation.validations.configuration.CheckDeprecatedSettings.$key", $replace);
     }
 
     private function inDatabase(string $setting): bool

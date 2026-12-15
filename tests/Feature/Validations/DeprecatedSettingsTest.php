@@ -29,25 +29,35 @@ final class DeprecatedSettingsTest extends DBTestCase
         $result = new CheckDeprecatedSettings()->validate();
 
         $this->assertSame(ValidationResult::WARNING, $result->getStatus());
-        $this->assertSame(['discovery_modules.toner => discovery_modules.printer-supplies'], $result->getList());
-        $this->assertContains("lnms config:set discovery_modules.printer-supplies 'true'", $result->getFix());
-        $this->assertContains('lnms config:set discovery_modules.toner', $result->getFix());
+        $this->assertSame(['discovery_modules.toner'], $result->getList());
+        $this->assertSame([
+            'Rename discovery_modules.toner to discovery_modules.printer-supplies:',
+            "  lnms config:set discovery_modules.printer-supplies 'true'",
+            '  lnms config:set discovery_modules.toner',
+        ], $result->getFix());
     }
 
-    public function testRenamedToUndefinedSettingMovesInConfigPhp(): void
+    public function testOldOxidizedGroupsAreConvertedToDatabaseSetting(): void
     {
-        LibrenmsConfig::set('oxidized.group', ['hostname' => []]);
+        LibrenmsConfig::persist('oxidized.group', [
+            'sysname' => [['regex' => '/^lon-sw/', 'group' => 'london']],
+            'os' => [['match' => 'edgeos', 'value' => 'wireless']],
+        ]);
+        $expected = [
+            'sysName' => [['regex' => '/^lon-sw/', 'value' => 'london']],
+            'os' => [['match' => 'edgeos', 'value' => 'wireless']],
+        ];
+        $json = (string) json_encode($expected, JSON_UNESCAPED_SLASHES);
 
-        $fix = new CheckDeprecatedSettings()->validate()->getFix();
+        $this->assertSame([
+            'Rename oxidized.group to oxidized.maps.group:',
+            "  lnms config:set oxidized.maps.group '$json'",
+            '  lnms config:set oxidized.group',
+        ], new CheckDeprecatedSettings()->validate()->getFix());
 
-        $this->assertSame(["Set \$config['oxidized']['maps']['group'] in config.php to the value of \$config['oxidized']['group']"], array_slice($fix, 1));
-    }
-
-    public function testRenamedToUndefinedSettingInDatabaseIsRemoved(): void
-    {
-        LibrenmsConfig::persist('oxidized.group', ['hostname' => []]);
-
-        $this->assertContains('lnms config:set oxidized.group', new CheckDeprecatedSettings()->validate()->getFix());
+        // the suggested command must be accepted
+        $this->artisan('config:set', ['setting' => 'oxidized.maps.group', 'value' => $json])->assertExitCode(0);
+        $this->assertEquals($expected, LibrenmsConfig::get('oxidized.maps.group'));
     }
 
     public function testDefaultMailTransport(): void
@@ -56,18 +66,29 @@ final class DeprecatedSettingsTest extends DBTestCase
 
         $result = new CheckDeprecatedSettings()->validate();
 
-        $this->assertSame(['alert.transports.mail => Mail alert transport'], $result->getList());
-        $this->assertContains("Remove \$config['alert']['transports']['mail'] from config.php", $result->getFix());
+        $this->assertSame(['alert.transports.mail'], $result->getList());
+        $this->assertContains("  Remove \$config['alert']['transports']['mail'] from config.php", $result->getFix());
     }
 
     public function testOldAlertingAndDeviceDisplaySettings(): void
     {
+        LibrenmsConfig::set('alert.transports.mail', false);
         LibrenmsConfig::set('alerts.email.default', 'noc@example.com');
         LibrenmsConfig::set('force_hostname_to_sysname', true);
 
-        $this->assertEqualsCanonicalizing([
-            'force_hostname_to_sysname => device_display_default',
-            'alerts.email.default => Mail alert transport',
-        ], new CheckDeprecatedSettings()->validate()->getList());
+        $this->assertSame(['force_hostname_to_sysname', 'alerts.email.default'], new CheckDeprecatedSettings()->validate()->getList());
+    }
+
+    public function testMailRecipientsAreMovedBeforeOldAlertingSettingsAreRemoved(): void
+    {
+        LibrenmsConfig::set('alert.transports.mail', true);
+        LibrenmsConfig::set('alerts.email.default', 'noc@example.com');
+
+        $fix = new CheckDeprecatedSettings()->validate()->getFix();
+
+        $this->assertLessThan(
+            array_search("  Remove \$config['alerts']['email']['default'] from config.php", $fix, true),
+            array_search('  ' . trans('validation.validations.configuration.CheckDeprecatedSettings.step_mail_recipients'), $fix, true),
+        );
     }
 }
