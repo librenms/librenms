@@ -135,7 +135,7 @@ class InfluxDB extends BaseDatastore
      */
     public function flushBatch(): void
     {
-        if (empty($this->batchPoints)) {
+        if ($this->batchPoints === []) {
             // No points to write, nothing to do
             return;
         }

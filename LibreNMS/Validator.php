@@ -88,7 +88,7 @@ class Validator
                 continue;
             }
 
-            if ((empty($validation_groups) && $group->isDefault()) || in_array($group_name, $validation_groups)) {
+            if (($validation_groups === [] && $group->isDefault()) || in_array($group_name, $validation_groups)) {
                 if ($print_group_status && Laravel::isCli()) {
                     echo "Checking $group_name:";
                 }
