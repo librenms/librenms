@@ -6,8 +6,8 @@ import {firstAfter, percentileOf, shownPoints, sortedAverages} from './seriesDat
 /**
  * @typedef {object} DrawOptions App\Data\Graphing\GraphViewOptions
  * @property {boolean} range shade between the min and max of each line
- * @property {boolean} mirror inverted series below the axis, else above it with the rest
- * @property {'graph'|'stack'|'overlay'} stacking as the graph defines, all on a side of the axis, or none
+ * @property {boolean} split_axis opposing series below zero, else above zero
+ * @property {'graph'|'stack'|'combined'|'unstacked'} stacking as the graph defines, by direction, combined, or unstacked
  * @property {'graph'|'fit'|'log'} scale as the graph defines, fitted to the data, or logarithmic
  * @property {'stepped'|'linear'|'smooth'} line_style how adjacent samples are connected
  * @property {boolean} trend a straight line fitted to what is shown of each series
@@ -94,9 +94,12 @@ function trendOf(timestamps, values, { from, to }) {
 // Values get the drawn data {series, totals} of now and of the previous time, null without it.
 // A constant layer has the same value at every time. A trend layer has the key of its series.
 // A percentile layer has the key of its series and the percentile, drawn level at the percentile of what is shown.
-function layersFor(series, percentileSeries, percentiles, thresholds, { range: showRange, trend, mirror }, comparing) {
+function layersFor(series, percentileSeries, percentiles, thresholds, { range: showRange, trend, split_axis, stacking }, comparing) {
     const stacked = series.filter((item) => item.stacked);
     const lines = series.filter((item) => ! item.stacked);
+    const overlaidStacks = ! split_axis && stacking !== 'combined'
+        && stacked.some((item) => item.direction === 'normal')
+        && stacked.some((item) => item.direction === 'inverted');
     const average = (item) => ({ series: data }) => drawnValues(data[item.key], data[item.key].avg);
     // a stacked series is drawn at its total
     const drawn = (item, { series: data, totals }) => {
@@ -117,6 +120,20 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
 
         return drawnValues(values, bound ?? values.avg);
     };
+    const stackedLayers = overlaidStacks
+        ? ['normal', 'inverted'].flatMap((direction) => stacked
+            .filter((item) => item.direction === direction)
+            .map((item, index) => ({
+                fill: index === 0 ? item.fillColor : undefined,
+                bandFill: index > 0 ? item.fillColor : undefined,
+                stroke: item.color,
+                values: ({ totals }) => totals[item.key],
+            })))
+        : stacked.map((item) => ({
+            fill: item.fillColor,
+            stroke: item.color,
+            values: ({ totals }) => totals[item.key],
+        })).reverse();
 
     return [
         // points that cover more than one stored value show their range
@@ -125,16 +142,12 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
             { values: edge(item, false) },
         ]),
         ...lines.filter((item) => item.fillColor).map((item) => ({ fill: item.fillColor, values: average(item) })),
-        ...stacked.map((item) => ({
-            fill: item.fillColor,
-            stroke: item.color,
-            values: ({ totals }) => totals[item.key],
-        })).reverse(),
+        ...stackedLayers,
         ...lines.map((item) => ({ stroke: item.color, values: average(item) })),
         ...percentileSeries.flatMap((item) => percentiles.map((percentile) => ({
             stroke: item.percentileColor, dash: PERCENTILE_DASH, percentile: { key: item.key, percentile }, values: () => null,
         }))),
-        ...thresholds.flatMap((threshold) => thresholdLines(threshold, mirror).map((value) => ({
+        ...thresholds.flatMap((threshold) => thresholdLines(threshold, split_axis).map((value) => ({
             stroke: threshold.color, dash: THRESHOLD_DASH, constant: value, values: () => null,
         }))),
         ...(comparing ? series : []).map((item) => ({
@@ -151,15 +164,19 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
  * Where the line of a threshold is drawn, as Threshold::drawnValues() for the image graphs
  *
  * @param {Threshold} threshold
- * @param {boolean} mirror series marked invert are drawn below the axis
+ * @param {boolean} splitAxis series marked invert are drawn below the axis
  * @returns {number[]}
  */
-export function thresholdLines({ value, invert, mirror: both }, mirror) {
-    if (! mirror) {
+export function thresholdLines({ value, invert, mirror: both }, splitAxis) {
+    if (! splitAxis) {
         return [value];
     }
 
     return both ? [value, -value] : [invert ? -value : value];
+}
+
+function translucent(color) {
+    return color && color.length === 7 ? `${color}88` : color;
 }
 
 /**
@@ -168,38 +185,43 @@ export function thresholdLines({ value, invert, mirror: both }, mirror) {
  *
  * @param {GraphSeries} item
  * @param {DrawOptions} draw
- * @returns {GraphSeries}
+ * @param {boolean} overlaid opposing series both drawn above zero
+ * @returns {GraphSeries & {direction: 'normal'|'inverted'}}
  */
-function restyled(item, { mirror, stacking }) {
-    const invert = mirror && item.invert;
-    if (stacking === 'stack') {
-        return { ...item, invert, stacked: true, fillColor: item.fillColor ?? item.color };
+function restyled(item, { split_axis, stacking }, overlaid) {
+    const direction = item.invert ? 'inverted' : 'normal';
+    const invert = split_axis && item.invert;
+    if (stacking === 'stack' || stacking === 'combined') {
+        const fill = item.fillColor ?? item.color;
+        return { ...item, direction, invert, stacked: true, fillColor: overlaid && stacking !== 'combined' ? translucent(fill) : fill };
     }
-    if (stacking === 'overlay') {
+    if (stacking === 'unstacked') {
         const filled = item.stacked || item.fillColor !== null;
-        return { ...item, invert, stacked: false, fillColor: filled ? `${item.color}26` : null, maxFillColor: null, rangeColor: null };
+        return { ...item, direction, invert, stacked: false, fillColor: filled ? `${item.color}26` : null, maxFillColor: null, rangeColor: null };
     }
 
-    return invert === item.invert ? item : { ...item, invert };
+    const fillColor = overlaid ? translucent(item.fillColor) : item.fillColor;
+    return { ...item, direction, invert, fillColor };
 }
 
 // uPlot consumes one column per layer. Reuse the layer order when only the samples change.
 export function createPlotData(graph, { hidden, draw, thresholds, comparing }) {
     const shownSeries = graph.series.filter((item) => ! hidden.has(item.key) && ! item.legendOnly);
-    const visible = shownSeries.map((item) => restyled(item, draw));
+    const overlaid = ! draw.split_axis && shownSeries.some((item) => item.invert) && shownSeries.some((item) => ! item.invert);
+    const visible = shownSeries.map((item) => restyled(item, draw, overlaid));
     // legend only series, such as totals, draw their percentiles too, those of hidden legend columns are left out
     const percentileSeries = draw.percentile_lines === false ? [] : graph.series
         .filter((item) => item.percentileColor && ! hidden.has(item.key))
-        .map((item) => restyled(item, draw));
+        .map((item) => restyled(item, draw, overlaid));
     const percentiles = graph.percentiles.filter((percentile) => ! draw.hidden_percentiles.includes(percentile));
     const layers = layersFor(visible, percentileSeries, percentiles, thresholds, draw, comparing);
     const stackedKeys = visible.filter((item) => item.stacked).map((item) => item.key);
 
     const drawnData = (source) => {
-        const series = Object.fromEntries(source.series.map((item) => [item.key, restyled(item, draw)]));
+        const series = Object.fromEntries(source.series.map((item) => [item.key, restyled(item, draw, overlaid)]));
 
         const totals = {};
-        const sides = { above: [], below: [] };
+        const stacks = {};
 
         for (const key of stackedKeys) {
             const item = series[key];
@@ -207,13 +229,16 @@ export function createPlotData(graph, { hidden, draw, thresholds, comparing }) {
                 continue; // a series may be absent from the comparison period
             }
 
-            const side = item.invert ? sides.below : sides.above;
+            const stackKey = ! draw.split_axis && draw.stacking === 'combined'
+                ? 'combined'
+                : item.direction;
+            const stack = stacks[stackKey] ??= [];
             totals[key] = drawnValues(item, item.avg).map((value, index) => {
                 if (value !== null) {
-                    side[index] = (side[index] ?? 0) + value;
+                    stack[index] = (stack[index] ?? 0) + value;
                 }
 
-                return side[index] ?? null;
+                return stack[index] ?? null;
             });
         }
 

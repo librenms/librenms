@@ -26,7 +26,7 @@ class BitsGraphTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
         LibrenmsConfig::set('device_traffic_iftype', ['/loopback/', '/l2vlan/']);
         LibrenmsConfig::set('device_traffic_descr', ['/vlan/']);
         $this->device = Device::factory()->create(['os' => 'linux']);
@@ -133,7 +133,7 @@ class BitsGraphTest extends TestCase
 
     public function test_stacked_graphs_overlay_out_on_in_without_adding_them_up(): void
     {
-        LibrenmsConfig::set('webui.graph_stacked', true);
+        LibrenmsConfig::set('graphs.split_axis', false);
         $this->port();
         $this->port(['ifIndex' => 2, 'ifDescr' => 'eth1', 'ifName' => 'eth1']);
         $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');

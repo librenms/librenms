@@ -635,13 +635,13 @@ screens. One example is the 90 day availability widget of a device.
     lnms config:set availablity.threshold_warning 95
     ```
 
-## Stacked Graphs
+## Split Graph Axis
 
-You can enable stacked graphs in place of the default inverted graphs.
+By default, opposing graph series (such as In/Out traffic or Read/Write I/O) are split above and below the zero axis. You can disable this to overlay both above zero instead.
 
 !!! setting "webui/graph"
     ```bash
-    lnms config:set webui.graph_stacked true
+    lnms config:set graphs.split_axis false
     ```
 
 ## Add host settings

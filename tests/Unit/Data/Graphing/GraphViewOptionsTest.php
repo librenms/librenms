@@ -36,9 +36,9 @@ class GraphViewOptionsTest extends TestCase
 
     public function test_how_one_graph_is_shown_is_not_a_preference(): void
     {
-        $options = GraphViewOptions::fromPreference(['mirror' => false, 'stacking' => 'stack', 'scale' => 'log']);
+        $options = GraphViewOptions::fromPreference(['split_axis' => false, 'stacking' => 'stack', 'scale' => 'log']);
 
-        $this->assertTrue($options->mirror);
+        $this->assertTrue($options->split_axis);
         $this->assertSame('graph', $options->stacking);
         $this->assertSame('graph', $options->scale);
     }
@@ -73,10 +73,10 @@ class GraphViewOptionsTest extends TestCase
     {
         $saved = new GraphViewOptions(range: false, columns: ['avg'], hidden_percentiles: [50.0], width: 0.5, height: 300, line_style: 'linear');
 
-        $shared = $saved->withAddress(['mirror' => '0', 'stacking' => 'stack', 'line_style' => 'smooth', 'range' => '1']);
+        $shared = $saved->withAddress(['split_axis' => '0', 'stacking' => 'combined', 'line_style' => 'smooth', 'range' => '1']);
 
-        $this->assertFalse($shared->mirror);
-        $this->assertSame('stack', $shared->stacking);
+        $this->assertFalse($shared->split_axis);
+        $this->assertSame('combined', $shared->stacking);
         $this->assertSame('graph', $shared->scale, 'left out is the default');
         $this->assertFalse($shared->range, "the shading is the viewer's");
         $this->assertSame('linear', $shared->line_style, "the line style is the viewer's");
@@ -94,7 +94,8 @@ class GraphViewOptionsTest extends TestCase
 
     public function test_the_defaults_are_split_between_the_address_and_the_preferences(): void
     {
-        $this->assertSame(['mirror' => true, 'stacking' => 'graph', 'scale' => 'graph'], GraphViewOptions::addressDefaults());
+        $this->assertSame(['split_axis' => true, 'stacking' => 'graph', 'scale' => 'graph'], GraphViewOptions::addressDefaults());
+        $this->assertSame(['split_axis' => false, 'stacking' => 'graph', 'scale' => 'graph'], GraphViewOptions::addressDefaults(false));
         $this->assertEqualsCanonicalizing(GraphViewOptions::PREFERENCES, array_keys(GraphViewOptions::preferenceDefaults()));
         $this->assertEqualsCanonicalizing(
             array_keys(get_object_vars(new GraphViewOptions)),
