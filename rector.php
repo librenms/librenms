@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
+use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
+use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\CodeQuality\Rector\Identical\SimplifyConditionsRector;
+use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Rector\CodeQuality\Rector\If_\ConsecutiveNullCompareReturnsToNullCoalesceQueueRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\Switch_\SingularSwitchToIfRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodeQuality\Rector\LogicalAnd\LogicalToBooleanRector;
 use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\Stmt\RemoveUselessAliasInUseStatementRector;
@@ -162,8 +167,10 @@ return RectorConfig::configure()
         ExplicitNullableObjectInstanceRector::class,
         FlipNegatedTernaryInstanceofRector::class,
         KnownMagicClassMethodTypeRector::class,
+        LogicalToBooleanRector::class,
         NarrowBoolDocblockReturnTypeRector::class,
         NarrowObjectReturnTypeRector::class,
+        NegatedAndsToPositiveOrsRector::class,
         NumericReturnTypeFromStrictReturnsRector::class,
         NumericReturnTypeFromStrictScalarReturnsRector::class,
         PrivateMethodReturnTypeFromStrictNewArrayRector::class,
@@ -196,6 +203,8 @@ return RectorConfig::configure()
         ReturnUnionTypeRector::class,
         SeparateMultiUseImportsRector::class,
         SimplifyBoolIdenticalTrueRector::class,
+        SimplifyConditionsRector::class,
+        SimplifyDeMorganBinaryRector::class,
         SimplifyIfElseWithSameContentRector::class,
         SimplifyIfReturnBoolRector::class,
         SimplifyQuoteEscapeRector::class,
@@ -204,6 +213,7 @@ return RectorConfig::configure()
         SplitDoubleAssignRector::class,
         StringReturnTypeFromStrictScalarReturnsRector::class,
         StringReturnTypeFromStrictStringReturnsRector::class,
+        StrlenZeroToIdenticalEmptyStringRector::class,
         TernaryConditionVariableAssignmentRector::class,
         TypedPropertyFromAssignsRector::class,
         UnnecessaryTernaryExpressionRector::class,
