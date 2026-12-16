@@ -120,6 +120,9 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
 
         return drawnValues(values, bound ?? values.avg);
     };
+    const orderedStacked = ! split_axis && stacking === 'combined'
+        ? [...stacked.filter((item) => item.direction === 'normal'), ...stacked.filter((item) => item.direction === 'inverted')]
+        : stacked;
     const stackedLayers = overlaidStacks
         ? ['normal', 'inverted'].flatMap((direction) => stacked
             .filter((item) => item.direction === direction)
@@ -129,7 +132,7 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
                 stroke: item.color,
                 values: ({ totals }) => totals[item.key],
             })))
-        : stacked.map((item) => ({
+        : orderedStacked.map((item) => ({
             fill: item.fillColor,
             stroke: item.color,
             values: ({ totals }) => totals[item.key],
@@ -176,7 +179,7 @@ export function thresholdLines({ value, invert, mirror: both }, splitAxis) {
 }
 
 function translucent(color) {
-    return color && color.length === 7 ? `${color}88` : color;
+    return color && color.length === 7 ? `${color}38` : color;
 }
 
 /**
@@ -215,7 +218,11 @@ export function createPlotData(graph, { hidden, draw, thresholds, comparing }) {
         .map((item) => restyled(item, draw, overlaid));
     const percentiles = graph.percentiles.filter((percentile) => ! draw.hidden_percentiles.includes(percentile));
     const layers = layersFor(visible, percentileSeries, percentiles, thresholds, draw, comparing);
-    const stackedKeys = visible.filter((item) => item.stacked).map((item) => item.key);
+    const stackedSeries = visible.filter((item) => item.stacked);
+    const stackedKeys = (! draw.split_axis && draw.stacking === 'combined'
+        ? [...stackedSeries.filter((item) => item.direction === 'normal'), ...stackedSeries.filter((item) => item.direction === 'inverted')]
+        : stackedSeries
+    ).map((item) => item.key);
 
     const drawnData = (source) => {
         const series = Object.fromEntries(source.series.map((item) => [item.key, restyled(item, draw, overlaid)]));
