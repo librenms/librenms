@@ -74,7 +74,7 @@ class DatabaseController extends InstallationController implements InstallerStep
         $messages = [];
         try {
             $conn = Eloquent::DB('setup');
-            $ok = $conn && ! is_null($conn->getPdo());
+            $ok = $conn instanceof \Illuminate\Database\Connection && ! is_null($conn->getPdo());
 
             // validate Database
             $validator = new Validator();
@@ -87,8 +87,8 @@ class DatabaseController extends InstallationController implements InstallerStep
                     $messages[] = $result->getMessage() . '  ' . $result->getFix();
                 }
             }
-        } catch (\Exception $e) {
-            $messages[] = $e->getMessage();
+        } catch (\Exception $exception) {
+            $messages[] = $exception->getMessage();
         }
 
         return response()->json([
@@ -97,7 +97,7 @@ class DatabaseController extends InstallationController implements InstallerStep
         ]);
     }
 
-    public function migrate(Request $request)
+    public function migrate(Request $request): StreamedResponse
     {
         $response = new StreamedResponse(function (): void {
             try {
@@ -111,8 +111,8 @@ class DatabaseController extends InstallationController implements InstallerStep
                 }
                 echo "\n\nSuccess!";
                 $this->markStepComplete();
-            } catch (\Exception $e) {
-                echo $e->getMessage() . "\n\nError!";
+            } catch (\Exception $exception) {
+                echo $exception->getMessage() . "\n\nError!";
             }
         });
 

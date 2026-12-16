@@ -23,6 +23,12 @@ configuration in the web interface. It also defines the validation of
 the data. The validation uses [Laravel
 validation](https://laravel.com/docs/validation).
 
+To show a field only when a different field has a specified value, add
+`visible_if` to the field. For example, `'visible_if' => ['region' =>
+'CUSTOM']`. LibreNMS does not save the value of a hidden field. If the
+field is mandatory when it is visible, use the validation rule
+`exclude_unless:region,CUSTOM|required`.
+
 ## Documentation
 
 Create a documentation file `doc/Alerting/Transports/$Transport.md`

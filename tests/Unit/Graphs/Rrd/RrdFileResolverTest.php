@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\TimeSeries\LegacyMetric;
 use App\Data\TimeSeries\MetricIdentity;
+use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Graphs\Rrd\RrdFileResolver;
 use LibreNMS\Data\Store\MetricNames;
@@ -24,7 +27,7 @@ class RrdFileResolverTest extends TestCase
 
     private function pathMatcher(string $relative): Mockery\Matcher\Closure
     {
-        return Mockery::on(fn ($path) => $path instanceof RrdPath && $path->relativePath() === $relative);
+        return Mockery::on(fn ($path): bool => $path instanceof RrdPath && $path->relativePath() === $relative);
     }
 
     private function renamed(): MetricIdentity
@@ -104,11 +107,43 @@ class RrdFileResolverTest extends TestCase
         $this->assertSame('localhost/processor-hr-1.rrd', $this->rrdFiles->pathFor($metric));
     }
 
+    public function test_port_metrics_read_the_existing_port_file(): void
+    {
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/port-id42.rrd'))->once()->andReturn(true);
+
+        $this->assertSame('localhost/port-id42.rrd', $this->rrdFiles->pathFor(new MetricIdentity('port', ['hostname' => 'localhost', 'id' => 42])));
+    }
+
+    public function test_ping_reads_the_icmp_perf_file(): void
+    {
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/icmp-perf.rrd'))->once()->andReturn(true);
+
+        $this->assertSame('localhost/icmp-perf.rrd', $this->rrdFiles->pathFor(new MetricIdentity('ping', ['hostname' => 'localhost'])));
+    }
+
+    public function test_ipmi_sensors_read_the_sensor_file(): void
+    {
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/sensor-voltage-ipmi-PSU_1.rrd'))->once()->andReturn(true);
+
+        $metric = new MetricIdentity('sensor', ['hostname' => 'localhost', 'class' => 'voltage', 'type' => 'ipmi', 'descr' => 'PSU 1']);
+
+        $this->assertSame('localhost/sensor-voltage-ipmi-PSU_1.rrd', $this->rrdFiles->pathFor($metric));
+    }
+
+    public function test_port_metrics_find_legacy_files_when_canonical_names_are_enabled(): void
+    {
+        LibrenmsConfig::set('datastore.canonical_metrics', true);
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/port-42.rrd'))->once()->andReturn(false);
+        Rrd::shouldReceive('checkRrdExists')->with($this->pathMatcher('localhost/port-id42.rrd'))->once()->andReturn(true);
+
+        $this->assertSame('localhost/port-id42.rrd', $this->rrdFiles->pathFor(new MetricIdentity('port', ['hostname' => 'localhost', 'id' => 42])));
+    }
+
     public function test_metrics_that_kept_their_file_name_have_one_path(): void
     {
         $metric = new MetricIdentity('processor', ['hostname' => 'localhost', 'type' => 'hr', 'index' => 1]);
 
-        $paths = array_map(fn (RrdPath $path) => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
+        $paths = array_map(fn (RrdPath $path): string => $path->relativePath(), app(\LibreNMS\Data\Store\Rrd::class)->metricNames($metric));
 
         $this->assertSame(['localhost/processor-hr-1.rrd'], $paths);
     }

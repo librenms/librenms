@@ -44,7 +44,7 @@ $sensors = dbFetchRows(
     [$class, $device['device_id']]
 );
 
-if (count($sensors) == 1 && $unit_long == $sensors[0]['sensor_descr']) {
+if (count($sensors) === 1 && $unit_long == $sensors[0]['sensor_descr']) {
     $unit_long = '';
 }
 
@@ -53,10 +53,10 @@ $rrd_options[] = 'COMMENT:' . str_pad((string) $unit_long, 35) . str_pad('Cur', 
 
 foreach ($sensors as $index => $sensor) {
     $sensor_id = $sensor['sensor_id'];
-    $colour_index = $index % count(\App\Facades\LibrenmsConfig::get('graph_colours.mixed'));
-    $colour = \App\Facades\LibrenmsConfig::get("graph_colours.mixed.$colour_index");
+    $colour_index = $index % count(App\Facades\LibrenmsConfig::get('graph_colours.mixed'));
+    $colour = App\Facades\LibrenmsConfig::get("graph_colours.mixed.$colour_index");
 
-    $sensor_descr_fixed = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor['sensor_descr'], 28);
+    $sensor_descr_fixed = LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor['sensor_descr'], 28);
     $rrd_file = Rrd::name($device['hostname'], ['wireless-sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']]);
     $rrd_options[] = "DEF:sensor$sensor_id=$rrd_file:sensor:AVERAGE";
 

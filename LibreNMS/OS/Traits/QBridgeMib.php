@@ -49,6 +49,15 @@ trait QBridgeMib
             return [];
         }
 
+        if (! is_array(array_first($table)['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? null)) {
+            $byMac = [];
+            foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qTpFdbAddress')->pluck() as $row => $mac) {
+                $byMac[$mac] = $table[$row]['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? 0;
+            }
+
+            return [0 => $byMac];
+        }
+
         // The table is indexed by dot1qVlanFdbId, which is indexed by dot1qVlanTimeMark (ignored) and VLAN number
         $fdbIdToVlan = [];
         foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qVlanFdbId')->table(2) as $timeMark) {
@@ -74,7 +83,7 @@ trait QBridgeMib
     private function discoverIetfQBridgeMibVlans(): Collection
     {
         return SnmpQuery::walk('Q-BRIDGE-MIB::dot1qVlanStaticName')
-            ->mapTable(fn ($data, $vlan_id) => new Vlan([
+            ->mapTable(fn ($data, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_domain' => 1,
                 'vlan_name' => $data['Q-BRIDGE-MIB::dot1qVlanStaticName'] ?? '',
@@ -84,7 +93,7 @@ trait QBridgeMib
     private function discoverIeeeQBridgeMibVlans(): Collection
     {
         return SnmpQuery::walk('IEEE8021-Q-BRIDGE-MIB::ieee8021QBridgeVlanStaticName')
-            ->mapTable(fn ($data, $vlan_domain_id, $vlan_id) => new Vlan([
+            ->mapTable(fn ($data, $vlan_domain_id, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_domain' => $vlan_domain_id,
                 'vlan_name' => $data['IEEE8021-Q-BRIDGE-MIB::ieee8021QBridgeVlanStaticName'] ?? '',
@@ -113,8 +122,9 @@ trait QBridgeMib
                 'Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts',
                 'Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts',
             ])->table(1);
-        } else {
+        } elseif (is_array(array_first(array_first($port_data)))) {
             // collapse timefilter from dot1qVlanCurrentTable results to only the newest
+            // some agents (EtherWAN) leave out dot1qVlanTimeMark, their rows are already keyed by VLAN
             $port_data = array_reduce($port_data, function ($result, $time_data) {
                 foreach ($time_data as $vlan_id => $vlan_data) {
                     $result[$vlan_id] = isset($result[$vlan_id]) ? array_merge($result[$vlan_id], $vlan_data) : $vlan_data;
@@ -127,10 +137,10 @@ trait QBridgeMib
         foreach ($port_data as $vlan_id => $vlan) {
             //portmap for untagged ports
             $untagged = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentUntaggedPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticUntaggedPorts'] ?? '';
-            $untagged_ids = StringHelpers::bitsToIndices($untagged);
+            $untagged_ids = StringHelpers::bitsToIndices($untagged, $this->portListOffset());
             //portmap for members ports (might be tagged)
             $all = $vlan['Q-BRIDGE-MIB::dot1qVlanCurrentEgressPorts'] ?? $vlan['Q-BRIDGE-MIB::dot1qVlanStaticEgressPorts'] ?? '';
-            $egress_ids = StringHelpers::bitsToIndices($all);
+            $egress_ids = StringHelpers::bitsToIndices($all, $this->portListOffset());
 
             foreach ($egress_ids as $baseport) {
                 $ifIndex = $this->ifIndexFromBridgePort($baseport);
@@ -154,6 +164,14 @@ trait QBridgeMib
         }
 
         return $ports;
+    }
+
+    /**
+     * Added to the bit positions of a Q-BRIDGE-MIB PortList to get the dot1dBasePort (by the MIB, bit n is port n)
+     */
+    protected function portListOffset(): int
+    {
+        return 0;
     }
 
     private function discoverIeeeQBridgeMibPorts(): Collection

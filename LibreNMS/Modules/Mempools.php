@@ -34,7 +34,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\MempoolsPolling;
@@ -57,6 +57,8 @@ class Mempools implements Module, RemovesMethodData
 
     /**
      * In order of preference, SNMP knows more about the device than the agent, so its mempools are preferred.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -65,7 +67,7 @@ class Mempools implements Module, RemovesMethodData
 
     public function shouldDiscover(OS $os): bool
     {
-        return $this->preferredMethod($os) !== null;
+        return $this->preferredMethod($os) instanceof PollingMethodType;
     }
 
     /**
@@ -112,7 +114,7 @@ class Mempools implements Module, RemovesMethodData
     /**
      * Each mempool is polled by the method that discovered it, mempools of unavailable methods are skipped.
      */
-    public function poll(OS $os, DataStorageInterface $datastore): void
+    public function poll(OS $os, WriteInterface $datastore): void
     {
         $polled = new EloquentCollection;
 
@@ -137,20 +139,11 @@ class Mempools implements Module, RemovesMethodData
                 ->addDataset('used', 'GAUGE', 0)
                 ->addDataset('free', 'GAUGE', 0);
 
-            $tags = [
-                'mempool_type' => $mempool->mempool_type,
-                'mempool_class' => $mempool->mempool_class,
-                'mempool_index' => $mempool->mempool_index,
-                'rrd_name' => ['mempool', $mempool->mempool_type, $mempool->mempool_class, $mempool->mempool_index],
-                'rrd_oldname' => ['mempool', $mempool->mempool_type, $mempool->mempool_index],
-                'rrd_def' => $rrd_def,
-            ];
-            $fields = [
+            $metric = $mempool->setRelation('device', $os->getDevice())->metricIdentity('mempool');
+            $datastore->write($metric->measurement, [
                 'used' => $mempool->mempool_used,
                 'free' => $mempool->mempool_free,
-            ];
-
-            $datastore->put($os->getDeviceArray(), 'mempool', $tags, $fields);
+            ], $metric->tags, ['metric' => $metric, 'rrd_def' => $rrd_def]);
         });
     }
 
@@ -161,7 +154,7 @@ class Mempools implements Module, RemovesMethodData
      */
     private function discoverValid(OS $os, PollingMethodType $type): Collection
     {
-        return ($os->dataSource($type, MempoolsDiscovery::class)?->discoverMempools() ?? new Collection)->filter(function (Mempool $mempool) {
+        return ($os->dataSource($type, MempoolsDiscovery::class)?->discoverMempools() ?? new Collection)->filter(function (Mempool $mempool): bool {
             if ($mempool->isValid()) {
                 return true;
             }
@@ -225,9 +218,6 @@ class Mempools implements Module, RemovesMethodData
 
     /**
      * Calculate available memory.  This is free + buffers + cached.
-     *
-     * @param  Collection  $mempools
-     * @return Collection
      */
     private function calculateAvailable(Collection $mempools): Collection
     {

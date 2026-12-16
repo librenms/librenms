@@ -37,8 +37,6 @@ class Mail extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -68,7 +66,7 @@ class Mail extends BaseValidation
                     $run_test = 0;
                 }
             }//end if
-            if ($run_test == 1) {
+            if ($run_test === 1) {
                 $email = LibrenmsConfig::get('alert.default_mail');
                 try {
                     \LibreNMS\Util\Mail::send($email, 'Test email', 'Testing email from NMS');

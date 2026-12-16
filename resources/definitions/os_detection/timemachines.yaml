@@ -4,6 +4,9 @@ type: timing
 group: unix
 icon: timemachines
 mib_dir: timemachines
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_processor, text: 'Processor Usage' }
     - { graph: device_mempool, text: 'Memory Usage' }

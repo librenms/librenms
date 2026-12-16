@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
 use App\Data\Graphing\GraphParameters;
@@ -57,7 +59,7 @@ class ProcessorGraphTest extends TestCase
         ]);
 
         $graph = new ProcessorGraph(new GraphParameters(['type' => 'device_processor', 'device' => $device->device_id]));
-        $metrics = array_map(fn ($series) => $series->metric, array_values($graph->getSeries()));
+        $metrics = array_map(fn (\App\Data\Graphing\DataSeries|\App\Data\Graphing\SeriesSum $series): \App\Data\TimeSeries\MetricIdentity => $series->metric, array_values($graph->getSeries()));
 
         $this->assertCount(2, $metrics);
         $this->assertEquals(['hostname' => $device->hostname, 'type' => 'hr', 'index' => 0], $metrics[0]->tags);
@@ -70,9 +72,9 @@ class ProcessorGraphTest extends TestCase
         $graph = new ProcessorGraph(new GraphParameters(['type' => 'device_processor', 'device' => $device->device_id]));
 
         $this->expectException(NoGraphData::class);
-        $this->expectExceptionMessage('No Data');
+        $this->expectExceptionMessageIsOrContains('No Data');
 
-        app(GraphAccess::class)->trusted(fn () => $graph->getDebugCommand());
+        app(GraphAccess::class)->trusted(fn (): ?string => $graph->getDebugCommand());
     }
 
     public function test_it_authorizes_based_on_device(): void
@@ -84,7 +86,7 @@ class ProcessorGraphTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($d) => $d instanceof Device && $d->device_id === $device->device_id))
+            ->with('view', Mockery::on(fn ($d): bool => $d instanceof Device && $d->device_id === $device->device_id))
             ->once()
             ->andReturn(true);
 
@@ -99,7 +101,7 @@ class ProcessorGraphTest extends TestCase
 
         \Illuminate\Support\Facades\Gate::shouldReceive('allows')->never();
 
-        $this->assertTrue(app(GraphAccess::class)->trusted(fn () => $graph->authorize()));
+        $this->assertTrue(app(GraphAccess::class)->trusted(fn (): bool => $graph->authorize()));
     }
 
     public function test_it_refuses_guests_without_anonymous_graphs(): void

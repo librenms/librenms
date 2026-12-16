@@ -38,7 +38,7 @@ class ApiTokenList extends LnmsCommand
 
         $this->table(
             ['ID', 'Name', 'Last Used', 'Created'],
-            $tokens->map(fn ($token) => [
+            $tokens->map(fn ($token): array => [
                 $token->id,
                 $token->name,
                 $token->last_used_at?->diffForHumans() ?? 'Never',

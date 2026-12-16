@@ -110,14 +110,11 @@ class MaintenanceRrdStep extends LnmsCommand
     private function modifyXml(string $xmlContent, int $step, int $heartbeat): string
     {
         $xmlContent = (string) preg_replace('#<step>\d+</step>#', "<step>$step</step>", $xmlContent);
-        $xmlContent = (string) preg_replace('#<minimal_heartbeat>\d+</minimal_heartbeat>#', "<minimal_heartbeat>$heartbeat</minimal_heartbeat>", $xmlContent);
 
-        return $xmlContent;
+        return (string) preg_replace('#<minimal_heartbeat>\d+</minimal_heartbeat>#', "<minimal_heartbeat>$heartbeat</minimal_heartbeat>", $xmlContent);
     }
 
     /**
-     * @param  string  $hostname
-     * @param  RrdProcess  $rrdProcess
      * @return string[]
      *
      * @throws RrdException
@@ -141,6 +138,6 @@ class MaintenanceRrdStep extends LnmsCommand
             return $files;
         }
 
-        return array_map(fn ($file) => "$hostname/$file", $files);
+        return array_map(fn ($file): string => "$hostname/$file", $files);
     }
 }
