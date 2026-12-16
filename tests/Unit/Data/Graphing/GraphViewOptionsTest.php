@@ -90,6 +90,10 @@ class GraphViewOptionsTest extends TestCase
         $options = new GraphViewOptions(columns: ['avg'])->withAddress(['type' => 'port_bits', 'scale' => 'cubic']);
 
         $this->assertEquals(new GraphViewOptions(columns: ['avg']), $options);
+
+        $normalized = new GraphViewOptions()->withAddress(['split_axis' => '1', 'stacking' => 'combined']);
+        $this->assertTrue($normalized->split_axis);
+        $this->assertSame('stack', $normalized->stacking);
     }
 
     public function test_the_defaults_are_split_between_the_address_and_the_preferences(): void

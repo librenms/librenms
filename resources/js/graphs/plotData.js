@@ -88,18 +88,54 @@ function trendOf(timestamps, values, { from, to }) {
     return (time) => start + slope * (time - from);
 }
 
+function byDirection(series) {
+    return [
+        ...series.filter((item) => item.direction === 'normal'),
+        ...series.filter((item) => item.direction === 'inverted'),
+    ];
+}
+
+function stackedLayersFor(stacked, { split_axis, stacking }) {
+    const combined = ! split_axis && stacking === 'combined';
+    const overlaid = ! split_axis && ! combined
+        && stacked.some((item) => item.direction === 'normal')
+        && stacked.some((item) => item.direction === 'inverted');
+
+    if (! overlaid) {
+        return (combined ? byDirection(stacked) : stacked)
+            .map((item) => ({ fill: item.fillColor, stroke: item.color, values: ({ totals }) => totals[item.key] }))
+            .reverse();
+    }
+
+    return ['normal', 'inverted'].flatMap((direction) => {
+        let hasLower = false;
+
+        return stacked
+            .filter((item) => item.direction === direction)
+            .map((item) => {
+                const layer = {
+                    fill: hasLower ? undefined : item.fillColor,
+                    bandFill: hasLower ? item.fillColor : undefined,
+                    stroke: item.color,
+                    values: ({ totals }) => totals[item.key],
+                };
+                hasLower = hasLower || item.avg.some((value) => value !== null);
+
+                return layer;
+            });
+    });
+}
+
 // Back to front: min to max ranges, fills, stacked areas from the top down, lines, percentiles, thresholds, earlier lines, trends.
 // Layers depend only on which series there are and what is drawn, so new data can replace the old.
 // A range is two layers, its top and its bottom, the fill is between them.
 // Values get the drawn data {series, totals} of now and of the previous time, null without it.
 // A constant layer has the same value at every time. A trend layer has the key of its series.
 // A percentile layer has the key of its series and the percentile, drawn level at the percentile of what is shown.
-function layersFor(series, percentileSeries, percentiles, thresholds, { range: showRange, trend, split_axis, stacking }, comparing) {
+function layersFor(series, percentileSeries, percentiles, thresholds, draw, comparing) {
+    const { range: showRange, trend, split_axis } = draw;
     const stacked = series.filter((item) => item.stacked);
     const lines = series.filter((item) => ! item.stacked);
-    const overlaidStacks = ! split_axis && stacking !== 'combined'
-        && stacked.some((item) => item.direction === 'normal')
-        && stacked.some((item) => item.direction === 'inverted');
     const average = (item) => ({ series: data }) => drawnValues(data[item.key], data[item.key].avg);
     // a stacked series is drawn at its total
     const drawn = (item, { series: data, totals }) => {
@@ -120,23 +156,6 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
 
         return drawnValues(values, bound ?? values.avg);
     };
-    const orderedStacked = ! split_axis && stacking === 'combined'
-        ? [...stacked.filter((item) => item.direction === 'normal'), ...stacked.filter((item) => item.direction === 'inverted')]
-        : stacked;
-    const stackedLayers = overlaidStacks
-        ? ['normal', 'inverted'].flatMap((direction) => stacked
-            .filter((item) => item.direction === direction)
-            .map((item, index) => ({
-                fill: index === 0 ? item.fillColor : undefined,
-                bandFill: index > 0 ? item.fillColor : undefined,
-                stroke: item.color,
-                values: ({ totals }) => totals[item.key],
-            })))
-        : orderedStacked.map((item) => ({
-            fill: item.fillColor,
-            stroke: item.color,
-            values: ({ totals }) => totals[item.key],
-        })).reverse();
 
     return [
         // points that cover more than one stored value show their range
@@ -145,7 +164,7 @@ function layersFor(series, percentileSeries, percentiles, thresholds, { range: s
             { values: edge(item, false) },
         ]),
         ...lines.filter((item) => item.fillColor).map((item) => ({ fill: item.fillColor, values: average(item) })),
-        ...stackedLayers,
+        ...stackedLayersFor(stacked, draw),
         ...lines.map((item) => ({ stroke: item.color, values: average(item) })),
         ...percentileSeries.flatMap((item) => percentiles.map((percentile) => ({
             stroke: item.percentileColor, dash: PERCENTILE_DASH, percentile: { key: item.key, percentile }, values: () => null,
@@ -218,11 +237,9 @@ export function createPlotData(graph, { hidden, draw, thresholds, comparing }) {
         .map((item) => restyled(item, draw, overlaid));
     const percentiles = graph.percentiles.filter((percentile) => ! draw.hidden_percentiles.includes(percentile));
     const layers = layersFor(visible, percentileSeries, percentiles, thresholds, draw, comparing);
+    const combined = ! draw.split_axis && draw.stacking === 'combined';
     const stackedSeries = visible.filter((item) => item.stacked);
-    const stackedKeys = (! draw.split_axis && draw.stacking === 'combined'
-        ? [...stackedSeries.filter((item) => item.direction === 'normal'), ...stackedSeries.filter((item) => item.direction === 'inverted')]
-        : stackedSeries
-    ).map((item) => item.key);
+    const stackedKeys = (combined ? byDirection(stackedSeries) : stackedSeries).map((item) => item.key);
 
     const drawnData = (source) => {
         const series = Object.fromEntries(source.series.map((item) => [item.key, restyled(item, draw, overlaid)]));
@@ -236,10 +253,7 @@ export function createPlotData(graph, { hidden, draw, thresholds, comparing }) {
                 continue; // a series may be absent from the comparison period
             }
 
-            const stackKey = ! draw.split_axis && draw.stacking === 'combined'
-                ? 'combined'
-                : item.direction;
-            const stack = stacks[stackKey] ??= [];
+            const stack = stacks[combined ? 'combined' : item.direction] ??= [];
             totals[key] = drawnValues(item, item.avg).map((value, index) => {
                 if (value !== null) {
                     stack[index] = (stack[index] ?? 0) + value;

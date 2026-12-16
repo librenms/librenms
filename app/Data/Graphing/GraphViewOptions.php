@@ -94,11 +94,15 @@ readonly class GraphViewOptions
         $splitAxis = $splitAxisParam === null
             ? $defaultSplitAxis
             : ! in_array((string) $splitAxisParam, ['0', 'no', 'false'], true);
+        $stacking = in_array($query['stacking'] ?? null, self::STACKING, true) ? $query['stacking'] : 'graph';
+        if ($splitAxis && $stacking === 'combined') {
+            $stacking = 'stack';
+        }
 
         return new self(
             range: $this->range,
             split_axis: $splitAxis,
-            stacking: in_array($query['stacking'] ?? null, self::STACKING, true) ? $query['stacking'] : 'graph',
+            stacking: $stacking,
             scale: in_array($query['scale'] ?? null, self::SCALES, true) ? $query['scale'] : 'graph',
             columns: $this->columns,
             hidden_percentiles: $this->hidden_percentiles,
