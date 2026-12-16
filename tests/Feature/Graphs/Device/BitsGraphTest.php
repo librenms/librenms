@@ -131,6 +131,22 @@ class BitsGraphTest extends TestCase
         $this->assertStringNotContainsString('HRULE:ds6p0', $command);
     }
 
+    public function test_stacked_graphs_overlay_out_on_in_without_adding_them_up(): void
+    {
+        LibrenmsConfig::set('webui.graph_stacked', true);
+        $this->port();
+        $this->port(['ifIndex' => 2, 'ifDescr' => 'eth1', 'ifName' => 'eth1']);
+        $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');
+
+        $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph()->getDebugCommand());
+
+        // out is drawn above the axis, but stacks on the out of the other ports, not on top of in
+        $this->assertStringNotContainsString('drawn', $command);
+        $this->assertStringContainsString("'CDEF:ds2base=0,ds0,ADDNAN'", $command);
+        $this->assertStringContainsString("'CDEF:ds3base=0,ds1,ADDNAN'", $command);
+        $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{8}:eth0 In +' .*'AREA:ds1#[0-9A-F]{8}:eth0 Out +' .*'LINE:ds2base#00000000' 'AREA:ds2#[0-9A-F]{8}:eth1 In +:STACK' .*'LINE:ds3base#00000000' 'AREA:ds3#[0-9A-F]{8}:eth1 Out +:STACK'/", $command);
+    }
+
     public function test_it_reports_devices_without_ports(): void
     {
         $this->expectException(NoGraphData::class);

@@ -410,7 +410,33 @@ class RrdSeriesDefinitionTest extends TestCase
         ]);
 
         $this->assertContains('AREA:ds0#00AA0088:In               ', $definition);
-        $this->assertContains('AREA:ds2#AA00AA88:Total            :STACK', $definition);
+        $this->assertContains('AREA:ds2#AA00AA88:Total            ', $definition);
+    }
+
+    public function test_overlaid_inverted_stacked_series_start_their_own_stack(): void
+    {
+        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+
+        $definition = $this->build([
+            'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
+            'out_a' => new DataSeries($this->metric, 'c', 'C', style: new SeriesStyle(stacked: true, invert: true)),
+            'in_b' => new DataSeries($this->metric, 'b', 'B', style: new SeriesStyle(stacked: true)),
+            'out_b' => new DataSeries($this->metric, 'd', 'D', style: new SeriesStyle(stacked: true, invert: true)),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        // drawn above the axis, out still does not stack on in
+        $this->assertContains('CDEF:ds2base=0,ds0,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3base=0,ds1,ADDNAN', $definition);
+        $this->assertSame([
+            'AREA:ds0#FF000088:A                ',
+            'AREA:ds1#FF000088:C                ',
+            'LINE:ds2base#00000000',
+            'AREA:ds2#FF000088:B                :STACK',
+            'LINE:ds3base#00000000',
+            'AREA:ds3#FF000088:D                :STACK',
+        ], array_values(preg_grep('/^(AREA:ds|LINE:)/', $definition)));
+        $this->assertContains('CDEF:previous=ds0prev,UN,0,ds0prev,IF,ds2prev,UN,0,ds2prev,IF,+', $definition);
+        $this->assertContains('CDEF:previousupoverlaid=ds1prev,UN,0,ds1prev,IF,ds3prev,UN,0,ds3prev,IF,+', $definition);
     }
 
     public function test_areas_without_overlapping_series_are_opaque(): void
