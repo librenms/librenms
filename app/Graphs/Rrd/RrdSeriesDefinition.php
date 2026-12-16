@@ -116,8 +116,8 @@ class RrdSeriesDefinition
                 $drawnId = $this->drawnValue($id, $factor, $defs);
 
                 if ($style->stacked) {
-                    // series drawn below the axis stack separately
-                    $direction = $factor < 0 ? 'down' : 'up';
+                    // series drawn below the axis stack separately, as do inverted series overlaid above it
+                    $direction = ($factor < 0 ? 'down' : 'up') . ($style->invert && $overlaid ? 'overlaid' : '');
 
                     if (! isset($stacks[$direction])) {
                         $drawing[] = "AREA:$drawnId#$color:$label";
