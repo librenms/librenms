@@ -229,7 +229,14 @@ class YamlDiscoveryDefinition
         }
 
         $walked[$oid] = [];
-        SnmpQuery::cache()->options($flags)->bulk($item['snmp_bulk'] ?? true)->walk($oid)->throwIfConnectionError()->valuesByIndex($walked[$oid]);
+        $response = SnmpQuery::cache()->options($flags)->bulk($item['snmp_bulk'] ?? true)->walk($oid);
+
+        // some agents, such as Huawei VRP, time out on GETBULK for tables they answer with GETNEXT
+        if ($response->hasConnectionError() && ($item['snmp_bulk'] ?? true)) {
+            $response = SnmpQuery::options($flags)->bulk(false)->walk($oid);
+        }
+
+        $response->throwIfConnectionError()->valuesByIndex($walked[$oid]);
     }
 
     /**
