@@ -40,257 +40,164 @@
 @endif
 
 @if( $poller_cluster->isNotEmpty() )
-<div x-data="{
-    statusFilter: 'all',
-    groupFilter: 'all',
-    search: '',
-    expandAll: false,
-    expanded: {},
-    allPollers: {{ Js::from($poller_cluster_meta) }},
-    togglePoller(id) {
-        this.expanded[id] = !this.expanded[id];
-    },
-    isExpanded(id) {
-        return this.expandAll || !!this.expanded[id];
-    },
-    matchesPoller(name, nodeId, rowClass, groupIds) {
-        if (this.statusFilter === 'healthy' && rowClass !== 'success') {
-            return false;
-        }
-        if (this.statusFilter === 'unhealthy' && rowClass === 'success') {
-            return false;
-        }
-        if (this.groupFilter !== 'all' && !groupIds.includes(Number(this.groupFilter))) {
-            return false;
-        }
-        if (this.search.trim() === '') {
-            return true;
-        }
-        const q = this.search.trim().toLowerCase();
-        return name.toLowerCase().includes(q) || nodeId.toLowerCase().includes(q);
-    },
-    hasAnyMatches() {
-        return this.allPollers.some(p => this.matchesPoller(p.name, p.nodeId, p.rowClass, p.groupIds));
-    }
-}">
+@php($show_filters = $poller_cluster->count() > 2)
+@php($show_group_filter = $cluster_groups->count() > 1)
+<div x-data="pollerCluster()">
     <x-panel>
         <x-slot name="heading">
             <div class="tw:flex tw:flex-wrap tw:justify-between tw:items-center tw:gap-3">
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-                    <h3 class="panel-title" style="margin-right: 8px;">
+                    <h3 class="panel-title tw:mr-2">
                         <i class="fa fa-server" aria-hidden="true"></i> {{ __('Poller Cluster Health') }}
                     </h3>
-                    <button type="button" class="lnms-btn"
-                            :class="statusFilter === 'all' ? 'lnms-btn-primary' : 'lnms-btn-default'"
-                            @click="statusFilter = 'all'">
-                        {{ __('All Nodes') }} <span class="lnms-btn-badge">{{ $poller_cluster->count() }}</span>
-                    </button>
-                    <button type="button" class="lnms-btn"
-                            :class="statusFilter === 'healthy' ? 'lnms-btn-success' : 'lnms-btn-default'"
-                            @click="statusFilter = (statusFilter === 'healthy' ? 'all' : 'healthy')">
-                        <i class="fa fa-check-circle" aria-hidden="true"></i> {{ __('Healthy') }}
-                        <span class="lnms-btn-badge">{{ $healthy_count }}</span>
-                    </button>
-                    @if($poller_cluster->count() > $healthy_count)
-                        <button type="button" class="lnms-btn"
-                                :class="statusFilter === 'unhealthy' ? 'lnms-btn-danger' : 'lnms-btn-warning'"
-                                @click="statusFilter = (statusFilter === 'unhealthy' ? 'all' : 'unhealthy')">
-                            <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ __('Attention') }}
-                            <span class="lnms-btn-badge">{{ $poller_cluster->count() - $healthy_count }}</span>
+                    @if($show_filters)
+                        <button type="button" class="lnms-btn" :class="statusFilter === 'all' ? 'lnms-btn-primary' : 'lnms-btn-default'" @click="statusFilter = 'all'">
+                            {{ __('All Nodes') }} <span class="lnms-btn-badge">{{ $poller_cluster->count() }}</span>
                         </button>
+                        <button type="button" class="lnms-btn" :class="statusFilter === 'healthy' ? 'lnms-btn-success' : 'lnms-btn-default'" @click="statusFilter = statusFilter === 'healthy' ? 'all' : 'healthy'">
+                            <i class="fa fa-check-circle" aria-hidden="true"></i> {{ __('Healthy') }} <span class="lnms-btn-badge">{{ $healthy_count }}</span>
+                        </button>
+                        @if($poller_cluster->count() > $healthy_count)
+                            <button type="button" class="lnms-btn" :class="statusFilter === 'unhealthy' ? 'lnms-btn-danger' : 'lnms-btn-warning'" @click="statusFilter = statusFilter === 'unhealthy' ? 'all' : 'unhealthy'">
+                                <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ __('Attention') }} <span class="lnms-btn-badge">{{ $poller_cluster->count() - $healthy_count }}</span>
+                            </button>
+                        @endif
                     @endif
                 </div>
 
-                <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-                    <div>
-                        <select class="lnms-input"
-                                style="width: auto; min-width: 180px;"
-                                x-model="groupFilter"
-                                aria-label="{{ __('Filter by poller group') }}">
-                            <option value="all">{{ __('All Poller Groups') }}</option>
-                            @foreach($cluster_groups as $group)
-                                <option value="{{ $group['id'] }}">
-                                    #{{ $group['id'] }} {{ $group['group_name'] }} - {{ $group['devices_count'] }} {{ __('Devices') }}
-                                </option>
-                            @endforeach
-                        </select>
+                @if($show_filters || $show_group_filter)
+                    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+                        @if($show_group_filter)
+                            <select class="lnms-input tw:w-auto" style="min-width: 180px;" x-model="groupFilter" aria-label="{{ __('Filter by poller group') }}">
+                                <option value="all">{{ __('All Poller Groups') }}</option>
+                                @foreach($cluster_groups as $group)
+                                    <option value="{{ $group['id'] }}">#{{ $group['id'] }} {{ $group['group_name'] }} - {{ $group['devices_count'] }} {{ __('Devices') }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+                        @if($show_filters)
+                            <input type="text" class="lnms-input tw:w-auto" style="min-width: 240px;" x-model="search" placeholder="{{ __('Search poller name or node ID...') }}" aria-label="{{ __('Search pollers') }}">
+                            @if($has_other_stats)
+                                <x-toggle size="sm" model="expandAll">{{ __('Show All Jobs') }}</x-toggle>
+                            @endif
+                        @endif
                     </div>
-                    <div style="min-width: 240px;">
-                        <input type="text"
-                               class="lnms-input"
-                               x-model="search"
-                               placeholder="{{ __('Search poller name or node ID...') }}"
-                               aria-label="{{ __('Search pollers') }}">
-                    </div>
-                    <x-toggle size="sm" model="expandAll">{{ __('Show All Jobs') }}</x-toggle>
-                </div>
+                @endif
             </div>
         </x-slot>
 
         <x-slot name="table">
-            <table class="table table-bordered table-condensed table-hover" style="margin-bottom: 0; width: 100%;">
-                <tbody>
-                <tr>
-                    <th style="width: 28px;"></th>
-                    <th>{{ __('Name') }}</th>
-                    <th>{{ __('Node ID') }}</th>
-                    <th>{{ __('Version') }}</th>
-                    <th>{{ __('Environment') }}</th>
-                    <th>{{ __('Groups Served') }}</th>
-                    <th>{{ __('Last Checkin') }}</th>
-                    <th class="text-center">{{ __('Workers') }}</th>
-                    <th class="text-center">{{ __('Devices Actioned') }}<br><small class="text-muted">{{ __('Last Interval') }}</small></th>
-                    <th class="text-center">{{ __('Devices Pending') }}</th>
-                    <th>{{ __('Worker Seconds') }}<br><small class="text-muted">{{ __('Consumed/Maximum') }}</small></th>
-                    @if($can_delete_any)
-                        <th class="text-center" style="width: 40px;">{{ __('Actions') }}</th>
-                    @endif
-                </tr>
-                </tbody>
-
-                <tbody x-show="!hasAnyMatches()" x-cloak>
-                <tr>
-                    <td colspan="{{ $can_delete_any ? 12 : 11 }}" class="text-center text-muted" style="padding: 16px;">
-                        {{ __('No pollers match your search or filter.') }}
-                    </td>
-                </tr>
-                </tbody>
-
-                <tbody>
-                @foreach($poller_cluster as $poller)
-                    <tr id="row_{{ $poller->id }}"
-                        @class(['danger' => $poller->row_class === 'danger', 'warning' => $poller->row_class === 'warning'])
-                        x-show="matchesPoller({{ Js::from($poller->poller_name) }}, {{ Js::from((string) $poller->node_id) }}, {{ Js::from($poller->row_class) }}, {{ Js::from($poller->group_ids) }})"
-                        style="cursor: pointer;"
-                        @click="if (!$event.target.closest('[data-toggle=modal], a')) togglePoller({{ $poller->id }})">
-                        <td class="text-center" style="vertical-align: middle;">
-                            <button type="button"
-                                    class="btn btn-default btn-xs"
-                                    @click.stop="togglePoller({{ $poller->id }})"
-                                    :aria-expanded="isExpanded({{ $poller->id }})"
-                                    title="{{ __('Toggle job breakdown') }}">
-                                <i class="fa" :class="isExpanded({{ $poller->id }}) ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                        <td style="vertical-align: middle;">
-                            <div class="tw:flex tw:items-center tw:gap-2">
-                                <i class="fa fa-circle text-{{ $poller->row_class }}" aria-hidden="true"></i>
-                                <span class="tw:font-bold">{{ $poller->poller_name }}</span>
-                                @if($poller->master)
-                                    <span class="label label-primary">master</span>
-                                @endif
-                            </div>
-                        </td>
-                        <td style="vertical-align: middle;" @class(['danger' => $poller->node_id == ''])>
-                            {{ $poller->node_id }}
-                        </td>
-                        <td style="vertical-align: middle;">
-                            {{ $poller->poller_version }}
-                        </td>
-                        <td style="vertical-align: middle;">
-                            @include('poller.details', ['details' => $poller->poller_details])
-                        </td>
-                        <td style="vertical-align: middle;">
-                            {{ $poller->groups_served }}
-                        </td>
-                        <td style="vertical-align: middle;">
-                            <div>{{ \LibreNMS\Util\Time::format($poller->last_report, 'compact') }}</div>
-                            @if($poller->last_report)
-                                <small class="text-muted">{{ $poller->last_report->diffForHumans() }}</small>
-                            @endif
-                        </td>
-
-                        @if($poller->primary_stat)
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $poller->primary_stat->workers }}
-                            </td>
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $poller->primary_stat->devices }}
-                            </td>
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $poller->primary_stat->depth }}
-                            </td>
-                            <td style="vertical-align: middle;">
-                                <div class="tw:flex tw:justify-between tw:items-center tw:gap-2" style="font-size: 12px; margin-bottom: 3px;">
-                                    <span x-show="isExpanded({{ $poller->id }})" x-cloak>{{ $poller->primary_stat->worker_seconds }} / {{ $poller->primary_stat->max_seconds }}</span>
-                                    <strong class="tw:ml-auto" @class(['text-danger' => $poller->row_class === 'danger', 'text-warning' => $poller->row_class === 'warning'])>{{ $poller->primary_stat->util_pct }}%</strong>
-                                </div>
-                                <div class="progress" style="height: 5px; margin-bottom: 0;">
-                                    <div class="progress-bar progress-bar-{{ $poller->row_class }}"
-                                         role="progressbar"
-                                         aria-valuenow="{{ $poller->primary_stat->util_pct }}"
-                                         aria-valuemin="0"
-                                         aria-valuemax="100"
-                                         style="width: {{ min(100, max(2, $poller->primary_stat->util_pct)) }}%;">
-                                    </div>
-                                </div>
-                            </td>
-                        @else
-                            <td colspan="4" style="vertical-align: middle;">
-                                @if($poller->poller_version == \App\Queue\WorkerNode::VERSION && \App\Queue\QueueStatus::showPages())
-                                    <a href="{{ route('poller.queues') }}">{{ __('Queue workers share the queues of their poller groups, see Queues') }}</a>
-                                @else
-                                    <span class="text-muted">{{ __('No job statistics reported') }}</span>
-                                @endif
-                            </td>
-                        @endif
-
-                        @if($can_delete_any)
-                            <td class="text-center" style="vertical-align: middle;">
-                                @can('delete', $poller)
-                                    @if($poller->long_not_polled)
-                                        <button type="button"
-                                                class="btn btn-danger btn-xs"
-                                                aria-label="{{ __('Delete') }}"
-                                                data-toggle="modal"
-                                                data-target="#confirm-delete"
-                                                data-id="{{ $poller->id }}"
-                                                data-pollertype="delete-cluster-poller"
-                                                name="delete-cluster-poller">
-                                            <i class="fa fa-trash" aria-hidden="true"></i>
-                                        </button>
-                                    @endif
-                                @endcan
-                            </td>
-                        @endif
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover poller-cluster-table tw:mb-0 tw:w-full">
+                    <thead>
+                    <tr>
+                        @if($has_other_stats)<th class="tw:w-7"></th>@endif
+                        <th>{{ __('Name') }}</th>
+                        <th>{{ __('Node ID') }}</th>
+                        <th>{{ __('Version') }}</th>
+                        <th>{{ __('Environment') }}</th>
+                        <th>{{ __('Groups Served') }}</th>
+                        <th>{{ __('Last Checkin') }}</th>
+                        <th>{{ __('Job') }}</th>
+                        <th class="text-center">{{ __('Workers') }}</th>
+                        <th class="text-center">{{ __('Devices Actioned') }}<br><small class="text-muted">{{ __('Last Interval') }}</small></th>
+                        <th class="text-center">{{ __('Devices Pending') }}</th>
+                        <th>{{ __('Worker Seconds') }}<br><small class="text-muted">{{ __('Consumed/Maximum') }}</small></th>
+                        @if($can_delete_any)<th class="text-center tw:w-10">{{ __('Actions') }}</th>@endif
                     </tr>
+                    </thead>
 
-                    @foreach($poller->other_stats as $stat)
-                        <tr x-show="isExpanded({{ $poller->id }}) && matchesPoller({{ Js::from($poller->poller_name) }}, {{ Js::from((string) $poller->node_id) }}, {{ Js::from($poller->row_class) }}, {{ Js::from($poller->group_ids) }})"
-                            x-cloak>
-                            <td colspan="6"></td>
-                            <td class="text-right" style="vertical-align: middle;">
-                                <span class="text-muted">{{ $stat->poller_type }}</span>
+                    <tbody>
+                    @if($show_filters || $show_group_filter)
+                        <tr x-show="!hasAnyMatches()" x-cloak>
+                            <td colspan="{{ 11 + ($has_other_stats ? 1 : 0) + ($can_delete_any ? 1 : 0) }}" class="text-center text-muted tw:p-4">
+                                {{ __('No pollers match your search or filter.') }}
                             </td>
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $stat->workers }}
-                            </td>
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $stat->devices }}
-                            </td>
-                            <td class="text-center" style="vertical-align: middle;">
-                                {{ $stat->depth }}
-                            </td>
-                            <td style="vertical-align: middle;">
-                                <div class="tw:flex tw:justify-between tw:items-center tw:gap-2" style="font-size: 11px; margin-bottom: 2px;">
-                                    <span>{{ $stat->worker_seconds }} / {{ $stat->max_seconds }}</span>
-                                    <span @class(['text-warning tw:font-bold' => $stat->util_pct > 100])>{{ $stat->util_pct }}%</span>
-                                </div>
-                                <div class="progress" style="height: 4px; margin-bottom: 0;">
-                                    <div class="progress-bar {{ $stat->util_pct > 100 ? 'progress-bar-warning' : 'progress-bar-success' }}"
-                                         role="progressbar"
-                                         style="width: {{ min(100, max(1, $stat->util_pct)) }}%;">
-                                    </div>
-                                </div>
-                            </td>
-                            @if($can_delete_any)
-                                <td></td>
-                            @endif
                         </tr>
+                    @endif
+
+                    @foreach($poller_cluster as $poller)
+                        @php($meta = $cluster_meta[$poller->id])
+                        @php($stats = $poller->orderedStats())
+                        @php($expandable = $stats->count() > 1)
+                        @foreach($stats->isEmpty() ? [null] : $stats as $stat)
+                            @php($isPrimary = $loop->first)
+                            <tr @if($isPrimary)
+                                    @class(['danger' => $meta['rowClass'] === 'danger', 'warning' => $meta['rowClass'] === 'warning', 'tw:cursor-pointer' => $expandable])
+                                    x-show="matches({{ $poller->id }})"
+                                    @if($expandable) @click="if (!$event.target.closest('button, a')) togglePoller({{ $poller->id }})" @endif
+                                @else
+                                    x-show="isExpanded({{ $poller->id }}) && matches({{ $poller->id }})" @unless($default_expanded) x-cloak @endunless
+                                @endif>
+                                @if($isPrimary)
+                                    @if($has_other_stats)
+                                        <td class="text-center">
+                                            @if($expandable)
+                                                <button type="button" class="btn btn-default btn-xs" @click="togglePoller({{ $poller->id }})" :aria-expanded="isExpanded({{ $poller->id }})" title="{{ __('Toggle job breakdown') }}">
+                                                    <i class="fa" :class="isExpanded({{ $poller->id }}) ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+                                                </button>
+                                            @endif
+                                        </td>
+                                    @endif
+                                    <td>
+                                        <div class="tw:flex tw:items-center tw:gap-2">
+                                            <i class="fa fa-circle text-{{ $meta['rowClass'] }}" aria-hidden="true"></i>
+                                            <span class="tw:font-bold">{{ $poller->poller_name }}</span>
+                                            @if($poller->master)<span class="label label-primary">master</span>@endif
+                                        </div>
+                                    </td>
+                                    <td @class(['danger' => $poller->node_id == ''])>{{ $poller->node_id }}</td>
+                                    <td>{{ $poller->poller_version }}</td>
+                                    <td>@include('poller.details', ['details' => $poller->poller_details])</td>
+                                    <td>{{ $meta['groupNames'] }}</td>
+                                    <td>
+                                        <div>{{ \LibreNMS\Util\Time::format($poller->last_report, 'compact') }}</div>
+                                        @if($poller->last_report)<small class="text-muted">{{ $poller->last_report->diffForHumans() }}</small>@endif
+                                    </td>
+                                @else
+                                    <td colspan="7"></td>
+                                @endif
+
+                                @if($stat)
+                                    @php($barClass = $isPrimary ? $meta['rowClass'] : ($stat->isOverloaded() ? 'warning' : 'success'))
+                                    <td @class(['text-muted' => ! $isPrimary])>{{ $stat->poller_type }}</td>
+                                    <td class="text-center">{{ $stat->workers }}</td>
+                                    <td class="text-center">{{ $stat->devices }}</td>
+                                    <td class="text-center">{{ $stat->depth }}</td>
+                                    <td>
+                                        <div class="tw:flex tw:justify-between tw:items-center tw:gap-2 tw:text-xs tw:mb-1">
+                                            <span>{{ $stat->worker_seconds }} / {{ $stat->maxSeconds() }}</span>
+                                            <strong @class(['text-danger' => $barClass === 'danger', 'text-warning' => $barClass === 'warning'])>{{ $stat->utilizationPercent() }}%</strong>
+                                        </div>
+                                        <div class="progress tw:mb-0 {{ $isPrimary ? 'tw:h-1.5' : 'tw:h-1' }}">
+                                            <div class="progress-bar progress-bar-{{ $barClass }}" role="progressbar" aria-valuenow="{{ $stat->utilizationPercent() }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ min(100, max(1, $stat->utilizationPercent())) }}%;"></div>
+                                        </div>
+                                    </td>
+                                @else
+                                    <td colspan="5">
+                                        @if($poller->poller_version == \App\Queue\WorkerNode::VERSION && \App\Queue\QueueStatus::showPages())
+                                            <a href="{{ route('poller.queues') }}">{{ __('Queue workers share the queues of their poller groups, see Queues') }}</a>
+                                        @else
+                                            <span class="text-muted">{{ __('No job statistics reported') }}</span>
+                                        @endif
+                                    </td>
+                                @endif
+
+                                @if($can_delete_any)
+                                    <td class="text-center">
+                                        @if($isPrimary && $meta['canDelete'])
+                                            <button type="button" class="btn btn-danger btn-xs" aria-label="{{ __('Delete') }}" data-toggle="modal" data-target="#confirm-delete" data-id="{{ $poller->id }}" data-pollertype="delete-cluster-poller" name="delete-cluster-poller">
+                                                <i class="fa fa-trash" aria-hidden="true"></i>
+                                            </button>
+                                        @endif
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
                     @endforeach
-                @endforeach
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </x-slot>
 
         <x-slot name="footer">
@@ -330,8 +237,48 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .poller-cluster-table > tbody > tr > td {
+        vertical-align: middle;
+    }
+</style>
+@endpush
+
 @section('scripts')
 <script>
+    function pollerCluster() {
+        return {
+            statusFilter: 'all',
+            groupFilter: 'all',
+            search: '',
+            expandAll: {{ Js::from($default_expanded ?? false) }},
+            expanded: {},
+            pollers: {{ Js::from($cluster_meta ?? []) }},
+            init() {
+                this.$watch('expandAll', () => { this.expanded = {}; });
+            },
+            togglePoller(id) {
+                this.expanded[id] = !this.isExpanded(id);
+            },
+            isExpanded(id) {
+                return this.expanded[id] ?? this.expandAll;
+            },
+            matches(id) {
+                const p = this.pollers[id];
+                if (!p) return false;
+                if (this.statusFilter === 'healthy' && p.rowClass !== 'success') return false;
+                if (this.statusFilter === 'unhealthy' && p.rowClass === 'success') return false;
+                if (this.groupFilter !== 'all' && !p.groupIds.includes(Number(this.groupFilter))) return false;
+                const q = this.search.trim().toLowerCase();
+                return q === '' || p.name.toLowerCase().includes(q) || p.nodeId.toLowerCase().includes(q);
+            },
+            hasAnyMatches() {
+                return Object.keys(this.pollers).some(id => this.matches(id));
+            }
+        };
+    }
+
     $('#confirm-delete').on('show.bs.modal', function (e) {
         id = $(e.relatedTarget).data('id');
         pollertype = $(e.relatedTarget).data('pollertype');
