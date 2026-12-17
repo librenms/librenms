@@ -21,7 +21,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesDefinitionTest extends TestCase
+final class RrdSeriesDefinitionTest extends TestCase
 {
     private MetricIdentity $metric;
     private RrdFileResolver&Mockery\MockInterface $rrdFiles;

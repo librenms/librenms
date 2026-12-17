@@ -13,7 +13,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class Aos7SnmpFailureTest extends TestCase
+final class Aos7SnmpFailureTest extends TestCase
 {
     public function testNacWalkConnectionFailureDoesNotReturnAnEmptyInventory(): void
     {

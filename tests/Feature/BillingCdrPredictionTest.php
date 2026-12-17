@@ -12,7 +12,7 @@ use InvalidArgumentException;
 use LibreNMS\Billing;
 use LibreNMS\Tests\TestCase;
 
-class BillingCdrPredictionTest extends TestCase
+final class BillingCdrPredictionTest extends TestCase
 {
     use RefreshDatabase;
 

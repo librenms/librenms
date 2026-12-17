@@ -9,7 +9,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\GraphTheme;
 use LibreNMS\Tests\TestCase;
 
-class GraphThemeTest extends TestCase
+final class GraphThemeTest extends TestCase
 {
     public function test_stacked_traffic_follows_the_configured_palettes(): void
     {
