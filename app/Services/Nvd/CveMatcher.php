@@ -316,7 +316,7 @@ class CveMatcher
     {
         $criteriaUpdate = strtolower(trim($criteriaUpdate));
 
-        if ($criteriaUpdate === '' || $criteriaUpdate === '*' || $criteriaUpdate === '-') {
+        if (in_array($criteriaUpdate, ['', '*', '-'], true)) {
             return true;
         }
 
