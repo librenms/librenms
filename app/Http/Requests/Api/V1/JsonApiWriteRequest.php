@@ -205,7 +205,7 @@ abstract class JsonApiWriteRequest extends FormRequest
         return function (string $attribute, mixed $value, Closure $fail) use ($model): void {
             $record = ctype_digit((string) $value) ? $model::query()->find($value) : null;
 
-            if ($record === null || Gate::forUser($this->user())->denies('view', $record)) {
+            if (! $record instanceof Model || Gate::forUser($this->user())->denies('view', $record)) {
                 $fail("No related record has id $value.");
             }
         };
