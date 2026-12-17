@@ -8,6 +8,7 @@ enum PollingMethodType: string
 {
     use HasUnknownCase;
 
+    case Eyepower = 'eyepower';
     case Icmp = 'icmp';
     case Ipmi = 'ipmi';
     case ProxmoxApi = 'proxmox-api';
