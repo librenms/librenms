@@ -35,41 +35,34 @@ use SnmpQuery;
 
 class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
 {
-    private const array POWER_MEASUREMENTS = [
-        'RF INPUT LEVEL' => 'RX Main',
-        'RF INPUT LEVEL SPACE' => 'RX Diversity',
-        'RF OUTPUT LEVEL' => 'TX',
-    ];
-
-    private const array SNR_MEASUREMENTS = [
-        'SNR' => 'SNR',
-    ];
-
     /** @var array<int|string, array{name: string, entity: string, value: string|null}>|null */
     private ?array $measurements = null;
 
     /**
-     * @return \LibreNMS\Device\WirelessSensor[]
+     * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
-        return $this->discoverMeasurements(WirelessSensorType::Power, self::POWER_MEASUREMENTS);
+        return $this->discoverMeasurements(WirelessSensorType::Power, [
+            'RF INPUT LEVEL' => 'RX Main',
+            'RF INPUT LEVEL SPACE' => 'RX Diversity',
+            'RF OUTPUT LEVEL' => 'TX',
+        ]);
     }
 
     /**
-     * @return \LibreNMS\Device\WirelessSensor[]
+     * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
-        return $this->discoverMeasurements(WirelessSensorType::Snr, self::SNR_MEASUREMENTS);
+        return $this->discoverMeasurements(WirelessSensorType::Snr, [
+            'SNR' => 'SNR',
+        ]);
     }
 
     /**
-     * Build sensors from the measurements table, one per row whose name column
-     * matches an entry in $wanted (name => label).
-     *
      * @param  array<string, string>  $wanted
-     * @return \LibreNMS\Device\WirelessSensor[]
+     * @return array<int, WirelessSensor>
      */
     private function discoverMeasurements(WirelessSensorType $type, array $wanted): array
     {
@@ -83,7 +76,7 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
             $sensors[] = new WirelessSensor(
                 $type,
                 $this->getDeviceId(),
-                '.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5.' . $index, // measurement value
+                '.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5.' . $index,
                 'xpand-ip',
                 $this->sensorIndex($measurement['entity'], $measurement['name']),
                 trim($this->entityLabel($measurement['entity']) . ' ' . $label),
@@ -95,22 +88,15 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
     }
 
     /**
-     * Walk the self-describing measurements table once and cache it. There is no
-     * usable MIB for this firmware, so the numeric columns are read directly and
-     * rows are selected by their name column. Indexed by the measurement-instance
-     * sub-identifier (the last OID element).
-     *
      * @return array<int|string, array{name: string, entity: string, value: string|null}>
      */
     private function measurements(): array
     {
         if ($this->measurements === null) {
-            // throw on timeout so a failed walk does not look like an empty table and delete existing sensors
-            $table = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1')  // measurement entry
-                ->throwIfConnectionError();
-            $names = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.3');    // measurement name
-            $entities = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.2'); // entity path, e.g. /ne/frame-1/slot-4/xcvr
-            $values = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5');   // value, already scaled (dBm / dB)
+            $table = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1')->throwIfConnectionError();
+            $names = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.3');
+            $entities = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.2');
+            $values = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5');
 
             $this->measurements = [];
             foreach ($names as $index => $name) {
@@ -125,11 +111,6 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
         return $this->measurements;
     }
 
-    /**
-     * The measurement row numbers are positional and shift when frames/slots are
-     * added or removed, so index sensors by what they measure instead:
-     *   "/ne/frame-1/slot-4/xcvr" + "RF INPUT LEVEL" -> "frame-1-slot-4-xcvr-rf-input-level"
-     */
     private function sensorIndex(string $entity, string $name): string
     {
         $path = preg_replace('#^/?ne/#', '', $entity);
@@ -137,14 +118,6 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
         return trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower("$path $name")), '-');
     }
 
-    /**
-     * Reduce an entity path to a stable, unique label.
-     *
-     * A node can hold several frames, each with the same slot numbers
-     * (e.g. "/ne/frame-1/slot-4/xcvr" and "/ne/frame-2/slot-4/xcvr"), so the
-     * frame must be kept or the descriptions collide:
-     *   "/ne/frame-1/slot-4/xcvr" -> "frame-1/slot-4"
-     */
     private function entityLabel(string $entity): string
     {
         if (preg_match('#frame-\d+/slot-\d+#', $entity, $matches)) {
