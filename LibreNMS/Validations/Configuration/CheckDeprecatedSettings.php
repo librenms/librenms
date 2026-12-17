@@ -32,6 +32,7 @@ use Illuminate\Support\Arr;
 use LibreNMS\DB\Eloquent;
 use LibreNMS\Interfaces\Validation;
 use LibreNMS\ValidationResult;
+use Throwable;
 
 class CheckDeprecatedSettings implements Validation
 {
@@ -54,6 +55,43 @@ class CheckDeprecatedSettings implements Validation
     public const array DEVICE_DISPLAY = [
         'force_hostname_to_sysname',
         'force_ip_to_sysname',
+    ];
+
+    /** @var array<string, string> legacy port settings already migrated to ports.* in the database */
+    public const array LEGACY_PORTS = [
+        'bad_if' => 'ports.exclude.ifDescr',
+        'bad_if_regexp' => 'ports.exclude.ifDescr',
+        'bad_ifname_regexp' => 'ports.exclude.ifName',
+        'bad_ifalias_regexp' => 'ports.exclude.ifAlias',
+        'bad_iftype' => 'ports.exclude.ifType',
+        'bad_ifoperstatus' => 'ports.exclude.ifOperStatus',
+        'good_if' => 'ports.include.ifDescr',
+        'empty_ifdescr' => 'ports.exclude.empty_ifDescr',
+        'ignore_unmapable_port' => 'ports.exclude.unmappable',
+        'default_port_group' => 'ports.default_group',
+        'port_descr_parser' => 'ports.description_parser',
+        'rewrite_if' => 'ports.label.rewrite',
+        'rewrite_if_regexp' => 'ports.label.rewrite_regexp',
+        'polling.selected_ports' => 'ports.selected_polling',
+        'rrdtool_tune' => 'ports.rrd_tune',
+    ];
+
+    /** @var array<string, string> legacy per-OS port settings already migrated to os.<os>.ports.* */
+    public const array LEGACY_OS_PORTS = [
+        'bad_if' => 'ports.exclude.ifDescr',
+        'bad_if_regexp' => 'ports.exclude.ifDescr',
+        'bad_ifname_regexp' => 'ports.exclude.ifName',
+        'bad_ifalias_regexp' => 'ports.exclude.ifAlias',
+        'bad_iftype' => 'ports.exclude.ifType',
+        'bad_ifoperstatus' => 'ports.exclude.ifOperStatus',
+        'good_if' => 'ports.include.ifDescr',
+        'empty_ifdescr' => 'ports.exclude.empty_ifDescr',
+        'ignore_unmapable_port' => 'ports.exclude.unmappable',
+        'bad_ifXEntry' => 'ports.ifXTable.broken_hardware',
+        'polling.selected_ports' => 'ports.selected_polling',
+        'ifname' => 'ports.label.source',
+        'ifalias' => 'ports.label.source',
+        'ifindex' => 'ports.label.source',
     ];
 
     /** @var string[] settings of the old alerting system, replaced by alert transports */
@@ -114,6 +152,28 @@ class CheckDeprecatedSettings implements Validation
                 $items[] = $setting;
                 $fixes[] = $this->trans('step_device_display', ['setting' => $setting]);
                 array_push($fixes, ...$this->indent($this->removeHints($setting)));
+            }
+        }
+
+        foreach (self::LEGACY_PORTS as $old => $new) {
+            if (LibrenmsConfig::has($old)) {
+                $items[] = $old;
+                $fixes[] = $this->trans('step_ports', ['old' => $old, 'new' => $new]);
+                array_push($fixes, ...$this->indent($this->removeHints($old)));
+            }
+        }
+
+        foreach ((array) LibrenmsConfig::get('os', []) as $os => $osConfig) {
+            if (! is_array($osConfig)) {
+                continue;
+            }
+            foreach (self::LEGACY_OS_PORTS as $old => $new) {
+                $setting = "os.$os.$old";
+                if (Arr::has($osConfig, $old) && (Arr::has($this->configPhp(), $setting) || $this->inDatabase($setting))) {
+                    $items[] = $setting;
+                    $fixes[] = $this->trans('step_ports', ['old' => $setting, 'new' => "os.$os.$new"]);
+                    array_push($fixes, ...$this->indent($this->removeHints($setting)));
+                }
             }
         }
 
@@ -275,9 +335,12 @@ class CheckDeprecatedSettings implements Validation
     {
         if ($this->configPhp === null) {
             $config = [];
-            $file = base_path('config.php');
+            $file = LibrenmsConfig::get('install_dir', base_path()) . '/config.php';
             if (is_file($file)) {
-                @include $file;
+                try {
+                    @include $file;
+                } catch (Throwable) {
+                }
             }
             $this->configPhp = $config;
         }

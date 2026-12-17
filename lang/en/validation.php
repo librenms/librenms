@@ -122,6 +122,13 @@ return [
             ],
         ],
         'configuration' => [
+            'CheckDeprecatedOsDefinitions' => [
+                'fail' => 'Local OS definition YAML files use removed port settings that are no longer read.',
+                'list' => 'Files',
+                'fix' => 'Update these OS definition files to use the ports.* settings (https://docs.librenms.org/Developing/os/Settings/#ignoring-interfaces):',
+                'replace' => 'Replace :old with :new',
+                'remove' => 'Remove :old (no longer used)',
+            ],
             'CheckDeprecatedScripts' => [
                 'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
                 'list' => 'Entries',
@@ -137,6 +144,7 @@ return [
                 'list' => 'Settings',
                 'step_rename' => 'Rename :old to :new:',
                 'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
+                'step_ports' => 'Remove :old. :new has already replaced it:',
                 'mail' => 'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
                 'mail_transports' => 'In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
                 'mail_operations' => 'In Alerts > Operations, add those transports to the operations your alert rules use.',

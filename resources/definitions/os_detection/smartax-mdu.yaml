@@ -3,7 +3,9 @@ group: huawei
 text: 'Huawei SmartAX MDU'
 type: network
 icon: huawei
-ifname: true
+ports:
+    label:
+        source: ifName
 snmp_bulk: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }

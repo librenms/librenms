@@ -1,6 +1,8 @@
 os: linksys-ss
 text: 'Linksys Smart Switch'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: linksys
 mib_dir: linksys
