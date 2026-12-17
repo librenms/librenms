@@ -99,7 +99,7 @@ final class FunctionsTest extends TestCase
         $this->assertSame(-14.3, Number::cast(-14.3));
         $this->assertSame(0, Number::cast('b -35')); // cast must start with the number as old style php cast did
         $this->assertSame(0, Number::cast('0 43 51'));
-        $this->assertSame(14.35, Number::cast('14.35 a'));
+        $this->assertEqualsWithDelta(14.35, Number::cast('14.35 a'), PHP_FLOAT_EPSILON);
         $this->assertSame(-43.332, Number::cast('-43.332 a'));
         $this->assertSame(-12325234523.43, Number::cast('-12325234523.43asdf'));
         $this->assertSame(1, Number::cast(1.0));

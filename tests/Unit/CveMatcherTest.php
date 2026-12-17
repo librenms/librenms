@@ -41,7 +41,7 @@ final class CveMatcherTest extends TestCase
         $this->assertCount(1, $result);
         $this->assertSame('CVE-0000-0001', $result[0]->cveId);
         $this->assertSame('critical', $result[0]->severity());
-        $this->assertSame(9.8, $result[0]->cvssScore);
+        $this->assertEqualsWithDelta(9.8, $result[0]->cvssScore, PHP_FLOAT_EPSILON);
     }
 
     public function testExcludesVersionOutOfRange(): void

@@ -48,7 +48,7 @@ final class NtpClientGraphTest extends TestCase
 
         $this->assertSame(['jitter', 'noise'], array_keys($series));
         $this->assertSame("ntp.example.com/app-ntp-client-{$this->application->app_id}.rrd", Rrd::metricName($series['jitter']->metric)->relativePath());
-        $this->assertSame(0.001, $series['noise']->scale);
+        $this->assertEqualsWithDelta(0.001, $series['noise']->scale, PHP_FLOAT_EPSILON);
         $this->assertSame('s', $series['noise']->unit);
         $this->assertStringNotContainsString('PERCENTNAN', $this->command('application_ntp_client_stats'));
     }

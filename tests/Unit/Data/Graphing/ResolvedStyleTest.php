@@ -57,9 +57,9 @@ final class ResolvedStyleTest extends TestCase
 
         $styles = ResolvedStyle::resolve(['a' => $this->series($averaged), 'b' => $this->series($averaged), 'c' => $this->series()], new GraphTheme(false));
 
-        $this->assertSame(0.5, $styles['a']->drawScale);
-        $this->assertSame(0.5, $styles['b']->drawScale);
-        $this->assertSame(1.0, $styles['c']->drawScale);
+        $this->assertEqualsWithDelta(0.5, $styles['a']->drawScale, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.5, $styles['b']->drawScale, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(1.0, $styles['c']->drawScale, PHP_FLOAT_EPSILON);
     }
 
     public function test_inverted_series_are_not_inverted_when_graphs_stack(): void

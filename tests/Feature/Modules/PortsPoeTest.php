@@ -122,9 +122,9 @@ final class PortsPoeTest extends DBTestCase
             Rrd::portName($first->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/1'], ['PortPwrAllocated' => 7000, 'PortPwrAvailable' => 7000, 'PortConsumption' => 2509, 'PortMaxPwrDrawn' => 2777]],
             Rrd::portName($third->port_id, 'poe') => ['poe', ['ifName' => 'Gi1/0/3'], ['PortPwrAllocated' => 16800, 'PortPwrAvailable' => 16800, 'PortConsumption' => 6952, 'PortMaxPwrDrawn' => 8904]],
         ], $writes);
-        $this->assertSame(2.509, $first->poe?->consumption);
-        $this->assertSame(8.904, $third->poe?->peak);
-        $this->assertSame(1.0, $disabledAfterDiscovery->poe?->consumption);
+        $this->assertEqualsWithDelta(2.509, $first->poe?->consumption, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(8.904, $third->poe?->peak, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(1.0, $disabledAfterDiscovery->poe?->consumption, PHP_FLOAT_EPSILON);
     }
 
     public function testDiscoveryFindsThePortsThatPollingUpdates(): void
@@ -203,7 +203,7 @@ final class PortsPoeTest extends DBTestCase
         try {
             $module->poll($os, $datastore);
         } finally {
-            $this->assertSame(2.509, $port->poe?->consumption);
+            $this->assertEqualsWithDelta(2.509, $port->poe?->consumption, PHP_FLOAT_EPSILON);
         }
     }
 
@@ -395,7 +395,7 @@ final class PortsPoeTest extends DBTestCase
 
         $this->assertTrue($byStatus->poe->enabled);
         $this->assertTrue($byDraw->poe->enabled);
-        $this->assertSame(4.5, $byDraw->poe->consumption);
+        $this->assertEqualsWithDelta(4.5, $byDraw->poe->consumption, PHP_FLOAT_EPSILON);
         $this->assertNull($fault->poe->enabled);
     }
 
@@ -445,7 +445,7 @@ final class PortsPoeTest extends DBTestCase
         $this->assertSame('1.5', $power[$catalyst->port_id]->poe_index);
         $this->assertSame('2.3', $power[$fast->port_id]->poe_index);
         $this->assertSame(['allocated' => 15.4, 'available' => null, 'consumption' => 4.1, 'peak' => null], $power[$catalyst->port_id]->only(['allocated', 'available', 'consumption', 'peak']));
-        $this->assertSame(30.0, $power[$fast->port_id]->allocated);
+        $this->assertEqualsWithDelta(30.0, $power[$fast->port_id]->allocated, PHP_FLOAT_EPSILON);
         $this->assertTrue($power[$catalyst->port_id]->enabled);
         $this->assertFalse($power[$fast->port_id]->enabled);
         $this->assertSame(PoeStatus::On, $power[$catalyst->port_id]->status);
@@ -454,7 +454,7 @@ final class PortsPoeTest extends DBTestCase
         $this->assertNull($power[$fast->port_id]->class);
 
         $this->assertInstanceOf(PoePolling::class, $os);
-        $this->assertSame(4.1, $os->pollPoe()->get('1.5')?->consumption);
+        $this->assertEqualsWithDelta(4.1, $os->pollPoe()->get('1.5')?->consumption, PHP_FLOAT_EPSILON);
     }
 
     public function testCiscoSmallBusinessStatusIsReadFromItsDescription(): void
@@ -517,7 +517,7 @@ final class PortsPoeTest extends DBTestCase
 
         // a column that is not answered skips the rest
         $module->discover($os);
-        $this->assertSame(3.9, $port->poe()->value('consumption'));
+        $this->assertEqualsWithDelta(3.9, $port->poe()->value('consumption'), PHP_FLOAT_EPSILON);
         $this->assertNull($port->poe()->value('available'));
     }
 
@@ -558,8 +558,8 @@ final class PortsPoeTest extends DBTestCase
 
         (new PortsPoe)->poll($os, $datastore);
 
-        $this->assertSame(4.5, $indexed->poe->consumption);
-        $this->assertSame(3.0, $upgraded->poe->consumption);
+        $this->assertEqualsWithDelta(4.5, $indexed->poe->consumption, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(3.0, $upgraded->poe->consumption, PHP_FLOAT_EPSILON);
         $this->assertTrue($upgraded->poe->enabled);
     }
 

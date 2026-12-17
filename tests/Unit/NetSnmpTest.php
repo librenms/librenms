@@ -488,7 +488,7 @@ final class NetSnmpTest extends TestCase
         );
 
         $config = $device->polling()->snmp();
-        $this->assertSame(0.5, $config->timeout);
+        $this->assertEqualsWithDelta(0.5, $config->timeout, PHP_FLOAT_EPSILON);
     }
 
     public function testSnmpResponseStoresCommand(): void

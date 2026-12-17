@@ -30,7 +30,7 @@ final class GraphViewOptionsTest extends TestCase
         $this->assertSame('smooth', $options->line_style);
         $this->assertSame(['avg', 'p95'], $options->columns, 'in legend order');
         $this->assertSame([50.0, 75.0], $options->hidden_percentiles);
-        $this->assertSame(0.5, $options->width);
+        $this->assertEqualsWithDelta(0.5, $options->width, PHP_FLOAT_EPSILON);
         $this->assertSame(400, $options->height);
     }
 
@@ -65,7 +65,7 @@ final class GraphViewOptionsTest extends TestCase
         $this->assertNull(GraphViewOptions::fromPreference(['width' => 0.5])->width);
 
         $wide = GraphViewOptions::fromPreference(['width' => 3, 'height' => 300]);
-        $this->assertSame(1.0, $wide->width);
+        $this->assertEqualsWithDelta(1.0, $wide->width, PHP_FLOAT_EPSILON);
         $this->assertSame(GraphViewOptions::MIN_WIDTH, GraphViewOptions::fromPreference(['width' => 0.01, 'height' => 300])->width);
     }
 

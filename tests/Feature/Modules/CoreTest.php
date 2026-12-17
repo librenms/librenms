@@ -64,7 +64,7 @@ final class CoreTest extends InMemoryDbTestCase
         $this->assertTrue($module->shouldPoll($os));
         $module->poll($os, $datastore);
 
-        $this->assertEquals(2.5, $device->stats()->value('ping_rtt_last'));
+        $this->assertEqualsWithDelta(2.5, $device->stats()->value('ping_rtt_last'), PHP_FLOAT_EPSILON);
         $this->assertTrue(Eventlog::where('device_id', $device->device_id)->where('message', 'like', 'Duplicate ICMP response%')->exists());
     }
 

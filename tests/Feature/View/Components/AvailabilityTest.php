@@ -56,7 +56,7 @@ final class AvailabilityTest extends DBTestCase
             $this->assertStringContainsString('6h', $days[88]['outages'][0]);
 
             $this->assertSame('tw:bg-red-500', $days[89]['color']);
-            $this->assertSame(0.0, $days[89]['availability']);
+            $this->assertEqualsWithDelta(0.0, $days[89]['availability'], PHP_FLOAT_EPSILON);
             $this->assertCount(1, $days[89]['outages']);
             $this->assertStringContainsString('Outage · 12h', $days[89]['outages'][0]);
 

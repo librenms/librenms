@@ -38,7 +38,7 @@ final class QosObserverTest extends TestCase
 
         $this->assertEquals(10, $qos->packets_out_rate);
         $this->assertEquals(1, $qos->packets_drop_out_rate);
-        $this->assertEquals(0.1, $qos->packets_drop_out_pct);
+        $this->assertEqualsWithDelta(0.1, $qos->packets_drop_out_pct, PHP_FLOAT_EPSILON);
     }
 
     public function testDropsExceedingPrePolicyCountersDoNotOverflow(): void

@@ -47,9 +47,9 @@ final class Aos7PoeTest extends TestCase
         $power = $this->discoverPoe();
 
         $this->assertEqualsCanonicalizing([$ports[71], $ports[72], $ports[73]], $power->keys()->all());
-        $this->assertSame(10.0, $power[$ports[71]]->consumption);
-        $this->assertSame(9.7, $power[$ports[72]]->consumption);
-        $this->assertSame(95.0, $power[$ports[71]]->available);
+        $this->assertEqualsWithDelta(10.0, $power[$ports[71]]->consumption, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(9.7, $power[$ports[72]]->consumption, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(95.0, $power[$ports[71]]->available, PHP_FLOAT_EPSILON);
     }
 
     public function testIdlePortReportsZeroConsumptionAndUnknownUnavailableMetrics(): void

@@ -62,7 +62,7 @@ final class BitsGraphTest extends TestCase
         $in = $series["in_$eth1->port_id"];
         $this->assertSame(['hostname' => $this->device->hostname, 'id' => $eth1->port_id], $in->metric->tags);
         $this->assertSame('INOCTETS', $in->field);
-        $this->assertSame(8.0, $in->scale);
+        $this->assertEqualsWithDelta(8.0, $in->scale, PHP_FLOAT_EPSILON);
         $this->assertSame('eth1 In', $in->description);
         $this->assertTrue($in->style->stacked);
         $this->assertFalse($in->style->invert);

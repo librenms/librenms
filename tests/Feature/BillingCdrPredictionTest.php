@@ -98,7 +98,7 @@ final class BillingCdrPredictionTest extends TestCase
         $past = $this->history($bill, 2, 200);
         $past->bill_dateto = $clock->copy()->subDay()->toDateTimeString();
         $past->save();
-        $this->assertSame(200.0, Billing::getPredictedCdrUsage($bill));
+        $this->assertEqualsWithDelta(200.0, Billing::getPredictedCdrUsage($bill), PHP_FLOAT_EPSILON);
     }
 
     public function testHistoryMustEndBeforeTheCurrentBillingStart(): void
@@ -171,7 +171,7 @@ final class BillingCdrPredictionTest extends TestCase
         $this->assertEqualsWithDelta(300 / $days + 75 * ($days - 1) / $days, Billing::getPredictedCdrUsage($bill), 0.0001);
 
         Carbon::setTestNow($start->copy()->addDays($days));
-        $this->assertSame(75.0, Billing::getPredictedCdrUsage($bill));
+        $this->assertEqualsWithDelta(75.0, Billing::getPredictedCdrUsage($bill), PHP_FLOAT_EPSILON);
     }
 
     public function testWeightFollowsBillingCycleRatherThanCalendarMonth(): void
@@ -190,16 +190,16 @@ final class BillingCdrPredictionTest extends TestCase
     public function testForecastFallsBackToCurrentRateWithoutCdrHistory(): void
     {
         $bill = $this->cdrBill();
-        $this->assertSame(75.0, Billing::getPredictedCdrUsage($bill));
+        $this->assertEqualsWithDelta(75.0, Billing::getPredictedCdrUsage($bill), PHP_FLOAT_EPSILON);
 
         $this->history($bill, 1, 900, 'Quota');
         $this->history($bill, 4, 10000);
 
-        $this->assertSame(75.0, Billing::getPredictedCdrUsage($bill));
+        $this->assertEqualsWithDelta(75.0, Billing::getPredictedCdrUsage($bill), PHP_FLOAT_EPSILON);
 
         [$from] = Billing::getDates($bill->bill_day);
         Carbon::setTestNow(Carbon::parse($from)->addDays(10));
-        $this->assertSame(75.0, Billing::getPredictedCdrUsage($bill));
+        $this->assertEqualsWithDelta(75.0, Billing::getPredictedCdrUsage($bill), PHP_FLOAT_EPSILON);
     }
 
     public function testForecastRejectsQuotaBills(): void
