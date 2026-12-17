@@ -212,7 +212,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $acks = array_values(array_filter($objs, static fn (array $obj): bool => (int) $obj['state'] === AlertState::ACKNOWLEDGED));
         $this->assertNotEmpty($acks, 'An acknowledgement notification must be sent');
-        $this->assertStringContainsString('Planned maintenance', $acks[0]['alert_notes']);
+        $this->assertStringContainsString('Planned maintenance', (string) $acks[0]['alert_notes']);
     }
 
     public function testAcknowledgementWithoutNoteStillNotifies(): void

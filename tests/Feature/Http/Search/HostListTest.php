@@ -95,7 +95,7 @@ final class HostListTest extends SearchTestCase
         $this->results(['q' => '02:d1:d1', 'filter' => ['source' => ['eq' => 'fdb']]])->assertJson(['total' => 1]);
         // the forwarding table has no IPs, it finds them through the neighbor tables
         $response = $this->results(['q' => '10.91.1.0/24', 'filter' => ['source' => ['eq' => 'fdb']]])->assertJson(['mode' => 'list', 'total' => 1]);
-        $this->assertStringContainsString('10.91.1.5', $response->json('html'));
+        $this->assertStringContainsString('10.91.1.5', (string) $response->json('html'));
     }
 
     public function testPastedListKeepsItsOrderAndCountsNotSeen(): void
@@ -106,7 +106,7 @@ final class HostListTest extends SearchTestCase
         $response = $this->results(['q' => '10.92.1.6 10.92.1.99 10.92.1.5'])->assertJson(['mode' => 'list', 'total' => 3]);
 
         $this->assertSame(['10.92.1.6', '10.92.1.99', '10.92.1.5'], $this->listedIps($response->json('html')));
-        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 1]), $response->json('summary'));
+        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 1]), (string) $response->json('summary'));
 
         // sorting by a column replaces the pasted order
         $sorted = $this->results(['q' => '10.92.1.6 10.92.1.99 10.92.1.5', 'sort' => 'ip']);
@@ -126,7 +126,7 @@ final class HostListTest extends SearchTestCase
 
         $response = $this->results(['q' => $list])->assertJson(['total' => 50]);
 
-        $this->assertStringContainsString(__('search.list.terms_ignored', ['count' => 50, 'total' => 60]), $response->json('summary'));
+        $this->assertStringContainsString(__('search.list.terms_ignored', ['count' => 50, 'total' => 60]), (string) $response->json('summary'));
     }
 
     public function testNetworkSearchCountsAddressesSeen(): void
@@ -145,7 +145,7 @@ final class HostListTest extends SearchTestCase
 
         $response = $this->results(['q' => '02:d5:d5'])->assertJson(['mode' => 'list', 'total' => 1]);
 
-        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), $response->json('html'));
+        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), (string) $response->json('html'));
     }
 
     public function testListSortsByLastSeenWithUnknownLast(): void
@@ -176,7 +176,7 @@ final class HostListTest extends SearchTestCase
         $response = $this->results(['q' => '10.97.1.0/24', 'per_page' => 10, 'sort' => 'mac', 'dir' => 'desc', 'page' => 2]);
 
         $this->assertCount(2, $this->listedIps($response->json('html')));
-        $this->assertStringContainsString(e(route('search', ['q' => '10.97.1.0/24', 'per_page' => 10, 'sort' => 'mac', 'dir' => 'desc', 'page' => 1])), $response->json('html'));
+        $this->assertStringContainsString(e(route('search', ['q' => '10.97.1.0/24', 'per_page' => 10, 'sort' => 'mac', 'dir' => 'desc', 'page' => 1])), (string) $response->json('html'));
     }
 
     public function testListShowsTheNeighborInterfaceWithoutAForwardingEntry(): void
@@ -186,8 +186,8 @@ final class HostListTest extends SearchTestCase
 
         $html = $this->results(['q' => '10.98.1.0/24'])->json('html');
 
-        $this->assertStringContainsString(e(__('search.list.via_help')), $html);
-        $this->assertStringContainsString('edge-link', $html);
+        $this->assertStringContainsString(e(__('search.list.via_help')), (string) $html);
+        $this->assertStringContainsString('edge-link', (string) $html);
     }
 
     public function testListShowsWhereAMonitoredHostIsPluggedIn(): void
@@ -198,8 +198,8 @@ final class HostListTest extends SearchTestCase
 
         $html = $this->results(['q' => '10.99.1.0/24'])->json('html');
 
-        $this->assertStringContainsString('own-interface', $html);
-        $this->assertStringContainsString($switchPort->getLabel(), $html);
+        $this->assertStringContainsString('own-interface', (string) $html);
+        $this->assertStringContainsString($switchPort->getLabel(), (string) $html);
     }
 
     public function testVendorSearch(): void
@@ -232,7 +232,7 @@ final class HostListTest extends SearchTestCase
 
         $response = $this->results(['q' => "192.0.2.81\n192.0.2.82"])->assertJson(['mode' => 'list', 'total' => 2]);
 
-        $this->assertStringContainsString(__('search.host.not_seen'), $response->json('html'));
+        $this->assertStringContainsString(__('search.host.not_seen'), (string) $response->json('html'));
     }
 
     public function testLongPastedListIsAccepted(): void
@@ -296,7 +296,7 @@ final class HostListTest extends SearchTestCase
 
         $summary = $this->results(['q' => '02:e4:e4:e4:e0:01 02:e4:e4:e4:e0:02'])->assertJson(['total' => 2])->json('summary');
 
-        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 1]), $summary);
+        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 1]), (string) $summary);
     }
 
     public function testWildcardsInASearchAreLiteral(): void
@@ -360,8 +360,8 @@ final class HostListTest extends SearchTestCase
         $this->results(['q' => '32.1.13.0/24'])->assertJson(['mode' => 'list', 'total' => 1]);
         // the same leading bytes as 2001:db8::99
         $this->results(['q' => '32.1.0.0/16'])->assertJson(['mode' => 'list', 'total' => 1]);
-        $this->assertStringNotContainsString('2001:db8::99', $this->results(['q' => '32.1.0.0/16'])->json('html'));
-        $this->assertStringNotContainsString('32.1.13.184', $this->results(['q' => '2001::/16'])->json('html'));
+        $this->assertStringNotContainsString('2001:db8::99', (string) $this->results(['q' => '32.1.0.0/16'])->json('html'));
+        $this->assertStringNotContainsString('32.1.13.184', (string) $this->results(['q' => '2001::/16'])->json('html'));
     }
 
     public function testNotSeenCountHandlesARowWithoutAnAddress(): void
@@ -372,7 +372,7 @@ final class HostListTest extends SearchTestCase
         // the device's row has no IP or MAC to list it by, both pasted addresses are unknown
         $summary = $this->results(['q' => '10.71.1.5 10.71.1.6'])->json('summary');
 
-        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 2]), $summary);
+        $this->assertStringContainsString(__('search.list.not_seen', ['count' => 2]), (string) $summary);
     }
 
     public function testPastedMacsAndIpsKeepTheirOrder(): void

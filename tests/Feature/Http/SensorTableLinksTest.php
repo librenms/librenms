@@ -26,7 +26,7 @@ final class SensorTableLinksTest extends TestCase
 
         $this->assertStringContainsString(
             route('device.health', ['device' => $device->device_id, 'metric' => 'temperature']),
-            $response->json('rows.0.sensor_descr')
+            (string) $response->json('rows.0.sensor_descr')
         );
     }
 
@@ -41,7 +41,7 @@ final class SensorTableLinksTest extends TestCase
 
         $this->assertStringContainsString(
             route('device.wireless', ['device' => $device->device_id, 'metric' => 'clients']),
-            $response->json('rows.0.sensor_descr')
+            (string) $response->json('rows.0.sensor_descr')
         );
     }
 

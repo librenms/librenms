@@ -217,7 +217,7 @@ final class EditPollingControllerTest extends DBTestCase
         $this->assertSame([], array_keys(array_filter(array_count_values($ids[1]), fn (int $count): bool => $count > 1)), 'duplicate element ids');
 
         // the selected secret is rendered as a selected option, select2 must not add it again
-        $this->assertStringNotContainsString('"text":"SNMP Secret 456"', $html);
+        $this->assertStringNotContainsString('"text":"SNMP Secret 456"', (string) $html);
     }
 
     public function testIndexShowsSnmpBulkAsNoForV1(): void
@@ -1139,7 +1139,7 @@ final class EditPollingControllerTest extends DBTestCase
         $response = $this->actingAs($admin)->get(route('device.edit.polling', ['device' => $device, 'tab' => "');alert(1);//"]));
 
         $response->assertOk();
-        $this->assertStringNotContainsString('alert(1)', $response->getContent());
+        $this->assertStringNotContainsString('alert(1)', (string) $response->getContent());
     }
 
     public function testSecretDataIsLoadedMaskedWithoutUnmask(): void
@@ -1209,8 +1209,8 @@ final class EditPollingControllerTest extends DBTestCase
             'secret_type' => 'snmp-community', 'secret_data' => ['community' => 'topsecret'],
         ])->assertOk()->getContent();
 
-        $this->assertStringContainsString('new-secret', $content);
-        $this->assertStringNotContainsString('topsecret', $content);
+        $this->assertStringContainsString('new-secret', (string) $content);
+        $this->assertStringNotContainsString('topsecret', (string) $content);
     }
 
     public function testDefaultSecretDescriptionOnEditPageIsUnique(): void
@@ -1225,7 +1225,7 @@ final class EditPollingControllerTest extends DBTestCase
 
         $content = $this->actingAs($admin)->get(route('device.edit.polling', $device))->assertOk()->getContent();
 
-        $this->assertStringContainsString('SNMP probe.example.com (2)', $content);
+        $this->assertStringContainsString('SNMP probe.example.com (2)', (string) $content);
     }
 
     public function testSecretOfAnotherTypeIsRejected(): void
