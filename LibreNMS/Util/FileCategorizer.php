@@ -70,7 +70,7 @@ class FileCategorizer extends Categorizer
         parent::categorize();
 
         // split out os
-        $this->categorized['os'] = array_unique(array_column($this->categorized['os-files'], 'os'));
+        $this->categorized['os'] = $this->withImportingOs(array_unique(array_column($this->categorized['os-files'], 'os')));
         $this->categorized['os-files'] = array_column($this->categorized['os-files'], 'file');
 
         // If we have more than 4 (arbitrary number) of OS' then blank them out
@@ -80,6 +80,34 @@ class FileCategorizer extends Categorizer
         }
 
         return $this->categorized;
+    }
+
+    /**
+     * Add every OS that imports one of the given OS, directly or through another import,
+     * so changes to a template OS also test the OS built on it.
+     *
+     * @param  array<int, string>  $osList
+     * @return array<int, string>
+     */
+    private function withImportingOs(array $osList): array
+    {
+        if (empty($osList)) {
+            return $osList;
+        }
+
+        $imports = [];
+        foreach (glob('resources/definitions/os_detection/*.yaml') ?: [] as $file) {
+            if (preg_match('/^import:\s*[\'"]?([\w-]+)/m', (string) file_get_contents($file), $matches)) {
+                $imports[basename($file, '.yaml')] = $matches[1];
+            }
+        }
+
+        do {
+            $added = array_keys(array_filter($imports, fn ($import, $os): bool => in_array($import, $osList) && ! in_array($os, $osList), ARRAY_FILTER_USE_BOTH));
+            $osList = [...$osList, ...$added];
+        } while (! empty($added));
+
+        return array_values(array_unique($osList));
     }
 
     private function validateOs(string|array|null $os): string|array|null

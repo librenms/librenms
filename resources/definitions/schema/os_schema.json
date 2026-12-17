@@ -78,6 +78,10 @@
         "group": {
             "type": "string"
         },
+        "import": {
+            "type": "string",
+            "description": "Name of another OS whose discovery definition this OS uses as a template"
+        },
         "icon": {
             "type": "string"
         },
