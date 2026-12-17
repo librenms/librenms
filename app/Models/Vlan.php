@@ -6,8 +6,6 @@ use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 
 class Vlan extends DeviceRelatedModel
 {
@@ -17,6 +15,8 @@ class Vlan extends DeviceRelatedModel
         'device_id',
         'vlan_vlan',
         'vlan_name',
+        'device.hostname',
+        'device.location_id',
         'device.groups.id',
     ];
     public $timestamps = false;
@@ -42,16 +42,21 @@ class Vlan extends DeviceRelatedModel
                 'search' => true,
             ],
             [
+                'key' => 'device.hostname',
+                'label' => __('Hostname'),
+                'type' => 'text',
+            ],
+            [
                 'key' => 'vlan_vlan',
                 'label' => __('VLAN'),
                 'type' => 'select',
                 'endpoint' => route('ajax.select.vlan'),
             ],
             [
-                'key' => 'device.groups.id',
-                'label' => __('device.device_group'),
+                'key' => 'device.location_id',
+                'label' => __('Location'),
                 'type' => 'select',
-                'endpoint' => route('ajax.select.device-group'),
+                'endpoint' => route('ajax.select.location'),
             ],
             [
                 'key' => 'device_id',
@@ -59,43 +64,18 @@ class Vlan extends DeviceRelatedModel
                 'type' => 'select',
                 'endpoint' => route('ajax.select.device'),
             ],
+            [
+                'key' => 'device.groups.id',
+                'label' => __('device.device_group'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.device-group'),
+            ],
         ];
     }
 
-    /**
-     * Also include the VLANs that are only reported by the ifVlan of a port,
-     * for devices without a vlans entry for it. The result is a table named vlans,
-     * so hasAccess() and applyFilters() work as usual.
-     *
-     * @param  Builder<Vlan>  $query
-     * @param  array<string, array<string, mixed>>  $filter  the filter that is applied to the query afterwards
-     */
-    protected function scopeIncludingPortVlans(Builder $query, array $filter = []): void
+    public function filterDeviceHostname(Builder $query, mixed $value, array $config): void
     {
-        $columns = ['vlan_id', 'device_id', 'vlan_vlan', 'vlan_domain', 'vlan_name', 'vlan_type', 'vlan_state'];
-
-        $fromPorts = Port::query()
-            ->applyFilters(Arr::only($filter, ['device_id', 'device.groups.id']))
-            ->where('ports.ifVlan', '>', 0)
-            ->whereNotExists(fn ($exists) => $exists->from('vlans')
-                ->whereColumn('vlans.device_id', 'ports.device_id')
-                ->whereColumn('vlans.vlan_vlan', 'ports.ifVlan'))
-            ->select([
-                DB::raw('NULL as vlan_id'),
-                'ports.device_id',
-                'ports.ifVlan as vlan_vlan',
-                DB::raw('NULL as vlan_domain'),
-                DB::raw('NULL as vlan_name'),
-                DB::raw('NULL as vlan_type'),
-                DB::raw('NULL as vlan_state'),
-            ])
-            ->distinct();
-
-        $fromVlans = static::query()
-            ->applyFilters($filter)
-            ->select(array_map(fn ($column) => "vlans.$column", $columns));
-
-        $query->fromSub($fromVlans->toBase()->unionAll($fromPorts->toBase()), 'vlans');
+        $this->applyFilterSearch(['device.hostname', 'device.sysName', 'device.display'], $query, $value, $config);
     }
 
     public function ports(): HasMany
