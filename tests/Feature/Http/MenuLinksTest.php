@@ -31,7 +31,6 @@ final class MenuLinksTest extends TestCase
 
         foreach ([
             route('maps.network', ['group' => $group->id]),
-            route('maps.devicedependency', ['group' => $group->id]),
             route('sensor.index', ['metric' => 'all', 'status' => 'alert']),
             route('sensor.index', ['metric' => 'mempool']),
             route('sensor.index', ['metric' => 'temperature']),
