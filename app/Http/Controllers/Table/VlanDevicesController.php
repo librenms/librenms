@@ -36,12 +36,9 @@ class VlanDevicesController extends TableController
     {
         $this->authorize('viewAny', Vlan::class);
 
-        $filter = $request->array('filter');
-
-        return Vlan::includingPortVlans($filter)
-            ->hasAccess($request->user())
+        return Vlan::hasAccess($request->user())
             ->with(['device', 'device.location'])
-            ->when($filter, fn (Builder $query, array $filter) => $query->applyFilters($filter))
+            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->applyFilters($filter))
             ->select('vlans.*')
             ->selectSub(
                 DB::table('ports')
