@@ -1,7 +1,7 @@
 modules:
     os:
         hardware: DELLEMC-OS10-CHASSIS-MIB::os10ChassisType.1
-        version: DELLEMC-OS10-CHASSIS-MIB::os10ChassisHwRev.1
+        version: ENTITY-MIB::entPhysicalSoftwareRev.2
         serial: DELLEMC-OS10-CHASSIS-MIB::os10ChassisProductSN.1
         features:
             - DELLEMC-OS10-CHASSIS-MIB::os10ChassisServiceTag.1
