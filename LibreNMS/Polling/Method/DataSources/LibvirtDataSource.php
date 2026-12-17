@@ -15,10 +15,10 @@ use LibreNMS\Util\Binaries;
 /**
  * VMs of a libvirt host, read with virsh over the libvirt_protocols. Enabled by config, it is not a polling method yet.
  */
-class LibvirtDataSource implements VminfoDiscovery
+readonly class LibvirtDataSource implements VminfoDiscovery
 {
     public function __construct(
-        private readonly Device $device,
+        private Device $device,
     ) {
     }
 

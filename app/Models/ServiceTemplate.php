@@ -58,7 +58,7 @@ class ServiceTemplate extends BaseModel
         'disabled' => '0',
     ];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -68,13 +68,13 @@ class ServiceTemplate extends BaseModel
         });
 
         static::saving(function (ServiceTemplate $template): void {
-            if ($template->type == 'dynamic' and $template->isDirty('rules')) {
+            if ($template->type == 'dynamic' && $template->isDirty('rules')) {
                 $template->rules = $template->getDeviceParser()->generateJoins()->toArray();
             }
         });
 
         static::saved(function (ServiceTemplate $template): void {
-            if ($template->type == 'dynamic' and $template->isDirty('rules')) {
+            if ($template->type == 'dynamic' && $template->isDirty('rules')) {
                 $template->updateDevices();
             }
         });
@@ -188,7 +188,7 @@ class ServiceTemplate extends BaseModel
      *
      * @return QueryBuilderFluentParser
      */
-    public function getDeviceParser()
+    public function getDeviceParser(): \LibreNMS\Alerting\QueryBuilderParser
     {
         return QueryBuilderFluentParser::fromJson($this->rules);
     }
@@ -211,7 +211,7 @@ class ServiceTemplate extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     * @return BelongsToMany<Device, $this>
      */
     public function devices(): BelongsToMany
     {
@@ -227,7 +227,7 @@ class ServiceTemplate extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\DeviceGroup, $this>
+     * @return BelongsToMany<DeviceGroup, $this>
      */
     public function groups(): BelongsToMany
     {

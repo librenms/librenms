@@ -8,6 +8,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class NetGraph extends VminfoGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('vm.net');

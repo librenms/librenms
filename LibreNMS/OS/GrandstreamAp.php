@@ -60,7 +60,7 @@ class GrandstreamAp extends OS implements
             $description = sprintf('SSID %s Clients', $ssid_name);
             $client_count = 0;
             $client_list = $client_data['GRANDSTREAM-GWN-PRODUCTS-AP-MIB::gwnClientESSID'] ?? null;
-            if (is_array($client_list) && ! empty($client_list)) {
+            if (is_array($client_list) && $client_list !== []) {
                 foreach ($client_data['GRANDSTREAM-GWN-PRODUCTS-AP-MIB::gwnClientESSID'] as $essid) {
                     if ($essid === $ssid_name) {
                         $client_count++;
@@ -86,7 +86,7 @@ class GrandstreamAp extends OS implements
     public function pollWirelessClients(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors)) {
+        if ($sensors !== []) {
             $clients = SnmpQuery::walk('GRANDSTREAM-GWN-PRODUCTS-AP-MIB::gwnClientESSID')->values();
             $ssid_counts = array_count_values($clients);
             $ssid_counts['total-clients'] = count($clients); // insert total-clients for nice logic below
@@ -98,6 +98,9 @@ class GrandstreamAp extends OS implements
         return $data;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessChannel(): array
     {
         $sensors = [];
@@ -126,7 +129,7 @@ class GrandstreamAp extends OS implements
      * Discover wireless tx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {

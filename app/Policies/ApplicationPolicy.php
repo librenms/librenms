@@ -30,15 +30,17 @@ class ApplicationPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Application $application): bool
+    public function view(User $user, ?Application $application = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($application->device_id, $user);
+            && (! $application instanceof Application || Permissions::canAccessDevice($application->device_id, $user));
     }
 
     /**

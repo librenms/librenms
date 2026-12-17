@@ -2,7 +2,9 @@ os: merakimx
 text: 'Meraki MX Appliance'
 type: firewall
 icon: meraki
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:

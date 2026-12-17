@@ -36,6 +36,7 @@ import LibreNMSDate from "./datetime.js";
 import LibreNMSUrl from "./url.js";
 import LibreNMSNumber from "./number.js";
 import LibreNMSClipboard from "./clipboard.js";
+import initGraphPopups from "./graphPopup.js";
 
 window.GridStack = GridStack;
 
@@ -69,5 +70,7 @@ window.Alpine = Alpine;
 if (document.querySelector('[data-config-backups]')) {
     window.LibreNMS.loadConfigHighlight = () => import("./configHighlight.js");
 }
+
+initGraphPopups();
 
 Alpine.start();

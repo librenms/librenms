@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'readonly' => '在 config.php 里被设定成只读，请由 config.php 移除它来启用。',
     'groups' => [

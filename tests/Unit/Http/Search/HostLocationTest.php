@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Http\Search;
 
 use App\Http\Controllers\Search\Data\HostLocation;
@@ -7,7 +9,7 @@ use App\Http\Controllers\Search\Data\LocationState;
 use App\Models\Port;
 use LibreNMS\Tests\TestCase;
 
-class HostLocationTest extends TestCase
+final class HostLocationTest extends TestCase
 {
     public function testOnlyMacOnThePortIsDirect(): void
     {

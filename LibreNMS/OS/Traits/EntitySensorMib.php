@@ -77,7 +77,7 @@ trait EntitySensorMib
             }
 
             $class = $this->entitySensorClass($entry, $entities[$index]['entPhysicalName'] ?? '');
-            if ($class === null || ! is_numeric($index) || ! is_numeric($entry['entPhySensorValue'] ?? null)) {
+            if (! $class instanceof SensorType || ! is_numeric($index) || ! is_numeric($entry['entPhySensorValue'] ?? null)) {
                 continue;
             }
 
@@ -115,7 +115,7 @@ trait EntitySensorMib
                 'rrd_type' => 'GAUGE',
             ]), $entry);
 
-            if ($sensor !== null) {
+            if ($sensor instanceof Sensor) {
                 $sensor->sensor_descr = trim((string) $sensor->sensor_descr);
                 $sensors->push($sensor);
             }

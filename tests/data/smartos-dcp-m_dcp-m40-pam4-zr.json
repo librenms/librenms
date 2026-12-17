@@ -7,13 +7,13 @@
                     "sysObjectID": ".1.3.6.1.4.1.30826.2",
                     "sysDescr": "Smartoptics, DCP-M40-PAM4-ZR",
                     "sysContact": "<private>",
-                    "version": null,
+                    "version": "dcp-release-6.1.2",
                     "hardware": "DCP-M40-PAM4-ZR",
                     "features": null,
                     "location": "<private>",
                     "os": "smartos-dcp-m",
                     "type": "optical",
-                    "serial": null,
+                    "serial": "S2145DCPM2252",
                     "icon": "smartoptics.png"
                 }
             ]

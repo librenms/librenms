@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * FpingTest.php
  *
@@ -116,7 +118,7 @@ OUT;
         $this->assertEquals(1, $actual->getExitCode()->value);
     }
 
-    private function mockFpingProcess($output, $exitCode)
+    private function mockFpingProcess(string $output, int $exitCode)
     {
         $process = \Mockery::mock(Process::class);
         $process->shouldReceive('getCommandLine', 'run');
@@ -142,7 +144,7 @@ OUT;
         $process->shouldReceive('setTimeout')->with(LibrenmsConfig::get('rrd.step', 300) * 2);
         $process->shouldReceive('setInput')->with(implode("\n", $hosts) . "\n");
         $process->shouldReceive('getCommandLine');
-        $process->shouldReceive('run')->withArgs(function ($callback) {
+        $process->shouldReceive('run')->withArgs(function ($callback): bool {
             // simulate incremental output (not always one full line per callback)
             call_user_func($callback, Process::ERR, "ICMP unreachable\n"); // this line should be ignored
             call_user_func($callback, Process::ERR, "192.168.1.4 is alive\nhostname is unreachable\n");
@@ -164,7 +166,7 @@ OUT;
             $this->assertSame($current[0], $response->getExitCode()->value);
         });
 
-        $this->assertEquals(count($expected), $calls);
+        $this->assertSame(count($expected), $calls);
     }
 
     public function testMtuSuccess(): void
@@ -249,7 +251,7 @@ OUT;
     public function testOutputBufferChunks(): void
     {
         $buffer = new FpingOutputBuffer;
-        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response) => [$response->host, $response->isAlive()], $responses);
+        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response): array => [$response->host, $response->isAlive()], $responses);
 
         $this->assertSame([], $buffer->push(Process::OUT, '192.0.2.1 is al'));
         $this->assertSame([], $buffer->push(Process::ERR, "ICMP Host Unreachable from 192.0.2.254\n"), 'unrelated lines are ignored');

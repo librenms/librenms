@@ -63,7 +63,6 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
             '.1.3.6.1.4.1.674.10895.3031',
         ])) {
             d_echo('Dell Powerconnect 55xx');
-
             $usage = SnmpQuery::get('.1.3.6.1.4.1.89.1.7.0')->value();
             $processors = new Collection;
             if (is_numeric($usage)) {
@@ -80,7 +79,8 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
             }
 
             return $processors;
-        } elseif (Str::startsWith($device['sysObjectID'], [
+        }
+        if (Str::startsWith($device['sysObjectID'], [
             '.1.3.6.1.4.1.674.10895.3024',
             '.1.3.6.1.4.1.674.10895.3042',
             '.1.3.6.1.4.1.674.10895.3053',
@@ -146,7 +146,7 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
         return $res;
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 

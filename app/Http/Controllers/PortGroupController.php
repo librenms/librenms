@@ -16,7 +16,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('viewAny', PortGroup::class);
 
@@ -31,7 +31,7 @@ class PortGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('create', PortGroup::class);
 
@@ -43,7 +43,6 @@ class PortGroupController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
     public function store(Request $request, ToastInterface $toast)
@@ -73,10 +72,9 @@ class PortGroupController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  PortGroup  $portGroup
      * @return \Illuminate\View\View
      */
-    public function edit(PortGroup $portGroup)
+    public function edit(PortGroup $portGroup): \Illuminate\Contracts\View\Factory|View
     {
         $this->authorize('update', $portGroup);
 
@@ -88,8 +86,6 @@ class PortGroupController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  Request  $request
-     * @param  PortGroup  $portGroup
      * @return \Illuminate\Http\RedirectResponse
      */
     public function update(Request $request, PortGroup $portGroup, ToastInterface $toast)
@@ -124,10 +120,9 @@ class PortGroupController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  PortGroup  $portGroup
      * @return \Illuminate\Http\Response
      */
-    public function destroy(PortGroup $portGroup)
+    public function destroy(PortGroup $portGroup): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('delete', $portGroup);
 

@@ -13,7 +13,7 @@ if ($device['os_group'] == 'cisco') {
     $tunnels_db = dbFetchRows('SELECT * FROM `ipsec_tunnels` WHERE `device_id` = ?', [$device['device_id']]);
     foreach ($tunnels_db as $tunnel) {
         if (empty($tunnel['peer_addr']) && empty($tunnel['local_addr'])) {
-            \App\Models\IpsecTunnel::where('tunnel_id', $tunnel['tunnel_id'])->delete();
+            App\Models\IpsecTunnel::where('tunnel_id', $tunnel['tunnel_id'])->delete();
         }
 
         $tunnels[$tunnel['peer_addr']] = $tunnel;
@@ -134,7 +134,7 @@ if ($device['os_group'] == 'cisco') {
 
     if (! empty($valid_tunnels)) {
         d_echo($valid_tunnels);
-        \App\Models\IpsecTunnel::whereNotIn('tunnel_id', $valid_tunnels)
+        App\Models\IpsecTunnel::whereNotIn('tunnel_id', $valid_tunnels)
             ->where('device_id', $device['device_id'])
             ->delete();
     }
@@ -150,7 +150,7 @@ if ($device['os_group'] == 'firebrick') {
     $tunnels_db = dbFetchRows('SELECT * FROM `ipsec_tunnels` WHERE `device_id` = ?', [$device['device_id']]);
     foreach ($tunnels_db as $tunnel) {
         if (empty($tunnel['peer_addr']) && empty($tunnel['local_addr'])) {
-            \App\Models\IpsecTunnel::where('tunnel_id', $tunnel['tunnel_id'])->delete();
+            App\Models\IpsecTunnel::where('tunnel_id', $tunnel['tunnel_id'])->delete();
         }
 
         $tunnels[$tunnel['tunnel_name']] = $tunnel;
@@ -192,7 +192,7 @@ if ($device['os_group'] == 'firebrick') {
             $valid_tunnels[] = $tunnel_id;
         } else {
             foreach ($db_oids as $db_oid => $db_value) {
-                if ($db_value == 'tunnel_status') {
+                if ($db_value === 'tunnel_status') {
                     $db_update[$db_value] = $tunnel_states[$tunnel[$db_oid]];
                 } else {
                     $db_update[$db_value] = $tunnel[$db_oid];
@@ -213,7 +213,7 @@ if ($device['os_group'] == 'firebrick') {
 
     if (! empty($valid_tunnels)) {
         d_echo($valid_tunnels);
-        \App\Models\IpsecTunnel::where('device_id', $device['device_id'])
+        App\Models\IpsecTunnel::where('device_id', $device['device_id'])
             ->whereNotIn('tunnel_id', $valid_tunnels)
             ->delete();
     }

@@ -1,11 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Polling;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
@@ -19,6 +24,7 @@ use LibreNMS\Polling\Method\Config\ProxmoxApiConfig;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\Config\UnixAgentConfig;
 use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
+use LibreNMS\Polling\Method\Methods\IpmiPollingMethod;
 use LibreNMS\Polling\Method\Methods\ProxmoxApiPollingMethod;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\UnixAgentPollingMethod;
@@ -112,6 +118,23 @@ final class PollingMethodProbeTest extends TestCase
         $this->assertFalse($result->isSuccess());
         $this->assertSame(1, $result->stat('port'));
         $this->assertSame(1, $result->stat('timeout'));
+    }
+
+    public function testIpmiProbeRemembersTheDetectedType(): void
+    {
+        LibrenmsConfig::set('ipmi.type', ['lanplus', 'lan']);
+        Process::fake(fn (PendingProcess $process) => in_array('lanplus', (array) $process->command)
+            ? Process::result(exitCode: 1)
+            : Process::result("CPU Temp,47,degrees C,ok,\n"));
+        $ipmi = new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['hostname' => 'bmc.example.com']]);
+        $device = new Device(['hostname' => '192.0.2.1']);
+        $device->setRelation('pollingMethods', new Collection([$ipmi]));
+        $method = new IpmiPollingMethod;
+
+        $result = $method->probe($device, $method->config($device, $ipmi));
+
+        $this->assertTrue($result->isSuccess());
+        $this->assertSame('lan', $ipmi->settings['type']);
     }
 
     public function testProxmoxProbeReadsVersionWithToken(): void

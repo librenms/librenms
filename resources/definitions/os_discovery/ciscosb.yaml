@@ -117,8 +117,8 @@ modules:
                     skip_values:
                         -
                             device: hardware
-                            op: starts
-                            value: SG300
+                            op: regex
+                            value: '/^S[FG](200|220|300)/'
         fanspeed:
             data:
                 -

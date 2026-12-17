@@ -73,7 +73,7 @@ class GraphsController extends Controller implements DeviceTab
 
         // graphs are grouped by the section of their graph type
         $groups = $device->graphs()->orderBy('graph')->pluck('graph')
-            ->groupBy(fn ($graph) => strtolower((string) LibrenmsConfig::get("graph_types.device.$graph.section")))
+            ->groupBy(fn ($graph): string => strtolower((string) LibrenmsConfig::get("graph_types.device.$graph.section")))
             ->forget('');
 
         $group = $request->string('group')->value();
@@ -82,12 +82,12 @@ class GraphsController extends Controller implements DeviceTab
         return view('device.tabs.graphs', [
             'device' => $device,
             'group' => $group,
-            'groups' => $groups->map(fn ($graphs, $group) => [
+            'groups' => $groups->map(fn ($graphs, $group): array => [
                 'text' => $group == 'customoid' ? __('Custom OID') : ucwords($group),
                 'link' => route('device.graphs', ['device' => $device->device_id, 'group' => $group]),
             ])->all(),
             'graphs' => $groups->get($group, collect())
-                ->mapWithKeys(fn ($graph) => ["device_$graph" => LibrenmsConfig::get("graph_types.device.$graph.descr")])
+                ->mapWithKeys(fn ($graph): array => ["device_$graph" => LibrenmsConfig::get("graph_types.device.$graph.descr")])
                 ->all(),
             'availability' => $group == 'availability' ? $device->availability()->orderBy('duration')->get() : collect(),
             'customoids' => $group == 'customoid' ? $device->customoids()->orderBy('customoid_descr')->get() : collect(),

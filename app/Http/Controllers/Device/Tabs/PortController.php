@@ -219,7 +219,7 @@ class PortController extends Controller implements DeviceTab
      */
     private function menus(Port $port, array $views, string $view, Request $request): array
     {
-        $options = collect($views)->map(fn ($text, $view) => ['text' => $text, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => $view])])->all();
+        $options = collect($views)->map(fn ($text, $view): array => ['text' => $text, 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => $view])])->all();
         $options['eventlog'] = ['text' => __('Eventlog'), 'link' => route('device.eventlog', ['device' => $port->device_id, 'port' => $port->port_id])];
         $menus = [['name' => '', 'options' => $options, 'selected' => $view]];
 
@@ -234,15 +234,15 @@ class PortController extends Controller implements DeviceTab
             $menus[] = [
                 'name' => __('MAC Accounting'),
                 'options' => $options,
-                'selected' => $view == 'macaccounting' ? $request->string('graph', 'bits') . '-' . $request->string('subview', 'graphs') : null,
+                'selected' => $view === 'macaccounting' ? $request->string('graph', 'bits') . '-' . $request->string('subview', 'graphs') : null,
             ];
         }
 
         if (JuniAtmVp::where('port_id', $port->port_id)->exists()) {
             $menus[] = [
                 'name' => __('ATM VPs'),
-                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph) => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
-                'selected' => $view == 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
+                'options' => collect(self::ATM_GRAPHS)->map(fn ($text, $graph): array => ['text' => __($text), 'link' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id, 'view' => 'junose-atm-vp', 'graph' => $graph])])->all(),
+                'selected' => $view === 'junose-atm-vp' ? $request->string('graph', 'bits')->value() : null,
             ];
         }
 
@@ -263,7 +263,7 @@ class PortController extends Controller implements DeviceTab
 
                 return $exists[$suffix] ??= Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, $suffix)));
             })
-            ->map(fn ($graph) => $graph[0])
+            ->map(fn ($graph): string => $graph[0])
             ->all();
     }
 
@@ -301,14 +301,14 @@ class PortController extends Controller implements DeviceTab
         $names = $device->vlans()->pluck('vlan_name', 'vlan_vlan');
         $members = $device->portsVlan()->with('port')->get()->groupBy('vlan');
 
-        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members) {
+        return $port->vlans()->orderBy('vlan')->get()->map(function (PortVlan $vlan) use ($device, $names, $members): array {
             $ports = collect($members[$vlan->vlan] ?? [])
-                ->filter(fn (PortVlan $member) => $member->port !== null)
-                ->map(fn (PortVlan $member) => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
+                ->filter(fn (PortVlan $member): bool => $member->port !== null)
+                ->map(fn (PortVlan $member): array => ['port' => $member->port, 'untagged' => (bool) $member->untagged]);
 
             // devices that do not report untagged membership have it in ifVlan
             if (! $ports->contains('untagged', true)) {
-                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member) => ['port' => $member, 'untagged' => true]));
+                $ports = $ports->merge($device->ports()->where('ifVlan', $vlan->vlan)->get()->map(fn (Port $member): array => ['port' => $member, 'untagged' => true]));
             }
 
             return [
@@ -328,7 +328,7 @@ class PortController extends Controller implements DeviceTab
         $subview = in_array($subview, ['minigraphs', 'top10']) ? $subview : 'graphs';
         $graph = $request->string('graph')->value() == 'pkts' ? 'pkts' : 'bits';
 
-        if ($subview == 'top10') {
+        if ($subview === 'top10') {
             $sort = $request->string('sort')->value();
             $period = $request->string('period')->value();
 
@@ -348,7 +348,7 @@ class PortController extends Controller implements DeviceTab
             'macs' => $port->macAccounting()
                 ->orderByRaw('bps_in + bps_out DESC')
                 ->get()
-                ->map(function (MacAccounting $mac) use ($peers) {
+                ->map(function (MacAccounting $mac) use ($peers): array {
                     $ip = Ipv4Mac::where('mac_address', $mac->mac)->value('ipv4_address');
                     $peer = $ip ? $peers->get($ip) : null;
 

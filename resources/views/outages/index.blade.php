@@ -78,6 +78,9 @@ $refresh = request()->input('refresh', 30);
         templates: {
             search: ""
         },
+        labels: {
+            infos: "Showing @{{ctx.start}} to @{{ctx.end}}"
+        },
         post: function ()
         {
             const picker = document.querySelector('#date_range');
