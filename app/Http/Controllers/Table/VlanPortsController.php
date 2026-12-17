@@ -15,9 +15,6 @@ use LibreNMS\Util\Url;
  */
 class VlanPortsController extends TableController
 {
-    // ports without an entry in ports_vlans only report their VLAN in ifVlan
-    private const string VLAN = 'COALESCE(ports_vlans.vlan, ports.ifVlan)';
-
     protected function rules(): array
     {
         return Vlan::filterValidationRules();
@@ -37,7 +34,7 @@ class VlanPortsController extends TableController
         return [
             'device' => 'device_id',
             'port' => 'port_id',
-            'vlan' => DB::raw(self::VLAN),
+            'vlan',
             'untagged',
             'state' => 'ports_vlans.state',
             'cost' => 'ports_vlans.cost',
@@ -52,10 +49,10 @@ class VlanPortsController extends TableController
             ->hasAccess($request->user())
             ->leftJoin('ports_vlans', 'ports.port_id', 'ports_vlans.port_id')
             ->where(fn ($query) => $query->whereNotNull('ports_vlans.vlan')->orWhere('ports.ifVlan', '>', 0))
-            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->joinSub(
-                Vlan::includingPortVlans($filter)->applyFilters($filter)->select(['vlans.device_id', 'vlans.vlan_vlan'])->distinct(),
-                'matching_vlans',
-                fn ($join) => $join->on('matching_vlans.device_id', 'ports.device_id')->whereRaw('matching_vlans.vlan_vlan = ' . self::VLAN)
+            ->when($request->array('filter'), fn (Builder $query, array $filter) => $query->whereExists(
+                Vlan::applyFilters($filter)
+                    ->whereColumn('vlans.device_id', 'ports.device_id')
+                    ->whereRaw('vlans.vlan_vlan = COALESCE(ports_vlans.vlan, ports.ifVlan)')
             ))
             ->select([
                 'ports.port_id',
@@ -70,8 +67,8 @@ class VlanPortsController extends TableController
                 'ports_vlans.untagged',
                 'ports_vlans.state',
                 'ports_vlans.cost',
-                DB::raw(self::VLAN . ' as vlan'),
-                DB::raw('CASE WHEN ports.ifVlan = ' . self::VLAN . " OR ports_vlans.untagged <> 0 THEN 'yes' ELSE 'no' END as untagged"),
+                DB::raw('COALESCE(ports_vlans.vlan, ports.ifVlan) as vlan'),
+                DB::raw("CASE WHEN ports_vlans.vlan IS NULL OR ports.ifVlan = ports_vlans.vlan OR ports_vlans.untagged <> 0 THEN 'yes' ELSE 'no' END as untagged"),
             ]);
     }
 
