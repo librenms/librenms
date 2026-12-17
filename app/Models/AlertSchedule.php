@@ -216,7 +216,7 @@ class AlertSchedule extends Model
      */
     public function setOneTimeWindow(CarbonInterface $start, CarbonInterface $end): void
     {
-        $this->recurring = 0;
+        $this->recurring = false;
         $this->start = $start;
         $this->end = $end;
         $this->recurring_day = null;
@@ -231,7 +231,7 @@ class AlertSchedule extends Model
      */
     public function setRecurringWindow(string $startDate, ?string $endDate, string $startTime, string $endTime, ?array $days): void
     {
-        $this->recurring = 1;
+        $this->recurring = true;
         $this->start = Date::parse("$startDate $startTime", $this->timezone);
         $this->end = Date::parse(($endDate ?? '9000-09-09') . " $endTime", $this->timezone);
         $this->recurring_day = empty($days) ? null : array_values(array_unique($days));
