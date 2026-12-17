@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 
 class PollerController extends Controller
 {
@@ -48,10 +49,20 @@ class PollerController extends Controller
     {
         $this->authorize('viewAny', PollerCluster::class);
 
+        $pollerCluster = PollerCluster::with('stats')->orderBy('poller_name')->get();
+        $clusterGroups = $this->clusterGroups($pollerCluster);
+        $clusterMeta = $this->clusterMeta($pollerCluster, $clusterGroups);
+
         return view('poller.poller', [
             'current_tab' => 'poller',
             'pollers' => $this->poller(),
-            'poller_cluster' => $this->pollerCluster(),
+            'poller_cluster' => $pollerCluster,
+            'cluster_meta' => $clusterMeta,
+            'cluster_groups' => $clusterGroups,
+            'healthy_count' => $clusterMeta->where('rowClass', 'success')->count(),
+            'has_other_stats' => $pollerCluster->contains(fn (PollerCluster $poller): bool => $poller->stats->count() > 1),
+            'default_expanded' => $pollerCluster->count() <= 2,
+            'can_delete_any' => $clusterMeta->contains('canDelete', true),
         ]);
     }
 
@@ -89,9 +100,58 @@ class PollerController extends Controller
         return Poller::query()->orderBy('poller_name')->get()->map(fn ($poller) => $this->pollerStatus($poller, $poller->last_polled));
     }
 
-    private function pollerCluster()
+    /**
+     * Presentation and filter metadata for each poller cluster node keyed by id.
+     *
+     * @param  Collection<int, PollerCluster>  $pollers
+     * @param  Collection<int, array{id: int, group_name: string, devices_count: int}>  $clusterGroups
+     * @return Collection<int, array{name: string, nodeId: string, rowClass: string, groupIds: list<int>, groupNames: string, canDelete: bool}>
+     */
+    private function clusterMeta(Collection $pollers, Collection $clusterGroups): Collection
     {
-        return PollerCluster::with('stats')->orderBy('poller_name')->get()->map(fn ($poller) => $this->pollerStatus($poller, $poller->last_report));
+        return $pollers->mapWithKeys(function (PollerCluster $poller) use ($clusterGroups): array {
+            $sinceLastReport = (int) Carbon::parse($poller->last_report)->diffInSeconds(null, true);
+            $rowClass = $this->checkTimeSinceLastPoll($sinceLastReport);
+
+            if ($rowClass === 'success' && $poller->orderedStats()->first()?->isOverloaded()) {
+                $rowClass = 'warning';
+            }
+
+            $groupIds = $poller->groupIds();
+
+            return [$poller->id => [
+                'name' => (string) $poller->poller_name,
+                'nodeId' => (string) $poller->node_id,
+                'rowClass' => $rowClass,
+                'groupIds' => $groupIds,
+                'groupNames' => implode(', ', array_map(
+                    fn (int $gid): string => $clusterGroups->get($gid)['group_name'] ?? (string) $gid,
+                    $groupIds
+                )),
+                'canDelete' => $sinceLastReport > ($this->rrdstep * 2) && Gate::allows('delete', $poller),
+            ]];
+        });
+    }
+
+    /**
+     * @param  Collection<int, PollerCluster>  $pollerCluster
+     * @return Collection<int, array{id: int, group_name: string, devices_count: int}>
+     */
+    private function clusterGroups(Collection $pollerCluster): Collection
+    {
+        $usedGroupIds = $pollerCluster->flatMap(fn (PollerCluster $poller): array => $poller->groupIds())->unique()->sort()->values();
+        $groups = PollerGroup::query()->whereIn('id', $usedGroupIds)->withCount('devices')->get()->keyBy('id');
+        $ungroupedCount = $usedGroupIds->count() > 1 && $usedGroupIds->contains(0) ? Device::where('poller_group', 0)->count() : 0;
+
+        return $usedGroupIds->mapWithKeys(function (int $gid) use ($groups, $ungroupedCount): array {
+            $groupModel = $groups->get($gid);
+
+            return [$gid => [
+                'id' => $gid,
+                'group_name' => $gid === 0 ? (string) __('General') : ($groupModel !== null ? (string) $groupModel->group_name : __('Group') . ' #' . $gid),
+                'devices_count' => $gid === 0 ? $ungroupedCount : ($groupModel !== null ? (int) $groupModel->devices_count : 0),
+            ]];
+        });
     }
 
     private function checkTimeSinceLastPoll(int $seconds): string

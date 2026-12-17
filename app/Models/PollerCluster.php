@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\InvalidNameException;
 
 class PollerCluster extends Model
@@ -92,6 +93,33 @@ class PollerCluster extends Model
     // ---- Helpers ----
 
     /**
+     * Stats with the primary 'poller' job ordered first.
+     *
+     * @return Collection<int, PollerClusterStat>
+     */
+    public function orderedStats(): Collection
+    {
+        return $this->stats->sortBy(fn (PollerClusterStat $stat): int => $stat->poller_type === 'poller' ? 0 : 1)->values();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function groupIds(): array
+    {
+        $raw = $this->poller_groups === null || $this->poller_groups === ''
+            ? (string) \App\Facades\LibrenmsConfig::get('distributed_poller_group', '0')
+            : (string) $this->poller_groups;
+
+        $ids = array_values(array_unique(array_map(
+            intval(...),
+            array_filter(explode(',', $raw), fn (string $v): bool => trim($v) !== '')
+        )));
+
+        return $ids !== [] ? $ids : [0];
+    }
+
+    /**
      * Get the value of a setting (falls back to the global value if not set on this node)
      *
      * @return mixed
@@ -114,7 +142,7 @@ class PollerCluster extends Model
     /**
      * Get the frontend config definition for this poller
      *
-     * @param  \Illuminate\Support\Collection<int, mixed>|bool|null  $groups  optionally supply full list of poller groups to avoid fetching multiple times
+     * @param  Collection<int, mixed>|bool|null  $groups  optionally supply full list of poller groups to avoid fetching multiple times
      * @return array[]
      */
     public function configDefinition($groups = null): array
@@ -311,7 +339,7 @@ class PollerCluster extends Model
     /**
      * Queue worker nodes only work queues, polling work is dispatched for all nodes from the global settings
      *
-     * @param  \Illuminate\Support\Collection<int, mixed>|false  $groups
+     * @param  Collection<int, mixed>|false  $groups
      * @return array<int, array<string, mixed>>
      */
     private function workerConfigDefinition($groups): array
