@@ -22,7 +22,7 @@ return new class extends Migration
                 'port_association_mode',
             ], fn (string $col) => Schema::hasColumn('devices', $col));
 
-            if (! empty($columnsToDrop)) {
+            if ($columnsToDrop !== []) {
                 $table->dropColumn($columnsToDrop);
             }
         });

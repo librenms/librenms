@@ -46,7 +46,7 @@ class Screenos extends \LibreNMS\OS implements OSPolling, ArpTableDiscovery
             '.1.3.6.1.4.1.3224.16.3.4.0',
         ]);
 
-        if (! empty($sess_data)) {
+        if ($sess_data !== []) {
             [$sessalloc, $sessmax, $sessfailed] = array_values($sess_data);
 
             $rrd_def = RrdDefinition::make()

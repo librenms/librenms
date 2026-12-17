@@ -88,7 +88,7 @@ if ($totals['hash_changed'] >= 1) {
     );
 }
 
-if (! empty($new_slugs)) {
+if ($new_slugs !== []) {
     Eventlog::log(
         'Mojo Cape Submit has seen one or more new slugs: ' . implode(',', $new_slugs),
         $device['device_id'],

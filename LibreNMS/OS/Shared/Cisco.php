@@ -399,7 +399,7 @@ class Cisco extends OS implements
             }
         }
 
-        if (empty($processors)) {
+        if ($processors === []) {
             // fallback for pre-12.0 IOS and PIX without CISCO-PROCESS-MIB
             $processors[] = new Processor([
                 'processor_type' => 'ios',
@@ -1128,7 +1128,7 @@ class Cisco extends OS implements
             }
         }
 
-        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+        return $fdb === [] ? parent::discoverFdbTable() : new Collection($fdb);
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection

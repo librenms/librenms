@@ -327,7 +327,7 @@ class FieldDefinition
      */
     public static function buildVisibleIfExpressionFromArray(array $conditions, string $dataVar = 'formData'): ?string
     {
-        if (empty($conditions)) {
+        if ($conditions === []) {
             return null;
         }
 
