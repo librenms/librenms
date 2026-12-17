@@ -89,12 +89,7 @@ class AlertScheduleController extends Controller
     {
         $this->authorize('delete', $alertSchedule);
 
-        DB::transaction(function () use ($alertSchedule): void {
-            $alertSchedule->devices()->detach();
-            $alertSchedule->deviceGroups()->detach();
-            $alertSchedule->locations()->detach();
-            $alertSchedule->delete();
-        });
+        DB::transaction(fn (): ?bool => $alertSchedule->delete());
 
         return response()->json([
             'message' => __('Maintenance schedule has been removed'),
@@ -113,9 +108,13 @@ class AlertScheduleController extends Controller
         ]);
 
         if ($validated['recurring']) {
-            $alertSchedule->start = Carbon::parse($validated['start_recurring_dt'] . ' ' . $validated['start_recurring_hr']);
-            $alertSchedule->end = Carbon::parse(($validated['end_recurring_dt'] ?? '9000-09-09') . ' ' . $validated['end_recurring_hr']);
-            $alertSchedule->recurring_day = empty($validated['recurring_day']) ? null : $validated['recurring_day'];
+            $alertSchedule->setRecurringWindow(
+                $validated['start_recurring_dt'],
+                $validated['end_recurring_dt'] ?? null,
+                $validated['start_recurring_hr'],
+                $validated['end_recurring_hr'],
+                array_map(intval(...), $validated['recurring_day'] ?? []),
+            );
         } else {
             $start = Carbon::parse($validated['start']);
             if (! empty($validated['duration'])) {
@@ -125,19 +124,12 @@ class AlertScheduleController extends Controller
                 $end = Carbon::parse($validated['end']);
             }
 
-            $alertSchedule->start = $start;
-            $alertSchedule->end = $end;
-            $alertSchedule->recurring_day = null;
+            $alertSchedule->setOneTimeWindow($start, $end);
         }
 
         [$devices, $groups, $locations] = $this->parseTargets($validated['maps']);
 
-        DB::transaction(function () use ($alertSchedule, $devices, $groups, $locations): void {
-            $alertSchedule->save();
-            $alertSchedule->devices()->sync($devices);
-            $alertSchedule->deviceGroups()->sync($groups);
-            $alertSchedule->locations()->sync($locations);
-        });
+        $alertSchedule->saveWithTargets($devices, $groups, $locations);
 
         if ($alertSchedule->notes && UserPref::getPref($request->user(), 'add_schedule_note_to_device')) {
             $this->addNoteToDevices($devices, $alertSchedule->notes);

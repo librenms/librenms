@@ -26,10 +26,11 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Date;
-use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -70,6 +71,23 @@ class AlertSchedule extends Model
     {
         parent::__construct($attributes);
         $this->timezone = config('app.timezone');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (AlertSchedule $schedule): void {
+            $schedule->behavior ??= MaintenanceBehavior::fromConfig();
+        });
+
+        static::saving(function (AlertSchedule $schedule): void {
+            $schedule->notes ??= '';
+        });
+
+        static::deleting(function (AlertSchedule $schedule): void {
+            $schedule->devices()->detach();
+            $schedule->deviceGroups()->detach();
+            $schedule->locations()->detach();
+        });
     }
 
     /**
@@ -189,6 +207,51 @@ class AlertSchedule extends Model
         $days = $this->attributes['recurring_day'] ?? null;
 
         return $active && ($days === null || Str::contains($days, $now->format('N'))) ? AlertScheduleStatus::ACTIVE : AlertScheduleStatus::SET;
+    }
+
+    // ---- Schedule windows ----
+
+    /**
+     * One window from start to end.
+     */
+    public function setOneTimeWindow(CarbonInterface $start, CarbonInterface $end): void
+    {
+        $this->recurring = 0;
+        $this->start = $start;
+        $this->end = $end;
+        $this->recurring_day = null;
+    }
+
+    /**
+     * A daily window between two times, on the given days, from the start date until the end date.
+     * Dates and times are in the schedule's timezone. Without an end date it never ends, and
+     * without days it runs every day.
+     *
+     * @param  int[]|null  $days  ISO day numbers, 1 is Monday
+     */
+    public function setRecurringWindow(string $startDate, ?string $endDate, string $startTime, string $endTime, ?array $days): void
+    {
+        $this->recurring = 1;
+        $this->start = Date::parse("$startDate $startTime", $this->timezone);
+        $this->end = Date::parse(($endDate ?? '9000-09-09') . " $endTime", $this->timezone);
+        $this->recurring_day = empty($days) ? null : array_values(array_unique($days));
+    }
+
+    /**
+     * Save the schedule and replace the devices, device groups and locations it covers.
+     *
+     * @param  int[]  $devices
+     * @param  int[]  $deviceGroups
+     * @param  int[]  $locations
+     */
+    public function saveWithTargets(array $devices, array $deviceGroups, array $locations): void
+    {
+        DB::transaction(function () use ($devices, $deviceGroups, $locations): void {
+            $this->save();
+            $this->devices()->sync($devices);
+            $this->deviceGroups()->sync($deviceGroups);
+            $this->locations()->sync($locations);
+        });
     }
 
     // ---- Filters ----
