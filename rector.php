@@ -202,5 +202,6 @@ return RectorConfig::configure()
         phpunitNarrowAsserts: true,
         phpunitMockToStub: true,
     )
-    ->withComposerBased()
+    // Laravel set is bundled since Rector 2.9, not applied yet
+    ->withComposerBased(phpunit: true, symfony: true)
     ->withAttributesSets();
