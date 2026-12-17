@@ -58,7 +58,7 @@ final class KudosityTest extends TestCase
             ]);
     }
 
-    public function testRecipientsAreNormalised(): void
+    public function testMobileNumberIsNormalised(): void
     {
         Http::fake([
             'api.transmitmessage.com/*' => Http::response(['id' => 'test-message-id'], 201),
@@ -67,14 +67,15 @@ final class KudosityTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport("+61 400 000 001\r\n0061400000002, 61400000001")->deliverAlert(AlertData::testData($mock_device));
+        $this->transport('+61 400 000 001')->deliverAlert(AlertData::testData($mock_device));
+        $this->transport('0061400000002')->deliverAlert(AlertData::testData($mock_device));
 
         Http::assertSentCount(2);
         Http::assertSent(fn (Request $request): bool => $request['recipient'] === '61400000001');
         Http::assertSent(fn (Request $request): bool => $request['recipient'] === '61400000002');
     }
 
-    public function testInvalidRecipient(): void
+    public function testInvalidMobileNumber(): void
     {
         Http::fake();
 
@@ -82,10 +83,27 @@ final class KudosityTest extends TestCase
         $mock_device = Device::factory()->make();
 
         try {
-            $this->transport("61400000001\nnot-a-number")->deliverAlert(AlertData::testData($mock_device));
+            $this->transport('not-a-number')->deliverAlert(AlertData::testData($mock_device));
             $this->fail('Expected AlertTransportDeliveryException');
         } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
             $this->assertStringContainsString('not-a-number', $alertTransportDeliveryException->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function testMoreThanOneMobileNumberIsRejected(): void
+    {
+        Http::fake();
+
+        /** @var Device $mock_device */
+        $mock_device = Device::factory()->make();
+
+        try {
+            $this->transport('61400000001, 61400000002')->deliverAlert(AlertData::testData($mock_device));
+            $this->fail('Expected AlertTransportDeliveryException');
+        } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
+            $this->assertStringContainsString('Invalid mobile number', $alertTransportDeliveryException->getMessage());
         }
 
         Http::assertNothingSent();
@@ -107,50 +125,6 @@ final class KudosityTest extends TestCase
         $this->transport('61400000001')->deliverAlert(AlertData::testData($mock_device));
     }
 
-    public function testPartialFailureStillSendsToEveryRecipient(): void
-    {
-        Http::fake([
-            'api.transmitmessage.com/*' => Http::sequence()
-                ->push(['status' => 'Invalid recipient'], 400)
-                ->push(['id' => 'test-message-id'], 201),
-        ]);
-
-        /** @var Device $mock_device */
-        $mock_device = Device::factory()->make();
-
-        try {
-            $this->transport("61400000001\n61400000002")->deliverAlert(AlertData::testData($mock_device));
-            $this->fail('Expected AlertTransportDeliveryException');
-        } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
-            $this->assertStringContainsString('61400000001: HTTP 400 Invalid recipient', $alertTransportDeliveryException->getMessage());
-            $this->assertStringNotContainsString('61400000002', $alertTransportDeliveryException->getMessage());
-        }
-
-        Http::assertSentCount(2);
-    }
-
-    public function testConnectionFailureStillSendsToEveryRecipient(): void
-    {
-        Http::fake([
-            'api.transmitmessage.com/*' => Http::sequence()
-                ->pushFailedConnection('Connection timed out')
-                ->push(['id' => 'test-message-id'], 201),
-        ]);
-
-        /** @var Device $mock_device */
-        $mock_device = Device::factory()->make();
-
-        try {
-            $this->transport("61400000001\n61400000002")->deliverAlert(AlertData::testData($mock_device));
-            $this->fail('Expected AlertTransportDeliveryException');
-        } catch (AlertTransportDeliveryException $alertTransportDeliveryException) {
-            $this->assertStringContainsString('61400000001: connection failed', $alertTransportDeliveryException->getMessage());
-            $this->assertStringNotContainsString('61400000002', $alertTransportDeliveryException->getMessage());
-        }
-
-        Http::assertSent(fn (Request $request): bool => $request['recipient'] === '61400000002');
-    }
-
     public function testFallsBackToMessageWhenTitleIsEmpty(): void
     {
         Http::fake([
@@ -167,13 +141,13 @@ final class KudosityTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request['message'] === 'This is a test alert');
     }
 
-    private function transport(string $recipients): Transport\Kudosity
+    private function transport(string $to): Transport\Kudosity
     {
         return new Transport\Kudosity(new AlertTransport([
             'transport_config' => [
                 'kudosity-api-key' => 'test-api-key',
                 'kudosity-sender' => '61400000000',
-                'kudosity-recipients' => $recipients,
+                'kudosity-to' => $to,
             ],
         ]));
     }
