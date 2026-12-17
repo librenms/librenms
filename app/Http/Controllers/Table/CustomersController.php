@@ -43,12 +43,12 @@ use LibreNMS\Util\Html;
  */
 class CustomersController extends TableController
 {
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['port_descr_descr', 'ifName', 'ifDescr', 'ifAlias', 'hostname', 'sysDescr', 'port_descr_speed', 'port_descr_notes'];
     }
 
-    public function sortFields(Request $request): array
+    protected function sortFields(Request $request): array
     {
         return ['port_descr_descr', 'hostname', 'ifDescr', 'port_descr_speed', 'port_descr_circuit', 'port_descr_notes'];
     }
@@ -56,7 +56,7 @@ class CustomersController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         // selecting just the customer name, will fetch port data later
         return Port::hasAccess($request->user())
