@@ -126,7 +126,7 @@ class Validator
      */
     public function getStatus(): int
     {
-        return array_reduce($this->results, function ($compound, array $results) {
+        return array_reduce($this->results, function (int $compound, array $results) {
             foreach ($results as $result) {
                 $compound = min($compound, $result->getStatus());
             }
