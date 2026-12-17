@@ -108,6 +108,7 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->insertConfig('default_port_group', 0);
         $this->insertConfig('ignore_unmapable_port', false);
         $this->insertConfig('polling.selected_ports', false);
+        $this->insertConfig('rrdtool_tune', 'false');
 
         $this->runMigration();
 
@@ -141,7 +142,7 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->insertConfig('rewrite_if', ['cpu' => 'Mgmt']);
         $this->insertConfig('rewrite_if_regexp', ['/^eth/' => 'LAN']);
         $this->insertConfig('polling.selected_ports', true);
-        $this->insertConfig('rrdtool_tune', true);
+        $this->insertConfig('rrdtool_tune', 'true');
         $this->insertConfig('bad_iftype', ['tunnel', '/weird/']);
         $this->insertConfig('bad_ifoperstatus', ['down']);
         $this->insertConfig('good_if', ['FastEthernet', '/keep/']);
@@ -351,13 +352,14 @@ PHP);
         $this->assertContains('SF300-24P', $ciscosb);
         $this->assertConfigMissing('os.axos.ports.exclude.empty_ifDescr');
 
-        // unset($config['os']['ios']['bad_ifXEntry']) clears OS defaults to []
+        // unset($config['os']['ios']['bad_ifXEntry']) clears OS defaults to []; unset on scalar flag disables it
         DB::table('config')->delete();
-        $this->writeConfigPhp("<?php\nunset(\$config['os']['ios']['bad_ifXEntry']);\n");
+        $this->writeConfigPhp("<?php\nunset(\$config['os']['ios']['bad_ifXEntry'], \$config['os']['fortigate']['ifname']);\n");
 
         $this->runMigration();
 
         $this->assertConfigSame('os.ios.ports.ifXTable.broken_hardware', []);
+        $this->assertConfigSame('os.fortigate.ports.label.source', 'ifDescr');
     }
 
     private function writeConfigPhp(string $php): void

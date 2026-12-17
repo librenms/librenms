@@ -121,7 +121,7 @@ class CheckDeprecatedOsDefinitions implements Validation
             array_keys(self::REMOVED_KEYS),
         ));
 
-        return '/^(?:' . implode('|', array_map(fn (string $key): string => preg_quote($key, '/'), $topLevelKeys)) . '):/m';
+        return '/^[\'"]?(?:' . implode('|', array_map(fn (string $key): string => preg_quote($key, '/'), $topLevelKeys)) . ')[\'"]?\s*:/m';
     }
 
     /**

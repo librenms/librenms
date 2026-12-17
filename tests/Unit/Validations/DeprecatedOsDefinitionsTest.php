@@ -52,7 +52,7 @@ YAML);
 os: local-a
 text: Local A
 empty_ifdescr: true
-bad_if:
+"bad_if":
     - dummy
 ifXmcbc: true
 YAML);

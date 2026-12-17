@@ -257,8 +257,8 @@ return new class extends Migration
     {
         foreach (self::OS_KEYS as $key) {
             if (! Arr::has($osConfig, $key)) {
-                if (Arr::has($osSeed, $key) && in_array($key, self::OS_ARRAY_KEYS, true)) {
-                    $byOs[$os][$key] = [];
+                if (Arr::has($osSeed, $key)) {
+                    $byOs[$os][$key] = in_array($key, self::OS_ARRAY_KEYS, true) ? [] : false;
                 }
             } elseif (! Arr::has($osSeed, $key) || Arr::get($osConfig, $key) !== Arr::get($osSeed, $key)) {
                 $byOs[$os][$key] = Arr::get($osConfig, $key);
@@ -510,7 +510,7 @@ return new class extends Migration
     private function migrateGlobalSettings(array $rows, array $legacyDefaults): void
     {
         $map = [
-            'rrdtool_tune' => ['ports.rrd_tune', boolval(...)],
+            'rrdtool_tune' => ['ports.rrd_tune', fn (mixed $v): bool => filter_var($v, FILTER_VALIDATE_BOOLEAN)],
             'default_port_group' => ['ports.default_group', intval(...)],
             'port_descr_parser' => ['ports.description_parser', strval(...)],
             'rewrite_if' => ['ports.label.rewrite', fn (mixed $v): array => (array) $v],
