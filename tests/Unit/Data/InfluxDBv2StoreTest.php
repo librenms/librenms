@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * InfluxDBv2StoreTest.php
  *
@@ -41,7 +43,7 @@ final class InfluxDBv2StoreTest extends TestCase
         $tags = ['ifIndex' => 0, 'sensor_index' => '0', 'ifAlias' => null, 'ifName' => ''];
 
         $writeApi->shouldReceive('write')
-            ->with(\Mockery::on(fn ($point) => $point instanceof Point
+            ->with(\Mockery::on(fn ($point): bool => $point instanceof Point
                 && str_starts_with((string) $point->toLineProtocol(), 'testmeasure,hostname=testhost,ifAlias=_blank_,ifIndex=0,ifName=_blank_,sensor_index=0 value=1')))
             ->once();
         $influx->write('testmeasure', ['value' => 1], $tags, ['device' => new Device(['hostname' => 'testhost'])]); // @phpstan-ignore argument.type (null tags are outside the contract but still sent by callers)
