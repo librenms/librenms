@@ -158,7 +158,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
 
     private function getValidLocales(): mixed
     {
-        return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function ($locales, $locale) {
+        return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function (array $locales, $locale) {
             $locale = basename($locale);
             $lang = __('preferences.lang', [], $locale);
             $locales[$locale] = ($lang == 'preferences.lang' ? $locale : $lang);
