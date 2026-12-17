@@ -7,7 +7,7 @@ modules:
                 oid: SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsTable
                 value: SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage
                 num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.17.1.3.{{ $index }}'
-                index: '{{ $count }}'
+                index: "{{ $index_string }}.{{ $index|slice(-2)|trim('.') }}"
                 type: '{{ $index_string }}'
                 descr: "{{ $index_string }} core {{ $index|slice(-2)|trim('.') }}"
     mempools:
@@ -87,7 +87,7 @@ modules:
                     oid: SONUS-HA-MIB::sonusHighAvailabilityPortStatusTable
                     value: SONUS-HA-MIB::sonusHighAvailabilityPortStatusOosReason
                     num_oid: '.1.3.6.1.4.1.2879.2.8.10.1.1.1.6.{{ $index }}'
-                    index: 'haport.{{ $index }}'
+                    index: 'haport.{{ $index_string }}.{{ $index_string:ss }}'
                     descr: '{{ $index_string }} HA port'
                     state_name: sonusHaPortOosReason
                     states:
