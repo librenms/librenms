@@ -43,7 +43,7 @@ final class VminfoGraphTest extends TestCase
         $this->assertEquals($vm->metricIdentity('vm.memory'), $mem['used']->metric);
 
         $net = new NetGraph(new GraphParameters(['type' => 'vminfo_net', 'id' => $vm->id]))->getSeries();
-        $this->assertSame(8.0, $net['in']->scale);
+        $this->assertEqualsWithDelta(8.0, $net['in']->scale, PHP_FLOAT_EPSILON);
         $this->assertFalse($net['in']->style->invert);
         $this->assertTrue($net['out']->style->invert);
     }

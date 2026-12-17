@@ -120,10 +120,10 @@ EOT;
         $this->assertEquals(45, $sensors[0]->sensor_current);
         $this->assertEquals(90, $sensors[0]->sensor_limit);
         $this->assertEquals(500, $sensors[1]->sensor_limit_low);
-        $this->assertEquals(1.52, $sensors[2]->sensor_limit);
-        $this->assertEquals(1.45, $sensors[2]->sensor_limit_warn);
-        $this->assertEquals(0.68, $sensors[2]->sensor_limit_low);
-        $this->assertEquals(0.7, $sensors[2]->sensor_limit_low_warn);
+        $this->assertEqualsWithDelta(1.52, $sensors[2]->sensor_limit, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(1.45, $sensors[2]->sensor_limit_warn, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.68, $sensors[2]->sensor_limit_low, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.7, $sensors[2]->sensor_limit_low_warn, PHP_FLOAT_EPSILON);
         $this->assertTrue($module->dataExists($this->device));
 
         $datastore = Mockery::mock(WriteInterface::class);
@@ -557,7 +557,7 @@ EOT;
         }
 
         // the include runs before the divisor
-        $this->assertEquals(7.4, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+        $this->assertEqualsWithDelta(7.4, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'), PHP_FLOAT_EPSILON);
     }
 
     public function testRemovingAMethodDeletesOnlyItsSensors(): void
