@@ -187,6 +187,7 @@ protected function writableRelationships(): array
 - Validation errors are `422` with a pointer such as `/data/attributes/title`. A
   document for another type, or another id than the URL, is a `409`. Client
   generated ids are not supported (`403`).
+- An unsupported `include` is a `400`, as on reads.
 - Defaults and save logic belong on the model, so the web UI and the API share them.
 
 ## Metrics

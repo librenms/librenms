@@ -785,6 +785,7 @@ paths:
           content:
             application/vnd.api+json:
               schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -841,6 +842,7 @@ paths:
           content:
             application/vnd.api+json:
               schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }

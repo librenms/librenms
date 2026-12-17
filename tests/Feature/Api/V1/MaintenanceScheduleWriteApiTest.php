@@ -305,6 +305,24 @@ final class MaintenanceScheduleWriteApiTest extends DBTestCase
             ->assertForbidden();
     }
 
+    public function testUnsupportedIncludesAreBadRequests(): void
+    {
+        $schedule = $this->schedule();
+        $count = AlertSchedule::query()->count();
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->send('POST', self::URI . '?include=devices', $this->document())
+            ->assertStatus(400)
+            ->assertJsonPath('errors.0.status', '400')
+            ->assertJsonPath('errors.0.source.parameter', 'include');
+
+        $this->send('PATCH', self::URI . "/$schedule->schedule_id?include=devices", ['type' => 'maintenance-schedules', 'id' => (string) $schedule->schedule_id])
+            ->assertStatus(400)
+            ->assertJsonPath('errors.0.source.parameter', 'include');
+
+        $this->assertSame($count, AlertSchedule::query()->count());
+    }
+
     public function testUpdateOnlyChangesWhatIsSent(): void
     {
         $schedule = $this->schedule();

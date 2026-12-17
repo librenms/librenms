@@ -15,6 +15,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A JSON:API document that creates or updates one resource.
@@ -158,6 +159,13 @@ abstract class JsonApiWriteRequest extends FormRequest
      */
     public function withValidator(Validator $validator): void
     {
+        // the response document honours include, so it must be one the resource supports, as on reads
+        $includes = array_filter(explode(',', $this->string('include')->toString()));
+        $unsupported = array_diff($includes, $this->resourceFor($this->resource())->includes());
+        if ($unsupported !== []) {
+            throw ValidationException::withMessages(['include' => 'Unsupported include: ' . implode(', ', $unsupported)])->status(400);
+        }
+
         $data = $this->input('data');
         if (! is_array($data)) {
             return;
