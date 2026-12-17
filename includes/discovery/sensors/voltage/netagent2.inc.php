@@ -392,14 +392,11 @@ if ($out_phaseNum == '3') {
 // BATTERY Voltage
 // Set divisor and limit ranges 1 phase UPS systems
 if ($in_phaseNum == '1') {
-    // UPS-MIB::upsBatteryVoltage is the battery string voltage. XPPC-MIB::upsSmartBatteryVoltage is not reliable
-    // on every model (CORE ONE1K/ONE2K, firmware 3.13.DA806, return 22 while UPS-MIB returns 409/545),
-    // so it is only used when UPS-MIB has no value (older NetAgent cards).
     $battery_voltage1_oid = '.1.3.6.1.2.1.33.1.2.5.0';
-    $battery_voltage1 = SnmpQuery::get($battery_voltage1_oid)->value();
+    $battery_voltage1 = SnmpQuery::get('UPS-MIB::upsBatteryVoltage.0')->value();
     if (! is_numeric($battery_voltage1) || $battery_voltage1 <= 0) {
         $battery_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
-        $battery_voltage1 = SnmpQuery::get($battery_voltage1_oid)->value();
+        $battery_voltage1 = SnmpQuery::get('XPPC-MIB::upsSmartBatteryVoltage.0')->value();
     }
     $limit = $bat_1phase_limit;
     $warnlimit = $bat_1phase_warnlimit;
@@ -407,8 +404,7 @@ if ($in_phaseNum == '1') {
     $lowwarnlimit = $bat_1phase_lowwarnlimit;
     $divisor = $bat_1phase_divisor;
 
-    // the limits above are for a 24 V battery system, scale them to the rating reported by the UPS
-    $battery_rating = SnmpQuery::get('.1.3.6.1.4.1.935.1.1.1.2.2.6.0')->value(); // upsSmartBatteryFullChargeVoltage, 1/10 V
+    $battery_rating = SnmpQuery::get('XPPC-MIB::upsSmartBatteryFullChargeVoltage.0')->value();
     if (is_numeric($battery_rating) && $battery_rating > 0) {
         $scale = $battery_rating / 10 / 24;
         $limit = round($limit * $scale, 1);
