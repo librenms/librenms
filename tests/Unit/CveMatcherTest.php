@@ -31,7 +31,7 @@ use App\Services\Nvd\CveMatcher;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class CveMatcherTest extends TestCase
+final class CveMatcherTest extends TestCase
 {
     public function testMatchesVersionInRange(): void
     {

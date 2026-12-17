@@ -14,7 +14,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class FdbSearchTest extends TestCase
+final class FdbSearchTest extends TestCase
 {
     use RefreshDatabase;
 

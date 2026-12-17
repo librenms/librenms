@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Spatie\Permission\Models\Role;
 
-class GraphsPageControllerTest extends TestCase
+final class GraphsPageControllerTest extends TestCase
 {
     use RefreshDatabase;
 

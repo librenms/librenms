@@ -19,7 +19,7 @@ use Mockery;
 /**
  * Percentiles of GraphOptions and rolling averages of SeriesStyle drawn by RrdSeriesDefinition
  */
-class RrdSeriesStatsTest extends TestCase
+final class RrdSeriesStatsTest extends TestCase
 {
     private const int EIGHT_DAYS = 691200;
 

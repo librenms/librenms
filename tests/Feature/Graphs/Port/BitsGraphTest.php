@@ -20,7 +20,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 

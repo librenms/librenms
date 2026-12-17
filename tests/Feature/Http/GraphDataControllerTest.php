@@ -18,7 +18,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery;
 use Spatie\Permission\Models\Role;
 
-class GraphDataControllerTest extends TestCase
+final class GraphDataControllerTest extends TestCase
 {
     use RefreshDatabase;
 

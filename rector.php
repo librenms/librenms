@@ -50,7 +50,6 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
-use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\Symfony\Symfony42\Rector\New_\StringToArrayArgumentProcessRector;
 use Rector\Transform\Rector\FuncCall\FuncCallToConstFetchRector;
@@ -173,7 +172,6 @@ return RectorConfig::configure()
         CompleteMissingIfElseBracketRector::class,
         DocblockVarArrayFromPropertyDefaultsRector::class,
         ExplicitReturnNullRector::class,
-        FinalizeTestCaseClassRector::class,
         FuncCallToConstFetchRector::class,
         MakeInheritedMethodVisibilitySameAsParentRector::class,
         NumberCompareToMaxFuncCallRector::class,
