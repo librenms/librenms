@@ -1128,6 +1128,10 @@ return [
                 'description' => 'Zoom port graphs to port speed',
                 'help' => 'Zoom port graphs so that the maximum is always the port speed. When disabled, port graphs zoom to traffic.',
             ],
+            'split_axis' => [
+                'description' => 'Split opposing series across zero',
+                'help' => 'Draw opposing series (such as In/Out or Read/Write) above and below the zero axis instead of overlaying them above zero',
+            ],
         ],
         'graylog' => [
             'base_uri' => [
@@ -2597,10 +2601,6 @@ return [
                     'description' => 'Global search route peers',
                     'help' => 'Find matching routing peers in the global search results',
                 ],
-            ],
-            'graph_stacked' => [
-                'description' => 'Use stacked graphs',
-                'help' => 'Display stacked graphs instead of inverted graphs',
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

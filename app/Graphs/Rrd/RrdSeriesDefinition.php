@@ -411,11 +411,11 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Stacked graphs and graphs zoomed to the port speed draw series marked invert above the axis, over the others
+     * Graphs with split axis disabled and graphs zoomed to the port speed draw series marked invert above the axis, over the others
      */
     public static function overlaid(GraphOptions $options): bool
     {
-        return LibrenmsConfig::get('webui.graph_stacked') || ($options->traffic->speedZoom ?? false);
+        return ! LibrenmsConfig::get('graphs.split_axis', true) || ($options->traffic->speedZoom ?? false);
     }
 
     /**

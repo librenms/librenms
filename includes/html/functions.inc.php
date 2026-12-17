@@ -129,7 +129,7 @@ function get_ports_from_type($given_types)
  */
 function generate_stacked_graphs($force_stack = false, $transparency = '88'): array
 {
-    if (LibrenmsConfig::get('webui.graph_stacked') == true || $force_stack == true) {
+    if (! LibrenmsConfig::get('graphs.split_axis', true) || $force_stack == true) {
         return ['transparency' => $transparency, 'stacked' => '1'];
     }
 

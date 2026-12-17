@@ -265,7 +265,7 @@ class GraphsPageControllerTest extends TestCase
         $response->assertDontSee('graph.options.');
         $response->assertSee("choose('scale', 'log')", false);
         $response->assertSee("setOption('line_style', 'linear')", false);
-        $response->assertSee(__('graph.options.mirror'));
+        $response->assertSee(__('graph.options.split_axis'));
         $response->assertSee("choose('stacking', 'stack')", false);
         $response->assertSee(':disabled="! resettable()"', false);
         $response->assertSee(__('graph.copy_link'));
@@ -374,11 +374,11 @@ class GraphsPageControllerTest extends TestCase
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_options', 'value' => ['line_style' => 'smooth', 'columns' => ['avg']]])->assertOk();
 
-        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&stacking=overlay&scale=log&previous=week&trend=1&percentile_lines=0");
+        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&stacking=unstacked&scale=log&previous=week&trend=1&percentile_lines=0");
 
         $response->assertOk();
-        // The address shows log scaled overlays, the viewer keeps their lines and legend.
-        $shared = new GraphViewOptions(stacking: 'overlay', scale: 'log', columns: ['avg'], line_style: 'smooth');
+        // The address shows log scaled unstacked series, the viewer keeps their lines and legend.
+        $shared = new GraphViewOptions(stacking: 'unstacked', scale: 'log', columns: ['avg'], line_style: 'smooth');
         $page = $response->viewData('graphPage');
         $this->assertEquals($shared, $page['options']);
         $this->assertSame(['compare' => 'week', 'trend' => true, 'percentile_lines' => false], $page['view']);
@@ -387,6 +387,27 @@ class GraphsPageControllerTest extends TestCase
         // nothing of the shared graph is kept for the next one
         $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip");
         $this->assertEquals(new GraphViewOptions(columns: ['avg'], line_style: 'smooth'), $response->viewData('graphPage')['options']);
+    }
+
+    public function testSplitAxisDefaultFollowsGlobalConfig(): void
+    {
+        LibrenmsConfig::set('graphs.split_axis', false);
+        $device = Device::factory()->create();
+        $user = $this->adminUser();
+        $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
+
+        $page = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip")
+            ->assertOk()
+            ->viewData('graphPage');
+
+        $this->assertFalse($page['options']->split_axis);
+        $this->assertFalse($page['viewDefaults']['split_axis']);
+
+        $override = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&split_axis=1")
+            ->assertOk()
+            ->viewData('graphPage');
+
+        $this->assertTrue($override['options']->split_axis);
     }
 
     public function testInteractiveProcessorGraphDoesNotOfferPercentilesWhenDisabledGlobally(): void
@@ -408,12 +429,12 @@ class GraphsPageControllerTest extends TestCase
         $device = Device::factory()->create();
         $user = $this->adminUser();
 
-        foreach (['previous=month', 'scale=cubic', 'stacking=sideways', 'mirror=2', 'trend=yes', 'percentile_lines=no'] as $query) {
+        foreach (['previous=month', 'scale=cubic', 'stacking=sideways', 'split_axis=2', 'trend=yes', 'percentile_lines=no'] as $query) {
             [$key] = explode('=', $query);
             $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&$query")
                 ->assertSessionHasErrors($key);
         }
-        $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&previous=day&scale=fit&mirror=0&trend=1")
+        $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&previous=day&scale=fit&split_axis=0&stacking=combined&trend=1")
             ->assertOk();
     }
 
@@ -430,7 +451,7 @@ class GraphsPageControllerTest extends TestCase
             // how one graph is shown is only in its address
             ['scale' => 'log'],
             ['stacking' => 'stack'],
-            ['mirror' => false],
+            ['split_axis' => false],
             ['columns' => ['median']],
             ['hidden_percentiles' => [101]],
             ['hidden_percentiles' => 'p50'],
