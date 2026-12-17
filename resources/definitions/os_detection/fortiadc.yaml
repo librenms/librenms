@@ -7,8 +7,11 @@ text: 'Fortinet Application Deliver Controller'
 type: loadbalancer
 icon: fortinet
 mib_dir: fortinet
-empty_ifdescr: true
-ifname: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_processor, text: 'CPU Usage' }
     - { graph: device_bits, text: 'Device Traffic' }

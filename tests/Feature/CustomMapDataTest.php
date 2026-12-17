@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class CustomMapDataTest extends TestCase
+final class CustomMapDataTest extends TestCase
 {
     use RefreshDatabase;
 

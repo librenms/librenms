@@ -58,12 +58,12 @@ readonly class ToastInterface
     public function message(string $level, string $title, ?string $message = null, ?array $options = null): static
     {
         $notifications = $this->session->get('toasts', []);
-        array_push($notifications, [
+        $notifications[] = [
             'level' => $level,
             'title' => $message === null ? '' : $title,
             'message' => $message ?? $title,
             'options' => $options ?? [],
-        ]);
+        ];
         $this->session->flash('toasts', $notifications);
 
         return $this;

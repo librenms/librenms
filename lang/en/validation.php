@@ -121,6 +121,38 @@ return [
                 'timeout' => 'The RRD file check took too long and was skipped. Run :command to check and fix all rrd files.',
             ],
         ],
+        'configuration' => [
+            'CheckDeprecatedOsDefinitions' => [
+                'fail' => 'Local OS definition YAML files use removed port settings that are no longer read.',
+                'list' => 'Files',
+                'fix' => 'Update these OS definition files to use the ports.* settings (https://docs.librenms.org/Developing/os/Settings/#ignoring-interfaces):',
+                'replace' => 'Replace :old with :new',
+                'remove' => 'Remove :old (no longer used)',
+            ],
+            'CheckDeprecatedScripts' => [
+                'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
+                'list' => 'Entries',
+                'fix' => 'Replace :script with :command',
+            ],
+            'CheckDeprecatedTransports' => [
+                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
+                'list' => 'Transports',
+                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
+            ],
+            'CheckDeprecatedSettings' => [
+                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'list' => 'Settings',
+                'step_rename' => 'Rename :old to :new:',
+                'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
+                'step_ports' => 'Remove :old. :new has already replaced it:',
+                'mail' => 'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
+                'mail_transports' => 'In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
+                'mail_operations' => 'In Alerts > Operations, add those transports to the operations your alert rules use.',
+                'mail_remove' => 'Remove the old settings:',
+                'mail_unused' => 'Remove the old email alerting settings. They are not sending any emails:',
+                'remove_config_php' => 'Remove :setting from config.php',
+            ],
+        ],
         'smokeping' => [
             'smokepingdir_absolutepath_rrdcached' => 'Smokeping data directory must sit within the librenms rrd_dir where using rrdcached.  See https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms for instructions on how to fix.',
         ],

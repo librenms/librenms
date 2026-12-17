@@ -358,7 +358,7 @@ class CustomMapDataController extends Controller
             }
         }
 
-        return empty($result) ? null : $result;
+        return $result === [] ? null : $result;
     }
 
     private function rateString(int $rate): string

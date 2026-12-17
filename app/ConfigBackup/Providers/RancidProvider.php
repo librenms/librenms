@@ -443,7 +443,7 @@ class RancidProvider implements ConfigBackupProvider
     {
         $configured = rtrim($configured, '/');
 
-        for ($dir = $configured; $dir !== '' && $dir !== '/' && $dir !== '.'; $dir = dirname($dir)) {
+        for ($dir = $configured; ! in_array($dir, ['', '/', '.'], true); $dir = dirname($dir)) {
             if (is_file("$dir/HEAD") && is_dir("$dir/objects") && is_dir("$dir/refs")) {
                 $prefix = ltrim(substr($configured, strlen($dir)), '/');
 

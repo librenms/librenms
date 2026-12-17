@@ -7,7 +7,7 @@ namespace LibreNMS\Tests\Unit\Http\Parsers;
 use App\Http\Parsers\AlertLogDetailParser;
 use LibreNMS\Tests\TestCase;
 
-class AlertLogDetailParserTest extends TestCase
+final class AlertLogDetailParserTest extends TestCase
 {
     private AlertLogDetailParser $parser;
 

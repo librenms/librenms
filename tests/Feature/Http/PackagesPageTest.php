@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class PackagesPageTest extends TestCase
+final class PackagesPageTest extends TestCase
 {
     use DatabaseTransactions;
 

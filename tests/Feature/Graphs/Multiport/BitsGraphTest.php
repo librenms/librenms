@@ -20,7 +20,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 

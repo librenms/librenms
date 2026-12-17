@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class PortEventlogLinksTest extends TestCase
+final class PortEventlogLinksTest extends TestCase
 {
     use DatabaseTransactions;
 

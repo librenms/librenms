@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class ZiggyRoutesControllerTest extends TestCase
+final class ZiggyRoutesControllerTest extends TestCase
 {
     use RefreshDatabase;
 

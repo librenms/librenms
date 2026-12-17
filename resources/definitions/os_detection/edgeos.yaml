@@ -1,7 +1,6 @@
 os: edgeos
 text: EdgeOS
 type: network
-ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }
@@ -18,8 +17,12 @@ discovery:
           op: 'contains'
           value: 'UFiber'
 
-bad_if_regexp:
-    - '/^npi[0-9]/'
-    - '/^loop[0-9]/'
-    - '/^gre[0-9]/'
-    - '/^gretap[0-9]/'
+ports:
+    label:
+        source: ifName
+    exclude:
+        ifDescr:
+            - '/^npi[0-9]/'
+            - '/^loop[0-9]/'
+            - '/^gre[0-9]/'
+            - '/^gretap[0-9]/'

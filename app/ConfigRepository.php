@@ -453,6 +453,7 @@ class ConfigRepository
         $this->deprecatedVariable('poller_modules.cisco-mac-accounting', 'poller_modules.mac-accounting');
         $this->deprecatedVariable('poller_modules.ipSystemStats', 'poller_modules.ip-system-stats');
         $this->deprecatedVariable('oxidized.group', 'oxidized.maps.group');
+        $this->deprecatedVariable('webui.graph_stacked', 'graphs.split_axis', invert: true);
 
         // migrate device display
         if (! $this->has('device_display_default')) {
@@ -514,13 +515,14 @@ class ConfigRepository
     /**
      * Copy data from old variables to new ones.
      */
-    private function deprecatedVariable(string $old, string $new): void
+    private function deprecatedVariable(string $old, string $new, bool $invert = false): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {
                 echo "Copied deprecated config $old to $new\n";
             }
-            $this->set($new, $this->get($old));
+            $value = $this->get($old);
+            $this->set($new, $invert ? ! $value : $value);
         }
     }
 
