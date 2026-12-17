@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -39,7 +41,8 @@ class RrdSeriesDefinitionTest extends TestCase
     {
         $this->assertSame([
             'COMMENT:Traffic            ',
-            "COMMENT:         Now         Min         Max         Avg\l",
+            // Min does not fit next to the labels at the default width
+            "COMMENT:         Now         Max         Avg\l",
             'DEF:ds0=host/test.rrd:in:AVERAGE',
             'DEF:ds0min=host/test.rrd:in:MIN',
             'DEF:ds0max=host/test.rrd:in:MAX',
@@ -51,12 +54,10 @@ class RrdSeriesDefinitionTest extends TestCase
             'AREA:ds1drawn#D42E08',
             'LINE1.25:ds0#FF0000:In               ',
             'GPRINT:ds0:LAST: %7.2lf%sbps\g',
-            'GPRINT:ds0min:MIN: %7.2lf%sbps\g',
             'GPRINT:ds0max:MAX: %7.2lf%sbps\g',
             'GPRINT:ds0:AVERAGE: %7.2lf%sbps\n',
             'LINE1.25:ds1drawn#D42E08:Out              ',
             'GPRINT:ds1:LAST: %7.2lf%sbps\g',
-            'GPRINT:ds1min:MIN: %7.2lf%sbps\g',
             'GPRINT:ds1max:MAX: %7.2lf%sbps\g',
             'GPRINT:ds1:AVERAGE: %7.2lf%sbps\n',
             'HRULE:0#555555',
@@ -375,7 +376,7 @@ class RrdSeriesDefinitionTest extends TestCase
             'in_c' => new DataSeries($this->metric, 'e', 'C In', style: new SeriesStyle(SeriesRole::In, stacked: true)),
         ]);
 
-        $areas = array_map(fn ($area) => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
+        $areas = array_map(fn ($area): string => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
         $this->assertSame(['AREA:ds0#00AA00', 'AREA:ds1drawn#AA00AA', 'AREA:ds2#00BB00', 'AREA:ds3drawn#BB00BB', 'AREA:ds4#00AA00'], $areas);
     }
 
@@ -409,7 +410,33 @@ class RrdSeriesDefinitionTest extends TestCase
         ]);
 
         $this->assertContains('AREA:ds0#00AA0088:In               ', $definition);
-        $this->assertContains('AREA:ds2#AA00AA88:Total            :STACK', $definition);
+        $this->assertContains('AREA:ds2#AA00AA88:Total            ', $definition);
+    }
+
+    public function test_overlaid_inverted_stacked_series_start_their_own_stack(): void
+    {
+        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+
+        $definition = $this->build([
+            'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
+            'out_a' => new DataSeries($this->metric, 'c', 'C', style: new SeriesStyle(stacked: true, invert: true)),
+            'in_b' => new DataSeries($this->metric, 'b', 'B', style: new SeriesStyle(stacked: true)),
+            'out_b' => new DataSeries($this->metric, 'd', 'D', style: new SeriesStyle(stacked: true, invert: true)),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        // drawn above the axis, out still does not stack on in
+        $this->assertContains('CDEF:ds2base=0,ds0,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3base=0,ds1,ADDNAN', $definition);
+        $this->assertSame([
+            'AREA:ds0#FF000088:A                ',
+            'AREA:ds1#FF000088:C                ',
+            'LINE:ds2base#00000000',
+            'AREA:ds2#FF000088:B                :STACK',
+            'LINE:ds3base#00000000',
+            'AREA:ds3#FF000088:D                :STACK',
+        ], array_values(preg_grep('/^(AREA:ds|LINE:)/', $definition)));
+        $this->assertContains('CDEF:previous=ds0prev,UN,0,ds0prev,IF,ds2prev,UN,0,ds2prev,IF,+', $definition);
+        $this->assertContains('CDEF:previousupoverlaid=ds1prev,UN,0,ds1prev,IF,ds3prev,UN,0,ds3prev,IF,+', $definition);
     }
 
     public function test_areas_without_overlapping_series_are_opaque(): void
@@ -485,7 +512,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $definition = $this->build(['a' => new DataSeries($this->metric, 'a', 'A', 'a%:b')]);
 
         $this->assertContains('GPRINT:ds0:LAST: %7.2lf%sa%%\:b\g', $definition);
-        $this->assertSame("COMMENT:          Now          Min          Max          Avg\l", $definition[1]);
+        $this->assertSame("COMMENT:          Now          Max          Avg\l", $definition[1]);
     }
 
     public function test_it_skips_series_without_an_rrd_file(): void

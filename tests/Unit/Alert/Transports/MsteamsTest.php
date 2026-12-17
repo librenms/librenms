@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Alert\Transports;
 
 use App\Models\AlertTransport;
@@ -22,7 +24,7 @@ final class MsteamsTest extends TestCase
             'msg' => "<b>Device</b> is down\nPort: eth0\r\n\r\n<br />Rule: Test-Rule\n",
         ]);
 
-        Http::assertSent(fn (Request $request) => $request->url() == self::WORKFLOW_URL &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == self::WORKFLOW_URL &&
             $request->method() == 'POST' &&
             $request->hasHeader('Content-Type', 'application/json') &&
             $request->data() == [
@@ -55,13 +57,26 @@ final class MsteamsTest extends TestCase
             ]);
     }
 
+    public function testWorkflowDeliveryPreservesUtf8(): void
+    {
+        Http::fake();
+
+        $this->deliver(self::WORKFLOW_URL, null, ['msg' => "封包遺失\u{0085}連線中斷"]);
+
+        Http::assertSent(function (Request $request): bool {
+            $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
+
+            return $text === "封包遺失\n\n連線中斷";
+        });
+    }
+
     public function testWorkflowDeliveryCutsLongMessage(): void
     {
         Http::fake();
 
         $this->deliver(self::WORKFLOW_URL, null, ['msg' => str_repeat('é', 20000)]);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
 
             return $text === str_repeat('é', 10000);
@@ -74,7 +89,7 @@ final class MsteamsTest extends TestCase
 
         $this->deliver(self::WORKFLOW_URL, null, ['msg' => '<p>Device: router1</p><p>State: <b>down</b><br>Port: eth0</p>']);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             $text = $request->data()['attachments'][0]['content']['body'][1]['text'];
 
             return $text === "Device: router1\n\nState: down\n\nPort: eth0";
@@ -88,7 +103,7 @@ final class MsteamsTest extends TestCase
         $template = '{"type": "message", "attachments": []}';
         $this->deliver(self::WORKFLOW_URL, 'on', ['msg' => $template, 'uid' => '1']);
 
-        Http::assertSent(fn (Request $request) => $request->url() == self::WORKFLOW_URL &&
+        Http::assertSent(fn (Request $request): bool => $request->url() == self::WORKFLOW_URL &&
             $request->method() == 'POST' &&
             $request->hasHeader('Content-Type', 'application/json') &&
             $request->body() === $template);

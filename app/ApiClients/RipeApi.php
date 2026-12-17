@@ -65,6 +65,8 @@ class RipeApi extends BaseApi
 
     /**
      * @throws ApiClientException
+     *
+     * @param  array<string, mixed>  $options
      */
     private function makeApiCall(string $uri, array $options): mixed
     {

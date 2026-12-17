@@ -17,7 +17,7 @@ if (is_array($oids)) {
             preg_match('/^ ([0-9]+) C ([0-9]+\.[0-9]+)F$/', array_pop($connUnitSensorMessage), $matches);
             $value = $matches[1];
             $descr = implode(':', $connUnitSensorMessage);
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'temperature',
                 'sensor_oid' => $cur_oid . $index,

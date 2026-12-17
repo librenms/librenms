@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '설정',
     'readonly' => 'config.php에 설정되어 있습니다. 활성화하려면 config.php에서 제거하십시오.',

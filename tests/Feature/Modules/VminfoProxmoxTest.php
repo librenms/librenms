@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
@@ -35,6 +37,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::preventStrayRequests();
         config(['app.key' => 'base64:' . base64_encode(random_bytes(32))]); // secret data is encrypted
 
         $this->device = Device::factory()->create(['os' => 'generic', 'hostname' => 'pve.example.com']);
@@ -52,7 +55,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         DeviceCache::setPrimary($this->device->device_id);
     }
 
-    private function fakeApi(): void
+    private function fakeApi(?string $lock = null): void
     {
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
@@ -64,6 +67,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
                 [
                     'vmid' => 100, 'name' => 'web', 'cpus' => 2, 'status' => 'running', 'cpu' => 0.25, 'mem' => 1073741824, 'maxmem' => 4294967296,
                     'disk' => 0, 'maxdisk' => 34359738368, 'netin' => 1000, 'netout' => 2000,
+                    ...($lock === null ? [] : ['lock' => $lock]),
                     'blockstat' => [
                         'scsi0' => ['rd_bytes' => 100, 'wr_bytes' => 200, 'rd_operations' => 1, 'wr_operations' => 2],
                         'scsi1' => ['rd_bytes' => 10, 'wr_bytes' => 20, 'rd_operations' => 3, 'wr_operations' => 4],
@@ -129,6 +133,42 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $this->assertFalse($module->shouldPoll($this->os()));
     }
 
+    public function testDiscoverySkipsTheAgentAndKeepsTheGuestOsWhileTheVmIsLocked(): void
+    {
+        $this->fakeApi('backup');
+        $vm = $this->createVmOn($this->device, self::CLUSTER, 100);
+        $vm->update(['vmwVmGuestOS' => 'Arch Linux']);
+
+        (new Vminfo)->discover($this->os());
+
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
+        $vm->refresh();
+        $this->assertSame('Arch Linux', $vm->vmwVmGuestOS);
+        $this->assertSame('web', $vm->vmwVmDisplayName);
+        $this->assertSame(PowerState::ON, $vm->vmwVmState);
+    }
+
+    public function testPollingSkipsTheAgentAndRecordsHostMetricsWhileTheVmIsLocked(): void
+    {
+        $this->fakeApi('snapshot');
+        $this->createVm('proxmox', 100, 'web');
+        $written = [];
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->andReturnUsing(function (string $measurement, array $fields, array $tags) use (&$written): void {
+            $written[$measurement][$tags['id']] = $fields;
+        });
+
+        (new Vminfo)->poll($this->os(), $datastore);
+
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
+        $this->assertSame(['usage' => 25.0], $written['vm.cpu'][100]);
+        $this->assertSame(['used' => 1073741824, 'total' => 4294967296], $written['vm.memory'][100]);
+        $this->assertSame(['used' => 0, 'total' => 34359738368], $written['vm.disk'][100]);
+        $this->assertSame(['in' => 1000, 'out' => 2000], $written['vm.net'][100]);
+        $this->assertSame(['read_bytes' => 110, 'write_bytes' => 220], $written['vm.diskio'][100]);
+        $this->assertSame(6, $written['vm.diskops'][100]['write_ops']);
+    }
+
     public function testOnlySyncsTheVmsOfItsType(): void
     {
         $this->fakeApi();
@@ -180,7 +220,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
             self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
-            self::API . 'cluster/resources?type=vm' => Http::response(null, 403),
+            self::API . 'nodes/localhost/qemu?full=1' => Http::response(null, 403),
         ]);
         $this->createVm('proxmox', 100, 'web');
 
@@ -224,8 +264,8 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         (new Vminfo)->poll($this->os(), $datastore);
 
         Http::assertSentCount(6); // the check and cluster, the VM and container lists, the agent of the running VM and the cluster CPU usage
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/status/current'));
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'qemu/101/agent'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/status/current'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'qemu/101/agent'));
     }
 
     public function testAgentRequestsUseTheClientOptions(): void
@@ -332,7 +372,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $this->assertEquals(['in' => 218508, 'out' => 866], $written['vm.net'][126]);
         $this->assertArrayNotHasKey('vm.diskops', $written);
         $this->assertSame(PowerState::OFF, $this->device->vminfo()->where('vmwVmVMID', 127)->first()->vmwVmState);
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
     }
 
     public function testKeepsTheGuestOsWhenItCanNotBeRead(): void
@@ -367,7 +407,7 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
         $module->poll($this->os(), $datastore);
 
         $this->assertSame(PowerState::SUSPENDED, $this->device->vminfo()->first()->vmwVmState);
-        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/agent/'));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/agent/'));
     }
 
     public function testTemplatesAreNotDiscovered(): void
@@ -652,7 +692,8 @@ final class VminfoProxmoxTest extends InMemoryDbTestCase
     {
         Http::fake([
             self::API . 'version' => Http::response(['data' => ['version' => '8.2.4']]),
-            self::API . 'cluster/resources?type=vm' => Http::response(null, 500),
+            self::API . 'nodes/localhost/certificates/info' => self::rootCa(),
+            self::API . 'nodes/localhost/qemu?full=1' => Http::response(null, 500),
         ]);
         $this->device->update(['os' => 'linux']);
         LibrenmsConfig::set('enable_libvirt', true);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\RRD;
 
 use App\Facades\LibrenmsConfig;
@@ -53,10 +55,10 @@ class RrdProcessTest extends TestCase
         $this->process->shouldReceive('getOutput')->andReturn("some output\nOK u:0.01 s:0.02 r:0.03\n");
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "OK u:0.01 s:0.02 r:0.03\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $output = $rrdProcess->run('info test.rrd');
 
-        $this->assertEquals('some output', $output);
+        $this->assertSame('some output', $output);
     }
 
     public function testRestartsProcessThatSatIdle(): void
@@ -66,7 +68,7 @@ class RrdProcessTest extends TestCase
         $this->process->shouldReceive('isRunning')->andReturn(true);
 
         $started = 0;
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started) {
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 0, function () use (&$started): MockInterface&Process {
             $started++;
 
             return $this->process;
@@ -81,7 +83,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: No such file test.rrd\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdNotFoundException::class);
         $this->expectExceptionMessageIsOrContains('No such file test.rrd');
@@ -93,7 +95,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: illegal attempt to update using time 123456789\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdUpdateTooFrequentException::class);
         $this->expectExceptionMessageIsOrContains('illegal attempt to update using time 123456789');
@@ -105,7 +107,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: Unable to connect to rrdcached\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdCachedConnectionException::class);
         $this->expectExceptionMessageIsOrContains('Unable to connect to rrdcached');
@@ -117,7 +119,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: Unable to connect to rrdcached: No such file or directory.\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdCachedConnectionException::class);
         $this->expectExceptionMessageIsOrContains('Unable to connect to rrdcached: No such file or directory.');
@@ -166,7 +168,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: something went wrong\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdException::class);
         $this->expectExceptionMessageIsOrContains('something went wrong');
@@ -178,7 +180,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: test.rrd: expected 2 data source readings (got 1) from N\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdDsMismatchException::class);
         $this->expectExceptionMessageIsOrContains('expected 2 data source readings (got 1) from N');
@@ -190,7 +192,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: unknown DS name 'nonexistent'\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdDsMismatchException::class);
         $this->expectExceptionMessageIsOrContains("unknown DS name 'nonexistent'");
@@ -202,7 +204,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: test.rrd: found extra data on update argument: 2:3\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdDsMismatchException::class);
         $this->expectExceptionMessageIsOrContains('found extra data on update argument: 2:3');
@@ -217,7 +219,7 @@ class RrdProcessTest extends TestCase
             "ERROR: test.rrd: expected timestamp not found in data source from foo=2\n"
         ));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdDsMismatchException::class);
         $this->expectExceptionMessageIsOrContains(
@@ -231,7 +233,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: opening 'test.rrd': Permission denied\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdPermissionException::class);
         $this->expectExceptionMessageIsOrContains("opening 'test.rrd': Permission denied");
@@ -243,7 +245,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: Cannot create temporary file\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdPermissionException::class);
         $this->expectExceptionMessageIsOrContains('Cannot create temporary file');
@@ -255,7 +257,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: reached EOF while loading header rrd->stat_head\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdCorruptionException::class);
         $this->expectExceptionMessageIsOrContains('reached EOF while loading header rrd->stat_head');
@@ -267,7 +269,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::ERR, "ERROR: some error occurred\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdException::class);
         $this->expectExceptionMessageIsOrContains('some error occurred');
@@ -286,10 +288,10 @@ class RrdProcessTest extends TestCase
         });
         $this->process->shouldReceive('getOutput')->andReturn("OK u:0.01 s:0.02 r:0.03\n");
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $output = $rrdProcess->run('update test.rrd N:1');
 
-        $this->assertEquals('', $output);
+        $this->assertSame('', $output);
     }
 
     public function testIgnoresEmptyStderrOutput(): void
@@ -303,17 +305,17 @@ class RrdProcessTest extends TestCase
         });
         $this->process->shouldReceive('getOutput')->andReturn("OK u:0.01 s:0.02 r:0.03\n");
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $output = $rrdProcess->run('update test.rrd N:1');
 
-        $this->assertEquals('', $output);
+        $this->assertSame('', $output);
     }
 
     public function testThrowsExceptionWhenRrdtoolNotFound(): void
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::ERR, "sh: line 1: exec: rrdtool: not found\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdExecutableNotFoundException::class);
         $this->expectExceptionMessageIsOrContains('sh: line 1: exec: rrdtool: not found');
@@ -325,7 +327,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "ERROR: something completely unexpected\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
 
         $this->expectException(RrdUnknownException::class);
         $this->expectExceptionMessageIsOrContains('something completely unexpected');
@@ -338,10 +340,10 @@ class RrdProcessTest extends TestCase
         $this->process->shouldReceive('getOutput')->andReturn("some output\nDONE\n");
         $this->process->shouldReceive('waitUntil')->andReturnUsing(fn ($callback) => $callback(Process::OUT, "DONE\n"));
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $output = $rrdProcess->run('info test.rrd', 'DONE');
 
-        $this->assertEquals("some output\nDONE", $output);
+        $this->assertSame("some output\nDONE", $output);
     }
 
     public function testStartProcessOnlyIfNotRunning(): void
@@ -365,7 +367,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('stop')->once();
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $rrdProcess->start();
         $rrdProcess->stop();
 
@@ -376,7 +378,7 @@ class RrdProcessTest extends TestCase
     {
         $this->process->shouldReceive('stop')->once();
 
-        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn () => $this->process);
+        $rrdProcess = new RrdProcess($this->logger, new Binaries, 300, fn (): MockInterface&\Symfony\Component\Process\Process => $this->process);
         $rrdProcess->start();
 
         unset($rrdProcess);

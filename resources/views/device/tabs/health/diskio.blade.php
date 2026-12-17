@@ -4,7 +4,7 @@
             <x-slot:heading>
                 <h3 class="panel-title">{{ $disk->diskio_descr }} - {{ $title }}</h3>
             </x-slot:heading>
-            <x-graph-row :type="$type" :device="$device" :vars="['id' => $disk->diskio_id]" columns="responsive" />
+            <x-graph-row :type="$type" :device="$device" :vars="['id' => $disk->diskio_id]" columns="responsive" legend="yes" />
         </x-panel>
     @endforeach
 @endforeach

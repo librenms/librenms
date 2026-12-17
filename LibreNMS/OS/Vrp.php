@@ -35,6 +35,7 @@ use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\Mempool;
+use App\Models\PortPoe;
 use App\Models\PortsFdb;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
@@ -49,11 +50,13 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\PoeStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\SlaDiscovery;
@@ -62,6 +65,7 @@ use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\EntityMib;
@@ -85,7 +89,9 @@ class Vrp extends OS implements
     TransceiverDiscovery,
     OSDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    PoeDiscovery,
+    PoePolling
 {
     use SyncsModels;
     use EntityMib {EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical; }
@@ -96,7 +102,7 @@ class Vrp extends OS implements
         $inventory = $this->discoverBaseEntityPhysical();
 
         // add additional data from Huawei MIBs
-        $extra = \SnmpQuery::walk([
+        $extra = SnmpQuery::walk([
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBoardType',
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
         ])->table(1);
@@ -122,7 +128,7 @@ class Vrp extends OS implements
         $entityToIfIndex = $this->getIfIndexEntPhysicalMap();
 
         // Walk through the MIB table for transceiver information
-        return \SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex) {
+        return SnmpQuery::walk('HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable')->mapTable(function ($data, $entIndex) use ($entityToIfIndex): ?Transceiver {
             // Skip inactive transceivers
             if (isset($data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType']) && $data['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalType'] === 'inactive') {
                 return null;
@@ -216,7 +222,7 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
@@ -431,7 +437,7 @@ class Vrp extends OS implements
     /**
      * Discover the Network Access Control informations (dot1X etc etc)
      */
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
         // We collect the first table
@@ -489,7 +495,10 @@ class Vrp extends OS implements
         return $nac;
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @return list<WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
     {
         $sensors = [];
         $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
@@ -507,7 +516,10 @@ class Vrp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
 
@@ -640,24 +652,22 @@ class Vrp extends OS implements
             $collected = ['rtt' => $sla->rtt];
 
             // Let's gather some per-type fields.
-            switch ($rtt_type) {
-                case 'icmpAppl':
-                    $icmp = [
-                        //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
-                        //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
-                        'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
-                        'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
-                    ];
-                    $rrd_name = ['sla', $sla_nr, $rtt_type];
-                    $rrd_def = RrdDefinition::make()
-                        //->addDataset('MinRtt', 'GAUGE', 0, 300000)
-                        //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
-                    $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
-                    app('Datastore')->put($device, 'sla', $tags, $icmp);
-                    $collected = array_merge($collected, $icmp);
-                    break;
+            if ($rtt_type == 'icmpAppl') {
+                $icmp = [
+                    //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
+                    //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
+                    'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
+                    'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
+                ];
+                $rrd_name = ['sla', $sla_nr, $rtt_type];
+                $rrd_def = RrdDefinition::make()
+                    //->addDataset('MinRtt', 'GAUGE', 0, 300000)
+                    //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
+                $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
+                app('Datastore')->put($device, 'sla', $tags, $icmp);
+                $collected = array_merge($collected, $icmp);
             }
 
             d_echo('The following datasources were collected for #' . $sla->sla_nr . ":\n");
@@ -671,7 +681,7 @@ class Vrp extends OS implements
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
-        ])->mapTable(fn ($vlanArray, $vlanId) => new Vlan([
+        ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
             'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
@@ -690,6 +700,7 @@ class Vrp extends OS implements
         $ports = new Collection;
 
         $maxVlanId = $vlans->max('vlan_vlan');
+        $existingVlanIds = array_flip($vlans->pluck('vlan_vlan')->all());
 
         $portsIndexes = SnmpQuery::walk('HUAWEI-L2IF-MIB::hwL2IfPortIfIndex')->pluck();
 
@@ -706,19 +717,20 @@ class Vrp extends OS implements
         }
 
         foreach ($tagged as $baseport => $vlanArray) {
+            $portId = PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0; // ifIndex from device
             foreach (['Low', 'High'] as $hilo) {
                 foreach (['TrunkAllowPass', 'HybridTagged'] as $pType) {
                     $oid = 'HUAWEI-L2IF-MIB::hwL2If' . $pType . 'VlanList' . $hilo;
                     if (! empty($vlanArray[$oid])) {
                         $vlansOnPort = StringHelpers::bitsToIndices($vlanArray[$oid]);
                         foreach ($vlansOnPort as $vlanIdOnPort) {
-                            $vlanIdOnPort = ($hilo == 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
-                            if ($vlans->contains('vlan_vlan', $vlanIdOnPort)) {
+                            $vlanIdOnPort = ($hilo === 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
+                            if (isset($existingVlanIds[$vlanIdOnPort])) {
                                 $ports->push(new PortVlan([
                                     'vlan' => $vlanIdOnPort,
                                     'baseport' => $baseport,
                                     'untagged' => 0,
-                                    'port_id' => PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0, // ifIndex from device
+                                    'port_id' => $portId,
                                 ]));
                             }
                         }
@@ -834,7 +846,7 @@ class Vrp extends OS implements
      */
     private function mergeVrpBgpSession(array &$sessions, ?string $instance, ?IP $address, array $row): void
     {
-        if ($instance === null || $address === null) {
+        if ($instance === null || ! $address instanceof IP) {
             return;
         }
 
@@ -876,5 +888,54 @@ class Vrp extends OS implements
         }
 
         return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(fn (PortPoe $poe, int|string $ifIndex) => $poe->fill([
+            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+            'poe_index' => (string) $ifIndex,
+        ]))->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'HUAWEI-POE-MIB::hwPoePortEnable',
+            'HUAWEI-POE-MIB::hwPoePortReferencePower',
+            'HUAWEI-POE-MIB::hwPoePortMaximumPower',
+            'HUAWEI-POE-MIB::hwPoePortConsumingPower',
+            'HUAWEI-POE-MIB::hwPoePortPeakPower',
+            'HUAWEI-POE-MIB::hwPoePortPowerStatus',
+            'HUAWEI-POE-MIB::hwPoePortPdClass',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($supplies)->filter(fn (array $supply): bool => isset($supply['HUAWEI-POE-MIB::hwPoePortEnable']))->map(fn (array $supply): PortPoe => new PortPoe([
+            'allocated' => isset($supply['HUAWEI-POE-MIB::hwPoePortReferencePower']) ? $supply['HUAWEI-POE-MIB::hwPoePortReferencePower'] / 1000 : null,
+            'available' => isset($supply['HUAWEI-POE-MIB::hwPoePortMaximumPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortMaximumPower'] / 1000 : null,
+            'consumption' => isset($supply['HUAWEI-POE-MIB::hwPoePortConsumingPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortConsumingPower'] / 1000 : null,
+            'peak' => isset($supply['HUAWEI-POE-MIB::hwPoePortPeakPower']) ? $supply['HUAWEI-POE-MIB::hwPoePortPeakPower'] / 1000 : null,
+            'class' => isset($supply['HUAWEI-POE-MIB::hwPoePortPdClass']) && $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] <= 8 ? (int) $supply['HUAWEI-POE-MIB::hwPoePortPdClass'] : null, // 255 without a powered device
+            'status' => match (strtolower($supply['HUAWEI-POE-MIB::hwPoePortPowerStatus'] ?? '')) {
+                '' => null,
+                'powered' => PoeStatus::On,
+                'detecting', 'searching' => PoeStatus::WaitingForLoad,
+                'disabled' => PoeStatus::Disabled,
+                'legacy disable' => PoeStatus::Nonstandard, // a legacy device while legacy detection is off
+                'overload' => PoeStatus::Overload,
+                default => PoeStatus::Unknown,
+            },
+            'enabled' => match ($supply['HUAWEI-POE-MIB::hwPoePortEnable']) {
+                '1' => true,
+                '2' => false,
+                default => null,
+            },
+        ]));
     }
 }

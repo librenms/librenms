@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -117,6 +119,30 @@ return [
                 'list_bad_step_item' => ':file: the step is :step, but it must be :target',
                 'ok' => 'All :total RRD files have the correct step.',
                 'timeout' => 'The RRD file check took too long and was skipped. Run :command to check and fix all rrd files.',
+            ],
+        ],
+        'configuration' => [
+            'CheckDeprecatedScripts' => [
+                'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
+                'list' => 'Entries',
+                'fix' => 'Replace :script with :command',
+            ],
+            'CheckDeprecatedTransports' => [
+                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
+                'list' => 'Transports',
+                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
+            ],
+            'CheckDeprecatedSettings' => [
+                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'list' => 'Settings',
+                'step_rename' => 'Rename :old to :new:',
+                'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
+                'mail' => 'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
+                'mail_transports' => 'In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
+                'mail_operations' => 'In Alerts > Operations, add those transports to the operations your alert rules use.',
+                'mail_remove' => 'Remove the old settings:',
+                'mail_unused' => 'Remove the old email alerting settings. They are not sending any emails:',
+                'remove_config_php' => 'Remove :setting from config.php',
             ],
         ],
         'smokeping' => [

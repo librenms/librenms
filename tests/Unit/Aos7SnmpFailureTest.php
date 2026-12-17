@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
@@ -24,7 +26,7 @@ class Aos7SnmpFailureTest extends TestCase
         $device = ['os' => 'aos7'];
         $os = OS::make($device);
         $this->assertInstanceOf(NacPolling::class, $os);
-        $this->expectException(SnmpException::class);
+        $this->expectException(SnmpConnectionException::class);
         $os->pollNac();
     }
 
@@ -48,10 +50,10 @@ class Aos7SnmpFailureTest extends TestCase
             ->andReturn(new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
-        $os = Mockery::mock(\LibreNMS\OS\Aos7::class)->makePartial();
+        $os = Mockery::mock(OS\Aos7::class)->makePartial();
         $os->shouldNotReceive('getDevice');
 
-        $this->expectException(SnmpException::class);
+        $this->expectException(SnmpConnectionException::class);
         $os->discoverTransceivers();
     }
 
@@ -68,7 +70,7 @@ class Aos7SnmpFailureTest extends TestCase
             ->andReturn(new SnmpResponse($voltages));
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
-        $os = Mockery::mock(\LibreNMS\OS\Aos7::class)->makePartial();
+        $os = Mockery::mock(OS\Aos7::class)->makePartial();
         $os->shouldNotReceive('getDevice');
 
         $this->assertCount(0, $os->discoverTransceivers());

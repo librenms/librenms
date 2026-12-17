@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'მორგება',
     'readonly' => 'დააყენეთ config.php-ში, წაშალეთ config.php-დან გასააქტიურებლად.',

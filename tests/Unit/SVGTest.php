@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SVGTest.php
  *
@@ -68,9 +70,9 @@ final class SVGTest extends TestCase
 
             $svg = file_get_contents($file);
 
-            $this->assertEquals(
-                0,
-                preg_match('/<svg[^>]*(length|width)=/', $svg, $matches),
+            $this->assertDoesNotMatchRegularExpression(
+                '/<svg[^>]*(length|width)=/',
+                $svg,
                 "$file: SVG files must not contain length or width attributes "
             );
         }

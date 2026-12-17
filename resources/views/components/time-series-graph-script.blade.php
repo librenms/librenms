@@ -2,6 +2,7 @@
     document.addEventListener('alpine:init', () => {
         const { limitRange, now, panRange, resolveRange, zoomRange, columnChoices, columnPercentile, columnShown, formatValue, joinGraph, shownPoints, sliceGraph, summarize, toCsv, loadChart } = window.LibreNMS.Graphs;
         const MAX_TOOLTIP_ROWS = 12;
+        const MAX_TOOLTIP_ANNOTATIONS = 3;
         const TOOLTIP_GAP = 32; // from the cursor
         const TOOLTIP_MARGIN = 8; // from the window edges
         const SETTLE_DELAY = 200; // a move loads data once it pauses
@@ -34,7 +35,7 @@
             return JSON.stringify([axis, thresholds, percentiles, series.map(({ avg, min, max, ...definition }) => definition)]);
         }
 
-        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight }) => {
+        window.Alpine.data('timeSeriesGraph', ({ src, range, options, columns, columnLabels, percentileLabel, minWidth, minHeight, maxHeight, annotationsUrl, annotationLabels, annotationColors }) => {
             // Keep the plot and its sample arrays outside Alpine reactivity.
             let createChart;
             let chart = null;
@@ -44,6 +45,7 @@
             let earlier = null; // the data of the time compared with, moved to line up with the graph
             let loaded = null; // {from, to, fresh, detail, offset} of the data, detail in seconds per pixel, fresh is the newest time it can hold, offset back to the earlier data
             let request = null;
+            let annotationRequest = null;
             let timer = null;
             let legendFrame = null;
             let resizes = null;
@@ -68,15 +70,23 @@
                 // column and direction, null for the order of the graph
                 sort: null,
                 columnsMenuStyle: {},
+                annotationColors,
+                selectedSources: [],
+                annotations: [],
+                annotationPopup: null, // {ids} of the listed entries, null ids for all
+                annotationLoading: false,
+                annotationError: false,
+                annotationLimited: false,
 
                 init() {
                     this.$root.timeSeriesGraph = {
                         setRange: (next) => this.setRange(next),
-                        refresh: () => this.load(true),
+                        refresh: () => this.refresh(),
                         zoom: (steps) => this.zoom(steps),
                         pan: (steps) => this.pan(steps),
                         reset: () => this.reset(),
                         setOptions: (next) => this.setOptions(next),
+                        setAnnotationSources: (next) => this.setAnnotationSources(next),
                         image: () => chart?.image() ?? Promise.resolve(null),
                         csv: () => (graph === null ? null : toCsv(graph, shown(), new Set(this.hidden))),
                     };
@@ -95,7 +105,129 @@
                     cancelAnimationFrame(legendFrame);
                     resizes?.disconnect();
                     request?.abort();
+                    annotationRequest?.abort();
                     chart?.destroy();
+                },
+
+                refresh() {
+                    // a relative range has moved with now
+                    chart?.setView(shown());
+                    this.loadAnnotations();
+
+                    return this.load(true);
+                },
+
+                setAnnotationSources(sources) {
+                    this.closeAnnotationEntries();
+                    this.selectedSources = [...sources];
+                    this.updateAnnotations(this.annotations.filter(({ source }) => sources.includes(source)));
+                    this.loadAnnotations();
+                },
+
+                updateAnnotations(items) {
+                    this.annotations = items;
+                    if (this.annotationPopup && this.listedAnnotations().length === 0) {
+                        this.closeAnnotationEntries();
+                    }
+                    if (this.tooltip?.annotations) {
+                        this.tooltip = null;
+                    }
+                    chart?.setAnnotations(items);
+                },
+
+                async loadAnnotations() {
+                    annotationRequest?.abort();
+                    annotationRequest = null;
+                    this.annotationError = false;
+                    this.annotationLimited = false;
+                    this.annotationLoading = this.selectedSources.length > 0;
+                    if (! this.annotationLoading) {
+                        return;
+                    }
+
+                    // drop entries now out of view while loading
+                    const { from, to } = shown();
+                    const visible = this.annotations.filter(({ time }) => time >= from && time <= to);
+                    if (visible.length !== this.annotations.length) {
+                        this.updateAnnotations(visible);
+                    }
+
+                    const current = annotationRequest = new AbortController();
+                    let data = null;
+                    try {
+                        ({ data } = await window.axios.get(annotationsUrl, { params: { from, to, sources: this.selectedSources }, signal: current.signal }));
+                    } catch {
+                        // data stays null, shown as an error
+                    }
+                    if (current.signal.aborted) {
+                        return; // replaced by a newer load
+                    }
+
+                    annotationRequest = null;
+                    this.annotationLoading = false;
+                    this.annotationError = data === null;
+                    this.annotationLimited = data?.limited ?? false;
+                    this.updateAnnotations(data?.annotations ?? []);
+                },
+
+                annotationTitle({ source, device }) {
+                    const label = annotationLabels[source];
+
+                    return device ? `${label} · ${device}` : label;
+                },
+
+                // read per draw so theme changes apply
+                annotationColor(source) {
+                    const swatch = this.$refs.annotationSwatches?.querySelector(`[data-source="${source}"]`);
+
+                    return swatch ? getComputedStyle(swatch).color : null;
+                },
+
+                annotationTime(time) {
+                    return LibreNMS.Date.display(time, { dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' });
+                },
+
+                listedAnnotations() {
+                    const ids = this.annotationPopup?.ids;
+
+                    return ids ? this.annotations.filter(({ id }) => ids.has(id)) : this.annotations;
+                },
+
+                // items null lists all; x and y are window coordinates
+                showAnnotationEntries(items, x, y) {
+                    this.closeColumnsMenu();
+                    this.$dispatch('graph-close-menus');
+                    this.tooltip = null;
+                    this.annotationPopup = { ids: items && new Set(items.map(({ id }) => id)) };
+                    const popup = this.annotationPopup;
+                    this.$nextTick(() => {
+                        if (this.annotationPopup === popup) {
+                            this.placeAnnotationEntries(x, y);
+                        }
+                    });
+                },
+
+                // right of the point, left if there is no room, kept in the window
+                placeAnnotationEntries(x, y) {
+                    const gap = 12;
+                    const panel = this.$refs.logEntries;
+                    panel.showPopover();
+                    this.$refs.logEntryList.scrollTop = 0;
+                    const { width, height } = panel.getBoundingClientRect();
+                    const { clientWidth, clientHeight } = document.documentElement;
+                    const left = x + gap + width <= clientWidth - gap ? x + gap : x - gap - width;
+                    panel.style.left = `${clamp(left, gap, clientWidth - width - gap)}px`;
+                    panel.style.top = `${clamp(y, gap, clientHeight - height - gap)}px`;
+                },
+
+                browseAnnotationEntries(event) {
+                    const { left, top } = event.currentTarget.getBoundingClientRect();
+                    this.showAnnotationEntries(null, left, top);
+                },
+
+                closeAnnotationEntries() {
+                    this.annotationPopup = null;
+                    this.$refs.logEntries?.hidePopover();
                 },
 
                 setRange(next) {
@@ -179,10 +311,12 @@
 
                 // Shows what is loaded right away, and loads the rest once moving stops. null is back to the range.
                 show(next, moving = false) {
+                    this.closeAnnotationEntries();
                     view = next === null ? null : limitRange(next, MAX_SPAN);
                     this.zoomed = view !== null;
                     this.tooltip = null;
                     chart?.setView(shown());
+                    annotationRequest?.abort();
                     legendFrame ??= requestAnimationFrame(() => {
                         legendFrame = null;
                         this.updateLegend();
@@ -191,6 +325,7 @@
                     clearTimeout(timer);
                     timer = setTimeout(() => {
                         this.$dispatch('graph-range-changed', view ?? range);
+                        this.loadAnnotations();
                         if (this.needsData()) {
                             this.load();
                         } else {
@@ -356,10 +491,14 @@
                         compact: window.matchMedia('(max-width: 639px)').matches,
                         draw: this.options,
                         previous: earlier,
+                        annotations: this.annotations,
+                        annotationColor: (source) => this.annotationColor(source),
                         thresholds: graph.thresholds.filter((threshold, index) => this.thresholdShown(index)),
                         onView: (next, moving) => this.show(next, moving),
                         onReset: () => this.reset(),
                         onHover: (position) => this.hover(position),
+                        onAnnotationSelect: (items, x, y) => this.showAnnotationEntries(items, x, y),
+                        onAnnotationHover: (items, left) => this.hoverAnnotationMarker(items, left),
                     });
                 },
 
@@ -511,8 +650,23 @@
                     this.draw();
                 },
 
+                hoverAnnotationMarker(items, left) {
+                    if (this.annotationPopup) {
+                        return;
+                    }
+
+                    const { time } = items[0];
+                    this.tooltip = {
+                        time: this.annotationTime(time),
+                        annotationTime: time,
+                        annotations: items.slice(0, MAX_TOOLTIP_ANNOTATIONS),
+                        more: Math.max(0, items.length - MAX_TOOLTIP_ANNOTATIONS),
+                        style: { ...this.tooltipStyle(left), width: '24rem' },
+                    };
+                },
+
                 hover(position) {
-                    if (position === null) {
+                    if (position === null || this.annotationPopup) {
                         this.tooltip = null;
 
                         return;

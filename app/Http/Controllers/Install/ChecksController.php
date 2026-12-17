@@ -39,7 +39,7 @@ class ChecksController extends InstallationController implements InstallerStep
     /** @var array<int, array{name: string, version: string, required: string, ok: bool}>|null */
     private ?array $versions = null;
 
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->initInstallStep();
 
@@ -81,7 +81,7 @@ class ChecksController extends InstallationController implements InstallerStep
             return true;
         }
 
-        return array_all($this->versionResults(), fn ($result) => $result['ok']);
+        return array_all($this->versionResults(), fn ($result): bool => $result['ok']);
     }
 
     public function enabled(): bool

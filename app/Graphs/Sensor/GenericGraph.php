@@ -36,14 +36,14 @@ class GenericGraph extends AbstractSeriesGraph
     {
         $sensor = $this->findSensor();
 
-        return $sensor !== null && $this->canView($sensor);
+        return $sensor instanceof Sensor && $this->canView($sensor);
     }
 
     public function getPageContext(): GraphPageContext
     {
         $sensor = $this->findSensor();
 
-        return new GraphPageContext($sensor?->device, subtitle: $sensor ? __('graph.sensor.subtitle', ['descr' => $sensor->sensor_descr]) : null);
+        return new GraphPageContext($sensor?->device, subtitle: $sensor instanceof Sensor ? __('graph.sensor.subtitle', ['descr' => $sensor->sensor_descr]) : null);
     }
 
     public function getTitle(): string
@@ -53,6 +53,9 @@ class GenericGraph extends AbstractSeriesGraph
         return $sensor->device?->shortDisplayName() . '::' . $sensor->sensor_descr;
     }
 
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         $sensor = $this->sensor();

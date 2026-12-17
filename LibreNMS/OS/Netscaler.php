@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\OSPolling;
@@ -174,12 +175,15 @@ class Netscaler extends \LibreNMS\OS implements OSPolling
 
     /**
      * Health counters are named by their index, the name tells the type
+     *
+     * @return Collection<int, Sensor>
      */
-    protected function discoverOsSensors(): Collection
+    #[DiscoversSensors('netscaler-health', SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverHealthCounterSensors(): Collection
     {
         $sensors = new Collection;
 
-        foreach (SnmpQuery::walk('NS-ROOT-MIB::sysHealthCounterValue')->table(1) as $name => $data) {
+        foreach (SnmpQuery::walk('NS-ROOT-MIB::sysHealthCounterValue')->throwIfConnectionError()->table(1) as $name => $data) {
             $name = trim((string) $name, '"');
             $value = $data['NS-ROOT-MIB::sysHealthCounterValue'] ?? null;
             $divisor = 1;

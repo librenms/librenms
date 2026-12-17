@@ -12,7 +12,7 @@ use LibreNMS\Util\Number;
 class Memory extends Component
 {
     /**
-     * @var array<int, array{mempool: \App\Models\Mempool, total: string, used: string, free: string, percent: float, shadow: ?float, leftText: string, rightText: string}>
+     * @var array<int, array{mempool: Mempool, total: string, used: string, free: string, percent: float, shadow: ?float, leftText: string, rightText: string}>
      */
     public array $mempools;
 

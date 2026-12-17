@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Port;
 
 use App\Data\Graphing\GraphParameters;
@@ -68,7 +70,9 @@ class PacketGraphsTest extends TestCase
 
         $command = new ErrorsGraph(new GraphParameters(['type' => 'port_errors', 'id' => $this->port->port_id]))->getDebugCommand();
 
+        // out overlays in, stacked separately so it is not drawn on top of in
         $this->assertStringNotContainsString('drawn', $command);
-        $this->assertStringContainsString("'AREA:ds2#FF663388:Errors Out       :STACK'", $command);
+        $this->assertStringContainsString("'AREA:ds2#FF663388:Errors Out       '", $command);
+        $this->assertStringContainsString("'AREA:ds3#C0A06088:Discards Out     :STACK'", $command);
     }
 }

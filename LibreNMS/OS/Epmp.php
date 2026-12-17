@@ -259,7 +259,7 @@ class Epmp extends OS implements
 
     private function persistAntennaGainAttrib(?Device $device, $antenna_gain): void
     {
-        if (! $device) {
+        if (! $device instanceof Device) {
             return;
         }
 
@@ -270,7 +270,7 @@ class Epmp extends OS implements
         }
     }
 
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -297,7 +297,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -332,7 +332,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -379,8 +379,7 @@ class Epmp extends OS implements
                 $rssi_oid,
                 'epmp',
                 0,
-                'Cambium ePMP RSSI',
-                null
+                'Cambium ePMP RSSI'
             ),
         ];
     }
@@ -392,7 +391,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -439,8 +438,7 @@ class Epmp extends OS implements
                 $snr,
                 'epmp',
                 0,
-                'Cambium ePMP SNR',
-                null
+                'Cambium ePMP SNR'
             ),
         ];
     }
@@ -449,9 +447,9 @@ class Epmp extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $frequency = '.1.3.6.1.4.1.17713.21.1.2.1.0'; //CAMBIUM-PMP80211-MIB::cambiumSTAConnectedRFFrequency"
 
@@ -462,8 +460,7 @@ class Epmp extends OS implements
                 $frequency,
                 'epmp',
                 0,
-                'Cambium ePMP Frequency',
-                null
+                'Cambium ePMP Frequency'
             ),
         ];
     }
@@ -472,9 +469,9 @@ class Epmp extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $registeredSM = '.1.3.6.1.4.1.17713.21.1.2.10.0'; //CAMBIUM-PMP80211-MIB::cambiumAPNumberOfConnectedSTA.0
 
@@ -485,13 +482,12 @@ class Epmp extends OS implements
                 $registeredSM,
                 'epmp',
                 0,
-                'Client Count',
-                null
+                'Client Count'
             ),
         ];
     }
 
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -518,7 +514,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessMcs()
+    public function discoverWirelessMcs(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -557,6 +553,9 @@ class Epmp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @param  array<string, mixed>  $entry
+     */
     private function formatSubscriberLabel(string $index, array $entry): string
     {
         $hostname = trim((string) ($entry['connectedSTAClickTHostName'] ?? ''));

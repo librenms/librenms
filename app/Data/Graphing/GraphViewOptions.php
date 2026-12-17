@@ -78,7 +78,7 @@ readonly class GraphViewOptions
      */
     private static function percentiles(mixed $value): array
     {
-        $percentiles = array_filter(is_array($value) ? $value : [], fn ($percentile) => is_numeric($percentile) && $percentile >= 0 && $percentile <= 100);
+        $percentiles = array_filter(is_array($value) ? $value : [], fn ($percentile): bool => is_numeric($percentile) && $percentile >= 0 && $percentile <= 100);
 
         return array_values(array_unique(array_map(floatval(...), $percentiles)));
     }

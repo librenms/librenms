@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ConfigBackupDesignContractTest.php
  *
@@ -229,7 +231,7 @@ class ConfigBackupDesignContractTest extends TestCase
         $groups = $response->json('groups');
         $this->assertCount(1, $groups);
         $this->assertSame('COMMON', $groups[0]['type']);
-        $this->assertEmpty(array_filter($groups, fn ($g) => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
+        $this->assertEmpty(array_filter($groups, fn (array $g): bool => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
     }
 
     /**

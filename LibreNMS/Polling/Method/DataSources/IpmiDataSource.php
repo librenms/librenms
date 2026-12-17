@@ -3,7 +3,6 @@
 namespace LibreNMS\Polling\Method\DataSources;
 
 use App\Facades\LibrenmsConfig;
-use App\Models\Device;
 use App\Models\Sensor;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -21,7 +20,6 @@ use LibreNMS\Util\Number;
 final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
 {
     public function __construct(
-        private Device $device,
         private IpmiConfig $config,
         private ProbeResult $result,
     ) {
@@ -32,11 +30,11 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
      *
      * @throws \LibreNMS\Exceptions\IpmiConnectionFailed
      */
-    public function discoverSensors(): Collection
+    public function discoverSensors(array $types): Collection
     {
         $sensors = new Collection;
-        $values = new Ipmitool($this->device, $this->config)->sensors();
-        usort($values, fn ($a, $b) => $a[0] <=> $b[0]);
+        $values = new Ipmitool($this->config)->sensors();
+        usort($values, fn (array $a, array $b): int => $a[0] <=> $b[0]);
         $index = 0;
 
         foreach ($values as [$descr, $current, $unit, $state, $lowNonRecoverable, $lowLimit, $lowWarn, $highWarn, $highLimit]) {
@@ -100,6 +98,6 @@ final readonly class IpmiDataSource implements SensorsDiscovery, SensorsPolling
 
     private static function limit(string $limit): ?float
     {
-        return $limit == 'na' ? null : (float) $limit;
+        return $limit === 'na' ? null : (float) $limit;
     }
 }
