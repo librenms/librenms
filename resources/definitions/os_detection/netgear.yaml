@@ -1,8 +1,9 @@
 os: netgear
 text: 'Netgear ProSafe'
 type: network
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         ifDescr:
             - cpu

@@ -23,10 +23,13 @@ class CheckDeprecatedOsDefinitions implements Validation
         'ignore_unmapable_port' => 'ports.exclude.unmappable',
         'bad_ifXEntry' => 'ports.ifXTable.broken_hardware',
         'polling.selected_ports' => 'ports.selected_polling',
+        'ifname' => 'ports.label.source',
+        'ifalias' => 'ports.label.source',
+        'ifindex' => 'ports.label.source',
         'ifXmcbc' => null,
     ];
 
-    private const string PREFILTER_PATTERN = '/^(?:bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|ifXmcbc|polling):/m';
+    private const string PREFILTER_PATTERN = '/^(?:bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|ifXmcbc|polling|ifname|ifalias|ifindex):/m';
 
     private readonly string $directory;
 

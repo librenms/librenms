@@ -1995,6 +1995,10 @@ return [
                     'help' => 'Replace the parts of ifDescr that match these regular expressions with the given text. The match ignores case.',
                 ],
             ],
+            'rrd_tune' => [
+                'description' => 'Tune all rrd port files to use max values',
+                'help' => "Set the maximum of each port's RRD files to the port speed, which removes impossible spikes from graphs.",
+            ],
             'selected_polling' => [
                 'description' => 'Selected Port Polling',
                 'help' => 'Poll only the ports that are up and enabled',
@@ -2182,10 +2186,6 @@ return [
         'rrdcached' => [
             'description' => 'Enable rrdcached (socket)',
             'help' => 'Set the location of the rrdcached socket to enable rrdcached. This can be a unix or network socket (unix:/run/rrdcached.sock or localhost:42217).',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune all rrd port files to use max values',
-            'help' => 'Auto tune maximum value for rrd port files',
         ],
         'rrdtool_version' => [
             'description' => 'Sets the version of rrdtool on your server',

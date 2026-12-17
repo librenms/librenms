@@ -1,6 +1,5 @@
 os: eltex-mes21xx
 text: Eltex
-ifname: true
 type: network
 icon: eltex
 over:
@@ -21,6 +20,8 @@ mib_dir: eltexmes21xx
 group: radlan
 
 ports:
+    label:
+        source: ifName
     exclude:
         ifType:
             - tunnel

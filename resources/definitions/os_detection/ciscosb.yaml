@@ -1,6 +1,5 @@
 os: ciscosb
 text: 'Cisco Small Business'
-ifname: true
 type: network
 icon: cisco
 mib_dir: cisco
@@ -8,6 +7,8 @@ over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
 ports:
+    label:
+        source: ifName
     ifXTable:
         broken_hardware:
             - SF300-24

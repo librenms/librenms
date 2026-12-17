@@ -3,7 +3,6 @@ text: 'Overture Hatteras DSLAM'
 type: network
 icon: hatteras
 
-ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:
@@ -11,6 +10,8 @@ discovery:
             - HN4000-I
             - HN4000e
 ports:
+    label:
+        source: ifName
     include:
         ifDescr:
             - ras # every ifDescr contains Hatteras, which the global 'ras' exclusion matches

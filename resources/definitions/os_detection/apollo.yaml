@@ -2,8 +2,9 @@ os: apollo
 text: 'Ribbon/ECI Apollo'
 type: optical
 icon: ribbon
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 over:

@@ -336,6 +336,23 @@
                     },
                     "additionalProperties": false
                 },
+                "label": {
+                    "type": "object",
+                    "properties": {
+                        "source": {
+                            "description": "IF-MIB column (or list of columns joined with spaces) used as the port label. Falls back to ifDescr when empty.",
+                            "oneOf": [
+                                {"enum": ["ifDescr", "ifName", "ifAlias", "ifIndex"]},
+                                {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {"enum": ["ifDescr", "ifName", "ifAlias", "ifIndex"]}
+                                }
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "selected_polling": {
                     "type": "boolean"
                 }
@@ -506,12 +523,6 @@
                 }
             },
             "additionalProperties": false
-        },
-        "ifname": {
-            "type": "boolean"
-        },
-        "ifalias": {
-            "type": "boolean"
         },
         "mib_dir": {
             "type":  "string"

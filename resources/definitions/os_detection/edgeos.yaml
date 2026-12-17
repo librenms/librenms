@@ -1,7 +1,6 @@
 os: edgeos
 text: EdgeOS
 type: network
-ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }
@@ -19,6 +18,8 @@ discovery:
           value: 'UFiber'
 
 ports:
+    label:
+        source: ifName
     exclude:
         ifDescr:
             - '/^npi[0-9]/'

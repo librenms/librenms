@@ -2,7 +2,9 @@ os: edgeswitch
 text: EdgeSwitch
 type: network
 icon: ubiquiti
-ifname: true
+ports:
+    label:
+        source: ifName
 bad_snmpEngineTime: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }

@@ -3,7 +3,9 @@ type: server
 group: unix
 text: 'proxmox pve'
 icon: proxmox
-ifname: true
+ports:
+    label:
+        source: ifName
 sensors:
     sources:
         lm-sensors: true

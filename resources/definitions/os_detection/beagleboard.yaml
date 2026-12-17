@@ -3,7 +3,9 @@ type: server
 group: unix
 text: BeagleBoard
 icon: beagleboard
-ifname: true
+ports:
+    label:
+        source: ifName
 sensors:
     sources:
         lm-sensors: true

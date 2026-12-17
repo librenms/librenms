@@ -3,8 +3,9 @@ text: 'Ciena Service Delivery Switch'
 icon: ciena
 bad_hrSystemUptime: true
 bad_snmpEngineTime: true
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         ifName:
             - '/^$/'

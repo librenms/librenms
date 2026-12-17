@@ -1,8 +1,9 @@
 os: axos
 text: Calix AXOS
 type: network
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 mib_dir: calix

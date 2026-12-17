@@ -609,7 +609,7 @@ final class EditPortsControllerTest extends TestCase
 
     public function testRrdTuneSetting(): void
     {
-        LibrenmsConfig::set('rrdtool_tune', false);
+        LibrenmsConfig::set('ports.rrd_tune', false);
         $device = Device::factory()->create();
         $this->port($device, ['ifIndex' => 1, 'ifName' => 'eth0']);
         $this->port($device, ['ifIndex' => 2, 'ifName' => 'eth1']);

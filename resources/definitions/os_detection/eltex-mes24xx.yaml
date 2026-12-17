@@ -1,6 +1,5 @@
 os: eltex-mes24xx
 text: Eltex
-ifname: true
 type: network
 icon: eltex
 over:
@@ -19,6 +18,8 @@ discovery:
 mib_dir: eltexmes24xx
 
 ports:
+    label:
+        source: ifName
     exclude:
         ifType:
             - tunnel

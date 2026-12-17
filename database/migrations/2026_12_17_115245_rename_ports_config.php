@@ -35,6 +35,7 @@ return new class extends Migration
         'rewrite_if' => [],
         'rewrite_if_regexp' => ['/^cpu interface/' => 'Mgmt'],
         'polling.selected_ports' => false,
+        'rrdtool_tune' => false,
     ];
 
     private const array GLOBAL_ARRAY_KEYS = [
@@ -65,11 +66,14 @@ return new class extends Migration
         'empty_ifdescr',
         'ignore_unmapable_port',
         'polling.selected_ports',
+        'ifname',
+        'ifalias',
+        'ifindex',
     ];
 
     private const string GLOBAL_CHILD_PATTERN = '/^(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|rewrite_if|rewrite_if_regexp)\.(.+)$/';
 
-    private const string OS_KEY_PATTERN = '/^os\.([^.]+)\.(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|polling\.selected_ports)(?:\.(.+))?$/';
+    private const string OS_KEY_PATTERN = '/^os\.([^.]+)\.(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|polling\.selected_ports|ifname|ifalias|ifindex)(?:\.(.+))?$/';
 
     /** @var array<string, array<string, mixed>> */
     private array $osYamls = [];
@@ -361,6 +365,17 @@ return new class extends Migration
             if (Arr::has($ports, 'selected_polling')) {
                 $defaults['polling.selected_ports'] = (bool) Arr::get($ports, 'selected_polling');
             }
+            if (Arr::has($ports, 'label.source')) {
+                $labelSource = Arr::get($ports, 'label.source');
+                $defaults['label_source'] = $labelSource;
+                if ($labelSource === 'ifName') {
+                    $defaults['ifname'] = true;
+                } elseif ($labelSource === 'ifAlias') {
+                    $defaults['ifalias'] = true;
+                } elseif ($labelSource === ['ifDescr', 'ifIndex']) {
+                    $defaults['ifindex'] = true;
+                }
+            }
 
             $this->osYamls[$os] = $defaults;
         }
@@ -432,7 +447,29 @@ return new class extends Migration
                 $this->writeIfChanged("{$prefix}ports.ifXTable.broken_hardware", $value, $default);
             }
 
+            if (array_key_exists('ifname', $rows) || array_key_exists('ifalias', $rows) || array_key_exists('ifindex', $rows)) {
+                $ifname = array_key_exists('ifname', $rows) ? (bool) $rows['ifname'] : (bool) ($v1Defaults['ifname'] ?? false);
+                $ifalias = array_key_exists('ifalias', $rows) ? (bool) $rows['ifalias'] : (bool) ($v1Defaults['ifalias'] ?? false);
+                $ifindex = array_key_exists('ifindex', $rows) ? (bool) $rows['ifindex'] : (bool) ($v1Defaults['ifindex'] ?? false);
+
+                if ($ifname) {
+                    $source = 'ifName';
+                } elseif ($ifalias) {
+                    $source = 'ifAlias';
+                } elseif ($ifindex) {
+                    $source = ['ifDescr', 'ifIndex'];
+                } else {
+                    $source = 'ifDescr';
+                }
+
+                $this->writeIfChanged("{$prefix}ports.label.source", $source, $v1Defaults['label_source'] ?? 'ifDescr');
+            }
+
             return;
+        }
+
+        if (array_key_exists('rrdtool_tune', $rows)) {
+            $this->writeIfChanged('ports.rrd_tune', (bool) $rows['rrdtool_tune'], $v1Defaults['rrdtool_tune']);
         }
 
         if (array_key_exists('default_port_group', $rows)) {

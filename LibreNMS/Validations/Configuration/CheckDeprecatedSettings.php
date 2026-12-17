@@ -72,6 +72,7 @@ class CheckDeprecatedSettings implements Validation
         'rewrite_if' => 'ports.label.rewrite',
         'rewrite_if_regexp' => 'ports.label.rewrite_regexp',
         'polling.selected_ports' => 'ports.selected_polling',
+        'rrdtool_tune' => 'ports.rrd_tune',
     ];
 
     /** @var array<string, string> legacy per-OS port settings already migrated to os.<os>.ports.* */
@@ -87,6 +88,9 @@ class CheckDeprecatedSettings implements Validation
         'ignore_unmapable_port' => 'ports.exclude.unmappable',
         'bad_ifXEntry' => 'ports.ifXTable.broken_hardware',
         'polling.selected_ports' => 'ports.selected_polling',
+        'ifname' => 'ports.label.source',
+        'ifalias' => 'ports.label.source',
+        'ifindex' => 'ports.label.source',
     ];
 
     /** @var string[] settings of the old alerting system, replaced by alert transports */

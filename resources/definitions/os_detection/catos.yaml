@@ -4,7 +4,6 @@ nvd:
     product: catos
 group: cisco
 text: 'Cisco CatOS'
-ifname: true
 type: network
 icon: cisco-old
 over:
@@ -31,6 +30,8 @@ discovery:
         sysDescr:
             - 'Cisco Catalyst Operating System Software'
 ports:
+    label:
+        source: ifName
     exclude:
         ifDescr:
             - vlan

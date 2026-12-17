@@ -8,9 +8,10 @@ type: loadbalancer
 icon: fortinet
 mib_dir: fortinet
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
-ifname: true
 over:
     - { graph: device_processor, text: 'CPU Usage' }
     - { graph: device_bits, text: 'Device Traffic' }

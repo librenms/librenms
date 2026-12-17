@@ -1,8 +1,9 @@
 os: transition
 text: 'Transition'
 type: network
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 icon: transition

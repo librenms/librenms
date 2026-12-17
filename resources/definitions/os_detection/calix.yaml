@@ -1,8 +1,9 @@
 os: calix
 text: Calix Legacy
 type: network
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 icon: calix

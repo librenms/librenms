@@ -3,8 +3,9 @@ group: nokia
 text: 'Nokia 1830 PSS'
 mib_dir: nokia/1830
 type: optical
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 over:

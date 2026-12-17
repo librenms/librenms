@@ -141,6 +141,7 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->insertConfig('rewrite_if', ['cpu' => 'Mgmt']);
         $this->insertConfig('rewrite_if_regexp', ['/^eth/' => 'LAN']);
         $this->insertConfig('polling.selected_ports', true);
+        $this->insertConfig('rrdtool_tune', true);
         $this->insertConfig('bad_iftype', ['tunnel', '/weird/']);
         $this->insertConfig('bad_ifoperstatus', ['down']);
         $this->insertConfig('good_if', ['FastEthernet', '/keep/']);
@@ -153,11 +154,12 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->assertConfigSame('ports.label.rewrite', ['cpu' => 'Mgmt']);
         $this->assertConfigSame('ports.label.rewrite_regexp', ['/^eth/' => 'LAN']);
         $this->assertConfigSame('ports.selected_polling', true);
+        $this->assertConfigSame('ports.rrd_tune', true);
         $this->assertConfigSame('ports.exclude.ifType', ['tunnel', '/\/weird\//']);
         $this->assertConfigSame('ports.exclude.ifOperStatus', ['down']);
         $this->assertConfigSame('ports.include.ifDescr', ['FastEthernet', '/\/keep\//']);
 
-        foreach (['ignore_unmapable_port', 'default_port_group', 'port_descr_parser', 'rewrite_if', 'rewrite_if_regexp', 'polling.selected_ports', 'bad_iftype', 'bad_ifoperstatus', 'good_if'] as $old) {
+        foreach (['ignore_unmapable_port', 'default_port_group', 'port_descr_parser', 'rewrite_if', 'rewrite_if_regexp', 'polling.selected_ports', 'rrdtool_tune', 'bad_iftype', 'bad_ifoperstatus', 'good_if'] as $old) {
             $this->assertConfigMissing($old);
         }
     }
@@ -172,7 +174,13 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->insertConfig('os.linux.good_if', []); // cancels global include
         $this->insertConfig('os.ios.bad_ifXEntry', ['cisco2901']);
         $this->insertConfig('os.ios.polling.selected_ports', true);
-        $this->insertConfig('os.ios.ifname', true); // out of scope, must stay untouched
+        $this->insertConfig('os.ios.ifname', true);
+        $this->insertConfig('os.fortigate.ifname', false);
+        $this->insertConfig('os.axos.ifname', true); // matches axos default (ifName)
+        $this->insertConfig('os.linux.ifname', false);
+        $this->insertConfig('os.linux.ifalias', true);
+        $this->insertConfig('os.freebsd.ifindex', true);
+        $this->insertConfig('os.ios.rfc1628_compat', true); // out of scope, must stay untouched
 
         $this->runMigration();
 
@@ -196,7 +204,12 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
         $this->assertConfigSame('os.linux.ports.include.ifDescr', []);
         $this->assertConfigSame('os.ios.ports.ifXTable.broken_hardware', ['cisco2901']);
         $this->assertConfigSame('os.ios.ports.selected_polling', true);
-        $this->assertConfigSame('os.ios.ifname', true);
+        $this->assertConfigSame('os.ios.ports.label.source', 'ifName');
+        $this->assertConfigSame('os.fortigate.ports.label.source', 'ifDescr');
+        $this->assertConfigMissing('os.axos.ports.label.source');
+        $this->assertConfigSame('os.linux.ports.label.source', 'ifAlias');
+        $this->assertConfigSame('os.freebsd.ports.label.source', ['ifDescr', 'ifIndex']);
+        $this->assertConfigSame('os.ios.rfc1628_compat', true);
 
         foreach ([
             'os.edgeos.bad_if',
@@ -207,6 +220,12 @@ final class RenamePortsConfigMigrationTest extends DBTestCase
             'os.linux.good_if',
             'os.ios.bad_ifXEntry',
             'os.ios.polling.selected_ports',
+            'os.ios.ifname',
+            'os.fortigate.ifname',
+            'os.axos.ifname',
+            'os.linux.ifname',
+            'os.linux.ifalias',
+            'os.freebsd.ifindex',
         ] as $old) {
             $this->assertConfigMissing($old);
         }

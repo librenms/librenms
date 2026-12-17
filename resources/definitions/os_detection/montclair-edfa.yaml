@@ -1,8 +1,9 @@
 os: montclair-edfa
 text: Montclair EDFA
 type: optical
-ifname: true
 ports:
+    label:
+        source: ifName
     exclude:
         empty_ifDescr: false
 mib_dir: montclair

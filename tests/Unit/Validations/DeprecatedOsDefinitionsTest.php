@@ -63,6 +63,7 @@ bad_ifXEntry:
     - Model-1
 polling:
     selected_ports: true
+ifname: true
 YAML);
 
         $check = new CheckDeprecatedOsDefinitions($this->dir);
@@ -72,7 +73,7 @@ YAML);
         $this->assertSame(ValidationResult::FAILURE, $result->getStatus());
         $this->assertSame([
             "$this->dir/local-a.yaml (bad_if, empty_ifdescr, ifXmcbc)",
-            "$this->dir/local-b.yaml (bad_ifXEntry, polling.selected_ports)",
+            "$this->dir/local-b.yaml (bad_ifXEntry, polling.selected_ports, ifname)",
         ], $result->getList());
         $this->assertSame([
             'Update these OS definition files to use the ports.* settings (https://docs.librenms.org/Developing/os/Settings/#ignoring-interfaces):',
@@ -81,6 +82,7 @@ YAML);
             '  Remove ifXmcbc (no longer used)',
             '  Replace bad_ifXEntry with ports.ifXTable.broken_hardware',
             '  Replace polling.selected_ports with ports.selected_polling',
+            '  Replace ifname with ports.label.source',
         ], $result->getFix());
     }
 }

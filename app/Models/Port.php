@@ -136,20 +136,18 @@ class Port extends DeviceRelatedModel
     public function getLabel(): string
     {
         $os = $this->device?->os;
+        $source = \App\Facades\LibrenmsConfig::getOsSetting($os, 'ports.label.source', 'ifDescr');
 
-        if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifname')) {
-            $label = $this->ifName;
-        } elseif (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifalias')) {
-            $label = $this->ifAlias;
-        }
-
-        if (empty($label)) {
-            $label = $this->ifDescr;
-
-            if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifindex')) {
-                $label .= " $this->ifIndex";
-            }
-        }
+        $parts = array_filter(
+            array_map(fn (string $col): string => match ($col) {
+                'ifName' => (string) $this->ifName,
+                'ifAlias' => (string) $this->ifAlias,
+                'ifIndex' => (string) $this->ifIndex,
+                default => (string) $this->ifDescr,
+            }, (array) $source),
+            fn (string $v): bool => $v !== '',
+        );
+        $label = implode(' ', $parts) ?: (string) $this->ifDescr;
 
         foreach ((array) \App\Facades\LibrenmsConfig::get('ports.label.rewrite', []) as $src => $val) {
             if (Str::contains(strtolower($label), strtolower((string) $src))) {

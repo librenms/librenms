@@ -82,16 +82,23 @@ ports:
 
 ### Controlling interface labels
 
-By default, LibreNMS uses ifDescr as the label of a port. `ifname` and
-`ifalias` override this default. Set only one of the two. The user
-supplies ifAlias. `ifindex` adds the ifIndex to the end of the port
-label.
+By default, LibreNMS uses `ifDescr` as the label of a port. Set
+`ports.label.source` to an IF-MIB column (`ifDescr`, `ifName`, `ifAlias`,
+or `ifIndex`), or a list of columns joined with spaces. If the result is
+empty, LibreNMS falls back to `ifDescr`.
 
 ```yaml
-ifname: true
-ifalias: true
+ports:
+    label:
+        source: ifName
+```
 
-ifindex: true
+To append `ifIndex` to `ifDescr`:
+
+```yaml
+ports:
+    label:
+        source: [ifDescr, ifIndex]
 ```
 
 ### Poller and Discovery Modules

@@ -608,7 +608,7 @@ foreach ($ports as $port) {
                     $device_tune = DeviceCache::getPrimary()->getAttrib('override_rrdtool_tune');
                     if ($port_tune == 'true' ||
                         ($device_tune == 'true' && $port_tune != 'false') ||
-                        (LibrenmsConfig::get('rrdtool_tune') == 'true' && $port_tune != 'false' && $device_tune != 'false')) {
+                        ((bool) LibrenmsConfig::get('ports.rrd_tune', false) && $port_tune != 'false' && $device_tune != 'false')) {
                         $tune_port = $port[$oid] < $current_oid; // only tune when speed goes up
                     }
                 }

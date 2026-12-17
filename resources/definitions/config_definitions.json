@@ -6545,6 +6545,13 @@
             },
             "order": 21
         },
+        "ports.rrd_tune": {
+            "default": false,
+            "type": "boolean",
+            "group": "poller",
+            "section": "ports",
+            "order": 1
+        },
         "ports.selected_polling": {
             "default": false,
             "type": "boolean",
@@ -6831,13 +6838,6 @@
         },
         "rrdgraph_real_percentile": {
             "default": false,
-            "type": "boolean"
-        },
-        "rrdtool_tune": {
-            "default": false,
-            "group": "poller",
-            "section": "rrdtool",
-            "order": 1,
             "type": "boolean"
         },
         "rrdtool_version": {
