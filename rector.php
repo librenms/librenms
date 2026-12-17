@@ -15,7 +15,6 @@ use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodeQuality\Rector\Isset_\IssetOnPropertyObjectToPropertyExistsRector;
 use Rector\CodeQuality\Rector\Ternary\NumberCompareToMaxFuncCallRector;
 use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
-use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictArraySearchRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictInArrayRector;
@@ -172,7 +171,6 @@ return RectorConfig::configure()
         DocblockVarArrayFromPropertyDefaultsRector::class,
         ExplicitReturnNullRector::class,
         FuncCallToConstFetchRector::class,
-        MakeInheritedMethodVisibilitySameAsParentRector::class,
         NumberCompareToMaxFuncCallRector::class,
         PrivatizeFinalClassPropertyRector::class,
         RemoveDeadZeroAndOneOperationRector::class,
