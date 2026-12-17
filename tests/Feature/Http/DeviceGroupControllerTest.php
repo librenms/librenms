@@ -54,6 +54,22 @@ final class DeviceGroupControllerTest extends TestCase
             ->assertDontSee('ajax_form.php', false);
     }
 
+    public function testIndexRendersCidrRulePattern(): void
+    {
+        $group = DeviceGroup::factory()->create(['type' => 'dynamic']);
+        $group->rules = ['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/24'],
+            ['field' => 'devices.ip', 'operator' => 'not_in_cidr', 'value' => '149.217.130.0/24'],
+        ]];
+        $group->save();
+
+        $this->actingAs($this->admin())
+            ->get(route('device-groups.index'))
+            ->assertOk()
+            ->assertSee('IN CIDR &quot;149.217.128.0/24&quot;', false)
+            ->assertSee('NOT IN CIDR', false);
+    }
+
     public function testIndexFiltersGroupsByServiceTemplate(): void
     {
         $template = ServiceTemplate::factory()->create();
@@ -134,5 +150,103 @@ final class DeviceGroupControllerTest extends TestCase
             ->assertForbidden();
 
         $this->assertNotNull(DeviceGroup::find($group->id));
+    }
+
+    public function testDynamicGroupWithCidrRuleSyncsMembers(): void
+    {
+        $in_network = Device::factory()->create(['ip' => '149.217.128.23']);
+        $out_network = Device::factory()->create(['ip' => '149.217.129.1']);
+        $no_ip = Device::factory()->create(['ip' => null]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'cidr-members',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/24'],
+                ]]),
+            ])
+            ->assertRedirect(route('device-groups.index'));
+
+        $group = DeviceGroup::where('name', 'cidr-members')->firstOrFail();
+        $this->assertTrue($group->devices()->whereKey($in_network->device_id)->exists());
+        $this->assertFalse($group->devices()->whereKey($out_network->device_id)->exists());
+        $this->assertFalse($group->devices()->whereKey($no_ip->device_id)->exists());
+    }
+
+    public function testDynamicGroupWithNotInCidrRuleSyncsMembers(): void
+    {
+        $in_network = Device::factory()->create(['ip' => '149.217.128.23']);
+        $out_network = Device::factory()->create(['ip' => '149.217.129.1']);
+        $no_ip = Device::factory()->create(['ip' => null]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'cidr-outside',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'not_in_cidr', 'value' => '149.217.128.0/24'],
+                ]]),
+            ])
+            ->assertRedirect(route('device-groups.index'));
+
+        $group = DeviceGroup::where('name', 'cidr-outside')->firstOrFail();
+        $this->assertFalse($group->devices()->whereKey($in_network->device_id)->exists());
+        $this->assertTrue($group->devices()->whereKey($out_network->device_id)->exists());
+        $this->assertFalse($group->devices()->whereKey($no_ip->device_id)->exists());
+    }
+
+    public function testDynamicGroupWithIpRangeRuleSyncsMembers(): void
+    {
+        $in_range = Device::factory()->create(['ip' => '149.217.128.23']);
+        $out_range = Device::factory()->create(['ip' => '149.217.129.1']);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'ip-range-members',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.20-149.217.128.30'],
+                ]]),
+            ])
+            ->assertRedirect(route('device-groups.index'));
+
+        $group = DeviceGroup::where('name', 'ip-range-members')->firstOrFail();
+        $this->assertTrue($group->devices()->whereKey($in_range->device_id)->exists());
+        $this->assertFalse($group->devices()->whereKey($out_range->device_id)->exists());
+    }
+
+    public function testCidrRuleValidationRejectsInvalidNetwork(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'bad-cidr',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['condition' => 'OR', 'rules' => [
+                        ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.0/33'],
+                    ]],
+                ]]),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rules');
+
+        $this->assertDatabaseMissing('device_groups', ['name' => 'bad-cidr']);
+    }
+
+    public function testCidrRuleValidationRejectsInvalidRange(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'bad-range',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '149.217.128.10-2001:db8::1'],
+                ]]),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rules');
+
+        $this->assertDatabaseMissing('device_groups', ['name' => 'bad-range']);
     }
 }
