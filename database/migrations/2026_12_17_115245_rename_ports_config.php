@@ -38,42 +38,31 @@ return new class extends Migration
         'rrdtool_tune' => false,
     ];
 
-    private const array GLOBAL_ARRAY_KEYS = [
-        'bad_if',
-        'bad_if_regexp',
-        'bad_ifname_regexp',
-        'bad_ifalias_regexp',
-        'bad_iftype',
-        'bad_ifoperstatus',
-        'good_if',
-        'rewrite_if',
-        'rewrite_if_regexp',
-    ];
-
     private const array OS_ARRAY_KEYS = [
-        'bad_if',
-        'bad_if_regexp',
-        'bad_ifname_regexp',
-        'bad_ifalias_regexp',
-        'bad_iftype',
-        'bad_ifoperstatus',
-        'good_if',
-        'bad_ifXEntry',
+        'bad_if', 'bad_if_regexp', 'bad_ifname_regexp', 'bad_ifalias_regexp',
+        'bad_iftype', 'bad_ifoperstatus', 'good_if', 'bad_ifXEntry',
     ];
 
     private const array OS_KEYS = [
         ...self::OS_ARRAY_KEYS,
-        'empty_ifdescr',
-        'ignore_unmapable_port',
-        'polling.selected_ports',
-        'ifname',
-        'ifalias',
-        'ifindex',
+        'empty_ifdescr', 'ignore_unmapable_port', 'polling.selected_ports',
+        'ifname', 'ifalias', 'ifindex',
     ];
 
-    private const string GLOBAL_CHILD_PATTERN = '/^(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|rewrite_if|rewrite_if_regexp)\.(.+)$/';
+    private const array REGEX_KEYS = [
+        'bad_ifname_regexp' => 'ports.exclude.ifName',
+        'bad_ifalias_regexp' => 'ports.exclude.ifAlias',
+    ];
 
-    private const string OS_KEY_PATTERN = '/^os\.([^.]+)\.(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|polling\.selected_ports|ifname|ifalias|ifindex)(?:\.(.+))?$/';
+    private const array SUBSTRING_KEYS = [
+        'bad_iftype' => 'ports.exclude.ifType',
+        'bad_ifoperstatus' => 'ports.exclude.ifOperStatus',
+    ];
+
+    private const array BOOL_KEYS = [
+        'ignore_unmapable_port' => 'ports.exclude.unmappable',
+        'polling.selected_ports' => 'ports.selected_polling',
+    ];
 
     /** @var array<string, array<string, mixed>> */
     private array $osYamls = [];
@@ -82,52 +71,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        $globalKeys = array_keys(self::V1_GLOBAL_DEFAULTS);
-        $query = DB::table('config')
-            ->whereIn('config_name', $globalKeys)
-            ->orWhere('config_name', 'like', 'os.%');
-        foreach (self::GLOBAL_ARRAY_KEYS as $arrayKey) {
-            $query->orWhere('config_name', 'like', "$arrayKey.%");
-        }
-        $rawRows = $query->orderBy('config_id')->pluck('config_value', 'config_name')->all();
-
-        $global = [];
-        $byOs = [];
-        $toDelete = [];
-
-        foreach ($rawRows as $name => $rawValue) {
-            $keyName = (string) $name;
-            if (in_array($keyName, $globalKeys, true)) {
-                $toDelete[] = $keyName;
-                $decoded = $this->decode($rawValue);
-                if ($decoded !== null) {
-                    $global[$keyName] = $decoded;
-                }
-            } elseif (preg_match(self::GLOBAL_CHILD_PATTERN, $keyName, $matches)) {
-                $toDelete[] = $keyName;
-                $decoded = $this->decode($rawValue);
-                if ($decoded !== null) {
-                    $global[$matches[1]] = is_array($global[$matches[1]] ?? null) ? $global[$matches[1]] : [];
-                    $global[$matches[1]][$matches[2]] = $decoded;
-                }
-            } elseif (preg_match(self::OS_KEY_PATTERN, $keyName, $matches)) {
-                $hasChild = isset($matches[3]);
-                if ($hasChild && ! in_array($matches[2], self::OS_ARRAY_KEYS, true)) {
-                    continue;
-                }
-                $toDelete[] = $keyName;
-                $decoded = $this->decode($rawValue);
-                if ($decoded !== null) {
-                    if ($hasChild) {
-                        $byOs[$matches[1]][$matches[2]] = is_array($byOs[$matches[1]][$matches[2]] ?? null) ? $byOs[$matches[1]][$matches[2]] : [];
-                        $byOs[$matches[1]][$matches[2]][$matches[3]] = $decoded;
-                    } else {
-                        $byOs[$matches[1]][$matches[2]] = $decoded;
-                    }
-                }
-            }
-        }
-
+        [$global, $byOs, $toDelete] = $this->loadDatabaseConfig();
         $this->mergeConfigPhp($global, $byOs);
 
         if ($global === [] && $byOs === [] && $toDelete === []) {
@@ -135,7 +79,6 @@ return new class extends Migration
         }
 
         $this->migrateScope($global, '', self::V1_GLOBAL_DEFAULTS);
-
         foreach ($byOs as $os => $osRows) {
             $this->migrateScope($osRows, "os.$os.", $this->osV1Defaults($os), isOs: true);
         }
@@ -151,8 +94,105 @@ return new class extends Migration
     }
 
     /**
+     * @return array{array<string, mixed>, array<string, array<string, mixed>>, list<string>}
+     */
+    private function loadDatabaseConfig(): array
+    {
+        $query = DB::table('config')
+            ->whereIn('config_name', array_keys(self::V1_GLOBAL_DEFAULTS))
+            ->orWhere('config_name', 'like', 'os.%');
+        foreach (self::V1_GLOBAL_DEFAULTS as $key => $default) {
+            if (is_array($default)) {
+                $query->orWhere('config_name', 'like', "$key.%");
+            }
+        }
+
+        $global = [];
+        $byOs = [];
+        $toDelete = [];
+
+        foreach ($query->orderBy('config_id')->pluck('config_value', 'config_name')->all() as $name => $rawValue) {
+            $keyName = (string) $name;
+            $parsed = $this->parseLegacyKey($keyName);
+            if ($parsed === null) {
+                continue;
+            }
+
+            [$os, $key, $child] = $parsed;
+            $toDelete[] = $keyName;
+
+            $decoded = $this->decode($rawValue);
+            if ($decoded === null) {
+                continue;
+            }
+
+            if ($os === null) {
+                $this->assignConfigValue($global, $key, $child, $decoded);
+            } else {
+                $byOs[$os] ??= [];
+                $this->assignConfigValue($byOs[$os], $key, $child, $decoded);
+            }
+        }
+
+        return [$global, $byOs, $toDelete];
+    }
+
+    /**
+     * Parse a config_name into [os|null, legacyKey, childKey|null], or null if not a legacy port key.
+     *
+     * @return array{?string, string, ?string}|null
+     */
+    private function parseLegacyKey(string $name): ?array
+    {
+        if (str_starts_with($name, 'os.')) {
+            $parts = explode('.', $name, 3);
+            if (count($parts) < 3 || $parts[1] === '') {
+                return null;
+            }
+            [$_, $os, $rest] = $parts;
+            $allowed = self::OS_KEYS;
+            $arrayKeys = self::OS_ARRAY_KEYS;
+        } else {
+            $os = null;
+            $rest = $name;
+            $allowed = array_keys(self::V1_GLOBAL_DEFAULTS);
+            $arrayKeys = array_keys(array_filter(self::V1_GLOBAL_DEFAULTS, is_array(...)));
+        }
+
+        if (in_array($rest, $allowed, true)) {
+            return [$os, $rest, null];
+        }
+
+        if (str_contains($rest, '.')) {
+            [$key, $child] = explode('.', $rest, 2);
+            if ($child !== '' && in_array($key, $arrayKeys, true)) {
+                return [$os, $key, $child];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $target
+     */
+    private function assignConfigValue(array &$target, string $key, ?string $child, mixed $value): void
+    {
+        if ($child === null) {
+            $target[$key] = $value;
+
+            return;
+        }
+
+        if (! is_array($target[$key] ?? null)) {
+            $target[$key] = [];
+        }
+        $target[$key][$child] = $value;
+    }
+
+    /**
      * Evaluate legacy port keys in config.php so appends (`[]=`), replacements (`=`),
-     * and removals (`array_diff`) convert once into database settings.
+     * and removals (`array_diff` / `unset`) convert once into database settings.
      *
      * @param  array<string, mixed>  $global
      * @param  array<string, array<string, mixed>>  $byOs
@@ -165,10 +205,7 @@ return new class extends Migration
         }
 
         $seed = ['install_dir' => base_path()];
-        foreach (self::V1_GLOBAL_DEFAULTS as $key => $value) {
-            Arr::set($seed, $key, $value);
-        }
-        foreach ($global as $key => $value) {
+        foreach ([...self::V1_GLOBAL_DEFAULTS, ...$global] as $key => $value) {
             Arr::set($seed, $key, $value);
         }
 
@@ -177,12 +214,15 @@ return new class extends Migration
         $config['os'] = $osMap;
 
         (static function (array &$config, string $file): void {
-            @include $file;
+            try {
+                @include $file;
+            } catch (Throwable) {
+            }
         })($config, $file);
 
-        foreach (array_keys(self::V1_GLOBAL_DEFAULTS) as $key) {
+        foreach (self::V1_GLOBAL_DEFAULTS as $key => $default) {
             if (! Arr::has($config, $key)) {
-                if (in_array($key, self::GLOBAL_ARRAY_KEYS, true)) {
+                if (is_array($default)) {
                     $global[$key] = [];
                 }
             } elseif (Arr::get($config, $key) !== Arr::get($seed, $key)) {
@@ -190,28 +230,39 @@ return new class extends Migration
             }
         }
 
-        $osEntries = $config['os'] instanceof ArrayAccess ? $osMap->entries : (is_array($config['os'] ?? null) ? $config['os'] : []);
+        $osEntries = $config['os'] instanceof ArrayAccess
+            ? $osMap->data
+            : (is_array($config['os'] ?? null) ? $config['os'] : []);
 
         foreach ($osEntries as $os => $entry) {
-            $osName = (string) $os;
-            $osConfig = is_array($entry) ? $entry : (is_object($entry) && isset($entry->data) && is_array($entry->data) ? $entry->data : []);
+            $osConfig = is_array($entry)
+                ? $entry
+                : (is_object($entry) && isset($entry->data) && is_array($entry->data) ? $entry->data : []);
+            $this->mergeOsConfigPhp((string) $os, $osConfig, $byOs);
+        }
+    }
 
-            foreach (self::OS_KEYS as $key) {
-                if (! Arr::has($osConfig, $key)) {
+    /**
+     * @param  array<string, mixed>  $osConfig
+     * @param  array<string, array<string, mixed>>  $byOs
+     */
+    private function mergeOsConfigPhp(string $os, array $osConfig, array &$byOs): void
+    {
+        foreach (self::OS_KEYS as $key) {
+            if (! Arr::has($osConfig, $key)) {
+                continue;
+            }
+
+            $value = Arr::get($osConfig, $key);
+            if (is_array($value) && in_array(self::APPEND_SENTINEL, $value, true)) {
+                $appended = array_values(array_filter($value, fn ($item): bool => $item !== self::APPEND_SENTINEL));
+                if ($appended === []) {
                     continue;
                 }
-
-                $value = Arr::get($osConfig, $key);
-                if (is_array($value) && in_array(self::APPEND_SENTINEL, $value, true)) {
-                    $appended = array_values(array_filter($value, fn ($item): bool => $item !== self::APPEND_SENTINEL));
-                    if ($appended === []) {
-                        continue;
-                    }
-                    $osDefaults = $this->osV1Defaults($osName);
-                    $byOs[$osName][$key] = [...(array) ($osDefaults[$key] ?? []), ...$appended];
-                } elseif (! array_key_exists($key, $byOs[$osName] ?? []) || $value !== $byOs[$osName][$key]) {
-                    $byOs[$osName][$key] = $value;
-                }
+                $osDefaults = $this->osV1Defaults($os);
+                $byOs[$os][$key] = [...(array) ($osDefaults[$key] ?? []), ...$appended];
+            } elseif (! array_key_exists($key, $byOs[$os] ?? []) || $value !== $byOs[$os][$key]) {
+                $byOs[$os][$key] = $value;
             }
         }
     }
@@ -221,23 +272,43 @@ return new class extends Migration
      * so we can tell an append apart from a full replacement without preloading all OS YAMLs.
      *
      * @param  array<string, array<string, mixed>>  $dbByOs
-     * @return ArrayAccess<string, mixed>&object{entries: array<string, mixed>}
+     * @return ArrayAccess<string, mixed>&object{data: array<string, mixed>}
      */
     private function makeOsTracker(array $dbByOs): ArrayAccess
     {
-        $sentinel = self::APPEND_SENTINEL;
-        $arrayKeys = self::OS_ARRAY_KEYS;
+        $makeOsBag = fn (array $initial = []): ArrayAccess => $this->lazyMap(
+            $initial,
+            fn (string $key): array => in_array($key, self::OS_ARRAY_KEYS, true) ? [self::APPEND_SENTINEL] : [],
+        );
 
-        $makeBag = (static fn (array $initial = []): ArrayAccess => new class($initial, $sentinel, $arrayKeys) implements ArrayAccess
+        $entries = [];
+        foreach ($dbByOs as $os => $rows) {
+            $bagData = [];
+            foreach ($rows as $key => $value) {
+                Arr::set($bagData, $key, $value);
+            }
+            $entries[$os] = $makeOsBag($bagData);
+        }
+
+        return $this->lazyMap($entries, fn (): ArrayAccess => $makeOsBag());
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  Closure(string): mixed  $defaultFor
+     * @return ArrayAccess<string, mixed>&object{data: array<string, mixed>}
+     */
+    private function lazyMap(array $data, Closure $defaultFor): ArrayAccess
+    {
+        return new class($data, $defaultFor) implements ArrayAccess
         {
             /**
              * @param  array<string, mixed>  $data
-             * @param  list<string>  $arrayKeys
+             * @param  Closure(string): mixed  $defaultFor
              */
             public function __construct(
                 public array $data,
-                private readonly string $sentinel,
-                private readonly array $arrayKeys,
+                private readonly Closure $defaultFor,
             ) {}
 
             public function offsetExists(mixed $offset): bool
@@ -249,7 +320,7 @@ return new class extends Migration
             {
                 $key = (string) $offset;
                 if (! array_key_exists($key, $this->data)) {
-                    $this->data[$key] = in_array($key, $this->arrayKeys, true) ? [$this->sentinel] : [];
+                    $this->data[$key] = ($this->defaultFor)($key);
                 }
 
                 return $this->data[$key];
@@ -264,52 +335,6 @@ return new class extends Migration
             {
                 unset($this->data[(string) $offset]);
             }
-        });
-
-        $initialEntries = [];
-        foreach ($dbByOs as $os => $rows) {
-            $bagData = [];
-            foreach ($rows as $key => $value) {
-                Arr::set($bagData, $key, $value);
-            }
-            $initialEntries[$os] = $makeBag($bagData);
-        }
-
-        return new class($initialEntries, $makeBag) implements ArrayAccess
-        {
-            /**
-             * @param  array<string, mixed>  $entries
-             * @param  Closure(array<string, mixed>=): ArrayAccess<string, mixed>  $factory
-             */
-            public function __construct(
-                public array $entries,
-                private readonly Closure $factory,
-            ) {}
-
-            public function offsetExists(mixed $offset): bool
-            {
-                return array_key_exists((string) $offset, $this->entries);
-            }
-
-            public function &offsetGet(mixed $offset): mixed
-            {
-                $key = (string) $offset;
-                if (! array_key_exists($key, $this->entries)) {
-                    $this->entries[$key] = ($this->factory)();
-                }
-
-                return $this->entries[$key];
-            }
-
-            public function offsetSet(mixed $offset, mixed $value): void
-            {
-                $this->entries[(string) $offset] = $value;
-            }
-
-            public function offsetUnset(mixed $offset): void
-            {
-                unset($this->entries[(string) $offset]);
-            }
         };
     }
 
@@ -320,67 +345,78 @@ return new class extends Migration
      */
     private function osV1Defaults(string $os): array
     {
-        if (! array_key_exists($os, $this->osYamls)) {
-            $yamlPath = resource_path("definitions/os_detection/$os.yaml");
-            $ports = [];
-            if (is_file($yamlPath)) {
-                try {
-                    $parsed = Yaml::parseFile($yamlPath);
-                    if (is_array($parsed) && is_array($parsed['ports'] ?? null)) {
-                        $ports = $parsed['ports'];
-                    }
-                } catch (ParseException) {
-                    $ports = [];
-                }
-            }
-
-            $defaults = [];
-            $ifDescr = array_map(strval(...), (array) Arr::get($ports, 'exclude.ifDescr', []));
-            $substrings = array_values(array_filter($ifDescr, fn (string $v): bool => ! $this->isRegex($v)));
-            $regexes = array_values(array_filter($ifDescr, $this->isRegex(...)));
-            if ($substrings !== []) {
-                $defaults['bad_if'] = $substrings;
-            }
-            if ($regexes !== []) {
-                $defaults['bad_if_regexp'] = $regexes;
-            }
-            foreach ([
-                'exclude.ifName' => 'bad_ifname_regexp',
-                'exclude.ifAlias' => 'bad_ifalias_regexp',
-                'exclude.ifType' => 'bad_iftype',
-                'exclude.ifOperStatus' => 'bad_ifoperstatus',
-                'include.ifDescr' => 'good_if',
-                'ifXTable.broken_hardware' => 'bad_ifXEntry',
-            ] as $new => $old) {
-                if (Arr::has($ports, $new)) {
-                    $defaults[$old] = Arr::get($ports, $new);
-                }
-            }
-            if (Arr::has($ports, 'exclude.empty_ifDescr')) {
-                $defaults['empty_ifdescr'] = ! (bool) Arr::get($ports, 'exclude.empty_ifDescr');
-            }
-            if (Arr::has($ports, 'exclude.unmappable')) {
-                $defaults['ignore_unmapable_port'] = (bool) Arr::get($ports, 'exclude.unmappable');
-            }
-            if (Arr::has($ports, 'selected_polling')) {
-                $defaults['polling.selected_ports'] = (bool) Arr::get($ports, 'selected_polling');
-            }
-            if (Arr::has($ports, 'label.source')) {
-                $labelSource = Arr::get($ports, 'label.source');
-                $defaults['label_source'] = $labelSource;
-                if ($labelSource === 'ifName') {
-                    $defaults['ifname'] = true;
-                } elseif ($labelSource === 'ifAlias') {
-                    $defaults['ifalias'] = true;
-                } elseif ($labelSource === ['ifDescr', 'ifIndex']) {
-                    $defaults['ifindex'] = true;
-                }
-            }
-
-            $this->osYamls[$os] = $defaults;
+        if (array_key_exists($os, $this->osYamls)) {
+            return $this->osYamls[$os];
         }
 
-        return $this->osYamls[$os];
+        $tree = ['ports' => $this->readOsYamlPorts($os)];
+        $defaults = [];
+
+        $ifDescr = $this->toStringList(Arr::get($tree, 'ports.exclude.ifDescr', []));
+        $substrings = array_values(array_filter($ifDescr, fn (string $v): bool => ! $this->isRegex($v)));
+        $regexes = array_values(array_filter($ifDescr, $this->isRegex(...)));
+        if ($substrings !== []) {
+            $defaults['bad_if'] = $substrings;
+        }
+        if ($regexes !== []) {
+            $defaults['bad_if_regexp'] = $regexes;
+        }
+
+        foreach ([
+            ...self::REGEX_KEYS,
+            ...self::SUBSTRING_KEYS,
+            'good_if' => 'ports.include.ifDescr',
+            'bad_ifXEntry' => 'ports.ifXTable.broken_hardware',
+        ] as $old => $new) {
+            if (Arr::has($tree, $new)) {
+                $defaults[$old] = Arr::get($tree, $new);
+            }
+        }
+
+        foreach (self::BOOL_KEYS as $old => $new) {
+            if (Arr::has($tree, $new)) {
+                $defaults[$old] = (bool) Arr::get($tree, $new);
+            }
+        }
+
+        if (Arr::has($tree, 'ports.exclude.empty_ifDescr')) {
+            $defaults['empty_ifdescr'] = ! (bool) Arr::get($tree, 'ports.exclude.empty_ifDescr');
+        }
+
+        if (Arr::has($tree, 'ports.label.source')) {
+            $labelSource = Arr::get($tree, 'ports.label.source');
+            $defaults['label_source'] = $labelSource;
+            $legacyFlag = match ($labelSource) {
+                'ifName' => 'ifname',
+                'ifAlias' => 'ifalias',
+                ['ifDescr', 'ifIndex'] => 'ifindex',
+                default => null,
+            };
+            if ($legacyFlag !== null) {
+                $defaults[$legacyFlag] = true;
+            }
+        }
+
+        return $this->osYamls[$os] = $defaults;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readOsYamlPorts(string $os): array
+    {
+        $yamlPath = resource_path("definitions/os_detection/$os.yaml");
+        if (! is_file($yamlPath)) {
+            return [];
+        }
+
+        try {
+            $parsed = Yaml::parseFile($yamlPath);
+        } catch (ParseException) {
+            return [];
+        }
+
+        return is_array($parsed) && is_array($parsed['ports'] ?? null) ? $parsed['ports'] : [];
     }
 
     /**
@@ -390,8 +426,8 @@ return new class extends Migration
     private function migrateScope(array $rows, string $prefix, array $v1Defaults, bool $isOs = false): void
     {
         if (array_key_exists('bad_if', $rows) || array_key_exists('bad_if_regexp', $rows)) {
-            $defaultSubstrings = array_map(strval(...), (array) ($v1Defaults['bad_if'] ?? []));
-            $defaultRegexes = array_map(strval(...), (array) ($v1Defaults['bad_if_regexp'] ?? []));
+            $defaultSubstrings = $this->toStringList($v1Defaults['bad_if'] ?? []);
+            $defaultRegexes = $this->toStringList($v1Defaults['bad_if_regexp'] ?? []);
             $default = array_values(array_unique([...$defaultSubstrings, ...$defaultRegexes]));
 
             $substrings = array_key_exists('bad_if', $rows) ? $this->convertSubstrings($rows['bad_if']) : $defaultSubstrings;
@@ -400,28 +436,20 @@ return new class extends Migration
             $this->writeIfChanged("{$prefix}ports.exclude.ifDescr", array_values(array_unique([...$substrings, ...$regexes])), $default);
         }
 
-        foreach ([
-            'bad_ifname_regexp' => 'ports.exclude.ifName',
-            'bad_ifalias_regexp' => 'ports.exclude.ifAlias',
-        ] as $old => $new) {
+        foreach (self::REGEX_KEYS as $old => $new) {
             if (array_key_exists($old, $rows)) {
-                $default = array_map(strval(...), (array) ($v1Defaults[$old] ?? []));
-                $this->writeIfChanged("$prefix$new", $this->convertRegexes($rows[$old]), $default);
+                $this->writeIfChanged("$prefix$new", $this->convertRegexes($rows[$old]), $this->toStringList($v1Defaults[$old] ?? []));
             }
         }
 
-        foreach ([
-            'bad_iftype' => 'ports.exclude.ifType',
-            'bad_ifoperstatus' => 'ports.exclude.ifOperStatus',
-        ] as $old => $new) {
+        foreach (self::SUBSTRING_KEYS as $old => $new) {
             if (array_key_exists($old, $rows)) {
-                $default = array_map(strval(...), (array) ($v1Defaults[$old] ?? []));
-                $this->writeIfChanged("$prefix$new", $this->convertSubstrings($rows[$old]), $default);
+                $this->writeIfChanged("$prefix$new", $this->convertSubstrings($rows[$old]), $this->toStringList($v1Defaults[$old] ?? []));
             }
         }
 
         if (array_key_exists('good_if', $rows)) {
-            $default = array_key_exists('good_if', $v1Defaults) ? array_map(strval(...), (array) $v1Defaults['good_if']) : null;
+            $default = array_key_exists('good_if', $v1Defaults) ? $this->toStringList($v1Defaults['good_if']) : null;
             $this->writeIfChanged("{$prefix}ports.include.ifDescr", $this->convertSubstrings($rows['good_if']), $default);
         }
 
@@ -430,63 +458,83 @@ return new class extends Migration
             $this->writeIfChanged("{$prefix}ports.exclude.empty_ifDescr", ! (bool) $rows['empty_ifdescr'], $default);
         }
 
-        if (array_key_exists('ignore_unmapable_port', $rows)) {
-            $default = array_key_exists('ignore_unmapable_port', $v1Defaults) ? (bool) $v1Defaults['ignore_unmapable_port'] : null;
-            $this->writeIfChanged("{$prefix}ports.exclude.unmappable", (bool) $rows['ignore_unmapable_port'], $default);
-        }
-
-        if (array_key_exists('polling.selected_ports', $rows)) {
-            $default = array_key_exists('polling.selected_ports', $v1Defaults) ? (bool) $v1Defaults['polling.selected_ports'] : null;
-            $this->writeIfChanged("{$prefix}ports.selected_polling", (bool) $rows['polling.selected_ports'], $default);
+        foreach (self::BOOL_KEYS as $old => $new) {
+            if (array_key_exists($old, $rows)) {
+                $default = array_key_exists($old, $v1Defaults) ? (bool) $v1Defaults[$old] : null;
+                $this->writeIfChanged("$prefix$new", (bool) $rows[$old], $default);
+            }
         }
 
         if ($isOs) {
-            if (array_key_exists('bad_ifXEntry', $rows)) {
-                $default = array_map(strval(...), (array) ($v1Defaults['bad_ifXEntry'] ?? []));
-                $value = array_values(array_unique(array_map(strval(...), (array) $rows['bad_ifXEntry'])));
-                $this->writeIfChanged("{$prefix}ports.ifXTable.broken_hardware", $value, $default);
+            $this->migrateOsSettings($rows, $prefix, $v1Defaults);
+        } else {
+            $this->migrateGlobalSettings($rows, $v1Defaults);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $rows
+     * @param  array<string, mixed>  $v1Defaults
+     */
+    private function migrateOsSettings(array $rows, string $prefix, array $v1Defaults): void
+    {
+        if (array_key_exists('bad_ifXEntry', $rows)) {
+            $value = array_values(array_unique($this->toStringList($rows['bad_ifXEntry'])));
+            $this->writeIfChanged("{$prefix}ports.ifXTable.broken_hardware", $value, $this->toStringList($v1Defaults['bad_ifXEntry'] ?? []));
+        }
+
+        if (array_key_exists('ifname', $rows) || array_key_exists('ifalias', $rows) || array_key_exists('ifindex', $rows)) {
+            $this->writeIfChanged(
+                "{$prefix}ports.label.source",
+                $this->resolveLabelSource($rows, $v1Defaults),
+                $v1Defaults['label_source'] ?? 'ifDescr',
+            );
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $rows
+     * @param  array<string, mixed>  $v1Defaults
+     */
+    private function migrateGlobalSettings(array $rows, array $v1Defaults): void
+    {
+        $map = [
+            'rrdtool_tune' => ['ports.rrd_tune', boolval(...)],
+            'default_port_group' => ['ports.default_group', intval(...)],
+            'port_descr_parser' => ['ports.description_parser', strval(...)],
+            'rewrite_if' => ['ports.label.rewrite', fn (mixed $v): array => (array) $v],
+            'rewrite_if_regexp' => ['ports.label.rewrite_regexp', fn (mixed $v): array => (array) $v],
+        ];
+
+        foreach ($map as $old => [$new, $cast]) {
+            if (array_key_exists($old, $rows)) {
+                $this->writeIfChanged($new, $cast($rows[$old]), $v1Defaults[$old]);
             }
+        }
+    }
 
-            if (array_key_exists('ifname', $rows) || array_key_exists('ifalias', $rows) || array_key_exists('ifindex', $rows)) {
-                $ifname = array_key_exists('ifname', $rows) ? (bool) $rows['ifname'] : (bool) ($v1Defaults['ifname'] ?? false);
-                $ifalias = array_key_exists('ifalias', $rows) ? (bool) $rows['ifalias'] : (bool) ($v1Defaults['ifalias'] ?? false);
-                $ifindex = array_key_exists('ifindex', $rows) ? (bool) $rows['ifindex'] : (bool) ($v1Defaults['ifindex'] ?? false);
+    /**
+     * @param  array<string, mixed>  $rows
+     * @param  array<string, mixed>  $v1Defaults
+     * @return string|list<string>
+     */
+    private function resolveLabelSource(array $rows, array $v1Defaults): string|array
+    {
+        $enabled = fn (string $key): bool => array_key_exists($key, $rows)
+            ? (bool) $rows[$key]
+            : (bool) ($v1Defaults[$key] ?? false);
 
-                if ($ifname) {
-                    $source = 'ifName';
-                } elseif ($ifalias) {
-                    $source = 'ifAlias';
-                } elseif ($ifindex) {
-                    $source = ['ifDescr', 'ifIndex'];
-                } else {
-                    $source = 'ifDescr';
-                }
-
-                $this->writeIfChanged("{$prefix}ports.label.source", $source, $v1Defaults['label_source'] ?? 'ifDescr');
-            }
-
-            return;
+        if ($enabled('ifname')) {
+            return 'ifName';
+        }
+        if ($enabled('ifalias')) {
+            return 'ifAlias';
+        }
+        if ($enabled('ifindex')) {
+            return ['ifDescr', 'ifIndex'];
         }
 
-        if (array_key_exists('rrdtool_tune', $rows)) {
-            $this->writeIfChanged('ports.rrd_tune', (bool) $rows['rrdtool_tune'], $v1Defaults['rrdtool_tune']);
-        }
-
-        if (array_key_exists('default_port_group', $rows)) {
-            $this->writeIfChanged('ports.default_group', (int) $rows['default_port_group'], $v1Defaults['default_port_group']);
-        }
-
-        if (array_key_exists('port_descr_parser', $rows)) {
-            $this->writeIfChanged('ports.description_parser', (string) $rows['port_descr_parser'], $v1Defaults['port_descr_parser']);
-        }
-
-        if (array_key_exists('rewrite_if', $rows)) {
-            $this->writeIfChanged('ports.label.rewrite', (array) $rows['rewrite_if'], $v1Defaults['rewrite_if']);
-        }
-
-        if (array_key_exists('rewrite_if_regexp', $rows)) {
-            $this->writeIfChanged('ports.label.rewrite_regexp', (array) $rows['rewrite_if_regexp'], $v1Defaults['rewrite_if_regexp']);
-        }
+        return 'ifDescr';
     }
 
     private function writeIfChanged(string $setting, mixed $value, mixed $default): void
@@ -512,11 +560,19 @@ return new class extends Migration
     /**
      * @return list<string>
      */
+    private function toStringList(mixed $values): array
+    {
+        return array_values(array_map(strval(...), (array) $values));
+    }
+
+    /**
+     * @return list<string>
+     */
     private function convertSubstrings(mixed $values): array
     {
         return array_values(array_unique(array_map(
-            fn ($v): string => $this->escapeRegexLookalike((string) $v),
-            (array) $values
+            $this->escapeRegexLookalike(...),
+            $this->toStringList($values),
         )));
     }
 
@@ -526,8 +582,8 @@ return new class extends Migration
     private function convertRegexes(mixed $values): array
     {
         return array_values(array_unique(array_map(
-            fn ($v): string => $this->normalizeRegex((string) $v),
-            (array) $values
+            $this->normalizeRegex(...),
+            $this->toStringList($values),
         )));
     }
 

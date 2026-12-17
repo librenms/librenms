@@ -29,8 +29,6 @@ class CheckDeprecatedOsDefinitions implements Validation
         'ifXmcbc' => null,
     ];
 
-    private const string PREFILTER_PATTERN = '/^(?:bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|ifXmcbc|polling|ifname|ifalias|ifindex):/m';
-
     private readonly string $directory;
 
     /** @var array<string, list<string>>|null file path => offending keys */
@@ -55,17 +53,17 @@ class CheckDeprecatedOsDefinitions implements Validation
             array_push($keys, ...$fileKeys);
         }
 
-        $fixes = [trans('validation.validations.configuration.CheckDeprecatedOsDefinitions.fix')];
+        $fixes = [$this->trans('fix')];
         foreach (array_unique($keys) as $key) {
             $replacement = self::REMOVED_KEYS[$key] ?? null;
             $fixes[] = $replacement !== null
-                ? '  ' . trans('validation.validations.configuration.CheckDeprecatedOsDefinitions.replace', ['old' => $key, 'new' => $replacement])
-                : '  ' . trans('validation.validations.configuration.CheckDeprecatedOsDefinitions.remove', ['old' => $key]);
+                ? '  ' . $this->trans('replace', ['old' => $key, 'new' => $replacement])
+                : '  ' . $this->trans('remove', ['old' => $key]);
         }
 
-        return ValidationResult::fail(trans('validation.validations.configuration.CheckDeprecatedOsDefinitions.fail'))
+        return ValidationResult::fail($this->trans('fail'))
             ->setFix($fixes)
-            ->setList(trans('validation.validations.configuration.CheckDeprecatedOsDefinitions.list'), $items);
+            ->setList($this->trans('list'), $items);
     }
 
     /**
@@ -85,10 +83,11 @@ class CheckDeprecatedOsDefinitions implements Validation
             return $this->found;
         }
 
+        $prefilter = $this->prefilterPattern();
         $found = [];
         foreach (glob("$this->directory/*.yaml") ?: [] as $file) {
             $contents = file_get_contents($file);
-            if ($contents === false || ! preg_match(self::PREFILTER_PATTERN, $contents)) {
+            if ($contents === false || ! preg_match($prefilter, $contents)) {
                 continue;
             }
 
@@ -113,5 +112,23 @@ class CheckDeprecatedOsDefinitions implements Validation
         }
 
         return $this->found = $found;
+    }
+
+    private function prefilterPattern(): string
+    {
+        $topLevelKeys = array_unique(array_map(
+            fn (string $key): string => explode('.', $key, 2)[0],
+            array_keys(self::REMOVED_KEYS),
+        ));
+
+        return '/^(?:' . implode('|', array_map(fn (string $key): string => preg_quote($key, '/'), $topLevelKeys)) . '):/m';
+    }
+
+    /**
+     * @param  array<string, string>  $replace
+     */
+    private function trans(string $key, array $replace = []): string
+    {
+        return trans("validation.validations.configuration.CheckDeprecatedOsDefinitions.$key", $replace);
     }
 }
