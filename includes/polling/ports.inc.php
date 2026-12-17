@@ -4,6 +4,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Ports\PortFilter;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Debug;
 use LibreNMS\Util\Mac;
@@ -205,6 +206,7 @@ $ports = $ports_mapped['ports'];
 
 $fetched_data_string = 'Fetched data ';
 $port_stats = [];
+$port_filter = new PortFilter($device['os'] ?? null);
 
 if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=') && version_compare($device['version'], '11.7', '<'))) {
     require 'ports/f5.inc.php';
@@ -242,7 +244,7 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
             $ifIndex = $port['ifIndex'];
             $port_stats[$ifIndex]['ifType'] = $port['ifType']; // we keep it as it is not included in $base_oids
 
-            if (is_port_valid($port, $device)) {
+            if ($port_filter->accepts($port)) {
                 if (! $walk_base) {
                     // we didn't walk,so snmpget the base oids
                     $base_oids = implode(".$ifIndex ", $table_base_oids) . ".$ifIndex";
@@ -380,7 +382,7 @@ foreach ($port_stats as $ifIndex => $port) {
     // Get port_id according to port_association_mode used for this device
     $port_id = get_port_id($ports_mapped, $port, $port_association_mode);
 
-    if (is_port_valid($port, $device)) {
+    if ($port_filter->accepts($port)) {
         d_echo(' valid');
 
         // Port newly discovered?
@@ -406,7 +408,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * can be legally set to 0, which would yield True when checking if the
              * value is empty().
              */
-            if ((bool) LibrenmsConfig::getOsSetting($device['os'], 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false)) && in_array($port[$port_association_mode], ['', null])) {
+            if ($port_filter->excludeUnmappable && in_array($port[$port_association_mode], ['', null])) {
                 continue;
             }
 

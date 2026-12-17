@@ -55,7 +55,7 @@ final class PortFilterTest extends TestCase
         $this->assertFalse(is_port_valid(['ifDescr' => 'eth0', 'ifOperStatus' => 'notPresent'], $device));
         $this->assertTrue(is_port_valid(['ifDescr' => 'eth0', 'ifOperStatus' => 'NOTPRESENT'], $device));
 
-        // Port model instance behaves identically to v1 array
+        // Port model instance behaves identically to port attribute array
         $filter = new PortFilter('generic');
         $this->assertFalse($filter->accepts(new Port(['ifDescr' => 'OS-BAD-1'])));
         $this->assertTrue($filter->accepts(new Port(['ifDescr' => 'global-bad os-keep'])));

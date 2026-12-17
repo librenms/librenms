@@ -189,4 +189,22 @@ final class TestConfigCommands extends InMemoryDbTestCase
         $this->artisan('config:set', ['setting' => 'device_types.my_type', 'value' => '["invalid"]'])
             ->assertExitCode(2);
     }
+
+    public function testDeprecatedOsSettingCanBeRemovedFromDatabase(): void
+    {
+        LibrenmsConfig::persist('os.ios.bad_if', ['legacy']);
+
+        try {
+            // Setting a deprecated OS key is rejected by os_schema.json
+            $this->artisan('config:set', ['setting' => 'os.ios.bad_if', 'value' => '["foo"]'])
+                ->assertExitCode(2);
+
+            // Unsetting an existing leftover legacy DB key is allowed
+            $this->artisan('config:set', ['setting' => 'os.ios.bad_if'])
+                ->expectsQuestion(trans('commands.config:set.confirm', ['setting' => 'os.ios.bad_if']), true)
+                ->assertExitCode(0);
+        } finally {
+            LibrenmsConfig::forget('os.ios.bad_if');
+        }
+    }
 }

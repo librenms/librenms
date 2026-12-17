@@ -4,6 +4,7 @@ namespace LibreNMS\Ports;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Port;
+use Illuminate\Support\Facades\Log;
 
 final readonly class PortFilter
 {
@@ -49,14 +50,30 @@ final readonly class PortFilter
         $attributes = $port instanceof Port ? $port->getAttributes() : $port;
         if ((string) ($attributes['ifDescr'] ?? '') === '') {
             if ((string) ($attributes['ifAlias'] ?? '') === '' && (string) ($attributes['ifName'] ?? '') === '') {
+                Log::debug('ignored: empty ifDescr, ifAlias and ifName');
+
                 return false;
             }
             if ($this->excludeEmptyDescription) {
+                Log::debug('ignored: empty ifDescr');
+
                 return false;
             }
         }
 
-        return self::matches($this->included, $attributes) || ! self::matches($this->excluded, $attributes);
+        if (self::firstMatch($this->included, $attributes) !== null) {
+            return true;
+        }
+
+        $excluded = self::firstMatch($this->excluded, $attributes);
+        if ($excluded !== null) {
+            [$field, $pattern] = $excluded;
+            Log::debug("ignored by $field: " . ($attributes[$field] ?? '') . " (matched: $pattern)");
+
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -88,17 +105,18 @@ final readonly class PortFilter
     /**
      * @param  array<string, list<string>>  $patterns
      * @param  array<string, mixed>  $port
+     * @return array{string, string}|null
      */
-    private static function matches(array $patterns, array $port): bool
+    private static function firstMatch(array $patterns, array $port): ?array
     {
         foreach ($patterns as $field => $fieldPatterns) {
             foreach ($fieldPatterns as $pattern) {
                 if (preg_match($pattern, (string) ($port[$field] ?? ''))) {
-                    return true;
+                    return [$field, $pattern];
                 }
             }
         }
 
-        return false;
+        return null;
     }
 }

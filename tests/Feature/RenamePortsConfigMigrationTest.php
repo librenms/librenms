@@ -298,19 +298,26 @@ PHP);
         $this->assertNotContains('mpls', $ifType);
     }
 
-    public function testLegacyDottedChildRowsAndConfigPhpUnset(): void
+    public function testLegacyDottedChildRowsOverlayDefaultsAndConfigPhpUnset(): void
     {
-        $this->insertConfig('bad_if.0', 'legacy-a');
-        $this->insertConfig('bad_if.1', 'legacy-b');
+        $this->insertConfig('bad_if.3', 'legacy-slot');
         $this->insertConfig('rewrite_if.cpu', 'Mgmt');
-        $this->insertConfig('os.ios.bad_if.0', 'vlan-old');
+        $this->insertConfig('rewrite_if_regexp./^eth/', 'LAN');
+        $this->insertConfig('os.ibos.bad_if.0', 'custom-first');
 
         $this->runMigration();
 
-        $this->assertConfigSame('ports.exclude.ifDescr', ['legacy-a', 'legacy-b', '/^ng[0-9]+$/', '/^sl[0-9]/']);
+        $ifDescr = $this->readConfig('ports.exclude.ifDescr');
+        $this->assertContains('voip-null', $ifDescr);
+        $this->assertContains('legacy-slot', $ifDescr);
+        $this->assertNotContains('eobc', $ifDescr);
+        $this->assertContains('irtual', $ifDescr);
+        $this->assertContains('/^ng[0-9]+$/', $ifDescr);
+
         $this->assertConfigSame('ports.label.rewrite', ['cpu' => 'Mgmt']);
-        $this->assertConfigSame('os.ios.ports.exclude.ifDescr', ['vlan-old']);
-        foreach (['bad_if.0', 'bad_if.1', 'rewrite_if.cpu', 'os.ios.bad_if.0'] as $old) {
+        $this->assertConfigSame('ports.label.rewrite_regexp', ['/^cpu interface/' => 'Mgmt', '/^eth/' => 'LAN']);
+        $this->assertConfigSame('os.ibos.ports.exclude.ifDescr', ['custom-first', 'Lo0', 'Null0', 'system0']);
+        foreach (['bad_if.3', 'rewrite_if.cpu', 'rewrite_if_regexp./^eth/', 'os.ibos.bad_if.0'] as $old) {
             $this->assertConfigMissing($old);
         }
 
@@ -321,6 +328,36 @@ PHP);
         $this->runMigration();
 
         $this->assertConfigSame('ports.exclude.ifDescr', ['/^ng[0-9]+$/', '/^sl[0-9]/']);
+    }
+
+    public function testConfigPhpOsDefaultReadsDiffsAndUnsets(): void
+    {
+        $this->writeConfigPhp(<<<'PHP'
+<?php
+$config['os']['ios']['bad_ifXEntry'] = array_diff($config['os']['ios']['bad_ifXEntry'], ['cisco1941']);
+$config['os']['ibos']['bad_if'] = array_merge($config['os']['ibos']['bad_if'] ?? [], ['custom-if']);
+unset($config['os']['ciscosb']['bad_ifXEntry'][0]);
+if (isset($config['os']['axos']['empty_ifdescr'])) {
+    // read-only check must not write a DB row
+}
+PHP);
+
+        $this->runMigration();
+
+        $this->assertConfigSame('os.ios.ports.ifXTable.broken_hardware', ['cisco886Va', 'cisco2811']);
+        $this->assertConfigSame('os.ibos.ports.exclude.ifDescr', ['downstream0', 'Lo0', 'Null0', 'system0', 'custom-if']);
+        $ciscosb = $this->readConfig('os.ciscosb.ports.ifXTable.broken_hardware');
+        $this->assertNotContains('SF300-24', $ciscosb);
+        $this->assertContains('SF300-24P', $ciscosb);
+        $this->assertConfigMissing('os.axos.ports.exclude.empty_ifDescr');
+
+        // unset($config['os']['ios']['bad_ifXEntry']) clears OS defaults to []
+        DB::table('config')->delete();
+        $this->writeConfigPhp("<?php\nunset(\$config['os']['ios']['bad_ifXEntry']);\n");
+
+        $this->runMigration();
+
+        $this->assertConfigSame('os.ios.ports.ifXTable.broken_hardware', []);
     }
 
     private function writeConfigPhp(string $php): void
