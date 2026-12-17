@@ -139,8 +139,9 @@ class CveMatcher
     /**
      * A vulnerable cpeMatch for this part and product, or null when it cannot
      * affect any release of $version. NVD lists every affected release as an
-     * exact criterion, so most are for other versions. The criteria string is
-     * cpe:2.3:part:vendor:product:version:update:...
+     * exact criterion, so most are for other versions. A version of '-' (CPE NA)
+     * names no version, so without bounds it affects none. The criteria string
+     * is cpe:2.3:part:vendor:product:version:update:...
      *
      * @param  array<string, mixed>  $cpeMatch
      */
@@ -153,13 +154,15 @@ class CveMatcher
             return null;
         }
 
-        $exact = self::unescape($criteria[5]);
-        if (in_array($exact, ['*', '-'], true)) {
-            $exact = null;
-        }
+        $criteriaVersion = self::unescape($criteria[5]);
+        $exact = in_array($criteriaVersion, ['*', '-'], true) ? null : $criteriaVersion;
         $bounds = [];
         foreach (['versionStartIncluding', 'versionStartExcluding', 'versionEndIncluding', 'versionEndExcluding'] as $key) {
             $bounds[$key] = isset($cpeMatch[$key]) ? self::unescape((string) $cpeMatch[$key]) : null;
+        }
+
+        if ($criteriaVersion === '-' && array_filter($bounds, is_string(...)) === []) {
+            return null;
         }
 
         if (! self::comparable($version, [$exact, ...$bounds])) {

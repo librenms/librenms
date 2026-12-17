@@ -101,6 +101,13 @@ class CveMatcherTest extends TestCase
         $this->assertSame([], $result);
     }
 
+    public function testNotApplicableVersionWithoutBoundsMatchesNothing(): void
+    {
+        $response = $this->response([], 9.8, criteriaVersion: '-');
+
+        $this->assertSame([], $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.1'));
+    }
+
     public function testWrongProductIsIgnored(): void
     {
         // The NVD entry is for nx-os, but we asked about ios.
