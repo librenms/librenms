@@ -149,6 +149,46 @@ result with `php artisan route:list --path=api/v1`.
 - Included resources are authorized with their own policy, so a relationship
   never shows a record its own endpoint would refuse.
 
+## Writes
+
+Create, update and delete follow JSON:API: `POST` to the collection returns `201`
+with a `Location` header and the new resource, `PATCH` returns `200` with the
+updated resource, `DELETE` returns `204`. Request bodies use the same attribute and
+relationship names as responses.
+
+A write request extends `App\Http\Requests\Api\V1\JsonApiWriteRequest`. It names the
+resource, gives validation rules by attribute name, and lists the to-many
+relationships a client may replace:
+
+```php
+protected function resource(): string
+{
+    return MaintenanceScheduleResource::class;
+}
+
+protected function attributeRules(): array
+{
+    return ['title' => ['required', 'string', 'max:255']];
+}
+
+protected function writableRelationships(): array
+{
+    return ['devices', 'deviceGroups', 'locations'];
+}
+```
+
+- An update is checked as the record will be after it: attributes the document
+  leaves out keep their current values, so `required` rules work for both create
+  and update. A relationship that is sent replaces the current one, one left out
+  is unchanged.
+- Attributes listed in `readOnlyAttributes()` are ignored, so a fetched resource can
+  be changed and sent back. Other unknown attributes are a `422`.
+- Related ids must name records the user may view.
+- Validation errors are `422` with a pointer such as `/data/attributes/title`. A
+  document for another type, or another id than the URL, is a `409`. Client
+  generated ids are not supported (`403`).
+- Defaults and save logic belong on the model, so the web UI and the API share them.
+
 ## Metrics
 
 Resources hold current state only. Time series, counters and rates are not

@@ -22,7 +22,10 @@ class MaintenanceScheduleResource extends JsonApiResource
         'lapsed' => AlertScheduleStatus::LAPSED,
     ];
 
-    private const array DAYS = [
+    /**
+     * Day names by the model's day abbreviations, in ISO order (Monday is day 1).
+     */
+    public const array DAYS = [
         'Mo' => 'monday',
         'Tu' => 'tuesday',
         'We' => 'wednesday',
@@ -42,15 +45,10 @@ class MaintenanceScheduleResource extends JsonApiResource
      */
     public function fields(): array
     {
-        $behaviors = [];
-        foreach (MaintenanceBehavior::cases() as $behavior) {
-            $behaviors[lcfirst($behavior->name)] = $behavior->value;
-        }
-
         return [
             Field::attribute('title', 'title')->sortable()->filterable(),
             Field::attribute('notes', 'notes'),
-            Field::named('behavior', 'behavior', $behaviors)->filterable(),
+            Field::named('behavior', 'behavior', self::behaviors())->filterable(),
             // status is computed by the model, its filter is AlertSchedule::filterStatus()
             Field::named('status', 'status', self::STATUSES)->filterable(),
             Field::boolean('isRecurring', 'recurring')->filterable(),
@@ -65,6 +63,21 @@ class MaintenanceScheduleResource extends JsonApiResource
             Field::computed('recurringEndTime', fn (): ?string => $this->recurring ? $this->end_recurring_hr : null),
             Field::computed('timezone', fn (): string => config('app.timezone')),
         ];
+    }
+
+    /**
+     * Behavior values by name, such as skipAlerts.
+     *
+     * @return array<string, int>
+     */
+    public static function behaviors(): array
+    {
+        $behaviors = [];
+        foreach (MaintenanceBehavior::cases() as $behavior) {
+            $behaviors[lcfirst($behavior->name)] = $behavior->value;
+        }
+
+        return $behaviors;
     }
 
     /**

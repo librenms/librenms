@@ -43,4 +43,7 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     });
 
     Route::jsonApiResource('maintenance-schedules', V1\MaintenanceScheduleController::class, MaintenanceScheduleResource::class);
+    Route::post('maintenance-schedules', [V1\MaintenanceScheduleController::class, 'store'])->name('maintenance-schedules.store');
+    Route::patch('maintenance-schedules/{maintenanceSchedule}', [V1\MaintenanceScheduleController::class, 'update'])->name('maintenance-schedules.update');
+    Route::delete('maintenance-schedules/{maintenanceSchedule}', [V1\MaintenanceScheduleController::class, 'destroy'])->name('maintenance-schedules.destroy');
 });

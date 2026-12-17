@@ -750,6 +750,49 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      tags: [Maintenance]
+      operationId: createMaintenanceSchedule
+      summary: Create a maintenance schedule
+      description: |
+        Creates a maintenance window. Requires the alert schedule create permission.
+        `title` and `startAt` are required, and `endAt` for a one-time schedule.
+        A recurring schedule also needs `recurringStartTime` and `recurringEndTime`,
+        and runs every day when `recurringDays` is left out. The schedule needs at
+        least one device, device group, or location the token's user can view.
+        `behavior` defaults to the configured default behavior.
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema: { $ref: '#/components/schemas/MaintenanceScheduleCreateDocument' }
+            example:
+              data:
+                type: maintenance-schedules
+                attributes:
+                  title: Fibre works
+                  behavior: muteAlerts
+                  startAt: '2026-06-20T01:00:00Z'
+                  endAt: '2026-06-20T05:00:00Z'
+                relationships:
+                  devices:
+                    data: [{ type: devices, id: '12' }]
+      responses:
+        '201':
+          description: The created maintenance schedule. The Location header links to it.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /maintenance-schedules/{maintenanceSchedule}:
     parameters:
       - $ref: '#/components/parameters/MaintenanceScheduleId'
@@ -766,6 +809,54 @@ paths:
             application/vnd.api+json:
               schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    patch:
+      tags: [Maintenance]
+      operationId: updateMaintenanceSchedule
+      summary: Update a maintenance schedule
+      description: |
+        Changes the attributes and relationships in the document, the rest keep their
+        current values. A relationship that is sent replaces the current one. Read only
+        attributes (`status`, `timezone`) are ignored, so a fetched schedule can be sent
+        back. Set `endAt` to now to end a schedule early. Requires the alert schedule
+        update permission.
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema: { $ref: '#/components/schemas/MaintenanceScheduleUpdateDocument' }
+            example:
+              data:
+                type: maintenance-schedules
+                id: '1'
+                attributes:
+                  endAt: '2026-06-20T03:00:00Z'
+      responses:
+        '200':
+          description: The updated maintenance schedule.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/MaintenanceScheduleDocument' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      tags: [Maintenance]
+      operationId: deleteMaintenanceSchedule
+      summary: Delete a maintenance schedule
+      description: Requires the alert schedule delete permission.
+      responses:
+        '204':
+          description: The maintenance schedule was deleted.
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -1115,6 +1206,24 @@ components:
     Unavailable:
       description: A required service is unavailable.
       content: *errorContent
+    Conflict:
+      description: The document's type, or its id, doesn't match the endpoint.
+      content: *errorContent
+    UnsupportedMediaType:
+      description: The request body doesn't use the JSON:API media type.
+      content: *errorContent
+    UnprocessableContent:
+      description: The request document is invalid. See `errors[].source.pointer`.
+      content:
+        application/vnd.api+json:
+          schema: { $ref: '#/components/schemas/ErrorDocument' }
+          example:
+            jsonapi: { version: '1.1' }
+            errors:
+              - status: '422'
+                title: Unprocessable Content
+                detail: The data.attributes.title field is required.
+                source: { pointer: /data/attributes/title }
   schemas:
     JsonApiVersion:
       type: object
@@ -1463,6 +1572,66 @@ components:
     MaintenanceScheduleStatus:
       type: [string, 'null']
       enum: [scheduled, active, lapsed, null]
+    MaintenanceScheduleCreateDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, attributes]
+          properties:
+            type: { type: string, const: maintenance-schedules }
+            attributes: { $ref: '#/components/schemas/MaintenanceScheduleWriteAttributes' }
+            relationships: { $ref: '#/components/schemas/MaintenanceScheduleWriteRelationships' }
+    MaintenanceScheduleUpdateDocument:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [type, id]
+          properties:
+            type: { type: string, const: maintenance-schedules }
+            id: { $ref: '#/components/schemas/ResourceId' }
+            attributes: { $ref: '#/components/schemas/MaintenanceScheduleWriteAttributes' }
+            relationships: { $ref: '#/components/schemas/MaintenanceScheduleWriteRelationships' }
+    MaintenanceScheduleWriteAttributes:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        notes: { type: [string, 'null'] }
+        behavior: { type: string, enum: [skipAlerts, muteAlerts, runAlerts] }
+        isRecurring: { type: boolean }
+        startAt: { type: string, description: 'ISO 8601 date time. A recurring schedule may send a date (YYYY-MM-DD), only its date is used. Without an offset, in timezone.' }
+        endAt: { type: [string, 'null'], description: 'ISO 8601 date time, after startAt. A recurring schedule may send a date, or null for no end date.' }
+        recurringDays:
+          type: [array, 'null']
+          description: Days a recurring schedule is active. Null or empty means every day.
+          items:
+            type: string
+            enum: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+        recurringStartTime: { type: [string, 'null'], pattern: '^[0-2][0-9]:[0-5][0-9]$' }
+        recurringEndTime: { type: [string, 'null'], pattern: '^[0-2][0-9]:[0-5][0-9]$' }
+        status: { description: 'Read only, ignored.' }
+        timezone: { description: 'Read only, ignored.' }
+    MaintenanceScheduleWriteRelationships:
+      type: object
+      properties:
+        devices: { $ref: '#/components/schemas/ToManyRelationshipData' }
+        deviceGroups: { $ref: '#/components/schemas/ToManyRelationshipData' }
+        locations: { $ref: '#/components/schemas/ToManyRelationshipData' }
+    ToManyRelationshipData:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [type, id]
+            properties:
+              type: { type: string }
+              id: { $ref: '#/components/schemas/ResourceId' }
     InterfaceStatus:
       type: [string, 'null']
       enum: [up, down, testing, unknown, dormant, notPresent, lowerLayerDown, null]
