@@ -122,7 +122,7 @@ class RoutesTablesController extends TableController
         return $query;
     }
 
-    public function sort(Request $request, Builder $query): Builder
+    protected function sort(Request $request, Builder $query): Builder
     {
         $sort = $request->input('sort');
         if (isset($sort['inetCidrRouteIfIndex'])) {

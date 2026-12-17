@@ -41,7 +41,7 @@ use LibreNMS\Util\Mac;
  */
 class PortStpController extends TableController
 {
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             'device_id' => 'int',
