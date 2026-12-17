@@ -161,8 +161,8 @@ final class SubnetLookupTest extends SearchTestCase
         $this->assertNull($gateways[0]->port);
 
         $html = $this->results(['q' => '10.79.1.50'])->json('html');
-        $this->assertStringContainsString(__('search.host.gateway'), $html);
-        $this->assertStringContainsString('10.79.1.1', $html);
+        $this->assertStringContainsString(__('search.host.gateway'), (string) $html);
+        $this->assertStringContainsString('10.79.1.1', (string) $html);
     }
 
     public function testMonitoredGatewayShowsItsInterfaceOnce(): void
@@ -213,8 +213,8 @@ final class SubnetLookupTest extends SearchTestCase
 
         $html = $this->results(['q' => '10.83.1.50'])->json('html');
 
-        $this->assertStringContainsString(__('search.host.gateway'), $html);
-        $this->assertStringContainsString('10.83.1.1', $html);
+        $this->assertStringContainsString(__('search.host.gateway'), (string) $html);
+        $this->assertStringContainsString('10.83.1.1', (string) $html);
     }
 
     private function route(Port $port, string $dest, int $prefix, string $nextHop): void
@@ -253,8 +253,8 @@ final class SubnetLookupTest extends SearchTestCase
         $this->assertSame(0, $gateways[0]->devices);
 
         $html = $this->results(['q' => '10.84.1.50'])->json('html');
-        $this->assertStringContainsString(__('search.host.gateway'), $html);
-        $this->assertStringContainsString(e(__('search.host.gateway_router_help')), $html);
+        $this->assertStringContainsString(__('search.host.gateway'), (string) $html);
+        $this->assertStringContainsString(e(__('search.host.gateway_router_help')), (string) $html);
     }
 
     public function testRouterConnectedRouteCanUseItsOwnAddressAsTheNextHop(): void
@@ -315,8 +315,8 @@ final class SubnetLookupTest extends SearchTestCase
 
         $html = $this->results(['q' => '10.82.5.7'])->assertJsonPath('mode', 'host')->json('html');
 
-        $this->assertStringContainsString(e(__('search.host.gateway_router_help')), $html);
-        $this->assertStringContainsString('10.82.5.254', $html);
+        $this->assertStringContainsString(e(__('search.host.gateway_router_help')), (string) $html);
+        $this->assertStringContainsString('10.82.5.254', (string) $html);
     }
 
     public function testMonitoredHostsOwnDefaultRouteNamesItsGateway(): void
@@ -367,8 +367,8 @@ final class SubnetLookupTest extends SearchTestCase
         $this->assertSame(['10.78.1.3', '10.78.1.2'], $this->ips($subnet->peers));
 
         $html = $this->results(['q' => '10.78.1.50'])->json('html');
-        $this->assertStringContainsString(__('search.host.same_subnet'), $html);
-        $this->assertStringContainsString(__('search.not_found.title'), $html);
-        $this->assertStringNotContainsString('Gateway', $html);
+        $this->assertStringContainsString(__('search.host.same_subnet'), (string) $html);
+        $this->assertStringContainsString(__('search.not_found.title'), (string) $html);
+        $this->assertStringNotContainsString('Gateway', (string) $html);
     }
 }

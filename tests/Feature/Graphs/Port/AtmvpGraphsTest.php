@@ -94,10 +94,10 @@ final class AtmvpGraphsTest extends TestCase
 
         $command = new AtmvpBitsGraph($this->params('bits'))->getDebugCommand();
 
-        $this->assertStringContainsString('DEF:ds0raw=erx.example.com/vp-42-7.rrd:inpacketoctets:AVERAGE', $command);
-        $this->assertStringContainsString('DEF:ds1raw=erx.example.com/vp-42-7.rrd:outpacketoctets:AVERAGE', $command);
-        $this->assertStringContainsString('CDEF:ds0=ds0raw,8,*', $command);
-        $this->assertStringContainsString('HRULE:ds0p0#', $command);
+        $this->assertStringContainsString('DEF:ds0raw=erx.example.com/vp-42-7.rrd:inpacketoctets:AVERAGE', (string) $command);
+        $this->assertStringContainsString('DEF:ds1raw=erx.example.com/vp-42-7.rrd:outpacketoctets:AVERAGE', (string) $command);
+        $this->assertStringContainsString('CDEF:ds0=ds0raw,8,*', (string) $command);
+        $this->assertStringContainsString('HRULE:ds0p0#', (string) $command);
     }
 
     public function test_errors_use_the_error_role(): void

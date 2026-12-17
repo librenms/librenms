@@ -212,6 +212,6 @@ final class PortEventlogLinksTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringNotContainsString('<b>bold</b>', $html);
+        $this->assertStringNotContainsString('<b>bold</b>', (string) $html);
     }
 }

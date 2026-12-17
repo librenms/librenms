@@ -37,10 +37,10 @@ final class PacketGraphsTest extends TestCase
 
         $command = $graph->getDebugCommand();
 
-        $this->assertStringContainsString('DEF:ds0=host/port-id1.rrd:INUCASTPKTS:AVERAGE', $command);
-        $this->assertStringContainsString('DEF:ds1=host/port-id1.rrd:OUTUCASTPKTS:AVERAGE', $command);
-        $this->assertStringContainsString('AREA:ds1maxdrawn#FFEFAA', $command);
-        $this->assertStringContainsString('GPRINT:ds1:LAST: %7.2lf%spps\g', $command);
+        $this->assertStringContainsString('DEF:ds0=host/port-id1.rrd:INUCASTPKTS:AVERAGE', (string) $command);
+        $this->assertStringContainsString('DEF:ds1=host/port-id1.rrd:OUTUCASTPKTS:AVERAGE', (string) $command);
+        $this->assertStringContainsString('AREA:ds1maxdrawn#FFEFAA', (string) $command);
+        $this->assertStringContainsString('GPRINT:ds1:LAST: %7.2lf%spps\g', (string) $command);
     }
 
     public function test_inverse_swaps_directions(): void
@@ -58,10 +58,10 @@ final class PacketGraphsTest extends TestCase
 
         $command = $graph->getDebugCommand();
 
-        $this->assertStringContainsString("'AREA:ds0#FF3300:Errors In        '", $command);
-        $this->assertStringContainsString("'AREA:ds1#805080:Discards In      :STACK'", $command);
-        $this->assertStringContainsString("'AREA:ds2drawn#FF6633:Errors Out       '", $command);
-        $this->assertStringContainsString("'AREA:ds3drawn#C0A060:Discards Out     :STACK'", $command);
+        $this->assertStringContainsString("'AREA:ds0#FF3300:Errors In        '", (string) $command);
+        $this->assertStringContainsString("'AREA:ds1#805080:Discards In      :STACK'", (string) $command);
+        $this->assertStringContainsString("'AREA:ds2drawn#FF6633:Errors Out       '", (string) $command);
+        $this->assertStringContainsString("'AREA:ds3drawn#C0A060:Discards Out     :STACK'", (string) $command);
     }
 
     public function test_stacked_graphs_draw_everything_above_the_axis(): void
@@ -71,8 +71,8 @@ final class PacketGraphsTest extends TestCase
         $command = new ErrorsGraph(new GraphParameters(['type' => 'port_errors', 'id' => $this->port->port_id]))->getDebugCommand();
 
         // out overlays in, stacked separately so it is not drawn on top of in
-        $this->assertStringNotContainsString('drawn', $command);
-        $this->assertStringContainsString("'AREA:ds2#FF663388:Errors Out       '", $command);
-        $this->assertStringContainsString("'AREA:ds3#C0A06088:Discards Out     :STACK'", $command);
+        $this->assertStringNotContainsString('drawn', (string) $command);
+        $this->assertStringContainsString("'AREA:ds2#FF663388:Errors Out       '", (string) $command);
+        $this->assertStringContainsString("'AREA:ds3#C0A06088:Discards Out     :STACK'", (string) $command);
     }
 }

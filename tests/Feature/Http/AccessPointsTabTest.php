@@ -48,9 +48,9 @@ final class AccessPointsTabTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonCount(1, 'rows');
-        $this->assertStringContainsString('Visible AP', $response->json('rows.0.name'));
-        $this->assertStringNotContainsString('Deleted AP', $response->getContent());
-        $this->assertStringNotContainsString('Other Device AP', $response->getContent());
+        $this->assertStringContainsString('Visible AP', (string) $response->json('rows.0.name'));
+        $this->assertStringNotContainsString('Deleted AP', (string) $response->getContent());
+        $this->assertStringNotContainsString('Other Device AP', (string) $response->getContent());
     }
 
     public function testEndpointForbidsADeviceTheUserCannotAccess(): void
@@ -88,9 +88,9 @@ final class AccessPointsTabTest extends TestCase
         ]);
 
         $nameResponse->assertOk()->assertJsonPath('total', 1);
-        $this->assertStringContainsString('Conference-West', $nameResponse->json('rows.0.name'));
+        $this->assertStringContainsString('Conference-West', (string) $nameResponse->json('rows.0.name'));
         $macResponse->assertOk()->assertJsonPath('total', 1);
-        $this->assertStringContainsString('Lobby-East', $macResponse->json('rows.0.name'));
+        $this->assertStringContainsString('Lobby-East', (string) $macResponse->json('rows.0.name'));
     }
 
     public function testClientSortingIsNumeric(): void
@@ -158,8 +158,8 @@ final class AccessPointsTabTest extends TestCase
 
         $listResponse = $this->actingAs($this->admin())->postJson(route('table.access-points'), $this->tableRequest($device));
         $listResponse->assertOk();
-        $this->assertStringContainsString('&lt;script&gt;alert(&quot;ap&quot;)&lt;/script&gt;', $listResponse->json('rows.0.name'));
-        $this->assertStringNotContainsString('<script>', $listResponse->json('rows.0.name'));
+        $this->assertStringContainsString('&lt;script&gt;alert(&quot;ap&quot;)&lt;/script&gt;', (string) $listResponse->json('rows.0.name'));
+        $this->assertStringNotContainsString('<script>', (string) $listResponse->json('rows.0.name'));
         $this->assertSame('&lt;em&gt;ax&lt;/em&gt; (0)', $listResponse->json('rows.0.radio'));
 
         $detailUrl = route('device.accesspoints.show', [
@@ -167,10 +167,10 @@ final class AccessPointsTabTest extends TestCase
             'accessPoint' => $accessPoint,
         ]);
 
-        $this->assertStringContainsString($detailUrl, $listResponse->json('rows.0.name'));
-        $this->assertStringContainsString($detailUrl, $listResponse->json('rows.0.trends'));
-        $this->assertStringNotContainsString('ap=', $listResponse->json('rows.0.name'));
-        $this->assertStringNotContainsString('ap=', $listResponse->json('rows.0.trends'));
+        $this->assertStringContainsString($detailUrl, (string) $listResponse->json('rows.0.name'));
+        $this->assertStringContainsString($detailUrl, (string) $listResponse->json('rows.0.trends'));
+        $this->assertStringNotContainsString('ap=', (string) $listResponse->json('rows.0.name'));
+        $this->assertStringNotContainsString('ap=', (string) $listResponse->json('rows.0.trends'));
 
         $this->get($detailUrl)
             ->assertOk()

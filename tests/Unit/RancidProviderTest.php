@@ -180,7 +180,7 @@ final class RancidProviderTest extends TestCase
         $this->initGitRepo();
         $latest = (resolve(RancidProvider::class))->latest($this->makeDevice());
 
-        $this->assertStringContainsString('ntp server 2.2.2.2', $latest['content']);
+        $this->assertStringContainsString('ntp server 2.2.2.2', (string) $latest['content']);
     }
 
     public function testContentFetchesSpecificRevision(): void
@@ -191,7 +191,7 @@ final class RancidProviderTest extends TestCase
         $backups = $provider->backups($this->makeDevice())['backups'];
         $oldest = end($backups)['id'];
 
-        $this->assertStringContainsString('ntp server 1.1.1.1', $provider->content($this->makeDevice(), $oldest));
+        $this->assertStringContainsString('ntp server 1.1.1.1', (string) $provider->content($this->makeDevice(), $oldest));
     }
 
     public function testContentRejectsNonHexId(): void
@@ -292,7 +292,7 @@ final class RancidProviderTest extends TestCase
         $provider = resolve(RancidProvider::class);
 
         // with history available, "current" still maps to this device's own file
-        $this->assertStringContainsString('ntp server 2.2.2.2', $provider->content($this->makeDevice(), 'current'));
+        $this->assertStringContainsString('ntp server 2.2.2.2', (string) $provider->content($this->makeDevice(), 'current'));
     }
 
     public function testHostnameCannotEscapeConfigsDirectory(): void
@@ -324,7 +324,7 @@ final class RancidProviderTest extends TestCase
         LibrenmsConfig::set('rancid_configs', [$bare . '/configs']);
         $provider = resolve(RancidProvider::class);
 
-        $this->assertStringContainsString('ntp server 2.2.2.2', $provider->latest($this->makeDevice())['content']);
+        $this->assertStringContainsString('ntp server 2.2.2.2', (string) $provider->latest($this->makeDevice())['content']);
         $this->assertNull($provider->content($this->makeDevice(), 'current'));
         $this->assertSame(ConfigBackupProvider::ERROR_BACKUP_NOT_FOUND, $provider->lastError());
     }
@@ -342,8 +342,8 @@ final class RancidProviderTest extends TestCase
 
         $content = (resolve(RancidProvider::class))->latest($this->makeDevice())['content'];
 
-        $this->assertStringNotContainsString('drop me', $content);
-        $this->assertStringContainsString('keep me', $content);
+        $this->assertStringNotContainsString('drop me', (string) $content);
+        $this->assertStringContainsString('keep me', (string) $content);
     }
 
     /**
@@ -501,8 +501,8 @@ final class RancidProviderTest extends TestCase
 
         $latest = $provider->latest($device);
         $this->assertSame('3', $latest['id']);
-        $this->assertStringContainsString('2.2.2.2', $latest['content']);
-        $this->assertStringContainsString('1.1.1.1', $provider->content($device, '2'));
+        $this->assertStringContainsString('2.2.2.2', (string) $latest['content']);
+        $this->assertStringContainsString('1.1.1.1', (string) $provider->content($device, '2'));
 
         $types = array_column($provider->diff($device, '2', '3'), 'type');
         $this->assertSame(['COMMON', 'DELETED', 'INSERTED', 'COMMON'], $types);

@@ -106,7 +106,7 @@ final class NetstatGraphsTest extends TestCase
             $inverted = (bool) preg_match('/Out|Retrans|Attempt/', $field);
             $this->assertSame($inverted, str_contains($command, "CDEF:ds$index" . 'drawn' . "=ds$index,-1,*"), "$type series $field");
         }
-        $this->assertStringContainsString('LINE1.25:', $command);
+        $this->assertStringContainsString('LINE1.25:', (string) $command);
     }
 
     /**

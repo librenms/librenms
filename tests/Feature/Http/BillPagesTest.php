@@ -248,26 +248,26 @@ final class BillPagesTest extends TestCase
         $response = $this->actingAs($admin)->postJson(route('table.bills'), ['current' => 1, 'rowCount' => 50])
             ->assertOk()
             ->assertJsonPath('total', 2);
-        $this->assertStringContainsString('Over Bill', $response->json('rows.0.bill_name'));
+        $this->assertStringContainsString('Over Bill', (string) $response->json('rows.0.bill_name'));
         $this->assertEquals('CDR', $response->json('rows.0.bill_type'));
         $this->assertNotEquals('-', $response->json('rows.0.overusage'));
-        $this->assertStringContainsString(route('bill.edit', $over->bill_id), $response->json('rows.0.actions'));
+        $this->assertStringContainsString(route('bill.edit', $over->bill_id), (string) $response->json('rows.0.actions'));
         $this->assertEquals('-', $response->json('rows.1.overusage'));
 
         $response = $this->actingAs($admin)->postJson(route('table.bills'), ['state' => 'over'])
             ->assertJsonPath('total', 1);
-        $this->assertStringContainsString('Over Bill', $response->json('rows.0.bill_name'));
+        $this->assertStringContainsString('Over Bill', (string) $response->json('rows.0.bill_name'));
 
         $response = $this->actingAs($admin)->postJson(route('table.bills'), ['bill_type' => 'quota'])
             ->assertJsonPath('total', 1);
-        $this->assertStringContainsString('Under Bill', $response->json('rows.0.bill_name'));
+        $this->assertStringContainsString('Under Bill', (string) $response->json('rows.0.bill_name'));
 
         $this->actingAs($admin)->postJson(route('table.bills'), ['searchPhrase' => 'Under'])
             ->assertJsonPath('total', 1);
 
         $response = $this->actingAs($admin)->postJson(route('table.bills'), ['sort' => ['total_data' => 'desc']])
             ->assertOk();
-        $this->assertStringContainsString('Under Bill', $response->json('rows.0.bill_name'));
+        $this->assertStringContainsString('Under Bill', (string) $response->json('rows.0.bill_name'));
     }
 
     public function testTableListsPreviousPeriod(): void
@@ -282,7 +282,7 @@ final class BillPagesTest extends TestCase
             ->assertJsonPath('total', 1);
 
         $row = $response->json('rows.0');
-        $this->assertStringContainsString('Historic Bill', $row['bill_name']);
+        $this->assertStringContainsString('Historic Bill', (string) $row['bill_name']);
         $this->assertEquals('Quota', $row['bill_type']);
         $this->assertEquals('-', $row['predicted']);
         $this->assertEquals('', $row['actions']);
@@ -336,7 +336,7 @@ final class BillPagesTest extends TestCase
         $response = $this->actingAs($user)->postJson(route('table.bills'))
             ->assertOk()
             ->assertJsonPath('total', 1);
-        $this->assertStringContainsString('Mine', $response->json('rows.0.bill_name'));
+        $this->assertStringContainsString('Mine', (string) $response->json('rows.0.bill_name'));
         $this->assertEquals('', $response->json('rows.0.actions'));
     }
 
