@@ -40,7 +40,7 @@ class RouteDistinguisher
             return str_contains($text, ':') ? $text : null; // some devices report INVALID or similar
         }
 
-        return strlen($octets) == 8 ? self::fromOctets($octets) : null;
+        return strlen($octets) === 8 ? self::fromOctets($octets) : null;
     }
 
     /**

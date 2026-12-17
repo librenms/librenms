@@ -114,18 +114,18 @@ class NetflowController extends Controller implements DeviceTab
                 'general' => ['text' => __('General'), 'link' => route('device.netflow', ['device' => $device->device_id, 'nfsen' => 'general'])],
                 'stats' => ['text' => __('Stats'), 'link' => route('device.netflow', ['device' => $device->device_id, 'nfsen' => 'stats'])],
             ],
-            'channels' => collect($channels)->map(fn ($rrd, $name) => [
+            'channels' => collect($channels)->map(fn ($rrd, $name): array => [
                 'text' => $name,
                 'link' => route('device.netflow', ['device' => $device->device_id, 'nfsen' => 'channel', 'channel' => $name]),
             ])->all(),
         ];
 
-        if ($view == 'channel') {
+        if ($view === 'channel') {
             $filter = dirname($channels[$channel]) . "/$channel-filter.txt";
             $data['filter'] = is_file($filter) ? file_get_contents($filter) : null;
         }
 
-        if ($view == 'stats') {
+        if ($view === 'stats') {
             $data += $this->stats($device, $request);
         }
 

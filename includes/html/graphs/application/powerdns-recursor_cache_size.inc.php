@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * powerdns-recursor_cache_size.inc.php
  *

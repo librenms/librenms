@@ -1,7 +1,9 @@
 os: nos
 text: 'Brocade NOS'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 group: brocade
 over:
     - { graph: device_bits, text: 'Device Traffic' }

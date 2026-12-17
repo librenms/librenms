@@ -93,7 +93,7 @@ readonly class NetSnmp implements SnmpBackendInterface, SnmpTranslatorInterface
     /**
      * @param  string[]  $cliCommand
      */
-    private function runCommand(array $cliCommand): SnmpResponse
+    private function runCommand(array $cliCommand): RawSnmpResponse
     {
         $proc = new Process($cliCommand);
         $proc->setTimeout((int) LibrenmsConfig::get('snmp.exec_timeout', 1200));

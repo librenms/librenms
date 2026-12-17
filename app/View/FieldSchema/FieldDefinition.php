@@ -197,7 +197,7 @@ class FieldDefinition
 
         $generated = ['nullable'];
         if ($this->type === 'number') {
-            $generated[] = in_array($this->cast, ['float', 'double'], true) ? 'numeric' : 'integer';
+            $generated[] = $this->allowsDecimals() ? 'numeric' : 'integer';
             if ($this->min !== null) {
                 $generated[] = 'min:' . $this->min;
             }
@@ -206,11 +206,18 @@ class FieldDefinition
             }
         } elseif ($this->type === 'select' && ! empty($this->options)) {
             $generated[] = Rule::in(array_keys($this->options));
+        } elseif ($this->type === 'checkbox') {
+            $generated[] = 'boolean';
         } elseif (in_array($this->type, ['text', 'password'], true)) {
             $generated[] = 'string';
         }
 
         return $generated;
+    }
+
+    private function allowsDecimals(): bool
+    {
+        return in_array($this->cast, ['float', 'double'], true);
     }
 
     /**
@@ -227,6 +234,8 @@ class FieldDefinition
         if ($targetType === null) {
             if ($this->type === 'number') {
                 $targetType = 'int';
+            } elseif ($this->type === 'checkbox') {
+                $targetType = 'bool';
             } elseif (in_array($this->type, ['text', 'password', 'select'], true)) {
                 $targetType = 'string';
             }
@@ -274,6 +283,10 @@ class FieldDefinition
 
         if ($this->max !== null) {
             $array['max'] = $this->max;
+        }
+
+        if ($this->type === 'number' && $this->allowsDecimals()) {
+            $array['step'] = 'any';
         }
 
         if ($this->getPlaceholder() !== null) {

@@ -26,12 +26,12 @@
 
 namespace App\Models;
 
+use App\Facades\Permissions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\AlertState;
 
 /**
@@ -102,8 +102,26 @@ class AlertRule extends BaseModel
     // ---- Query scopes ----
 
     /**
+     * Rules mapped to a device the user can reach, directly or by a device group or location,
+     * see applyAccessRule(). Unmapped rules apply to every device, so they need every device (device.viewAll).
+     *
      * @param  Builder<AlertRule>  $query
-     * @param  Device  $device
+     * @return Builder<AlertRule>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
+    {
+        $reachable = fn (Builder $devices): Builder => static::whereDeviceReachable($devices, $user, 'devices.device_id');
+
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query->where(fn (Builder $rules): Builder => $rules
+            ->whereHas('devices', $reachable)
+            ->orWhereHas('groups.devices', $reachable)
+            ->orWhereHas('locations.devices', $reachable)
+            ->when(Permissions::canAccessAllDevices($user), fn (Builder $rules): Builder => $rules->orWhere(fn (Builder $unmapped): Builder => $unmapped
+                ->whereDoesntHave('devices')->whereDoesntHave('groups')->whereDoesntHave('locations')))));
+    }
+
+    /**
+     * @param  Builder<AlertRule>  $query
      * @return Builder<AlertRule>
      */
     protected function scopeForDevice(Builder $query, Device $device): Builder
@@ -151,31 +169,10 @@ class AlertRule extends BaseModel
             ->whereNotIn('alerts.state', [AlertState::CLEAR, AlertState::ACKNOWLEDGED, AlertState::RECOVERED]);
     }
 
-    /**
-     * Scope to filter rules for devices permitted to user
-     * (do not use for admin and global read-only users)
-     *
-     * @param  Builder<AlertRule>  $query
-     * @param  User  $user
-     * @return mixed
-     */
-    public function scopeHasAccess($query, User $user)
-    {
-        if (Gate::allows('viewAll', AlertRule::class)) {
-            return $query;
-        }
-
-        if (! $this->isJoined($query, 'alerts')) {
-            $query->join('alerts', 'alerts.rule_id', 'alert_rules.id');
-        }
-
-        return $this->hasDeviceAccess($query, $user, 'alerts');
-    }
-
     // ---- Define Relationships ----
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Alert, $this>
+     * @return HasMany<Alert, $this>
      */
     public function alerts(): HasMany
     {
@@ -183,7 +180,7 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertLog, $this>
+     * @return HasMany<AlertLog, $this>
      */
     public function logs(): HasMany
     {
@@ -191,7 +188,7 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertTemplateMap, $this>
+     * @return HasMany<AlertTemplateMap, $this>
      */
     public function templateMaps(): HasMany
     {
@@ -199,7 +196,7 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     * @return BelongsToMany<Device, $this>
      */
     public function devices(): BelongsToMany
     {
@@ -207,7 +204,7 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\DeviceGroup, $this>
+     * @return BelongsToMany<DeviceGroup, $this>
      */
     public function groups(): BelongsToMany
     {
@@ -215,7 +212,7 @@ class AlertRule extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Location, $this>
+     * @return BelongsToMany<Location, $this>
      */
     public function locations(): BelongsToMany
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Inställningar',
     'readonly' => 'Ställ in config.php, ta bort från config.php för att aktivera.',

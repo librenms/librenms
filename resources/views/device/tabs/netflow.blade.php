@@ -60,7 +60,7 @@
         @endif
         @foreach($graphs as $type => $title)
             <x-panel :title="__($title)">
-                <x-graph-row :type="$type" :device="$device" :vars="array_filter(['channel' => $channel])" columns="responsive" />
+                <x-graph-row :type="$type" :device="$device" :vars="array_filter(['channel' => $channel])" columns="responsive" legend="yes" />
             </x-panel>
         @endforeach
     @endif

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Facades\LibrenmsConfig;
@@ -7,7 +9,7 @@ use App\Models\SslCertificate;
 use Illuminate\Support\Carbon;
 use LibreNMS\Tests\TestCase;
 
-class SslCertificateTest extends TestCase
+final class SslCertificateTest extends TestCase
 {
     protected function setUp(): void
     {

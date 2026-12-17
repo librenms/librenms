@@ -7,7 +7,7 @@ $good_ifs = [];
 foreach ($zhone_interface_translations as $key => $value) {
     $type = explode('.', (string) $key)[4];
     $subtype = explode('.', (string) $key)[5];
-    if ($type == 'other') {
+    if ($type === 'other') {
         $type = $subtype;
     }
     $index = $value['zhonePhysicalIfIndex'];

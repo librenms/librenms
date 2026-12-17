@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * PortSecurityPolling.php
  *
@@ -35,7 +37,6 @@ interface PortSecurityPolling
     /**
      * Poll the ports for port-security data
      *
-     * @param  OS  $os
      * @return Collection<PortSecurity>
      */
     public function pollPortSecurity(OS $os): Collection;

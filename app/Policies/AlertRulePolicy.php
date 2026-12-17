@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Facades\Permissions;
 use App\Models\AlertRule;
 use App\Models\User;
 
@@ -31,40 +30,17 @@ class AlertRulePolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the model: the same rule as the list, AlertRule::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, AlertRule $alertRule): bool
+    public function view(User $user, ?AlertRule $alertRule = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if (! $alertRule instanceof AlertRule) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        if (! $this->hasGlobalPermission($user, 'view', true)) {
-            return false;
-        }
-
-        // FIXME probably a less brain-dead way to do this
-        foreach ($alertRule->devices as $device) {
-            if (Permissions::canAccessDevice($device, $user)) {
-                return true;
-            }
-        }
-
-        foreach ($alertRule->groups as $group) {
-            if (Permissions::canAccessDeviceGroup($group, $user)) {
-                return true;
-            }
-        }
-
-        foreach ($alertRule->locations as $location) {
-            foreach ($location->devices as $device) {
-                if (Permissions::canAccessDevice($device, $user)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return AlertRule::query()->hasAccess($user)->whereKey($alertRule->id)->exists();
     }
 
     /**
@@ -78,16 +54,18 @@ class AlertRulePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $alertRule);
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $alertRule);
     }
 }

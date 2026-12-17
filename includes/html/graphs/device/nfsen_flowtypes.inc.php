@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $rrd_list = [];
 if ($rrd_filename) {
     foreach (['tcp', 'udp', 'icmp', 'other'] as $flowtype) {

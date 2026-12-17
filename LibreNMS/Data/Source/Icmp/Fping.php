@@ -90,12 +90,12 @@ class Fping
 
         try {
             $response = FpingResponse::parseMetricLine($process->getErrorOutput(), $process->getExitCode());
-        } catch (FpingUnparsableLine $e) {
+        } catch (FpingUnparsableLine $fpingUnparsableLine) {
             $code = $process->getExitCode();
             if ($code !== 0) {
                 $response = FpingResponse::createError(FpingExitCode::tryFrom($code) ?? FpingExitCode::SysCallFail, $host);
             } else {
-                throw $e;
+                throw $fpingUnparsableLine;
             }
         }
         $measure->manager()->recordFping($measure->end());

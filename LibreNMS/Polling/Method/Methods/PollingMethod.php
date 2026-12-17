@@ -72,7 +72,7 @@ abstract class PollingMethod
      */
     protected function secretData(?Secret $secret): ?SecretData
     {
-        if ($secret === null) {
+        if (! $secret instanceof Secret) {
             return null;
         }
 
@@ -97,12 +97,33 @@ abstract class PollingMethod
     abstract public function probe(Device $device, PollingMethodConfig $config): ProbeResult;
 
     /**
-     * Check a candidate polling method for a device, with the secret and settings it has.
-     * Which candidates are tried is up to the caller, see BuildPollingMethodCandidates.
+     * Check a candidate polling method for a device, with the secret and settings it has, see candidates().
      */
     public function discover(Device $device, DevicePollingMethod $deviceMethod): ProbeResult
     {
         return $this->probe($device, $this->config($device, $deviceMethod));
+    }
+
+    /**
+     * The ways to try the method for a device, most preferred first. Copies, the method is not changed, see useCandidate().
+     * A method with default credentials or settings to retry overrides this.
+     *
+     * @return list<DevicePollingMethod>
+     */
+    public function candidates(Device $device, DevicePollingMethod $deviceMethod): array
+    {
+        return [$deviceMethod->replicate()];
+    }
+
+    /**
+     * Give the method the secret and settings of the candidate that worked, or that is used without a check.
+     * Candidates only differ in their secret and settings.
+     */
+    final public function useCandidate(DevicePollingMethod $candidate, DevicePollingMethod $deviceMethod): void
+    {
+        $deviceMethod->settings = $candidate->settings;
+        $deviceMethod->secret_id = $candidate->secret_id;
+        $deviceMethod->setRelation('secret', $candidate->secret);
     }
 
     /**
@@ -141,7 +162,7 @@ abstract class PollingMethod
      * The data source of this method for a device, see dataSourceClass().
      * Made after a successful check, so it can read what the check fetched.
      */
-    public function dataSource(PollingMethodConfig $config, ProbeResult $result): ?object
+    public function dataSource(Device $device, PollingMethodConfig $config, ProbeResult $result): ?object
     {
         return null;
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -99,6 +101,8 @@ return [
             ],
             'CheckRrdcachedConnectivity' => [
                 'fail_socket' => ':socket does not exist. The rrdcached connectivity test failed.',
+                'fail_socket_connect' => 'Cannot connect to rrdcached socket :socket as user :user: :error',
+                'fix_socket_connect' => 'Make sure rrdcached is running and the group :group can read and write the socket: rrdcached options "-s :group -m 0660" before -l (SOCKGROUP and SOCKMODE on Debian and Ubuntu)',
                 'fail_port' => 'Cannot connect to rrdcached server :server on port :port',
                 'ok' => 'Connected to rrdcached',
             ],
@@ -115,6 +119,43 @@ return [
                 'list_bad_step_item' => ':file: the step is :step, but it must be :target',
                 'ok' => 'All :total RRD files have the correct step.',
                 'timeout' => 'The RRD file check took too long and was skipped. Run :command to check and fix all rrd files.',
+            ],
+        ],
+        'configuration' => [
+            'CheckDeprecatedOsDefinitions' => [
+                'fail' => 'Local OS definition YAML files use removed port settings that are no longer read.',
+                'list' => 'Files',
+                'fix' => 'Update these OS definition files to use the ports.* settings (https://docs.librenms.org/Developing/os/Settings/#ignoring-interfaces):',
+                'replace' => 'Replace :old with :new',
+                'remove' => 'Remove :old (no longer used)',
+            ],
+            'CheckDeprecatedScripts' => [
+                'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
+                'list' => 'Entries',
+                'fix' => 'Replace :script with :command',
+            ],
+            'CheckDeprecatedTransports' => [
+                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
+                'list' => 'Transports',
+                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
+            ],
+            'CheckDeprecatedSettings' => [
+                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'list' => 'Settings',
+                'step_rename' => 'Rename :old to :new:',
+                'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
+                'mail' => 'Switch from the old email alerting to Mail alert transports. The Contact Type of each transport sets who it emails.',
+                'mail_transports' => 'In Alerts > Alert Transports, make sure you have a Mail transport for each of these Contact Types:',
+                'mail_operations' => 'In Alerts > Operations, add those transports to the operations your alert rules use.',
+                'mail_remove' => 'Remove the old settings:',
+                'mail_unused' => 'Remove the old email alerting settings. They are not sending any emails:',
+                'remove_config_php' => 'Remove :setting from config.php',
+            ],
+            'CheckRemovedSettings' => [
+                'warn' => 'Removed settings are configured. Their values were migrated, so these old settings are unused and should be removed.',
+                'list' => 'Settings',
+                'step' => 'Remove :old. :new has already replaced it:',
+                'remove_config_php' => 'Remove :setting from config.php',
             ],
         ],
         'smokeping' => [
@@ -194,6 +235,10 @@ return [
                 'nodes_down' => 'Some dispatcher nodes did not check in recently',
                 'not_detected' => 'Dispatcher Service not detected',
                 'warn' => 'The Dispatcher Service was used, but not recently',
+            ],
+            'CheckLegacySensorIncludes' => [
+                'warn' => 'Legacy sensor include files are deprecated and support for them will be removed.',
+                'fix' => 'Convert them to YAML sensor discovery, or to sensor code in the PHP class of the OS when YAML is not possible, then delete them. See https://docs.librenms.org/Developing/os/Health-Information/',
             ],
             'CheckLocking' => [
                 'fail' => 'Caching server issue: :message',
