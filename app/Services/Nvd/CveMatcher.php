@@ -50,11 +50,11 @@ class CveMatcher
     private array $cache = [];
 
     /**
-     * Raw NVD vulnerability lists already fetched this run, keyed by queryKey().
+     * Slimmed NVD vulnerability lists already fetched this run, keyed by queryKey().
      * NVD puts the release/service release in the CPE update field, not the query,
      * so every release of one major.minor is served from a single fetch.
      *
-     * @var array<string, array<int, mixed>>
+     * @var array<string, list<array{cve_id: string, cvss_score: float|null, published_at: string|null, summary: string, matches: list<array<string, mixed>>}>>
      */
     private array $responses = [];
 
@@ -133,19 +133,11 @@ class CveMatcher
         $medium = 0;
 
         foreach ($vulnerabilities as $vulnerability) {
-            $cve = $vulnerability['cve'] ?? [];
-            $id = $cve['id'] ?? null;
-
-            if (! is_string($id) || $id === '') {
+            if (! $this->applies($vulnerability['matches'], $cpeBase, $installed, $installedUpdate, (string) $version)) {
                 continue;
             }
 
-            if (! $this->applies($cve, $part, $cpeBase, $installed, $installedUpdate, (string) $version)) {
-                continue;
-            }
-
-            $score = $this->maxCvss($cve);
-            $severity = $this->severityFromScore($score);
+            $severity = $this->severityFromScore($vulnerability['cvss_score']);
 
             match ($severity) {
                 'critical' => $critical++,
@@ -155,11 +147,11 @@ class CveMatcher
             };
 
             $records[] = [
-                'cve_id' => $id,
+                'cve_id' => $vulnerability['cve_id'],
                 'severity' => $severity,
-                'cvss_score' => $score,
-                'published_at' => isset($cve['published']) ? substr((string) $cve['published'], 0, 10) : null,
-                'summary' => $this->englishDescription($cve),
+                'cvss_score' => $vulnerability['cvss_score'],
+                'published_at' => $vulnerability['published_at'],
+                'summary' => $vulnerability['summary'],
             ];
         }
 
@@ -181,8 +173,10 @@ class CveMatcher
      * Fetch the NVD vulnerabilities for a CPE at a major.minor version. The
      * result is cached in $responses by queryKey() so each major.minor is
      * requested once per run regardless of how many releases of it are scanned.
+     * Raw responses run to tens of MB each, so only the fields used for matching
+     * are kept.
      *
-     * @return array<int, mixed>
+     * @return list<array{cve_id: string, cvss_score: float|null, published_at: string|null, summary: string, matches: list<array<string, mixed>>}>
      */
     private function fetch(string $part, string $cpeBase, string $installed): array
     {
@@ -193,17 +187,40 @@ class CveMatcher
             'resultsPerPage' => self::FETCH_LIMIT,
         ]);
 
-        return array_values((array) ($response['vulnerabilities'] ?? []));
+        $vulnerabilities = [];
+        foreach ($response['vulnerabilities'] ?? [] as $vulnerability) {
+            $cve = $vulnerability['cve'] ?? [];
+            $id = $cve['id'] ?? null;
+            $matches = $this->productMatches($cve, $part, $cpeBase, $installed);
+
+            if (! is_string($id) || $id === '' || $matches === []) {
+                continue;
+            }
+
+            $vulnerabilities[] = [
+                'cve_id' => $id,
+                'cvss_score' => $this->maxCvss($cve),
+                'published_at' => isset($cve['published']) ? substr((string) $cve['published'], 0, 10) : null,
+                'summary' => $this->englishDescription($cve),
+                'matches' => $matches,
+            ];
+        }
+
+        return $vulnerabilities;
     }
 
     /**
-     * Whether a CVE has a vulnerable cpeMatch for this exact part/vendor/product
-     * whose version range covers the installed version and release.
+     * The vulnerable cpeMatch entries of a CVE for this exact part/vendor/product,
+     * each with its criteria split into 'version' and 'update'. Exact criteria for
+     * another version core can never match and are dropped (NVD lists thousands).
      *
      * @param  array<string, mixed>  $cve
+     * @return list<array<string, mixed>>
      */
-    private function applies(array $cve, string $part, string $cpeBase, string $installed, string $installedUpdate, string $installedRaw): bool
+    private function productMatches(array $cve, string $part, string $cpeBase, string $installed): array
     {
+        $matches = [];
+
         foreach ($cve['configurations'] ?? [] as $configuration) {
             foreach ($configuration['nodes'] ?? [] as $node) {
                 foreach ($node['cpeMatch'] ?? [] as $match) {
@@ -222,10 +239,29 @@ class CveMatcher
                         continue;
                     }
 
-                    if ($this->versionMatches($installed, $installedUpdate, $installedRaw, $cpeBase, $parts[5], $parts[6], $match)) {
-                        return true;
+                    if (! in_array($parts[5], ['*', '-'], true) && $this->compareVersions($installed, self::unescapeCpe($parts[5])) !== 0) {
+                        continue;
                     }
+
+                    $matches[] = array_intersect_key($match, array_flip(['versionStartIncluding', 'versionStartExcluding', 'versionEndIncluding', 'versionEndExcluding']))
+                        + ['version' => $parts[5], 'update' => $parts[6]];
                 }
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * Whether any of a CVE's product matches covers the installed version and release.
+     *
+     * @param  list<array<string, mixed>>  $matches
+     */
+    private function applies(array $matches, string $cpeBase, string $installed, string $installedUpdate, string $installedRaw): bool
+    {
+        foreach ($matches as $match) {
+            if ($this->versionMatches($installed, $installedUpdate, $installedRaw, $cpeBase, (string) $match['version'], (string) $match['update'], $match)) {
+                return true;
             }
         }
 
