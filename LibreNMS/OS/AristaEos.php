@@ -192,11 +192,18 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     }
 
     /**
-     * Resolve an Arista port by ifName, falling back to /1 for channelized QSFP ports.
+     * Resolve an Arista port by ifName, falling back to /1 for multi-lane QSFP ports.
      */
     private function findPort(string $name): ?Port
     {
-        return PortCache::getByIfName($name, $this->getDevice())
-            ?? PortCache::getByIfName("$name/1", $this->getDevice());
+        $device = $this->getDevice();
+        $port = PortCache::getByIfName($name, $device)
+            ?? PortCache::getByIfName("$name/1", $device);
+
+        if (! $port && preg_match('#^(.+)/\d+$#', $name, $m) && ! str_ends_with($name, '/1')) {
+            $port = PortCache::getByIfName("{$m[1]}/1", $device);
+        }
+
+        return $port;
     }
 }
