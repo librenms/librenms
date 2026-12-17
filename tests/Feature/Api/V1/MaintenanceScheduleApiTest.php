@@ -339,15 +339,13 @@ final class MaintenanceScheduleApiTest extends DBTestCase
         $this->getJson(self::URI . "/$schedule->schedule_id/devices")->assertForbidden();
     }
 
-    public function testWritesAreNotAllowed(): void
+    public function testPutIsNotAllowed(): void
     {
         $schedule = $this->schedule(['title' => 'unchanged']);
         Sanctum::actingAs(User::factory()->admin()->create());
 
-        $this->postJson(self::URI, [])->assertStatus(405);
+        // JSON:API updates with PATCH only
         $this->putJson(self::URI . '/' . $schedule->schedule_id, [])->assertStatus(405);
-        $this->patchJson(self::URI . '/' . $schedule->schedule_id, [])->assertStatus(405);
-        $this->deleteJson(self::URI . '/' . $schedule->schedule_id)->assertStatus(405);
 
         $this->assertDatabaseHas('alert_schedule', ['schedule_id' => $schedule->schedule_id, 'title' => 'unchanged']);
     }
