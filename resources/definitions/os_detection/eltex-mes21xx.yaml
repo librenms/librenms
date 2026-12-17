@@ -20,7 +20,9 @@ discovery:
 mib_dir: eltexmes21xx
 group: radlan
 
-bad_iftype:
-    - tunnel
-    - softwareLoopback
-    - propPointToPointSerial
+ports:
+    exclude:
+        ifType:
+            - tunnel
+            - softwareLoopback
+            - propPointToPointSerial

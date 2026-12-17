@@ -2,7 +2,6 @@ os: dhcpatriot
 type: network
 group: unix
 text: 'DHCPatriot'
-ifXmcbc: true
 ifname: true
 sensors:
     sources:

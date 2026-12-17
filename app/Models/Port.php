@@ -151,13 +151,13 @@ class Port extends DeviceRelatedModel
             }
         }
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if', []) as $src => $val) {
+        foreach ((array) \App\Facades\LibrenmsConfig::get('ports.label.rewrite', []) as $src => $val) {
             if (Str::contains(strtolower($label), strtolower((string) $src))) {
                 $label = $val;
             }
         }
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if_regexp', []) as $reg => $val) {
+        foreach ((array) \App\Facades\LibrenmsConfig::get('ports.label.rewrite_regexp', []) as $reg => $val) {
             $label = preg_replace($reg . 'i', (string) $val, $label);
         }
 

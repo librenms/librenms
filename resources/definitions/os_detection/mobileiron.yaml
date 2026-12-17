@@ -2,7 +2,6 @@ os: mobileiron
 type: server
 group: unix
 text: MobileIron
-ifXmcbc: true
 ifname: true
 sensors:
     sources:

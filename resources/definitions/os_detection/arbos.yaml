@@ -3,7 +3,6 @@ text: ArbOS
 type: network
 icon: arbor
 group: arbor
-ifXmcbc: true
 ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }

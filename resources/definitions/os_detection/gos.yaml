@@ -2,7 +2,6 @@ os: gos
 type: security
 group: greenbone
 text: 'Greenbone OS'
-ifXmcbc: true
 ifname: true
 mib_dir: greenbone
 over:

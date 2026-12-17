@@ -3,7 +3,6 @@ type: server
 group: unix
 text: 'proxmox pve'
 icon: proxmox
-ifXmcbc: true
 ifname: true
 sensors:
     sources:

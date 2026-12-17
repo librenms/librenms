@@ -18,12 +18,12 @@ discovery:
 
 mib_dir: eltexmes24xx
 
-bad_iftype:
-    - tunnel
-    - softwareLoopback
-    - propPointToPointSerial
-
-
+ports:
+    exclude:
+        ifType:
+            - tunnel
+            - softwareLoopback
+            - propPointToPointSerial
 poller_modules:
     ospf: false
     mpls: false

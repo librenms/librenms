@@ -2,7 +2,6 @@ os: linux
 type: server
 group: unix
 text: Linux
-ifXmcbc: true
 ifname: true
 sensors:
     sources:

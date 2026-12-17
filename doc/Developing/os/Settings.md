@@ -52,25 +52,32 @@ $config['disabled_sensors_regex'][] = '/PEM Iout/';
 
 See also: [Global Ignoring Interfaces Config](../../Support/Configuration.md#interfaces-to-be-ignored)
 
-> LibreNMS combines these settings with the global settings. Only
-> `good_if` cancels a global setting.
+> LibreNMS combines `ports.exclude` lists with the global settings. An OS
+> `ports.include` list replaces the global list for that column and keeps
+> matching ports even when an exclude setting matches them.
+
+Each list is keyed by the IF-MIB column it matches. A value written as
+`/regex/` is a regular expression, any other value matches as a substring.
+Matching ignores case, except for `ifType` and `ifOperStatus`.
 
 ```yaml
-empty_ifdescr: false # allow empty ifDescr
-bad_if: # ifDescr (substring, case insensitive)
-    - lp0
-bad_if_regexp: # ifDescr (regex, case insensitive)
-    - "/^ng[0-9]+$/"
-bad_ifname_regexp: # ifName (regex, case insensitive)
-    - "/^xdsl_channel /"
-bad_ifalias_regexp: # ifAlias (regex, case insensitive)
-    - "/^vlan/"
-bad_iftype: # ifType (substring)
-    - sonet
-good_if: # ignore all other bad_if settings ifDescr (substring, case insensitive)
-    - virtual
-bad_ifoperstatus # IfOperStatus (substring, case insensitive)
-    - notPresent
+ports:
+    include: # keep the port even when an exclude setting matches it
+        ifDescr:
+            - virtual
+    exclude:
+        empty_ifDescr: true # ports without ifDescr, ifName and ifAlias are always skipped
+        ifDescr:
+            - lp0
+            - "/^ng[0-9]+$/"
+        ifName:
+            - "/^xdsl_channel /"
+        ifAlias:
+            - "/^vlan/"
+        ifType:
+            - sonet
+        ifOperStatus:
+            - notPresent
 ```
 
 ### Controlling interface labels

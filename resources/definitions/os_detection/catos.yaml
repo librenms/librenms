@@ -30,5 +30,7 @@ discovery:
     -
         sysDescr:
             - 'Cisco Catalyst Operating System Software'
-bad_if:
-    - vlan
+ports:
+    exclude:
+        ifDescr:
+            - vlan

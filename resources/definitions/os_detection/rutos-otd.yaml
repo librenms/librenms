@@ -2,7 +2,6 @@ os: rutos-otd
 type: network
 text: "Teltonika OTD Series"
 icon: teltonika
-ifXmcbc: true
 ifname: true
 mib_dir: teltonika
 over:

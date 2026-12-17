@@ -14,93 +14,18 @@ use App\Models\StateTranslation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use LibreNMS\Ports\PortFilter;
 
 /**
  * Check if port is valid to poll.
- * Settings: empty_ifdescr, good_if, bad_if, bad_if_regexp, bad_ifname_regexp, bad_ifalias_regexp, bad_iftype, bad_ifoperstatus
+ * Settings: ports.exclude.*, ports.include.*
  *
- * @param  array  $port
- * @param  array  $device
+ * @param  array<string, mixed>  $port
+ * @param  array<string, mixed>  $device
  */
 function is_port_valid($port, $device): bool
 {
-    // check empty values first
-    if (empty($port['ifDescr'])) {
-        // If these are all empty, we are just going to show blank names in the ui
-        if (empty($port['ifAlias']) && empty($port['ifName'])) {
-            Log::debug('ignored: empty ifDescr, ifAlias and ifName');
-
-            return false;
-        }
-
-        // ifDescr should not be empty unless it is explicitly allowed
-        if (! LibrenmsConfig::getOsSetting($device['os'], 'empty_ifdescr', LibrenmsConfig::get('empty_ifdescr', false))) {
-            Log::debug('ignored: empty ifDescr');
-
-            return false;
-        }
-    }
-
-    $ifDescr = $port['ifDescr'];
-    $ifName = $port['ifName'] ?? '';
-    $ifAlias = $port['ifAlias'] ?? '';
-    $ifType = $port['ifType'] ?? '';
-    $ifOperStatus = $port['ifOperStatus'] ?? '';
-
-    if (Str::contains($ifDescr, LibrenmsConfig::getOsSetting($device['os'], 'good_if', LibrenmsConfig::get('good_if')), ignoreCase: true)) {
-        return true;
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_if') as $bi) {
-        if (Str::contains($ifDescr, $bi, ignoreCase: true)) {
-            Log::debug("ignored by ifDescr: $ifDescr (matched: $bi)");
-
-            return false;
-        }
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_if_regexp') as $bir) {
-        if (preg_match($bir . 'i', (string) $ifDescr)) {
-            Log::debug("ignored by ifDescr: $ifDescr (matched: $bir)");
-
-            return false;
-        }
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_ifname_regexp') as $bnr) {
-        if (preg_match($bnr . 'i', $ifName)) {
-            Log::debug("ignored by ifName: $ifName (matched: $bnr)");
-
-            return false;
-        }
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_ifalias_regexp') as $bar) {
-        if (preg_match($bar . 'i', $ifAlias)) {
-            Log::debug("ignored by ifAlias: $ifAlias (matched: $bar)");
-
-            return false;
-        }
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_iftype') as $bt) {
-        if (Str::contains($ifType, $bt)) {
-            Log::debug("ignored by ifType: $ifType (matched: $bt )");
-
-            return false;
-        }
-    }
-
-    foreach (LibrenmsConfig::getCombined($device['os'], 'bad_ifoperstatus') as $bos) {
-        if (Str::contains($ifOperStatus, $bos)) {
-            Log::debug("ignored by ifOperStatus: $ifOperStatus (matched: $bos)");
-
-            return false;
-        }
-    }
-
-    return true;
+    return new PortFilter($device['os'] ?? null)->accepts($port);
 }
 
 /**

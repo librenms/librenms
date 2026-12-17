@@ -2,7 +2,6 @@ os: srlinux
 group: nokia
 text: 'Nokia SR Linux'
 type: network
-ifXmcbc: true
 ifname: true
 mib_dir: nokia
 over:

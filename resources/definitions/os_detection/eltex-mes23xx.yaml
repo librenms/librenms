@@ -41,15 +41,15 @@ discovery:
             - .1.3.6.1.4.1.35265.1.192 #MES2324FB
             - .1.3.6.1.4.1.35265.1.290 #MES5324A rev. C1
 
-
 mib_dir: eltexmes23xx
 group: radlan
 
-bad_iftype:
-    - tunnel
-    - softwareLoopback
-    - propPointToPointSerial
-
+ports:
+    exclude:
+        ifType:
+            - tunnel
+            - softwareLoopback
+            - propPointToPointSerial
 oids:
     no_bulk:
         - MARVELL-POE-MIB::rlPethPsePortOutputPower

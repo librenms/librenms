@@ -2,7 +2,6 @@ os: quantum
 type: storage
 text: Quantum
 mib_dir: adic
-ifXmcbc: true
 ifname: true
 discovery:
     -

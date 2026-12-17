@@ -157,7 +157,7 @@ under edit device -> Port Settings. You can also enable it globally, but we do
 
 !!! setting "poller/ports"
     ```bash
-    lnms config:set polling.selected_ports true
+    lnms config:set ports.selected_polling true
     ```
 
 We do not recommend the global setting, because it increases the CPU
@@ -165,7 +165,7 @@ use of your poller. You can also set the option for one OS:
 
 !!! setting "poller/ports"
     ```bash
-    lnms config:set os.ios.polling.selected_ports true
+    lnms config:set os.ios.ports.selected_polling true
     ```
 
 Run `./scripts/collect-port-polling.php` as the `librenms` user. The

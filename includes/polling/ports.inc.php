@@ -283,9 +283,9 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         }
     } else {
         $fetched_data_string .= '(Full ports polling): ';
-        // For devices that are on the bad_ifXentry list, try fetching ifAlias to have nice interface descriptions.
+        // For devices that are on the ports.ifXTable.broken_hardware list, try fetching ifAlias to have nice interface descriptions.
 
-        if (! in_array(strtolower($device['hardware'] ?? ''), array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($device['os'], 'bad_ifXEntry', [])))) {
+        if (! in_array(strtolower($device['hardware'] ?? ''), array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($device['os'], 'ports.ifXTable.broken_hardware', [])))) {
             $port_stats = snmpwalk_cache_oid($device, 'ifXEntry', $port_stats, 'IF-MIB');
         } else {
             $port_stats = snmpwalk_cache_oid($device, 'ifAlias', $port_stats, 'IF-MIB', null, '-OQUst');
@@ -396,7 +396,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * poller run happens. Without this special case this would lead to new
              * ports added to the database each time this situation occurs. To give
              * the user the choice between »a lot of new ports« and »some poll runs
-             * are missed but ports stay stable« the 'ignore_unmapable_port' option
+             * are missed but ports stay stable« the 'ports.exclude.unmappable' option
              * has been added to configure this behaviour. To skip the port in this
              * loop is sufficient as the next loop is looping only over ports found
              * in the database and "maps back". As we did not add a new port to the
@@ -406,7 +406,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * can be legally set to 0, which would yield True when checking if the
              * value is empty().
              */
-            if (LibrenmsConfig::get('ignore_unmapable_port') === true && in_array($port[$port_association_mode], ['', null])) {
+            if (LibrenmsConfig::getOsSetting($device['os'], 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false)) === true && in_array($port[$port_association_mode], ['', null])) {
                 continue;
             }
 
@@ -646,8 +646,8 @@ foreach ($ports as $port) {
         }//end foreach
 
         // Parse description (usually ifAlias) if config option set.
-        $port_parser_file = LibrenmsConfig::has('port_descr_parser')
-            ? realpath(LibrenmsConfig::get('install_dir') . '/' . LibrenmsConfig::get('port_descr_parser'))
+        $port_parser_file = LibrenmsConfig::has('ports.description_parser')
+            ? realpath(LibrenmsConfig::get('install_dir') . '/' . LibrenmsConfig::get('ports.description_parser'))
             : false;
         $port_parser_base = realpath(LibrenmsConfig::get('install_dir') . '/includes');
 

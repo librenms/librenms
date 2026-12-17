@@ -2,7 +2,6 @@ os: rutos-rutm
 type: network
 text: "Teltonika RutOS RUTM Series"
 icon: teltonika
-ifXmcbc: true
 ifname: true
 mib_dir: teltonika
 over:

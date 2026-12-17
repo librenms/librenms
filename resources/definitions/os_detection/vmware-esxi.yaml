@@ -5,7 +5,6 @@ text: VMware ESXi
 icon: vmware
 mib_dir: vmware
 ifname: true
-ifXmcbc: true
 sensors:
     sources:
         lm-sensors: true

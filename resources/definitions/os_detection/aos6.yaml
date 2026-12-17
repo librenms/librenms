@@ -2,7 +2,6 @@ os: aos6
 group: nokia
 text: 'Alcatel-Lucent OS'
 type: network
-ifXmcbc: true
 ifname: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }

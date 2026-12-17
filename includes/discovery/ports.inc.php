@@ -123,7 +123,7 @@ if ($device['os'] == 'ekinops') {
     require base_path('includes/discovery/ports/ekinops.inc.php');
 }
 
-$default_port_group = LibrenmsConfig::get('default_port_group');
+$default_port_group = LibrenmsConfig::get('ports.default_group');
 // only store known columns, misbehaving agents may return unrelated oids
 $port_columns = array_flip(Schema::getColumnListing('ports'));
 

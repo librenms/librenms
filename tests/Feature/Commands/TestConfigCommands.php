@@ -66,16 +66,16 @@ final class TestConfigCommands extends InMemoryDbTestCase
         $this->assertCliSets('os.ios.config_highlighting', 'cisco-config');
 
         // os name containing digits
-        $this->assertCliSets('os.airos-af60.polling.selected_ports', true);
+        $this->assertCliSets('os.airos-af60.ports.selected_polling', true);
 
         // os array
-        $this->assertCliSets('os.netonix.bad_iftype', ['ethernet', 'psuedowire']);
+        $this->assertCliSets('os.netonix.ports.exclude.ifType', ['ethernet', 'psuedowire']);
 
         // os array append
-        $this->artisan('config:set', ['setting' => 'os.netonix.bad_iftype', 'value' => '["ethernet","psuedowire"]'])->assertExitCode(0);
-        $this->assertEquals(['ethernet', 'psuedowire'], LibrenmsConfig::get('os.netonix.bad_iftype'));
-        $this->artisan('config:set', ['setting' => 'os.netonix.bad_iftype.+', 'value' => 'other'])->assertExitCode(0);
-        $this->assertCliGets('os.netonix.bad_iftype', ['ethernet', 'psuedowire', 'other']);
+        $this->artisan('config:set', ['setting' => 'os.netonix.ports.exclude.ifType', 'value' => '["ethernet","psuedowire"]'])->assertExitCode(0);
+        $this->assertEquals(['ethernet', 'psuedowire'], LibrenmsConfig::get('os.netonix.ports.exclude.ifType'));
+        $this->artisan('config:set', ['setting' => 'os.netonix.ports.exclude.ifType.+', 'value' => 'other'])->assertExitCode(0);
+        $this->assertCliGets('os.netonix.ports.exclude.ifType', ['ethernet', 'psuedowire', 'other']);
 
         // dump
         $this->artisan('config:get', ['--dump' => true])

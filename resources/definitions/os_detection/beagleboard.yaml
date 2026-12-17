@@ -3,7 +3,6 @@ type: server
 group: unix
 text: BeagleBoard
 icon: beagleboard
-ifXmcbc: true
 ifname: true
 sensors:
     sources:
