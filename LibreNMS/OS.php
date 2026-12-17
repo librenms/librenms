@@ -501,7 +501,6 @@ class OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<int, \App\Models\Processor>

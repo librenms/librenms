@@ -77,7 +77,6 @@ class Unifi extends OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<int, Processor>
