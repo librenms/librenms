@@ -48,7 +48,7 @@ final class FieldDefinitionTest extends TestCase
     public function testCastValue(): void
     {
         $this->assertSame(161, FieldDefinition::make('port', 'number')->castValue('161'));
-        $this->assertSame(2.5, FieldDefinition::make('timeout', 'number')->cast('float')->castValue('2.5'));
+        $this->assertEqualsWithDelta(2.5, FieldDefinition::make('timeout', 'number')->cast('float')->castValue('2.5'), PHP_FLOAT_EPSILON);
         $this->assertSame('udp', FieldDefinition::make('transport', 'select')->castValue('udp'));
         $this->assertNull(FieldDefinition::make('port', 'number')->castValue(null));
 

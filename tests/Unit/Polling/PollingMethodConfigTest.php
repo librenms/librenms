@@ -45,7 +45,7 @@ final class PollingMethodConfigTest extends TestCase
         $snmp = $this->config(new SnmpPollingMethod, $this->deviceMethod(PollingMethodType::Snmp, device: $device));
         $this->assertSame('tcp', $snmp->transport);
         $this->assertSame(1161, $snmp->port);
-        $this->assertSame(2.5, $snmp->timeout);
+        $this->assertEqualsWithDelta(2.5, $snmp->timeout, PHP_FLOAT_EPSILON);
         $this->assertSame(3, $snmp->retries);
 
         $unixAgent = (new UnixAgentPollingMethod)->config($device);

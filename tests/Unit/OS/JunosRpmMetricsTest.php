@@ -62,7 +62,7 @@ final class JunosRpmMetricsTest extends TestCase
             'jnxPingLastTestResultProbeResponses' => '0',
         ]);
 
-        $this->assertEquals(0.0, $m['spread']['MinRttUs']);
+        $this->assertEqualsWithDelta(0.0, $m['spread']['MinRttUs'], PHP_FLOAT_EPSILON);
         $this->assertNotNull($m['spread']['MinRttUs']);
         $this->assertNotNull($m['jitter']['JitterRtt']);
         $this->assertSame(0, $m['spread']['ProbeLoss']);

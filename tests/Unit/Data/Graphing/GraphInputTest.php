@@ -17,7 +17,7 @@ final class GraphInputTest extends TestCase
         $this->assertNull($vars->int('list'));
         $this->assertNull($vars->int('arr'));
         $this->assertNull($vars->int('missing'));
-        $this->assertSame(0.5, $vars->float('f'));
+        $this->assertEqualsWithDelta(0.5, $vars->float('f'), PHP_FLOAT_EPSILON);
         $this->assertTrue($vars->bool('yes'));
         $this->assertFalse($vars->bool('off'));
         $this->assertNull($vars->bool('bad'));

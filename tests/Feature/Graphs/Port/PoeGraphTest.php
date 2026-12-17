@@ -49,7 +49,7 @@ final class PoeGraphTest extends TestCase
         $this->assertSame('PortPwrAvailable', $series['available']->field);
         foreach ($series as $data) {
             $this->assertSame('W', $data->unit);
-            $this->assertSame(0.001, $data->scale);
+            $this->assertEqualsWithDelta(0.001, $data->scale, PHP_FLOAT_EPSILON);
         }
         $this->assertSame(SeriesRole::Used, $series['consumption']->style->role);
         $this->assertTrue($series['consumption']->style->fill);
