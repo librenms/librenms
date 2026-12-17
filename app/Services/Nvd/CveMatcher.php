@@ -113,7 +113,7 @@ class CveMatcher
                 foreach ($configuration['nodes'] ?? [] as $node) {
                     foreach ($node['cpeMatch'] ?? [] as $cpeMatch) {
                         $match = $this->cpeMatch($cpeMatch, $part, $cpe, $version);
-                        if ($match !== null) {
+                        if ($match instanceof CpeMatch) {
                             $matches[] = $match;
                         }
                     }
@@ -174,7 +174,7 @@ class CveMatcher
         if ($exact !== null) {
             $release = Release::criterion($exact, $criteria[6], $isTrain);
 
-            return $release !== null && version_compare($release->version, $version) === 0 ? new CpeMatch($release) : null;
+            return $release instanceof Release && version_compare($release->version, $version) === 0 ? new CpeMatch($release) : null;
         }
 
         $parse = fn (?string $bound): ?Release => $bound === null ? null : Release::parse($bound, $isTrain);

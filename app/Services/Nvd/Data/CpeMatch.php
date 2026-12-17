@@ -20,13 +20,13 @@ final readonly class CpeMatch
 
     public function covers(Release $installed): bool
     {
-        if ($this->exact !== null) {
+        if ($this->exact instanceof Release) {
             return $installed->is($this->exact);
         }
 
-        return ($this->startIncluding === null || $installed->compare($this->startIncluding) >= 0)
-            && ($this->startExcluding === null || $installed->compare($this->startExcluding) > 0)
-            && ($this->endIncluding === null || $installed->compare($this->endIncluding) <= 0)
-            && ($this->endExcluding === null || $installed->compare($this->endExcluding) < 0);
+        return (! $this->startIncluding instanceof Release || $installed->compare($this->startIncluding) >= 0)
+            && (! $this->startExcluding instanceof Release || $installed->compare($this->startExcluding) > 0)
+            && (! $this->endIncluding instanceof Release || $installed->compare($this->endIncluding) <= 0)
+            && (! $this->endExcluding instanceof Release || $installed->compare($this->endExcluding) < 0);
     }
 }
