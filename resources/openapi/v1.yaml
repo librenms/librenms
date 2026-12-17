@@ -30,6 +30,8 @@ tags:
     description: Device locations and their coordinates.
   - name: Address Tables
     description: MAC addresses learned by devices, from their forwarding (FDB) and ARP tables.
+  - name: Alerting
+    description: Alert rules and the templates that format their notifications.
   - name: Routing
     description: Routing protocol neighbors and adjacencies.
 paths:
@@ -291,17 +293,17 @@ paths:
       tags: [Locations]
       operationId: listLocations
       summary: List locations
-      description: |
+      description: &locationCollectionDescription |
         Returns the locations visible to the token's user: every location with the view all
         permission, otherwise locations with a device the user can view and locations without
         devices. Supported filter fields are `id`, `search`, `name`, and `hasFixedCoordinates`.
-      parameters:
+      parameters: &locationCollectionParameters
         - $ref: '#/components/parameters/LocationFields'
         - $ref: '#/components/parameters/LocationSort'
         - $ref: '#/components/parameters/SearchContains'
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
-      responses:
+      responses: &locationCollectionResponses
         '200':
           description: A page of locations.
           content:
@@ -621,6 +623,171 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '406': { $ref: '#/components/responses/NotAcceptable' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-rules:
+    get:
+      tags: [Alerting]
+      operationId: listAlertRules
+      summary: List alert rules
+      description: &alertRuleCollectionDescription |
+        Returns the alert rules visible to the token's user: every rule with the view all
+        permission, otherwise rules mapped to a device the user can view, directly or through
+        a device group or location. Rules without a mapping apply to every device, so they
+        are only visible to users who can view every device. Supported filter fields are
+        `id`, `search`, `name`, `severity`, `isEnabled`, and `isMappingInverted`.
+      parameters: &alertRuleCollectionParameters
+        - $ref: '#/components/parameters/AlertRuleFields'
+        - $ref: '#/components/parameters/IncludeAlertTemplate'
+        - $ref: '#/components/parameters/AlertRuleSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/FilterAlertRuleSeverity'
+        - $ref: '#/components/parameters/FilterAlertRuleIsEnabled'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses: &alertRuleCollectionResponses
+        '200':
+          description: A page of alert rules.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/AlertRuleCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-rules/{alertRule}:
+    parameters:
+      - $ref: '#/components/parameters/AlertRuleId'
+    get:
+      tags: [Alerting]
+      operationId: getAlertRule
+      summary: Show an alert rule
+      parameters:
+        - $ref: '#/components/parameters/AlertRuleFields'
+        - $ref: '#/components/parameters/IncludeAlertTemplate'
+      responses:
+        '200':
+          description: A single alert rule.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/AlertRuleDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-rules/{alertRule}/devices:
+    parameters:
+      - $ref: '#/components/parameters/AlertRuleId'
+    get:
+      tags: [Alerting]
+      operationId: listAlertRuleDevices
+      summary: List the devices an alert rule is mapped to
+      description: *deviceCollectionDescription
+      parameters: *deviceCollectionParameters
+      responses: *deviceCollectionResponses
+  /alert-rules/{alertRule}/groups:
+    parameters:
+      - $ref: '#/components/parameters/AlertRuleId'
+    get:
+      tags: [Alerting]
+      operationId: listAlertRuleDeviceGroups
+      summary: List the device groups an alert rule is mapped to
+      description: *deviceGroupCollectionDescription
+      parameters: *deviceGroupCollectionParameters
+      responses: *deviceGroupCollectionResponses
+  /alert-rules/{alertRule}/locations:
+    parameters:
+      - $ref: '#/components/parameters/AlertRuleId'
+    get:
+      tags: [Alerting]
+      operationId: listAlertRuleLocations
+      summary: List the locations an alert rule is mapped to
+      description: *locationCollectionDescription
+      parameters: *locationCollectionParameters
+      responses: *locationCollectionResponses
+  /alert-rules/{alertRule}/alert-template:
+    parameters:
+      - $ref: '#/components/parameters/AlertRuleId'
+    get:
+      tags: [Alerting]
+      operationId: getAlertRuleAlertTemplate
+      summary: Show an alert rule's template
+      parameters:
+        - $ref: '#/components/parameters/AlertTemplateFields'
+      responses:
+        '200':
+          description: The template, or null data when the rule uses the default template.
+          content:
+            application/vnd.api+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AlertTemplateDocument'
+                  - $ref: '#/components/schemas/EmptyDocument'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-templates:
+    get:
+      tags: [Alerting]
+      operationId: listAlertTemplates
+      summary: List alert templates
+      description: |
+        Returns every alert template, the token's user needs the alert template view
+        permission. Supported filter fields are `id`, `search`, and `name`.
+      parameters:
+        - $ref: '#/components/parameters/AlertTemplateFields'
+        - $ref: '#/components/parameters/AlertTemplateSort'
+        - $ref: '#/components/parameters/SearchContains'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: A page of alert templates.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/AlertTemplateCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-templates/{alertTemplate}:
+    parameters:
+      - $ref: '#/components/parameters/AlertTemplateId'
+    get:
+      tags: [Alerting]
+      operationId: getAlertTemplate
+      summary: Show an alert template
+      parameters:
+        - $ref: '#/components/parameters/AlertTemplateFields'
+      responses:
+        '200':
+          description: A single alert template.
+          content:
+            application/vnd.api+json:
+              schema: { $ref: '#/components/schemas/AlertTemplateDocument' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /alert-templates/{alertTemplate}/alert-rules:
+    parameters:
+      - $ref: '#/components/parameters/AlertTemplateId'
+    get:
+      tags: [Alerting]
+      operationId: listAlertTemplateAlertRules
+      summary: List the alert rules using an alert template
+      description: *alertRuleCollectionDescription
+      parameters: *alertRuleCollectionParameters
+      responses: *alertRuleCollectionResponses
   /routing/isis-adjacencies:
     get:
       tags: [Routing]
@@ -968,6 +1135,74 @@ components:
       schema: { type: string }
       examples:
         default: { value: 'device,port', x-disabled: true }
+    AlertRuleId:
+      name: alertRule
+      in: path
+      required: true
+      description: Numeric alert rule ID.
+      schema: { type: integer, minimum: 1 }
+    AlertTemplateId:
+      name: alertTemplate
+      in: path
+      required: true
+      description: Numeric alert template ID.
+      schema: { type: integer, minimum: 1 }
+    AlertRuleFields:
+      name: fields[alert-rules]
+      in: query
+      description: Comma-separated names of alert rule attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,severity,isEnabled', x-disabled: true }
+    AlertTemplateFields:
+      name: fields[alert-templates]
+      in: query
+      description: Comma-separated names of alert template attributes and relationships to return.
+      schema: { type: string }
+      examples:
+        default: { value: 'name,title', x-disabled: true }
+    AlertRuleSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        Supported fields are `name` and `severity`. Severity sorts from `ok` to `critical`.
+        The alert rule ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: '-severity,name', x-disabled: true }
+    AlertTemplateSort:
+      name: sort
+      in: query
+      description: |
+        Comma-separated sort fields, with a leading minus for descending order.
+        The supported field is `name`. The alert template ID breaks ties.
+      schema: { type: string }
+      examples:
+        default: { value: 'name', x-disabled: true }
+    IncludeAlertTemplate:
+      name: include
+      in: query
+      description: |
+        Use `alertTemplate` to add the template to the top-level included list, when the
+        token's user can view it.
+      schema: { type: string }
+      examples:
+        default: { value: alertTemplate, x-disabled: true }
+    FilterAlertRuleSeverity:
+      name: filter[severity]
+      in: query
+      description: Match a severity exactly.
+      schema: { type: string, enum: [ok, warning, critical] }
+      examples:
+        default: { value: critical, x-disabled: true }
+    FilterAlertRuleIsEnabled:
+      name: filter[isEnabled]
+      in: query
+      description: Match enabled or disabled rules.
+      schema: { type: boolean }
+      examples:
+        default: { value: true, x-disabled: true }
   responses:
     BadRequest:
       description: An unsupported or invalid query parameter. See `errors[].source.parameter`.
@@ -1514,6 +1749,119 @@ components:
                     devices: { type: integer, minimum: 0 }
                     ports: { type: integer, minimum: 0 }
                     sensors: { type: integer, minimum: 0 }
+    ResourceIdentifier:
+      type: object
+      required: [type, id]
+      properties:
+        type: { type: string }
+        id: { $ref: '#/components/schemas/ResourceId' }
+    AlertRuleDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AlertRule' }
+    AlertRuleCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/AlertRule' }
+    AlertRule:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: alert-rules }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          description: Attributes can be omitted through sparse fieldsets.
+          type: object
+          properties:
+            name: { type: string, maxLength: 255, description: Unique name of the rule. }
+            severity: { type: string, enum: [ok, warning, critical] }
+            isEnabled: { type: boolean }
+            notes: { type: [string, 'null'] }
+            procedureUrl: { type: [string, 'null'], maxLength: 80, description: Link to the procedure to follow when the rule alerts. }
+            builder:
+              type: [object, array]
+              description: The rule's conditions as entered in the rule builder. Empty for rules written as a query.
+            query: { type: string, description: 'The SQL query that is run for each device to find matches. Generated from the builder, unless `isQueryOverridden`.' }
+            isQueryOverridden: { type: boolean, description: Whether the query is written by hand instead of generated from the builder. }
+            isInverted: { type: boolean, description: Whether the rule alerts when the query does not match. }
+            isMuted: { type: boolean, description: Whether alerts are raised without sending notifications. }
+            isRecoveryNotificationEnabled: { type: boolean }
+            isAcknowledgementNotificationEnabled: { type: boolean }
+            isMappingInverted: { type: boolean, description: 'Whether the rule applies to every device except the mapped devices, groups and locations.' }
+            isNotifiedPerEntity: { type: boolean, description: 'Whether each matching entity, such as a port, gets its own notification.' }
+            maximumEntities: { type: [integer, 'null'], minimum: 1, description: Most entities to notify for separately. }
+        relationships:
+          type: object
+          properties:
+            devices:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            groups:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            locations:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+            alertTemplate:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
+                data:
+                  description: Only present when the relationship is included.
+                  oneOf:
+                    - $ref: '#/components/schemas/ResourceIdentifier'
+                    - type: 'null'
+    AlertTemplateDocument:
+      allOf:
+        - $ref: '#/components/schemas/SingleDocument'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AlertTemplate' }
+    AlertTemplateCollection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionDocument'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/AlertTemplate' }
+    AlertTemplate:
+      type: object
+      required: [type, id, links]
+      properties:
+        type: { type: string, const: alert-templates }
+        id: { $ref: '#/components/schemas/ResourceId' }
+        links: { $ref: '#/components/schemas/SelfLinks' }
+        attributes:
+          description: Attributes can be omitted through sparse fieldsets.
+          type: object
+          properties:
+            name: { type: string, maxLength: 255 }
+            template: { type: string, description: Blade template of the notification body. }
+            title: { type: [string, 'null'], maxLength: 255, description: Blade template of the title of an alert notification. }
+            recoveryTitle: { type: [string, 'null'], maxLength: 255, description: Blade template of the title of a recovery notification. }
+        relationships:
+          type: object
+          properties:
+            alertRules:
+              type: object
+              required: [links]
+              properties:
+                links: { $ref: '#/components/schemas/RelatedLinks' }
     ErrorDocument:
       type: object
       required: [jsonapi, errors]

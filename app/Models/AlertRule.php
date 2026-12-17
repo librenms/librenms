@@ -27,11 +27,13 @@
 namespace App\Models;
 
 use App\Facades\Permissions;
+use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use LibreNMS\Enum\AlertState;
 
 /**
@@ -52,6 +54,7 @@ use LibreNMS\Enum\AlertState;
  */
 class AlertRule extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $timestamps = false;
@@ -97,6 +100,14 @@ class AlertRule extends BaseModel
             'notify_per_entity' => 'boolean',
             'max_entities' => 'integer',
         ];
+    }
+
+    /**
+     * The v1 API search filter: name or notes.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['name', 'notes'], $query, $value, $config);
     }
 
     // ---- Query scopes ----
@@ -193,6 +204,16 @@ class AlertRule extends BaseModel
     public function templateMaps(): HasMany
     {
         return $this->hasMany(AlertTemplateMap::class, 'alert_rule_id');
+    }
+
+    /**
+     * The template of the rule's notifications, rules without one use the default template.
+     *
+     * @return HasOneThrough<AlertTemplate, AlertTemplateMap, $this>
+     */
+    public function alertTemplate(): HasOneThrough
+    {
+        return $this->hasOneThrough(AlertTemplate::class, AlertTemplateMap::class, 'alert_rule_id', 'id', 'id', 'alert_templates_id');
     }
 
     /**
