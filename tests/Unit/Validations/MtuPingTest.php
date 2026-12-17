@@ -18,7 +18,7 @@ final class MtuPingTest extends TestCase
         LibrenmsConfig::set('mtu_options.bytes', 1500);
 
         $validator = Mockery::mock(Validator::class);
-        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix) => str_contains($fix, 'PING_PATH=/path/to/ping'));
+        $validator->shouldReceive('fail')->once()->withArgs(fn (string $message, string $fix): bool => str_contains($fix, 'PING_PATH=/path/to/ping'));
 
         (new Programs)->checkMtuPing($validator);
     }
