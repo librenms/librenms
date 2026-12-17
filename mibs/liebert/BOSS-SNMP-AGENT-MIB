@@ -1,0 +1,7888 @@
+-- Vertiv's BOSS agent MIB for the PDX/PCW/CWA units behind a Vertiv Monitoring
+-- Gateway, as Vertiv ships it but for the IMPORTS: theirs takes a nonexistent
+-- lgpCpcoPDXs from SNMPv2-SMI, which net-snmp reports on every query, and omits
+-- OBJECT-IDENTITY and NOTIFICATION-TYPE. Names carry underscores, so it parses
+-- only with -Pu, which LibreNMS passes.
+BOSS-SNMP-AGENT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+	Integer32, Counter32, Gauge32, Unsigned32, TimeTicks, Opaque,
+	OBJECT-TYPE, OBJECT-IDENTITY, NOTIFICATION-TYPE, MODULE-IDENTITY	FROM SNMPv2-SMI
+	TEXTUAL-CONVENTION, TruthValue			FROM SNMPv2-TC
+	lgpAcProducts
+			FROM LIEBERT-GP-REGISTRATION-MIB
+	;
+
+lgpCpcoPDX OBJECT-IDENTITY
+   STATUS      current
+   DESCRIPTION "This branch is used to register information for the Vertiv
+				PDX/PCW/CWA indoor units family."
+   REFERENCE   "The registrations for the objects in this branch
+               are defined in the LIEBERT_GP_ADIABATIC.mib"
+    ::= { lgpAcProducts 32 }
+
+alFlowalSDEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Flow"
+	::= { lgpCpcoPDX 1 }
+
+alHeatLockout OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heaters Lockout"
+	::= { lgpCpcoPDX 10 }
+
+alSupPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Sensor Failure (Cumulative)"
+	::= { lgpCpcoPDX 100 }
+
+alCPY OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"HCB Disable"
+	::= { lgpCpcoPDX 101 }
+
+alSysRemPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote System Sensor Failure"
+	::= { lgpCpcoPDX 102 }
+
+alSysRetPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return System Sensor Failure"
+	::= { lgpCpcoPDX 103 }
+
+alSysStaticPPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Static Pressure Sensor Failure"
+	::= { lgpCpcoPDX 104 }
+
+alThComp1Circ1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 1 Circuit 1"
+	::= { lgpCpcoPDX 105 }
+
+alThComp1Circ2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 1 Circuit 2"
+	::= { lgpCpcoPDX 106 }
+
+alThComp2Circ1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 2 Circuit 1"
+	::= { lgpCpcoPDX 107 }
+
+alThComp2Circ2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 2 Circuit 2"
+	::= { lgpCpcoPDX 108 }
+
+alThreePosOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by 3 Position Switch"
+	::= { lgpCpcoPDX 109 }
+
+alHeater2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Heater2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 11 }
+
+alUCMissing OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"UC Missing"
+	::= { lgpCpcoPDX 110 }
+
+alUltracapSupply OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Ultracap Active"
+	::= { lgpCpcoPDX 111 }
+
+alCPYHiConduct OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Water High Conductivity"
+	::= { lgpCpcoPDX 112 }
+
+alUnitOn OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit On"
+	::= { lgpCpcoPDX 114 }
+
+alVSDOfflineCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 1 Offline"
+	::= { lgpCpcoPDX 115 }
+
+alVSDOfflineCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 2 Offline"
+	::= { lgpCpcoPDX 116 }
+
+alVSDCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 1 Generic Event"
+	::= { lgpCpcoPDX 117 }
+
+alVSDCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 2 Generic Event"
+	::= { lgpCpcoPDX 118 }
+
+alVSDHiDscgTCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Discharge Temperature Circuit 1"
+	::= { lgpCpcoPDX 119 }
+
+alHeateralrmEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heater Alarm"
+	::= { lgpCpcoPDX 12 }
+
+alVSDHiDscgTCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Discharge Temperature Circuit 2"
+	::= { lgpCpcoPDX 120 }
+
+alVSDOOECirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 1 Out of Envelope "
+	::= { lgpCpcoPDX 121 }
+
+alVSDOOECirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 2 Out of Envelope "
+	::= { lgpCpcoPDX 122 }
+
+alCPYOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"HCB Offline"
+	::= { lgpCpcoPDX 123 }
+
+alVSDStartUpFailCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 1 Startup Failure"
+	::= { lgpCpcoPDX 124 }
+
+alVSDStartUpFailCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 2 Startup Failure"
+	::= { lgpCpcoPDX 125 }
+
+alWFlow2PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Water Flow Sensor Failure"
+	::= { lgpCpcoPDX 126 }
+
+alWFlowPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW1 Water Flow Sensor Failure"
+	::= { lgpCpcoPDX 127 }
+
+alWarnVSDCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 1 Generic Event"
+	::= { lgpCpcoPDX 128 }
+
+alWarnVSDCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"VSD Circuit 2 Generic Event"
+	::= { lgpCpcoPDX 129 }
+
+alalarmOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by Alarm"
+	::= { lgpCpcoPDX 13 }
+
+alWarningEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Warning"
+	::= { lgpCpcoPDX 130 }
+
+alWateralrmEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Alarm"
+	::= { lgpCpcoPDX 131 }
+
+alretain OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Retain Memory Error"
+	::= { lgpCpcoPDX 132 }
+
+alrmResByBms OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Alarm Reset by BMS"
+	::= { lgpCpcoPDX 133 }
+
+alCPYShutDown OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"HCB Shut Down"
+	::= { lgpCpcoPDX 134 }
+
+alCW2InletPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Inlet Probe Failure "
+	::= { lgpCpcoPDX 135 }
+
+bmsOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit On/Off Command by BMS"
+	::= { lgpCpcoPDX 136 }
+
+cloggedFilter OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter"
+	::= { lgpCpcoPDX 137 }
+
+alCW2OutletPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Outlet Probe Failure"
+	::= { lgpCpcoPDX 138 }
+
+alCW2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Valve Working Hours Exceeded"
+	::= { lgpCpcoPDX 139 }
+
+alHeaterHiT OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heater High Temperature Lockout"
+	::= { lgpCpcoPDX 14 }
+
+alCWInletPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW1 Inlet Probe Failure "
+	::= { lgpCpcoPDX 140 }
+
+alCWMBValve1Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 1 Offline"
+	::= { lgpCpcoPDX 141 }
+
+alCWMBValve2Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 2 Offline"
+	::= { lgpCpcoPDX 142 }
+
+alCWMBValve3Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 3 Offline"
+	::= { lgpCpcoPDX 143 }
+
+alCWMBValve4Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 4 Offline"
+	::= { lgpCpcoPDX 144 }
+
+alCWOutletPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW1 Outlet Probe Failure"
+	::= { lgpCpcoPDX 145 }
+
+alCWWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW1 Valve Working Hours Exceeded"
+	::= { lgpCpcoPDX 146 }
+
+alCloggedFilt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter"
+	::= { lgpCpcoPDX 147 }
+
+alcmp1C1WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 148 }
+
+alCmp1C2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 149 }
+
+alHeaterWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Heater1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 15 }
+
+alCmp2C1WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 150 }
+
+alCmp2C2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 151 }
+
+alCnd1allFan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Condenser Circuit 1 Fans in Alarm"
+	::= { lgpCpcoPDX 154 }
+
+alCnd1FailEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Failure"
+	::= { lgpCpcoPDX 155 }
+
+alCnd1Fan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Condenser Circuit 1 Fan in Alarm"
+	::= { lgpCpcoPDX 156 }
+
+alCnd1FanOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Condenser Circuit 1 Fan Offline"
+	::= { lgpCpcoPDX 157 }
+
+alCnd2allFan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Condenser Circuit 2 Fans in Alarm"
+	::= { lgpCpcoPDX 158 }
+
+alCnd2FailEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Failure"
+	::= { lgpCpcoPDX 159 }
+
+alHiRemAirHum OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Humidity"
+	::= { lgpCpcoPDX 16 }
+
+alCnd2Fan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Condenser Circuit 2 Fan in Alarm"
+	::= { lgpCpcoPDX 160 }
+
+alCnd2FanOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Condenser Circuit 2 Fan Offline"
+	::= { lgpCpcoPDX 161 }
+
+alCndPmpEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condensing Pump Alarm"
+	::= { lgpCpcoPDX 162 }
+
+alCndPmpLCEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condensing Pump Alarm"
+	::= { lgpCpcoPDX 163 }
+
+alCndPmpSDEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condensing Pump Alarm"
+	::= { lgpCpcoPDX 164 }
+
+alCond1OutdoorTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Outdoor Temperature Sensor Failure"
+	::= { lgpCpcoPDX 165 }
+
+alCond2OutdoorTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Outdoor Temperature Sensor Failure"
+	::= { lgpCpcoPDX 166 }
+
+alCond2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Fans2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 167 }
+
+hPSwitchCirc1Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Pressure Circuit 1 Status"
+	::= { lgpCpcoPDX 169 }
+
+alHiRemAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Temperature"
+	::= { lgpCpcoPDX 17 }
+
+hPSwitchCirc2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Pressure Circuit 2 Status"
+	::= { lgpCpcoPDX 170 }
+
+heatValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heater 1"
+	::= { lgpCpcoPDX 171 }
+
+alCondWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Fans1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 172 }
+
+heat2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heater 2"
+	::= { lgpCpcoPDX 173 }
+
+alCoolFan100 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cool and Fan 100%"
+	::= { lgpCpcoPDX 174 }
+
+keybOnOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit On/Off Command"
+	::= { lgpCpcoPDX 175 }
+
+keybSysOnOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System On/Off Command"
+	::= { lgpCpcoPDX 176 }
+
+alCustIn1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"C-Input 1"
+	::= { lgpCpcoPDX 177 }
+
+lPSwitchCirc1Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Pressure Circuit 1 Status"
+	::= { lgpCpcoPDX 178 }
+
+lPSwitchCirc2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Pressure Circuit 2 Status"
+	::= { lgpCpcoPDX 179 }
+
+alHiRetAirHum OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Humidity"
+	::= { lgpCpcoPDX 18 }
+
+lowLim1Lock OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Limit 1"
+	::= { lgpCpcoPDX 180 }
+
+lowLim2Lock OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Limit 2"
+	::= { lgpCpcoPDX 181 }
+
+alCustIn2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"C-Input 2"
+	::= { lgpCpcoPDX 182 }
+
+offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"OFFLINE"
+	::= { lgpCpcoPDX 183 }
+
+alCustIn3 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"C-Input 3"
+	::= { lgpCpcoPDX 184 }
+
+alCustIn4 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"C-Input 4"
+	::= { lgpCpcoPDX 185 }
+
+alDT3StopFC OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Stopped for 1 Hour by DT3"
+	::= { lgpCpcoPDX 186 }
+
+alDampWrongPos OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Wrong Damper Position"
+	::= { lgpCpcoPDX 187 }
+
+alDehLowLim1Lock OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehum Stop by Low Limit 1"
+	::= { lgpCpcoPDX 188 }
+
+remOffValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Off"
+	::= { lgpCpcoPDX 189 }
+
+alHiRetAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Temperature"
+	::= { lgpCpcoPDX 19 }
+
+alDehLowLim2Lock OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehum Stop by Low Limit 2"
+	::= { lgpCpcoPDX 190 }
+
+alDehReqOffFC OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Off by Dehum"
+	::= { lgpCpcoPDX 191 }
+
+alDehumStopFC1H OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Stopped for 1 Hour by Dehum"
+	::= { lgpCpcoPDX 192 }
+
+alDehumWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Working Hours Exceeded"
+	::= { lgpCpcoPDX 193 }
+
+thCmp1Circ1Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 1 Circuit 1"
+	::= { lgpCpcoPDX 194 }
+
+thCmp1Circ2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 1 Circuit 2"
+	::= { lgpCpcoPDX 195 }
+
+thCmp2Circ1Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 2 Circuit 1"
+	::= { lgpCpcoPDX 196 }
+
+thCmp2Circ2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Thermal Protection Compressor 2 Circuit 2"
+	::= { lgpCpcoPDX 197 }
+
+threePSwitchOffValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"3 Position Switch"
+	::= { lgpCpcoPDX 198 }
+
+alDisplayOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by Display"
+	::= { lgpCpcoPDX 199 }
+
+alAlarmEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Alarm"
+	::= { lgpCpcoPDX 2 }
+
+alHiSHCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Suction SuperHeat Circuit 1 "
+	::= { lgpCpcoPDX 20 }
+
+alDscgPrb1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Temperature Sensor Circuit 1 Failure"
+	::= { lgpCpcoPDX 200 }
+
+airFlowSts OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Status"
+	::= { lgpCpcoPDX 201 }
+
+alDscgPrb2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Temperature Sensor Circuit 2 Failure"
+	::= { lgpCpcoPDX 202 }
+
+userInput1Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 1"
+	::= { lgpCpcoPDX 203 }
+
+userInput2Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 2"
+	::= { lgpCpcoPDX 204 }
+
+userInput3Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 3"
+	::= { lgpCpcoPDX 205 }
+
+userInput4Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 4"
+	::= { lgpCpcoPDX 206 }
+
+userInput5Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 5"
+	::= { lgpCpcoPDX 207 }
+
+userInput6Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 6"
+	::= { lgpCpcoPDX 208 }
+
+userInput7Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 7"
+	::= { lgpCpcoPDX 209 }
+
+alHiSHCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Suction SuperHeat Circuit 2"
+	::= { lgpCpcoPDX 21 }
+
+userInput8Value OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 8"
+	::= { lgpCpcoPDX 210 }
+
+alEEVGenC1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Generic EEV Circuit 1"
+	::= { lgpCpcoPDX 211 }
+
+alEEVGenC2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Generic EEV Circuit 2"
+	::= { lgpCpcoPDX 212 }
+
+alEMeterOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Energy Meter Offline"
+	::= { lgpCpcoPDX 213 }
+
+alEPPump1Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Failure"
+	::= { lgpCpcoPDX 214 }
+
+alEPPump1InP OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Inlet Pressure Sensor Failure"
+	::= { lgpCpcoPDX 215 }
+
+alCndRefrT1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Refrigerant Sensor T1 Failure"
+	::= { lgpCpcoPDX 216 }
+
+alEPPump1OutP OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Outlet Pressure Sensor Failure"
+	::= { lgpCpcoPDX 217 }
+
+alEPPump1OutT OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Outlet Temperature Sensor Failure"
+	::= { lgpCpcoPDX 218 }
+
+alEPPump2Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Failure"
+	::= { lgpCpcoPDX 219 }
+
+alHiSupAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Supply Temperature"
+	::= { lgpCpcoPDX 22 }
+
+alAETempPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer Probe Failure"
+	::= { lgpCpcoPDX 220 }
+
+alEPPump2InP OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Inlet Pressure Sensor Failure"
+	::= { lgpCpcoPDX 221 }
+
+alCndRefrT2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Refrigerant Sensor T2 Failure"
+	::= { lgpCpcoPDX 222 }
+
+alEPPump2OutP OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Outlet Pressure Sensor Failure"
+	::= { lgpCpcoPDX 223 }
+
+alEPPump2OutT OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Outlet Temperature Sensor Failure"
+	::= { lgpCpcoPDX 224 }
+
+alEVDOfflineC1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV Driver Offline Circuit 1"
+	::= { lgpCpcoPDX 225 }
+
+alEVDOfflineC2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV Driver Offline Circuit 2"
+	::= { lgpCpcoPDX 226 }
+
+alEcoEmrgncyOvrrd OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Eco Emergency Override"
+	::= { lgpCpcoPDX 227 }
+
+alErrretainwrite OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Too Much Retain Writing"
+	::= { lgpCpcoPDX 228 }
+
+alEvpFan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Evaporator Fan in Alarm"
+	::= { lgpCpcoPDX 229 }
+
+alHighCWT1Evt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High CW1 Temperature"
+	::= { lgpCpcoPDX 23 }
+
+alEvpFanOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Evaporator Fan Offline"
+	::= { lgpCpcoPDX 230 }
+
+alAirEcoWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"AirEco Working Hours Exceeded"
+	::= { lgpCpcoPDX 231 }
+
+alExpansion2Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Expansion Board 2 Offline"
+	::= { lgpCpcoPDX 232 }
+
+alExpansion3Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Expansion Board 3 Offline"
+	::= { lgpCpcoPDX 233 }
+
+alExpansion4Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Expansion Board 4 Offline"
+	::= { lgpCpcoPDX 234 }
+
+alExpansionOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Expansion Board 1 Offline"
+	::= { lgpCpcoPDX 235 }
+
+alFCLockout OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Lockout"
+	::= { lgpCpcoPDX 236 }
+
+alFCWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Working Hours Exceeded"
+	::= { lgpCpcoPDX 237 }
+
+alFanWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Conditioner/Fans Working Hours Exceeded"
+	::= { lgpCpcoPDX 238 }
+
+alFire OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fire Alarm"
+	::= { lgpCpcoPDX 239 }
+
+alAllCnd1FansOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Condenser Circuit 1 Fans Offline"
+	::= { lgpCpcoPDX 24 }
+
+alFlowALLCEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Flow"
+	::= { lgpCpcoPDX 240 }
+
+alFlowalrmEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Flow"
+	::= { lgpCpcoPDX 241 }
+
+cW2WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Working Hours"
+	::= { lgpCpcoPDX 242 }
+
+cWRTInfoOutValve2CoolRequest OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW2 Opening Position"
+	::= { lgpCpcoPDX 243 }
+
+cWWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Working Hours"
+	::= { lgpCpcoPDX 244 }
+
+cfgAirEcoAirEcoType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer Type"
+	::= { lgpCpcoPDX 245 }
+
+cfgAirEcoCfStopEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Stop Air Economizer on Clogged Filter"
+	::= { lgpCpcoPDX 246 }
+
+cfgAirEcoDt1Type OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer DT1 Type"
+	::= { lgpCpcoPDX 247 }
+
+cfgAirEcoDt3Enable OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer DT3 Temperature Enable"
+	::= { lgpCpcoPDX 248 }
+
+cfgAirEcoEmOvrEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer Emergency Override Enable"
+	::= { lgpCpcoPDX 249 }
+
+alHighCWT2Evt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High CW2 Temperature"
+	::= { lgpCpcoPDX 25 }
+
+cfgAirEcoRedAfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer Reduced Economizer Airflow Enable"
+	::= { lgpCpcoPDX 250 }
+
+cfgAnaOutFuncSel0 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 1 Setting"
+	::= { lgpCpcoPDX 251 }
+
+cfgAnaOutFuncSel1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 2 Setting"
+	::= { lgpCpcoPDX 252 }
+
+cfgAnaOutFuncSel2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 3 Setting"
+	::= { lgpCpcoPDX 253 }
+
+cfgAnaOutFuncSel3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 4 Setting"
+	::= { lgpCpcoPDX 254 }
+
+cfgAnaOutFuncSel4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 5 Setting"
+	::= { lgpCpcoPDX 255 }
+
+cfgCIFuncSel1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 1 Setting"
+	::= { lgpCpcoPDX 256 }
+
+cfgCIFuncSel2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 2 Setting"
+	::= { lgpCpcoPDX 257 }
+
+cfgCIFuncSel3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 3 Setting"
+	::= { lgpCpcoPDX 258 }
+
+cfgCIFuncSel4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 4 Setting"
+	::= { lgpCpcoPDX 259 }
+
+alHotGWWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Hot Water/Gas Working Hours Exceeded"
+	::= { lgpCpcoPDX 26 }
+
+cfgCIFuncSel5 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 5 Setting"
+	::= { lgpCpcoPDX 260 }
+
+cfgCIFuncSel6 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 6 Setting"
+	::= { lgpCpcoPDX 261 }
+
+cfgCIFuncSel7 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 7 Setting"
+	::= { lgpCpcoPDX 262 }
+
+cfgCIFuncSel8 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 8 Setting"
+	::= { lgpCpcoPDX 263 }
+
+cfgSupCompType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compensation Type"
+	::= { lgpCpcoPDX 264 }
+
+cfgalrmLossAirFlowSDEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Alarm OFF by Loss of Airflow"
+	::= { lgpCpcoPDX 265 }
+
+cfgalrmWaterSDEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Alarm OFF by LWD"
+	::= { lgpCpcoPDX 266 }
+
+cfgautoRestartDT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Auto Restart Time"
+	::= { lgpCpcoPDX 267 }
+
+cfgautoRestartEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Auto Restart Enable"
+	::= { lgpCpcoPDX 268 }
+
+cfgcndCtrlType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Control Type"
+	::= { lgpCpcoPDX 269 }
+
+alHumHeatLockout OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier and Heaters Lockout"
+	::= { lgpCpcoPDX 27 }
+
+cfgcndFansEmergEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Emergency Mode Enable"
+	::= { lgpCpcoPDX 270 }
+
+cfgcndFansEmergLagT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Emergency Mode Delay"
+	::= { lgpCpcoPDX 271 }
+
+cfgcndMaxSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Max Speed/Opening"
+	::= { lgpCpcoPDX 272 }
+
+cfgcndMinSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Min Speed/Opening"
+	::= { lgpCpcoPDX 273 }
+
+cfgcndPSetPTyp0 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Setpoint Type"
+	::= { lgpCpcoPDX 274 }
+
+cfgcndPSetPTyp1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Setpoint Type"
+	::= { lgpCpcoPDX 275 }
+
+cfgcndPTi0 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Integration Time"
+	::= { lgpCpcoPDX 276 }
+
+cfgcndPTi1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Integration Time"
+	::= { lgpCpcoPDX 277 }
+
+cfgcwLofThr OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Flow at"
+	::= { lgpCpcoPDX 278 }
+
+cfgcwOpMode OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Operating Mode"
+	::= { lgpCpcoPDX 279 }
+
+alHumLockout OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier Lockout"
+	::= { lgpCpcoPDX 28 }
+
+cfgcwStartDel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Start Time"
+	::= { lgpCpcoPDX 280 }
+
+cfgcwStartPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Start Position"
+	::= { lgpCpcoPDX 281 }
+
+cfgcwValve2Main OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Main Valve"
+	::= { lgpCpcoPDX 282 }
+
+cfgcwValveRotEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Daily Valve Rotation"
+	::= { lgpCpcoPDX 283 }
+
+cfgcwValveRotHour OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Rotation Hour"
+	::= { lgpCpcoPDX 284 }
+
+cfgdehEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Enable"
+	::= { lgpCpcoPDX 285 }
+
+cfgdehLowLimSens OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Limit Probe"
+	::= { lgpCpcoPDX 286 }
+
+cfgevpFanAuto OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Auto Mode"
+	::= { lgpCpcoPDX 287 }
+
+cfgevpFanBackDraftEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Back Draft Control"
+	::= { lgpCpcoPDX 288 }
+
+cfgevpFanCtrlType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Speed Control"
+	::= { lgpCpcoPDX 289 }
+
+alHumProblemEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier Problem"
+	::= { lgpCpcoPDX 29 }
+
+cfgevpFanFixSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fixed Fan Speed"
+	::= { lgpCpcoPDX 290 }
+
+cfgevpFanForce100 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Modbus High Speed Operation"
+	::= { lgpCpcoPDX 291 }
+
+cfgevpFanMaxSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Maximum Speed"
+	::= { lgpCpcoPDX 292 }
+
+cfgevpFanMinSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Minimum Speed"
+	::= { lgpCpcoPDX 293 }
+
+cfgevpFanMinSpeedDeh OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Speed"
+	::= { lgpCpcoPDX 294 }
+
+cfgevpFanMinSpeedDx OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Minimum DX Speed"
+	::= { lgpCpcoPDX 295 }
+
+cfgevpFanMinSpeedFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Control Sensor Failure Speed"
+	::= { lgpCpcoPDX 296 }
+
+cfgevpFanMinSpeedHeat OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heating Speed"
+	::= { lgpCpcoPDX 297 }
+
+cfgevpFanMinSpeedHiT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Temperature Speed"
+	::= { lgpCpcoPDX 298 }
+
+cfgevpFanMinSpeedHum OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidification Speed"
+	::= { lgpCpcoPDX 299 }
+
+alForceFC OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Force FC"
+	::= { lgpCpcoPDX 3 }
+
+alHumStopFC1H OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Stopped for 1 Hour by Hum"
+	::= { lgpCpcoPDX 30 }
+
+cfgevpFanShutDSpeedDel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Shutdown Time"
+	::= { lgpCpcoPDX 300 }
+
+cfgevpFanShutDSpeedVal OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Shutdown Speed"
+	::= { lgpCpcoPDX 301 }
+
+cfgevpFanSpeedBackDraft OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Back Draft Control Speed"
+	::= { lgpCpcoPDX 302 }
+
+cfgevpFanSpeedNoPow OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"No Power Speed"
+	::= { lgpCpcoPDX 303 }
+
+cfgevpFanStartSpeedDel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Startup Time"
+	::= { lgpCpcoPDX 304 }
+
+cfgevpFanStartSpeedVal OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Startup Speed"
+	::= { lgpCpcoPDX 305 }
+
+cfgevpFansEmergEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Evaporating Fans Emergency Mode Enable"
+	::= { lgpCpcoPDX 306 }
+
+cfgevpFansEmergLagT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Evaporating Fans Emergency Mode Delay"
+	::= { lgpCpcoPDX 307 }
+
+cfghumDehCtrlSens OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidity Control"
+	::= { lgpCpcoPDX 308 }
+
+cfghumDehCtrlType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidity Control Method"
+	::= { lgpCpcoPDX 309 }
+
+alHumWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier Working Hours Exceeded"
+	::= { lgpCpcoPDX 31 }
+
+cfghumSteamRate OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier Steam Rate"
+	::= { lgpCpcoPDX 310 }
+
+cfgoptPrbN OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Number of Optional Probes"
+	::= { lgpCpcoPDX 311 }
+
+cfgremHiHumEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Humidity Event Enable (Relative)"
+	::= { lgpCpcoPDX 312 }
+
+cfgremHiTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Temperature Event Enable"
+	::= { lgpCpcoPDX 313 }
+
+cfgremLowHumEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Humidity Event Enable (Relative)"
+	::= { lgpCpcoPDX 314 }
+
+cfgremLowTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Temperature Event Enable"
+	::= { lgpCpcoPDX 315 }
+
+cfgremPrbN OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Number of Remote Probes"
+	::= { lgpCpcoPDX 316 }
+
+cfgremTempType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Probes Control Mode"
+	::= { lgpCpcoPDX 317 }
+
+cfgremTi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Integration Time"
+	::= { lgpCpcoPDX 318 }
+
+cfgretDmpDT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Damper Opening Time"
+	::= { lgpCpcoPDX 319 }
+
+alLOPC1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Operating Pressure Circuit 1"
+	::= { lgpCpcoPDX 32 }
+
+cfgretDmpEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Damper Enable"
+	::= { lgpCpcoPDX 320 }
+
+cfgretHiHumEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Humidity Event Enable (Relative)"
+	::= { lgpCpcoPDX 321 }
+
+cfgretHiTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Temperature Event Enable"
+	::= { lgpCpcoPDX 322 }
+
+cfgretLowHumEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Humidity Event Enable (Relative)"
+	::= { lgpCpcoPDX 323 }
+
+cfgretLowTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Temperature Event Enable"
+	::= { lgpCpcoPDX 324 }
+
+cfgretPrbN OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Number of Return Probes"
+	::= { lgpCpcoPDX 325 }
+
+cfgretTempType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Control Mode"
+	::= { lgpCpcoPDX 326 }
+
+cfgretTi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Integration Time"
+	::= { lgpCpcoPDX 327 }
+
+cfgsupHiTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Supply Temperature Event Enable"
+	::= { lgpCpcoPDX 328 }
+
+cfgsupHiTSDEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Alarm OFF by High Supply Temperature"
+	::= { lgpCpcoPDX 329 }
+
+alLOPC2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Operating Pressure Circuit 2"
+	::= { lgpCpcoPDX 33 }
+
+cfgsupLowTEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Supply Temperature Event Enable"
+	::= { lgpCpcoPDX 330 }
+
+cfgsupPrbN OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Number of Supply Probes"
+	::= { lgpCpcoPDX 331 }
+
+cfgsupTempType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Probes Control Mode"
+	::= { lgpCpcoPDX 332 }
+
+cfgsupTi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Integration Time"
+	::= { lgpCpcoPDX 333 }
+
+cfgtempCtrlType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Temperature Control"
+	::= { lgpCpcoPDX 334 }
+
+cmp1C1ReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 1 Request"
+	::= { lgpCpcoPDX 335 }
+
+cmp1C1OVSts OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 1 Status"
+	::= { lgpCpcoPDX 336 }
+
+cmp1C1WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 1 Working Hours"
+	::= { lgpCpcoPDX 337 }
+
+cmp1C2ReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 2 Request"
+	::= { lgpCpcoPDX 338 }
+
+cmp1C2OVSts OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 2 Status"
+	::= { lgpCpcoPDX 339 }
+
+alLPCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Pressure Circuit 1"
+	::= { lgpCpcoPDX 34 }
+
+cmp1C2WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 1 Circuit 2 Working Hours"
+	::= { lgpCpcoPDX 340 }
+
+cmp2C1ReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 1 Request"
+	::= { lgpCpcoPDX 341 }
+
+cmp2C1OVSts OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 1 Status"
+	::= { lgpCpcoPDX 342 }
+
+cmp2C1WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 1 Working Hours"
+	::= { lgpCpcoPDX 343 }
+
+cmp2C2ReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 2 Request"
+	::= { lgpCpcoPDX 344 }
+
+cmp2C2OVSts OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 2 Status"
+	::= { lgpCpcoPDX 345 }
+
+cmp2C2WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compressor 2 Circuit 2 Working Hours"
+	::= { lgpCpcoPDX 346 }
+
+cnd1FanStsOV1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Fan 1 Status"
+	::= { lgpCpcoPDX 347 }
+
+cnd1FanStsOV2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Fan 2 Status"
+	::= { lgpCpcoPDX 348 }
+
+cnd1FanStsOV3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Fan 3 Status"
+	::= { lgpCpcoPDX 349 }
+
+alallCnd2FansOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Condenser Circuit 2 Fans Offline"
+	::= { lgpCpcoPDX 35 }
+
+cnd1FanStsOV4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Fan 4 Status"
+	::= { lgpCpcoPDX 350 }
+
+cnd2FanStsOV1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Fan 1 Status"
+	::= { lgpCpcoPDX 351 }
+
+cnd2FanStsOV2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Fan 2 Status"
+	::= { lgpCpcoPDX 352 }
+
+cnd2FanStsOV3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Fan 3 Status"
+	::= { lgpCpcoPDX 353 }
+
+cnd2FanStsOV4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Fan 4 Status"
+	::= { lgpCpcoPDX 354 }
+
+cond2WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Working Hours"
+	::= { lgpCpcoPDX 355 }
+
+condWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Working Hours"
+	::= { lgpCpcoPDX 356 }
+
+day OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"d"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Date Day"
+	::= { lgpCpcoPDX 357 }
+
+dehumWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Working Hours"
+	::= { lgpCpcoPDX 358 }
+
+pre2wh OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"PRE 2 Working Hours"
+	::= { lgpCpcoPDX 359 }
+
+alLPCirc1Wa OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Soft Low Pressure Circuit 1 (MTM Only)"
+	::= { lgpCpcoPDX 36 }
+
+pre1wh OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"PRE 1 Working Hours"
+	::= { lgpCpcoPDX 360 }
+
+fCWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"FC Working Hours"
+	::= { lgpCpcoPDX 361 }
+
+fanReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Request"
+	::= { lgpCpcoPDX 362 }
+
+fanStsOV1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 1 Status"
+	::= { lgpCpcoPDX 363 }
+
+fanStsOV2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 2 Status"
+	::= { lgpCpcoPDX 364 }
+
+fanStsOV3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 3 Status"
+	::= { lgpCpcoPDX 365 }
+
+fanStsOV4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 4 Status"
+	::= { lgpCpcoPDX 366 }
+
+fanStsOV5 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 5 Status"
+	::= { lgpCpcoPDX 367 }
+
+fanStsOV6 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 6 Status"
+	::= { lgpCpcoPDX 368 }
+
+fanWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Working Hours"
+	::= { lgpCpcoPDX 369 }
+
+alLPCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Pressure Circuit 2"
+	::= { lgpCpcoPDX 37 }
+
+hMIDehumStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Status"
+	::= { lgpCpcoPDX 370 }
+
+hMIHumStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidifier Status"
+	::= { lgpCpcoPDX 371 }
+
+hMIMTMFCOvrSts OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer Status"
+	::= { lgpCpcoPDX 372 }
+
+heatHiTempStopCntRes OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"El Heater High Supply Temperature Counter Reset"
+	::= { lgpCpcoPDX 373 }
+
+heater2WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heating 2 Working Hours"
+	::= { lgpCpcoPDX 374 }
+
+heaterWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heating 1 Working Hours"
+	::= { lgpCpcoPDX 375 }
+
+hotWHotGasWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Hot Gas/Hot Water Working Hours"
+	::= { lgpCpcoPDX 376 }
+
+hour OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Time Hour"
+	::= { lgpCpcoPDX 377 }
+
+humiWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidification Working Hours"
+	::= { lgpCpcoPDX 378 }
+
+minute OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"min"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Time Minute"
+	::= { lgpCpcoPDX 379 }
+
+month OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"month"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Date Month"
+	::= { lgpCpcoPDX 380 }
+
+pwrSupInStatusMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Ultracapacitor/ATS"
+	::= { lgpCpcoPDX 381 }
+
+airEcoWH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Eco Working Hours"
+	::= { lgpCpcoPDX 382 }
+
+second OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Time Second"
+	::= { lgpCpcoPDX 383 }
+
+unitStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Status"
+	::= { lgpCpcoPDX 384 }
+
+year OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"y"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Date Year"
+	::= { lgpCpcoPDX 385 }
+
+cPYMngCPYConduct OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrode Humidifier Conductivity"
+	::= { lgpCpcoPDX 386 }
+
+cPYMngCPYState OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrode Humidifier Cylinder State"
+	::= { lgpCpcoPDX 387 }
+
+cWRTInfoOutValve1FlowRateLS OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Circuit 1 Value (l/s)"
+	::= { lgpCpcoPDX 388 }
+
+cWRTInfoOutValve1FlowRateM3H OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Circuit 1 Value"
+	::= { lgpCpcoPDX 389 }
+
+alLPPrb1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Pressure Sensor Circuit 1 Failure"
+	::= { lgpCpcoPDX 39 }
+
+cWRTInfoOutValve2FlowRateLS OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Circuit 2 Value (l/s)"
+	::= { lgpCpcoPDX 390 }
+
+cWRTInfoOutValve2FlowRateM3H OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Circuit 2 Value"
+	::= { lgpCpcoPDX 391 }
+
+coolingReqMask OBJECT-TYPE
+	SYNTAX			Integer32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Request"
+	::= { lgpCpcoPDX 392 }
+
+dehumReqMask OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dehumidification Request"
+	::= { lgpCpcoPDX 393 }
+
+heatReqMask OBJECT-TYPE
+	SYNTAX			Integer32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heating Request"
+	::= { lgpCpcoPDX 394 }
+
+humReqMask OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidification Request"
+	::= { lgpCpcoPDX 395 }
+
+mTDBSyncCommon13 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cascade"
+	::= { lgpCpcoPDX 396 }
+
+mTDBSyncCommon1 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Disable Teamwork Communication"
+	::= { lgpCpcoPDX 397 }
+
+mTDBSyncCommon2 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Teamwork Total Units"
+	::= { lgpCpcoPDX 398 }
+
+mTDBSyncCommon3 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Teamwork Standby Units"
+	::= { lgpCpcoPDX 399 }
+
+alGenFan OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Air Flow"
+	::= { lgpCpcoPDX 4 }
+
+alLPPrb2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Pressure Sensor Circuit 2 Failure"
+	::= { lgpCpcoPDX 40 }
+
+mTDBSyncSpecific1 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Teamwork Mode"
+	::= { lgpCpcoPDX 400 }
+
+twSensorsMinMaxAvgResultGlo10 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Humidification Request"
+	::= { lgpCpcoPDX 401 }
+
+twSensorsMinMaxAvgResultGlo19 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure System Value"
+	::= { lgpCpcoPDX 402 }
+
+twSensorsMinMaxAvgResultGlo5 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Fan Speed Request"
+	::= { lgpCpcoPDX 403 }
+
+twSensorsMinMaxAvgResultGlo6 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System FC Request"
+	::= { lgpCpcoPDX 404 }
+
+twSensorsMinMaxAvgResultGlo7 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System DX/CW Request"
+	::= { lgpCpcoPDX 405 }
+
+twSensorsMinMaxAvgResultGlo8 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Heating Request"
+	::= { lgpCpcoPDX 406 }
+
+twSensorsMinMaxAvgResultGlo9 OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Dehumidification Request"
+	::= { lgpCpcoPDX 407 }
+
+ambAirTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outdoor Temperature Value"
+	::= { lgpCpcoPDX 408 }
+
+analogOut1Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 1 Value"
+	::= { lgpCpcoPDX 409 }
+
+analogOut2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 2 Value"
+	::= { lgpCpcoPDX 410 }
+
+analogOut3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 3 Value"
+	::= { lgpCpcoPDX 411 }
+
+analogOut4Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 4 Value"
+	::= { lgpCpcoPDX 412 }
+
+analogOut5Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Output 5 Value"
+	::= { lgpCpcoPDX 413 }
+
+cPYMngCPYCurrr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrode Humidifier Current"
+	::= { lgpCpcoPDX 414 }
+
+cPYMngCPYSteamProdr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrode Humidifier Steam Production"
+	::= { lgpCpcoPDX 415 }
+
+cWRTInfoOutValve1CoolLoadr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cool Gross Circuit 1 Value"
+	::= { lgpCpcoPDX 416 }
+
+cWRTInfoOutValve2CoolLoadr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cool Gross Circuit 2 Value"
+	::= { lgpCpcoPDX 417 }
+
+cfgAirEcoDt1Diffr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer DT1 Room Ambient Temperature Difference"
+	::= { lgpCpcoPDX 418 }
+
+cfgAirEcoDt3Diffr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Economizer DT3 Room Temperature/Setpoint Difference"
+	::= { lgpCpcoPDX 419 }
+
+cfgSupCompDeltar OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Compensation Value"
+	::= { lgpCpcoPDX 420 }
+
+cfgBMSTempCtrlSetP OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Backup Setpoint (Temperature)"
+	::= { lgpCpcoPDX 421 }
+
+cfgcndFansEmergSpeedr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Emergency Mode Speed/Opening"
+	::= { lgpCpcoPDX 422 }
+
+cfgcndPCutOffThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser Cut-Off"
+	::= { lgpCpcoPDX 423 }
+
+cfgcndPPB0r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Proportional Band"
+	::= { lgpCpcoPDX 424 }
+
+cfgcndPPB1r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Proportional Band"
+	::= { lgpCpcoPDX 425 }
+
+cfgcndPSetP0r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Setpoint"
+	::= { lgpCpcoPDX 426 }
+
+airEcoHumValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Eco Humidity Value"
+	::= { lgpCpcoPDX 427 }
+
+cfgcndPSetP1r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Setpoint"
+	::= { lgpCpcoPDX 428 }
+
+cfgdehLowLim1Hystr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Limit 1"
+	::= { lgpCpcoPDX 429 }
+
+alLocStaticPPrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Local Static Pressure Sensor Failure (Cumulative)"
+	::= { lgpCpcoPDX 43 }
+
+cfgdehLowLim2Hystr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Limit 2"
+	::= { lgpCpcoPDX 430 }
+
+cfgevpDeltaSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Delta Fan Speed Setpoint"
+	::= { lgpCpcoPDX 431 }
+
+cfgevpFanRemSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Fan Speed Setpoint"
+	::= { lgpCpcoPDX 432 }
+
+cfgevpFanRetSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Fan Speed Setpoint"
+	::= { lgpCpcoPDX 433 }
+
+cfgevpFanSupSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Fan Speed Setpoint"
+	::= { lgpCpcoPDX 434 }
+
+cfgevpFansEmergSpeedr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Evaporating Fans Emergency Mode Speed"
+	::= { lgpCpcoPDX 435 }
+
+cfgevpStaticPDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure DeadBand"
+	::= { lgpCpcoPDX 436 }
+
+cfgevpStaticPSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure Setpoint"
+	::= { lgpCpcoPDX 437 }
+
+cfgheatDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heating Deadband"
+	::= { lgpCpcoPDX 438 }
+
+cfghumDehAbsDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Absolute Humidity DeadBand"
+	::= { lgpCpcoPDX 439 }
+
+alLossCW1Flw OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of CW1 Flow"
+	::= { lgpCpcoPDX 44 }
+
+cfghumDehAbsPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Absolute Humidity Proportional Band"
+	::= { lgpCpcoPDX 440 }
+
+cfghumDehAbsSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Absolute Humidity Setpoint"
+	::= { lgpCpcoPDX 441 }
+
+cfghumDehDPDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dew Point Humidity DeadBand"
+	::= { lgpCpcoPDX 442 }
+
+cfghumDehDPPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dew Point Humidity Proportional Band"
+	::= { lgpCpcoPDX 443 }
+
+cfghumDehDPSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Dew Point Humidity Setpoint"
+	::= { lgpCpcoPDX 444 }
+
+cfghumDehRelDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Relative Humidity DeadBand"
+	::= { lgpCpcoPDX 445 }
+
+cfghumDehRelPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Relative Humidity Proportional Band"
+	::= { lgpCpcoPDX 446 }
+
+cfghumDehRelSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Relative Humidity Setpoint"
+	::= { lgpCpcoPDX 447 }
+
+cfgremDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature DeadBand"
+	::= { lgpCpcoPDX 448 }
+
+cfgremHiHumThrsAbsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Humidity Event Limit (Absolute)"
+	::= { lgpCpcoPDX 449 }
+
+alLossCW2Flw OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of CW2 Flow"
+	::= { lgpCpcoPDX 45 }
+
+cfgremHiHumThrsDPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Dew Point Event Limit"
+	::= { lgpCpcoPDX 450 }
+
+cfgremHiHumThrsRelr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Humidity Event Limit (Relative)"
+	::= { lgpCpcoPDX 451 }
+
+cfgremHiTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Remote Temperature Event Limit"
+	::= { lgpCpcoPDX 452 }
+
+cfgremLowHumThrsAbsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Humidity Event Limit (Absolute)"
+	::= { lgpCpcoPDX 453 }
+
+cfgremLowHumThrsDPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Dew Point Event Limit"
+	::= { lgpCpcoPDX 454 }
+
+cfgremLowHumThrsRelr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Humidity Event Limit (Relative)"
+	::= { lgpCpcoPDX 455 }
+
+cfgremLowTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Temperature Event Limit"
+	::= { lgpCpcoPDX 456 }
+
+cfgremPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Proportional Band"
+	::= { lgpCpcoPDX 457 }
+
+cfgremSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature Setpoint"
+	::= { lgpCpcoPDX 458 }
+
+cfgretDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature DeadBand"
+	::= { lgpCpcoPDX 459 }
+
+alallEvpFansOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Evaporator Fans Offline"
+	::= { lgpCpcoPDX 46 }
+
+cfgretHiHumThrsAbsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Humidity Event Limit (Absolute)"
+	::= { lgpCpcoPDX 460 }
+
+cfgretHiHumThrsDPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Dew Point Event Limit"
+	::= { lgpCpcoPDX 461 }
+
+cfgretHiHumThrsRelr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Humidity Event Limit (Relative)"
+	::= { lgpCpcoPDX 462 }
+
+cfgretHiTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Temperature Event Limit"
+	::= { lgpCpcoPDX 463 }
+
+cfgretLowHumThrsAbsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"gH2O/kg"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Humidity Event Limit (Absolute)"
+	::= { lgpCpcoPDX 464 }
+
+cfgretLowHumThrsDPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Dew Point Event Limit"
+	::= { lgpCpcoPDX 465 }
+
+cfgretLowHumThrsRelr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Humidity Event Limit (Relative)"
+	::= { lgpCpcoPDX 466 }
+
+cfgretLowTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Temperature Event Limit"
+	::= { lgpCpcoPDX 467 }
+
+cfgretPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Proportional Band"
+	::= { lgpCpcoPDX 468 }
+
+cfgretSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature Setpoint"
+	::= { lgpCpcoPDX 469 }
+
+alLowRemAirHum OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Humidity"
+	::= { lgpCpcoPDX 47 }
+
+cfgsecondSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Second Setpoint"
+	::= { lgpCpcoPDX 470 }
+
+cfgsupDBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature DeadBand"
+	::= { lgpCpcoPDX 471 }
+
+cfgsupHiTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Supply Temperature Event Limit"
+	::= { lgpCpcoPDX 472 }
+
+cfgsupLowTThrsr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Supply Temperature Event Limit"
+	::= { lgpCpcoPDX 473 }
+
+cfgsupPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"K"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Proportional Band"
+	::= { lgpCpcoPDX 474 }
+
+cfgsupSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Setpoint"
+	::= { lgpCpcoPDX 475 }
+
+cond1Reqr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 1 Request"
+	::= { lgpCpcoPDX 476 }
+
+cond2Reqr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Condenser 2 Request"
+	::= { lgpCpcoPDX 477 }
+
+alLowRemAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Remote Temperature"
+	::= { lgpCpcoPDX 48 }
+
+dscgTCirc1Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Temperature Value Circuit 1"
+	::= { lgpCpcoPDX 480 }
+
+dscgTCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Temperature Value Circuit 2"
+	::= { lgpCpcoPDX 481 }
+
+enMetCL1r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"A"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS Current Phase A"
+	::= { lgpCpcoPDX 482 }
+
+enMetCL2r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"A"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EInput RMS Current Phase B"
+	::= { lgpCpcoPDX 483 }
+
+airEcoTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Air Eco Temperature Value"
+	::= { lgpCpcoPDX 484 }
+
+enMetCL3r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"A"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS Current Phase C"
+	::= { lgpCpcoPDX 485 }
+
+enMetEnergyr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"kWh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Energy Consumption"
+	::= { lgpCpcoPDX 486 }
+
+eMetPwrSumr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"kW"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Instantaneous Power"
+	::= { lgpCpcoPDX 487 }
+
+enMetVL1L2r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS A-B"
+	::= { lgpCpcoPDX 488 }
+
+enMetVL1Nr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS A-N"
+	::= { lgpCpcoPDX 489 }
+
+alLowRetAirHum OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Humidity"
+	::= { lgpCpcoPDX 49 }
+
+enMetVL2L3r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS B-C"
+	::= { lgpCpcoPDX 490 }
+
+enMetVL2Nr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS B-N"
+	::= { lgpCpcoPDX 491 }
+
+enMetVL3L1r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS C-A"
+	::= { lgpCpcoPDX 492 }
+
+enMetVL3Nr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"V"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Input RMS C-N"
+	::= { lgpCpcoPDX 493 }
+
+evapInletTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Circuit 1 Value"
+	::= { lgpCpcoPDX 494 }
+
+evapInletTempCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Circuit 2 Value"
+	::= { lgpCpcoPDX 495 }
+
+evapOutletTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Circuit 1 Value"
+	::= { lgpCpcoPDX 496 }
+
+evapOutletTempCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Circuit 2 Value"
+	::= { lgpCpcoPDX 497 }
+
+fanSafetyValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Fan Safe Value"
+	::= { lgpCpcoPDX 498 }
+
+fanSetPActr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Current Fan Speed Setpoint (Used by application)"
+	::= { lgpCpcoPDX 499 }
+
+alGlyTempPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Glycol Temperature Probe Failure"
+	::= { lgpCpcoPDX 5 }
+
+alLowRetAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Temperature"
+	::= { lgpCpcoPDX 50 }
+
+glycolTValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Glycol Temperature Value"
+	::= { lgpCpcoPDX 500 }
+
+hPCirc1Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Pressure Value Circuit 1"
+	::= { lgpCpcoPDX 501 }
+
+hPCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Pressure Value Circuit 2"
+	::= { lgpCpcoPDX 502 }
+
+humSetPActr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Actual Humidity Setpoint (Used by application)"
+	::= { lgpCpcoPDX 503 }
+
+humValRetActr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity Value (Result)"
+	::= { lgpCpcoPDX 504 }
+
+lLAutoCtrlSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Current Temperature Setpoint (Used by application)"
+	::= { lgpCpcoPDX 505 }
+
+lPCirc1Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Pressure Value Circuit 1"
+	::= { lgpCpcoPDX 506 }
+
+lPCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"bar"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Pressure Value Circuit 2"
+	::= { lgpCpcoPDX 507 }
+
+optAirHumValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Humidity 1 Value"
+	::= { lgpCpcoPDX 508 }
+
+optAirHum2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Humidity 2 Value"
+	::= { lgpCpcoPDX 509 }
+
+alLowSHC1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Suction SuperHeat Circuit 1"
+	::= { lgpCpcoPDX 51 }
+
+optAirHum3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Humidity 3 Value"
+	::= { lgpCpcoPDX 510 }
+
+optAirTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Temperature 1 Value"
+	::= { lgpCpcoPDX 511 }
+
+optAirTemp2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Temperature 2 Value"
+	::= { lgpCpcoPDX 512 }
+
+optAirTemp3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Sensor Temperature 3 Value"
+	::= { lgpCpcoPDX 513 }
+
+remAirHumValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 1 Value"
+	::= { lgpCpcoPDX 514 }
+
+remAirHum10Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 10 Value"
+	::= { lgpCpcoPDX 515 }
+
+remAirHum2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 2 Value"
+	::= { lgpCpcoPDX 516 }
+
+remAirHum3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 3 Value"
+	::= { lgpCpcoPDX 517 }
+
+remAirHum4Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 4 Value"
+	::= { lgpCpcoPDX 518 }
+
+remAirHum5Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 5 Value"
+	::= { lgpCpcoPDX 519 }
+
+alLowSHC2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Suction SuperHeat Circuit 2"
+	::= { lgpCpcoPDX 52 }
+
+remAirHum6Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 6 Value"
+	::= { lgpCpcoPDX 520 }
+
+remAirHum7Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 7 Value"
+	::= { lgpCpcoPDX 521 }
+
+remAirHum8Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 8 Value"
+	::= { lgpCpcoPDX 522 }
+
+remAirHum9Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity 9 Value"
+	::= { lgpCpcoPDX 523 }
+
+remAirTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 1 Value"
+	::= { lgpCpcoPDX 524 }
+
+remAirTemp10Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 10 Value"
+	::= { lgpCpcoPDX 525 }
+
+remAirTemp2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 2 Value"
+	::= { lgpCpcoPDX 526 }
+
+remAirTemp3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 3 Value"
+	::= { lgpCpcoPDX 527 }
+
+remAirTemp4Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 4 Value"
+	::= { lgpCpcoPDX 528 }
+
+remAirTemp5Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 5 Value"
+	::= { lgpCpcoPDX 529 }
+
+alLowSupAirTemp OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Supply Temperature"
+	::= { lgpCpcoPDX 53 }
+
+remAirTemp6Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 6 Value"
+	::= { lgpCpcoPDX 530 }
+
+remAirTemp7Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 7 Value"
+	::= { lgpCpcoPDX 531 }
+
+remAirTemp8Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 8 Value"
+	::= { lgpCpcoPDX 532 }
+
+remAirTemp9Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature 9 Value"
+	::= { lgpCpcoPDX 533 }
+
+remPrbHumValr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity Value (Result)"
+	::= { lgpCpcoPDX 534 }
+
+remPrbTempValr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Temperature Value (Result)"
+	::= { lgpCpcoPDX 535 }
+
+retAirHumValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity 1 Value"
+	::= { lgpCpcoPDX 536 }
+
+retAirHum2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity 2 Value"
+	::= { lgpCpcoPDX 537 }
+
+retAirHum3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity 3 Value"
+	::= { lgpCpcoPDX 538 }
+
+retAirHum4Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity 4 Value"
+	::= { lgpCpcoPDX 539 }
+
+alMOPC1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Maximum Operating Pressure Circuit 1"
+	::= { lgpCpcoPDX 54 }
+
+retAirTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature 1 Value"
+	::= { lgpCpcoPDX 540 }
+
+retAirTemp2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature 2 Value"
+	::= { lgpCpcoPDX 541 }
+
+retAirTemp3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature 3 Value"
+	::= { lgpCpcoPDX 542 }
+
+retAirTemp4Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature 4 Value"
+	::= { lgpCpcoPDX 543 }
+
+retPrbTempValr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature Value (Result)"
+	::= { lgpCpcoPDX 544 }
+
+staticPValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure Local Value"
+	::= { lgpCpcoPDX 545 }
+
+suctTCirc1Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Temperature Value Circuit 1"
+	::= { lgpCpcoPDX 546 }
+
+suctTCirc2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Temperature Value Circuit 2"
+	::= { lgpCpcoPDX 547 }
+
+supAirTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature 1 Value"
+	::= { lgpCpcoPDX 548 }
+
+supAirTemp2Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature 2 Value"
+	::= { lgpCpcoPDX 549 }
+
+alMOPC2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Maximum Operating Pressure Circuit 2"
+	::= { lgpCpcoPDX 55 }
+
+supAirTemp3Value OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"SupAiSupply Temperature 3 ValueTemp3"
+	::= { lgpCpcoPDX 550 }
+
+supPrbTempValr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Value (Result)"
+	::= { lgpCpcoPDX 551 }
+
+twHSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Humidity Setpoint"
+	::= { lgpCpcoPDX 552 }
+
+twRemHr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Remote Humidity Value"
+	::= { lgpCpcoPDX 553 }
+
+twRemTr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Remote Temperature Value"
+	::= { lgpCpcoPDX 554 }
+
+twRetHr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Return Humidity Value"
+	::= { lgpCpcoPDX 555 }
+
+twRetTr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Return Temperature Value"
+	::= { lgpCpcoPDX 556 }
+
+twSupTr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Supply Temperature Value"
+	::= { lgpCpcoPDX 557 }
+
+twTSetPr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"System Temperature Setpoint"
+	::= { lgpCpcoPDX 558 }
+	
+alManualMode OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Manual Mode"
+	::= { lgpCpcoPDX 559 }	
+
+cWPwrEstValr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"W"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Power Consumption Calculator"
+	::= { lgpCpcoPDX 560 }
+	
+glbAl OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Generic Alarm Active"
+	::= { lgpCpcoPDX 561 }
+
+glbWa OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Generic Warning Active"
+	::= { lgpCpcoPDX 562 }
+
+glbEvnt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Generic Event Active"
+	::= { lgpCpcoPDX 563 }
+
+heartBeat OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Heart Beat"
+	::= { lgpCpcoPDX 564 }
+
+cfgalrmHeartBeatEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Backup Setpoint Enable"
+	::= { lgpCpcoPDX 565 }
+	
+cfgalrmHeartBeatDT OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Backup Setpoint Timeout"
+	::= { lgpCpcoPDX 566 }
+
+alCndLowAmbThrs2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Very Low Outdoor Temperature Warning"
+	::= { lgpCpcoPDX 567 }	
+
+alCndLowAmbThrs3 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Very Low Outdoor Temperature Alarm"
+	::= { lgpCpcoPDX 568 }	
+
+alEPLoSHPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low SuperHeat Pump 1"
+	::= { lgpCpcoPDX 569 }
+
+alEPHiSHPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"High SuperHeat Pump 1"
+	::= { lgpCpcoPDX 570 }
+
+alEPLoSCPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low SubCool Pump 1"
+	::= { lgpCpcoPDX 571 }
+
+alEPLoDPPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low Differential Pressure Pump 1"
+	::= { lgpCpcoPDX 572 }
+
+alEPHiDPPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"High Differential Pressure Pump 1"
+	::= { lgpCpcoPDX 573 }
+
+alEPLoSHPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low SuperHeat Pump 2"
+	::= { lgpCpcoPDX 574 }
+
+alEPHiSHPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"High SuperHeat Pump 2"
+	::= { lgpCpcoPDX 575 }
+
+alEPLoSCPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low SubCool Pump 2"
+	::= { lgpCpcoPDX 576 }
+
+alEPLoDPPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low Differential Pressure Pump 2"
+	::= { lgpCpcoPDX 577 }
+
+alEPHiDPPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"High Differential Pressure Pump 2"
+	::= { lgpCpcoPDX 578 }
+
+alEPPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Pump 1 Alarm"
+	::= { lgpCpcoPDX 579 }
+
+alMasterNotAvail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Master Unit Not Available"
+	::= { lgpCpcoPDX 58 }
+	
+alEPPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Pump 2 Alarm "
+	::= { lgpCpcoPDX 580 }
+
+alEPStartFailPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Startup Failure Pump 1"
+	::= { lgpCpcoPDX 581 }
+
+alEPStartFailPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Startup Failure Pump 2"
+	::= { lgpCpcoPDX 582 }
+
+alEPStartLockPump1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Startup Lock Pump 1"
+	::= { lgpCpcoPDX 583 }
+
+alEPStartLockPump2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Startup Lock Pump 2"
+	::= { lgpCpcoPDX 584 }
+
+fCReqMask OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Frecooling request"
+	::= { lgpCpcoPDX 585 }
+
+humValRemActr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%rH"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Humidity Value (Result)"
+	::= { lgpCpcoPDX 586 }
+
+alLowStartPCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low Start Pressure Circuit 1"
+	::= { lgpCpcoPDX 587 }
+
+alLowStartPCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Low Start Pressure Circuit 2"
+	::= { lgpCpcoPDX 588 }
+
+alStopOnLPCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Stop On Low Pressure Circuit 1"
+	::= { lgpCpcoPDX 589 }
+
+alNetFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Network Failure"
+	::= { lgpCpcoPDX 59 }
+
+alStopOnLPCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-only
+	STATUS			current
+	DESCRIPTION		"Stop On Low Pressure Circuit 2"
+	::= { lgpCpcoPDX 590 }
+
+alFreezeProtCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Freeze Protection Circuit 1"
+	::= { lgpCpcoPDX 591 }
+
+alFreezeProtCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Freeze Protection Circuit 2"
+	::= { lgpCpcoPDX 592 }
+
+alLowStartPMsgCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Start Pressure Circuit 1"
+	::= { lgpCpcoPDX 593 }
+
+alLowStartPMsgCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Start Pressure Circuit 2"
+	::= { lgpCpcoPDX 594 }
+
+alCapDeratingCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Capacity Derating Circuit 1"
+	::= { lgpCpcoPDX 595 }
+
+alCapDeratingCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Capacity Derating Circuit 2"
+	::= { lgpCpcoPDX 596 }
+
+alStaticP_OutOfRange OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure Out Of Range"
+	::= { lgpCpcoPDX 597 }
+
+geSelManAuto OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Sel Man-Auto"
+	::= { lgpCpcoPDX 598 }
+
+atsInUse OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"ATS Power Supply Line in use"
+	::= { lgpCpcoPDX 599 }
+
+alHPCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Pressure Circuit 1"
+	::= { lgpCpcoPDX 6 }
+
+alNoConnUnit1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"No Connection to Unit 1"
+	::= { lgpCpcoPDX 60 }
+
+ats1status OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"ATS Power Supp 1 Sts"
+	::= { lgpCpcoPDX 600 }
+
+ats2status OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"ATS Power Supp 2 Sts"
+	::= { lgpCpcoPDX 601 }
+
+cfgStaticPOOREnable OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure Events Enable"
+	::= { lgpCpcoPDX 602 }
+
+geEPSta OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"PRE Working Mode"
+	::= { lgpCpcoPDX 603 }
+
+cfgStaticPOORnLowLimit OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Static Pressure Event Limit"
+	::= { lgpCpcoPDX 604 }
+
+cfgStaticPOORnHiLimit OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Static Pressure Event Limit"
+	::= { lgpCpcoPDX 605 }
+
+serialValves_reqVolFlowRateLS OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Vol. Flow Rate"
+	::= { lgpCpcoPDX 606 }
+
+eEVCircuit1_WHExceeded OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV Circuit 1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 607 }
+
+eEVCircuit2_WHExceeded OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV Circuit 2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 608 }
+
+eEV1_WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV1 working hours"
+	::= { lgpCpcoPDX 609 }
+
+alNoPowerEvt OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"No Power"
+	::= { lgpCpcoPDX 61 }
+
+eEV2_WH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV2 working hours"
+	::= { lgpCpcoPDX 610 }
+
+cfgevpStaticPPBr OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pressure Prop Band"
+	::= { lgpCpcoPDX 611 }
+
+alEP_PropLockout OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EconoPhase Prop Lockout"
+	::= { lgpCpcoPDX 612 }
+
+alSurgeArrester OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Surge Arrester Failure"
+	::= { lgpCpcoPDX 613 }
+
+alClogFiltMbTh1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Th1"
+	::= { lgpCpcoPDX 614 }
+
+alClogFiltMbTh2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Th2"
+	::= { lgpCpcoPDX 615 }
+
+alClogFiltMbGeneric OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Error"
+	::= { lgpCpcoPDX 616 }
+
+gsClogFiltMbsActn1Val OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CF Differential Pressure"
+	::= { lgpCpcoPDX 617 }
+
+alAts OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"ATS Error"
+	::= { lgpCpcoPDX 618 }
+
+cfgBMSTempCtrl OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Temperature Control"
+	::= { lgpCpcoPDX 619 }
+
+alOptTempPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Probe 1 Failure"
+	::= { lgpCpcoPDX 62 }
+
+cfgBMSFanCtrl OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Fan Control"
+	::= { lgpCpcoPDX 620 }
+
+cfgBMSFanCtrlSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Backup Speed"
+	::= { lgpCpcoPDX 621 }
+
+cfgBMSFanCtrlSetP OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Backup Setpoint (Fan)"
+	::= { lgpCpcoPDX 622 }
+
+gsCustAnaInsStatusaOutput1 OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Input 1 Value"
+	::= { lgpCpcoPDX 623 }
+
+gsCustAnaInsStatusaOutput2 OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Input 2 Value"
+	::= { lgpCpcoPDX 624 }
+
+gsCustAnaInsStatusaOutput3 OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Input 3 Value"
+	::= { lgpCpcoPDX 625 }
+
+gsCustAnaInsStatusaOutput4 OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Analog Input 4 Value"
+	::= { lgpCpcoPDX 626 }
+
+eP_RT_InfoInPump1InletPressValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Inlet Pressure"
+	::= { lgpCpcoPDX 627 }
+
+eP_RT_InfoInPump2InletPressValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"Pa"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Inlet Pressure"
+	::= { lgpCpcoPDX 628 }
+
+gsCndOutdTempsAct1n1Val OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Circuit 1 Outdoor Temperature"
+	::= { lgpCpcoPDX 629 }
+
+alOptTempPrb2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Probe 2 Failure"
+	::= { lgpCpcoPDX 63 }
+
+gsCndOutdTempsAct2n1Val OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Circuit 2 Outdoor Temperature"
+	::= { lgpCpcoPDX 630 }
+
+eVD_Circ_Info0EEV_PosPerc OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV 1 Position"
+	::= { lgpCpcoPDX 631 }
+
+eVD_Circ_Info1EEV_PosPerc OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"EEV 2 Position"
+	::= { lgpCpcoPDX 632 }
+
+eP_ModeSelectCfgnPbSwBackThr OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"P-Band Switchback Thrs"
+	::= { lgpCpcoPDX 633 }
+
+eP_ModeSelectOutsPump1n2Speed OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Speed"
+	::= { lgpCpcoPDX 634 }
+
+eP_ModeSelectOutsPump2n2Speed OBJECT-TYPE
+	SYNTAX			Integer32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Speed"
+	::= { lgpCpcoPDX 635 }
+
+gsCndRefrTempsAct1n1Val OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Inlet Temperature"
+	::= { lgpCpcoPDX 636 }
+
+gsCndRefrTempsAct2n1Val OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Inlet Temperature"
+	::= { lgpCpcoPDX 637 }
+
+eP_RT_InfoInPump1OutletTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 Outlet Temperature"
+	::= { lgpCpcoPDX 638 }
+
+eP_RT_InfoInPump2OutletTempValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 Outlet Temperature"
+	::= { lgpCpcoPDX 639 }
+
+alOptTempPrb3 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Optional Probe 3 Failure"
+	::= { lgpCpcoPDX 64 }
+
+eP_ModeSelectOutsPump1fOn OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 1 State"
+	::= { lgpCpcoPDX 640 }
+
+eP_ModeSelectOutsPump2fOn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Pump 2 State"
+	::= { lgpCpcoPDX 641 }
+
+eP_ModeSelectOutePreModeAct OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Operating Mode"
+	::= { lgpCpcoPDX 642 }
+
+gsFluidEcosStatuseStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco Status"
+	::= { lgpCpcoPDX 643 }
+
+gsFluidEcosCfgfMixEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DX+FC"
+	::= { lgpCpcoPDX 644 }
+
+gsFluidEcosCfgn1FcTempMin OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco Lockout FC at"
+	::= { lgpCpcoPDX 645 }
+
+gsFluidEcosCfgfGlycTempMixMinEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco Minimum Glycol Enable"
+	::= { lgpCpcoPDX 646 }
+
+gsFluidEcosCfgn1GlycTempMixMi OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco Minimum Glycol Temperature"
+	::= { lgpCpcoPDX 647 }
+
+gsFluidEcosCfgeDt1Type OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT1 Type"
+	::= { lgpCpcoPDX 648 }
+
+gsFluidEcosCfgn1Dt1Diff OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT1 Value"
+	::= { lgpCpcoPDX 649 }
+
+alOutOfWorkingRangeal OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Stop Due to High Temperature"
+	::= { lgpCpcoPDX 65 }
+
+gsFluidEcosCfgeDt2Type OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT2 Type"
+	::= { lgpCpcoPDX 650 }
+
+gsFluidEcosCfgn1Dt2Diff OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT2 Value"
+	::= { lgpCpcoPDX 651 }
+
+gsFluidEcosCfgeDt3En OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT3 Enable"
+	::= { lgpCpcoPDX 652 }
+
+gsFluidEcosCfgn1Dt3Diff OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fluid Eco DT3 Value"
+	::= { lgpCpcoPDX 653 }
+
+alAirFlowSensFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Sensor Failure"
+	::= { lgpCpcoPDX 654 }
+
+alCndMbValve1Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb Condenser Valve 1 Offline"
+	::= { lgpCpcoPDX 655 }
+
+alCndMbValve2Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb Condenser Valve 2 Offline"
+	::= { lgpCpcoPDX 656 }
+
+alFcMbValve1Offline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb FC Valve 1 Offline"
+	::= { lgpCpcoPDX 657 }
+
+gsFluidEcosCfgn3MbVlvMaxFlowLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"l/s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Vol. Flow Rate"
+	::= { lgpCpcoPDX 658 }
+
+gsCndWatersCfgn3MbVlvMaxFlowLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"l/s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Vol. Flow Rate"
+	::= { lgpCpcoPDX 659 }
+
+alOutOfWorkingRangeWa OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Out Of Working Range"
+	::= { lgpCpcoPDX 66 }
+
+gsDayLog1sHighnValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Daily High Control Temperature"
+	::= { lgpCpcoPDX 660 }
+
+gsDayLog1sLownValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Daily Low Control Temperature"
+	::= { lgpCpcoPDX 661 }
+
+gsDayLog2sHighnValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Daily High Control Humidity"
+	::= { lgpCpcoPDX 662 }
+
+gsDayLog2sLownValue OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Daily Low Control Humidity"
+	::= { lgpCpcoPDX 663 }
+
+gnFlushRate OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"IR Flush Rate"
+	::= { lgpCpcoPDX 664 }
+
+lLAuto_CtrlTemp OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Control Temperature"
+	::= { lgpCpcoPDX 665 }
+
+gnCtrlSensVal  OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Control Temperature"
+	::= { lgpCpcoPDX 666 }
+
+CW_RT_InfoOutnSuperSaverReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supersaver Signal"
+	::= { lgpCpcoPDX 667 }
+
+alAuxSenDisconnect OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Aux Sensor Disconnected"
+	::= { lgpCpcoPDX 668 }
+
+cfgBmseUoM OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Monitoring System of Measurement"
+	::= { lgpCpcoPDX 669 }
+
+alPRE2WHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"PRE 2 Working Hours Exceeded"
+	::= { lgpCpcoPDX 67 }
+
+cWRTInfoOutValve1CoolRequest OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW1 Opening Position"
+	::= { lgpCpcoPDX 670 }
+
+fanStsOV7 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 7 Status"
+	::= { lgpCpcoPDX 671 }
+
+fanStsOV8 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 8 Status"
+	::= { lgpCpcoPDX 672 }
+
+gsAirFlownAct OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Calculated Airflow"
+	::= { lgpCpcoPDX 673 }
+
+alLossOfCooling OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Cooling"
+	::= { lgpCpcoPDX 674 }
+
+cw_nPosFdbk1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Modbus Valve Feedback Reading 1"
+	::= { lgpCpcoPDX 675 }
+
+cw_nPosFdbk2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Modbus Valve Feedback Reading 2"
+	::= { lgpCpcoPDX 676 }
+
+cw_nPosFdbk3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Modbus Valve Feedback Reading 3"
+	::= { lgpCpcoPDX 677 }
+
+cw_nPosFdbk4 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Modbus Valve Feedback Reading 4"
+	::= { lgpCpcoPDX 678 }
+
+gsFanBmsCtrlsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed by BMS"
+	::= { lgpCpcoPDX 679 }
+
+alAmbPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outdoor Sensor Failure"
+	::= { lgpCpcoPDX 68 }
+
+gsFanBmsCtrlsStsnSpeed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Fanspeed"
+	::= { lgpCpcoPDX 680 }
+
+gsCwBmsCtrlsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Control"
+	::= { lgpCpcoPDX 681 }
+
+gsCwBmsCtrlsStsnPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Valve"
+	::= { lgpCpcoPDX 682 }
+
+gsCwBmsCtrlsCfgeCtrlMode OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Control"
+	::= { lgpCpcoPDX 683 }
+
+gsCwBmsCtrlsCfgnFailPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Backup Opening Position"
+	::= { lgpCpcoPDX 684 }
+
+alCWMBValve1Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 1 Failure"
+	::= { lgpCpcoPDX 685 }
+
+alCWMBValve2Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 2 Failure"
+	::= { lgpCpcoPDX 686 }
+
+alCWMBValve3Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 3 Failure"
+	::= { lgpCpcoPDX 687 }
+
+alCWMBValve4Fail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 4 Failure"
+	::= { lgpCpcoPDX 688 }
+
+alRtcBatFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Battery Failure"
+	::= { lgpCpcoPDX 689 }
+
+alPREWHLimit OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"PRE 1 Working Hours Exceeded"
+	::= { lgpCpcoPDX 69 }
+
+alFanSpeedRedLatent OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed Limited Due to Latent Content"
+	::= { lgpCpcoPDX 690 }
+
+alElPanelSensFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Panel Sensor Fail"
+	::= { lgpCpcoPDX 691 }
+
+gsElPanelTemp  OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	UNITS			"�C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Panel Temperature"
+	::= { lgpCpcoPDX 692 }
+
+alHPCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Pressure Circuit 2"
+	::= { lgpCpcoPDX 7 }
+
+alPwrOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Power Off"
+	::= { lgpCpcoPDX 70 }
+
+alPwrOn OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Power On"
+	::= { lgpCpcoPDX 71 }
+
+alReducedEcoAirFlw OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Reduced Eco Air Flow"
+	::= { lgpCpcoPDX 72 }
+
+alRem10PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 10 Sensor Failure"
+	::= { lgpCpcoPDX 73 }
+
+alRem1PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 1 Sensor Failure"
+	::= { lgpCpcoPDX 74 }
+
+alRem2PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 2 Sensor Failure"
+	::= { lgpCpcoPDX 75 }
+
+alRem3PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 3 Sensor Failure"
+	::= { lgpCpcoPDX 76 }
+
+alRem4PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 4 Sensor Failure"
+	::= { lgpCpcoPDX 77 }
+
+alRem5PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 5 Sensor Failure"
+	::= { lgpCpcoPDX 78 }
+
+alBmsOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by Monitoring"
+	::= { lgpCpcoPDX 79 }
+
+alHPPrb1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Pressure Sensor Circuit 1 Failure"
+	::= { lgpCpcoPDX 8 }
+
+alRem6PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 6 Sensor Failure"
+	::= { lgpCpcoPDX 80 }
+
+alRem7PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 7 Sensor Failure"
+	::= { lgpCpcoPDX 81 }
+
+alRem8PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 8 Sensor Failure"
+	::= { lgpCpcoPDX 82 }
+
+alRem9PrbFail OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote 9 Sensor Failure"
+	::= { lgpCpcoPDX 83 }
+
+alRemPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Remote Sensor Failure (Cumulative)"
+	::= { lgpCpcoPDX 85 }
+
+alRemoteOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by Remote Input"
+	::= { lgpCpcoPDX 86 }
+
+alRetHumPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Humidity Return Sensor Failure (MTM Only)"
+	::= { lgpCpcoPDX 87 }
+
+alRetPrb OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Sensor Failure (Cumulative)"
+	::= { lgpCpcoPDX 88 }
+
+alSafeNTCSens OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Heater High Temperature Probe Failure"
+	::= { lgpCpcoPDX 89 }
+
+alHPPrb2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Discharge Pressure Sensor Circuit 2 Failure"
+	::= { lgpCpcoPDX 9 }
+
+alBmsOffline OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Offline"
+	::= { lgpCpcoPDX 90 }
+
+alSecondSetP OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Second Set Point Active"
+	::= { lgpCpcoPDX 91 }
+
+alSleepOff OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Off by Timer"
+	::= { lgpCpcoPDX 92 }
+
+alSmoke OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Smoke Alarm"
+	::= { lgpCpcoPDX 93 }
+
+alSoftHPCirc1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Soft High Pressure Circuit 1"
+	::= { lgpCpcoPDX 94 }
+
+alSoftHPCirc2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Soft High Pressure Circuit 2"
+	::= { lgpCpcoPDX 95 }
+
+alStandby OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Standby Mode"
+	::= { lgpCpcoPDX 96 }
+
+alStandbyOn OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Standby On"
+	::= { lgpCpcoPDX 97 }
+
+alSuctTPrb1 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Temperature Sensor Circuit 1 Failure"
+	::= { lgpCpcoPDX 98 }
+
+alSuctTPrb2 OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Suction Temperature Sensor Circuit 2 Failure"
+	::= { lgpCpcoPDX 99 }
+
+alRetSensTopFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Sensor Top Failure (Cumulative)"
+	::= { lgpCpcoPDX 2000 }
+
+alRetSensBottomFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Sensor Bottom Failure (Cumulative)"
+	::= { lgpCpcoPDX 2001 }
+
+alHighRetTopTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Top Temperature"
+	::= { lgpCpcoPDX 2002 }
+
+alLowRetTopTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Top Temperature"
+	::= { lgpCpcoPDX 2003 }
+
+alHighRetTopHumi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Top Humidity"
+	::= { lgpCpcoPDX 2004 }
+
+alLowRetTopHumi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Top Humidity"
+	::= { lgpCpcoPDX 2005 }
+
+alHighRetBottomTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Bottom Temperature"
+	::= { lgpCpcoPDX 2006 }
+
+alLowRetBottomTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Bottom Temperature"
+	::= { lgpCpcoPDX 2007 }
+
+alHighRetBottomHumi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Return Bottom Humidity"
+	::= { lgpCpcoPDX 2008 }
+
+alLowRetBottomHumi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Return Bottom Humidity"
+	::= { lgpCpcoPDX 2009 }
+
+alLossAirflowTop OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Air Flow Top"
+	::= { lgpCpcoPDX 2010 }
+
+alLossAirflowBottom OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Loss of Air Flow Bottom"
+	::= { lgpCpcoPDX 2011 }
+
+alWrongTopDamperPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Wrong Top Damper Position"
+	::= { lgpCpcoPDX 2012 }
+
+alWrongBottomDamperPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Wrong Bottom Damper Position"
+	::= { lgpCpcoPDX 2013 }
+
+alTopModuleOffByAlrm OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Module Top Off by Alarm"
+	::= { lgpCpcoPDX 2014 }
+
+alBottomModuleOffByAlrm OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Module Bottom Off by Alarm"
+	::= { lgpCpcoPDX 2015 }
+
+alHighSupTopTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Supply Top Temperature"
+	::= { lgpCpcoPDX 2016 }
+
+alLowSupTopTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Supply Top Temperature"
+	::= { lgpCpcoPDX 2017 }
+
+alHighSupBottomTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Supply Bottom Temperature"
+	::= { lgpCpcoPDX 2018 }
+
+alLowSupBottomTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Low Supply Bottom Temperature"
+	::= { lgpCpcoPDX 2019 }
+
+alSupSensTopFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Sensor Top Failure (Cumulative)"
+	::= { lgpCpcoPDX 2020 }
+
+alSupSensBottomFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Sensor Bottom Failure (Cumulative)"
+	::= { lgpCpcoPDX 2021 }
+
+alTopEvapFansAlrm OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Top Evaporator Fan in Alarm"
+	::= { lgpCpcoPDX 2022 }
+
+alTopEvapFansOffline OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Top Evaporator Fan Offline"
+	::= { lgpCpcoPDX 2023 }
+
+alAllTopEvapFansOffline OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Top Evaporator Fans Offline"
+	::= { lgpCpcoPDX 2024 }
+
+alBottompEvapFansOffline OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Bottom Evaporator Fan in Alarm"
+	::= { lgpCpcoPDX 2025 }
+
+alBottomEvapFansOffline OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"One (or more) Bottom Evaporator Fan Offline"
+	::= { lgpCpcoPDX 2026 }
+
+alAllBottomEvapFansOffline OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"All Bottom Evaporator Fans Offline"
+	::= { lgpCpcoPDX 2027 }
+
+alClogFilterTopTh1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Th1"
+	::= { lgpCpcoPDX 2028 }
+
+alClogFilterTopTh2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Th2"
+	::= { lgpCpcoPDX 2029 }
+
+gsUserDigIn1sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 1"
+	::= { lgpCpcoPDX 203 }
+
+alClogFilterTopErr OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Error"
+	::= { lgpCpcoPDX 2030 }
+
+alClogFilterBottomTh1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Th1"
+	::= { lgpCpcoPDX 2031 }
+
+alClogFilterBottomTh2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Th2"
+	::= { lgpCpcoPDX 2032 }
+
+alClogFilterBottomErr OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Error"
+	::= { lgpCpcoPDX 2033 }
+
+alStatPress1OutRange OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure 1 Out Of Range"
+	::= { lgpCpcoPDX 2034 }
+
+alStatPress2OutRange OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Static Pressure 2 Out Of Range"
+	::= { lgpCpcoPDX 2035 }
+
+alLocStatPressSens1Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Local Static Pressure Sensor 1 Fail"
+	::= { lgpCpcoPDX 2036 }
+
+alLocStatPressSens2Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Local Static Pressure Sensor 2 Fail"
+	::= { lgpCpcoPDX 2037 }
+
+alAirflowTopSensFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Top Sensor Failure"
+	::= { lgpCpcoPDX 2038 }
+
+alAirflowBottomSensFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Bottom Sensor Failure"
+	::= { lgpCpcoPDX 2039 }
+
+gsUserDigIn2sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 2"
+	::= { lgpCpcoPDX 204 }
+
+alCWTopValveWkHrsExceed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Top Valve Working Hours Exceeded"
+	::= { lgpCpcoPDX 2040 }
+
+alCWBottomValveWkHrsExceed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Bottom Valve Working Hours Exceeded"
+	::= { lgpCpcoPDX 2041 }
+
+alTopFansWkHrsExceed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Top Fans Working Hours Exceeded"
+	::= { lgpCpcoPDX 2042 }
+
+alBottomFansWkHrsExceed OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Bottom Fans Working Hours Exceeded"
+	::= { lgpCpcoPDX 2043 }
+
+alElectPanelSensFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Panel Sensor Fail"
+	::= { lgpCpcoPDX 2044 }
+
+alFanspeedLimLatentContent OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed Limited Due to Latent Content"
+	::= { lgpCpcoPDX 2045 }
+
+alMBCWValve1Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 1 Failure"
+	::= { lgpCpcoPDX 2046 }
+
+alMBCWValve2Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 2 Failure"
+	::= { lgpCpcoPDX 2047 }
+
+alMBCWValve3Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 3 Failure"
+	::= { lgpCpcoPDX 2048 }
+
+alMBCWValve4Fail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 4 Failure"
+	::= { lgpCpcoPDX 2049 }
+
+gsUserDigIn3sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 3"
+	::= { lgpCpcoPDX 205 }
+
+alBatteryFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Battery Failure"
+	::= { lgpCpcoPDX 2050 }
+
+gsFanCtrlsCfgsHiRetTempfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"High Ret T Alarm"
+	::= { lgpCpcoPDX 2051 }
+
+gsFanCtrlsStssMod3fAirFlowMissing OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Status Top"
+	::= { lgpCpcoPDX 2052 }
+
+gsFanCtrlsStssMod2fAirFlowMissing OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Status Bottom"
+	::= { lgpCpcoPDX 2053 }
+
+gsTempCtrlsStsfSecondSetBms OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Second Setp Act"
+	::= { lgpCpcoPDX 2054 }
+
+gsFanCtrlsCfgsDTeType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"DT is based on"
+	::= { lgpCpcoPDX 2055 }
+
+gsFanCtrlsCfgsStaticPeType OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"DP is based on"
+	::= { lgpCpcoPDX 2056 }
+
+geModuleEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"TopBottom Execution Mode"
+	::= { lgpCpcoPDX 2057 }
+
+gsAirRetsSts1sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature Value (Result)"
+	::= { lgpCpcoPDX 2058 }
+
+gsAirRetsSts3sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature Top Value (Result)"
+	::= { lgpCpcoPDX 2059 }
+
+gsUserDigIn4sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 4"
+	::= { lgpCpcoPDX 206 }
+
+gsAirRetsSts2sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Temperature Bottom Value (Result)"
+	::= { lgpCpcoPDX 2060 }
+
+gsAirRetsSts1sHumsRelnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%rH"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity Unit Value (Result)"
+	::= { lgpCpcoPDX 2061 }
+
+gsAirRetsSts3sHumsRelnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity Top Value (Result)"
+	::= { lgpCpcoPDX 2062 }
+
+gsAirRetsSts2sHumsRelnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%rh"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Humidity Bottom Value (Result)"
+	::= { lgpCpcoPDX 2063 }
+
+gsAirSupsSensor2sTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Top 1 Value"
+	::= { lgpCpcoPDX 2064 }
+
+gsAirSupsSensor1sTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Bottom 1 Value"
+	::= { lgpCpcoPDX 2065 }
+
+gsAirSupsSensor4sTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Top 2 Value"
+	::= { lgpCpcoPDX 2066 }
+
+gsAirSupsSensor3sTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Bottom 2 Value"
+	::= { lgpCpcoPDX 2067 }
+
+gsAirSupsSts1sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Value (Result)"
+	::= { lgpCpcoPDX 2068 }
+
+gsAirSupsSts3sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Top Value (Result)"
+	::= { lgpCpcoPDX 2069 }
+
+gsUserDigIn5sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 5"
+	::= { lgpCpcoPDX 207 }
+
+gsAirSupsSts2sTempnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Supply Temperature Bottom Value (Result)"
+	::= { lgpCpcoPDX 2070 }
+
+gsElPanelTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Electrical Panel Temp Value"
+	::= { lgpCpcoPDX 2071 }
+
+gsEvapInletTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Value"
+	::= { lgpCpcoPDX 2072 }
+
+gsEvapOutletTempsAppsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Value"
+	::= { lgpCpcoPDX 2073 }
+
+gsCwsSts3sOutnFlowRateLs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate Top Value (ls)"
+	::= { lgpCpcoPDX 2074 }
+
+gsCwsSts2sOutnFlowRateLs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate Bottom Value (ls)"
+	::= { lgpCpcoPDX 2075 }
+
+gsCwsSts1sOutnFlowRateLs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate Unit Value (ls)"
+	::= { lgpCpcoPDX 2076 }
+
+gsCwsSts3sOutnCoolingLoad OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Top Value"
+	::= { lgpCpcoPDX 2077 }
+
+gsCwsSts2sOutnCoolingLoad OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Bottom Value"
+	::= { lgpCpcoPDX 2078 }
+
+gsCwsSts1sOutnCoolingLoad OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Unit Value"
+	::= { lgpCpcoPDX 2079 }
+
+gsUserDigIn6sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 6"
+	::= { lgpCpcoPDX 208 }
+
+gsCwsSts3sOutnFlowRateMcH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate Top Value (m3h)"
+	::= { lgpCpcoPDX 2080 }
+
+gsCwsSts2sOutnFlowRateMcH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate Bottom Value (m3h)"
+	::= { lgpCpcoPDX 2081 }
+
+gsCwsSts1sOutnFlowRateMcH OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Circ 1 Value"
+	::= { lgpCpcoPDX 2082 }
+
+gsFanCtrlsCfgnTopOffset OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Top Fans Offset"
+	::= { lgpCpcoPDX 2083 }
+
+gsFanCtrlsCfgsStartDelfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed 0 at Unit ON"
+	::= { lgpCpcoPDX 2084 }
+
+gsFanCtrlsCfgsStartDeltDelay OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed 0 at Unit ON Delay"
+	::= { lgpCpcoPDX 2085 }
+
+gsFanCtrlsCfgsStartDelfEnPwrFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed 0 Power Failure"
+	::= { lgpCpcoPDX 2086 }
+
+gsFanCtrlsCfgsStartDeltDelayPwrFail OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"s"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed 0 Power Failure Delay"
+	::= { lgpCpcoPDX 2087 }
+
+gsFanCtrlsCfgsBmsfEn3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed Top by BMS"
+	::= { lgpCpcoPDX 2088 }
+
+gsFanCtrlsStssMod3nBmsReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Fanspeed Top"
+	::= { lgpCpcoPDX 2089 }
+
+gsUserDigIn7sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 7"
+	::= { lgpCpcoPDX 209 }
+
+gsFanCtrlsCfgsBmsfEn2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fanspeed Bottom by BMS"
+	::= { lgpCpcoPDX 2090 }
+
+gsFanCtrlsStssMod2nBmsReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS Fanspeed Bottom"
+	::= { lgpCpcoPDX 2091 }
+
+gsCwsCfgsBmsfEnTop OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Top by BMS"
+	::= { lgpCpcoPDX 2092 }
+
+gsCwsSts3sInpnReqBms OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Valve Top"
+	::= { lgpCpcoPDX 2093 }
+
+gsCwsCfgsBmsfEnBot OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Bottom by BMS"
+	::= { lgpCpcoPDX 2094 }
+
+gsCwsSts2sInpnReqBms OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Valve Bottom"
+	::= { lgpCpcoPDX 2095 }
+
+gsCwsCfgnPosStbyTop OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Top Min Opening"
+	::= { lgpCpcoPDX 2096 }
+
+gsCwsCfgnPosStbyBot OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Bottom Min Opening"
+	::= { lgpCpcoPDX 2097 }
+
+gsCwsCfgsBackDraftfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Back Draft Enable"
+	::= { lgpCpcoPDX 2098 }
+
+gsCwsCfgsBackDraftnReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve Back Draft Opening"
+	::= { lgpCpcoPDX 2099 }
+
+gsUserDigIn8sIosStsfValue OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Configurable Input 8"
+	::= { lgpCpcoPDX 210 }
+
+gsBelimoCoolMbValve1sOsMbDevsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve 1 Top Disabled"
+	::= { lgpCpcoPDX 2100 }
+
+gsBelimoCoolMbValve2sOsMbDevsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve 2 Top Disabled"
+	::= { lgpCpcoPDX 2101 }
+
+gsBelimoCoolMbValve3sOsMbDevsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve 1 Bottom Disabled"
+	::= { lgpCpcoPDX 2102 }
+
+gsBelimoCoolMbValve4sOsMbDevsCfgfEn OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Valve 2 Bottom Disabled"
+	::= { lgpCpcoPDX 2103 }
+
+gsUnitOpModesCfgfEnShutdownSmoke OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Alarm OFF by Smoke Alarm"
+	::= { lgpCpcoPDX 2104 }
+
+gsDamperCtrl3sAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Damper Top Enabled"
+	::= { lgpCpcoPDX 2105 }
+
+gsDamperCtrl2sAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Damper Bottom Enable"
+	::= { lgpCpcoPDX 2106 }
+
+gsAirRetsSensor1sTempsAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Probe 1 Type"
+	::= { lgpCpcoPDX 2107 }
+
+gsAirRetsSensor2sTempsAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Probe 2 Type"
+	::= { lgpCpcoPDX 2108 }
+
+gsAirRetsSensor3sTempsAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Probe 3 Type"
+	::= { lgpCpcoPDX 2109 }
+
+gsAirRetsSensor4sTempsAppsCfgeFctSel OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Return Probe 4 Type"
+	::= { lgpCpcoPDX 2110 }
+
+gsFanCtrlsStssMod3sDev1eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 1 Top Status"
+	::= { lgpCpcoPDX 2111 }
+
+gsFanCtrlsStssMod3sDev2eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 2 Top Status"
+	::= { lgpCpcoPDX 2112 }
+
+gsFanCtrlsStssMod3sDev3eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 3 Top Status"
+	::= { lgpCpcoPDX 2113 }
+
+gsFanCtrlsStssMod3sDev4eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 4 Top Status"
+	::= { lgpCpcoPDX 2114 }
+
+gsFanCtrlsStssMod2sDev1eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 1 Bottom Status"
+	::= { lgpCpcoPDX 2115 }
+
+gsFanCtrlsStssMod2sDev2eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 2 Bottom Status"
+	::= { lgpCpcoPDX 2116 }
+
+gsCwsSts2sOutnReqUi2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Bottom Request"
+	::= { lgpCpcoPDX 2117 }
+
+gsCwsSts1sOutnReqUi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Request"
+	::= { lgpCpcoPDX 2118 }
+
+gsCwsSts3sOutnReqUi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Top Position Request"
+	::= { lgpCpcoPDX 2119 }
+
+gsCwsSts2sOutnReqUi OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Bottom Position Request"
+	::= { lgpCpcoPDX 2120 }
+
+gsFanCtrlsStssMod1nSpeedReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Request"
+	::= { lgpCpcoPDX 2121 }
+
+gsFanCtrlsStssMod3nSpeedReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Top Request"
+	::= { lgpCpcoPDX 2122 }
+
+gsFanCtrlsStssMod2nSpeedReq OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Bottom Request"
+	::= { lgpCpcoPDX 2123 }
+
+gsUnitOpModesStseState3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Status Top Module"
+	::= { lgpCpcoPDX 2124 }
+
+gsUnitOpModesStseState2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Status Bottom Module"
+	::= { lgpCpcoPDX 2125 }
+
+gsWHsDev23cHrs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Top Working Hours"
+	::= { lgpCpcoPDX 2126 }
+
+gsWHsDev24cHrs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan Bottom Working Hours "
+	::= { lgpCpcoPDX 2127 }
+
+gsWHsDev25cHrs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Top Working Hours"
+	::= { lgpCpcoPDX 2128 }
+
+gsWHsDev26cHrs OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"h"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Bottom Working Hours"
+	::= { lgpCpcoPDX 2129 }
+
+gsEvt120Active OBJECT-TYPE
+	SYNTAX			TruthValue
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Energy Meter Offline"
+	::= { lgpCpcoPDX 213 }
+
+gsClogFiltMbTopsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CF Differential Pressure Top"
+	::= { lgpCpcoPDX 2130 }
+
+gsClogFiltMbBottomsStsnValue OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CF Differential Pressure Bottom"
+	::= { lgpCpcoPDX 2131 }
+
+gsCwsCfgsBmseCtrlMode OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"BMS CW Control"
+	::= { lgpCpcoPDX 2132 }
+
+gsCwsCfgsBmsnFailPos OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"%"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"CW Backup Opening Position"
+	::= { lgpCpcoPDX 2133 }
+
+gsTempCtrlsStsnValueCtrl1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Cooling Control Temperature"
+	::= { lgpCpcoPDX 2134 }
+
+gsTempCtrlsStsnValueCtrl3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Top Cooling Control Temperature"
+	::= { lgpCpcoPDX 2135 }
+
+gsTempCtrlsStsnValueCtrl2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	UNITS			"°C"
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Bottom Cooling Control Temperature"
+	::= { lgpCpcoPDX 2136 }
+
+gsFanCtrlsStssMod1nTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Unit Fan Control Temperature"
+	::= { lgpCpcoPDX 2137 }
+
+gsFanCtrlsStssMod3nTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Top Fan Control Temperature"
+	::= { lgpCpcoPDX 2138 }
+
+gsFanCtrlsStssMod2nTemp OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Bottom Fan Control Temperature"
+	::= { lgpCpcoPDX 2139 }
+
+gsCwsSts3sOutnReqUi2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Top Request"
+	::= { lgpCpcoPDX 2140 }
+
+gsFanCtrlsStssMod2sDev3eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 3 Bottom Status"
+	::= { lgpCpcoPDX 2141 }
+
+gsFanCtrlsStssMod2sDev4eStatus OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 4 Bottom Status"
+	::= { lgpCpcoPDX 2142 }
+
+gsAirFlowsStsnValue3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Top Value"
+	::= { lgpCpcoPDX 2143 }
+
+gsAirFlowsStsnValue2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow Bottom Value"
+	::= { lgpCpcoPDX 2144 }
+
+gsAirFlowsStsnValue1 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Airflow"
+	::= { lgpCpcoPDX 2145 }
+
+gsCwsCfgsMbValven3NomFlowRateLs3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Vol. Flow Rate Top"
+	::= { lgpCpcoPDX 2146 }
+
+gsCwsCfgsMbValven3NomFlowRateLs2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Vol. Flow Rate Bottom"
+	::= { lgpCpcoPDX 2147 }
+
+gsCwsCfgsMbValveeCtrlModeAuto OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Control Mode"
+	::= { lgpCpcoPDX 2148 }
+
+gsCwsCfgsMbValvenMaxPowKw3 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Power Top"
+	::= { lgpCpcoPDX 2149 }
+
+gsCwsCfgsMbValvenMaxPowKw2 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Nominal Power Bottom"
+	::= { lgpCpcoPDX 2150 }
+
+gsCwsCfgsMbValveeDeltaTctrl OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Delta T Manager"
+	::= { lgpCpcoPDX 2151 }
+
+gsCwsCfgsMbValvenDeltaTsetp3_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Delta T Setpoint Top"
+	::= { lgpCpcoPDX 2152 }
+
+gsCwsCfgsMbValvenDeltaTsetp2_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Delta T Setpoint Bottom"
+	::= { lgpCpcoPDX 2153 }
+
+gsBelimoCoolMbValve1nInletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Top Valve 1"
+	::= { lgpCpcoPDX 2154 }
+
+gsBelimoCoolMbValve1nOutletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Top Valve 1"
+	::= { lgpCpcoPDX 2155 }
+
+gsBelimoCoolMbValve1nFlowRateLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (l/s) Top Valve 1"
+	::= { lgpCpcoPDX 2156 }
+
+gsBelimoCoolMbValve1nFlowRateMcH OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (m3/h) Top Valve 1"
+	::= { lgpCpcoPDX 2157 }
+
+gsBelimoCoolMbValve1nPower_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Top Valve 1"
+	::= { lgpCpcoPDX 2158 }
+
+gsBelimoCoolMbValve1nEnergy OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Energy Top Valve 1"
+	::= { lgpCpcoPDX 2159 }
+
+gsBelimoCoolMbValve2nInletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Top Valve 2"
+	::= { lgpCpcoPDX 2160 }
+
+gsBelimoCoolMbValve2nOutletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Top Valve 2"
+	::= { lgpCpcoPDX 2161 }
+
+gsBelimoCoolMbValve2nFlowRateLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (l/s) Top Valve 2"
+	::= { lgpCpcoPDX 2162 }
+
+gsBelimoCoolMbValve2nFlowRateMcH OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (m3/h) Top Valve 2"
+	::= { lgpCpcoPDX 2163 }
+
+gsBelimoCoolMbValve2nPower_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Top Valve 2"
+	::= { lgpCpcoPDX 2164 }
+
+gsBelimoCoolMbValve2nEnergy OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Energy Top Valve 2"
+	::= { lgpCpcoPDX 2165 }
+
+gsBelimoCoolMbValve3nInletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Bottom Valve 1"
+	::= { lgpCpcoPDX 2166 }
+
+gsBelimoCoolMbValve3nOutletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Bottom Valve 1"
+	::= { lgpCpcoPDX 2167 }
+
+gsBelimoCoolMbValve3nFlowRateLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (l/s) Bottom Valve 1"
+	::= { lgpCpcoPDX 2168 }
+
+gsBelimoCoolMbValve3nFlowRateMcH OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (m3/h) Bottom Valve 1"
+	::= { lgpCpcoPDX 2169 }
+
+gsBelimoCoolMbValve3nPower_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Bottom Valve 1"
+	::= { lgpCpcoPDX 2170 }
+
+gsBelimoCoolMbValve3nEnergy OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Energy Bottom Valve 1"
+	::= { lgpCpcoPDX 2171 }
+
+gsBelimoCoolMbValve4nInletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Inlet Water Temperature Bottom Valve 2"
+	::= { lgpCpcoPDX 2172 }
+
+gsBelimoCoolMbValve4nOutletTemp_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Outlet Water Temperature Bottom Valve 2"
+	::= { lgpCpcoPDX 2173 }
+
+gsBelimoCoolMbValve4nFlowRateLs OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (l/s) Bottom Valve 2"
+	::= { lgpCpcoPDX 2174 }
+
+gsBelimoCoolMbValve4nFlowRateMcH OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Water Flow Rate (m3/h) Bottom Valve 2"
+	::= { lgpCpcoPDX 2175 }
+
+gsBelimoCoolMbValve4nPower_r OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Gross Capacity Bottom Valve 2"
+	::= { lgpCpcoPDX 2176 }
+
+gsBelimoCoolMbValve4nEnergy OBJECT-TYPE
+	SYNTAX			Opaque (SIZE (7))
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Cooling Energy Bottom Valve 2"
+	::= { lgpCpcoPDX 2177 }
+
+alFan100 OBJECT-TYPE
+	SYNTAX			Unsigned32
+	MAX-ACCESS		read-write
+	STATUS			current
+	DESCRIPTION		"Fan 100%"
+	::= { lgpCpcoPDX 2178 }
+
+trpLossofFlow NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Loss of Flow"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 1 0 }
+
+trpConfigurableAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Configurable Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2 0 }
+
+trpForceFC NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Force FC"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 3 0 }
+
+trpLossofAirFlow NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Loss of Air Flow"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 4 0 }
+
+trpGlycolTemperatureProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Glycol Temperature Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 5 0 }
+
+trpHighPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 6 0 }
+
+trpHighPressureCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 7 0 }
+
+trpDischPressSensorCirc1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Discharge Pressure Sensor Circuit 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 8 0 }
+
+trpDischPressSensorCirc2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Discharge Pressure Sensor Circuit 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 9 0 }
+
+trpHeatersLockout NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Heaters Lockout"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 10 0 }
+
+trpElHeater2WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Electrical Heater2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 11 0 }
+
+trpHeaterAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Heater Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 12 0 }
+
+trpHeaterHighTempLockout NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Heater High Temperature Lockout"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 14 0 }
+
+trpElHeater1WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Electrical Heater1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 15 0 }
+
+trpHighRemoteHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Remote Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 16 0 }
+
+trpHighRemoteTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Remote Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 17 0 }
+
+trpHighReturnHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Return Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 18 0 }
+
+trpHighReturnTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Return Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 19 0 }
+
+trpHighSuctionSuperHeatCirc1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Suction SuperHeat Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 20 0 }
+
+trpHighSuctionSuperHeatCirc2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Suction SuperHeat Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 21 0 }
+
+trpHighSupplyTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Supply Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 22 0 }
+
+trpHighCW1Temperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High CW1 Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 23 0 }
+
+trpAllCondenserC1FansOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"All Condenser Circuit 1 Fans Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 24 0 }
+
+trpHighCW2Temperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High CW2 Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 25 0 }
+
+trpHotWaterGasWkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Hot Water/Gas Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 26 0 }
+
+trpHumidifierProblem NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Humidifier Problem"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 29 0 }
+
+trpHumidifierWorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Humidifier Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 31 0 }
+
+trpLowOperatingPressureCirc1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Operating Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 32 0 }
+
+trpLowOperatingPressureCirc2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Operating Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 33 0 }
+
+trpLowPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 34 0 }
+
+trpAllCondenserC2FansOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"All Condenser Circuit 2 Fans Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 35 0 }
+
+trpSoftLowPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Soft Low Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 36 0 }
+
+trpLowPressureCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 37 0 }
+
+trpSuctionPressSensCirc1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Suction Pressure Sensor Circuit 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 39 0 }
+
+trpSuctionPressSensCirc2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Suction Pressure Sensor Circuit 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 40 0 }
+
+trpLocalStaticPressSensFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Local Static Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 43 0 }
+
+trpLossofCW1Flow NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Loss of CW1 Flow"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 44 0 }
+
+trpLossofCW2Flow NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Loss of CW2 Flow"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 45 0 }
+
+trpAllEvaporatorFansOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"All Evaporator Fans Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 46 0 }
+
+trpLowRemoteHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Remote Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 47 0 }
+
+trpLowRemoteTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Remote Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 48 0 }
+
+trpLowReturnHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Return Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 49 0 }
+
+trpLowReturnTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Return Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 50 0 }
+
+trpLowSuctionSuperHeatC1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Suction SuperHeat Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 51 0 }
+
+trpLowSuctionSuperHeatC2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Suction SuperHeat Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 52 0 }
+
+trpLowSupplyTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Supply Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 53 0 }
+
+trpMaximumOperatingPressureC1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Maximum Operating Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 54 0 }
+
+trpMaximumOperatingPressureC2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Maximum Operating Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 55 0 }
+
+trpterUnitNotAvailable NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Master Unit Not Available"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 58 0 }
+
+trpNetworkFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Network Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 59 0 }
+
+trpNoConnectiontoUnit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"No Connection to Unit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 60 0 }
+
+trpNoPower NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"No Power"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 61 0 }
+
+trpOptionalProbe1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Optional Probe 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 62 0 }
+
+trpOptionalProbe2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Optional Probe 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 63 0 }
+
+trpOptionalProbe3Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Optional Probe 3 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 64 0 }
+
+trpStopDuetoHighTemp NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Stop Due to High Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 65 0 }
+
+trpOutOfWorkingRange NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Out Of Working Range"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 66 0 }
+
+trpPRE2WorkingHoursExceeded NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"PRE 2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 67 0 }
+
+trpOutdoorSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Outdoor Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 68 0 }
+
+trpPRE1WorkingHoursExceeded NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"PRE 1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 69 0 }
+
+trpReducedEcoAirFlow NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Reduced Eco Air Flow"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 72 0 }
+
+trpRemote10SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 10 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 73 0 }
+
+trpRemote1SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 1 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 74 0 }
+
+trpRemote2SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 2 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 75 0 }
+
+trpRemote3SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 3 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 76 0 }
+
+trpRemote4SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 4 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 77 0 }
+
+trpRemote5SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 5 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 78 0 }
+
+trpRemote6SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 6 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 80 0 }
+
+trpRemote7SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 7 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 81 0 }
+
+trpRemote8SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 8 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 82 0 }
+
+trpRemote9SensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote 9 Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 83 0 }
+
+trpRemoteSensorFailureCumul NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Remote Sensor Failure Cumul."
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 85 0 }
+
+trpHumidityReturnSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Humidity Return Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 87 0 }
+
+trpReturnSensorFailureCumul NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Return Sensor Failure Cumulative"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 88 0 }
+
+trpHeaterHighTempProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Heater High Temperature Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 89 0 }
+
+trpBMSOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"BMS Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 90 0 }
+
+trpSmokeAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Smoke Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 93 0 }
+
+trpSoftHighPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Soft High Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 94 0 }
+
+trpSoftHighPressureCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Soft High Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 95 0 }
+
+trpSuctionTempSensC1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Suction Temperature Sensor Circuit 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 98 0 }
+
+trpSuctionTempSensC2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Suction Temperature Sensor Circuit 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 99 0 }
+
+trpSupplySensorFailureCumul NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Supply Sensor Failure Cumulative"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 100 0 }
+
+trpHCBDisable NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"HCB Disable"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 101 0 }
+
+trpSystemRemoteSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"System Remote Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 102 0 }
+
+trpSystemReturnSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"System Return Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 103 0 }
+
+trpSystemStaticPressSensFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"System Static Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 104 0 }
+
+trpThermalProtCom1Circ1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Thermal Protection Compressor 1 Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 105 0 }
+
+trpThermalProtCom1Circ2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Thermal Protection Compressor 1 Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 106 0 }
+
+trpThermalProtCom2Circ1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Thermal Protection Compressor 2 Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 107 0 }
+
+trpThermalProtCom2Circ2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Thermal Protection Compressor 2 Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 108 0 }
+
+trpUCMissing NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"UC Missing"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 110 0 }
+
+trpSupplyWaterHighConductivity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Supply Water High Conductivity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 112 0 }
+
+trpVSDCircuit1Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 1 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 115 0 }
+
+trpVSDCircuit2Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 2 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 116 0 }
+
+trpVSDCircuit1GenericEvent NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 1 Generic Event"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 117 0 }
+
+trpVSDCircuit2GenericEvent NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 2 Generic Event"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 118 0 }
+
+trpHighDischargeTemperatureC1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Discharge Temperature Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 119 0 }
+
+trpHighDischargeTemperatureC2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Discharge Temperature Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 120 0 }
+
+trpVSDCircuit1OutofEnvelope NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 1 Out of Envelope"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 121 0 }
+
+trpVSDCircuit2OutofEnvelope NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 2 Out of Envelope"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 122 0 }
+
+trpHCBOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"HCB Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 123 0 }
+
+trpVSDCircuit1StartupFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 1 Startup Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 124 0 }
+
+trpVSDCircuit2StartupFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Circuit 2 Startup Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 125 0 }
+
+trpCW2WaterFlowSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW2 Water Flow Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 126 0 }
+
+trpVSDWaCircuit1GenericEvent NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Wa Circuit 1 Generic Event"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 128 0 }
+
+trpVSDWaCircuit2GenericEvent NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"VSD Wa Circuit 2 Generic Event"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 129 0 }
+
+trpConfigurableWarning NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Configurable Warning"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 130 0 }
+
+trpWaterAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Water Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 131 0 }
+
+trpRetainMemoryError NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Retain Memory Error"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 132 0 }
+
+trpHCBShutDown NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"HCB Shut Down"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 134 0 }
+
+trpCW2InletProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW2 Inlet Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 135 0 }
+
+trpCW2OutletProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW2 Outlet Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 138 0 }
+
+trpCW2ValveWorkingHoursExceed NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW2 Valve Working Hours Exceed"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 139 0 }
+
+trpCW1InletProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW1 Inlet Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 140 0 }
+
+trpMbCWValve1Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb CW Valve 1 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 141 0 }
+
+trpMbCWValve2Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb CW Valve 2 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 142 0 }
+
+trpMbCWValve3Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb CW Valve 3 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 143 0 }
+
+trpMbCWValve4Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb CW Valve 4 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 144 0 }
+
+trpCW1OutletProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW1 Outlet Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 145 0 }
+
+trpCW1ValveWorkingHoursExceed NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"CW1 Valve Working Hours Exceed"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 146 0 }
+
+trpCloggedFilter NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Clogged Filter"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 147 0 }
+
+trpComp1Circ1WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Compressor 1 Circuit 1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 148 0 }
+
+trpComp1Circ2WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Compressor 1 Circuit 2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 149 0 }
+
+trpComp2Circ1WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Compressor 2 Circuit 1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 150 0 }
+
+trpComp2Circ2WorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Compressor 2 Circuit 2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 151 0 }
+
+trpAllCondenserC1FansinAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"All Condenser Circuit 1 Fans in Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 154 0 }
+
+trpCondenser1Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 155 0 }
+
+trpOneormoreCondC1FanAlrm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Condenser Circuit 1 Fan Alrm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 156 0 }
+
+trpOneormoreCondC1FanOffl NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Condenser Circuit 1 Fan Offl"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 157 0 }
+
+trpAllCondenserC2FansinAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"All Condenser Circuit 2 Fans in Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 158 0 }
+
+trpCondenser2Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 159 0 }
+
+trpOneormoreCondC2FanAlrm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Condenser Circuit 2 Fan Alrm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 160 0 }
+
+trpOneormoreCondC2FanOffl NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Condenser Circuit 2 Fan Offl"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 161 0 }
+
+trpCondensingPumpAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condensing Pump Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 162 0 }
+
+trpCond1OutdoorTempSensFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser 1 Outdoor Temperature Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 165 0 }
+
+trpCond2OutdoorTempSensFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser 2 Outdoor Temperature Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 166 0 }
+
+trpCondenserFans2WkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser Fans2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 167 0 }
+
+trpCondenserFans1WkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser Fans1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 172 0 }
+
+trpCInput1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"C-Input 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 177 0 }
+
+trpCInput2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"C-Input 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 182 0 }
+
+trpCInput3 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"C-Input 3"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 184 0 }
+
+trpCInput4 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"C-Input 4"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 185 0 }
+
+trpWrongDamperPosition NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Wrong Damper Position"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 187 0 }
+
+trpDehumWorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Dehum Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 193 0 }
+
+trpDischargeTempSensorC1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Discharge Temperature Sensor Circuit 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 200 0 }
+
+trpDischargeTempSensorC2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Discharge Temperature Sensor Circuit 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 202 0 }
+
+trpGenericEEVCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Generic EEV Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 211 0 }
+
+trpGenericEEVCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Generic EEV Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 212 0 }
+
+trpEnergyMeterOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Energy Meter Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 213 0 }
+
+trpPump1Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 214 0 }
+
+trpPump1InletPressSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 1 Inlet Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 215 0 }
+
+trpCondenserRefrigSensorT1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser Refrigerant Sensor T1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 216 0 }
+
+trpPump1OutletPressSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 1 Outlet Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 217 0 }
+
+trpPump1OutletTempSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 1 Outlet Temperature Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 218 0 }
+
+trpPump2Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 219 0 }
+
+trpAirEconomizerProbeFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Air Economizer Probe Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 220 0 }
+
+trpPump2InletPressSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 2 Inlet Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 221 0 }
+
+trpCondenserRefrigSensorT2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Condenser Refrigerant Sensor T2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 222 0 }
+
+trpPump2OutletPressSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 2 Outlet Pressure Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 223 0 }
+
+trpPump2OutletTempSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 2 Outlet Temperature Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 224 0 }
+
+trpEEVDriverOfflineCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"EEV Driver Offline Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 225 0 }
+
+trpEEVDriverOfflineCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"EEV Driver Offline Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 226 0 }
+
+trpTooMuchRetainWriting NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Too Much Retain Writing"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 228 0 }
+
+trpOneorEvapFaninAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Evaporating Fan in Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 229 0 }
+
+trpOneorEvapFanOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"One (or more) Evaporating Fan Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 230 0 }
+
+trpAirEcoWorkingHoursExceeded NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"AirEco Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 231 0 }
+
+trpExpansionBoard2Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Expansion Board 2 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 232 0 }
+
+trpExpansionBoard3Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Expansion Board 3 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 233 0 }
+
+trpExpansionBoard4Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Expansion Board 4 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 234 0 }
+
+trpExpansionBoard1Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Expansion Board 1 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 235 0 }
+
+trpFCWorkingHoursExceeded NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"FC Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 237 0 }
+
+trpConditionerFansWkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Conditioner/Fans Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 238 0 }
+
+trpFireAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Fire Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 239 0 }
+
+trpVeryLowOutdoorTempWarning NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Very Low Outdoor Temperature Warning"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 567 0 }
+
+trpVeryLowOutdoorTempAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Very Low Outdoor Temperature Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 568 0 }
+
+trpLowSuperHeatPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low SuperHeat Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 569 0 }
+
+trpHighSuperHeatPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High SuperHeat Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 570 0 }
+
+trpLowSubCoolPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low SubCool Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 571 0 }
+
+trpLowDiffPressPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Differential Pressure Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 572 0 }
+
+trpHighDiffPressPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Differential Pressure Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 573 0 }
+
+trpLowSuperHeatPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low SuperHeat Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 574 0 }
+
+trpHighSuperHeatPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High SuperHeat Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 575 0 }
+
+trpLowSubCoolPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low SubCool Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 576 0 }
+
+trpLowDiffPressPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Differential Pressure Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 577 0 }
+
+trpHighDiffPressPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"High Differential Pressure Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 578 0 }
+
+trpPump1Alarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 1 Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 579 0 }
+
+trpPump2Alarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Pump 2 Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 580 0 }
+
+trpStartupFailurePump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Startup Failure Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 581 0 }
+
+trpStartupFailurePump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Startup Failure Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 582 0 }
+
+trpStartupLockPump1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Startup Lock Pump 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 583 0 }
+
+trpStartupLockPump2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Startup Lock Pump 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 584 0 }
+
+trpLowStartPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Start Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 587 0 }
+
+trpLowStartPressureCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Low Start Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 588 0 }
+
+trpStopOnLowPressureCircuit1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Stop On Low Pressure Circuit 1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 589 0 }
+
+trpStopOnLowPressureCircuit2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Stop On Low Pressure Circuit 2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 590 0 }
+
+trpStaticPressureOutOfRange NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Static Pressure Out Of Range"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 597 0 }
+
+trpEEVCircuit1WkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"EEV Circuit 1 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 607 0 }
+
+trpEEVCircuit2WkHrsExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"EEV Circuit 2 Working Hours Exceeded"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 608 0 }
+
+trpnoPhasePropLockout NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"EconoPhase Prop Lockout"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 612 0 }
+
+trpSurgeArresterFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Surge Arrester Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 613 0 }
+
+trpCloggedFilterTh1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Clogged Filter Th1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 614 0 }
+
+trpCloggedFilterTh2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Clogged Filter Th2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 615 0 }
+
+trpCloggedFilterError NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Clogged Filter Error"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 616 0 }
+
+trpATSError NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"ATS Error"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 618 0 }
+
+trpAirflowSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Airflow Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 654 0 }
+
+trpMbCondenserValve1Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb Condenser Valve 1 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 655 0 }
+
+trpMbCondenserValve2Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb Condenser Valve 2 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 656 0 }
+
+trpMbFCValve1Offline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Mb FC Valve 1 Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 657 0 }
+
+trpAuxSensorDisconnected NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Aux Sensor Disconnected"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 668 0 }
+
+trpLossOfCooling NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION
+		"Loss of Cooling"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 674 0 }
+
+trpReturnSensorTopFailureCum NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Return Sensor Top Failure Cum"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2000 0 }
+
+trpReturnSensorBottomFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Return Sensor Bottom Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2001 0 }
+
+trpHighReturnTopTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Return Top Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2002 0 }
+
+trpLowReturnTopTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Return Top Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2003 0 }
+
+trpHighReturnTopHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Return Top Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2004 0 }
+
+trpLowReturnTopHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Return Top Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2005 0 }
+
+trpHighReturnBottomTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Return Bottom Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2006 0 }
+
+trpLowReturnBottomTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Return Bottom Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2007 0 }
+
+trpHighReturnBottomHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Return Bottom Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2008 0 }
+
+trpLossofAirFlowTop NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Loss of Air Flow Top"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2010 0 }
+
+trpLossofAirFlowBottom NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Loss of Air Flow Bottom"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2011 0 }
+
+trpWrongBottomDamperPosition NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Wrong Bottom Damper Position"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2013 0 }
+
+trpModuleTopOffbyAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Module Top Off by Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2014 0 }
+
+trpModuleBottomOffbyAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Module Bottom Off by Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2015 0 }
+
+trpHighSupplyTopTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Supply Top Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2016 0 }
+
+trpLowSupplyTopTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Supply Top Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2017 0 }
+
+trpHighSupplyBottomTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"High Supply Bottom Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2018 0 }
+
+trpLowSupplyBottomTemperature NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Supply Bottom Temperature"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2019 0 }
+
+trpSupplySensorTopFailureCum NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Supply Sensor Top Failure Cum"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2020 0 }
+
+trpOneTopEvaporatorFanOffl NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"One+ Top Evaporator Fan Offl"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2023 0 }
+
+trpAllTopEvaporatorFansOffl NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"All Top Evaporator Fans Offl"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2024 0 }
+
+trpOneBottomEvapFaninAlarm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"One+ Bottom Evap Fan in Alarm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2025 0 }
+
+trpOneBottomEvapFanOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"One+ Bottom Evap Fan Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2026 0 }
+
+trpAllBottomEvapFansOffline NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"All Bottom Evap Fans Offline"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2027 0 }
+
+trpCloggedFilterTopTh1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Th1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2028 0 }
+
+trpCloggedFilterTopTh2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Th2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2029 0 }
+
+trpCloggedFilterTopError NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Top Error"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2030 0 }
+
+trpCloggedFilterBottomTh1 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Th1"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2031 0 }
+
+trpCloggedFilterBottomTh2 NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Th2"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2032 0 }
+
+trpStaticPressure1OutOfRange NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Static Pressure 1 Out Of Range"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2034 0 }
+
+trpStaticPressure2OutOfRange NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Static Pressure 2 Out Of Range"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2035 0 }
+
+trpLocalStaticPressSens1Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Local Static Press Sens 1 Fail"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2036 0 }
+
+trpLocalStaticPressSens2Fail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Local Static Press Sens 2 Fail"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2037 0 }
+
+trpAirflowTopSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Airflow Top Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2038 0 }
+
+trpCWTopValveWorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"CW Top Valve Working Hours Exc"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2040 0 }
+
+trpCWBottomValveWkHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"CW Bottom Valve Wk Hours Exc"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2041 0 }
+
+trpTopFansWorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Top Fans Working Hours Exc"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2042 0 }
+
+trpElectricalPanelSensorFail NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Electrical Panel Sensor Fail"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2044 0 }
+
+trpFanspeedLimitedDuetoLatent NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Fanspeed Limited Due to Latent"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2045 0 }
+
+trpMbCWValve1Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 1 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2046 0 }
+
+trpMbCWValve2Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 2 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2047 0 }
+
+trpMbCWValve3Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 3 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2048 0 }
+
+trpMbCWValve4Failure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Mb CW Valve 4 Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2049 0 }
+
+trpBatteryFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Battery Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2050 0 }
+
+trpLowReturnBottomHumidity NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Low Return Bottom Humidity"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2009 0 }
+
+trpWrongTopDamperPosition NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Wrong Top Damper Position"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2012 0 }
+
+trpSupplySensorBottomFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Supply Sensor Bottom Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2021 0 }
+
+trpOneTopEvaporatorFanAlrm NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"One+ Top Evaporator Fan Alrm"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2022 0 }
+
+trpCloggedFilterBottomError NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Clogged Filter Bottom Error"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2033 0 }
+
+trpAirflowBottomSensorFailure NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Airflow Bottom Sensor Failure"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2039 0 }
+
+trpBottomFansWorkingHoursExc NOTIFICATION-TYPE
+	STATUS			current
+	DESCRIPTION		"Bottom Fans Working Hours Exc"
+	::= { 1 3 6 1 4 1 476 1 42 4 3 32 2043 0 }
+
+END
