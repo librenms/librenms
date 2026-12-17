@@ -74,7 +74,11 @@ final readonly class PortFilter
                 if ($value === '') {
                     continue;
                 }
-                $patterns[$field][] = preg_match('#^/.+/[a-zA-Z]*$#s', $value) ? $value . $flags : '/' . preg_quote($value, '/') . "/$flags";
+                $pattern = preg_match('#^/.+/[a-zA-Z]*$#s', $value) ? $value . $flags : null;
+                if ($pattern === null || @preg_match($pattern, '') === false) {
+                    $pattern = '/' . preg_quote($value, '/') . "/$flags";
+                }
+                $patterns[$field][] = $pattern;
             }
         }
 

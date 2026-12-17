@@ -406,7 +406,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * can be legally set to 0, which would yield True when checking if the
              * value is empty().
              */
-            if (LibrenmsConfig::getOsSetting($device['os'], 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false)) === true && in_array($port[$port_association_mode], ['', null])) {
+            if ((bool) LibrenmsConfig::getOsSetting($device['os'], 'ports.exclude.unmappable', LibrenmsConfig::get('ports.exclude.unmappable', false)) && in_array($port[$port_association_mode], ['', null])) {
                 continue;
             }
 

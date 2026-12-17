@@ -279,6 +279,31 @@ PHP);
         $this->assertNotContains('mpls', $ifType);
     }
 
+    public function testLegacyDottedChildRowsAndConfigPhpUnset(): void
+    {
+        $this->insertConfig('bad_if.0', 'legacy-a');
+        $this->insertConfig('bad_if.1', 'legacy-b');
+        $this->insertConfig('rewrite_if.cpu', 'Mgmt');
+        $this->insertConfig('os.ios.bad_if.0', 'vlan-old');
+
+        $this->runMigration();
+
+        $this->assertConfigSame('ports.exclude.ifDescr', ['legacy-a', 'legacy-b', '/^ng[0-9]+$/', '/^sl[0-9]/']);
+        $this->assertConfigSame('ports.label.rewrite', ['cpu' => 'Mgmt']);
+        $this->assertConfigSame('os.ios.ports.exclude.ifDescr', ['vlan-old']);
+        foreach (['bad_if.0', 'bad_if.1', 'rewrite_if.cpu', 'os.ios.bad_if.0'] as $old) {
+            $this->assertConfigMissing($old);
+        }
+
+        // unset($config['bad_if']) clears default substrings while keeping default regexes
+        DB::table('config')->delete();
+        $this->writeConfigPhp("<?php\nunset(\$config['bad_if']);\n");
+
+        $this->runMigration();
+
+        $this->assertConfigSame('ports.exclude.ifDescr', ['/^ng[0-9]+$/', '/^sl[0-9]/']);
+    }
+
     private function writeConfigPhp(string $php): void
     {
         file_put_contents("$this->tempDir/config.php", $php);

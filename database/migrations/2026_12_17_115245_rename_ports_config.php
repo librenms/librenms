@@ -37,6 +37,18 @@ return new class extends Migration
         'polling.selected_ports' => false,
     ];
 
+    private const array GLOBAL_ARRAY_KEYS = [
+        'bad_if',
+        'bad_if_regexp',
+        'bad_ifname_regexp',
+        'bad_ifalias_regexp',
+        'bad_iftype',
+        'bad_ifoperstatus',
+        'good_if',
+        'rewrite_if',
+        'rewrite_if_regexp',
+    ];
+
     private const array OS_ARRAY_KEYS = [
         'bad_if',
         'bad_if_regexp',
@@ -55,7 +67,9 @@ return new class extends Migration
         'polling.selected_ports',
     ];
 
-    private const string OS_KEY_PATTERN = '/^os\.([^.]+)\.(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|polling\.selected_ports)$/';
+    private const string GLOBAL_CHILD_PATTERN = '/^(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|rewrite_if|rewrite_if_regexp)\.(.+)$/';
+
+    private const string OS_KEY_PATTERN = '/^os\.([^.]+)\.(bad_if|bad_if_regexp|bad_ifname_regexp|bad_ifalias_regexp|bad_iftype|bad_ifoperstatus|good_if|empty_ifdescr|ignore_unmapable_port|bad_ifXEntry|polling\.selected_ports)(?:\.(.+))?$/';
 
     /** @var array<string, array<string, mixed>> */
     private array $osYamls = [];
@@ -65,28 +79,47 @@ return new class extends Migration
     public function up(): void
     {
         $globalKeys = array_keys(self::V1_GLOBAL_DEFAULTS);
-        $rawRows = DB::table('config')
+        $query = DB::table('config')
             ->whereIn('config_name', $globalKeys)
-            ->orWhere('config_name', 'like', 'os.%')
-            ->pluck('config_value', 'config_name')
-            ->all();
+            ->orWhere('config_name', 'like', 'os.%');
+        foreach (self::GLOBAL_ARRAY_KEYS as $arrayKey) {
+            $query->orWhere('config_name', 'like', "$arrayKey.%");
+        }
+        $rawRows = $query->orderBy('config_id')->pluck('config_value', 'config_name')->all();
 
         $global = [];
         $byOs = [];
         $toDelete = [];
 
         foreach ($rawRows as $name => $rawValue) {
-            if (in_array($name, $globalKeys, true)) {
-                $toDelete[] = $name;
+            $keyName = (string) $name;
+            if (in_array($keyName, $globalKeys, true)) {
+                $toDelete[] = $keyName;
                 $decoded = $this->decode($rawValue);
                 if ($decoded !== null) {
-                    $global[$name] = $decoded;
+                    $global[$keyName] = $decoded;
                 }
-            } elseif (preg_match(self::OS_KEY_PATTERN, (string) $name, $matches)) {
-                $toDelete[] = $name;
+            } elseif (preg_match(self::GLOBAL_CHILD_PATTERN, $keyName, $matches)) {
+                $toDelete[] = $keyName;
                 $decoded = $this->decode($rawValue);
                 if ($decoded !== null) {
-                    $byOs[$matches[1]][$matches[2]] = $decoded;
+                    $global[$matches[1]] = is_array($global[$matches[1]] ?? null) ? $global[$matches[1]] : [];
+                    $global[$matches[1]][$matches[2]] = $decoded;
+                }
+            } elseif (preg_match(self::OS_KEY_PATTERN, $keyName, $matches)) {
+                $hasChild = isset($matches[3]);
+                if ($hasChild && ! in_array($matches[2], self::OS_ARRAY_KEYS, true)) {
+                    continue;
+                }
+                $toDelete[] = $keyName;
+                $decoded = $this->decode($rawValue);
+                if ($decoded !== null) {
+                    if ($hasChild) {
+                        $byOs[$matches[1]][$matches[2]] = is_array($byOs[$matches[1]][$matches[2]] ?? null) ? $byOs[$matches[1]][$matches[2]] : [];
+                        $byOs[$matches[1]][$matches[2]][$matches[3]] = $decoded;
+                    } else {
+                        $byOs[$matches[1]][$matches[2]] = $decoded;
+                    }
                 }
             }
         }
@@ -144,7 +177,11 @@ return new class extends Migration
         })($config, $file);
 
         foreach (array_keys(self::V1_GLOBAL_DEFAULTS) as $key) {
-            if (Arr::has($config, $key) && Arr::get($config, $key) !== Arr::get($seed, $key)) {
+            if (! Arr::has($config, $key)) {
+                if (in_array($key, self::GLOBAL_ARRAY_KEYS, true)) {
+                    $global[$key] = [];
+                }
+            } elseif (Arr::get($config, $key) !== Arr::get($seed, $key)) {
                 $global[$key] = Arr::get($config, $key);
             }
         }

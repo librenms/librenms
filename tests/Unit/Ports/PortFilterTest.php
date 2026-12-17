@@ -92,6 +92,16 @@ final class PortFilterTest extends TestCase
         $this->assertTrue(is_port_valid(['ifDescr' => 'eth0loop1'], $device));
     }
 
+    public function testInvalidRegexFallsBackToLiteralSubstringWithoutCrashing(): void
+    {
+        LibrenmsConfig::set('ports.exclude.ifDescr', ['/eth0/0/', '/^broken[0-9/']);
+
+        $device = ['os' => 'generic'];
+        $this->assertFalse(is_port_valid(['ifDescr' => 'slot/eth0/0/1'], $device));
+        $this->assertTrue(is_port_valid(['ifDescr' => 'eth0'], $device));
+        $this->assertFalse(is_port_valid(['ifDescr' => '/^broken[0-9/'], $device));
+    }
+
     public function testOsIncludeForEmptyArrayCancelsGlobalInclude(): void
     {
         LibrenmsConfig::set('ports.exclude.ifDescr', ['virtual-']);

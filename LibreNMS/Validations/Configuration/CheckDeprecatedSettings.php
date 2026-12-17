@@ -332,7 +332,10 @@ class CheckDeprecatedSettings implements Validation
             $config = [];
             $file = LibrenmsConfig::get('install_dir', base_path()) . '/config.php';
             if (is_file($file)) {
-                @include $file;
+                try {
+                    @include $file;
+                } catch (\Throwable) {
+                }
             }
             $this->configPhp = $config;
         }
