@@ -187,6 +187,15 @@ class CveMatcherTest extends TestCase
         $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S6'));
     }
 
+    public function testReleaseInVersionFieldMatchesOnlyThatRelease(): void
+    {
+        // NVD sometimes puts the release in the CPE version field ("17.4r2") with no update.
+        $response = $this->response([], 7.5, criteriaVersion: '17.4r2', vendor: 'juniper', product: 'junos', criteriaUpdate: '-');
+
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '17.4R2'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '17.4R3'));
+    }
+
     public function testEvoSuffixIsTreatedAsRelease(): void
     {
         // A Junos Evolved version string ("22.4R1-EVO") resolves to release r1.

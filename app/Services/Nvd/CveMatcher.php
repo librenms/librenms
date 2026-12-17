@@ -64,7 +64,8 @@ class CveMatcher
     }
 
     /**
-     * The CVEs affecting $vendor:$product at $version, most severe then most recent first.
+     * The CVEs affecting $vendor:$product at $version, most severe then most
+     * recent first. None without a version, as every CVE for the product would match.
      *
      * @param  string  $part  CPE part: 'o' (OS), 'a' (application) or 'h' (hardware)
      * @return list<Vulnerability>
@@ -74,7 +75,6 @@ class CveMatcher
         $cpe = $vendor . ':' . $product;
         $installed = Release::parse((string) $version, self::isTrain($cpe));
 
-        // Without a known version every CVE for the product would match.
         if ($installed->version === '') {
             return [];
         }
@@ -92,7 +92,7 @@ class CveMatcher
 
     /**
      * Fetch the CVEs NVD lists for a version. Responses run to tens of MB, so
-     * only the fields and cpeMatches that can affect this version are kept.
+     * only the fields used are kept, and exact cpeMatches only for this version.
      *
      * @return list<Vulnerability>
      */
@@ -138,13 +138,14 @@ class CveMatcher
 
     /**
      * A vulnerable cpeMatch for this part and product, or null when it cannot
-     * affect any release of $version.
+     * affect any release of $version. NVD lists every affected release as an
+     * exact criterion, so most are for other versions. The criteria string is
+     * cpe:2.3:part:vendor:product:version:update:...
      *
      * @param  array<string, mixed>  $cpeMatch
      */
     private function cpeMatch(array $cpeMatch, string $part, string $cpe, string $version): ?CpeMatch
     {
-        // cpe:2.3:part:vendor:product:version:update:...
         $criteria = explode(':', (string) ($cpeMatch['criteria'] ?? ''));
 
         if (($cpeMatch['vulnerable'] ?? false) !== true || count($criteria) < 11
@@ -152,7 +153,10 @@ class CveMatcher
             return null;
         }
 
-        $exact = in_array($criteria[5], ['*', '-'], true) ? null : self::unescape($criteria[5]);
+        $exact = self::unescape($criteria[5]);
+        if (in_array($exact, ['*', '-'], true)) {
+            $exact = null;
+        }
         $bounds = [];
         foreach (['versionStartIncluding', 'versionStartExcluding', 'versionEndIncluding', 'versionEndExcluding'] as $key) {
             $bounds[$key] = isset($cpeMatch[$key]) ? self::unescape((string) $cpeMatch[$key]) : null;
@@ -165,7 +169,6 @@ class CveMatcher
         $isTrain = self::isTrain($cpe);
 
         if ($exact !== null) {
-            // NVD lists every affected release; most are other versions.
             $release = Release::criterion($exact, $criteria[6], $isTrain);
 
             return $release !== null && version_compare($release->version, $version) === 0 ? new CpeMatch($release) : null;

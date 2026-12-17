@@ -43,8 +43,9 @@ final readonly class Release
 
     /**
      * An exact NVD criterion from the CPE version and update fields. The update
-     * names a service release; '*', '-' or empty names every release. Null when
-     * the update is not a service release this parser can match.
+     * names a service release; '*', '-' or empty defers to any release in the
+     * version field ("17.4r2"), else names every release. Null when the update
+     * is not a service release this parser can match.
      */
     public static function criterion(string $version, string $update, bool $isTrain): ?self
     {
@@ -55,7 +56,7 @@ final readonly class Release
 
         $update = strtolower(trim($update));
         if (in_array($update, ['', '*', '-'], true)) {
-            $service = null;
+            $service = $release->service;
         } elseif (preg_match('/r(\d+)(?:-s(\d+))?/', $update, $matches) === 1) {
             $service = [(int) $matches[1], (int) ($matches[2] ?? 0)];
         } else {
