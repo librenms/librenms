@@ -593,7 +593,7 @@ class Port extends DeviceRelatedModel implements Keyable
      */
     public function xdpLinkedPorts(): BelongsToMany
     {
-        return $this->belongsToMany(Port::class, 'links', 'local_port_id', 'remote_port_id');
+        return $this->belongsToMany(self::class, 'links', 'local_port_id', 'remote_port_id');
     }
 
     /**
@@ -601,7 +601,7 @@ class Port extends DeviceRelatedModel implements Keyable
      */
     public function macLinkedPorts(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, Ipv4Mac::class, 'port_id', 'ifPhysAddress', 'port_id', 'mac_address')
+        return $this->hasManyThrough(self::class, Ipv4Mac::class, 'port_id', 'ifPhysAddress', 'port_id', 'mac_address')
             ->join('ipv4_addresses', function ($j): void {
                 $j->on('ipv4_mac.ipv4_address', 'ipv4_addresses.ipv4_address');
                 $j->on('ports.port_id', 'ipv4_addresses.port_id');
@@ -678,7 +678,7 @@ class Port extends DeviceRelatedModel implements Keyable
      */
     public function pagpParent(): BelongsTo
     {
-        return $this->belongsTo(Port::class, 'pagpGroupIfIndex', 'ifIndex');
+        return $this->belongsTo(self::class, 'pagpGroupIfIndex', 'ifIndex');
     }
 
     /**
@@ -710,7 +710,7 @@ class Port extends DeviceRelatedModel implements Keyable
      */
     public function stackChildren(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, PortStack::class, 'low_port_id', 'port_id', 'port_id', 'high_port_id');
+        return $this->hasManyThrough(self::class, PortStack::class, 'low_port_id', 'port_id', 'port_id', 'high_port_id');
     }
 
     /**
@@ -718,7 +718,7 @@ class Port extends DeviceRelatedModel implements Keyable
      */
     public function stackParent(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, PortStack::class, 'high_port_id', 'port_id', 'port_id', 'low_port_id');
+        return $this->hasManyThrough(self::class, PortStack::class, 'high_port_id', 'port_id', 'port_id', 'low_port_id');
     }
 
     /**
