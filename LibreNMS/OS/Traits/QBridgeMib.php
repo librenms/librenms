@@ -125,7 +125,7 @@ trait QBridgeMib
         } elseif (is_array(array_first(array_first($port_data)))) {
             // collapse timefilter from dot1qVlanCurrentTable results to only the newest
             // some agents (EtherWAN) leave out dot1qVlanTimeMark, their rows are already keyed by VLAN
-            $port_data = array_reduce($port_data, function (array $result, $time_data) {
+            $port_data = array_reduce($port_data, function (array $result, $time_data): array {
                 foreach ($time_data as $vlan_id => $vlan_data) {
                     $result[$vlan_id] = isset($result[$vlan_id]) ? array_merge($result[$vlan_id], $vlan_data) : $vlan_data;
                 }
