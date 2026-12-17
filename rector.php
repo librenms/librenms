@@ -66,7 +66,6 @@ use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromStrictConstructorRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -183,7 +182,6 @@ return RectorConfig::configure()
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
         RemoveUselessTernaryRector::class,
         RemoveUselessUnionReturnDocblockRector::class,
-        SafeDeclareStrictTypesRector::class,
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         SortCallLikeNamedArgsRector::class,
         StringCastAssertStringContainsStringRector::class,

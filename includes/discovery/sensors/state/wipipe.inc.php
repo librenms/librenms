@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Sensor State discovery module for the CradlePoint WiPipe Platform
  *
