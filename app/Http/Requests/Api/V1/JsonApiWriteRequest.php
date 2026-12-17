@@ -115,7 +115,7 @@ abstract class JsonApiWriteRequest extends FormRequest
         if (is_array($attributes)) {
             $attributes = Arr::except($attributes, $this->readOnlyAttributes());
             $record = $this->record();
-            $data['attributes'] = $record === null ? $attributes : array_merge($this->currentAttributes($record), $attributes);
+            $data['attributes'] = $record instanceof Model ? array_merge($this->currentAttributes($record), $attributes) : $attributes;
             $this->merge(['data' => $data]);
         }
     }
@@ -131,7 +131,7 @@ abstract class JsonApiWriteRequest extends FormRequest
         $rules = [
             'data' => ['required', 'array'],
             'data.type' => ['required', 'string'],
-            'data.id' => $this->record() === null ? ['prohibited'] : ['required', 'string'],
+            'data.id' => $this->record() instanceof Model ? ['required', 'string'] : ['prohibited'],
             'data.attributes' => ['array:' . implode(',', $names)],
             'data.relationships' => ['array:' . implode(',', $this->writableRelationships())],
         ];
@@ -169,11 +169,11 @@ abstract class JsonApiWriteRequest extends FormRequest
         }
 
         $record = $this->record();
-        if ($record === null && isset($data['id'])) {
+        if (! $record instanceof Model && isset($data['id'])) {
             abort(403, 'Client generated ids are not supported.');
         }
 
-        if ($record !== null && isset($data['id']) && $data['id'] !== (string) $record->getKey()) {
+        if ($record instanceof Model && isset($data['id']) && $data['id'] !== (string) $record->getKey()) {
             abort(409, 'The resource id must match the URL.');
         }
     }
