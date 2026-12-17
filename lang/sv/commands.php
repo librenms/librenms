@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Det gick inte att ansluta till databasen. Kontrollera att databastjänsten körs och anslutningsinställningar.',
@@ -24,7 +26,7 @@ return [
         'arguments' => [
             'search' => 'Sök efter en inställning, matchande konfigurationsnamn eller beskrivning',
         ],
-        'not_found' => 'Inga inställningar hittades som matchar \':search\'',
+        'not_found' => "Inga inställningar hittades som matchar ':search'",
     ],
     'config:set' => [
         'description' => 'Ställ in konfigurationsvärde (eller avaktiverat)',

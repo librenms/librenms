@@ -257,7 +257,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
 
         // Numeric indexes contain the ifIndex, six MAC octets, and the VLAN.
         $octets = array_slice($parts, 1, 6);
-        if (! array_all($octets, fn (string $octet) => ctype_digit($octet) && (int) $octet <= 255)) {
+        if (! array_all($octets, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
             return null;
         }
 
@@ -288,7 +288,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription')
-            ->mapTable(fn ($vlans, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlans, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlans['ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription'] ?? null,
                 'vlan_domain' => 1,
@@ -303,7 +303,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
-            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex) {
+            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex): ?PortVlan {
                 $baseport = $this->bridgePortFromIfIndex($vpaIfIndex);
 
                 if (! $baseport) {
@@ -440,7 +440,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     public function discoverFdbTable(): Collection
     {
         $fdb = SnmpQuery::walk('ALCATEL-IND1-MAC-ADDRESS-MIB::slMacAddressGblManagement')
-            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac) => $subId == 0
+            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac): ?\App\Models\PortsFdb => $subId == 0
                 ? $this->alcatelFdbEntry($vlan, $mac, (int) $bridgePort, $this->bridgePortIfIndexes())
                 : null)
             ->filter();
@@ -480,7 +480,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->map(function (array $supply) {
+        return collect($supplies)->map(function (array $supply): PortPoe {
             $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
             $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
             $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
@@ -494,6 +494,6 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
                     default => null,
                 },
             ]);
-        })->filter(fn (PortPoe $poe) => $poe->hasReadings());
+        })->filter(fn (PortPoe $poe): bool => $poe->hasReadings());
     }
 }

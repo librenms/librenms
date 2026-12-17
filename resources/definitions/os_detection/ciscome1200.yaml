@@ -1,6 +1,8 @@
 os: ciscome1200
 text: 'Cisco ME1200'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: cisco
 group: cisco

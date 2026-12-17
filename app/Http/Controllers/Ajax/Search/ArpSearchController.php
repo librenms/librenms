@@ -68,7 +68,7 @@ class ArpSearchController extends GroupedSearchController
             ->get(['port_id', 'device_id', 'ifDescr', 'ifName', 'ifAlias', 'ifIndex'])
             ->keyBy('port_id');
 
-        $results = $groups->map(fn ($g) => $this->formatResult($g, $devices->get($g->sample_device_id), $ports->get($g->sample_port_id)));
+        $results = $groups->map(fn ($g): array => $this->formatResult($g, $devices->get($g->sample_device_id), $ports->get($g->sample_port_id)));
 
         return [[
             'type' => 'arp_tables',

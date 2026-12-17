@@ -71,12 +71,12 @@ class SnmpResponse implements \Stringable
     public function raw(): string
     {
         $lines = [];
-        $source = ! empty($this->rawValues) ? $this->rawValues : $this->values;
+        $source = $this->rawValues !== [] ? $this->rawValues : $this->values;
         foreach ($source as $oid => $val) {
             $lines[] = $oid !== '' ? "$oid = $val" : (string) $val;
         }
 
-        return ! empty($lines) ? implode("\n", $lines) . "\n" : ($this->errorMessage ?? '');
+        return $lines !== [] ? implode("\n", $lines) . "\n" : ($this->errorMessage ?? '');
     }
 
     public function isValid(bool $ignore_partial = false): bool
@@ -138,7 +138,7 @@ class SnmpResponse implements \Stringable
 
     public function isEmpty(): bool
     {
-        return empty($this->values);
+        return $this->values === [];
     }
 
     /**
@@ -232,6 +232,8 @@ class SnmpResponse implements \Stringable
      * Group values by index as specified by $index_count
      * Useful when dealing with numeric oids
      * (By default this counts from right to left, using a negative index count will count from left to right)
+     *
+     * @param  array<array-key, mixed>  $array
      */
     public function groupByIndex(int $index_count = 1, array &$array = []): array
     {
@@ -249,6 +251,8 @@ class SnmpResponse implements \Stringable
     /**
      * Separate the index from the OID name
      * Insert into array as index => oidName
+     *
+     * @param  array<array-key, mixed>  $array
      */
     public function valuesByIndex(array &$array = []): array
     {
@@ -316,7 +320,7 @@ class SnmpResponse implements \Stringable
     public function append(SnmpResponse $response): SnmpResponse
     {
         $newResponse = new SnmpResponse(
-            array_merge($this->rawValues ?: $this->values, ! empty($response->rawValues) ? $response->rawValues : $response->values()),
+            array_merge($this->rawValues ?: $this->values, $response->rawValues !== [] ? $response->rawValues : $response->values()),
             $this->stderr . $response->stderr,
             $this->exitCode ?: $response->exitCode,
             $response->command ?: $this->command,
@@ -345,6 +349,9 @@ class SnmpResponse implements \Stringable
         return explode('.', $key);
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function __sleep()
     {
         return ['values', 'rawValues', 'badString', 'exitCode', 'stderr', 'command', 'errorMessage'];

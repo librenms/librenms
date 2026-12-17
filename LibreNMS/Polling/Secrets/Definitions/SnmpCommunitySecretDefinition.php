@@ -35,6 +35,8 @@ class SnmpCommunitySecretDefinition extends SecretDefinition
 {
     /**
      * @inheritDoc
+     *
+     * @return FieldDefinition[]
      */
     public function fields(): array
     {

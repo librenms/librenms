@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AvailabilityTest.php
  *
@@ -27,7 +29,11 @@ namespace LibreNMS\Tests\Feature\Modules;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use App\Models\Availability as AvailabilityModel;
+use App\Models\DeviceOutage;
 use App\Models\DevicePollingMethod;
+use Illuminate\Support\Facades\DB;
+use LibreNMS\Device\Availability as DeviceAvailability;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
 use LibreNMS\Enum\PollingMethodType;
@@ -70,6 +76,87 @@ final class AvailabilityTest extends InMemoryDbTestCase
         (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
 
         $this->assertFalse($os->getDevice()->isDirty('mtu_status'));
+    }
+
+    public function testEachDurationIsCalculatedFromTheOutages(): void
+    {
+        $os = $this->pollableOs();
+        $now = time();
+        DeviceOutage::create(['device_id' => $os->getDeviceId(), 'going_down' => $now - 10800, 'up_again' => $now - 7200]); // 1 hour
+        DeviceOutage::create(['device_id' => $os->getDeviceId(), 'going_down' => $now - 950400, 'up_again' => $now - 864000]); // 1 day, 10 days ago
+
+        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+
+        $expected = [86400 => 95.833, 604800 => 99.405, 2592000 => 96.528, 31536000 => 99.715];
+        $this->assertSame($expected, $this->storedAvailability($os));
+        foreach ($expected as $duration => $percent) {
+            $this->assertSame($percent, DeviceAvailability::availability($os->getDevice(), $duration));
+        }
+    }
+
+    public function testUnchangedAvailabilityIsNotWrittenAgain(): void
+    {
+        $os = $this->pollableOs();
+        $module = new Availability;
+        $datastore = Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing();
+        $module->poll($os, $datastore);
+
+        DB::enableQueryLog();
+        $module->poll($os, $datastore);
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        $this->assertSame([], preg_grep('/^(insert|update|delete)/i', $queries), 'nothing changed, nothing is written');
+        $this->assertCount(2, $queries, 'the outages and the availability rows are read once');
+        $this->assertSame([86400 => 100.0, 604800 => 100.0, 2592000 => 100.0, 31536000 => 100.0], $this->storedAvailability($os));
+    }
+
+    public function testRowsOfDurationsNoLongerGraphedAreRemoved(): void
+    {
+        $os = $this->pollableOs();
+        AvailabilityModel::create(['device_id' => $os->getDeviceId(), 'duration' => 3600, 'availability_perc' => 50]);
+        AvailabilityModel::create(['device_id' => $os->getDeviceId(), 'duration' => 86400, 'availability_perc' => 50]);
+
+        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([86400 => 100.0, 604800 => 100.0, 2592000 => 100.0, 31536000 => 100.0], $this->storedAvailability($os));
+        $this->assertSame(4, AvailabilityModel::where('device_id', $os->getDeviceId())->count());
+    }
+
+    public function testDurationsConfiguredTwiceAreStoredOnce(): void
+    {
+        $os = $this->pollableOs();
+        LibrenmsConfig::set('graphing.availability', [86400, 86400, 604800]);
+
+        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([86400 => 100.0, 604800 => 100.0], $this->storedAvailability($os));
+    }
+
+    /**
+     * A device that is up, added two years ago, polled for the default durations without the MTU test
+     */
+    private function pollableOs(): OS
+    {
+        LibrenmsConfig::set('graphing.availability', [86400, 604800, 2592000, 31536000]);
+        $fping = Mockery::mock(Fping::class);
+        $fping->shouldReceive('ping')->andReturn(FpingResponse::artificialDown());
+        $fping->shouldNotReceive('testMtu');
+        $this->app->instance(Fping::class, $fping);
+
+        $os = $this->os();
+        $os->getDevice()->forceFill(['status' => 1, 'inserted' => now()->subYears(2)])->save();
+
+        return $os;
+    }
+
+    /**
+     * @return array<int, float>
+     */
+    private function storedAvailability(OS $os): array
+    {
+        return AvailabilityModel::where('device_id', $os->getDeviceId())->orderBy('duration')->pluck('availability_perc', 'duration')
+            ->map(fn ($percent): float => (float) $percent)->all();
     }
 
     private function mockFping(FpingResponse $response): Fping&MockInterface

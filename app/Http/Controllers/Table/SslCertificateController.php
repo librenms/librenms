@@ -71,7 +71,7 @@ class SslCertificateController extends TableController
 
         $daysUntilExpiry = $sslCertificate->days_until_expiry;
         $daysDisplay = $daysUntilExpiry !== null
-            ? (string) e($daysUntilExpiry) . ' ' . __('days')
+            ? e($daysUntilExpiry) . ' ' . __('days')
             : '—';
         if ($daysUntilExpiry !== null && $daysUntilExpiry <= $daysDanger) {
             $daysDisplay = '<span class="text-danger">' . e($daysUntilExpiry) . ' ' . __('days') . '</span>';

@@ -44,6 +44,6 @@ class Netapp extends OS
             $values[$sensor->sensor_id] = $temperatures[0][$position] ?? null;
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
     }
 }

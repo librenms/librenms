@@ -56,10 +56,10 @@ class Eventlog extends DeviceRelatedModel
         $fields = [
             ['key' => 'search', 'label' => __('Message'), 'type' => 'text', 'search' => true],
             ['key' => 'type', 'label' => __('Type'), 'type' => 'select', 'endpoint' => route('ajax.select.eventlog'), 'params' => ['field' => 'type']],
-            ['key' => 'port', 'label' => __('Port'), 'type' => 'select', 'endpoint' => route('ajax.select.port'), 'params' => $device ? ['device' => $device->device_id] : []],
+            ['key' => 'port', 'label' => __('Port'), 'type' => 'select', 'endpoint' => route('ajax.select.port'), 'params' => $device instanceof Device ? ['device' => $device->device_id] : []],
         ];
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $fields[] = ['key' => 'device_id', 'label' => __('Device'), 'type' => 'select', 'endpoint' => route('ajax.select.device')];
         }
 

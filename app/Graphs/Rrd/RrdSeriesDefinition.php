@@ -71,7 +71,7 @@ class RrdSeriesDefinition
                 }
 
                 $this->files[$key] = $filename;
-            } elseif (! array_any($series->series, fn ($member) => isset($drawable[$member]))) {
+            } elseif (! array_any($series->series, fn ($member): bool => isset($drawable[$member]))) {
                 continue;
             }
 
@@ -88,9 +88,9 @@ class RrdSeriesDefinition
         $overlaid = self::overlaid($this->options);
         $theme = new GraphTheme($params->isDark(), $this->options->palette, $overlaid && $inverted);
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
-        $traffic = $this->options->traffic === null ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme,
-            $legend, fn (string $id, float $factor, string $color) => $extraLines ? $this->percentileLines($id, $factor, $color) : []);
-        $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
+        $traffic = $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? new RrdTrafficDefinition($this->options->traffic, $params, $theme,
+            $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []) : null;
+        $averaged = count(array_filter(array_keys($this->files), fn (int|string $key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
@@ -100,7 +100,7 @@ class RrdSeriesDefinition
             $drawScale = $style->stackAverage ? $style->drawScale / $averaged : $style->drawScale;
             $factor = $style->invert && ! $overlaid ? -$drawScale : $drawScale;
             $label = $legend->label($series->description);
-            $summarized = $traffic !== null && $this->options->traffic?->summarizes($key);
+            $summarized = $traffic instanceof RrdTrafficDefinition && $this->options->traffic?->summarizes($key);
 
             foreach (['' => 'AVERAGE', 'min' => 'MIN', 'max' => 'MAX'] as $suffix => $cf) {
                 array_push($defs, ...$this->periodValueDefs($key, '', $suffix, $cf));
@@ -116,8 +116,8 @@ class RrdSeriesDefinition
                 $drawnId = $this->drawnValue($id, $factor, $defs);
 
                 if ($style->stacked) {
-                    // series drawn below the axis stack separately
-                    $direction = $factor < 0 ? 'down' : 'up';
+                    // series drawn below the axis stack separately, as do inverted series overlaid above it
+                    $direction = ($factor < 0 ? 'down' : 'up') . ($style->invert && $overlaid ? 'overlaid' : '');
 
                     if (! isset($stacks[$direction])) {
                         $drawing[] = "AREA:$drawnId#$color:$label";
@@ -170,7 +170,7 @@ class RrdSeriesDefinition
                 array_push($drawing, ...$this->percentileLines($id, $factor, $color ?? $theme->percentile()));
             }
             if ($summarized) {
-                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift) => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
+                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift): array => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
             }
             if ($extraLines && ! $style->legendOnly) {
                 $averages = RollingAverage::forStyle($style, $theme, $params->to - $params->from);
@@ -356,7 +356,7 @@ class RrdSeriesDefinition
                     $defs[] = "SHIFT:{$names[$field]}:$shift";
                 }
             }
-            $defs[] = "CDEF:$id=" . implode(',', array_map(fn ($token) => is_string($token) ? $names[$token] ?? $token : self::number($token), $series->field->tokens)) . $transform;
+            $defs[] = "CDEF:$id=" . implode(',', array_map(fn (string|int|float $token): string => is_string($token) ? $names[$token] ?? $token : self::number($token), $series->field->tokens)) . $transform;
 
             return $defs;
         }
@@ -411,11 +411,11 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Stacked graphs and graphs zoomed to the port speed draw series marked invert above the axis, over the others
+     * Graphs with split axis disabled and graphs zoomed to the port speed draw series marked invert above the axis, over the others
      */
     public static function overlaid(GraphOptions $options): bool
     {
-        return LibrenmsConfig::get('webui.graph_stacked') || ($options->traffic->speedZoom ?? false);
+        return ! LibrenmsConfig::get('graphs.split_axis', true) || ($options->traffic->speedZoom ?? false);
     }
 
     /**

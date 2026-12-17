@@ -32,9 +32,8 @@ class Validate
      * Checks if the give string is a valid hostname
      *
      * @param  string  $hostname
-     * @return bool
      */
-    public static function hostname($hostname)
+    public static function hostname($hostname): bool
     {
         // The Internet standards (Request for Comments) for protocols mandate that
         // component hostname labels may contain only the ASCII letters 'a' through 'z'

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alpha_space' => ':attribute 只能包含字母、數字、底線與空格。',
     'ip_or_hostname' => ':attribute 必須是有效的 IP 位址/網路或主機名稱。',

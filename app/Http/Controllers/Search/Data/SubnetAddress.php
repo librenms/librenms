@@ -31,13 +31,13 @@ use App\Models\Ipv6Address;
 use App\Models\Port;
 use LibreNMS\Util\IP;
 
-class SubnetAddress
+readonly class SubnetAddress
 {
     public function __construct(
-        public readonly IP $ip,
-        public readonly int $prefixLength,
-        public readonly int $portId,
-        public readonly ?Port $port,
+        public IP $ip,
+        public int $prefixLength,
+        public int $portId,
+        public ?Port $port,
     ) {
     }
 

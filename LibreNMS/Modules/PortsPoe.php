@@ -36,6 +36,9 @@ class PortsPoe implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -54,8 +57,8 @@ class PortsPoe implements Module
 
         try {
             $discovered = $os->discoverPoe();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, keeping the discovered PoE ports: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered PoE ports: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -90,8 +93,8 @@ class PortsPoe implements Module
 
         try {
             $readings = $os->pollPoe();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, PoE readings were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, PoE readings were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -162,6 +165,6 @@ class PortsPoe implements Module
     /** @return HasManyThrough<PortPoe, Port, Device> */
     private function pollablePorts(Device $device): HasManyThrough
     {
-        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0);
+        return $device->portsPoe()->where('ports.deleted', 0)->where('ports.disabled', 0)->where('ports_poe.poe_index', '!=', '');
     }
 }

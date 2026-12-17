@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
@@ -12,7 +14,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class FdbSearchTest extends TestCase
+final class FdbSearchTest extends TestCase
 {
     use RefreshDatabase;
 

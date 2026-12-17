@@ -81,6 +81,24 @@
         "icon": {
             "type": "string"
         },
+        "nvd": {
+            "description": "Maps this OS to an NVD CPE vendor:product so CVEs can be looked up for a device's version. part defaults to 'o' (operating system).",
+            "type": "object",
+            "properties": {
+                "part": {
+                    "type": "string",
+                    "enum": ["a", "o", "h"]
+                },
+                "vendor": {
+                    "type": "string"
+                },
+                "product": {
+                    "type": "string"
+                }
+            },
+            "required": ["vendor", "product"],
+            "additionalProperties": false
+        },
         "config_highlighting": {
             "description": "Configuration highlighting Prism.js grammar name override. Guesses based on os name by default.",
             "type": "string"
@@ -271,10 +289,71 @@
             },
             "additionalProperties": false
         },
-        "polling": {
+        "ports": {
+            "description": "Settings for the ports module",
             "type": "object",
             "properties": {
-                "selected_ports": {
+                "include": {
+                    "description": "Keep ports that match, even when an exclude setting matches them",
+                    "type": "object",
+                    "properties": {
+                        "ifDescr": {"$ref": "#/$defs/port_match"},
+                        "ifName": {"$ref": "#/$defs/port_match"},
+                        "ifAlias": {"$ref": "#/$defs/port_match"},
+                        "ifType": {"$ref": "#/$defs/port_match"},
+                        "ifOperStatus": {"$ref": "#/$defs/port_match"}
+                    },
+                    "additionalProperties": false
+                },
+                "exclude": {
+                    "description": "Skip ports that match",
+                    "type": "object",
+                    "properties": {
+                        "ifDescr": {"$ref": "#/$defs/port_match"},
+                        "ifName": {"$ref": "#/$defs/port_match"},
+                        "ifAlias": {"$ref": "#/$defs/port_match"},
+                        "ifType": {"$ref": "#/$defs/port_match"},
+                        "ifOperStatus": {"$ref": "#/$defs/port_match"},
+                        "empty_ifDescr": {
+                            "description": "Skip ports with an empty ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.",
+                            "type": "boolean"
+                        },
+                        "unmappable": {
+                            "description": "Skip new ports without a value for the port association mode",
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ifXTable": {
+                    "type": "object",
+                    "properties": {
+                        "broken_hardware": {
+                            "description": "Hardware models with a broken ifXTable. Only ifName, ifAlias, ifConnectorPresent and the multicast and broadcast counters are read from it.",
+                            "type": "array",
+                            "items": {"type": "string"}
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "label": {
+                    "type": "object",
+                    "properties": {
+                        "source": {
+                            "description": "IF-MIB column (or list of columns joined with spaces) used as the port label. Falls back to ifDescr when empty.",
+                            "oneOf": [
+                                {"enum": ["ifDescr", "ifName", "ifAlias", "ifIndex"]},
+                                {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {"enum": ["ifDescr", "ifName", "ifAlias", "ifIndex"]}
+                                }
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "selected_polling": {
                     "type": "boolean"
                 }
             },
@@ -445,20 +524,8 @@
             },
             "additionalProperties": false
         },
-        "ifname": {
-            "type": "boolean"
-        },
-        "ifalias": {
-            "type": "boolean"
-        },
         "mib_dir": {
             "type":  "string"
-        },
-        "good_if": {
-            "type": "array",
-            "items": {
-                "type": "string"
-            }
         },
         "oids": {
             "type": "object",
@@ -505,40 +572,25 @@
                 "additionalProperties": false
             }
         },
-        "ifXmcbc": {
-            "type": "boolean"
-        },
         "rfc1628_compat": {
             "type": "boolean"
         },
-        "empty_ifdescr": {
-            "type": "boolean"
+        "sensors": {
+            "type": "object",
+            "properties": {
+                "sources": {
+                    "type": "object",
+                    "properties": {
+                        "lm-sensors": {
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
         },
         "bad_entity_sensor_regex": {"$ref": "#/$defs/regex_group"},
-        "bad_if": {
-            "type": "array",
-            "items": {
-                "type": "string"
-            }
-        },
-        "bad_ifXEntry": {
-            "type": "array",
-            "items": {
-                "type": "string"
-            }
-        },
-        "bad_iftype": {
-            "type": "array",
-            "items": {
-                "type": "string"
-            }
-        },
-        "bad_ifoperstatus": {
-            "type": "array",
-            "items": {
-                "type": "string"
-            }
-        },
         "processor_stacked": {
             "type": "boolean"
         },
@@ -549,8 +601,6 @@
             }
         },
         "disabled_sensors_regex": {"$ref": "#/$defs/regex_group"},
-        "bad_ifname_regexp": {"$ref": "#/$defs/regex_group"},
-        "bad_if_regexp": {"$ref": "#/$defs/regex_group"},
         "bad_snmpEngineTime": {
             "type": "boolean"
         },
@@ -626,6 +676,11 @@
                     }
                 }
             ]
+        },
+        "port_match": {
+            "description": "Substrings to match, or /regex/ patterns. Matching is case insensitive except for ifType and ifOperStatus.",
+            "type": "array",
+            "items": {"type": "string"}
         },
         "regex_group": {
             "oneOf": [

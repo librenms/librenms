@@ -10,6 +10,9 @@ use App\Data\Graphing\SeriesRole;
  */
 class AtmvpPacketsGraph extends AtmvpGraph
 {
+    /**
+     * @return array<string, \App\Data\Graphing\DataSeries>
+     */
     public function getSeries(): array
     {
         return $this->duplex('inpackets', 'outpackets', 'pps', SeriesRole::PacketsIn, SeriesRole::PacketsOut);

@@ -8,12 +8,12 @@
                     "sysDescr": "uFalcon-MX, firmware 7.4.35.4",
                     "sysContact": "<private>",
                     "version": "7.4.35.4 2022-05-02T12:45:16+03:00",
-                    "hardware": null,
+                    "hardware": "uFalcon-MX",
                     "features": null,
                     "location": "<private>",
                     "os": "fibrolan-falcon",
                     "type": "network",
-                    "serial": null,
+                    "serial": "708320030095",
                     "icon": "fibrolan.svg"
                 }
             ]

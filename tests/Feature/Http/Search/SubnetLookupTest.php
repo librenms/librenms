@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http\Search;
 
 use App\Http\Controllers\Search\Data\Gateway;
@@ -19,7 +21,7 @@ use Illuminate\Support\Collection;
 use LibreNMS\Util\IP;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class SubnetLookupTest extends SearchTestCase
+final class SubnetLookupTest extends SearchTestCase
 {
     private function subnetOf(string $ip): HostSubnet
     {

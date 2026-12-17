@@ -20,7 +20,7 @@ LibrenmsConfig::set('influxdbv2.enable', false);
 LibrenmsConfig::set('nographite', true);
 LibrenmsConfig::set('kafka.enable', false);
 
-function print_help()
+function print_help(): void
 {
     echo "-h <device id> | <device hostname wildcard>  Poll single device, wildcard hostname, or comma separated list\n";
     echo "-e <percentage>                              Enable/disable selected ports polling for devices which would benefit <percentage> from a change\n";
@@ -65,7 +65,7 @@ if (isset($options['e'])) {
 }
 
 echo 'Full Polling: ';
-LibrenmsConfig::set('polling.selected_ports', false);
+LibrenmsConfig::set('ports.selected_polling', false);
 foreach ($devices as $index => $device) {
     echo $device['device_id'] . ' ';
     if (! Debug::isEnabled()) {
@@ -79,7 +79,7 @@ foreach ($devices as $index => $device) {
 }
 echo PHP_EOL;
 
-LibrenmsConfig::set('polling.selected_ports', true);
+LibrenmsConfig::set('ports.selected_polling', true);
 echo 'Selective Polling: ';
 foreach ($devices as $index => $device) {
     echo $device['device_id'] . ' ';
