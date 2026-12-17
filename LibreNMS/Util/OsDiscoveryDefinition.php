@@ -107,8 +107,8 @@ class OsDiscoveryDefinition
 
     /**
      * Combine two lists: the override entries first, so they win where the first match is used,
-     * then the base entries the override does not replace. An entry with the same num_oid,
-     * or an identical entry, counts as the same entry.
+     * then the base entries the override does not replace. Entries are the same when they
+     * identify the same sensor (see entryKey()) or are identical.
      *
      * @param  list<mixed>  $base
      * @param  list<mixed>  $override
@@ -122,10 +122,18 @@ class OsDiscoveryDefinition
         return [...$override, ...$remaining];
     }
 
+    /**
+     * Identify a list entry. An entry with a num_oid is identified by the num_oid together with
+     * its index and state_name, because several sensors can share one num_oid.
+     */
     private static function entryKey(mixed $entry): string
     {
         if (is_array($entry) && isset($entry['num_oid']) && is_string($entry['num_oid'])) {
-            return 'num_oid:' . $entry['num_oid'];
+            return 'sensor:' . serialize([
+                $entry['num_oid'],
+                $entry['index'] ?? null,
+                $entry['state_name'] ?? null,
+            ]);
         }
 
         return 'entry:' . serialize($entry);

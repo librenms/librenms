@@ -92,9 +92,11 @@ supports. LibreNMS loads `os_discovery/<imported os>.yaml` first, then merges
 - Single values from this OS replace the imported ones.
 - Lists (such as the `data` entries of a sensor class) are combined. The
   entries of this OS come first, followed by the imported entries. An entry
-  of this OS with the same `num_oid` as an imported entry replaces it, so you
-  can change one imported sensor or processor by redefining it. Identical
-  entries appear once.
+  of this OS with the same `num_oid`, `index` and `state_name` as an imported
+  entry replaces it, so you can change one imported sensor or processor by
+  redefining it. Entries that share a `num_oid` but have a different `index`
+  or `state_name` are separate sensors and are all kept. Identical entries
+  appear once.
 
 This OS does not need its own `os_discovery` file if the imported definition
 is enough. An imported OS can import another OS. The MIB directories of the

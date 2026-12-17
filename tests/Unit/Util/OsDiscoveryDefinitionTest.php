@@ -84,6 +84,37 @@ final class OsDiscoveryDefinitionTest extends TestCase
         $this->assertSame(['CHILD-MIB::fan'], array_column($definition['modules']['sensors']['fanspeed']['data'], 'oid'));
     }
 
+    public function testEntriesSharingNumOidAreMatchedByIndexAndStateName(): void
+    {
+        LibrenmsConfig::set('os.template-parent', ['os' => 'template-parent']);
+        LibrenmsConfig::set('os.template-child', ['os' => 'template-child', 'import' => 'template-parent']);
+
+        file_put_contents("$this->directory/template-parent.yaml", <<<'YAML'
+            modules:
+                sensors:
+                    state:
+                        data:
+                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuStatus, descr: Parent PSU }
+                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu-alarm.{{ $index }}', state_name: psuAlarm, descr: Parent PSU alarm }
+                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuHealth, descr: Parent PSU health }
+            YAML);
+        file_put_contents("$this->directory/template-child.yaml", <<<'YAML'
+            modules:
+                sensors:
+                    state:
+                        data:
+                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuStatus, descr: Child PSU }
+            YAML);
+
+        $definition = OsDiscoveryDefinition::load('template-child', $this->directory);
+
+        // same num_oid, index and state_name replaces; a different index or state_name is another sensor
+        $this->assertSame(
+            ['Child PSU', 'Parent PSU alarm', 'Parent PSU health'],
+            array_column($definition['modules']['sensors']['state']['data'], 'descr')
+        );
+    }
+
     public function testImportsAreFollowedThroughChainAndStopAtLoop(): void
     {
         LibrenmsConfig::set('os.template-a', ['os' => 'template-a', 'import' => 'template-b']);
