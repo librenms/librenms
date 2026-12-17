@@ -62,7 +62,7 @@ if (! empty($entPhysical)) {
                 $db_state = $db_states[$id];
                 $update = array_diff($state, $db_state);
 
-                if (! empty($update)) {
+                if ($update !== []) {
                     if (array_key_exists('entStateLastChanged', $update) && is_null($update['entStateLastChanged'])) {
                         $update['entStateLastChanged'] = null;
                     }
@@ -93,7 +93,7 @@ if (! empty($entPhysical)) {
         }
     }
 
-    if (! empty($db_states)) {
+    if ($db_states !== []) {
         EntityState::whereIn('entity_state_id', array_column($db_states, 'entity_state_id'))->delete();
     }
 

@@ -67,7 +67,7 @@ class Clean
         // If $purifier_config is non-empty then we don't want
         // to convert html tags and allow these to be controlled
         // by purifier instead.
-        if (empty($purifier_config)) {
+        if ($purifier_config === []) {
             $value = htmlentities($value);
         }
 
