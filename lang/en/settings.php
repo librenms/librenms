@@ -1268,6 +1268,15 @@ return [
                 'description' => 'Port',
                 'help' => 'The port to use to connect to the InfluxDB server',
             ],
+            'precision' => [
+                'description' => 'Timestamp precision',
+                'help' => 'Match the UDP listener precision or let InfluxDB timestamp each batch.',
+                'options' => [
+                    's' => 'Seconds',
+                    'n' => 'Nanoseconds',
+                    'server' => 'Server receipt time (legacy)',
+                ],
+            ],
             'timeout' => [
                 'description' => 'Timeout',
                 'help' => 'How long to wait for InfluxDB server, 0 means default timeout',
