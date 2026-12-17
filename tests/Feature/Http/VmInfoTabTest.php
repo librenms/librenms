@@ -128,7 +128,7 @@ final class VmInfoTabTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString(
             route('device.vm.show', ['device' => $vm->device_id, 'vminfo' => $vm->id]),
-            $response->json('rows.0.graphs')
+            (string) $response->json('rows.0.graphs')
         );
     }
 

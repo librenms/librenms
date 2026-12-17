@@ -76,7 +76,7 @@ final class SlaGraphsTest extends TestCase
         $this->assertSame($this->device->display . '::SLA #7 uplink', $graph->getTitle());
 
         $this->mockFiles();
-        $this->assertStringContainsString('CDEF:ds0=ds00f,ds01f,ds00f,+,/,100,*', $graph->getDebugCommand());
+        $this->assertStringContainsString('CDEF:ds0=ds00f,ds01f,ds00f,+,/,100,*', (string) $graph->getDebugCommand());
     }
 
     public function test_spread_has_a_band_from_min_to_max_with_average_and_deviation(): void
@@ -101,9 +101,9 @@ final class SlaGraphsTest extends TestCase
 
         $command = new SlaSpreadGraph($this->params('device_sla_spread'))->getDebugCommand();
 
-        $this->assertStringContainsString('host/sla-7-icmpEcho.rrd:MinRttUs:AVERAGE', $command);
-        $this->assertStringContainsString('host/sla-7-icmpEcho.rrd:StdDevRttUs:AVERAGE', $command);
-        $this->assertStringNotContainsString('host/sla-7.rrd', $command);
+        $this->assertStringContainsString('host/sla-7-icmpEcho.rrd:MinRttUs:AVERAGE', (string) $command);
+        $this->assertStringContainsString('host/sla-7-icmpEcho.rrd:StdDevRttUs:AVERAGE', (string) $command);
+        $this->assertStringNotContainsString('host/sla-7.rrd', (string) $command);
     }
 
     public function test_jitter_draws_round_trip_and_peak_to_peak(): void

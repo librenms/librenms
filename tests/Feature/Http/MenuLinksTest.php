@@ -37,10 +37,10 @@ final class MenuLinksTest extends TestCase
             route('sensor.index', ['metric' => 'temperature']),
             route('wireless.index', ['metric' => $wireless->sensor_class->value]),
         ] as $url) {
-            $this->assertStringContainsString('href="' . e($url) . '"', $content);
+            $this->assertStringContainsString('href="' . e($url) . '"', (string) $content);
         }
 
-        $this->assertStringNotContainsString('/metric=', $content);
-        $this->assertStringNotContainsString('/map/group=', $content);
+        $this->assertStringNotContainsString('/metric=', (string) $content);
+        $this->assertStringNotContainsString('/map/group=', (string) $content);
     }
 }

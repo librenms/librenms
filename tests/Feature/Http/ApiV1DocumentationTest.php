@@ -95,7 +95,7 @@ final class ApiV1DocumentationTest extends DBTestCase
             ->assertHeader('Content-Type', 'application/json')
             ->assertJsonPath('servers.0.url', $root . '/api/v1');
 
-        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         $this->call('GET', $root . '/api-access', server: $server)
             ->assertOk()
             ->assertSeeText('API v1 Reference');

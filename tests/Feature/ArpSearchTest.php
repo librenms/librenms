@@ -38,8 +38,8 @@ final class ArpSearchTest extends TestCase
             ->assertJsonPath('groups.0.type', 'arp_tables');
 
         $name = $response->json('groups.0.results.0.name');
-        $this->assertStringContainsString($ip, $name);
-        $this->assertStringContainsString('00:11:22:33:44:55', $name);
+        $this->assertStringContainsString($ip, (string) $name);
+        $this->assertStringContainsString('00:11:22:33:44:55', (string) $name);
     }
 
     public function test_search_arp_by_mac_returns_arp_tables_group(): void
@@ -64,8 +64,8 @@ final class ArpSearchTest extends TestCase
             ->assertJsonPath('groups.0.type', 'arp_tables');
 
         $name = $response->json('groups.0.results.0.name');
-        $this->assertStringContainsString($ip, $name);
-        $this->assertStringContainsString('00:11:22:33:44:55', $name);
+        $this->assertStringContainsString($ip, (string) $name);
+        $this->assertStringContainsString('00:11:22:33:44:55', (string) $name);
     }
 
     public function test_search_ndp_by_ipv6_shows_ip_to_mac_binding(): void
@@ -116,8 +116,8 @@ final class ArpSearchTest extends TestCase
         $response->assertStatus(200);
         $subtitle = $response->json('groups.0.results.0.subtitle');
         $deviceDisplay = $device->refresh()->display ?: $device->hostname;
-        $this->assertStringContainsString($deviceDisplay, $subtitle);
-        $this->assertStringContainsString('GigabitEthernet0/0', $subtitle);
+        $this->assertStringContainsString($deviceDisplay, (string) $subtitle);
+        $this->assertStringContainsString('GigabitEthernet0/0', (string) $subtitle);
     }
 
     public function test_search_arp_summarizes_multiple_locations(): void
@@ -137,7 +137,7 @@ final class ArpSearchTest extends TestCase
         $response->assertStatus(200);
         $results = $response->json('groups.0.results');
         $this->assertCount(1, $results);
-        $this->assertStringContainsString('Seen on 2 device(s) / 2 port(s)', $results[0]['subtitle']);
+        $this->assertStringContainsString('Seen on 2 device(s) / 2 port(s)', (string) $results[0]['subtitle']);
     }
 
     public function test_search_returns_empty_when_arp_disabled(): void

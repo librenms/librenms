@@ -103,7 +103,7 @@ final class RrdCircuitBreakerTest extends TestCase
             $this->writeTimes($rrd, 1);
         }
 
-        $this->assertStringContainsString('suspended for 600s', end($this->events));
+        $this->assertStringContainsString('suspended for 600s', (string) end($this->events));
     }
 
     private function writeTimes(Rrd $rrd, int $count): void

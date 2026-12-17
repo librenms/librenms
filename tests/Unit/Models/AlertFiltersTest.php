@@ -107,8 +107,8 @@ final class AlertFiltersTest extends TestCase
     public function testStateIsQualified(): void
     {
         // alert_log is joined to a grouped subquery that also has a state column
-        $this->assertStringContainsString('`alert_log`.`state` = ?', AlertLog::query()->applyFilters(['state' => ['in' => 'ok,alerted']])->toSql());
-        $this->assertStringContainsString('where not ((`alert_faults`.`state` = ?))', AlertFault::query()->applyFilters(['state' => ['neq' => 'acknowledged']])->toSql());
+        $this->assertStringContainsString('`alert_log`.`state` = ?', (string) AlertLog::query()->applyFilters(['state' => ['in' => 'ok,alerted']])->toSql());
+        $this->assertStringContainsString('where not ((`alert_faults`.`state` = ?))', (string) AlertFault::query()->applyFilters(['state' => ['neq' => 'acknowledged']])->toSql());
     }
 
     /**
@@ -167,7 +167,7 @@ final class AlertFiltersTest extends TestCase
         foreach ([AlertFault::class, AlertLog::class] as $model) {
             $query = $model::query()->applyFilters($filter);
             $this->assertStringEndsWith('.`' . $expected, $query->toSql());
-            $this->assertStringNotContainsString('exists', $query->toSql());
+            $this->assertStringNotContainsString('exists', (string) $query->toSql());
             $this->assertSame($bindings, $query->getBindings());
         }
     }
@@ -175,12 +175,12 @@ final class AlertFiltersTest extends TestCase
     public function testUnreachable(): void
     {
         $unreachable = AlertFault::query()->applyFilters(['unreachable' => ['eq' => '1']])->toSql();
-        $this->assertStringContainsString('exists (select * from `device_relationships`', $unreachable);
-        $this->assertStringContainsString('and not exists (select * from `device_relationships` inner join `devices` as `parent_devices`', $unreachable);
+        $this->assertStringContainsString('exists (select * from `device_relationships`', (string) $unreachable);
+        $this->assertStringContainsString('and not exists (select * from `device_relationships` inner join `devices` as `parent_devices`', (string) $unreachable);
 
         $reachable = AlertFault::query()->applyFilters(['unreachable' => ['eq' => '0']])->toSql();
-        $this->assertStringContainsString('(not exists (select * from `device_relationships`', $reachable);
-        $this->assertStringContainsString('or exists (select * from `device_relationships` inner join', $reachable);
+        $this->assertStringContainsString('(not exists (select * from `device_relationships`', (string) $reachable);
+        $this->assertStringContainsString('or exists (select * from `device_relationships` inner join', (string) $reachable);
     }
 
     /**

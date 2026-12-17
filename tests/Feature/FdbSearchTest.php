@@ -181,7 +181,7 @@ final class FdbSearchTest extends TestCase
             ->getJson(route('ajax.search.fdb', ['search' => $mac]));
 
         $response->assertStatus(200);
-        $this->assertStringContainsString('connected', $response->json('groups.0.results.0.subtitle'));
+        $this->assertStringContainsString('connected', (string) $response->json('groups.0.results.0.subtitle'));
     }
 
     public function test_search_fdb_subtitle_shows_trunk_for_multi_mac(): void
@@ -197,7 +197,7 @@ final class FdbSearchTest extends TestCase
             ->getJson(route('ajax.search.fdb', ['search' => '001122334455']));
 
         $response->assertStatus(200);
-        $this->assertStringContainsString('trunk', $response->json('groups.0.results.0.subtitle'));
+        $this->assertStringContainsString('trunk', (string) $response->json('groups.0.results.0.subtitle'));
     }
 
     public function test_search_returns_empty_when_fdb_disabled(): void

@@ -57,7 +57,7 @@ final class AlertsWidgetSortTest extends TestCase
         $widgetHtml = $this->postJson($widgetEndpoint, $widgetRequest)->assertOk()->json('html');
         $widgetView = HTMLDocument::createFromString($widgetHtml, LIBXML_NOERROR);
         $endpoint = route('table.alerts');
-        $this->assertStringContainsString('url: "' . $endpoint . '"', $widgetHtml);
+        $this->assertStringContainsString('url: "' . $endpoint . '"', (string) $widgetHtml);
 
         // Bootgrid builds the initial sort request from the column headers.
         $sort = [];

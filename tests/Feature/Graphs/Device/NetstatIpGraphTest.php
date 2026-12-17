@@ -55,9 +55,9 @@ final class NetstatIpGraphTest extends TestCase
         $graph = new NetstatIpGraph(new GraphParameters(['type' => 'device_netstat_ip', 'device' => $device->device_id]));
         $command = app(GraphAccess::class)->trusted(fn (): ?string => $graph->getDebugCommand());
 
-        $this->assertStringContainsString(" 'CDEF:ds3drawn=ds3,-1,*' ", $command); // ipOutRequests
-        $this->assertStringNotContainsString('CDEF:ds0drawn=', $command); // ipForwDatagrams
-        $this->assertStringContainsString(" '-l' ", $command);
+        $this->assertStringContainsString(" 'CDEF:ds3drawn=ds3,-1,*' ", (string) $command); // ipOutRequests
+        $this->assertStringNotContainsString('CDEF:ds0drawn=', (string) $command); // ipForwDatagrams
+        $this->assertStringContainsString(" '-l' ", (string) $command);
     }
 
     public function test_it_draws_with_the_rrd_backend_in_the_session_timezone(): void

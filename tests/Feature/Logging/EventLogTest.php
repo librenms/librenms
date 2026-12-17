@@ -67,7 +67,7 @@ final class EventLogTest extends DBTestCase
         try {
             Eventlog::log('Configuration updated');
 
-            $this->assertStringContainsString('"username":"event-operator"', file_get_contents($file));
+            $this->assertStringContainsString('"username":"event-operator"', (string) file_get_contents($file));
             $this->assertSame($user->username, Eventlog::where('message', 'Configuration updated')->sole()->username);
         } finally {
             unlink($file);

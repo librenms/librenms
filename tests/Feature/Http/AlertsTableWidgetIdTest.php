@@ -122,8 +122,8 @@ final class AlertsTableWidgetIdTest extends TestCase
     {
         $incidentId = $widgetId !== null ? "incident{$widgetId}-{$entityId}" : "incident{$entityId}";
 
-        $this->assertStringContainsString("data-target=\"#{$incidentId}\"", $row['details']);
-        $this->assertStringContainsString("id=\"{$incidentId}\"", $row['hostname']);
+        $this->assertStringContainsString("data-target=\"#{$incidentId}\"", (string) $row['details']);
+        $this->assertStringContainsString("id=\"{$incidentId}\"", (string) $row['hostname']);
     }
 
     private function admin(): User

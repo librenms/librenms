@@ -21,13 +21,13 @@ final class ZiggyRoutesControllerTest extends TestCase
             ->assertHeader('Content-Type', 'application/javascript; charset=utf-8')
             ->assertHeader('ETag');
         $this->assertStringStartsWith('globalThis.Ziggy={', $response->getContent());
-        $this->assertStringContainsString('"dashboard.widget.add":', $response->getContent());
-        $this->assertStringContainsString('.route=', $response->getContent());
+        $this->assertStringContainsString('"dashboard.widget.add":', (string) $response->getContent());
+        $this->assertStringContainsString('.route=', (string) $response->getContent());
 
         $cacheControl = $response->headers->get('Cache-Control');
-        $this->assertStringContainsString('private', $cacheControl);
-        $this->assertStringContainsString('must-revalidate', $cacheControl);
-        $this->assertStringContainsString('max-age=0', $cacheControl);
+        $this->assertStringContainsString('private', (string) $cacheControl);
+        $this->assertStringContainsString('must-revalidate', (string) $cacheControl);
+        $this->assertStringContainsString('max-age=0', (string) $cacheControl);
     }
 
     public function testReturnsNotModifiedWhenEtagMatches(): void

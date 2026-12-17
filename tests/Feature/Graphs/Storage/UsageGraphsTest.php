@@ -42,10 +42,10 @@ final class UsageGraphsTest extends TestCase
         $this->assertSame(' :: Storage :: /var', $graph->getPageContext()->subtitle);
 
         $command = $graph->getDebugCommand();
-        $this->assertStringContainsString("'--base' '1024'", $command);
-        $this->assertStringContainsString("'AREA:ds0#C75862:Used             '", $command);
-        $this->assertStringContainsString("'AREA:ds1#D0D0D0:Free             :STACK'", $command);
-        $this->assertStringContainsString('GPRINT:ds1:LAST: %7.2lf%sB\g', $command);
+        $this->assertStringContainsString("'--base' '1024'", (string) $command);
+        $this->assertStringContainsString("'AREA:ds0#C75862:Used             '", (string) $command);
+        $this->assertStringContainsString("'AREA:ds1#D0D0D0:Free             :STACK'", (string) $command);
+        $this->assertStringContainsString('GPRINT:ds1:LAST: %7.2lf%sB\g', (string) $command);
     }
 
     public function test_storage_with_only_a_percentage_stacks_to_100_percent(): void
@@ -54,10 +54,10 @@ final class UsageGraphsTest extends TestCase
 
         $command = new StorageUsageGraph(new GraphParameters(['type' => 'storage_usage', 'id' => $storage->storage_id]))->getDebugCommand();
 
-        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.1,*', $command);
-        $this->assertStringContainsString("'-u' '100'", $command);
-        $this->assertStringNotContainsString("'--base'", $command);
-        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%s%%\g', $command);
+        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.1,*', (string) $command);
+        $this->assertStringContainsString("'-u' '100'", (string) $command);
+        $this->assertStringNotContainsString("'--base'", (string) $command);
+        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%s%%\g', (string) $command);
     }
 
     public function test_mempool_stacks_used_and_free(): void
@@ -69,8 +69,8 @@ final class UsageGraphsTest extends TestCase
         $this->assertSame(['hostname' => $mempool->device->hostname, 'type' => 'hrstorage', 'class' => 'system', 'index' => '1'], $graph->getSeries()['used']->metric->tags);
 
         $command = $graph->getDebugCommand();
-        $this->assertStringContainsString("'--base' '1024'", $command);
-        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%sB\g', $command);
+        $this->assertStringContainsString("'--base' '1024'", (string) $command);
+        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%sB\g', (string) $command);
     }
 
     public function test_mempool_with_only_a_percentage_stacks_to_100_percent(): void
@@ -79,8 +79,8 @@ final class UsageGraphsTest extends TestCase
 
         $command = new MempoolUsageGraph(new GraphParameters(['type' => 'mempool_usage', 'id' => $mempool->mempool_id]))->getDebugCommand();
 
-        $this->assertStringContainsString("'-u' '100'", $command);
-        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%s%%\g', $command);
+        $this->assertStringContainsString("'-u' '100'", (string) $command);
+        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%s%%\g', (string) $command);
     }
 
     public function test_users_need_permission_to_the_storage(): void

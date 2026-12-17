@@ -159,7 +159,7 @@ final class SmokepingCliTest extends DBTestCase
         Device::factory()->create();
 
         $this->assertNotEquals(0, \Artisan::call('smokeping:generate --probes'));
-        $this->assertStringContainsString(__('commands.smokeping:generate.no-fping'), \Artisan::output());
+        $this->assertStringContainsString(__('commands.smokeping:generate.no-fping'), (string) \Artisan::output());
         $this->assertEquals(0, \Artisan::call('smokeping:generate --targets --no-dns'));
     }
 
@@ -428,8 +428,8 @@ final class SmokepingCliTest extends DBTestCase
         \Artisan::call('smokeping:generate --targets --no-header --no-dns');
         $output = \Artisan::output();
 
-        $this->assertStringContainsString("   title = $device->display", $output);
-        $this->assertStringContainsString('   probe = lnmsFPing6-', $output);
+        $this->assertStringContainsString("   title = $device->display", (string) $output);
+        $this->assertStringContainsString('   probe = lnmsFPing6-', (string) $output);
     }
 
     public function testTargetsUseTheIcmpAddressFamily(): void

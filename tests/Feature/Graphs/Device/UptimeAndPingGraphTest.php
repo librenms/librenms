@@ -36,10 +36,10 @@ final class UptimeAndPingGraphTest extends TestCase
 
         $command = $graph->getDebugCommand();
 
-        $this->assertStringContainsString('DEF:ds0raw=host/uptime.rrd:uptime:AVERAGE', $command);
-        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.0000115740740740741,*', $command);
-        $this->assertStringContainsString("'--units-exponent' '0'", $command);
-        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf days\g', $command);
+        $this->assertStringContainsString('DEF:ds0raw=host/uptime.rrd:uptime:AVERAGE', (string) $command);
+        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.0000115740740740741,*', (string) $command);
+        $this->assertStringContainsString("'--units-exponent' '0'", (string) $command);
+        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf days\g', (string) $command);
     }
 
     public function test_ping_draws_the_rtt_range_and_calculated_loss(): void
@@ -52,19 +52,19 @@ final class UptimeAndPingGraphTest extends TestCase
         $this->assertInstanceOf(Formula::class, $series['loss']->field);
 
         $command = $graph->getDebugCommand();
-        $this->assertStringContainsString('DEF:ds0min=host/ping.rrd:min:MIN', $command);
-        $this->assertStringContainsString('DEF:ds0max=host/ping.rrd:max:MAX', $command);
-        $this->assertStringContainsString('AREA:ds0range#D0D0D0::STACK', $command);
-        $this->assertStringContainsString('CDEF:ds1=ds10f,ds11f,-,ds10f,/,100,*', $command);
-        $this->assertStringContainsString("'--right-axis' '1:0'", $command);
+        $this->assertStringContainsString('DEF:ds0min=host/ping.rrd:min:MIN', (string) $command);
+        $this->assertStringContainsString('DEF:ds0max=host/ping.rrd:max:MAX', (string) $command);
+        $this->assertStringContainsString('AREA:ds0range#D0D0D0::STACK', (string) $command);
+        $this->assertStringContainsString('CDEF:ds1=ds10f,ds11f,-,ds10f,/,100,*', (string) $command);
+        $this->assertStringContainsString("'--right-axis' '1:0'", (string) $command);
         // the shorter unit is made up for in front, so the columns line up with those of ms
-        $this->assertStringContainsString('GPRINT:ds1:LAST:  %7.2lf %%\g', $command);
+        $this->assertStringContainsString('GPRINT:ds1:LAST:  %7.2lf %%\g', (string) $command);
     }
 
     public function test_ping_follows_the_dark_style(): void
     {
         $command = new IcmpPerfGraph(new GraphParameters(['type' => 'device_icmp_perf', 'device' => $this->device->device_id, 'style' => 'dark']))->getDebugCommand();
 
-        $this->assertStringContainsString('LINE1.25:ds0#F2F2F2:RTT', $command);
+        $this->assertStringContainsString('LINE1.25:ds0#F2F2F2:RTT', (string) $command);
     }
 }

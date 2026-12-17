@@ -82,7 +82,7 @@ final class AuthLogTest extends DBTestCase
         try {
             $this->assertFalse(Auth::attempt(['username' => 'nobody', 'password' => 'wrong']));
 
-            $this->assertStringContainsString('[WARNING] User not found {"user":"nobody","address":"127.0.0.1"}', file_get_contents($file));
+            $this->assertStringContainsString('[WARNING] User not found {"user":"nobody","address":"127.0.0.1"}', (string) file_get_contents($file));
             $this->assertCount(1, $this->authLog());
         } finally {
             unlink($file);

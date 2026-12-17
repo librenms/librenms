@@ -39,9 +39,9 @@ final class DeviceOverviewQueryTest extends DBTestCase
         $this->assertSame(0, $data['poeSummary']['portCount']);
 
         foreach ($sqls as $sql) {
-            $this->assertStringNotContainsString('where 0 = 1', $sql);
-            $this->assertStringNotContainsString('`ports_poe`', $sql);
-            $this->assertStringNotContainsString('`state_translations`', $sql);
+            $this->assertStringNotContainsString('where 0 = 1', (string) $sql);
+            $this->assertStringNotContainsString('`ports_poe`', (string) $sql);
+            $this->assertStringNotContainsString('`state_translations`', (string) $sql);
         }
     }
 }

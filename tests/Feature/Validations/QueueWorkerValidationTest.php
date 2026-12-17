@@ -156,7 +156,7 @@ final class QueueWorkerValidationTest extends DBTestCase
 
         $this->assertSame(ValidationResult::FAILURE, $result->getStatus());
         $this->assertStringContainsString('10 minutes ago', $result->getMessage());
-        $this->assertStringContainsString('marked as crashed', $result->getList()[0]);
+        $this->assertStringContainsString('marked as crashed', (string) $result->getList()[0]);
     }
 
     public function testOverdueDevices(): void

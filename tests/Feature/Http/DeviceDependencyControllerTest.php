@@ -69,7 +69,7 @@ final class DeviceDependencyControllerTest extends TestCase
         $rows = collect($rows)->keyBy('device_id');
         $this->assertSame(__('None'), $rows[$parent->device_id]['parents']);
         $this->assertSame('[]', $rows[$parent->device_id]['parents_json']);
-        $this->assertStringContainsString('dep-parent.example.com', $rows[$child->device_id]['parents']);
+        $this->assertStringContainsString('dep-parent.example.com', (string) $rows[$child->device_id]['parents']);
         $this->assertSame(
             [['id' => $parent->device_id, 'text' => $parent->display]],
             json_decode($rows[$child->device_id]['parents_json'], true)

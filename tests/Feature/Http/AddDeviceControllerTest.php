@@ -152,7 +152,7 @@ final class AddDeviceControllerTest extends DBTestCase
             ->assertJsonPath('error_details', implode("\n", $reasons))
             ->assertJsonPath('errors.hostname.1', $reasons[0])
             ->assertJsonPath('errors.hostname.2', $reasons[1]);
-        $this->assertStringContainsString('unreachable.example.com', $response->json('errors.hostname.0'));
+        $this->assertStringContainsString('unreachable.example.com', (string) $response->json('errors.hostname.0'));
         $this->assertDatabaseMissing('devices', ['hostname' => 'unreachable.example.com']);
     }
 
@@ -439,7 +439,7 @@ final class AddDeviceControllerTest extends DBTestCase
         $response = $this->store('127.0.0.12', ['icmp' => ['validate' => '1']]);
 
         $response->assertStatus(422);
-        $this->assertStringNotContainsString('SQLSTATE', $response->getContent());
+        $this->assertStringNotContainsString('SQLSTATE', (string) $response->getContent());
     }
 
     /**

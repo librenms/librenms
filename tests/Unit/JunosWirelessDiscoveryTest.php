@@ -38,12 +38,12 @@ final class JunosWirelessDiscoveryTest extends TestCase
             $this->assertEquals($value, $models[0]->sensor_current);
             $this->assertSame(strtolower($type), $models[0]->sensor_class->value);
             $this->assertEquals(161, $models[0]->sensor_index);
-            $this->assertStringContainsString('SoftBank LTE', $models[0]->sensor_descr);
+            $this->assertStringContainsString('SoftBank LTE', (string) $models[0]->sensor_descr);
             if ($type === 'Snr') {
                 $this->assertNull($models[0]->sensor_limit);
                 $this->assertEquals(0, $models[1]->sensor_current);
                 $this->assertEquals(162, $models[1]->sensor_index);
-                $this->assertStringContainsString('Cellular Unknown', $models[1]->sensor_descr);
+                $this->assertStringContainsString('Cellular Unknown', (string) $models[1]->sensor_descr);
             }
         }
     }

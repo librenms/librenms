@@ -30,8 +30,8 @@ final class SensorAndRouteTablesTest extends TestCase
         $current = $this->actingAs(User::factory()->admin()->create(['enabled' => 1]))
             ->post(route('table.sensors'), ['class' => 'state'])->assertOk()->json('rows.0.sensor_current');
 
-        $this->assertStringContainsString(self::ESCAPED, $current);
-        $this->assertStringNotContainsString(self::PAYLOAD, $current);
+        $this->assertStringContainsString(self::ESCAPED, (string) $current);
+        $this->assertStringNotContainsString(self::PAYLOAD, (string) $current);
     }
 
     public function testUnparsableRouteNextHopIsEscaped(): void

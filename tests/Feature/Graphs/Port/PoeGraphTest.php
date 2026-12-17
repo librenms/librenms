@@ -70,8 +70,8 @@ final class PoeGraphTest extends TestCase
 
         $command = $this->graph()->getDebugCommand();
 
-        $this->assertStringContainsString("DEF:ds0raw=$file:PortConsumption:AVERAGE", $command);
-        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.001,*', $command);
+        $this->assertStringContainsString("DEF:ds0raw=$file:PortConsumption:AVERAGE", (string) $command);
+        $this->assertStringContainsString('CDEF:ds0=ds0raw,0.001,*', (string) $command);
     }
 
     public function test_it_is_listed_with_the_port_graphs(): void

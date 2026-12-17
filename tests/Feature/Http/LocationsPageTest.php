@@ -46,7 +46,7 @@ final class LocationsPageTest extends TestCase
         $response = $this->actingAs($user)->postJson(route('table.location'), $this->tableRequest());
 
         $response->assertOk()->assertJsonPath('total', 1);
-        $this->assertStringNotContainsString('Hidden', $response->getContent());
+        $this->assertStringNotContainsString('Hidden', (string) $response->getContent());
     }
 
     public function testTableReturnsRawLocationNames(): void

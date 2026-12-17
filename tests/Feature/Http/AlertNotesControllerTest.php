@@ -122,7 +122,7 @@ final class AlertNotesControllerTest extends TestCase
 
         $this->postJson(route('fault.ack', $fault), ['state' => AlertState::ACKNOWLEDGED, 'ack_msg' => 'Allowed'])
             ->assertOk()->assertJsonPath('status', 'ok');
-        $this->assertStringContainsString('Allowed', $fault->refresh()->note);
+        $this->assertStringContainsString('Allowed', (string) $fault->refresh()->note);
     }
 
     #[DataProvider('notificationModes')]
