@@ -11,6 +11,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibRow;
+use SnmpQuery;
 
 class AirosAfLtu extends OS implements
     OSDiscovery,
@@ -124,5 +126,33 @@ class AirosAfLtu extends OS implements
         }
 
         return $sensors;
+    }
+
+    protected function transformPortRows(array $rows): array
+    {
+        $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
+        if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethTxBytes.0';
+        }
+        $ethernet = SnmpQuery::enumStrings()->get($oids)->throwIfConnectionError()->valuesByIndex()[0] ?? [];
+        foreach ($rows as $index => $row) {
+            if (($row['ifDescr'] ?? '') !== 'eth0') {
+                continue;
+            }
+            if (! isset($ethernet['UBNT-AFLTU-MIB::afLTUethConnected'])) {
+                unset($rows[$index]);
+                continue;
+            }
+            $rows[$index] = [
+                'ifOperStatus' => $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down',
+                'ifHighSpeed' => 1000,
+            ] + IfMibRow::map($ethernet, [
+                'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
+            ]) + $row;
+            break;
+        }
+
+        return $rows;
     }
 }

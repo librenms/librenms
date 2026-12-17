@@ -65,6 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1426,5 +1427,61 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         })->filter();
 
         return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
+    }
+
+    /**
+     * @author     Vitali Kari <vitali.kari@gmail.com>
+     * @copyright  2018 Vitali Kari
+     */
+    private const array VRF_PORT_METADATA = [
+        'ifName' => 'TIMETRA-VRTR-MIB::vRtrIfName',
+        'ifAlias' => 'TIMETRA-VRTR-MIB::vRtrIfAlias',
+        'ifDescr' => 'TIMETRA-VRTR-MIB::vRtrIfDescription',
+        'ifSpeed' => 'TIMETRA-VRTR-MIB::vRtrIfSpeed',
+        'ifType' => 'TIMETRA-VRTR-MIB::vRtrIfType',
+        'ifMtu' => 'TIMETRA-VRTR-MIB::vRtrIfMtu',
+    ];
+
+    private const array VRF_PORT_COUNTERS = [
+        'ifHCInOctets' => 'TIMETRA-VRTR-MIB::vRtrIfRxBytes',
+        'ifHCOutOctets' => 'TIMETRA-VRTR-MIB::vRtrIfTxBytes',
+        'ifHCInUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfRxPkts',
+        'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
+    ];
+
+    protected function discoverPortRows(): array
+    {
+        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
+    }
+
+    protected function pollPortRows(Collection $ports): array
+    {
+        $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true, 'ifSpeed' => true]) + self::VRF_PORT_COUNTERS;
+
+        return $this->withVrfPorts(parent::pollPortRows($ports), $map);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, string>  $map
+     * @return array<int, array<string, mixed>>
+     */
+    private function withVrfPorts(array $rows, array $map): array
+    {
+        $interfaces = SnmpQuery::enumStrings()
+            ->walk(array_values($map))->throwIfFailed()->valuesByIndex();
+        foreach ($interfaces as $key => $values) {
+            if (! str_starts_with((string) $key, '1.')) {
+                continue;
+            }
+            $index = (int) substr($key, 2);
+            $vrf = IfMibRow::map($values, $map);
+            if (empty($vrf['ifDescr'])) {
+                $vrf['ifDescr'] = $vrf['ifName'] ?? '';
+            }
+            $rows[$index] = ($rows[$index] ?? []) + $vrf;
+        }
+
+        return $rows;
     }
 }

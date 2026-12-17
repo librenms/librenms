@@ -29,6 +29,7 @@ namespace LibreNMS\Data\Source\Snmp;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Util\Oid;
 use Log;
 
@@ -131,6 +132,21 @@ class SnmpResponse implements \Stringable
     {
         if ($this->hasConnectionError()) {
             throw new SnmpConnectionException(trim($this->stderr));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Check for a query failure while allowing a successful empty result.
+     *
+     * @throws SnmpException
+     */
+    public function throwIfFailed(): static
+    {
+        $this->throwIfConnectionError();
+        if ($this->exitCode !== 0) {
+            throw new SnmpException(trim($this->stderr) ?: "SNMP query exited with code {$this->exitCode}");
         }
 
         return $this;

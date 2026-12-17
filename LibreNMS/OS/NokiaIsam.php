@@ -28,14 +28,43 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv4Address;
+use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
-use LibreNMS\OS;
+use LibreNMS\Ports\IfMibRow;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
-class NokiaIsam extends OS implements Ipv4AddressDiscovery
+class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
+    protected function transformPortRows(array $rows): array
+    {
+        // Some ISAMs expose no ihub context. Check with one walk, so those time out once.
+        $ihub = SnmpQuery::context('ihub')->enumStrings();
+        $types = $ihub->walk('IF-MIB::ifType');
+        if ($types->exitCode === 0 && ! $types->hasConnectionError() && ! $types->isEmpty()) {
+            $response = $ihub->walk(array_map(fn (string $column): string => "IF-MIB::$column", $this->polledPortColumns()));
+            if ($response->exitCode === 0 && ! $response->hasConnectionError()) {
+                $values = $response->valuesByIndex();
+                foreach (IfMibRow::fromResponse($types->valuesByIndex($values)) as $index => $ihubRow) {
+                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
+                }
+            }
+        }
+        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
+            $rows[$index]['ifAlias'] = $alias;
+        }
+        foreach ($rows as &$row) {
+            foreach ($row as $field => &$value) {
+                if (str_starts_with($field, 'ifHC') && is_string($value) && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)) {
+                    $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
+                }
+            }
+        }
+
+        return $rows;
+    }
+
     /**
      * ISAM keeps its IP interfaces in the ihub context (like its NT ports), the default context only has 127.x
      *

@@ -38,6 +38,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\MarvellPowerEthernet;
+use SnmpQuery;
 
 class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscovery, PoePolling
 {
@@ -49,7 +50,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
     {
         $inventory = parent::discoverEntityPhysical();
 
-        foreach (\SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
+        foreach (SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
             if ($type !== 'ifindex') {
                 continue;
             }
@@ -75,7 +76,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
     {
         $transceivers = new Collection;
 
-        foreach (\SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
+        foreach (SnmpQuery::hideMib()->cache()->walk('CISCOSB-RLINVENTORYENT-MIB::rlInventoryEntTable')->table(2) as $type => $entries) {
             if ($type !== 'ifindex') {
                 continue;
             }
@@ -133,7 +134,7 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
         // CBS220 and similar devices do not implement CISCOSB proprietary MIBs.
         // Fall back to ENTITY-MIB for hardware, serial and version.
         if (empty($device->hardware) || empty($device->serial)) {
-            $entityData = \SnmpQuery::enumStrings()->walk([
+            $entityData = SnmpQuery::enumStrings()->walk([
                 'ENTITY-MIB::entPhysicalClass',
                 'ENTITY-MIB::entPhysicalModelName',
                 'ENTITY-MIB::entPhysicalHardwareRev',
@@ -176,5 +177,18 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
     public function pollPoe(): Collection
     {
         return $this->pollMarvellPoe('CISCOSB-POE-MIB');
+    }
+
+    protected function discoverPortRows(): array
+    {
+        $rows = parent::discoverPortRows();
+        $modes = SnmpQuery::walk('CISCOSB-vlan-MIB::vlanPortModeState')->throwIfFailed()->valuesByIndex();
+        foreach ($modes as $index => $values) {
+            if (isset($values['CISCOSB-vlan-MIB::vlanPortModeState'], $rows[$index])) {
+                $rows[$index]['ifTrunk'] = $values['CISCOSB-vlan-MIB::vlanPortModeState'] == 12 ? 'dot1Q' : null;
+            }
+        }
+
+        return $rows;
     }
 }
