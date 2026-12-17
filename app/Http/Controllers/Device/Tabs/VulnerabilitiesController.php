@@ -25,6 +25,7 @@
 
 namespace App\Http\Controllers\Device\Tabs;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Cve;
 use App\Models\Device;
 use App\Services\Nvd\DeviceVulnerabilityScanner;
@@ -36,8 +37,7 @@ class VulnerabilitiesController implements DeviceTab
 {
     public function visible(Device $device): bool
     {
-        // Require the vulnerability permission (admins and global-read get it automatically).
-        if (Gate::denies('vulnerability.view')) {
+        if (! LibrenmsConfig::get('nvd.enabled') || Gate::denies('vulnerability.view')) {
             return false;
         }
 

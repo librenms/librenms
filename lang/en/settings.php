@@ -68,6 +68,7 @@ return [
             'mac_oui' => ['name' => 'Mac OUI Lookup Integration'],
             'peeringdb' => ['name' => 'PeeringDB Integration'],
             'nfsen' => ['name' => 'NfSen Integration'],
+            'nvd' => ['name' => 'NVD CVE Matching Integration'],
             'unix-agent' => ['name' => 'Unix-Agent Integration'],
             'smokeping' => ['name' => 'SmokePing Integration'],
             'snmptrapd' => ['name' => 'SNMP Traps Integration'],
@@ -181,23 +182,23 @@ return [
             ],
             'admins' => [
                 'description' => 'Issue alerts to admins (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Role" set to Admin instead.',
             ],
             'default_copy' => [
                 'description' => 'Copy all email alerts to default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_if_none' => [
                 'description' => 'cannot set in webui? (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_mail' => [
                 'description' => 'Default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_only' => [
                 'description' => 'Send alerts to default contact only (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. When enabled, the other contact settings are ignored. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'disable' => [
                 'description' => 'Disable alerting',
@@ -209,11 +210,11 @@ return [
             ],
             'fixed-contacts' => [
                 'description' => 'Disable contact changes for active alerts',
-                'help' => 'If enabled, changes to sysContact or user emails do not apply while an alert is active',
+                'help' => 'If enabled, changes to sysContact or user emails do not apply while an alert is active. Does not affect Mail alert transports, they always use the current contacts.',
             ],
             'globals' => [
                 'description' => 'Issue alerts to read only users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Also includes admins. Use Mail alert transports with Contact Type "Role" set to Global Read and Admin instead.',
             ],
             'scheduled_maintenance_default_behavior' => [
                 'description' => 'Default behavior for scheduled maintenance',
@@ -226,12 +227,12 @@ return [
             ],
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Device sysContact" instead.',
             ],
             'transports' => [
                 'mail' => [
-                    'description' => 'Enable email alerting',
-                    'help' => 'Mail alerting transport',
+                    'description' => 'Enable email alerting (deprecated)',
+                    'help' => 'Does not affect Mail alert transports. Sends an extra email to the deprecated contacts in General Alert Settings. Use Mail alert transports and choose the recipients with Contact Type instead.',
                 ],
             ],
             'tolerance_window' => [
@@ -240,7 +241,7 @@ return [
             ],
             'users' => [
                 'description' => 'Issue alerts to normal users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Sends to users with access to the device, port or bill. Use a Mail alert transport with Contact Type "Owner(s)" instead.',
             ],
         ],
         'alert_log_purge' => [
@@ -925,7 +926,7 @@ return [
         ],
         'email_attach_graphs' => [
             'description' => 'Attach graph images',
-            'help' => 'Generates a graph when an alert occurs and embeds it in the email.',
+            'help' => 'Generates a graph when an alert occurs and embeds it in the email. The Include Graphs option of a Mail alert transport overrides this.',
         ],
         'email_backend' => [
             'description' => 'How to deliver mail',
@@ -1126,6 +1127,10 @@ return [
             'port_speed_zoom' => [
                 'description' => 'Zoom port graphs to port speed',
                 'help' => 'Zoom port graphs so that the maximum is always the port speed. When disabled, port graphs zoom to traffic.',
+            ],
+            'split_axis' => [
+                'description' => 'Split opposing series across zero',
+                'help' => 'Draw opposing series (such as In/Out or Read/Write) above and below the zero axis instead of overlaying them above zero',
             ],
         ],
         'graylog' => [
@@ -1619,6 +1624,20 @@ return [
         'no_proxy' => [
             'description' => 'Proxy Exceptions',
             'help' => 'Set this as a fallback if the no_proxy environment variable is not available. Comma separated list of IPs, hosts, or domains to ignore.',
+        ],
+        'nvd' => [
+            'enabled' => [
+                'description' => 'Enable CVE matching',
+                'help' => 'Scan devices daily for known vulnerabilities in the NIST National Vulnerability Database (NVD) and show the results. Only devices with a supported OS and a discovered version are matched.',
+            ],
+            'api_key' => [
+                'description' => 'NVD API key',
+                'help' => 'Optional but strongly recommended. Scans are much slower without a key. Request a free key at https://nvd.nist.gov/developers/request-an-api-key',
+            ],
+            'base_url' => [
+                'description' => 'NVD API base URL',
+                'help' => 'Only change this if you access the NVD API through a proxy or mirror.',
+            ],
         ],
         'opentsdb' => [
             'enable' => [
@@ -2582,10 +2601,6 @@ return [
                     'description' => 'Global search route peers',
                     'help' => 'Find matching routing peers in the global search results',
                 ],
-            ],
-            'graph_stacked' => [
-                'description' => 'Use stacked graphs',
-                'help' => 'Display stacked graphs instead of inverted graphs',
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

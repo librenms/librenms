@@ -305,7 +305,7 @@
             "type": "boolean"
         },
         "alert.transports.mail": {
-            "default": 5,
+            "default": false,
             "group": "alerting",
             "section": "email",
             "order": 0,
@@ -4590,6 +4590,13 @@
             "section": "graph",
             "order": 4
         },
+        "graphs.split_axis": {
+            "default": true,
+            "group": "webui",
+            "section": "graph",
+            "order": 2,
+            "type": "boolean"
+        },
         "graphs.row.normal": {
             "default": {
                 "sixhour": "6 Hours",
@@ -7650,13 +7657,6 @@
             "group": "webui",
             "section": "search",
             "order": 5,
-            "type": "boolean"
-        },
-        "webui.graph_stacked": {
-            "default": false,
-            "group": "webui",
-            "section": "graph",
-            "order": 2,
             "type": "boolean"
         },
         "webui.graph_type": {

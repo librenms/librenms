@@ -1077,7 +1077,7 @@ function list_available_wireless_graphs(Request $request)
 
         if (isset($type)) {
             if (isset($sensor_id)) {
-                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ?', [$sensor_id]);
+                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ? AND `device_id` = ?', [$sensor_id, $device_id]);
             } else {
                 foreach (dbFetchRows('SELECT `sensor_id`, `sensor_descr` FROM `wireless_sensors` WHERE `device_id` = ? AND `sensor_class` = ? AND `sensor_deleted` = 0', [$device_id, $type]) as $graph) {
                     $graphs[] = [
@@ -1443,7 +1443,8 @@ function list_alert_rules(Request $request): JsonResponse
     $id = $request->route('id');
 
     $rules = App\Http\Resources\AlertRule::collection(
-        App\Models\AlertRule::when($id, fn ($query) => $query->where('id', $id))
+        App\Models\AlertRule::query()->hasAccess($request->user())
+        ->when($id, fn ($query) => $query->where('id', $id))
         ->with([
             'devices:device_id',
             'groups:id',
@@ -1755,7 +1756,7 @@ function add_edit_rule(Request $request): JsonResponse
     $tmp_devices = (array) ($data['devices'] ?? []);
     $groups = (array) ($data['groups'] ?? []);
     $locations = (array) ($data['locations'] ?? []);
-    if (empty($tmp_devices) && ! isset($rule_id)) {
+    if ($tmp_devices === [] && ! isset($rule_id)) {
         return api_error(400, 'Missing the devices or global device (-1)');
     }
 
@@ -2244,10 +2245,10 @@ function list_bills(Request $request): JsonResponse
     $param = [];
     $sql = '';
 
-    if (! empty($bill_custid)) {
+    if ($bill_custid !== null && $bill_custid !== '') {
         $sql .= '`bill_custid` = ?';
         $param[] = $bill_custid;
-    } elseif (! empty($bill_ref)) {
+    } elseif ($bill_ref !== null && $bill_ref !== '') {
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {

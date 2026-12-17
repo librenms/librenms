@@ -280,7 +280,7 @@ class Cisco extends OS implements
         $os = $this->getDevice()->os;
 
         // discover cellular device info
-        if ($os == 'ios' or $os == 'iosxe') {
+        if ($os == 'ios' || $os == 'iosxe') {
             $cellData = SnmpQuery::hideMib()->walk('CISCO-WAN-3G-MIB::c3gGsmIdentityTable');
             $baseIndex = $inventory->max('entPhysicalIndex'); // maintain compatability with buggy old code
 

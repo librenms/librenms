@@ -15,7 +15,7 @@ class AlertHistoryController extends Controller
         $this->authorize('viewAny', AlertLog::class);
 
         $legacyFilters = $this->parseLegacyUrls($request);
-        if (! empty($legacyFilters)) {
+        if ($legacyFilters !== []) {
             return redirect()->route('alert-log', ['filter' => array_merge($request->array('filter'), $legacyFilters)]);
         }
 
