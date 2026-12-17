@@ -8,7 +8,7 @@ use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Facades\Blade;
 use LibreNMS\Tests\TestCase;
 
-class GraphTest extends TestCase
+final class GraphTest extends TestCase
 {
     public function testPopupGraphForwardsTypeAndVariables(): void
     {

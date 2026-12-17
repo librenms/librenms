@@ -25,7 +25,7 @@ use LibreNMS\Exceptions\InvalidGraphInput;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class AtmvpGraphsTest extends TestCase
+final class AtmvpGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * @phpstan-type NacClient array{unpUsed?: string, unpFromAuthServer?: string, loginTimestamp?: string, expectedLoginTime?: string}
  */
-class Aos7NacTest extends TestCase
+final class Aos7NacTest extends TestCase
 {
     /**
      * @param  NacClient  $client

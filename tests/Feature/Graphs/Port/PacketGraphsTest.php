@@ -15,7 +15,7 @@ use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class PacketGraphsTest extends TestCase
+final class PacketGraphsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -25,7 +25,7 @@ class PacketGraphsTest extends TestCase
     {
         parent::setUp();
         LibrenmsConfig::set('allow_unauth_graphs', true);
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
         $this->port = Port::factory()->for(Device::factory())->create();
         $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');
     }
@@ -66,7 +66,7 @@ class PacketGraphsTest extends TestCase
 
     public function test_stacked_graphs_draw_everything_above_the_axis(): void
     {
-        LibrenmsConfig::set('webui.graph_stacked', true);
+        LibrenmsConfig::set('graphs.split_axis', false);
 
         $command = new ErrorsGraph(new GraphParameters(['type' => 'port_errors', 'id' => $this->port->port_id]))->getDebugCommand();
 

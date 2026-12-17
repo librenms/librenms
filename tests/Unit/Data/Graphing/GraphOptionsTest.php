@@ -10,7 +10,7 @@ use App\Data\Graphing\Threshold;
 use App\Facades\LibrenmsConfig;
 use LibreNMS\Tests\TestCase;
 
-class GraphOptionsTest extends TestCase
+final class GraphOptionsTest extends TestCase
 {
     public function test_threshold_bounds_leave_room_around_the_shown_thresholds(): void
     {

@@ -65,14 +65,16 @@ discovery:
 `group`: it puts several operating systems into one group. For example,
 ios, nx-os, and iosxr are in the group `cisco`.
 
-`bad_ifXEntry`: a list of the models without ifXEntry support. LibreNMS
-then ignores ifXEntry on these models:
+`ports.ifXTable.broken_hardware`: a list of the models without ifXTable support.
+LibreNMS then ignores ifXTable on these models:
 
 ```yaml
- bad_ifXEntry:
-     - cisco1941
-     - cisco886Va
-     - cisco2811
+ ports:
+     ifXTable:
+         broken_hardware:
+             - cisco1941
+             - cisco886Va
+             - cisco2811
 ```
 
 `mib_dir`: the OS name is included in the MIB search path by default (`mibs/<os>`).

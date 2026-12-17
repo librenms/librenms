@@ -15,7 +15,7 @@ use App\Graphs\Legacy\LegacyGraph;
 use LibreNMS\Exceptions\InvalidGraph;
 use LibreNMS\Tests\TestCase;
 
-class GraphFactoryTest extends TestCase
+final class GraphFactoryTest extends TestCase
 {
     public function test_it_resolves_graph_classes(): void
     {

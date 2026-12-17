@@ -39,12 +39,18 @@ class InfluxDB extends BaseDatastore
     private array $batchPoints = []; // Store points before writing
     private $batchSize = 0; // Number of points to write at once
     private $measurements = []; // List of measurements to write
+    private readonly ?string $precision;
 
     public function __construct(private readonly Database $connection)
     {
         parent::__construct();
         $this->batchSize = LibrenmsConfig::get('influxdb.batch_size', 0);
         $this->measurements = LibrenmsConfig::get('influxdb.measurements', []);
+        $this->precision = match (LibrenmsConfig::get('influxdb.precision')) {
+            'server' => null,
+            'n' => Database::PRECISION_NANOSECONDS,
+            default => Database::PRECISION_SECONDS,
+        };
     }
 
     public function terminate(): void
@@ -77,7 +83,7 @@ class InfluxDB extends BaseDatastore
         $tmp_fields = [];
         $tmp_tags = [];
         foreach ($this->seriesTags($tags, $meta) as $k => $v) {
-            if (empty($v)) {
+            if ($v === null || $v === '') {
                 $v = '_blank_';
             }
             $tmp_tags[$k] = $v;
@@ -107,9 +113,11 @@ class InfluxDB extends BaseDatastore
         }
 
         try {
-            // Add timestamp to points as current time in seconds
-            // This is important for batch writes to ensure data is ordered and aggregated correctly
-            $timestamp = (int) floor(microtime(true));
+            $timestamp = match ($this->precision) {
+                null => null,
+                Database::PRECISION_NANOSECONDS => now()->format('Uu') . '000',
+                default => now()->getTimestamp(),
+            };
 
             $this->batchPoints[] = new \InfluxDB\Point(
                 $measurement,
@@ -143,7 +151,7 @@ class InfluxDB extends BaseDatastore
             Log::debug('Flushing InfluxDB batch of ' . count($this->batchPoints) . ' points');
         }
         try {
-            $this->connection->writePoints($this->batchPoints, Database::PRECISION_SECONDS); // Added timestamps are in seconds
+            $this->connection->writePoints($this->batchPoints, $this->precision ?? Database::PRECISION_NANOSECONDS);
         } catch (\InfluxDB\Exception $exception) {
             Log::error('InfluxDB batch write failed: ' . $exception->getMessage());
         }

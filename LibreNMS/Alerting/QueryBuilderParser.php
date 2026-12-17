@@ -366,7 +366,7 @@ class QueryBuilderParser implements \JsonSerializable
      * @since 5.4.0
      */
     #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->builder;
     }

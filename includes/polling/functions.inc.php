@@ -95,7 +95,7 @@ function update_application($app, $response, $metrics = [], $status = ''): void
         if (is_array(current($metrics))) {
             $metrics = array_reduce(
                 array_keys($metrics),
-                function ($carry, $metric_group) use ($metrics) {
+                function ($carry, int|string $metric_group) use ($metrics) {
                     if ($metric_group == 'none') {
                         $prefix = '';
                     } else {

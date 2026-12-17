@@ -90,7 +90,7 @@ class RrdSeriesDefinition
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
         $traffic = $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? new RrdTrafficDefinition($this->options->traffic, $params, $theme,
             $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []) : null;
-        $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
+        $averaged = count(array_filter(array_keys($this->files), fn (int|string $key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
@@ -411,11 +411,11 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Stacked graphs and graphs zoomed to the port speed draw series marked invert above the axis, over the others
+     * Graphs with split axis disabled and graphs zoomed to the port speed draw series marked invert above the axis, over the others
      */
     public static function overlaid(GraphOptions $options): bool
     {
-        return LibrenmsConfig::get('webui.graph_stacked') || ($options->traffic->speedZoom ?? false);
+        return ! LibrenmsConfig::get('graphs.split_axis', true) || ($options->traffic->speedZoom ?? false);
     }
 
     /**

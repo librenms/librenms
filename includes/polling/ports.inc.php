@@ -4,6 +4,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Ports\PortFilter;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Debug;
 use LibreNMS\Util\Mac;
@@ -205,6 +206,7 @@ $ports = $ports_mapped['ports'];
 
 $fetched_data_string = 'Fetched data ';
 $port_stats = [];
+$port_filter = new PortFilter($device['os'] ?? null);
 
 if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=') && version_compare($device['version'], '11.7', '<'))) {
     require 'ports/f5.inc.php';
@@ -242,7 +244,7 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
             $ifIndex = $port['ifIndex'];
             $port_stats[$ifIndex]['ifType'] = $port['ifType']; // we keep it as it is not included in $base_oids
 
-            if (is_port_valid($port, $device)) {
+            if ($port_filter->accepts($port)) {
                 if (! $walk_base) {
                     // we didn't walk,so snmpget the base oids
                     $base_oids = implode(".$ifIndex ", $table_base_oids) . ".$ifIndex";
@@ -283,9 +285,9 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         }
     } else {
         $fetched_data_string .= '(Full ports polling): ';
-        // For devices that are on the bad_ifXentry list, try fetching ifAlias to have nice interface descriptions.
+        // For devices that are on the ports.ifXTable.broken_hardware list, try fetching ifAlias to have nice interface descriptions.
 
-        if (! in_array(strtolower($device['hardware'] ?? ''), array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($device['os'], 'bad_ifXEntry', [])))) {
+        if (! in_array(strtolower($device['hardware'] ?? ''), array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($device['os'], 'ports.ifXTable.broken_hardware', [])))) {
             $port_stats = snmpwalk_cache_oid($device, 'ifXEntry', $port_stats, 'IF-MIB');
         } else {
             $port_stats = snmpwalk_cache_oid($device, 'ifAlias', $port_stats, 'IF-MIB', null, '-OQUst');
@@ -380,7 +382,7 @@ foreach ($port_stats as $ifIndex => $port) {
     // Get port_id according to port_association_mode used for this device
     $port_id = get_port_id($ports_mapped, $port, $port_association_mode);
 
-    if (is_port_valid($port, $device)) {
+    if ($port_filter->accepts($port)) {
         d_echo(' valid');
 
         // Port newly discovered?
@@ -396,7 +398,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * poller run happens. Without this special case this would lead to new
              * ports added to the database each time this situation occurs. To give
              * the user the choice between »a lot of new ports« and »some poll runs
-             * are missed but ports stay stable« the 'ignore_unmapable_port' option
+             * are missed but ports stay stable« the 'ports.exclude.unmappable' option
              * has been added to configure this behaviour. To skip the port in this
              * loop is sufficient as the next loop is looping only over ports found
              * in the database and "maps back". As we did not add a new port to the
@@ -406,7 +408,7 @@ foreach ($port_stats as $ifIndex => $port) {
              * can be legally set to 0, which would yield True when checking if the
              * value is empty().
              */
-            if (LibrenmsConfig::get('ignore_unmapable_port') === true && in_array($port[$port_association_mode], ['', null])) {
+            if ($port_filter->excludeUnmappable && in_array($port[$port_association_mode], ['', null])) {
                 continue;
             }
 
@@ -608,7 +610,7 @@ foreach ($ports as $port) {
                     $device_tune = DeviceCache::getPrimary()->getAttrib('override_rrdtool_tune');
                     if ($port_tune == 'true' ||
                         ($device_tune == 'true' && $port_tune != 'false') ||
-                        (LibrenmsConfig::get('rrdtool_tune') == 'true' && $port_tune != 'false' && $device_tune != 'false')) {
+                        ((bool) LibrenmsConfig::get('ports.rrd_tune', false) && $port_tune != 'false' && $device_tune != 'false')) {
                         $tune_port = $port[$oid] < $current_oid; // only tune when speed goes up
                     }
                 }
@@ -646,8 +648,8 @@ foreach ($ports as $port) {
         }//end foreach
 
         // Parse description (usually ifAlias) if config option set.
-        $port_parser_file = LibrenmsConfig::has('port_descr_parser')
-            ? realpath(LibrenmsConfig::get('install_dir') . '/' . LibrenmsConfig::get('port_descr_parser'))
+        $port_parser_file = LibrenmsConfig::has('ports.description_parser')
+            ? realpath(LibrenmsConfig::get('install_dir') . '/' . LibrenmsConfig::get('ports.description_parser'))
             : false;
         $port_parser_base = realpath(LibrenmsConfig::get('install_dir') . '/includes');
 

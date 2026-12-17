@@ -155,7 +155,7 @@ class ModuleTestHelper
                         self::resolveModuleDependencies($valid_modules),
                     ];
                 } catch (InvalidModuleException $e) {
-                    throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant");
+                    throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant", $e->getCode(), $e);
                 }
             }
 
