@@ -98,8 +98,8 @@ function has_complete_if_x_entry(array $port_stats, array $ports): bool
 
 /**
  * Check whether this device is an NT24K running firmware 2.2.3.
- 
- * @param array<string, mixed> $device
+ *
+ * @param  array<string, mixed>  $device
  */
 function is_ntron_nt24k_v223(array $device): bool
 {
