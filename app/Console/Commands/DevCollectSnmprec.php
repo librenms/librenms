@@ -32,6 +32,10 @@ use function Laravel\Prompts\suggest;
 
 class DevCollectSnmprec extends LnmsCommand
 {
+    // -Ox prints every string as a Hex-STRING, so a line break, quote or backslash in it needs no parsing.
+    // -Ih is needed too: a display hint wins over -Ox.
+    private const array SNMP_OPTIONS = ['-OUnebx', '-Ih'];
+
     protected $name = 'dev:collect-snmprec';
     protected bool $developer = true;
     private bool $isRequerying = false;
@@ -146,7 +150,7 @@ class DevCollectSnmprec extends LnmsCommand
         $this->printSavingAs($snmprecFile);
 
         $data = $this->runWithProgress(
-            fn () => SnmpQuery::device($device)->options(['-OUneb', '-Ih'])->walk('.'),
+            fn () => SnmpQuery::device($device)->options(self::SNMP_OPTIONS)->walk('.'),
             __('commands.dev:collect-snmprec.capturing_data')
         );
         if ($data->getExitCode() !== 0) {
@@ -298,7 +302,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function requeryOids(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
     {
         $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
-        $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
+        $snmpOptions = [...self::SNMP_OPTIONS, '-m', $mibOption];
 
         foreach ($event->oids as $oid) {
             $query = SnmpQuery::device($device)
@@ -329,11 +333,13 @@ class DevCollectSnmprec extends LnmsCommand
         $result = [];
         $hexString = false;
 
-        foreach (explode(PHP_EOL, $snmpData->raw()) as $line) {
-            if ($line === '') {
-                continue;
-            }
+        $lines = explode(PHP_EOL, $snmpData->raw());
+        if (end($lines) === '') {
+            // the line break that ends the output: an empty line before it is a line break of a string
+            array_pop($lines);
+        }
 
+        foreach ($lines as $line) {
             if (preg_match('/^\.[.\d]+ =/', $line)) {
                 $parsed = $this->parseOidLine($line);
                 $hexString = $parsed !== null && preg_match('/^\.[.\d]+ = (Wrong Type \(should be [^)]+\): )?Hex-STRING:/', $line);
@@ -344,11 +350,24 @@ class DevCollectSnmprec extends LnmsCommand
                 // net-snmp wraps a Hex-STRING every 16 bytes, the next lines are more bytes, not text
                 $result[array_key_last($result)] .= str_replace(' ', '', $line);
             } else {
-                $this->appendContinuationLine($result, $line);
+                // a string printed as text with line breaks, where it ends is a guess: re-query it in hex
+                return [];
             }
         }
 
-        return $result;
+        return array_map($this->hexToText(...), $result);
+    }
+
+    /**
+     * Store a Hex-STRING that is plain text as a string, so it stays readable in the snmprec file.
+     * Not when it ends with a space: snmpsim drops the spaces at the end of a line.
+     */
+    private function hexToText(string $line): string
+    {
+        [$oid, $type, $data] = array_pad(explode('|', $line, 3), 3, '');
+        $text = $type === '4x' && ctype_xdigit($data) && strlen($data) % 2 === 0 ? hex2bin($data) : false;
+
+        return is_string($text) && preg_match('/^[\x20-\x7e]*[\x21-\x7e]$/', $text) ? "$oid|4|$text" : $line;
     }
 
     /**
@@ -389,25 +408,6 @@ class DevCollectSnmprec extends LnmsCommand
         };
 
         return "$oid|$type|$data";
-    }
-
-    /**
-     * Append a wrapped line (no leading OID) onto the previous result entry as hex-encoded data.
-     *
-     * @param  array<int, string>  $result
-     */
-    private function appendContinuationLine(array &$result, string $line): void
-    {
-        $lastKey = array_key_last($result);
-        if ($lastKey === null) {
-            return;
-        }
-
-        [$oid, $type, $data] = array_pad(explode('|', $result[$lastKey], 3), 3, '');
-
-        $result[$lastKey] = $type === '4x'
-            ? $result[$lastKey] . bin2hex(PHP_EOL . $line)
-            : "$oid|4x|" . bin2hex($data . PHP_EOL . $line);
     }
 
     private function getSnmprecType(string $text): ?string
