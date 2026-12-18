@@ -14,7 +14,7 @@ use LibreNMS\RRD\RrdPath;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdFileResolverTest extends TestCase
+final class RrdFileResolverTest extends TestCase
 {
     private RrdFileResolver $rrdFiles;
 

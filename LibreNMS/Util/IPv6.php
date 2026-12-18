@@ -225,7 +225,7 @@ class IPv6 extends IP
         // zero pad
         $parts = explode(':', $ip, 8);
 
-        return implode(':', array_map(fn ($section) => Str::padLeft($section, 4, '0'), $parts));
+        return implode(':', array_map(fn (string $section) => Str::padLeft($section, 4, '0'), $parts));
     }
 
     /**

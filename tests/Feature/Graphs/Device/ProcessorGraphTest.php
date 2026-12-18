@@ -16,7 +16,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class ProcessorGraphTest extends TestCase
+final class ProcessorGraphTest extends TestCase
 {
     use RefreshDatabase;
 

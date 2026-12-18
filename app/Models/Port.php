@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Data\TimeSeries\MetricIdentity;
+use App\Facades\LibrenmsConfig;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -135,30 +136,30 @@ class Port extends DeviceRelatedModel
      */
     public function getLabel(): string
     {
-        $os = $this->device?->os;
+        $source = LibrenmsConfig::getOsSetting($this->device?->os, 'ports.label.source', 'ifDescr');
 
-        if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifname')) {
-            $label = $this->ifName;
-        } elseif (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifalias')) {
-            $label = $this->ifAlias;
-        }
-
-        if (empty($label)) {
-            $label = $this->ifDescr;
-
-            if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifindex')) {
-                $label .= " $this->ifIndex";
+        $parts = [];
+        foreach ((array) $source as $column) {
+            $value = match ($column) {
+                'ifName' => (string) $this->ifName,
+                'ifAlias' => (string) $this->ifAlias,
+                'ifIndex' => (string) $this->ifIndex,
+                default => (string) $this->ifDescr,
+            };
+            if ($value !== '') {
+                $parts[] = $value;
             }
         }
+        $label = $parts !== [] ? implode(' ', $parts) : (string) $this->ifDescr;
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if', []) as $src => $val) {
+        foreach ((array) LibrenmsConfig::get('ports.label.rewrite', []) as $src => $val) {
             if (Str::contains(strtolower($label), strtolower((string) $src))) {
-                $label = $val;
+                $label = (string) $val;
             }
         }
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if_regexp', []) as $reg => $val) {
-            $label = preg_replace($reg . 'i', (string) $val, $label);
+        foreach ((array) LibrenmsConfig::get('ports.label.rewrite_regexp', []) as $reg => $val) {
+            $label = preg_replace($reg . 'i', (string) $val, $label) ?? $label;
         }
 
         return $label;

@@ -37,7 +37,7 @@ class LdapAuthorizationAuthorizer extends AuthorizerBase
     use LdapSessionCache;
 
     protected ?Connection $ldap_connection = null;
-    protected static $AUTH_IS_EXTERNAL = true;
+    protected static bool $AUTH_IS_EXTERNAL = true;
 
     public function __construct()
     {

@@ -27,7 +27,7 @@ class Submenu extends Component
             parse_str($parsed_url['query'], $vars);
             $request = request();
 
-            return array_all($vars, fn ($value, $key): bool => ! ($request->input($key) !== $value));
+            return array_all($vars, fn ($value, $key): bool => $request->input($key) === $value);
         }
 
         return $url === $this->selected;
