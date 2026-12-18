@@ -159,8 +159,12 @@ abstract class JsonApiWriteRequest extends FormRequest
      */
     public function withValidator(Validator $validator): void
     {
-        // the response document honours include, so it must be one the resource supports, as on reads
-        $includes = array_filter(explode(',', $this->string('include')->toString()));
+        $include = $this->query('include');
+        if ($include !== null && ! is_string($include)) {
+            throw ValidationException::withMessages(['include' => 'The include parameter must be a string.'])->status(400);
+        }
+
+        $includes = array_filter(explode(',', $include ?? ''));
         $unsupported = array_diff($includes, $this->resourceFor($this->resource())->includes());
         if ($unsupported !== []) {
             throw ValidationException::withMessages(['include' => 'Unsupported include: ' . implode(', ', $unsupported)])->status(400);

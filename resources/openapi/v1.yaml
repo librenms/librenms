@@ -823,8 +823,10 @@ paths:
         Changes the attributes and relationships in the document, the rest keep their
         current values. A relationship that is sent replaces the current one. Read only
         attributes (`status`, `timezone`) are ignored, so a fetched schedule can be sent
-        back. Set `endAt` to now to end a schedule early. Requires the alert schedule
-        update permission.
+        back. To end a one-time schedule early, set `endAt` to now. A recurring
+        schedule uses only the date of `endAt`, which is its last day, and that day's
+        window still runs until `recurringEndTime`. Requires the alert schedule update
+        permission.
       requestBody:
         required: true
         content:

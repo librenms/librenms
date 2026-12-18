@@ -25,12 +25,15 @@ final class MaintenanceScheduleWriteApiTest extends DBTestCase
 
     private const string URI = '/api/v1/maintenance-schedules';
 
+    /**
+     * Now is Monday 15 June 2026, 12:00 UTC.
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         LibrenmsConfig::set('api.v1.enabled', true);
-        $this->travelTo(Carbon::parse('2026-06-15 12:00:00', 'UTC')); // a Monday
+        $this->travelTo(Carbon::parse('2026-06-15 12:00:00', 'UTC'));
     }
 
     /**
@@ -54,7 +57,7 @@ final class MaintenanceScheduleWriteApiTest extends DBTestCase
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, mixed>  $relationships
-     * @return array<string, mixed>
+     * @return array{type: string, attributes: array<string, mixed>, relationships: array<string, mixed>}
      */
     private function document(array $attributes = [], ?array $relationships = null): array
     {
@@ -317,6 +320,10 @@ final class MaintenanceScheduleWriteApiTest extends DBTestCase
             ->assertJsonPath('errors.0.source.parameter', 'include');
 
         $this->send('PATCH', self::URI . "/$schedule->schedule_id?include=devices", ['type' => 'maintenance-schedules', 'id' => (string) $schedule->schedule_id])
+            ->assertStatus(400)
+            ->assertJsonPath('errors.0.source.parameter', 'include');
+
+        $this->send('POST', self::URI . '?include[]=devices', $this->document())
             ->assertStatus(400)
             ->assertJsonPath('errors.0.source.parameter', 'include');
 
