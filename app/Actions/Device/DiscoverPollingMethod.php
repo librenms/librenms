@@ -11,7 +11,6 @@ readonly class DiscoverPollingMethod
 {
     public function __construct(
         private PollingMethodRegistry $pollingMethods,
-        private BuildPollingMethodCandidates $candidates,
     ) {
     }
 
@@ -25,11 +24,11 @@ readonly class DiscoverPollingMethod
 
         $reasons = [];
         $lastResult = null;
-        foreach ($this->candidates->execute($device, $deviceMethod) as $candidate) {
+        foreach ($method->candidates($device, $deviceMethod) as $candidate) {
             $result = $method->discover($device, $candidate);
 
             if ($result->isSuccess()) {
-                $this->candidates->apply($candidate, $deviceMethod);
+                $method->useCandidate($candidate, $deviceMethod);
 
                 return $result;
             }

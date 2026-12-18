@@ -9,7 +9,7 @@ use App\Http\Controllers\Search\Data\LocationState;
 use App\Models\Port;
 use LibreNMS\Tests\TestCase;
 
-class HostLocationTest extends TestCase
+final class HostLocationTest extends TestCase
 {
     public function testOnlyMacOnThePortIsDirect(): void
     {

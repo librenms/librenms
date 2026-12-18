@@ -104,7 +104,7 @@ class BgpController extends Controller
             }
         }
 
-        if (! empty($prefixItems)) {
+        if ($prefixItems !== []) {
             $menu[__('Prefixes')] = $prefixItems;
         }
 

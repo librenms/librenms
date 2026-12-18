@@ -189,7 +189,7 @@ class Plugins
                 } catch (\Exception|\Error $e) {
                     Log::error($e);
 
-                    $class = (string) $plugin::class;
+                    $class = $plugin::class;
                     $name = property_exists($class, 'name') ? $class::$name : basename(str_replace('\\', '/', $class));
 
                     Notifications::create("Plugin $name disabled", "$name caused an error and was disabled, please check with the plugin creator to fix the error. The error can be found in logs/librenms.log", 'plugins', 2);

@@ -222,7 +222,7 @@ class Kafka extends BaseDatastore
             // remove tags with empty values
             $tags = array_filter($this->seriesTags($tags, $meta), fn ($value): bool => $value !== '' && $value !== null);
 
-            if (empty($fields)) {
+            if ($fields === []) {
                 Log::warning('KAFKA: All fields empty, skipping update', [
                     'device_id' => $device_data->device_id,
                 ]);

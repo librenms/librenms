@@ -197,7 +197,7 @@ class Rrdtool implements RrdBackendInterface
 
             return $process->run($this->quote(['graph', '-', ...$options]));
         } catch (RrdException $rrdException) {
-            throw new RrdGraphException($rrdException->getMessage(), 'Error');
+            throw new RrdGraphException($rrdException->getMessage(), 'Error', $rrdException);
         }
     }
 

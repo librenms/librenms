@@ -2,8 +2,11 @@ os: apollo
 text: 'Ribbon/ECI Apollo'
 type: optical
 icon: ribbon
-ifname: true
-empty_ifdescr: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_dbm, text: 'Optical Power' }
     - { graph: device_temperature, text: 'Temperature' }

@@ -356,7 +356,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
 
         $value = trim((string) ($value ?? ''));
 
-        if ($value === '' || $value === '0' || $value === '0.0.0.0') {
+        if (in_array($value, ['', '0', '0.0.0.0'], true)) {
             return '0.0.0.0';
         }
 

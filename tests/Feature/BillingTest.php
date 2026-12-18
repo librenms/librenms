@@ -17,8 +17,9 @@ use LibreNMS\Billing;
 use LibreNMS\Tests\DBTestCase;
 use LibreNMS\Util\Number;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
-class BillingTest extends DBTestCase
+final class BillingTest extends DBTestCase
 {
     use RefreshDatabase;
 
@@ -29,6 +30,25 @@ class BillingTest extends DBTestCase
         parent::setUp();
 
         $this->start = strtotime('2026-01-15 12:00:00');
+    }
+
+    public function testBillFiltersMatchZeroCustomerIdAndReference(): void
+    {
+        Role::findOrCreate('admin');
+        $user = User::factory()->admin()->create(['enabled' => 1]);
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+        Bill::factory()->create(['bill_name' => 'First', 'bill_quota' => 1000, 'bill_custid' => '0', 'bill_ref' => '1']);
+        Bill::factory()->create(['bill_name' => 'Second', 'bill_quota' => 1000, 'bill_custid' => '1', 'bill_ref' => '0']);
+
+        $this->getJson('/api/v0/bills?custid=0', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'bills')
+            ->assertJsonPath('bills.0.bill_name', 'First');
+
+        $this->getJson('/api/v0/bills?ref=0', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'bills')
+            ->assertJsonPath('bills.0.bill_name', 'Second');
     }
 
     public function testGetRatesTotalsAndAverages(): void

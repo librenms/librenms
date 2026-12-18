@@ -17,7 +17,7 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class NetstatIpGraphTest extends TestCase
+final class NetstatIpGraphTest extends TestCase
 {
     use RefreshDatabase;
 

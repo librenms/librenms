@@ -11,6 +11,7 @@
 !/.agents/
 /.agents/skills/*
 !/.agents/skills/add-os-support/
+!/.agents/skills/add-polling-method/
 !/.agents/skills/librenms-review/
 !/.agents/skills/testing-best-practices/
 !/.ai/

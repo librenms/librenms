@@ -1,8 +1,11 @@
 os: transition
 text: 'Transition'
 type: network
-ifname: true
-empty_ifdescr: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 icon: transition
 over:
     - { graph: device_bits, text: 'Device Traffic' }
