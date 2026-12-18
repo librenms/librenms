@@ -98,6 +98,7 @@ class Device extends BaseModel
         'groups.id',
         'serviceTemplates.id',
         'secrets.secret_id',
+        'cves.cve_id',
         'search',
         'state',
     ];
@@ -570,6 +571,21 @@ class Device extends BaseModel
             'up' => $q->where('status', 1)->where('disabled', 0),
             'down' => $q->where('status', 0)->where('disabled', 0),
             default => $q,
+        });
+    }
+
+    /**
+     * Filter devices by related CVE id. The cves table and the device_cve pivot
+     * both carry a cve_id column, so the generic relation filter's unqualified
+     * column is ambiguous; qualify it to the cves table here.
+     *
+     * @param  Builder<Device>  $query
+     * @param  array<string, mixed>  $config
+     */
+    public function filterCvesCveId(Builder $query, mixed $value, array $config): void
+    {
+        $query->whereHas('cves', function (Builder $q) use ($value, $config): void {
+            $this->applyQueryLogic($q, 'cves.cve_id', $value, $config);
         });
     }
 
