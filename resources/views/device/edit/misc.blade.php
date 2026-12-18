@@ -23,6 +23,18 @@
                     <input type="checkbox" name="override_Oxidized_disable" id="override_Oxidized_disable" data-size="small" {{ old('override_Oxidized_disable', $override_Oxidized_disable == 'true') ? 'checked' : '' }}>
                 </div>
             </div>
+            <div class="form-group">
+                <label for="fdb_neighbors" class="col-sm-4 control-label">FDB neighbor inference</label>
+                <div class="col-sm-4">
+                    <select name="fdb_neighbors" id="fdb_neighbors" class="form-control">
+                        <option value="clear" {{ old('fdb_neighbors', $override_fdb_neighbors ?? 'clear') === 'clear' ? 'selected' : '' }}>
+                            Use global setting ({{ $global_fdb_neighbors ? 'Enabled' : 'Disabled' }})
+                        </option>
+                        <option value="true" {{ old('fdb_neighbors', $override_fdb_neighbors) === 'true' ? 'selected' : '' }}>Enabled</option>
+                        <option value="false" {{ old('fdb_neighbors', $override_fdb_neighbors) === 'false' ? 'selected' : '' }}>Disabled</option>
+                    </select>
+                </div>
+            </div>
             <div class="form-group @error('override_device_ssh_port') has-error @enderror">
                 <label for="override_device_ssh_port" class="col-sm-4 control-label">Override default ssh port</label>
                 <div class="col-sm-1">

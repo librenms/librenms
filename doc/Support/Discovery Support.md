@@ -172,6 +172,24 @@ polling methods of the device.
 
 `discovery-protocols`: neighbor links from LLDP, CDP, and FDP, and auto discovery of devices found via those protocols, OSPF, and OSPFv3.
 
+When LLDP/CDP reports a downstream endpoint behind a managed switch that
+does not advertise neighbor protocols, LibreNMS can infer the direct switch
+link from fresh FDB data. It requires a unique managed network device MAC
+learned on the local port and a reciprocal FDB entry that learns the local
+port MAC on exactly one remote port. The inferred link is labeled `FDB`;
+ambiguous or stale evidence is ignored. The `fdb-table` discovery module
+must be enabled on both devices. FDB neighbor inference can be enabled
+globally with `discovery.fdb_neighbors` and overridden per device in its
+Misc settings. Disabling it removes FDB-inferred links on the next discovery;
+it does not disable FDB table collection.
+
+When exactly one MAC is learned on a port and it has one associated IPv4
+address in LibreNMS's ARP data, discovery can create a ping-only device for
+that address. The address must respond to ping. The neighbor link and map
+identify it as FDB-inferred; a single learned MAC does not prove that the
+endpoint is directly connected, since an unmanaged bridge may be in between.
+Ports with multiple learned MAC addresses are not inferred this way.
+
 `arp-table`: detection of the ARP table of the device.
 
 `fdb-table`: detection of the forwarding database table of the device,

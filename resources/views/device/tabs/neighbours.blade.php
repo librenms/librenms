@@ -29,11 +29,16 @@
                     {{$link->remote_hostname}}
                     <br />{{$link->remote_platform}}
                 @endif
+                @if($link->protocol === 'fdb' && ! $link->remote_port_id)
+                    <br /><small>FDB-inferred endpoint; not necessarily directly connected</small>
+                @endif
                 </td>
                 <td>
                 @if($link->remotePort)
                     <x-port-link :port="$link->remotePort" />
                     <br />{{$link->remotePort->ifAlias}}
+                @elseif($link->protocol === 'fdb' && $link->remote_port)
+                    MAC: {{$link->remote_port}}
                 @else
                     {{$link->remote_port}}
                 @endif
@@ -62,10 +67,21 @@ $.post( '{{ route('maps.getdevicelinks') }}', {device: {{$device->device_id}}, l
             this_edge['from'] = link['ldev'];
             this_edge['to'] = link['rdev'];
             this_edge['label'] = link['ifnames'];
+            this_edge['port_id'] = link['port_id'];
 
             network_edges.add(this_edge);
             devices[link['ldev']] = true;
-            devices[link['rdev']] = true;
+            if (link['endpoint']) {
+                network_nodes.add({
+                    id: link['rdev'],
+                    label: link['endpoint']['label'],
+                    title: link['endpoint']['title'],
+                    shape: 'ellipse',
+                    color: {border: '#8a6d3b', background: '#fff8e5'},
+                });
+            } else {
+                devices[link['rdev']] = true;
+            }
         });
 
         $.post( '{{ route('maps.getdevices') }}', {devices: Object.keys(devices)})
@@ -98,9 +114,16 @@ var data = {
 };
 
 var network = new vis.Network(container, data, options);
-visPopups.attach(network, {ports: true});
+visPopups.attach(network, {
+    ports: true,
+    portUrl: function(edgeId) {
+        var edge = network_edges.get(edgeId);
+        var portId = edge ? edge['port_id'] : String(edgeId).split('.')[0];
+        return route('port.popup', {port: portId, from: '-1d'});
+    },
+});
 network.on('click', function (properties) {
-    if (properties.nodes > 0) {
+    if (properties.nodes.length > 0 && !String(properties.nodes[0]).startsWith('fdb-endpoint-')) {
        window.location.href = route('device.neighbours', {device: properties.nodes[0], selection: 'map'});
     }
 });
