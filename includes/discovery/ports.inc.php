@@ -99,6 +99,11 @@ if ($device['os'] == 'wavence') {
     require base_path('includes/discovery/ports/wavence.inc.php');
 }
 
+// Infinera Groove has no IF-MIB, its client ports are in per-speed tables
+if ($device['os'] == 'infinera-groove') {
+    require base_path('includes/discovery/ports/infinera-groove.inc.php');
+}
+
 // End Building SNMP Cache Array
 d_echo($port_stats);
 
