@@ -96,11 +96,16 @@ final class SnmpPollingMethod extends PollingMethod
 
         $backend = $this->backend ?? resolve(SnmpBackendInterface::class);
 
+        // Carry the device's SNMP context: agents that require one (e.g. Toshiba
+        // e-STUDIO "MFP") silently drop requests without it, so the probe timed out.
+        $options = SnmpQueryOptions::quickPrint();
+        $options->context = (string) $config->context;
+
         $response = $backend->get(
             $device->pollerTarget(),
             ['SNMPv2-MIB::sysObjectID.0'],
             $config,
-            SnmpQueryOptions::quickPrint()
+            $options
         );
 
         $success = $response->getExitCode() === 0
