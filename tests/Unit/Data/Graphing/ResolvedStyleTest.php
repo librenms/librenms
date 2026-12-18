@@ -14,7 +14,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\GraphTheme;
 use LibreNMS\Tests\TestCase;
 
-class ResolvedStyleTest extends TestCase
+final class ResolvedStyleTest extends TestCase
 {
     public function test_drawn_series_take_the_colors_of_their_role_in_order(): void
     {

@@ -3,8 +3,9 @@ type: network
 group: unix
 text: 'teltonika rutos'
 icon: teltonika
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 sensors:
     sources:
         lm-sensors: true

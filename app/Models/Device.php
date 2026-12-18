@@ -436,7 +436,7 @@ class Device extends BaseModel
 
     public function getAttrib($name, $default = null): mixed
     {
-        return $this->attribs->pluck('attrib_value', 'attrib_type')->get($name, $default);
+        return $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name)->attrib_value ?? $default;
     }
 
     public function setAttrib($name, $value): bool
@@ -482,8 +482,8 @@ class Device extends BaseModel
         $deviceSetting = $this->getAttrib('selected_ports');
 
         return new ModuleStatus(
-            (bool) LibrenmsConfig::get('polling.selected_ports', false),
-            LibrenmsConfig::has("os.$this->os.polling.selected_ports") ? (bool) LibrenmsConfig::get("os.$this->os.polling.selected_ports") : null,
+            (bool) LibrenmsConfig::get('ports.selected_polling', false),
+            LibrenmsConfig::has("os.$this->os.ports.selected_polling") ? (bool) LibrenmsConfig::get("os.$this->os.ports.selected_polling") : null,
             $deviceSetting === null ? null : $deviceSetting === 'true',
         );
     }

@@ -66,7 +66,7 @@ function graph_error($text, $short = null, $color = [128, 0, 0]): void
 }
 
 /**
- * Return the rows from 'ports' for all ports of a certain type as parsed by port_descr_parser.
+ * Return the rows from 'ports' for all ports of a certain type as parsed by ports.description_parser.
  * One or an array of strings can be provided as an argument; if an array is passed, all ports matching
  * any of the types in the array are returned.
  *
@@ -129,7 +129,7 @@ function get_ports_from_type($given_types)
  */
 function generate_stacked_graphs($force_stack = false, $transparency = '88'): array
 {
-    if (LibrenmsConfig::get('webui.graph_stacked') == true || $force_stack == true) {
+    if (! LibrenmsConfig::get('graphs.split_axis', true) || $force_stack == true) {
         return ['transparency' => $transparency, 'stacked' => '1'];
     }
 

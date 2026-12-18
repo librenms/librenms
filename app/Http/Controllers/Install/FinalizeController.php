@@ -36,7 +36,7 @@ use LibreNMS\Util\Git;
 
 class FinalizeController extends InstallationController implements InstallerStep
 {
-    protected $step = 'finish';
+    protected string $step = 'finish';
 
     public function index()
     {

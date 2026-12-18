@@ -66,7 +66,7 @@ class CaptureController implements DeviceTab
 
         $jobs = $this->jobs($device);
         $section = $request->query('section', 'discovery');
-        if (! in_array($section, ['discovery', 'poller', 'snmp', 'alerts'], true) && ! ($section === 'jobs' && $jobs)) {
+        if (! in_array($section, ['discovery', 'poller', 'snmp', 'alerts'], true) && ($section !== 'jobs' || ! $jobs)) {
             $section = 'discovery';
         }
 

@@ -65,7 +65,7 @@ if (isset($options['e'])) {
 }
 
 echo 'Full Polling: ';
-LibrenmsConfig::set('polling.selected_ports', false);
+LibrenmsConfig::set('ports.selected_polling', false);
 foreach ($devices as $index => $device) {
     echo $device['device_id'] . ' ';
     if (! Debug::isEnabled()) {
@@ -79,7 +79,7 @@ foreach ($devices as $index => $device) {
 }
 echo PHP_EOL;
 
-LibrenmsConfig::set('polling.selected_ports', true);
+LibrenmsConfig::set('ports.selected_polling', true);
 echo 'Selective Polling: ';
 foreach ($devices as $index => $device) {
     echo $device['device_id'] . ' ';
