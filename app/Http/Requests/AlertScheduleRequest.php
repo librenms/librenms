@@ -35,6 +35,8 @@ class AlertScheduleRequest extends FormRequest
             'behavior' => ['required', Rule::enum(MaintenanceBehavior::class)],
             'maps' => 'required|array|min:1',
             'maps.*' => 'regex:/^[gl]?\d+$/',
+            'rules' => 'nullable|array',
+            'rules.*' => 'integer|exists:alert_rules,id',
             // one-time schedule
             'start' => 'exclude_if:recurring,true|required|date',
             'duration' => 'exclude_if:recurring,true|nullable|regex:/^\d+:\d{1,2}$/',
