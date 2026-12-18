@@ -59,6 +59,12 @@ class Fping
         $this->fping_bin = $binaries->path('fping');
         $fping6_bin = $binaries->find('fping6') ?? false;
 
+        // fping6 may be a symlink to the dual-stack fping binary.
+        $fping_path = realpath($this->fping_bin);
+        if ($fping6_bin !== false && $fping_path !== false && $fping_path === realpath($fping6_bin)) {
+            $fping6_bin = false;
+        }
+
         $this->fping4_cmd = $fping6_bin === false ? [$this->fping_bin, '-4'] : [$this->fping_bin];
         $this->fping6_cmd = $fping6_bin === false ? [$this->fping_bin, '-6'] : [$fping6_bin];
     }

@@ -32,7 +32,10 @@ use App\Facades\LibrenmsConfig;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingOutputBuffer;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
+use LibreNMS\Enum\AddressFamily;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\Binaries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
 
 final class FpingTest extends TestCase
@@ -210,12 +213,12 @@ OUT;
         $this->assertNotContains('-6', $capturedCommands[0]);
 
         // IPv4 -> includes -4
-        app()->make(Fping::class)->ping('192.168.1.3', \LibreNMS\Enum\AddressFamily::IPv4);
+        app()->make(Fping::class)->ping('192.168.1.3', AddressFamily::IPv4);
         $this->assertContains('-4', $capturedCommands[1]);
         $this->assertNotContains('-6', $capturedCommands[1]);
 
         // IPv6 -> includes -6
-        app()->make(Fping::class)->ping('2001:db8::1', \LibreNMS\Enum\AddressFamily::IPv6);
+        app()->make(Fping::class)->ping('2001:db8::1', AddressFamily::IPv6);
         $this->assertContains('-6', $capturedCommands[2]);
         $this->assertNotContains('-4', $capturedCommands[2]);
     }
@@ -240,12 +243,79 @@ OUT;
         $this->assertNotContains('-6', $capturedCommands[0]);
 
         // IPv4 -> includes -4
-        app()->make(Fping::class)->testMtu('192.168.1.3', 1500, \LibreNMS\Enum\AddressFamily::IPv4);
+        app()->make(Fping::class)->testMtu('192.168.1.3', 1500, AddressFamily::IPv4);
         $this->assertContains('-4', $capturedCommands[1]);
 
         // IPv6 -> includes -6
-        app()->make(Fping::class)->testMtu('2001:db8::1', 1500, \LibreNMS\Enum\AddressFamily::IPv6);
+        app()->make(Fping::class)->testMtu('2001:db8::1', 1500, AddressFamily::IPv6);
         $this->assertContains('-6', $capturedCommands[2]);
+    }
+
+    /**
+     * @return array<string, array<int, bool>>
+     */
+    public static function fping6Configurations(): array
+    {
+        return [
+            'symlink to dual-stack binary' => [true],
+            'separate IPv4 and IPv6 binaries' => [false],
+        ];
+    }
+
+    #[DataProvider('fping6Configurations')]
+    public function testCommandsWithFping6(bool $symlink): void
+    {
+        $fping = tempnam(sys_get_temp_dir(), 'fping-');
+        $this->assertIsString($fping);
+        $fping6 = $fping . '6';
+
+        try {
+            $this->assertTrue($symlink ? symlink($fping, $fping6) : touch($fping6));
+            $binaries = \Mockery::mock(Binaries::class);
+            $binaries->shouldReceive('path')->with('fping')->andReturn($fping);
+            $binaries->shouldReceive('find')->with('fping6')->andReturn($fping6);
+
+            $capturedCommands = [];
+            $this->app->bind(Process::class, function ($app, $params) use (&$capturedCommands) {
+                $capturedCommands[] = $params['command'];
+                $process = \Mockery::mock(Process::class);
+                $process->shouldReceive('getCommandLine', 'run', 'disableOutput');
+                $process->shouldReceive('getErrorOutput')->andReturn("dual-stack.example : xmt/rcv/%loss = 3/3/0%, min/avg/max = 0.62/0.71/0.93\n");
+                $process->shouldReceive('getExitCode')->andReturn(0);
+                $process->shouldReceive('isSuccessful')->andReturn(true);
+
+                return $process;
+            });
+
+            $source = new Fping($binaries);
+            foreach ([null, AddressFamily::IPv4, AddressFamily::IPv6] as $family) {
+                $source->ping('dual-stack.example', $family);
+                $source->testMtu('dual-stack.example', 1500, $family);
+            }
+
+            foreach ([0, 1] as $index) {
+                $auto = $capturedCommands[$index];
+                $ipv4 = $capturedCommands[$index + 2];
+                $ipv6 = $capturedCommands[$index + 4];
+
+                $this->assertSame($fping, $auto[0]);
+                $this->assertNotContains('-4', $auto);
+                $this->assertNotContains('-6', $auto);
+
+                $this->assertSame($fping, $ipv4[0]);
+                $this->assertSame($symlink, in_array('-4', $ipv4, true));
+                $this->assertNotContains('-6', $ipv4);
+
+                $this->assertSame($symlink ? $fping : $fping6, $ipv6[0]);
+                $this->assertSame($symlink, in_array('-6', $ipv6, true));
+                $this->assertNotContains('-4', $ipv6);
+            }
+        } finally {
+            if (file_exists($fping6) || is_link($fping6)) {
+                unlink($fping6);
+            }
+            unlink($fping);
+        }
     }
 
     public function testOutputBufferChunks(): void
