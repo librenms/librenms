@@ -138,28 +138,43 @@ final class CveMatcherTest extends TestCase
     public function testRepeatLookupIsCachedAndQueriesNvdOnce(): void
     {
         $nvd = Mockery::mock(NvdApi::class);
-        // Same product at the same (normalised) version must hit NVD only once.
-        $nvd->shouldReceive('cves')->once()->andReturn($this->response(['versionEndExcluding' => '15.2'], 9.8));
+        $nvd->shouldReceive('cves')->once()->andReturn($this->response(['versionEndExcluding' => '7.6.4'], 9.8, vendor: 'fortinet', product: 'fortios'));
         $matcher = new CveMatcher($nvd);
 
-        $first = $matcher->vulnerabilities('o', 'cisco', 'ios', '15.1');
+        $first = $matcher->vulnerabilities('o', 'fortinet', 'fortios', '7.4.13');
         // A build suffix normalises to the same version, so it shares the cache entry.
-        $second = $matcher->vulnerabilities('o', 'cisco', 'ios', '15.1(4)M');
+        $second = $matcher->vulnerabilities('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)');
 
         $this->assertCount(1, $first);
         $this->assertSame($first, $second);
     }
 
-    public function testQueryKeyIgnoresBuildSuffix(): void
+    public function testQueryKeyIgnoresBuildSuffixButNotCiscoRelease(): void
     {
         $this->assertSame(
-            CveMatcher::queryKey('o', 'cisco', 'ios', '15.1'),
-            CveMatcher::queryKey('o', 'cisco', 'ios', '15.1(4)M'),
+            CveMatcher::queryKey('o', 'fortinet', 'fortios', '7.4.13'),
+            CveMatcher::queryKey('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)'),
         );
         $this->assertNotSame(
-            CveMatcher::queryKey('o', 'cisco', 'ios', '15.1'),
-            CveMatcher::queryKey('o', 'cisco', 'ios', '15.2'),
+            CveMatcher::queryKey('o', 'cisco', 'ios', '15.2(4)E10'),
+            CveMatcher::queryKey('o', 'cisco', 'ios', '15.2(7)E2'),
         );
+    }
+
+    public function testQueriesNvdByCpeNameForVulnerableCves(): void
+    {
+        $nvd = Mockery::mock(NvdApi::class);
+        $nvd->shouldReceive('cves')->once()
+            ->with(Mockery::subset(['cpeName' => 'cpe:2.3:o:fortinet:fortios:7.4.13:*:*:*:*:*:*:*', 'isVulnerable' => '']))
+            ->andReturn([]);
+        // Cisco names the release in the CPE version field, parentheses escaped.
+        $nvd->shouldReceive('cves')->once()
+            ->with(Mockery::subset(['cpeName' => 'cpe:2.3:o:cisco:nx-os:7.0\\(3\\)i7\\(8\\):*:*:*:*:*:*:*', 'isVulnerable' => '']))
+            ->andReturn([]);
+        $matcher = new CveMatcher($nvd);
+
+        $this->assertSame([], $matcher->vulnerabilities('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)'));
+        $this->assertSame([], $matcher->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
     }
 
     public function testExactUpdateMatchDistinguishesJunosServiceReleases(): void
@@ -231,17 +246,6 @@ final class CveMatcherTest extends TestCase
         $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
         $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(9)'));
         $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(10)'));
-    }
-
-    public function testDifferentNxOsBuildsShareOneNvdQuery(): void
-    {
-        $nvd = Mockery::mock(NvdApi::class);
-        // Same major.minor, different builds: one NVD request, filtered per build.
-        $nvd->shouldReceive('cves')->once()->andReturn($this->response([], 9.8, criteriaVersion: '7.0\(3\)i7\(8\)', vendor: 'cisco', product: 'nx-os'));
-        $matcher = new CveMatcher($nvd);
-
-        $this->assertCount(1, $matcher->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
-        $this->assertCount(0, $matcher->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(9)'));
     }
 
     public function testDifferentServiceReleasesShareOneNvdQuery(): void
