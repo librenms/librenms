@@ -48,9 +48,6 @@ class ArrisC4 extends OS implements OSDiscovery
             case '.1.3.6.1.4.1.4998.2.2':
                 $device->hardware = 'C4c';
                 break;
-            case '.1.3.6.1.4.1.4115.1.9.1':
-                $device->hardware = 'E6000';
-                break;
         }
     }
 }
