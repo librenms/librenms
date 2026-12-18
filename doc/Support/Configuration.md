@@ -253,6 +253,7 @@ SNMPWALK_PATH=/usr/local/bin/snmpwalk-custom
 | fping         | `FPING_PATH`         |
 | ipmitool      | `IPMITOOL_PATH`      |
 | nfdump        | `NFDUMP_PATH`        |
+| ping          | `PING_PATH`          |
 | rrdtool       | `RRDTOOL_PATH`       |
 | sendmail      | `SENDMAIL_PATH`      |
 | snmpbulkwalk  | `SNMPBULKWALK_PATH`  |
@@ -750,19 +751,44 @@ are tried. Select them in the web interface, or give the secret ids:
 
 ## MTU Settings
 
-LibreNMS can test for MTU problems. The test works only on devices with
-pings enabled. The setting below enables the MTU check:
+The `mtu` poller module tests whether packets of a given size reach the
+device with `ping`. It runs only on devices that answer ping. A failed test sets
+`devices.mtu_status` to 0, which the "Device MTU issues" alert rule uses.
+Set the packet size, headers included, to enable the test:
 
 !!! setting "poller/mtu"
     ```bash
     lnms config:set mtu_options.bytes 1500
     ```
 
-To disable the MTU test, set the packet size to null (the default).
+To disable the MTU test, set the packet size to null (the default), or
+disable the `mtu` poller module.
 
-The MTU check does not test whether the packets cross the network
-without fragmentation. It tests two-way communication. The packets can
-still need fragmentation at any point on the path.
+The fragmentation setting chooses how packets that are too large for a
+link on the path are handled:
+
+- System Default: the system setting decides.
+- Allow with PMTU: routers report the path MTU and the poller fragments
+  the packets.
+- Allow: routers on the path may fragment the packets.
+- Not Allowed: packets are never fragmented.
+
+!!! setting "poller/mtu"
+    ```bash
+    lnms config:set mtu_options.fragmentation deny
+    ```
+
+Allow and Allow with PMTU test two-way communication with packets of
+that size, even when fragmentation is needed. They find layer 2 links
+that drop large packets. Not Allowed tests that packets of that size
+cross the whole path without fragmentation.
+
+If Allow with PMTU gives intermittent false alerts, a router on the
+path may rate limit its "fragmentation needed" messages. Use Allow
+instead.
+
+On BSD, `ping` can only set Not Allowed, the other options use the
+system setting.
 
 ## Auto discovery settings
 

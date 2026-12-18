@@ -1564,6 +1564,10 @@ return [
                 'description' => 'MTU test packet size',
                 'help' => 'Size of packets for MTU test in bytes (blank to disable MTU tests)',
             ],
+            'fragmentation' => [
+                'description' => 'MTU test fragmentation',
+                'help' => 'How the MTU test handles packets that need fragmentation. See the Configuration documentation.',
+            ],
         ],
         'mydomain' => [
             'description' => 'Primary Domain',
@@ -1863,6 +1867,9 @@ return [
             ],
             'availability' => [
                 'description' => 'Availability',
+            ],
+            'mtu' => [
+                'description' => 'MTU',
             ],
             'entity-physical' => [
                 'description' => 'Entity Physical',
