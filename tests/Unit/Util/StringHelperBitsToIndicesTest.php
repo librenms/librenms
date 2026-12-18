@@ -235,4 +235,10 @@ final class StringHelperBitsToIndicesTest extends TestCase
             'zero_byte_in_middle' => ['ff00ff', array_merge(range(1, 8), range(17, 24))],
         ];
     }
+
+    public function testOffsetIsAddedToEachIndex(): void
+    {
+        $this->assertSame([5001, 5004, 5005, 5007], StringHelpers::bitsToIndices('9a00', 5000));
+        $this->assertSame([5001, 5002, 5003], StringHelpers::bitsToIndices('1,2,3', 5000));
+    }
 }

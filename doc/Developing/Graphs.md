@@ -204,7 +204,7 @@ Set these named arguments on `SeriesStyle` to control an individual series:
 | `role: SeriesRole::In` | Says what the series shows, which sets its colors. Otherwise, uses the graph palette. |
 | `fill: true` | Fills the area beneath a line. |
 | `stacked: true` | Draws an area above the preceding stacked series. |
-| `invert: true` | Draws below zero, unless `webui.graph_stacked` is enabled. |
+| `invert: true` | Draws below zero, unless `graphs.split_axis` is disabled. |
 | `drawScale: 0.5` | Scales only the drawing; legend values retain the series value. |
 | `stackAverage: true` | Divides the drawing by the number of drawn series with this set, so a stack of percentages shows their average. |
 | `maxFill: true` | Fills the area below the highest value of each interval, behind the other fills. |
@@ -221,8 +221,8 @@ capacity, and the renderer picks colors that suit the light or dark site style.
 Drawn series that share a role get different shades, so stacked ports each get
 their own color. Stacked `In` and `Out` series take their shades from the
 `graph_colours.greens` and `graph_colours.purples` palettes, so a site that
-changes those palettes changes these graphs too. When `webui.graph_stacked`
-draws inverted series above the axis, the renderer makes areas and fills
+changes those palettes changes these graphs too. When `graphs.split_axis`
+is disabled and inverted series are drawn above the axis, the renderer makes areas and fills
 translucent so the series behind them stay visible.
 
 To convert the values themselves, use `scale` on `DataSeries`. For example,

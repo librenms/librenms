@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use Illuminate\Http\Client\ConnectionException;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
 use LibreNMS\Util\Graph;
@@ -38,6 +39,23 @@ class Telegram extends Transport
     private array $message = [];
 
     public function deliverAlert(array $alert_data): bool
+    {
+        try {
+            return $this->sendAlert($alert_data);
+        } catch (ConnectionException $connectionException) {
+            // The client exception quotes the request URL, and the bot token is part of that URL.
+            throw new AlertTransportDeliveryException(
+                $alert_data,
+                0,
+                str_replace((string) $this->config['telegram-token'], '<redacted>', $connectionException->getMessage())
+            );
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
+    private function sendAlert(array $alert_data): bool
     {
         $url_send_message = self::BASE_URL . "{$this->config['telegram-token']}/sendMessage";
         $url_send_photo = self::BASE_URL . "{$this->config['telegram-token']}/sendPhoto";

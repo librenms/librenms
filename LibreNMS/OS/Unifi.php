@@ -209,7 +209,7 @@ class Unifi extends OS implements
      */
     public function pollWirelessCcq(array $sensors): array
     {
-        if (empty($sensors)) {
+        if ($sensors === []) {
             return [];
         }
 

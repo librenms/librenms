@@ -14,7 +14,7 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesReaderTest extends TestCase
+final class RrdSeriesReaderTest extends TestCase
 {
     private MetricIdentity $metric;
     private MetricIdentity $missing;

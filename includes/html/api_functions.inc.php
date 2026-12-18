@@ -1756,7 +1756,7 @@ function add_edit_rule(Request $request): JsonResponse
     $tmp_devices = (array) ($data['devices'] ?? []);
     $groups = (array) ($data['groups'] ?? []);
     $locations = (array) ($data['locations'] ?? []);
-    if (empty($tmp_devices) && ! isset($rule_id)) {
+    if ($tmp_devices === [] && ! isset($rule_id)) {
         return api_error(400, 'Missing the devices or global device (-1)');
     }
 
@@ -2245,10 +2245,10 @@ function list_bills(Request $request): JsonResponse
     $param = [];
     $sql = '';
 
-    if (! empty($bill_custid)) {
+    if ($bill_custid !== null && $bill_custid !== '') {
         $sql .= '`bill_custid` = ?';
         $param[] = $bill_custid;
-    } elseif (! empty($bill_ref)) {
+    } elseif ($bill_ref !== null && $bill_ref !== '') {
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {
