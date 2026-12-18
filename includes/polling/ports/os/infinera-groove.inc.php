@@ -24,9 +24,11 @@
  * @author     Nick Hilliard <nick@foobar.org>
  */
 
+use LibreNMS\OS\InfineraGroove;
+
 // Groove has no IF-MIB: the client ports come from the per-speed tables,
 // see LibreNMS\OS\InfineraGroove::getClientPorts()
-if ($os instanceof \LibreNMS\OS\InfineraGroove) {
+if ($os instanceof InfineraGroove) {
     foreach ($os->getClientPorts(withStatistics: true) as $ifIndex => $port) {
         $port_stats[$ifIndex] = array_merge($port_stats[$ifIndex] ?? [], $port);
     }
