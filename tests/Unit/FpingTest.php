@@ -213,12 +213,12 @@ OUT;
         $this->assertNotContains('-6', $capturedCommands[0]);
 
         // IPv4 -> includes -4
-        app()->make(Fping::class)->ping('192.168.1.3', \LibreNMS\Enum\AddressFamily::IPv4);
+        app()->make(Fping::class)->ping('192.168.1.3', AddressFamily::IPv4);
         $this->assertContains('-4', $capturedCommands[1]);
         $this->assertNotContains('-6', $capturedCommands[1]);
 
         // IPv6 -> includes -6
-        app()->make(Fping::class)->ping('2001:db8::1', \LibreNMS\Enum\AddressFamily::IPv6);
+        app()->make(Fping::class)->ping('2001:db8::1', AddressFamily::IPv6);
         $this->assertContains('-6', $capturedCommands[2]);
         $this->assertNotContains('-4', $capturedCommands[2]);
     }
@@ -243,14 +243,17 @@ OUT;
         $this->assertNotContains('-6', $capturedCommands[0]);
 
         // IPv4 -> includes -4
-        app()->make(Fping::class)->testMtu('192.168.1.3', 1500, \LibreNMS\Enum\AddressFamily::IPv4);
+        app()->make(Fping::class)->testMtu('192.168.1.3', 1500, AddressFamily::IPv4);
         $this->assertContains('-4', $capturedCommands[1]);
 
         // IPv6 -> includes -6
-        app()->make(Fping::class)->testMtu('2001:db8::1', 1500, \LibreNMS\Enum\AddressFamily::IPv6);
+        app()->make(Fping::class)->testMtu('2001:db8::1', 1500, AddressFamily::IPv6);
         $this->assertContains('-6', $capturedCommands[2]);
     }
 
+    /**
+     * @return array<string, array<int, bool>>
+     */
     public static function fping6Configurations(): array
     {
         return [
