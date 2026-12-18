@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
+use LibreNMS\Interfaces\OspfContext;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
@@ -82,12 +83,22 @@ class Ospf implements Module
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         foreach ($os->getDevice()->getVrfContexts() as $context_name) {
+            $snmp_contexts = $context_name === '' && $os instanceof OspfContext ? $os->getOspfContexts() : [$context_name];
+
             ModuleModelObserver::observe(OspfInstance::class, 'Processes');
 
             // Pull data from device
-            $ospf_instances_poll = SnmpQuery::context($context_name)
-                ->enumStrings()
-                ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+            $snmp_context = $context_name;
+            $ospf_instances_poll = [];
+            foreach ($snmp_contexts as $snmp_context) {
+                $ospf_instances_poll = SnmpQuery::context($snmp_context)
+                    ->enumStrings()
+                    ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+
+                if (! empty($ospf_instances_poll)) {
+                    break;
+                }
+            }
 
             $ospf_instances = new Collection();
             foreach ($ospf_instances_poll as $ospf_instance_id => $ospf_entry) {
@@ -140,7 +151,7 @@ class Ospf implements Module
             ModuleModelObserver::observe(OspfArea::class, 'Areas');
 
             // Pull data from device
-            $ospf_areas = SnmpQuery::context($context_name)
+            $ospf_areas = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfAreaTable')
                 ->mapTable(fn ($ospf_area, $ospf_area_id) => OspfArea::updateOrCreate([
@@ -160,7 +171,7 @@ class Ospf implements Module
             ModuleModelObserver::observe(OspfPort::class, 'Ports');
 
             // Pull data from device
-            $ospf_ports = SnmpQuery::context($context_name)
+            $ospf_ports = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfIfTable')
                 ->mapTable(function ($ospf_port, $ip, $ifIndex) use ($context_name, $os) {
@@ -188,7 +199,7 @@ class Ospf implements Module
             ModuleModelObserver::observe(OspfNbr::class, 'Neighbours');
 
             // Pull data from device
-            $ospf_neighbours = SnmpQuery::context($context_name)
+            $ospf_neighbours = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfNbrTable')
                 ->mapTable(function ($ospf_nbr, $ip, $ifIndex) use ($context_name, $os) {
@@ -214,7 +225,7 @@ class Ospf implements Module
 
             // Pull data from device
             $ospf_ports_by_ip = $ospf_ports->keyBy('ospfIfIpAddress');
-            $ospf_tos_metrics = SnmpQuery::context($context_name)
+            $ospf_tos_metrics = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfIfMetricTable')
                 ->mapTable(function ($ospf_tos, $ip) use ($ospf_ports_by_ip) {
