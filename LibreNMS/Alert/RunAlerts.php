@@ -635,9 +635,9 @@ class RunAlerts
                     }
                     $updet = true;
                     $noacc = true;
-                    if (! empty($dueSegments)) {
+                    if ($dueSegments !== []) {
                         $dueTransports = AlertUtil::segmentTransports($dueSegments);
-                        $noiss = empty($dueTransports);
+                        $noiss = $dueTransports === [];
                     } else {
                         $noiss = true;
                     }
@@ -691,7 +691,7 @@ class RunAlerts
                     ->update(['info' => $info]);
             }
 
-            if (! empty($dueTransports) && empty($alert['details']['op_sent'])) {
+            if ($dueTransports !== [] && empty($alert['details']['op_sent'])) {
                 if ($maintenance_status == MaintenanceStatus::MuteAlerts || $maintenance_status == MaintenanceStatus::SkipAlerts) {
                     if ((int) $alert['alerted'] === 0) {
                         $alert['details']['op_missed'] = array_values(array_unique([...$alert['details']['op_missed'] ?? [], ...$dueSegments]));
@@ -729,7 +729,7 @@ class RunAlerts
                     $issue['state'] = AlertState::ACTIVE;
                 }
                 dbUpdate(['alerted' => $alert['state']], 'alerts', 'rule_id = ? AND device_id = ?', [$alert['rule_id'], $alert['device_id']]);
-                $this->issueAlert($issue, ! empty($dueTransports) ? $dueTransports : null);
+                $this->issueAlert($issue, $dueTransports !== [] ? $dueTransports : null);
             }
 
             // Recovered faults are dispatched inside issueAlert() for BETTER/CHANGED/ACK.

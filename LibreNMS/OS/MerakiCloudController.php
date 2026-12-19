@@ -65,7 +65,7 @@ class MerakiCloudController extends OS implements
             );
         }
 
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 
@@ -102,7 +102,7 @@ class MerakiCloudController extends OS implements
             $online += $this->isOnline($status) ? 1 : 0;
         }
 
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 

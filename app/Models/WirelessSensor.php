@@ -150,7 +150,7 @@ class WirelessSensor extends SensorModel implements HasSyncProtectedAttributes, 
 
     public function fillValue(array $values): self
     {
-        if (empty($values)) {
+        if ($values === []) {
             $this->sensor_current = null;
 
             return $this;

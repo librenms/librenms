@@ -61,7 +61,7 @@ readonly class UpdateLegacySnmpFields
     public function execute(Device $device, array $fields, User $user): void
     {
         $fields = $this->validated(Arr::only($fields, self::FIELDS));
-        if (empty($fields)) {
+        if ($fields === []) {
             return;
         }
 

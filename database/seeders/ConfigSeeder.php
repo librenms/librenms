@@ -54,7 +54,7 @@ class ConfigSeeder extends Seeder
             return glob("$dir/*.y*ml");  // both .yml and .yaml extensions
         }, $this->directories));
 
-        if (empty($files)) {
+        if ($files === []) {
             return; // nothing to do
         }
 

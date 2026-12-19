@@ -21,7 +21,7 @@ class PatchList extends LnmsCommand
     {
         $patches = $manager->all();
 
-        if (empty($patches)) {
+        if ($patches === []) {
             $this->info(trans('commands.patch:remove.none'));
 
             return 0;

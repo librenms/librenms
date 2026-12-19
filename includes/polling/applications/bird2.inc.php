@@ -116,7 +116,7 @@ foreach ($protocolSegments as $protocolSegment) {
 // ---
 $deviceObj = DeviceCache::getPrimary();
 
-if (empty($protocolsData)) {
+if ($protocolsData === []) {
     echo PHP_EOL . $name . ': No BGP Peers found' . PHP_EOL;
     $deviceObj->bgpLocalAs = null;
     $deviceObj->save();

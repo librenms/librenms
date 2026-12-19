@@ -62,7 +62,7 @@ foreach ($modules as $module_index => $module) {
         }
     }
 
-    if (empty($cdef)) {
+    if ($cdef === []) {
         //remove the module so we don't print it in the legend
         unset($modules[$module_index]);
     } else {

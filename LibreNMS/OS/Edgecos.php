@@ -49,7 +49,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         $mib = $this->findMib();
         $data = snmp_get_multi_oid($this->getDeviceArray(), ['memoryTotal.0', 'memoryFreed.0', 'memoryAllocated.0'], '-OUQs', $mib);
 
-        if (empty($data)) {
+        if ($data === []) {
             return new Collection();
         }
 

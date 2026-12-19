@@ -124,7 +124,7 @@ class Discord extends Transport
     {
         $ini_fileds = $this->parseUserOptions($this->config['options'] ?? '');
 
-        if (! empty($ini_fileds)) {
+        if ($ini_fileds !== []) {
             $this->discord_message = array_merge($this->discord_message, $ini_fileds);
         }
 

@@ -129,7 +129,7 @@ class Updates extends BaseValidation
         $modifiedcmd = 'git -C ' . escapeshellarg($validator->getBaseDir()) . ' diff --name-only --exit-code';
         $validator->execAsUser($modifiedcmd, $cmdoutput, $code);
         $cmdoutput = array_values(array_diff($cmdoutput ?? [], $patchedFiles));
-        if ($code !== 0 && ! empty($cmdoutput)) {
+        if ($code !== 0 && $cmdoutput !== []) {
             // Check so it's not only plugins that "pests" the diff
             if ($cmdoutput !== ['composer.json', 'composer.lock'] || ! ComposerHelper::getPlugins()) {
                 $result = ValidationResult::warn(
