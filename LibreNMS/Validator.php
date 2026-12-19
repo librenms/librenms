@@ -118,7 +118,7 @@ class Validator
     {
         $results = $this->getResults($validation_group);
 
-        return array_reduce($results, fn ($compound, ValidationResult $result) => min($compound, $result->getStatus()), ValidationResult::SUCCESS);
+        return array_reduce($results, fn ($compound, ValidationResult $result): int => min($compound, $result->getStatus()), ValidationResult::SUCCESS);
     }
 
     /**
@@ -126,7 +126,7 @@ class Validator
      */
     public function getStatus(): int
     {
-        return array_reduce($this->results, function ($compound, array $results) {
+        return array_reduce($this->results, function (int $compound, array $results) {
             foreach ($results as $result) {
                 $compound = min($compound, $result->getStatus());
             }

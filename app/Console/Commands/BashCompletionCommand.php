@@ -212,7 +212,7 @@ class BashCompletionCommand extends Command
 
     private function getPreviousOptions(array $words): mixed
     {
-        return array_reduce($words, function ($result, $word) {
+        return array_reduce($words, function (array $result, $word): array {
             if (Str::startsWith($word, '-')) {
                 $split = explode('=', $word, 2); // users may use equals for values
                 $result[] = reset($split);
