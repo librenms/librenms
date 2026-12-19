@@ -3,7 +3,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Wavence extends Generic
@@ -16,7 +16,7 @@ class Wavence extends Generic
         $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
         foreach ($rows as $index => &$row) {
             if ($ports->get($index)?->ifType === 'ethernetCsmacd') {
-                $row = IfMibRow::map($counters[$index] ?? [], $map) + $row;
+                $row = IfMibParser::map($counters[$index] ?? [], $map) + $row;
             }
         }
 

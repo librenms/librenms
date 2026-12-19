@@ -5,7 +5,7 @@ namespace LibreNMS\OS;
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
 use LibreNMS\OS;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class CienaSds extends OS
@@ -219,7 +219,7 @@ class CienaSds extends OS
         foreach ($statistics as $index => $values) {
             $ifIndex = (int) $index - 900000;
             if (ctype_digit((string) $index) && isset($rows[$ifIndex])) {
-                $rows[$ifIndex] = IfMibRow::map($values, [
+                $rows[$ifIndex] = IfMibParser::map($values, [
                     'ifHCInOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBytes',
                     'ifHCInUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxPkts',
                     'ifHCInMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxMcastPkts',

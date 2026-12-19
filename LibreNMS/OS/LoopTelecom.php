@@ -3,7 +3,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
@@ -42,7 +42,7 @@ class LoopTelecom extends Generic
                     3, 5, 7 => 'halfDuplex',
                     default => null,
                 },
-            ] + array_map(abs(...), IfMibRow::map($traffic[$values['L-AM3440-A-Private::ethernetStatusName']] ?? [], [
+            ] + array_map(abs(...), IfMibParser::map($traffic[$values['L-AM3440-A-Private::ethernetStatusName']] ?? [], [
                 'ifInOctets' => 'L-AM3440-A-Private::ethernetRxGoodPkt',
                 'ifOutOctets' => 'L-AM3440-A-Private::ethernetTxGoodPkt',
                 'ifInErrors' => 'L-AM3440-A-Private::ethernetRxBadCount',

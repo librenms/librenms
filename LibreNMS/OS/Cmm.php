@@ -2,7 +2,7 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Cmm extends Generic
@@ -15,7 +15,7 @@ class Cmm extends Generic
                 continue;
             }
             $name = 'CMM Port ' . $values['CMM3-MIB::portNumber'];
-            $rows[$index] = ($rows[$index] ?? []) + IfMibRow::map($values, [
+            $rows[$index] = ($rows[$index] ?? []) + IfMibParser::map($values, [
                 'ifInOctets' => 'CMM3-MIB::rxOctets',
                 'ifOutOctets' => 'CMM3-MIB::txOctets',
                 'ifInUcastPkts' => 'CMM3-MIB::rxUnicastPkts',

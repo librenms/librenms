@@ -3,7 +3,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class ExalinkFusion extends Generic
@@ -29,7 +29,7 @@ class ExalinkFusion extends Generic
                     'ifType' => 'ethernetCsmacd',
                     'ifOperStatus' => ($values['EXALINK-FUSION-MIB::fusionPortHasSignal'] ?? '') === 'true' ? 'up' : 'down',
                     'ifAdminStatus' => ($values['EXALINK-FUSION-MIB::fusionPortEnabled'] ?? '') === 'true' ? 'up' : 'down',
-                ] + IfMibRow::map($values, [
+                ] + IfMibParser::map($values, [
                     'ifAlias' => 'EXALINK-FUSION-MIB::fusionPortAlias',
                     'ifHighSpeed' => 'EXALINK-FUSION-MIB::fusionPortSpeed',
                     'ifHCInOctets' => 'EXALINK-FUSION-MIB::fusionPortRXBytes',

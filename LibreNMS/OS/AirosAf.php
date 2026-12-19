@@ -34,7 +34,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class AirosAf extends OS implements
@@ -132,7 +132,7 @@ class AirosAf extends OS implements
         if (isset($radio['UBNT-AirFIBER-MIB::rxOctetsOK'])) {
             foreach ($rows as &$row) {
                 if (($row['ifDescr'] ?? '') === 'eth0') {
-                    $row = ['ifOperStatus' => 'up'] + IfMibRow::map($radio, [
+                    $row = ['ifOperStatus' => 'up'] + IfMibParser::map($radio, [
                         'ifHCInOctets' => 'UBNT-AirFIBER-MIB::rxOctetsOK',
                         'ifHCOutOctets' => 'UBNT-AirFIBER-MIB::txOctetsOK',
                         'ifInErrors' => 'UBNT-AirFIBER-MIB::rxErroredFrames',

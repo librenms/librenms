@@ -28,7 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Edgeosolt extends \LibreNMS\OS
@@ -56,7 +56,7 @@ class Edgeosolt extends \LibreNMS\OS
         $columns = ['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName'];
         $rows = [];
         foreach (SnmpQuery::walk($columns)->throwIfFailed()->valuesByIndex() as $index => $values) {
-            $rows[1000 + (int) $index] = IfMibRow::map($values, [
+            $rows[1000 + (int) $index] = IfMibParser::map($values, [
                 'ifName' => 'UBNT-UFIBER-MIB::ubntSfpName',
                 'ifDescr' => 'UBNT-UFIBER-MIB::ubntSfpName',
                 'ifInOctets' => 'UBNT-UFIBER-MIB::ubntSfpRxBytes',

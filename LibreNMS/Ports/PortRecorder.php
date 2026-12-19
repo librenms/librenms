@@ -16,20 +16,20 @@ use LibreNMS\RRD\RrdDefinition;
 /**
  * Records what a poll measured: the link of each port, its counters with their rates and the time series.
  */
-final readonly class PortMeasurement
+final readonly class PortRecorder
 {
     // These counters live on ports, the others on ports_statistics.
-    private const array BASE = ['ifInOctets', 'ifOutOctets', 'ifInErrors', 'ifOutErrors', 'ifInUcastPkts', 'ifOutUcastPkts'];
+    private const array BASE_COUNTERS = ['ifInOctets', 'ifOutOctets', 'ifInErrors', 'ifOutErrors', 'ifInUcastPkts', 'ifOutUcastPkts'];
 
-    private RrdDefinition $definition;
+    private RrdDefinition $rrdDefinition;
 
     public function __construct(
         private Device $device,
         private DataStorageInterface $datastore,
     ) {
-        $this->definition = RrdDefinition::make();
+        $this->rrdDefinition = RrdDefinition::make();
         foreach (PortSample::COUNTERS as $field) {
-            $this->definition->addDataset(strtoupper(substr($field, 2)), 'DERIVE', 0, 12500000000);
+            $this->rrdDefinition->addDataset(strtoupper(substr($field, 2)), 'DERIVE', 0, 12500000000);
         }
     }
 
@@ -147,7 +147,7 @@ final readonly class PortMeasurement
                 $field . '_delta' => $delta,
                 $field . '_rate' => $delta === null ? null : round((float) $delta / $period),
             ];
-            if (in_array($field, self::BASE, true)) {
+            if (in_array($field, self::BASE_COUNTERS, true)) {
                 $base += $values;
             } else {
                 $extended += $values;
@@ -167,7 +167,7 @@ final readonly class PortMeasurement
         foreach (PortSample::COUNTERS as $field) {
             $fields[strtoupper(substr($field, 2))] = $counters[$field];
         }
-        foreach (self::BASE as $field) {
+        foreach (self::BASE_COUNTERS as $field) {
             $fields[$field . '_rate'] = $counters[$field . '_rate'];
         }
         foreach (['In', 'Out'] as $direction) {
@@ -176,7 +176,7 @@ final readonly class PortMeasurement
         }
 
         $this->datastore->put($this->device, 'ports', $port->only(['ifName', 'ifAlias', 'ifIndex', 'port_descr_type']) + [
-            'rrd_name' => Rrd::portName($port->port_id), 'rrd_def' => $this->definition,
+            'rrd_name' => Rrd::portName($port->port_id), 'rrd_def' => $this->rrdDefinition,
         ], $fields);
 
         if ($drops !== []) {

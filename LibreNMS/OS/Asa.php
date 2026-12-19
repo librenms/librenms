@@ -27,7 +27,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Asa extends Shared\Cisco
@@ -63,6 +63,6 @@ class Asa extends Shared\Cisco
 
     protected function discoverPortData(): array
     {
-        return IfMibRow::fromResponse(SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex());
+        return IfMibParser::fromResponse(SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex());
     }
 }

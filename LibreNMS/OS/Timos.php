@@ -65,7 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1475,7 +1475,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 continue;
             }
             $index = (int) substr($key, 2);
-            $vrf = IfMibRow::map($values, $map);
+            $vrf = IfMibParser::map($values, $map);
             if (empty($vrf['ifDescr'])) {
                 $vrf['ifDescr'] = $vrf['ifName'] ?? '';
             }

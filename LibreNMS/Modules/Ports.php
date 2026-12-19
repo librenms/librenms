@@ -47,7 +47,7 @@ use LibreNMS\OS;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\Ports\PortMatcher;
-use LibreNMS\Ports\PortMeasurement;
+use LibreNMS\Ports\PortRecorder;
 use LibreNMS\Ports\PortSample;
 use LibreNMS\RRD\PortRrd;
 use LibreNMS\Traits\RequiresPollingMethod;
@@ -113,7 +113,7 @@ class Ports implements Module
         foreach ($samples as $index => $sample) {
             $sample->ifSpeed = $this->portSpeed($device, $ports[$index]->ifName ?? '', $sample->ifSpeed);
         }
-        foreach (new PortMeasurement($device, $datastore)->record($ports, $samples, $time) as $port) {
+        foreach (new PortRecorder($device, $datastore)->record($ports, $samples, $time) as $port) {
             $this->tunePortRrd($device, $port);
         }
     }

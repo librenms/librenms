@@ -74,7 +74,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -1800,7 +1800,7 @@ class Cisco extends OS implements
             if (isset($values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
                 $row['ifVlan'] = $values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
             }
-            $row = IfMibRow::map($values, [
+            $row = IfMibParser::map($values, [
                 'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
                 'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
                 'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',

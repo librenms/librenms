@@ -2,7 +2,7 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class MxNos extends Generic
@@ -11,7 +11,7 @@ class MxNos extends Generic
     {
         $moxa = SnmpQuery::walk(['MOXA-TCST-MIB::tcstStatGroupTable', 'MOXA-PORT-MIB::portConfigDescription'])->throwIfFailed()->valuesByIndex();
         foreach ($moxa as $index => $values) {
-            $vendor = IfMibRow::map($values, [
+            $vendor = IfMibParser::map($values, [
                 'ifInOctets' => 'MOXA-TCST-MIB::tcstStatRxTotalOctets',
                 'ifInUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxUnicastPackets',
                 'ifInNUcastPkts' => 'MOXA-TCST-MIB::tcstStatRxNonUnicastPackets',
@@ -29,7 +29,7 @@ class MxNos extends Generic
                 'ifAlias' => 'MOXA-PORT-MIB::portConfigDescription',
             ]);
             // Prefer TCST when reported. Some MX-NOS interfaces expose frozen IF-MIB counters.
-            foreach (array_intersect_key(IfMibRow::HIGH_CAPACITY_COUNTERS, $vendor) as $highCapacity) {
+            foreach (array_intersect_key(IfMibParser::HIGH_CAPACITY_COUNTERS, $vendor) as $highCapacity) {
                 unset($rows[$index][$highCapacity]);
             }
             $rows[$index] = $vendor + ($rows[$index] ?? []);

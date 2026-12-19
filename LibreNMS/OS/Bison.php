@@ -3,7 +3,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Bison extends Generic
@@ -18,7 +18,7 @@ class Bison extends Generic
         $columns = ['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort', 'BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts'];
         $rows = [];
         foreach (SnmpQuery::walk($columns)->throwIfFailed()->valuesByIndex() as $index => $values) {
-            $rows[1000 + (int) $index] = IfMibRow::map($values, [
+            $rows[1000 + (int) $index] = IfMibParser::map($values, [
                 'ifDescr' => 'BISON-ROUTER-MIB::vifName',
                 'ifName' => 'BISON-ROUTER-MIB::vifPort',
                 'ifInOctets' => 'BISON-ROUTER-MIB::vifRxOctets',

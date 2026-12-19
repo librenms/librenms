@@ -27,7 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class InfineraGroove extends \LibreNMS\OS
@@ -78,7 +78,7 @@ class InfineraGroove extends \LibreNMS\OS
                     $name = (str_starts_with($type, 'eth') ? $speed . 'gbe' : $type) . "-$indexes[0]/$indexes[1]/$indexes[3]";
                     $name .= $speed < 40 ? '.' . $indexes[4] : '';
                     $rows[(int) vsprintf('%03d%03d%03d%03d%03d', $indexes)] = ['ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
-                        + IfMibRow::map($values, $map);
+                        + IfMibParser::map($values, $map);
                 });
         }
 

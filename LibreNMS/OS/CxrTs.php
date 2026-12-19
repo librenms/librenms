@@ -2,7 +2,7 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class CxrTs extends Generic
@@ -29,7 +29,7 @@ class CxrTs extends Generic
                 'ifOperStatus' => 'up',
                 'ifAdminStatus' => 'up',
                 'ifSpeed' => preg_replace('/[^0-9.]/', '', $values['CXR-TS-MIB::baudRate'] ?? ''),
-            ] + IfMibRow::map($values, ['ifInOctets' => 'CXR-TS-MIB::bytesReceiveFromV24', 'ifOutOctets' => 'CXR-TS-MIB::bytesSendToV24']);
+            ] + IfMibParser::map($values, ['ifInOctets' => 'CXR-TS-MIB::bytesReceiveFromV24', 'ifOutOctets' => 'CXR-TS-MIB::bytesSendToV24']);
         }
 
         return $rows;

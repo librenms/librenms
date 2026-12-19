@@ -35,7 +35,7 @@ use LibreNMS\OS\MxNos;
 use LibreNMS\OS\NokiaIsam;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Ports\PortSample;
 use LibreNMS\RRD\PortRrd;
 use LibreNMS\Tests\InMemoryDbTestCase;
@@ -976,7 +976,7 @@ final class PortsTest extends InMemoryDbTestCase
      */
     private function ports(array $rows): Collection
     {
-        return collect($rows)->mapWithKeys(fn (array $row): array => [$row['ifIndex'] => IfMibRow::toPort($row['ifIndex'], $row)]);
+        return collect($rows)->mapWithKeys(fn (array $row): array => [$row['ifIndex'] => IfMibParser::toPort($row['ifIndex'], $row)]);
     }
 
     /**
@@ -985,7 +985,7 @@ final class PortsTest extends InMemoryDbTestCase
      */
     private function samples(array $rows): array
     {
-        return array_map(IfMibRow::toSample(...), array_column($rows, null, 'ifIndex'));
+        return array_map(IfMibParser::toSample(...), array_column($rows, null, 'ifIndex'));
     }
 
     private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface

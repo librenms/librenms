@@ -11,7 +11,7 @@ use LibreNMS\Util\StringHelpers;
  * Builds ports and samples from rows keyed by IF-MIB column names, without the MIB prefix.
  * Vendor data joins a row under the IF-MIB name it stands for, or the name of the port attribute it sets.
  */
-final class IfMibRow
+final class IfMibParser
 {
     public const array HIGH_CAPACITY_COUNTERS = [
         'ifInOctets' => 'ifHCInOctets',
@@ -31,7 +31,7 @@ final class IfMibRow
         'pagpPartnerGroupIfIndex', 'pagpPartnerDeviceName', 'pagpEthcOperationMode', 'pagpDeviceId', 'pagpGroupIfIndex',
     ];
 
-    public const array IDENTITY = ['ifName', 'ifDescr', 'ifAlias'];
+    public const array NAME_COLUMNS = ['ifName', 'ifDescr', 'ifAlias'];
 
     /**
      * Key the rows of an IF-MIB response by ifIndex and column name.
@@ -83,7 +83,7 @@ final class IfMibRow
     public static function toPort(int $ifIndex, array $row): Port
     {
         $attributes = ['ifIndex' => $ifIndex] + array_intersect_key($row, array_flip(self::PORT_ATTRIBUTES));
-        foreach (self::IDENTITY as $field) {
+        foreach (self::NAME_COLUMNS as $field) {
             if (isset($row[$field])) {
                 $attributes[$field] = self::cleanName($row[$field]);
             }
@@ -111,7 +111,7 @@ final class IfMibRow
     public static function toSample(array $row): PortSample
     {
         $sample = new PortSample;
-        foreach (self::IDENTITY as $field) {
+        foreach (self::NAME_COLUMNS as $field) {
             if (isset($row[$field])) {
                 $sample->$field = self::cleanName($row[$field]);
             }

@@ -5,7 +5,7 @@ namespace LibreNMS\OS\Traits;
 use App\Facades\LibrenmsConfig;
 use App\Models\Port;
 use Illuminate\Support\Collection;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Ports\PortSample;
 use SnmpQuery;
 
@@ -22,7 +22,7 @@ trait IfMib
     public function discoverPorts(): Collection
     {
         return collect($this->modifyPortData($this->discoverPortData()))
-            ->map(fn (array $row, int $ifIndex): Port => IfMibRow::toPort($ifIndex, $row));
+            ->map(fn (array $row, int $ifIndex): Port => IfMibParser::toPort($ifIndex, $row));
     }
 
     /**
@@ -31,7 +31,7 @@ trait IfMib
      */
     public function pollPorts(Collection $ports): array
     {
-        return array_map(IfMibRow::toSample(...), $this->modifyPortData($this->pollPortData($ports)));
+        return array_map(IfMibParser::toSample(...), $this->modifyPortData($this->pollPortData($ports)));
     }
 
     /**
@@ -101,10 +101,10 @@ trait IfMib
         }
         $excluded = $this->excludedIfXColumns();
         $ifX = $excluded === [] ? ['ifXTable'] : array_diff(self::IF_X_COLUMNS, $excluded);
-        $rows = IfMibRow::fromResponse(array_replace_recursive($raw, $this->walkPortColumns($this->ifMibOids($ifX), $context)));
+        $rows = IfMibParser::fromResponse(array_replace_recursive($raw, $this->walkPortColumns($this->ifMibOids($ifX), $context)));
         // Polling reads the columns an interface reports, a 32-bit counter only where its 64-bit counter is missing or stuck at 0.
-        $metrics = array_filter(array_diff($this->portPollColumns(), IfMibRow::IDENTITY), function (string $field) use ($rows): bool {
-            $wide = IfMibRow::HIGH_CAPACITY_COUNTERS[$field] ?? null;
+        $metrics = array_filter(array_diff($this->portPollColumns(), IfMibParser::NAME_COLUMNS), function (string $field) use ($rows): bool {
+            $wide = IfMibParser::HIGH_CAPACITY_COUNTERS[$field] ?? null;
 
             return array_any($rows, fn (array $row): bool => isset($row[$field]) && (
                 $wide === null
@@ -148,13 +148,13 @@ trait IfMib
         $stored = $this->getDevice()->getAttrib($this->ifMibAttrib('columns', $context));
         $columns = $this->portPollColumns();
         if ($stored) {
-            $columns = array_values(array_intersect($columns, [...IfMibRow::IDENTITY, ...explode(',', $stored)]));
+            $columns = array_values(array_intersect($columns, [...IfMibParser::NAME_COLUMNS, ...explode(',', $stored)]));
         }
         $rows = $this->getDevice()->selectedPortPolling()->isEnabled()
             ? $this->pollSelectedPorts($ports, $columns, $context)
             : $this->fetchPorts($ports->keys()->all(), $columns, $context);
 
-        return IfMibRow::fromResponse($rows);
+        return IfMibParser::fromResponse($rows);
     }
 
     /**
@@ -175,9 +175,9 @@ trait IfMib
      */
     protected function portPollColumns(): array
     {
-        $columns = [...IfMibRow::IDENTITY, 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', 'ifHighSpeed', ...PortSample::COUNTERS];
+        $columns = [...IfMibParser::NAME_COLUMNS, 'ifOperStatus', 'ifAdminStatus', 'ifLastChange', 'ifSpeed', 'ifHighSpeed', ...PortSample::COUNTERS];
         if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
-            array_push($columns, ...array_values(IfMibRow::HIGH_CAPACITY_COUNTERS));
+            array_push($columns, ...array_values(IfMibParser::HIGH_CAPACITY_COUNTERS));
         }
 
         return array_values(array_diff($columns, $this->excludedIfXColumns()));
@@ -192,7 +192,7 @@ trait IfMib
      */
     private function fetchPorts(array $indexes, array $columns, string $context = ''): array
     {
-        $fallbacks = array_intersect_key(array_intersect(IfMibRow::HIGH_CAPACITY_COUNTERS, $columns), array_flip($columns));
+        $fallbacks = array_intersect_key(array_intersect(IfMibParser::HIGH_CAPACITY_COUNTERS, $columns), array_flip($columns));
         $rows = $this->fetchPortColumns($indexes, $this->ifMibOids(array_values(array_diff($columns, array_keys($fallbacks)))), $context);
         // A device may implement 64-bit counters on only some of its interfaces, or leave them at 0 while the 32-bit counter counts.
         $lacks = fn (int $index, string $hc): bool => ! self::isNonZeroCounter($rows[$index]["IF-MIB::$hc"] ?? null);
@@ -209,7 +209,7 @@ trait IfMib
      */
     private function pollSelectedPorts(Collection $selected, array $columns, string $context = ''): array
     {
-        $linkColumns = ['ifOperStatus', 'ifAdminStatus', ...array_intersect(['ifLastChange', ...IfMibRow::IDENTITY], $columns)];
+        $linkColumns = ['ifOperStatus', 'ifAdminStatus', ...array_intersect(['ifLastChange', ...IfMibParser::NAME_COLUMNS], $columns)];
         $rows = $this->fetchPortColumns($selected->keys()->all(), $this->ifMibOids($linkColumns), $context);
         $active = [];
         foreach ($selected as $index => $port) {

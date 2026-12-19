@@ -2,7 +2,7 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Procera extends Shared\Unix
@@ -32,7 +32,7 @@ class Procera extends Shared\Unix
                     default => 'fullDuplex',
                 },
                 'ifSpeed' => [0, 10000000, 10000000, 100000000, 100000000, 1000000000, 10000000000][$mode] ?? null,
-            ] + IfMibRow::map($values, [
+            ] + IfMibParser::map($values, [
                 'ifInOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxBytes',
                 'ifOutOctets' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalTxBytes',
                 'ifInUcastPkts' => 'PACKETLOGIC-CHANNEL-MIB::channelInternalRxPackets',

@@ -2,7 +2,7 @@
 
 namespace LibreNMS\OS;
 
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class MlosNsp extends Generic
@@ -33,7 +33,7 @@ class MlosNsp extends Generic
                 $index = $indexes[$name];
             }
             $index ??= $nextIndex++;
-            $rows[$index] = ($rows[$index] ?? []) + IfMibRow::map($values, [
+            $rows[$index] = ($rows[$index] ?? []) + IfMibParser::map($values, [
                 'ifInOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesRecv64',
                 'ifOutOctets' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalBytesSent64',
                 'ifInUcastPkts' => 'TRELLIX-SENSOR-PERF-MIB::intfPortTotalUnicastPktsRecv64',

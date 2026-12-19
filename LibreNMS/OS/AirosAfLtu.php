@@ -11,7 +11,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class AirosAfLtu extends OS implements
@@ -147,7 +147,7 @@ class AirosAfLtu extends OS implements
             $rows[$index] = [
                 'ifOperStatus' => $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down',
                 'ifHighSpeed' => 1000,
-            ] + IfMibRow::map($ethernet, [
+            ] + IfMibParser::map($ethernet, [
                 'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
             ]) + $row;
             break;

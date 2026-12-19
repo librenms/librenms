@@ -32,7 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
-use LibreNMS\Ports\IfMibRow;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Tachyon extends OS implements
@@ -272,7 +272,7 @@ class Tachyon extends OS implements
         SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
             ->mapTable(function (array $values, string ...$indexes) use (&$peers): void {
                 $status = ($values['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
-                $peers[1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT)] = IfMibRow::map($values, [
+                $peers[1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT)] = IfMibParser::map($values, [
                     'ifName' => 'TACHYON-MIB::wirelessPeerName',
                     'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
                     'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
