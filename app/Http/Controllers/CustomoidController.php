@@ -42,6 +42,7 @@ class CustomoidController extends Controller
             'customoid_limit_low' => $validated['limit_low'] ?? null,
             'customoid_limit_low_warn' => $validated['limit_low_warn'] ?? null,
             'customoid_alert' => ($validated['alerts'] ?? null) === 'on' ? 1 : 0,
+            'customoid_show_percentile' => $validated['show_percentile'] ?? false,
             'customoid_passed' => ($validated['passed'] ?? null) === 'on' ? 1 : 0,
             'user_func' => $validated['user_func'] ?? null,
         ]);
@@ -78,6 +79,7 @@ class CustomoidController extends Controller
             'limit_low' => $customoid->customoid_limit_low,
             'limit_low_warn' => $customoid->customoid_limit_low_warn,
             'alerts' => (bool) $customoid->customoid_alert,
+            'show_percentile' => (bool) $customoid->customoid_show_percentile,
             'cpassed' => (bool) $customoid->customoid_passed,
             'passed' => $customoid->customoid_passed ? 'on' : '',
             'user_func' => $customoid->user_func,
@@ -114,6 +116,7 @@ class CustomoidController extends Controller
             'customoid_limit_low' => $validated['limit_low'] ?? null,
             'customoid_limit_low_warn' => $validated['limit_low_warn'] ?? null,
             'customoid_alert' => ($validated['alerts'] ?? null) === 'on' ? 1 : 0,
+            'customoid_show_percentile' => $validated['show_percentile'] ?? $customoid->customoid_show_percentile,
             'customoid_passed' => ($validated['passed'] ?? null) === 'on' ? 1 : 0,
             'user_func' => $validated['user_func'] ?? null,
         ]);

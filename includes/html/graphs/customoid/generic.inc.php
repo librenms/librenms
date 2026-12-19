@@ -10,6 +10,14 @@ $unit_text = str_replace(['\\', ':'], '', (string) ($vars['unit'] ?? '')); // un
 
 $ds = 'oid_value';
 
+if (App\Data\Graphing\GraphOptions::showsPercentiles()) {
+    $showPercentile = $customoid->customoid_show_percentile
+        ?? $device->customoids()->where('customoid_descr', $subtype)->value('customoid_show_percentile');
+    if ($showPercentile) {
+        $percentile = (int) App\Facades\LibrenmsConfig::get('percentile_value', 95);
+    }
+}
+
 $colour_area = '9999cc';
 $colour_line = '0000cc';
 
