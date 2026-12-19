@@ -28,24 +28,29 @@ namespace LibreNMS\OS;
 
 use Illuminate\Database\Eloquent\Collection;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Hytera extends OS
 {
     /**
-     * Temperatures and voltages are floats in hex strings
+     * Temperatures and voltages are floats in 4 raw bytes. The parent fetches strings
+     * as ascii, which replaces unprintable bytes with dots, so fetch these here.
      */
     public function pollSensors(Collection $sensors): array
     {
-        $values = parent::pollSensors($sensors);
+        $floatSensors = $sensors->whereIn('sensor_class', ['temperature', 'voltage']);
+        $values = parent::pollSensors($sensors->diff($floatSensors));
 
-        foreach ($sensors->whereIn('sensor_class', ['temperature', 'voltage']) as $sensor) {
-            if (isset($values[$sensor->sensor_id])) {
-                $value = self::hexToFloat((string) $values[$sensor->sensor_id], 2);
-                if ($value === null) {
-                    unset($values[$sensor->sensor_id]);
-                } else {
-                    $values[$sensor->sensor_id] = $value;
-                }
+        if ($floatSensors->isEmpty()) {
+            return $values;
+        }
+
+        $data = SnmpQuery::numeric()->get($floatSensors->pluck('sensor_oid')->unique()->values()->all())->throwIfConnectionError()->values();
+
+        foreach ($floatSensors as $sensor) {
+            $value = self::hexToFloat((string) ($data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? ''), 2);
+            if ($value !== null) {
+                $values[$sensor->sensor_id] = $value;
             }
         }
 
