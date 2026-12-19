@@ -293,7 +293,13 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
      * Slot names, board groups and SFP cage names the sensor yaml looks up
      *
      * @param  array<int|string>  $sfpIndexes  slot.cage of the SFPs with diagnostics
-     * @return array<string, array<int, int|string>>
+     * @return array{
+     *     nokiaIsamSlot: array<int, int|string>,
+     *     nokiaIsamBoardGroup: array<int, string>,
+     *     nokiaIsamCageIndex?: array<int, int|string>,
+     *     nokiaIsamCage?: array<int, int|string>,
+     *     nokiaIsamCageEntity?: array<int, string>,
+     * }
      */
     private function sensorLookups(array $sfpIndexes): array
     {
