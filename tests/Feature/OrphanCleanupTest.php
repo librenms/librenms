@@ -95,7 +95,7 @@ final class OrphanCleanupTest extends TestCase
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {
-            $this->assertStringNotContainsString('devices', $sql, "delete statement must not lock devices: $sql");
+            $this->assertStringNotContainsString('devices', (string) $sql, "delete statement must not lock devices: $sql");
         }
     }
 
@@ -141,7 +141,7 @@ final class OrphanCleanupTest extends TestCase
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {
-            $this->assertStringNotContainsString('devices', $sql, "delete statement must not lock devices: $sql");
+            $this->assertStringNotContainsString('devices', (string) $sql, "delete statement must not lock devices: $sql");
         }
     }
 
@@ -182,7 +182,7 @@ final class OrphanCleanupTest extends TestCase
 
         $this->assertNotEmpty($deletes, 'expected a delete statement');
         foreach ($deletes as $sql) {
-            $this->assertStringNotContainsString('devices', $sql, "delete statement must not lock devices: $sql");
+            $this->assertStringNotContainsString('devices', (string) $sql, "delete statement must not lock devices: $sql");
         }
     }
 }

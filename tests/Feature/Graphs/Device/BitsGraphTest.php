@@ -118,17 +118,17 @@ final class BitsGraphTest extends TestCase
         $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph(700)->getDebugCommand());
 
         $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{6}:eth0 In +' .*'AREA:ds1drawn#[0-9A-F]{6}:eth0 Out +' .*'AREA:ds2#[0-9A-F]{6}:eth1 In +:STACK' .*'AREA:ds3drawn#[0-9A-F]{6}:eth1 Out +:STACK'/", $command);
-        $this->assertStringContainsString("'CDEF:ds4=ds0,ds2,ADDNAN'", $command);
-        $this->assertStringContainsString("'CDEF:ds5=ds1,ds3,ADDNAN'", $command);
-        $this->assertStringContainsString("'CDEF:ds6=ds4,ds5,ADDNAN'", $command);
-        $this->assertStringContainsString("'HRULE:0#00000000:Total In         '", $command);
+        $this->assertStringContainsString("'CDEF:ds4=ds0,ds2,ADDNAN'", (string) $command);
+        $this->assertStringContainsString("'CDEF:ds5=ds1,ds3,ADDNAN'", (string) $command);
+        $this->assertStringContainsString("'CDEF:ds6=ds4,ds5,ADDNAN'", (string) $command);
+        $this->assertStringContainsString("'HRULE:0#00000000:Total In         '", (string) $command);
         // every row has the 95th, only the totals of in and out draw it
-        $this->assertStringContainsString("'GPRINT:ds0p0: %7.2lf%sbps\\n'", $command);
-        $this->assertStringContainsString("'VDEF:ds4p0=ds4,95,PERCENTNAN'", $command);
-        $this->assertStringContainsString("'HRULE:ds4p0#AA0000::dashes'", $command);
-        $this->assertStringContainsString("'HRULE:ds5p0line#AA0000::dashes'", $command);
-        $this->assertStringNotContainsString('HRULE:ds0p0', $command);
-        $this->assertStringNotContainsString('HRULE:ds6p0', $command);
+        $this->assertStringContainsString("'GPRINT:ds0p0: %7.2lf%sbps\\n'", (string) $command);
+        $this->assertStringContainsString("'VDEF:ds4p0=ds4,95,PERCENTNAN'", (string) $command);
+        $this->assertStringContainsString("'HRULE:ds4p0#AA0000::dashes'", (string) $command);
+        $this->assertStringContainsString("'HRULE:ds5p0line#AA0000::dashes'", (string) $command);
+        $this->assertStringNotContainsString('HRULE:ds0p0', (string) $command);
+        $this->assertStringNotContainsString('HRULE:ds6p0', (string) $command);
     }
 
     public function test_stacked_graphs_overlay_out_on_in_without_adding_them_up(): void
@@ -141,9 +141,9 @@ final class BitsGraphTest extends TestCase
         $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph()->getDebugCommand());
 
         // out is drawn above the axis, but stacks on the out of the other ports, not on top of in
-        $this->assertStringNotContainsString('drawn', $command);
-        $this->assertStringContainsString("'CDEF:ds2base=0,ds0,ADDNAN'", $command);
-        $this->assertStringContainsString("'CDEF:ds3base=0,ds1,ADDNAN'", $command);
+        $this->assertStringNotContainsString('drawn', (string) $command);
+        $this->assertStringContainsString("'CDEF:ds2base=0,ds0,ADDNAN'", (string) $command);
+        $this->assertStringContainsString("'CDEF:ds3base=0,ds1,ADDNAN'", (string) $command);
         $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{8}:eth0 In +' .*'AREA:ds1#[0-9A-F]{8}:eth0 Out +' .*'LINE:ds2base#00000000' 'AREA:ds2#[0-9A-F]{8}:eth1 In +:STACK' .*'LINE:ds3base#00000000' 'AREA:ds3#[0-9A-F]{8}:eth1 Out +:STACK'/", $command);
     }
 

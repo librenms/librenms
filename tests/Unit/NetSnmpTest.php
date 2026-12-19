@@ -525,7 +525,7 @@ final class NetSnmpTest extends TestCase
         $refMethod = new \ReflectionMethod($controller, 'buildCommandLine');
         $cmd = $refMethod->invoke($controller, $device);
 
-        $this->assertStringContainsString('snmp', $cmd[0]);
+        $this->assertStringContainsString('snmp', (string) $cmd[0]);
         $this->assertContains('udp:debug.device.local:161', $cmd);
         $this->assertContains('-OUebn', $cmd);
         $this->assertNotContains('-Pu', $cmd);

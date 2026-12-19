@@ -39,7 +39,7 @@ final class DeprecatedTransportsTest extends DBTestCase
         $fix = $result->getFix();
         $this->assertIsArray($fix);
         $this->assertCount(3, $fix); // the fix for each transport type is listed once
-        $this->assertStringContainsString('LINE Messaging API', $fix[1]);
+        $this->assertStringContainsString('LINE Messaging API', (string) $fix[1]);
         $this->assertStringStartsWith('HipChat: ', $fix[2]);
     }
 }

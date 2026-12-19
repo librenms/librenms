@@ -104,9 +104,9 @@ final class LegacyTableEndpointsTest extends TestCase
             ->assertJsonPath('rows.0.mac_address', '02:aa:ab:00:00:01')
             ->assertJsonPath('rows.0.mac_oui', 'Test vendor');
 
-        $this->assertStringContainsString('fa-flag', $response->json('rows.0.interface'));
-        $this->assertStringContainsString(route('device.overview', ['device' => $remoteDevice->device_id]), $response->json('rows.0.remote_device'));
-        $this->assertStringContainsString(route('device.port', ['device' => $remotePort->device_id, 'port' => $remotePort->port_id]), $response->json('rows.0.remote_interface'));
+        $this->assertStringContainsString('fa-flag', (string) $response->json('rows.0.interface'));
+        $this->assertStringContainsString(route('device.overview', ['device' => $remoteDevice->device_id]), (string) $response->json('rows.0.remote_device'));
+        $this->assertStringContainsString(route('device.port', ['device' => $remotePort->device_id, 'port' => $remotePort->port_id]), (string) $response->json('rows.0.remote_interface'));
 
         $this->postJson(route('table.arp-search'), [
             'device_id' => $device->device_id,
@@ -192,7 +192,7 @@ final class LegacyTableEndpointsTest extends TestCase
             ->assertJsonPath('total', 1)
             ->assertJsonPath('rows.0.last_polled_timetaken', 2.35);
 
-        $this->assertStringContainsString(route('device.graphs', ['device' => $overdue->device_id, 'group' => 'poller']), $response->json('rows.0.hostname'));
+        $this->assertStringContainsString(route('device.graphs', ['device' => $overdue->device_id, 'group' => 'poller']), (string) $response->json('rows.0.hostname'));
     }
 
     public function testPollLogSearchesLocalPollTimesAndSortsByLastPoll(): void
@@ -218,7 +218,7 @@ final class LegacyTableEndpointsTest extends TestCase
                 ->assertJsonPath('rows.0.last_polled_timetaken', 3)
                 ->assertJsonPath('rows.1.last_polled_timetaken', 4);
 
-            $this->assertStringContainsString(route('device.graphs', ['device' => $newer->device_id, 'group' => 'poller']), $response->json('rows.0.hostname'));
+            $this->assertStringContainsString(route('device.graphs', ['device' => $newer->device_id, 'group' => 'poller']), (string) $response->json('rows.0.hostname'));
         } finally {
             DB::statement('SET time_zone = ?', [$originalTimezone]);
         }

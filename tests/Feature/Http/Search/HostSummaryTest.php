@@ -55,18 +55,18 @@ final class HostSummaryTest extends SearchTestCase
 
         $response = $this->results(['q' => $searched])->assertJsonPath('mode', 'host');
 
-        $this->assertStringContainsString("$peer/$prefix", $response->json('html'));
-        $this->assertStringNotContainsString("$otherPeer/$prefix", $response->json('html'));
-        $this->assertStringContainsString($other, $response->json('html'));
+        $this->assertStringContainsString("$peer/$prefix", (string) $response->json('html'));
+        $this->assertStringNotContainsString("$otherPeer/$prefix", (string) $response->json('html'));
+        $this->assertStringContainsString($other, (string) $response->json('html'));
         $nameUrl = LaravelUrl::signedRoute('search.name', ['ips' => [$searched]]);
-        $this->assertStringContainsString((string) Js::from($nameUrl), $response->json('heading'));
-        $this->assertStringContainsString('x-text="confirmedName ??', $response->json('heading'));
+        $this->assertStringContainsString((string) Js::from($nameUrl), (string) $response->json('heading'));
+        $this->assertStringContainsString('x-text="confirmedName ??', (string) $response->json('heading'));
         $this->getJson($nameUrl)->assertOk()->assertJsonPath('name', null);
 
         $macResponse = $this->results(['q' => '02:e7:e7:e7:e0:01'])->assertJsonPath('mode', 'host');
-        $this->assertStringContainsString("$peer/$prefix", $macResponse->json('html'));
-        $this->assertStringContainsString("$otherPeer/$prefix", $macResponse->json('html'));
-        $this->assertStringContainsString(urlencode($other), $macResponse->json('heading'));
+        $this->assertStringContainsString("$peer/$prefix", (string) $macResponse->json('html'));
+        $this->assertStringContainsString("$otherPeer/$prefix", (string) $macResponse->json('html'));
+        $this->assertStringContainsString(urlencode($other), (string) $macResponse->json('heading'));
     }
 
     public function testExactIpShowsTheHost(): void
@@ -85,9 +85,9 @@ final class HostSummaryTest extends SearchTestCase
             $html = $this->results(['q' => $query])->assertJsonPath('mode', 'host')->json('html');
 
             $this->assertMatchesRegularExpression('/' . __('search.host.switch_port') . '.*access-port-7.*' . __('search.host.also_learned') . '.*uplink-port/s', $html);
-            $this->assertStringContainsString('192.0.2.77', $html);
-            $this->assertStringContainsString('192.0.2.1/24', $html); // on the same subnet
-            $this->assertStringContainsString("highlightMac('02aabbccddee')", $html);
+            $this->assertStringContainsString('192.0.2.77', (string) $html);
+            $this->assertStringContainsString('192.0.2.1/24', (string) $html); // on the same subnet
+            $this->assertStringContainsString("highlightMac('02aabbccddee')", (string) $html);
         }
     }
 
@@ -98,16 +98,16 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => '198.51.100.7'])->assertJsonPath('mode', 'host')->json('html');
 
-        $this->assertStringContainsString(__('search.host.interface'), $html);
-        $this->assertStringContainsString('core-svi-120', $html);
+        $this->assertStringContainsString(__('search.host.interface'), (string) $html);
+        $this->assertStringContainsString('core-svi-120', (string) $html);
     }
 
     public function testUnknownAddressIsNotSeen(): void
     {
         $html = $this->results(['q' => '203.0.113.200'])->assertJson(['mode' => 'not_found', 'total' => 0])->json('html');
 
-        $this->assertStringContainsString('203.0.113.200', $html);
-        $this->assertStringContainsString(__('search.not_found.title'), $html);
+        $this->assertStringContainsString('203.0.113.200', (string) $html);
+        $this->assertStringContainsString(__('search.not_found.title'), (string) $html);
         $this->assertStringContainsString(__('search.not_found.still_possible', [], 'en'), html_entity_decode($html, ENT_QUOTES));
     }
 
@@ -130,9 +130,9 @@ final class HostSummaryTest extends SearchTestCase
         $response = $this->results(['q' => '192.0.2.31']);
         $html = $response->json('html');
 
-        $this->assertStringContainsString(e(__('search.host.several_macs_help')), $response->json('heading'));
-        $this->assertStringContainsString("highlightMac('02c0ffee0001')", $html);
-        $this->assertStringContainsString("highlightMac('02c0ffee0002')", $html);
+        $this->assertStringContainsString(e(__('search.host.several_macs_help')), (string) $response->json('heading'));
+        $this->assertStringContainsString("highlightMac('02c0ffee0001')", (string) $html);
+        $this->assertStringContainsString("highlightMac('02c0ffee0002')", (string) $html);
     }
 
     public function testSeveralMacsSaysWhichMacEachLocationIsFor(): void
@@ -145,9 +145,9 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => '192.0.2.51'])->json('html');
 
-        $this->assertStringContainsString("formatMac('02c0ffee0031')\"></div>", $html);
-        $this->assertStringContainsString("formatMac('02c0ffee0032')\"></div>", $html);
-        $this->assertStringContainsString(__('search.host.no_forwarding_entry'), $html);
+        $this->assertStringContainsString("formatMac('02c0ffee0031')\"></div>", (string) $html);
+        $this->assertStringContainsString("formatMac('02c0ffee0032')\"></div>", (string) $html);
+        $this->assertStringContainsString(__('search.host.no_forwarding_entry'), (string) $html);
     }
 
     public function testSeveralMacsDimsMacNotSeenRecently(): void
@@ -178,7 +178,7 @@ final class HostSummaryTest extends SearchTestCase
         Ipv6Nd::factory()->create(['device_id' => $router->device_id, 'port_id' => $port->port_id, 'mac_address' => '', 'ipv6_address' => '2001:0db8:0000:0000:0000:0000:0000:0051']);
 
         foreach (['192.0.2.51', 'fe80::51'] as $query) {
-            $this->assertStringNotContainsString(e(__('search.host.several_macs_help')), $this->results(['q' => $query])->json('html'));
+            $this->assertStringNotContainsString(e(__('search.host.several_macs_help')), (string) $this->results(['q' => $query])->json('html'));
         }
     }
 
@@ -195,11 +195,11 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => '192.0.2.101'])->json('html');
 
-        $this->assertStringContainsString(__('search.host.seen_on'), $html);
-        $this->assertStringNotContainsString(__('search.host.switch_port'), $html);
-        $this->assertStringNotContainsString(__('search.host.also_learned'), $html);
-        $this->assertStringContainsString('lag-one', $html);
-        $this->assertStringContainsString('lag-two', $html);
+        $this->assertStringContainsString(__('search.host.seen_on'), (string) $html);
+        $this->assertStringNotContainsString(__('search.host.switch_port'), (string) $html);
+        $this->assertStringNotContainsString(__('search.host.also_learned'), (string) $html);
+        $this->assertStringContainsString('lag-one', (string) $html);
+        $this->assertStringContainsString('lag-two', (string) $html);
     }
 
     public function testMoreLocationsLinkToTableOfEveryLocation(): void
@@ -213,16 +213,16 @@ final class HostSummaryTest extends SearchTestCase
         }
 
         $html = $this->results(['q' => '192.0.2.104'])->json('html');
-        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.104', 'view' => 'locations'])), $html);
-        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), $html);
+        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.104', 'view' => 'locations'])), (string) $html);
+        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), (string) $html);
 
         $table = $this->results(['q' => '192.0.2.104', 'view' => 'locations'])->assertJsonPath('mode', 'host')->json('html');
         foreach (range(1, 7) as $number) {
-            $this->assertStringContainsString("lag-$number", $table);
+            $this->assertStringContainsString("lag-$number", (string) $table);
         }
         $this->assertSame(8, substr_count($table, '<tr'));
-        $this->assertStringNotContainsString(__('search.host.seen_on'), $table);
-        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.104', 'view' => 'host'])), $table);
+        $this->assertStringNotContainsString(__('search.host.seen_on'), (string) $table);
+        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.104', 'view' => 'host'])), (string) $table);
     }
 
     public function testMoreOtherLocationsLinkToTableOfEveryLocation(): void
@@ -239,9 +239,9 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => '192.0.2.105'])->json('html');
 
-        $this->assertStringContainsString(__('search.host.also_learned'), $html);
-        $this->assertStringContainsString(__('search.host.more', ['count' => 1]), $html);
-        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.105', 'view' => 'locations'])), $html);
+        $this->assertStringContainsString(__('search.host.also_learned'), (string) $html);
+        $this->assertStringContainsString(__('search.host.more', ['count' => 1]), (string) $html);
+        $this->assertStringContainsString(e(route('search', ['q' => '192.0.2.105', 'view' => 'locations'])), (string) $html);
     }
 
     public function testLocationsViewWithoutLocationsShowsTheSummary(): void
@@ -251,7 +251,7 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => '192.0.2.106', 'view' => 'locations'])->json('html');
 
-        $this->assertStringContainsString(__('search.host.no_forwarding_entry'), $html);
+        $this->assertStringContainsString(__('search.host.no_forwarding_entry'), (string) $html);
     }
 
     public function testMoreOnTheSubnetLinkToItsInterfaces(): void
@@ -265,12 +265,12 @@ final class HostSummaryTest extends SearchTestCase
         $list = ['q' => '10.85.1.0/24', 'filter' => ['source' => ['eq' => 'interface']]];
 
         $html = $this->results(['q' => '10.85.1.1'])->json('html');
-        $this->assertStringContainsString(e(route('search', $list)), $html);
-        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), $html);
+        $this->assertStringContainsString(e(route('search', $list)), (string) $html);
+        $this->assertStringContainsString(__('search.host.more', ['count' => 2]), (string) $html);
 
         $listed = $this->results($list)->assertJsonPath('mode', 'list')->assertJsonPath('total', 6)->json('html');
-        $this->assertStringContainsString('subnet-6', $listed);
-        $this->assertStringNotContainsString('outside', $listed);
+        $this->assertStringContainsString('subnet-6', (string) $listed);
+        $this->assertStringNotContainsString('outside', (string) $listed);
     }
 
     public function testOrdinaryPortBeatsAggregateWithFewerMacs(): void
@@ -326,16 +326,16 @@ final class HostSummaryTest extends SearchTestCase
         Ipv4Address::factory()->create(['port_id' => $port->port_id, 'ipv4_address' => '10.79.1.2', 'ipv4_prefixlen' => 24]);
 
         $byIp = $this->results(['q' => '10.79.1.50'])->assertJsonPath('mode', 'not_found')->json('html');
-        $this->assertStringContainsString(__('search.not_found.search_network', ['network' => '10.79.1.0/24']), $byIp);
-        $this->assertStringContainsString('peer-port', $byIp);
+        $this->assertStringContainsString(__('search.not_found.search_network', ['network' => '10.79.1.0/24']), (string) $byIp);
+        $this->assertStringContainsString('peer-port', (string) $byIp);
 
         $byMac = $this->results(['q' => 'f0:f0:f1:00:00:01'])->assertJsonPath('mode', 'not_found')->json('html');
-        $this->assertStringContainsString('Notfound Widgets Inc', $byMac);
-        $this->assertStringContainsString(__('search.not_found.search_vendor_prefix', ['prefix' => 'f0:f0:f1']), $byMac);
+        $this->assertStringContainsString('Notfound Widgets Inc', (string) $byMac);
+        $this->assertStringContainsString(__('search.not_found.search_vendor_prefix', ['prefix' => 'f0:f0:f1']), (string) $byMac);
 
         $byText = $this->results(['q' => 'no-such-thing-here'])->assertJson(['mode' => 'not_found', 'total' => 0])->json('html');
-        $this->assertStringContainsString('no-such-thing-here', $byText);
-        $this->assertStringNotContainsString(__('search.not_found.without_filters'), $byText);
+        $this->assertStringContainsString('no-such-thing-here', (string) $byText);
+        $this->assertStringNotContainsString(__('search.not_found.without_filters'), (string) $byText);
     }
 
     public function testLocationsHaveTheirPortsDevice(): void
@@ -377,8 +377,8 @@ final class HostSummaryTest extends SearchTestCase
 
         $html = $this->results(['q' => 'nothing-knows.example.test'])->assertJsonPath('mode', 'not_found')->json('html');
 
-        $this->assertStringContainsString(__('search.not_found.resolves_to'), $html);
-        $this->assertStringContainsString('203.0.113.78', $html);
+        $this->assertStringContainsString(__('search.not_found.resolves_to'), (string) $html);
+        $this->assertStringContainsString('203.0.113.78', (string) $html);
     }
 
     public function testHostSummaryDoesNotWaitForReverseDns(): void
@@ -388,19 +388,19 @@ final class HostSummaryTest extends SearchTestCase
 
         $heading = $this->results(['q' => '198.51.100.30'])->assertJsonPath('mode', 'host')->json('heading');
 
-        $this->assertStringContainsString('nameUrl:', $heading);
+        $this->assertStringContainsString('nameUrl:', (string) $heading);
         $this->assertMatchesRegularExpression('/>\s*198\.51\.100\.30\s*<\/h2>/', $heading);
-        $this->assertStringContainsString(route('device.add', ['hostname' => '198.51.100.30']), $heading);
-        $this->assertStringContainsString('btn btn-default btn-xs', $heading);
-        $this->assertStringContainsString('aria-label="' . __('search.host.add_device') . '"', $heading);
+        $this->assertStringContainsString(route('device.add', ['hostname' => '198.51.100.30']), (string) $heading);
+        $this->assertStringContainsString('btn btn-default btn-xs', (string) $heading);
+        $this->assertStringContainsString('aria-label="' . __('search.host.add_device') . '"', (string) $heading);
         $this->assertMatchesRegularExpression('/fa fa-plus.*<h2/s', $heading);
-        $this->assertStringContainsString('class="tw:inline-flex tw:w-6 tw:shrink-0 tw:items-center tw:justify-center"', $heading);
-        $this->assertStringNotContainsString('>' . __('search.host.add_device') . '</a>', $heading);
-        $this->assertStringNotContainsString('fa fa-server', $heading);
-        $this->assertStringContainsString(':href="addDeviceUrl"', $heading);
-        $this->assertStringContainsString(':title="dnsDescription"', $heading);
-        $this->assertStringContainsString(':aria-label="dnsDescription"', $heading);
-        $this->assertStringContainsString(':aria-busy="dnsLoading"', $heading);
+        $this->assertStringContainsString('class="tw:inline-flex tw:w-6 tw:shrink-0 tw:items-center tw:justify-center"', (string) $heading);
+        $this->assertStringNotContainsString('>' . __('search.host.add_device') . '</a>', (string) $heading);
+        $this->assertStringNotContainsString('fa fa-server', (string) $heading);
+        $this->assertStringContainsString(':href="addDeviceUrl"', (string) $heading);
+        $this->assertStringContainsString(':title="dnsDescription"', (string) $heading);
+        $this->assertStringContainsString(':aria-label="dnsDescription"', (string) $heading);
+        $this->assertStringContainsString(':aria-busy="dnsLoading"', (string) $heading);
         $document = new \DOMDocument;
         @$document->loadHTML('<?xml encoding="UTF-8">' . $heading);
         $xpath = new \DOMXPath($document);
@@ -417,7 +417,7 @@ final class HostSummaryTest extends SearchTestCase
 
         $heading = $this->results(['q' => '198.51.100.29'], $user)->assertJsonPath('mode', 'host')->json('heading');
 
-        $this->assertStringNotContainsString(route('device.add'), $heading);
+        $this->assertStringNotContainsString(route('device.add'), (string) $heading);
     }
 
     public function testResolvedHostnameAlsoChecksReverseDns(): void
@@ -427,9 +427,9 @@ final class HostSummaryTest extends SearchTestCase
 
         $heading = $this->results(['q' => 'known-host.example.test'])->assertJsonPath('mode', 'host')->json('heading');
 
-        $this->assertStringContainsString('known-host.example.test', $heading);
-        $this->assertStringContainsString(e(route('device.add', ['hostname' => 'known-host.example.test'])), $heading);
-        $this->assertStringContainsString('nameUrl:', $heading);
+        $this->assertStringContainsString('known-host.example.test', (string) $heading);
+        $this->assertStringContainsString(e(route('device.add', ['hostname' => 'known-host.example.test'])), (string) $heading);
+        $this->assertStringContainsString('nameUrl:', (string) $heading);
     }
 
     public function testMonitoredHostIsTitledByItsDeviceAndChecksDnsAsynchronously(): void
@@ -443,15 +443,15 @@ final class HostSummaryTest extends SearchTestCase
 
         $heading = $this->results(['q' => '198.51.100.40'])->assertJsonPath('mode', 'host')->json('heading');
 
-        $this->assertStringContainsString(route('device.overview', ['device' => $device->device_id]), $heading);
-        $this->assertStringContainsString(e((string) $device->display), $heading);
-        $this->assertStringContainsString('aria-label="' . __('search.host.monitored') . '"', $heading);
-        $this->assertStringContainsString('title="This address belongs to a device monitored by LibreNMS."', $heading);
-        $this->assertStringNotContainsString('>' . __('search.host.monitored') . '</span>', $heading);
+        $this->assertStringContainsString(route('device.overview', ['device' => $device->device_id]), (string) $heading);
+        $this->assertStringContainsString(e((string) $device->display), (string) $heading);
+        $this->assertStringContainsString('aria-label="' . __('search.host.monitored') . '"', (string) $heading);
+        $this->assertStringContainsString('title="This address belongs to a device monitored by LibreNMS."', (string) $heading);
+        $this->assertStringNotContainsString('>' . __('search.host.monitored') . '</span>', (string) $heading);
         $this->assertMatchesRegularExpression('/fa fa-server.*<h2/s', $heading);
-        $this->assertStringContainsString('class="tw:inline-flex tw:w-6 tw:shrink-0 tw:items-center tw:justify-center"', $heading);
-        $this->assertStringNotContainsString(route('device.add'), $heading);
-        $this->assertStringContainsString('nameUrl:', $heading);
+        $this->assertStringContainsString('class="tw:inline-flex tw:w-6 tw:shrink-0 tw:items-center tw:justify-center"', (string) $heading);
+        $this->assertStringNotContainsString(route('device.add'), (string) $heading);
+        $this->assertStringContainsString('nameUrl:', (string) $heading);
     }
 
     public function testInterfacePanelOnlyAddsThePort(): void
@@ -461,8 +461,8 @@ final class HostSummaryTest extends SearchTestCase
 
         $response = $this->results(['q' => '198.51.100.43']);
 
-        $this->assertStringContainsString('core-svi-123', $response->json('html'));
-        $this->assertStringNotContainsString(route('device.overview', ['device' => $device->device_id]) . '"', $response->json('html'));
+        $this->assertStringContainsString('core-svi-123', (string) $response->json('html'));
+        $this->assertStringNotContainsString(route('device.overview', ['device' => $device->device_id]) . '"', (string) $response->json('html'));
     }
 
     public function testDeviceFoundByItsIpShowsWhereItIsPluggedIn(): void
@@ -475,9 +475,9 @@ final class HostSummaryTest extends SearchTestCase
 
         $response = $this->results(['q' => '198.51.100.44']);
 
-        $this->assertStringContainsString(route('device.overview', ['device' => $device->device_id]), $response->json('heading'));
-        $this->assertStringContainsString(__('search.host.switch_port'), $response->json('html'));
-        $this->assertStringContainsString('uplink-to-managed', $response->json('html'));
+        $this->assertStringContainsString(route('device.overview', ['device' => $device->device_id]), (string) $response->json('heading'));
+        $this->assertStringContainsString(__('search.host.switch_port'), (string) $response->json('html'));
+        $this->assertStringContainsString('uplink-to-managed', (string) $response->json('html'));
     }
 
     public function testTitleIsTheDeviceTheInterfaceIsOn(): void
@@ -488,8 +488,8 @@ final class HostSummaryTest extends SearchTestCase
 
         $heading = $this->results(['q' => '198.51.100.42'])->json('heading');
 
-        $this->assertStringContainsString(route('device.overview', ['device' => $owner->device_id]), $heading);
-        $this->assertStringNotContainsString((string) $other->display, $heading);
+        $this->assertStringContainsString(route('device.overview', ['device' => $owner->device_id]), (string) $heading);
+        $this->assertStringNotContainsString((string) $other->display, (string) $heading);
     }
 
     public function testLoopbackOnADeviceDoesNotNameTheHost(): void
@@ -500,7 +500,7 @@ final class HostSummaryTest extends SearchTestCase
         $response = $this->results(['q' => '127.0.0.53'])->assertJsonPath('mode', 'host');
 
         $this->assertMatchesRegularExpression('/>\s*127\.0\.0\.53\s*<\/h2>/', $response->json('heading'));
-        $this->assertStringContainsString(e((string) $device->display), $response->json('html'));
+        $this->assertStringContainsString(e((string) $device->display), (string) $response->json('html'));
     }
 
     public function testLoopbackAndLinkLocalAddressesAreNotLookedUp(): void
@@ -514,7 +514,7 @@ final class HostSummaryTest extends SearchTestCase
             $heading = $this->results(['q' => $ip])->assertJsonPath('mode', 'host')->json('heading');
 
             $this->assertMatchesRegularExpression('/>\s*' . preg_quote($ip, '/') . '\s*<\/h2>/', $heading);
-            $this->assertStringNotContainsString('nameUrl:', $heading);
+            $this->assertStringNotContainsString('nameUrl:', (string) $heading);
         }
     }
 
