@@ -24,30 +24,29 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Teampager extends Transport
+class Teampager extends Transport implements AlertTransport
 {
     protected string $name = 'TeamPager';
 
-    /**
-     * @param  array<string, mixed>  $alert_data
-     */
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
         // TeamPager has no acknowledgement from the source; the page is acknowledged in TeamPager
-        if ($alert_data['state'] == AlertState::ACKNOWLEDGED) {
+        if ($alert_data->state == AlertState::ACKNOWLEDGED) {
             return true;
         }
 
         $data = [
-            'summary' => $alert_data['title'],
-            'message' => $alert_data['msg'],
-            'dedupKey' => 'librenms-' . $alert_data['alert_id'],
-            'status' => $alert_data['state'] == AlertState::RECOVERED ? 'resolved' : 'firing',
+            'summary' => $alert_data->title,
+            'message' => $alert_data->msg,
+            'dedupKey' => 'librenms-' . $alert_data->alert_id,
+            'status' => $alert_data->state == AlertState::RECOVERED ? 'resolved' : 'firing',
         ];
 
         $res = Http::client()
@@ -65,7 +64,7 @@ class Teampager extends Transport
             $alert_data,
             $res->status(),
             is_string($error) ? $error : $res->body(),
-            $alert_data['msg'],
+            $alert_data->msg,
             $data
         );
     }
