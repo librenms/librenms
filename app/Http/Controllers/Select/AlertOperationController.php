@@ -24,7 +24,7 @@ class AlertOperationController extends SelectController
     /**
      * @return Builder<AlertOperation>
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', AlertRule::class);
 

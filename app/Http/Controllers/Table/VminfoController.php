@@ -50,17 +50,17 @@ class VminfoController extends TableController
         ];
     }
 
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['vmwVmDisplayName', 'vmwVmGuestOS', 'devices.hostname', 'devices.sysname'];
     }
 
-    public function sortFields(Request $request): array
+    protected function sortFields(Request $request): array
     {
         return ['vmwVmDisplayName', 'vmwVmGuestOS', 'vmwVmMemSize', 'vmwVmCpus', 'vmwVmState', 'hostname'];
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Vminfo::class);
 
