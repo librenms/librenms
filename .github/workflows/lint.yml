@@ -111,6 +111,16 @@ jobs:
           echo "Discovered new PHP files: $NEW_PHP_FILES"
           echo "files=$NEW_PHP_FILES" >> "$GITHUB_OUTPUT"
 
+      - name: Check PHPStan baselines did not grow
+        if: github.event_name == 'pull_request' && matrix.config.name == 'Deprecated'
+        run: |
+          status=0
+          for baseline in $(git diff --name-only HEAD~1 HEAD -- 'phpstan-baseline*.neon'); do
+            git show "HEAD~1:$baseline" > /tmp/old-baseline.neon 2>/dev/null || continue
+            php scripts/phpstan-baseline-guard.php /tmp/old-baseline.neon "$baseline" || status=1
+          done
+          exit $status
+
       - name: Run PHPStan (New files, level 6)
         if: github.event_name == 'pull_request' && matrix.config.name == 'Main' && steps.new-php-files.outputs.files != ''
         env:

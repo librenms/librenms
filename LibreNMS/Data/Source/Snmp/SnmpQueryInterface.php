@@ -77,6 +77,8 @@ interface SnmpQueryInterface
     /**
      * Do not error on out of order indexes.
      * Use with caution as we could get stuck in an infinite loop.
+     *
+     * @deprecated Fix the walk instead; only use with a stated reason and maintainer approval.
      */
     public function allowUnordered(): SnmpQueryInterface;
 
@@ -92,6 +94,8 @@ interface SnmpQueryInterface
 
     /**
      * Hide MIB in output
+     *
+     * @deprecated Use full MIB::name OIDs, or numericIndex()/numeric() when needed.
      */
     public function hideMib(): SnmpQueryInterface;
 
@@ -116,6 +120,8 @@ interface SnmpQueryInterface
      * Some options may break parsing, but you can manually parse the raw output if needed.
      * This will override other options set such as setting numeric.  Call with no options to reset to default.
      * Try to avoid setting options this way to keep the API generic.
+     *
+     * @deprecated Use the typed methods (numeric(), numericIndex(), enumStrings(), displayHints(), ...).
      *
      * @param  SnmpQueryOptions|string[]|string|null  $options
      */
