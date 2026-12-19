@@ -90,8 +90,8 @@ class Template
 
         try {
             return Blade::render($templateBody, $data);
-        } catch (\Exception $e) {
-            return Blade::render($this->defaultTemplate($this->template->name ?? '', $e->getMessage()), $data);
+        } catch (\Exception $exception) {
+            return Blade::render($this->defaultTemplate($this->template->name ?? '', $exception->getMessage()), $data);
         }
     }
 

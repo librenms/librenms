@@ -40,7 +40,7 @@ class Zenduty extends Transport implements AlertTransport
         // If the alert has recovered set to resolved
         if ($alert_data->state == 0) {
             $alert_type = 'resolved';
-        } elseif ($alert_data->state == 2) {
+        } elseif ($alert_data->state === 2) {
             $alert_type = 'acknowledged';
         } else {
             $alert_type = $alert_data->severity;

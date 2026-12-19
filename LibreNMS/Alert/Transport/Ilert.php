@@ -43,7 +43,7 @@ class Ilert extends Transport implements AlertTransport
     {
         if ($alert_data->state == AlertState::RECOVERED) {
             $event_type = 'RESOLVE';
-        } elseif ($alert_data->state == AlertState::ACKNOWLEDGED) {
+        } elseif ($alert_data->state === AlertState::ACKNOWLEDGED) {
             $event_type = 'ACCEPT';
         } else {
             $event_type = 'ALERT';

@@ -33,7 +33,7 @@ if (isset($options['t']) && isset($options['h']) && isset($options['r'])) {
     }
 
     $alert = $runAlerts->describeAlert($alerts[0]);
-    if (! $alert) {
+    if (! $alert instanceof LibreNMS\Alert\AlertData) {
         echo "Failed to describe alert.\n";
         exit(2);
     }

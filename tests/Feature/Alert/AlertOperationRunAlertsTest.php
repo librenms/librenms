@@ -94,9 +94,9 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         (new RunAlerts)->runAlerts();
 
-        Http::assertSent(fn (Request $request) => $request->url() === 'https://alerts.example.test/api?device=' . $device->device_id
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://alerts.example.test/api?device=' . $device->device_id
             && $request->body() === $device->hostname);
-        [$request] = Http::recorded(fn (Request $request) => $request->url() === 'https://alerts.example.test/jsm')->sole();
+        [$request] = Http::recorded(fn (Request $request): bool => $request->url() === 'https://alerts.example.test/jsm')->sole();
         $payload = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame($device->hostname, $payload['alert']['hostname']);
         $this->assertSame($pingTime->toJSON(), $payload['ping_timestamp']);

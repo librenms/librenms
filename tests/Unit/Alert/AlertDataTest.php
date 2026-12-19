@@ -307,7 +307,7 @@ final class AlertDataTest extends TestCase
     public function testMissingTemplateUsesDefaultBodyWithoutWarning(): void
     {
         $alert = new AlertData(['display' => 'core-router', 'name' => 'Down Rule', 'state' => AlertState::ACTIVE])
-            ->forTransport(null, null, new Template(null));
+            ->forTransport(null, null, new Template());
 
         $this->assertStringContainsString('Alert for device core-router - Down Rule', (string) $alert->msg);
         $this->assertStringNotContainsString('Warning!', (string) $alert->msg);

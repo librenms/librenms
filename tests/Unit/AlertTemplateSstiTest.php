@@ -32,7 +32,7 @@ final class AlertTemplateSstiTest extends TestCase
         $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertFalse($GLOBALS['__test_ssti_flag'], 'Blade expressions in device display string should not be evaluated');
-        $this->assertEquals('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
+        $this->assertSame('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
 
         unset($GLOBALS['__test_ssti_flag']);
     }
@@ -53,7 +53,7 @@ final class AlertTemplateSstiTest extends TestCase
         ]));
         $renderedTitle = $tpl->getTitle(new AlertData($data));
 
-        $this->assertEquals('Custom Alert: my-switch-01 - Ping Latency', $renderedTitle);
+        $this->assertSame('Custom Alert: my-switch-01 - Ping Latency', $renderedTitle);
     }
 
     public function testDirectivesInDeviceDisplayAreNotEvaluated(): void
@@ -77,7 +77,7 @@ final class AlertTemplateSstiTest extends TestCase
         $renderedTitle = $tpl->getTitle(new AlertData($data));
 
         $this->assertFalse($GLOBALS['__test_ssti_flag_directive'], 'Blade directives like @php in device display string should not be evaluated');
-        $this->assertEquals('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
+        $this->assertSame('Alert for device ' . $maliciousDisplay . ' - Test Rule', $renderedTitle);
 
         unset($GLOBALS['__test_ssti_flag_directive']);
     }
@@ -97,6 +97,6 @@ final class AlertTemplateSstiTest extends TestCase
         ]));
         $renderedTitle = $tpl->getTitle(new AlertData($data));
 
-        $this->assertEquals('Alert for device router & switch - Test Rule', $renderedTitle);
+        $this->assertSame('Alert for device router & switch - Test Rule', $renderedTitle);
     }
 }

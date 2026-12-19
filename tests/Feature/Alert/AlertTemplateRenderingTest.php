@@ -244,7 +244,7 @@ final class AlertTemplateRenderingTest extends TestCase
             'alert_operation_id' => $operation->id,
         ]);
 
-        if ($template !== null) {
+        if ($template instanceof AlertTemplate) {
             AlertTemplateMap::create(['alert_rule_id' => $rule->id, 'alert_templates_id' => $template->id]);
         }
 
