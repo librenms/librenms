@@ -208,8 +208,8 @@ function get_graph_by_port_hostname(Request $request, $ifname = null, $type = 'p
     // This will return a graph for a given port by the ifName
     $hostname = $request->route('hostname');
     $device_id = DeviceCache::get($hostname)->device_id;
+    $port_name = $ifname ?: $request->route('ifname');
     $vars = [
-        'port' => $ifname ?: $request->route('ifname'),
         'type' => $request->route('type', $type),
     ];
 
@@ -217,7 +217,7 @@ function get_graph_by_port_hostname(Request $request, $ifname = null, $type = 'p
     $vars['id'] = Port::where([
         'device_id' => $device_id,
         'deleted' => 0,
-        $port_field => $vars['port'],
+        $port_field => $port_name,
     ])->value('port_id');
 
     return check_port_permission($vars['id'], $device_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
