@@ -3,6 +3,9 @@ text: 'Ubiquiti UniFi'
 type: wireless
 icon: ubiquiti
 mib_dir: ubnt
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
