@@ -80,7 +80,7 @@ final class BitsGraphTest extends TestCase
         $this->assertSame(['hostname' => $this->port->device->hostname, 'id' => $this->port->port_id], $series['in']->metric->tags);
         $this->assertSame('INOCTETS', $series['in']->field);
         $this->assertSame('OUTOCTETS', $series['out']->field);
-        $this->assertSame(8.0, $series['out']->scale);
+        $this->assertEqualsWithDelta(8.0, $series['out']->scale, PHP_FLOAT_EPSILON);
         $command = $this->command();
         $this->assertStringContainsString('CDEF:ds0=ds0raw,8,*', $command);
         $this->assertStringContainsString('CDEF:ds1drawn=ds1,-1,*', $command);
@@ -179,7 +179,7 @@ final class BitsGraphTest extends TestCase
         $thresholds = $this->graphOptions()->thresholds;
 
         $this->assertCount(1, $thresholds);
-        $this->assertSame(1000000000.0, $thresholds[0]->value);
+        $this->assertEqualsWithDelta(1000000000.0, $thresholds[0]->value, PHP_FLOAT_EPSILON);
         $this->assertTrue($thresholds[0]->mirror, 'a limit of both directions');
     }
 

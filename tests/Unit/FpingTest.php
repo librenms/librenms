@@ -49,9 +49,9 @@ final class FpingTest extends TestCase
         $this->assertEquals(3, $actual->transmitted);
         $this->assertEquals(3, $actual->received);
         $this->assertEquals(0, $actual->loss);
-        $this->assertEquals(0.62, $actual->min_latency);
-        $this->assertEquals(0.93, $actual->max_latency);
-        $this->assertEquals(0.71, $actual->avg_latency);
+        $this->assertEqualsWithDelta(0.62, $actual->min_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.93, $actual->max_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.71, $actual->avg_latency, PHP_FLOAT_EPSILON);
         $this->assertEquals(0, $actual->duplicates);
         $this->assertEquals(0, $actual->getExitCode()->value);
     }
@@ -68,9 +68,9 @@ final class FpingTest extends TestCase
         $this->assertEquals(5, $actual->transmitted);
         $this->assertEquals(3, $actual->received);
         $this->assertEquals(40, $actual->loss);
-        $this->assertEquals(0.13, $actual->min_latency);
-        $this->assertEquals(0.32, $actual->max_latency);
-        $this->assertEquals(0.23, $actual->avg_latency);
+        $this->assertEqualsWithDelta(0.13, $actual->min_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.32, $actual->max_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.23, $actual->avg_latency, PHP_FLOAT_EPSILON);
         $this->assertEquals(0, $actual->duplicates);
         $this->assertEquals(0, $actual->getExitCode()->value);
     }
@@ -87,9 +87,9 @@ final class FpingTest extends TestCase
         $this->assertEquals(3, $actual->transmitted);
         $this->assertEquals(0, $actual->received);
         $this->assertEquals(100, $actual->loss);
-        $this->assertEquals(0.0, $actual->min_latency);
-        $this->assertEquals(0.0, $actual->max_latency);
-        $this->assertEquals(0.0, $actual->avg_latency);
+        $this->assertEqualsWithDelta(0.0, $actual->min_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, $actual->max_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, $actual->avg_latency, PHP_FLOAT_EPSILON);
         $this->assertEquals(0, $actual->duplicates);
         $this->assertEquals(1, $actual->getExitCode()->value);
     }
@@ -111,9 +111,9 @@ OUT;
         $this->assertEquals(3, $actual->transmitted);
         $this->assertEquals(3, $actual->received);
         $this->assertEquals(0, $actual->loss);
-        $this->assertEquals(0.68, $actual->min_latency);
-        $this->assertEquals(0.91, $actual->max_latency);
-        $this->assertEquals(0.79, $actual->avg_latency);
+        $this->assertEqualsWithDelta(0.68, $actual->min_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.91, $actual->max_latency, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.79, $actual->avg_latency, PHP_FLOAT_EPSILON);
         $this->assertEquals(2, $actual->duplicates);
         $this->assertEquals(1, $actual->getExitCode()->value);
     }

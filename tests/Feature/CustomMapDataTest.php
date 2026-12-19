@@ -33,7 +33,7 @@ final class CustomMapDataTest extends TestCase
         $this->assertNotNull($edge->custom_map_node1_id);
         $this->assertSame(['from' => [[10, 20], [30, 40]]], $edge->waypoints);
         $this->assertSame('vee', $edge->arrow_type);
-        $this->assertSame(1.5, $edge->arrow_scale);
+        $this->assertEqualsWithDelta(1.5, $edge->arrow_scale, PHP_FLOAT_EPSILON);
 
         $this->actingAs($user)
             ->getJson(route('maps.custom.data', ['map' => $map->custom_map_id]))
@@ -55,7 +55,7 @@ final class CustomMapDataTest extends TestCase
         $edge = CustomMapEdge::firstOrFail();
         $this->assertNull($edge->waypoints);
         $this->assertSame('arrow', $edge->arrow_type);
-        $this->assertSame(0.6, $edge->arrow_scale);
+        $this->assertEqualsWithDelta(0.6, $edge->arrow_scale, PHP_FLOAT_EPSILON);
     }
 
     public function test_invalid_edge_style_is_rejected(): void

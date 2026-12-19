@@ -26,7 +26,7 @@ final class BillingCdrPredictionTest extends TestCase
         ]);
 
         $this->assertEqualsWithDelta(400 * 29 / 30 + 75 / 30, Billing::getPredictedCdrUsage($bill, $history), 0.0001);
-        $this->assertSame(75.0, Billing::getPredictedCdrUsage($bill, new Collection));
+        $this->assertEqualsWithDelta(75.0, Billing::getPredictedCdrUsage($bill, new Collection), PHP_FLOAT_EPSILON);
     }
 
     public function testPreloadedHistoryExcludesFutureRecordsWhenCycleStartsInTheFuture(): void
@@ -38,6 +38,6 @@ final class BillingCdrPredictionTest extends TestCase
             new BillHistory(['bill_dateto' => '2024-02-29 12:00:00', 'rate_95th' => 200]),
         ]);
 
-        $this->assertSame(200.0, Billing::getPredictedCdrUsage($bill, $history));
+        $this->assertEqualsWithDelta(200.0, Billing::getPredictedCdrUsage($bill, $history), PHP_FLOAT_EPSILON);
     }
 }
