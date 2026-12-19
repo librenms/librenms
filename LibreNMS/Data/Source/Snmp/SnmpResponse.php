@@ -333,9 +333,9 @@ class SnmpResponse implements \Stringable
         return $this->exitCode;
     }
 
-    public function append(SnmpResponse $response): SnmpResponse
+    public function append(self $response): self
     {
-        $newResponse = new SnmpResponse(
+        $newResponse = new self(
             array_merge($this->rawValues ?: $this->values, $response->rawValues !== [] ? $response->rawValues : $response->values()),
             $this->stderr . $response->stderr,
             $this->exitCode ?: $response->exitCode,
