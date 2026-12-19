@@ -77,6 +77,36 @@ final class YamlSchemaTest extends TestCase
         }
     }
 
+    #[TestDox('OS imports an existing OS without a loop')]
+    public function testOSImportTargetsExist(): void
+    {
+        $definitions = [];
+        foreach ($this->listFiles(resource_path('definitions/os_detection/*.yaml')) as $file) {
+            $definition = Yaml::parseFile($file);
+            $definitions[$definition['os']] = $definition['import'] ?? null;
+        }
+
+        $errors = [];
+        foreach (array_filter($definitions) as $os => $import) {
+            if (! array_key_exists($import, $definitions)) {
+                $errors[] = "OS '$os' imports '$import', which does not exist";
+                continue;
+            }
+
+            $seen = [$os];
+            while ($import !== null) {
+                if (in_array($import, $seen, true)) {
+                    $errors[] = "OS '$os' has an import loop: " . implode(' -> ', [...$seen, $import]);
+                    break;
+                }
+                $seen[] = $import;
+                $import = $definitions[$import] ?? null;
+            }
+        }
+
+        $this->assertEmpty($errors, implode("\n", $errors));
+    }
+
     public function testDiscoveryDefinitionSchema(): void
     {
         $this->validateYamlFilesAgainstSchema(resource_path('definitions/os_discovery'), resource_path('definitions/schema/discovery_schema.json'));
