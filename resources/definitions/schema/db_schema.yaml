@@ -519,6 +519,7 @@ customoids:
     - { Field: customoid_passed, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
     - { Field: lastupdate, Type: timestamp, 'Null': false, Extra: 'on update CURRENT_TIMESTAMP', Default: CURRENT_TIMESTAMP }
     - { Field: user_func, Type: varchar(100), 'Null': true, Extra: '' }
+    - { Field: customoid_show_percentile, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [customoid_id], Unique: true, Type: BTREE }
 custom_maps:
