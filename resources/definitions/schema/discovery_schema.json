@@ -550,6 +550,12 @@
                             "skip_limits_calc": {
                                 "type": "boolean"
                             },
+                            "skip_limit_values": {
+                                "type": "array",
+                                "items": {
+                                    "type": "number"
+                                }
+                            },
                             "sensor_type": {
                                 "$comment": "Only to keep the type of sensors moved from legacy php discovery",
                                 "type": "string"

@@ -16,7 +16,7 @@ modules:
                 high_limit: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUpperCritical
                 num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
                 skip_values:
-                    - -10002
+                    - -100002
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                         op: '!='
                         value: 'Amps'
@@ -29,7 +29,7 @@ modules:
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
                 num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
                 skip_values:
-                    - -10002
+                    - -100002
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                         op: '!='
                         value: 'Amps'
@@ -48,10 +48,21 @@ modules:
                 high_limit: 100000
                 num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
                 skip_values:
-                    -   -10002
+                    -   -100002
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                         op: '!='
                         value: 'RPM'
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmFanTable
+                value: IPI-CMM-CHASSIS-MIB::cmmFanRpm
+                descr: 'Fan Tray {{ $subindex1 }} Fan {{ $subindex2 }}'
+                index: 'cmmFanRpm.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.9.1.2.{{ $index }}'
+                low_limit: 1
+                high_limit: 100000
+                skip_values:
+                    - -100001
+                    - -100002
     power:
         data:
             -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
@@ -61,10 +72,20 @@ modules:
                 low_limit: 0
                 num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
                 skip_values:
-                    - -10002
+                    - -100002
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                         op: '!='
                         value: 'Watts'
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysPSConsumption
+                divisor: 100
+                descr: 'PSU {{ $subindex1 }} Output'
+                index: 'cmmSysPSConsumption.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.6.1.5.{{ $index }}'
+                skip_values:
+                    - -100001
+                    - -100002
     temperature:
       data:
           -
@@ -76,10 +97,23 @@ modules:
               high_limit: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUpperCritical
               num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
               skip_values:
-                  -   -10002
+                  -   -100002
                   -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                       op: '!='
                       value: 'degrees C'
+          -
+              oid: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureTable
+              value: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureValue
+              divisor: 100
+              descr: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureSensorName
+              index: 'cmmSysTemperature.{{ $index }}'
+              warn_limit: IPI-CMM-CHASSIS-MIB::cmmSysTempCriticalThresholdMax
+              high_limit: IPI-CMM-CHASSIS-MIB::cmmSysTempEmergencyThresholdMax
+              num_oid: '.1.3.6.1.4.1.36673.100.1.2.10.1.3.{{ $index }}'
+              skip_values:
+                  - -100001
+              skip_limit_values:
+                  - -100001
     voltage:
         data:
             -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
@@ -90,7 +124,84 @@ modules:
                 high_limit: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUpperCritical
                 num_oid: '.1.3.6.1.4.1.36673.100.1.5.1.1.3.{{ $index }}'
                 skip_values:
-                    - -10002
+                    - -100002
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorUnits
                         op: '!='
                         value: 'Volts'
+    state:
+        data:
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmFanTable
+                value: IPI-CMM-CHASSIS-MIB::cmmFanStatus
+                descr: 'Fan Tray {{ $subindex1 }} Fan {{ $subindex2 }}'
+                index: 'cmmFanStatus.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.9.1.5.{{ $index }}'
+                state_name: cmmFanStatus
+                skip_values:
+                    - -100002
+                states:
+                    - { value: 1, generic: 2, descr: notpresent }
+                    - { value: 2, generic: 0, descr: running }
+                    - { value: 3, generic: 2, descr: faulty }
+                    - { value: 4, generic: 2, descr: stalled }
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyOperStatus
+                descr: 'PSU {{ $subindex1 }}'
+                index: 'cmmSysPowerSupplyOperStatus.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.6.1.2.{{ $index }}'
+                state_name: cmmSysPowerSupplyOperStatus
+                skip_values:
+                    - -100002
+                states:
+                    - { value: 1, generic: 2, descr: notpresent }
+                    - { value: 2, generic: 0, descr: running }
+                    - { value: 3, generic: 2, descr: faulty }
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysPsu1Status
+                descr: 'PSU 1 Overall'
+                index: 'cmmSysPsu1Status.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.1.{{ $index }}'
+                state_name: cmmSysComponentStatus
+                states:
+                    - { value: 1, generic: 0, descr: normal }
+                    - { value: 2, generic: 1, descr: minor-fault }
+                    - { value: 3, generic: 2, descr: major-fault }
+                    - { value: 4, generic: 3, descr: unknown }
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysPsu2Status
+                descr: 'PSU 2 Overall'
+                index: 'cmmSysPsu2Status.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.3.{{ $index }}'
+                state_name: cmmSysComponentStatus
+                states:
+                    - { value: 1, generic: 0, descr: normal }
+                    - { value: 2, generic: 1, descr: minor-fault }
+                    - { value: 3, generic: 2, descr: major-fault }
+                    - { value: 4, generic: 3, descr: unknown }
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysFanStatus
+                descr: 'Fans Overall'
+                index: 'cmmSysFanStatus.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.9.{{ $index }}'
+                state_name: cmmSysComponentStatus
+                states:
+                    - { value: 1, generic: 0, descr: normal }
+                    - { value: 2, generic: 1, descr: minor-fault }
+                    - { value: 3, generic: 2, descr: major-fault }
+                    - { value: 4, generic: 3, descr: unknown }
+            -
+                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                value: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureStatus
+                descr: 'Temperature Overall'
+                index: 'cmmSysTemperatureStatus.{{ $index }}'
+                num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.14.{{ $index }}'
+                state_name: cmmSysComponentStatus
+                states:
+                    - { value: 1, generic: 0, descr: normal }
+                    - { value: 2, generic: 1, descr: minor-fault }
+                    - { value: 3, generic: 2, descr: major-fault }
+                    - { value: 4, generic: 3, descr: unknown }

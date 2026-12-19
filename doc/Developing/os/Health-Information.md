@@ -129,6 +129,9 @@ the string to the equivalent OID representation.
   values of the limits from an OID. With the value true, LibreNMS skips
   the divisor and the multiplier for the `_limit` values. It still
   applies `user_func` to the `_limit` values
+- `skip_limit_values` (optional): an array of raw values. A `_limit`
+  read from an OID that equals one of them is left empty, for devices
+  that report a number such as -100001 when a threshold is unavailable
 - `sensor_type` (optional): replaces the OS name as the sensor type. Only
   use it to match sensors moved from legacy PHP discovery, so they keep
   their history.
