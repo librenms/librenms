@@ -1,0 +1,21 @@
+os: voltronic-ups
+text: 'Voltronic Power SNMP card'
+type: power
+icon: voltronic-ats
+rfc1628_compat: true
+over:
+    - { graph: device_voltage, text: Voltage }
+    - { graph: device_current, text: Current }
+    - { graph: device_load, text: Load }
+discovery:
+    -
+        sysObjectID:
+            - .0.0
+        sysDescr_regex:
+            - '/^RTCS /'
+        # Voltronic Power UPS and ATS cards share sysDescr and sysObjectID; only UPS cards answer
+        # upsIdProtocol in the ups branch of the Voltronic Power MIB (companyMIB in mibs/orvaldi)
+        snmpget:
+            oid: .1.3.6.1.4.1.21111.1.1.1.2.0
+            op: exists
+            value: true
