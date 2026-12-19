@@ -121,9 +121,11 @@ final class IfMibRow
         $sample->ifLastChange = is_numeric($row['ifLastChange'] ?? null) ? (int) $row['ifLastChange'] : null;
         $sample->ifSpeed = self::speed($row);
         foreach (PortSample::COUNTERS as $field) {
-            // Prefer the 64-bit column, the device may implement it on only some interfaces.
+            // Prefer a non-zero 64-bit counter; fall back to 32-bit when missing or stuck at 0 while 32-bit counts.
             $highCapacity = $row[self::HIGH_CAPACITY_COUNTERS[$field] ?? ''] ?? null;
-            $value = ctype_digit((string) $highCapacity) ? $highCapacity : ($row[$field] ?? null);
+            $value = ctype_digit((string) $highCapacity) && $highCapacity !== '0'
+                ? $highCapacity
+                : (ctype_digit((string) ($row[$field] ?? '')) ? $row[$field] : $highCapacity);
             if (ctype_digit((string) $value)) {
                 $sample->counters[$field] = (string) $value;
             }

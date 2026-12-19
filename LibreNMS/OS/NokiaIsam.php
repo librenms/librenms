@@ -30,36 +30,76 @@ use App\Facades\PortCache;
 use App\Models\Ipv4Address;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
-use LibreNMS\Ports\IfMibRow;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
-    protected function transformPortRows(array $rows): array
+    protected function discoverPortRows(): array
     {
-        // Some ISAMs expose no ihub context. Check with one walk, so those time out once.
-        $ihub = SnmpQuery::context('ihub')->enumStrings();
-        $types = $ihub->walk('IF-MIB::ifType');
-        if ($types->exitCode === 0 && ! $types->hasConnectionError() && ! $types->isEmpty()) {
-            $response = $ihub->walk(array_map(fn (string $column): string => "IF-MIB::$column", $this->polledPortColumns()));
-            if ($response->exitCode === 0 && ! $response->hasConnectionError()) {
-                $values = $response->valuesByIndex();
-                foreach (IfMibRow::fromResponse($types->valuesByIndex($values)) as $index => $ihubRow) {
-                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-                }
+        $rows = parent::discoverPortRows();
+        // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
+        $ihubRows = [];
+        try {
+            $ihubRows = $this->discoverIfMibRows('ihub');
+        } catch (DataSourceUnavailable) {
+        }
+        if ($ihubRows === []) {
+            if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
+                $this->getDevice()->setAttrib('ports_if_mib_ihub_interfaces', '0');
+            }
+        } else {
+            foreach ($ihubRows as $index => $ihubRow) {
+                $rows[$index] = $ihubRow + ($rows[$index] ?? []);
             }
         }
-        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
-            $rows[$index]['ifAlias'] = $alias;
+
+        return $this->withCustomerAliases($rows);
+    }
+
+    protected function pollPortRows(Collection $ports): array
+    {
+        $rows = parent::pollPortRows($ports);
+        if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
+            try {
+                foreach ($this->pollIfMibRows($ports, 'ihub') as $index => $ihubRow) {
+                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
+                }
+            } catch (DataSourceUnavailable) {
+            }
         }
+
+        return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
+            ? $this->withCustomerAliases($rows)
+            : $rows;
+    }
+
+    protected function normalizePortValues(array $rows): array
+    {
         foreach ($rows as &$row) {
             foreach ($row as $field => &$value) {
-                if (str_starts_with($field, 'ifHC') && is_string($value) && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)) {
+                if ((str_starts_with($field, 'IF-MIB::ifHC') || str_starts_with($field, 'ifHC'))
+                    && is_string($value)
+                    && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)
+                ) {
                     $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
                 }
             }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function withCustomerAliases(array $rows): array
+    {
+        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
+            $rows[$index]['ifAlias'] = $alias;
         }
 
         return $rows;

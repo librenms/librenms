@@ -30,6 +30,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Bison;
 use LibreNMS\OS\CxrTs;
 use LibreNMS\OS\ExalinkFusion;
+use LibreNMS\OS\Junos;
 use LibreNMS\OS\MxNos;
 use LibreNMS\OS\NokiaIsam;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
@@ -166,7 +167,7 @@ final class PortsTest extends InMemoryDbTestCase
         $port = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1']);
         $other = $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth2', 'disabled' => 1]);
         $row = ['ifName' => 'eth1', 'ifDescr' => 'uplink', 'ifSpeed' => 4294967295, 'ifHighSpeed' => 10000, 'ifDuplex' => 'fullDuplex',
-            'ifPhysAddress' => '00 01 02 03 04 05', 'ifOperStatus' => 'up', 'ifHCInOctets' => '0', 'ifInOctets' => '9999', 'ifInDiscards' => '0'];
+            'ifPhysAddress' => '00 01 02 03 04 05', 'ifOperStatus' => 'up', 'ifHCInOctets' => '0', 'ifInOctets' => '0', 'ifInDiscards' => '0'];
         $os = $this->os($device);
         $this->discoverRows($device, [['ifIndex' => 1] + $row, ['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'eth2']]);
         $this->assertEquals(10000000000, $port->fresh()->ifSpeed);
@@ -175,8 +176,8 @@ final class PortsTest extends InMemoryDbTestCase
         $row['ifHighSpeed'] = 100;
         $row['ifDuplex'] = 'halfDuplex';
         $os->expects('pollPorts')->with(Mockery::on(fn ($ports): bool => $ports->keys()->all() === [1]))->times(4)->andReturn(
-            $this->samples([['ifIndex' => 1] + $row]), $this->samples([['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row]),
-            $this->samples([['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInDiscards' => '6'] + $row]), $this->samples([['ifIndex' => 1] + $row]),
+            $this->samples([['ifIndex' => 1] + $row]), $this->samples([['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInOctets' => '9999', 'ifInDiscards' => '6'] + $row]),
+            $this->samples([['ifIndex' => 1, 'ifHCInOctets' => '900', 'ifInOctets' => '9999', 'ifInDiscards' => '6'] + $row]), $this->samples([['ifIndex' => 1] + $row]),
         );
         $values = [];
         $store = Mockery::mock(DataStorageInterface::class);
@@ -252,11 +253,15 @@ final class PortsTest extends InMemoryDbTestCase
             'IF-MIB::ifTable' => [
                 'IF-MIB::ifType.7' => 'ethernetCsmacd', 'IF-MIB::ifType.11' => 'ethernetCsmacd',
                 'IF-MIB::ifDescr.7' => 'Ihub port', 'IF-MIB::ifDescr.11' => 'Ihub-only port',
+                'IF-MIB::ifInOctets.7' => '12',
             ],
             'IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.7' => '01 02', 'IF-MIB::ifHCOutOctets.7' => '03 04'],
         ]]);
 
         $inventory = $os->discoverPorts();
+        // Hex ifHCInOctets was decoded before column detection, so 32-bit ifInOctets is not recorded for polling.
+        $this->assertSame('ifHCInOctets', $device->getAttrib('ports_if_mib_ihub_columns'));
+        $this->assertSame('2', $device->getAttrib('ports_if_mib_ihub_interfaces'));
         $samples = $os->pollPorts(collect([7 => $knownPort]));
 
         $this->assertSame([7 => 'Ihub port', 11 => 'Ihub-only port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
@@ -275,6 +280,14 @@ final class PortsTest extends InMemoryDbTestCase
         $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']]);
 
         $inventory = $os->discoverPorts();
+        $this->assertSame('0', $device->getAttrib('ports_if_mib_ihub_interfaces'));
+
+        // Polling skips the absent ihub context and customer alias walk when not associating by ifAlias.
+        $this->fakeDevice(
+            ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']],
+            ['ITF-MIB-EXT::asamIfExtCustomerId' => 'Should not be walked during polling'],
+            ['ihub' => ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Should not be queried']]],
+        );
         $samples = $os->pollPorts($inventory);
 
         $this->assertSame([7 => 'Primary port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
@@ -624,27 +637,60 @@ final class PortsTest extends InMemoryDbTestCase
         new Ports()->poll($os, $store);
     }
 
-    public function testSparseHighCapacityColumnUsesThe32BitCounterForMissingInterfaces(): void
+    public function testSparseHighCapacityColumnUsesThe32BitCounterForMissingOrZeroInterfaces(): void
     {
         $device = Device::factory()->create(['os' => 'generic']);
         DeviceCache::setPrimary($device->device_id);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
             'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['port_association_mode' => 'ifIndex'],
         ])]));
-        foreach ([1, 2] as $index) {
+        foreach ([1, 2, 3, 4] as $index) {
             $device->ports()->create(['ifIndex' => $index, 'ifName' => "eth$index"]);
         }
         $os = Mockery::mock(OS::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('getName')->andReturn('generic');
         $this->fakeDevice([
-            'IF-MIB::ifTable' => ['IF-MIB::ifOperStatus.1' => 'up', 'IF-MIB::ifOperStatus.2' => 'up', 'IF-MIB::ifInOctets.1' => '10', 'IF-MIB::ifInOctets.2' => '42'],
-            'IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.1' => '0'],
+            'IF-MIB::ifTable' => [
+                'IF-MIB::ifOperStatus.1' => 'up', 'IF-MIB::ifOperStatus.2' => 'up', 'IF-MIB::ifOperStatus.3' => 'up', 'IF-MIB::ifOperStatus.4' => 'up',
+                'IF-MIB::ifInOctets.1' => '0', 'IF-MIB::ifInOctets.2' => '42', 'IF-MIB::ifInOctets.3' => '25', 'IF-MIB::ifInOctets.4' => '0',
+            ],
+            'IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.1' => '100', 'IF-MIB::ifHCInOctets.3' => '0', 'IF-MIB::ifHCInOctets.4' => '0'],
         ]);
         $os->discoverPorts();
         $samples = $os->pollPorts($device->ports->keyBy('ifIndex'));
-        $this->assertSame('0', $samples[1]->counters['ifInOctets']);
+        $this->assertSame('100', $samples[1]->counters['ifInOctets']);
         $this->assertSame('42', $samples[2]->counters['ifInOctets']);
+        $this->assertSame('25', $samples[3]->counters['ifInOctets']);
+        $this->assertSame('0', $samples[4]->counters['ifInOctets']);
+    }
+
+    public function testJunosSkipsVirtualChassisPortTableWhenNoVcpPortsWereDiscovered(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        DeviceCache::setPrimary($device->device_id);
+        $os = Mockery::mock(Junos::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $eth = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'ge-0/0/0', 'ifType' => 'ethernetCsmacd']);
+
+        // Standalone device: polling skips the VC port table walk.
+        $this->fakeDevice(
+            ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.1' => 'ge-0/0/0', 'IF-MIB::ifInOctets.1' => '50']],
+            ['JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable' => 'Should not be walked without vcp ports'],
+        );
+        $samples = $os->pollPorts(collect([1 => $eth]));
+        $this->assertSame('50', $samples[1]->counters['ifInOctets']);
+
+        // Virtual chassis: polling walks the VC port table when a vcp port exists.
+        $vcp = $device->ports()->create(['ifIndex' => 10000001, 'ifName' => 'fpc0.vcp-255/0/1', 'ifType' => 'vcp']);
+        $this->fakeDevice([
+            'IF-MIB::ifTable' => ['IF-MIB::ifDescr.1' => 'ge-0/0/0', 'IF-MIB::ifInOctets.1' => '50'],
+            'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortTable' => [
+                'JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisPortInOctets."0.vcp-255/0/1"' => '900',
+            ],
+        ]);
+        $samples = $os->pollPorts(collect([1 => $eth, 10000001 => $vcp]));
+        $this->assertSame('900', $samples[10000001]->counters['ifInOctets']);
     }
 
     public function testCustomDescriptionParsersRunDuringDiscovery(): void
