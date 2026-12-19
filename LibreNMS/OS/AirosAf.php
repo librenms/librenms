@@ -34,6 +34,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
 
 class AirosAf extends OS implements
     OSDiscovery,
@@ -122,5 +124,30 @@ class AirosAf extends OS implements
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $tx_oid, 'airos-tx', 1, 'Tx Capacity'),
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $rx_oid, 'airos-rx', 1, 'Rx Capacity'),
         ];
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $radio = SnmpQuery::walk('UBNT-AirFIBER-MIB::airFiberStatisticsEntry')->throwIfFailed()->valuesByIndex()[1] ?? [];
+        if (isset($radio['UBNT-AirFIBER-MIB::rxOctetsOK'])) {
+            foreach ($rows as &$row) {
+                if (($row['ifDescr'] ?? '') === 'eth0') {
+                    $row = ['ifOperStatus' => 'up'] + IfMibParser::map($radio, [
+                        'ifHCInOctets' => 'UBNT-AirFIBER-MIB::rxOctetsOK',
+                        'ifHCOutOctets' => 'UBNT-AirFIBER-MIB::txOctetsOK',
+                        'ifInErrors' => 'UBNT-AirFIBER-MIB::rxErroredFrames',
+                        'ifOutErrors' => 'UBNT-AirFIBER-MIB::txErroredFrames',
+                        'ifInBroadcastPkts' => 'UBNT-AirFIBER-MIB::rxValidBroadcastFrames',
+                        'ifOutBroadcastPkts' => 'UBNT-AirFIBER-MIB::txValidBroadcastFrames',
+                        'ifInMulticastPkts' => 'UBNT-AirFIBER-MIB::rxValidMulticastFrames',
+                        'ifOutMulticastPkts' => 'UBNT-AirFIBER-MIB::txValidMulticastFrames',
+                        'ifInUcastPkts' => 'UBNT-AirFIBER-MIB::rxValidUnicastFrames',
+                        'ifOutUcastPkts' => 'UBNT-AirFIBER-MIB::txValidUnicastFrames',
+                    ]) + $row;
+                }
+            }
+        }
+
+        return $rows;
     }
 }
