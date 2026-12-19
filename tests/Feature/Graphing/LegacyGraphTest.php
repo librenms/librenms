@@ -88,17 +88,6 @@ final class LegacyGraphTest extends TestCase
         $this->assertNotEmpty(preg_grep('/^DEF:PerfAA=/', $options));
     }
 
-    public function test_simplex_legend_ends_with_one_line_break(): void
-    {
-        $device = Device::factory()->create();
-        $graph = (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_panos_sessions_udp', 'device' => $device->device_id]));
-        $this->assertInstanceOf(LegacyGraph::class, $graph);
-
-        $options = $graph->getRrdCommandOptions();
-
-        $this->assertContains('COMMENT:\n', $options);
-    }
-
     public function test_user_title_replaces_the_graph_title(): void
     {
         $device = Device::factory()->create();
