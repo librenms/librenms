@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * RrdtoolTest.php
  *
@@ -53,7 +55,7 @@ final class RrdtoolTest extends TestCase
         LibrenmsConfig::set('rrd.heartbeat', 600);
 
         $process = Mockery::mock(RrdProcess::class);
-        $process->shouldReceive('run')->andReturnUsing(function (string $command) {
+        $process->shouldReceive('run')->andReturnUsing(function (string $command): string {
             $this->commands[] = $command;
 
             return '';
@@ -90,6 +92,15 @@ final class RrdtoolTest extends TestCase
             'update host/f.rrd 1700000000:3',
             'tune host/f.rrd --maximum a:100 --minimum b:0 --maximum b:U',
         ], $this->commands);
+    }
+
+    public function testGraphArgumentsCannotStartAnotherCommand(): void
+    {
+        $this->app->bind(RrdProcess::class, fn (): RrdProcess => $this->process);
+
+        $this->backend()->graph(["COMMENT:x\nmkdir poc\r\nx", 'COMMENT:a" "b']);
+
+        $this->assertSame(['"graph" "-" "COMMENT:xmkdir pocx" "COMMENT:a b"'], $this->commands);
     }
 
     /**

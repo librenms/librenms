@@ -44,7 +44,7 @@ class Foundry extends OS implements ProcessorDiscovery
     {
         $module_descriptions = SnmpQuery::walk('FOUNDRY-SN-AGENT-MIB::snAgentConfigModuleDescription')->pluck();
 
-        return \SnmpQuery::walk('FOUNDRY-SN-AGENT-MIB::snAgentCpuUtilTable')->mapTable(function ($entry, $slot, $cpu, $interval) use ($module_descriptions) {
+        return SnmpQuery::walk('FOUNDRY-SN-AGENT-MIB::snAgentCpuUtilTable')->mapTable(function ($entry, $slot, $cpu, $interval) use ($module_descriptions): ?Processor {
             // only discover 5min
             if ($interval == 300) {
                 $module_description = '';
@@ -67,7 +67,8 @@ class Foundry extends OS implements ProcessorDiscovery
                         'processor_perc_warn' => null,
                         'processor_usage' => $entry['FOUNDRY-SN-AGENT-MIB::snAgentCpuUtil100thPercent'],
                     ]);
-                } elseif (is_numeric($entry['FOUNDRY-SN-AGENT-MIB::snAgentCpuUtilPercent'])) {
+                }
+                if (is_numeric($entry['FOUNDRY-SN-AGENT-MIB::snAgentCpuUtilPercent'])) {
                     return new Processor([
                         'processor_type' => $this->getName(),
                         'processor_oid' => '.1.3.6.1.4.1.1991.1.1.2.11.1.1.4.' . $index,

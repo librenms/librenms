@@ -40,7 +40,7 @@ class PollerGroup extends Model
     /**
      * Initialize this class
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -57,7 +57,7 @@ class PollerGroup extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Device, $this>
+     * @return HasMany<Device, $this>
      */
     public function devices(): HasMany
     {

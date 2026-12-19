@@ -21,6 +21,7 @@
                 <x-device.overview.ping :device="$device" :visible="$data['pingGraph']" />
             </div>
             <div class="tw:min-w-0">
+                <x-device.overview.vulnerabilities :device="$device" />
                 <x-device.overview.processors :device="$device" />
                 <x-device.overview.memory :device="$device" />
                 <x-device.overview.storage :device="$device" />

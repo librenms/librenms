@@ -67,7 +67,7 @@ class NetscalerSource implements LoadBalancerSource
             ->get()
             ->keyBy('vsvr_id')
             ->toBase()
-            ->map(fn (NetscalerVserver $vsvr) => new LoadBalancerItem(
+            ->map(fn (NetscalerVserver $vsvr): LoadBalancerItem => new LoadBalancerItem(
                 id: $vsvr->vsvr_id,
                 name: (string) $vsvr->vsvr_name,
                 severity: match ($vsvr->vsvr_state) {

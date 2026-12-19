@@ -41,7 +41,7 @@ readonly class ResolvedStyle
      */
     public static function resolve(array $series, GraphTheme $theme, bool $inverts = true): array
     {
-        $averaged = count(array_filter($series, fn (DataSeries|SeriesSum $item) => $item->style->stackAverage));
+        $averaged = count(array_filter($series, fn (DataSeries|SeriesSum $item): bool => $item->style->stackAverage));
 
         return array_map(function (DataSeries|SeriesSum $item) use ($theme, $inverts, $averaged): self {
             $style = $item->style;

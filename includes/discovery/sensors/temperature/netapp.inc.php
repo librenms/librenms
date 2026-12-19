@@ -12,7 +12,6 @@ if ($oids) {
         [$oid,$descr] = explode(' ', $data, 2);
         $split_oid = explode('.', $oid);
         $temperature_id = $split_oid[count($split_oid) - 1];
-        $x = 1;
         preg_match_all('/([0-9]+C)+/', $descr, $temps);
         preg_match_all('/([0-9]+C)+/', (string) SnmpQuery::get($main_oid . '.26.' . $temperature_id)->value(), $over_fail);
         preg_match_all('/([0-9]+C)+/', (string) SnmpQuery::get($main_oid . '.27.' . $temperature_id)->value(), $over_warn);

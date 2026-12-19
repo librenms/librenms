@@ -28,29 +28,29 @@ class AppsController extends Controller
         $definition = $type === null ? null : ApplicationDefinition::forType($type);
         $content = $definition?->fleetContent(array_filter($request->query(), is_string(...)));
         $applications = collect();
-        if ($content === null) {
+        if (! $content instanceof \Illuminate\Contracts\Support\Htmlable) {
             $applications = Application::query()->hasAccess($request->user())->with('device')
                 ->when($type !== null, fn ($query) => $query->where('app_type', $type))
                 ->when($instance !== null, fn ($query) => $query->where('app_instance', $instance))
                 ->get(['app_id', 'device_id', 'app_type', 'app_instance', 'app_status', 'app_state'])
-                ->filter(fn (Application $application) => $application->device !== null)
+                ->filter(fn (Application $application): bool => $application->device !== null)
                 ->sortBy(fn (Application $application) => $application->device->hostname, SORT_NATURAL | SORT_FLAG_CASE);
         }
 
         $groups = $type === null ? $applications->sortBy('show_name', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('app_type') : collect();
         $apps = $type === null ? $groups : ObjectCache::applications();
-        $names = $type === null || $content !== null ? collect() : $apps->get($type, collect())
-            ->pluck('app_instance')->filter(fn ($name) => filled($name))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE);
+        $names = $type === null || $content instanceof \Illuminate\Contracts\Support\Htmlable ? collect() : $apps->get($type, collect())
+            ->pluck('app_instance')->filter(fn ($name): bool => filled($name))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE);
         $instances = $names->isEmpty() ? [] : ['' => [
             'text' => __('All'),
             'link' => route('apps.index', ['app' => $type]),
-        ]] + $names->mapWithKeys(fn ($name) => [$name => [
+        ]] + $names->mapWithKeys(fn ($name): array => [$name => [
             'text' => $name,
             'link' => route('apps.index', ['app' => $type, 'instance' => $name]),
         ]])->all();
 
         $appOptions = ['' => ['text' => __('Overview'), 'link' => route('apps.index')]]
-            + $apps->mapWithKeys(fn ($group, $appType) => [$appType => $this->appOption($group->first())])->all();
+            + $apps->mapWithKeys(fn ($group, $appType): array => [$appType => $this->appOption($group->first())])->all();
 
         return view('apps.index', [
             'groups' => $groups,

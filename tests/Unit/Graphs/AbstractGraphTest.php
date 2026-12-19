@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs;
 
 use App\Data\Graphing\GraphImage;
@@ -11,18 +13,18 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use RuntimeException;
 
-class AbstractGraphTest extends TestCase
+final class AbstractGraphTest extends TestCase
 {
     public function test_errors_from_drawing_become_graph_errors(): void
     {
-        $graph = $this->graph(fn () => throw new RuntimeException('jpgraph failed'));
+        $graph = $this->graph(fn (): never => throw new RuntimeException('jpgraph failed'));
 
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertSame('Graph Error', $e->getMessage());
-            $this->assertInstanceOf(RuntimeException::class, $e->getPrevious());
+        } catch (GraphException $graphException) {
+            $this->assertSame('Graph Error', $graphException->getMessage());
+            $this->assertInstanceOf(RuntimeException::class, $graphException->getPrevious());
         }
     }
 
@@ -30,7 +32,7 @@ class AbstractGraphTest extends TestCase
     {
         $this->expectException(NoGraphData::class);
 
-        $this->graph(fn () => throw new NoGraphData)->render();
+        $this->graph(fn (): never => throw new NoGraphData)->render();
     }
 
     public function test_image_is_named_after_the_user_title(): void
@@ -42,33 +44,33 @@ class AbstractGraphTest extends TestCase
     public function test_drawing_errors_preserve_the_enabled_title(): void
     {
         $error = new NoGraphData;
-        $graph = $this->graph(fn () => throw $error, ['title' => 'yes']);
+        $graph = $this->graph(fn (): never => throw $error, ['title' => 'yes']);
 
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (NoGraphData $e) {
-            $this->assertSame($error, $e);
-            $this->assertSame('Device::Test', $e->graphTitle);
+        } catch (NoGraphData $noGraphData) {
+            $this->assertSame($error, $noGraphData);
+            $this->assertSame('Device::Test', $noGraphData->graphTitle);
         }
     }
 
     public function test_unauthorized_graphs_do_not_resolve_the_title(): void
     {
-        $graph = $this->graph(params: ['title' => 'yes'], isAuthorized: fn () => false);
+        $graph = $this->graph(params: ['title' => 'yes'], isAuthorized: fn (): bool => false);
 
         try {
             $graph->render();
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertNull($e->graphTitle);
+        } catch (GraphException $graphException) {
+            $this->assertNull($graphException->graphTitle);
         }
     }
 
     public function test_authorization_is_checked_once(): void
     {
         $checks = 0;
-        $graph = $this->graph(isAuthorized: function () use (&$checks) {
+        $graph = $this->graph(isAuthorized: function () use (&$checks): bool {
             $checks++;
 
             return true;
@@ -85,8 +87,8 @@ class AbstractGraphTest extends TestCase
      */
     private function graph(?\Closure $draw = null, array $params = [], ?\Closure $isAuthorized = null): AbstractGraph
     {
-        $draw ??= fn () => new GraphImage(ImageFormat::Png, 'Drawn', 'image-data');
-        $isAuthorized ??= fn () => true;
+        $draw ??= fn (): GraphImage => new GraphImage(ImageFormat::Png, 'Drawn', 'image-data');
+        $isAuthorized ??= fn (): bool => true;
 
         return new class(new GraphParameters(['type' => 'device_test', ...$params]), $draw, $isAuthorized) extends AbstractGraph
         {

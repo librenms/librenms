@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Applications;
 
 class NfsV3Stats extends ApplicationDefinition
