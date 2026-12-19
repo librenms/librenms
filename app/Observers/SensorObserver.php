@@ -54,11 +54,12 @@ readonly class SensorObserver
             self::calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
         } elseif ($sensor->sensor_custom === 'No') {
-            // keep existing limits when discovery does not provide them
-            $sensor->sensor_limit ??= $sensor->getOriginal('sensor_limit');
-            $sensor->sensor_limit_warn ??= $sensor->getOriginal('sensor_limit_warn');
-            $sensor->sensor_limit_low_warn ??= $sensor->getOriginal('sensor_limit_low_warn');
-            $sensor->sensor_limit_low ??= $sensor->getOriginal('sensor_limit_low');
+            // keep existing limits when discovery does not provide them, unless the device reports them unavailable
+            foreach (Sensor::LIMITS as $column) {
+                if (! $sensor->isLimitUnavailable($column)) {
+                    $sensor->$column ??= $sensor->getOriginal($column);
+                }
+            }
         }
     }
 
@@ -127,7 +128,10 @@ readonly class SensorObserver
         }
 
         if (LibrenmsConfig::get('sensors.guess_limits') && $sensor->sensor_current !== null) {
-            $sensor->guessLimits($sensor->sensor_limit === null, $sensor->sensor_limit_low === null);
+            $sensor->guessLimits(
+                $sensor->sensor_limit === null && ! $sensor->isLimitUnavailable('sensor_limit'),
+                $sensor->sensor_limit_low === null && ! $sensor->isLimitUnavailable('sensor_limit_low'),
+            );
         }
 
         // Fix high/low thresholds (i.e. on negative numbers)

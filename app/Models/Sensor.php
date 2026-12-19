@@ -8,6 +8,7 @@ use App\Observers\SensorObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -15,13 +16,14 @@ use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorState;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
+use LibreNMS\Interfaces\Models\HasSyncState;
 use LibreNMS\Interfaces\Models\Keyable;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\Rewrite;
 use LibreNMS\Util\Time;
 
 #[ObservedBy([SensorObserver::class])]
-class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
+class Sensor extends SensorModel implements HasSyncProtectedAttributes, HasSyncState, Keyable
 {
     use HasFactory;
 
@@ -184,6 +186,37 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     public function translations(): BelongsToMany
     {
         return $this->belongsToMany(StateTranslation::class, 'sensors_to_state_indexes', 'sensor_id', 'state_index_id', 'sensor_id', 'state_index_id');
+    }
+
+    /**
+     * Limits the device reports as unavailable
+     *
+     * @var string[]
+     */
+    private array $unavailableLimits = [];
+
+    /**
+     * Mark limits the device reports as unavailable, for example a threshold that reads -100001.
+     * They stay empty: they are not guessed and discovery clears an old value.
+     */
+    public function withoutLimits(string ...$columns): static
+    {
+        foreach (array_intersect($columns, self::LIMITS) as $column) {
+            $this->$column = null;
+            $this->unavailableLimits[] = $column;
+        }
+
+        return $this;
+    }
+
+    public function isLimitUnavailable(string $column): bool
+    {
+        return in_array($column, $this->unavailableLimits, true);
+    }
+
+    public function setSyncState(Model $discovered): void
+    {
+        $this->unavailableLimits = $discovered instanceof self ? $discovered->unavailableLimits : [];
     }
 
     /**
