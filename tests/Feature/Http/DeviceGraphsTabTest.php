@@ -55,14 +55,14 @@ final class DeviceGraphsTabTest extends TestCase
     {
         $device = Device::factory()->create();
         $device->graphs()->create(['graph' => 'customoid']);
-        Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => 'temp', 'customoid_oid' => '.1.3.6', 'customoid_unit' => 'C']);
+        $customoid = Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => 'temp', 'customoid_oid' => '.1.3.6', 'customoid_unit' => 'C']);
 
         $this->actingAs($this->admin())
             ->get(route('device.graphs', ['device' => $device, 'group' => 'customoid']))
             ->assertOk()
             ->assertSee('Custom OID: temp')
-            ->assertSee('type=customoid_temp&legend=yes')
-            ->assertSee('unit=C', false);
+            ->assertSee('type=customoid_generic&legend=yes')
+            ->assertSee("id=$customoid->customoid_id&unit=C");
     }
 
     public function testUnknownGroupFallsBackToFirst(): void
