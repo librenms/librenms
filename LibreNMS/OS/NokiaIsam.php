@@ -40,74 +40,6 @@ use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDiscovery
 {
-    protected function discoverPortData(): array
-    {
-        $rows = parent::discoverPortData();
-        // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
-        $ihubRows = [];
-        try {
-            $ihubRows = $this->discoverIfMib('ihub');
-        } catch (DataSourceUnavailable) {
-        }
-        if ($ihubRows === []) {
-            if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
-                $this->getDevice()->setAttrib('ports_if_mib_ihub_interfaces', '0');
-            }
-        } else {
-            foreach ($ihubRows as $index => $ihubRow) {
-                $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-            }
-        }
-
-        return $this->addCustomerAliases($rows);
-    }
-
-    protected function pollPortData(Collection $ports): array
-    {
-        $rows = parent::pollPortData($ports);
-        if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
-            try {
-                foreach ($this->pollIfMib($ports, 'ihub') as $index => $ihubRow) {
-                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-                }
-            } catch (DataSourceUnavailable) {
-            }
-        }
-
-        return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
-            ? $this->addCustomerAliases($rows)
-            : $rows;
-    }
-
-    protected function cleanPortValues(array $rows): array
-    {
-        foreach ($rows as &$row) {
-            foreach ($row as $field => &$value) {
-                if ((str_starts_with($field, 'IF-MIB::ifHC') || str_starts_with($field, 'ifHC'))
-                    && is_string($value)
-                    && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)
-                ) {
-                    $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
-                }
-            }
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $rows
-     * @return array<int, array<string, mixed>>
-     */
-    private function addCustomerAliases(array $rows): array
-    {
-        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
-            $rows[$index]['ifAlias'] = $alias;
-        }
-
-        return $rows;
-    }
-
     /**
      * CLI slot names by eqptSlotId for position based slot numbering, per shelf type (eqptHolderActualType).
      * The MIB has no object for them. Tested on ISAM 7330/56/60/62
@@ -236,6 +168,74 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
         'sfpInvMfgDate',
         'sfpInvSpecificalType',
     ];
+
+    protected function discoverPortData(): array
+    {
+        $rows = parent::discoverPortData();
+        // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
+        $ihubRows = [];
+        try {
+            $ihubRows = $this->discoverIfMib('ihub');
+        } catch (DataSourceUnavailable) {
+        }
+        if ($ihubRows === []) {
+            if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
+                $this->getDevice()->setAttrib('ports_if_mib_ihub_interfaces', '0');
+            }
+        } else {
+            foreach ($ihubRows as $index => $ihubRow) {
+                $rows[$index] = $ihubRow + ($rows[$index] ?? []);
+            }
+        }
+
+        return $this->addCustomerAliases($rows);
+    }
+
+    protected function pollPortData(Collection $ports): array
+    {
+        $rows = parent::pollPortData($ports);
+        if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
+            try {
+                foreach ($this->pollIfMib($ports, 'ihub') as $index => $ihubRow) {
+                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
+                }
+            } catch (DataSourceUnavailable) {
+            }
+        }
+
+        return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
+            ? $this->addCustomerAliases($rows)
+            : $rows;
+    }
+
+    protected function cleanPortValues(array $rows): array
+    {
+        foreach ($rows as &$row) {
+            foreach ($row as $field => &$value) {
+                if ((str_starts_with($field, 'IF-MIB::ifHC') || str_starts_with($field, 'ifHC'))
+                    && is_string($value)
+                    && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)
+                ) {
+                    $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function addCustomerAliases(array $rows): array
+    {
+        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
+            $rows[$index]['ifAlias'] = $alias;
+        }
+
+        return $rows;
+    }
 
     /**
      * ISAM keeps its IP interfaces in the ihub context (like its NT ports), the default context only has 127.x
