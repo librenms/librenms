@@ -7,6 +7,7 @@ namespace LibreNMS\Tests\Feature\Http;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\RrdFileResolver;
 use App\Models\Bill;
+use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\User;
 use ArrayObject;
@@ -163,6 +164,30 @@ final class GraphControllerTest extends TestCase
 
         $response->assertServerError();
         $this->assertNotSame('image/png', $response->headers->get('Content-Type'));
+    }
+
+    public function testCustomoidGraphIsFoundById(): void
+    {
+        $device = Device::factory()->create();
+        $customoid = Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => '103 → 212.42.208/20', 'customoid_oid' => '.1.3.6']);
+        $commands = $this->fakeRrdBackend();
+
+        $this->actingAs($this->adminUser())
+            ->get("/graph?type=customoid_generic&id=$customoid->customoid_id&device=$device->device_id")
+            ->assertOk();
+
+        $this->assertNotEmpty(preg_grep('/^DEF:.*customoid-103_____212\.42\.208_20\.rrd:oid_value:AVERAGE$/', $commands[0]));
+    }
+
+    public function testCustomoidOfAnotherDeviceIsRefused(): void
+    {
+        $device = Device::factory()->create();
+        $customoid = Customoid::create(['device_id' => Device::factory()->create()->device_id, 'customoid_descr' => 'other', 'customoid_oid' => '.1.3.6']);
+        $this->fakeRrdBackend();
+
+        $this->actingAs($this->adminUser())
+            ->get("/graph?type=customoid_generic&id=$customoid->customoid_id&device=$device->device_id")
+            ->assertForbidden();
     }
 
     public function testCustomoidUnitCannotAddRrdtoolEscapes(): void

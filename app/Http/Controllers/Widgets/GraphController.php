@@ -228,7 +228,7 @@ class GraphController extends WidgetController
             if ($customoid = Customoid::find($settings['graph_customoid'])) {
                 $params['device'] = $customoid->device_id;
                 $params['id'] = $customoid->customoid_id;
-                $settings['graph_type'] = 'customoid_' . $customoid->customoid_descr;
+                $settings['graph_type'] = 'customoid_generic';
             }
         } elseif ($type == 'aggregate') {
             $aggregate_type = $this->getGraphType(false);
