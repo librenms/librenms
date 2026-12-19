@@ -1,5 +1,5 @@
 os: arris-c4
-text: 'Arris CMTS'
+text: 'Arris C4 CMTS'
 type: network
 icon: arris
 mib_dir: arris
@@ -10,4 +10,3 @@ discovery:
         sysObjectID:
             - .1.3.6.1.4.1.4998.2.1
             - .1.3.6.1.4.1.4998.2.2
-            - .1.3.6.1.4.1.4115.1.9.1
