@@ -1779,9 +1779,9 @@ class Cisco extends OS implements
         };
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
-        $rows = parent::discoverPortRows();
+        $rows = parent::discoverPortData();
         $cisco = SnmpQuery::enumStrings()->walk([
             'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
             'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',

@@ -72,7 +72,7 @@ class Ports implements Module
 
     public function discover(OS $os): void
     {
-        $source = $this->source($os);
+        $source = $this->portDataSource($os);
         if (! $source instanceof PortDataSource) {
             return;
         }
@@ -97,7 +97,7 @@ class Ports implements Module
 
         $time = now()->timestamp;
         try {
-            $samples = $this->source($os)?->pollPorts($ports) ?? [];
+            $samples = $this->portDataSource($os)?->pollPorts($ports) ?? [];
         } catch (DataSourceUnavailable $dataSourceUnavailable) {
             Log::warning('Device did not answer, ports were not polled: ' . $dataSourceUnavailable->getMessage());
 
@@ -107,14 +107,14 @@ class Ports implements Module
         // Wait for discovery to associate an interface that replaced a port.
         $samples = array_filter(
             array_intersect_key($samples, $ports->all()),
-            fn (PortSample $sample, int $index): bool => $matcher->isSampleOf($ports[$index], $sample),
+            fn (PortSample $sample, int $index): bool => $matcher->matchesPort($ports[$index], $sample),
             ARRAY_FILTER_USE_BOTH,
         );
         foreach ($samples as $index => $sample) {
-            $sample->ifSpeed = $this->speed($device, $ports[$index]->ifName ?? '', $sample->ifSpeed);
+            $sample->ifSpeed = $this->portSpeed($device, $ports[$index]->ifName ?? '', $sample->ifSpeed);
         }
         foreach (new PortMeasurement($device, $datastore)->record($ports, $samples, $time) as $port) {
-            $this->tuneSpeedLimit($device, $port);
+            $this->tunePortRrd($device, $port);
         }
     }
 
@@ -143,7 +143,7 @@ class Ports implements Module
     /** @param Collection<array-key, Port> $discovered */
     private function syncPorts(Device $device, Collection $discovered): void
     {
-        [$named, $unnamed] = $discovered->keyBy('ifIndex')->partition(PortMatcher::isNamed(...));
+        [$named, $unnamed] = $discovered->keyBy('ifIndex')->partition(PortMatcher::hasName(...));
         if ($named->isEmpty()) {
             return;
         }
@@ -154,16 +154,16 @@ class Ports implements Module
             $existing = $device->ports()->orderByDesc('deleted')->orderBy('port_id')->get();
             $filter = new PortFilter($device->os);
             $matcher = new PortMatcher($device, $existing);
-            $interfaces = $named->filter($filter->accepts(...))->map($matcher->names(...))->all();
+            $interfaces = $named->filter($filter->accepts(...))->map($matcher->resolveNames(...))->all();
 
             $models = new Collection;
             foreach ($matcher->match($interfaces) as $index => $match) {
                 $names = $interfaces[$index];
-                if (! $match && $filter->excludeUnmappable && ! $matcher->isMappable($names)) {
+                if (! $match && $filter->excludeUnmappable && ! $matcher->canAssociate($names)) {
                     continue;
                 }
                 $port = $named[$index]->fill($names);
-                $speed = $this->speed($device, $names['ifName'], $port->ifSpeed);
+                $speed = $this->portSpeed($device, $names['ifName'], $port->ifSpeed);
                 if ($speed !== null) {
                     $port->ifSpeed = $speed;
                 }
@@ -184,11 +184,11 @@ class Ports implements Module
             // Every stored port given to the sync has a model, so none is deleted.
             $synced = $this->syncModels($device, 'ports', $models, $existing->whereIn('port_id', $models->pluck('port_id')));
 
-            return $this->afterSync($device, $synced);
+            return $this->finalizePorts($device, $synced);
         });
 
         foreach ($faster as $port) {
-            $this->tuneSpeedLimit($device, $port);
+            $this->tunePortRrd($device, $port);
         }
     }
 
@@ -198,7 +198,7 @@ class Ports implements Module
      * @param  Collection<array-key, Port>  $ports
      * @return list<Port> The ports that became faster
      */
-    private function afterSync(Device $device, Collection $ports): array
+    private function finalizePorts(Device $device, Collection $ports): array
     {
         $groupId = LibrenmsConfig::get('ports.default_group');
         $group = $groupId ? PortGroup::find($groupId) : null;
@@ -224,14 +224,14 @@ class Ports implements Module
                 }
             }
             // Custom parsers can read the assigned port ID.
-            $this->describe($device, $port, $parser);
+            $this->parsePortDescription($device, $port, $parser);
             $port->save();
         }
 
         return $faster;
     }
 
-    private function describe(Device $device, Port $port, mixed $parser): void
+    private function parsePortDescription(Device $device, Port $port, mixed $parser): void
     {
         if (is_callable($parser)) {
             $parsed = app()->call($parser, [
@@ -247,7 +247,7 @@ class Ports implements Module
     }
 
     /** The link speed in bits per second, honoring a configured override. */
-    private function speed(Device $device, string $ifName, ?int $speed): ?int
+    private function portSpeed(Device $device, string $ifName, ?int $speed): ?int
     {
         $speed = $device->getAttrib("ifSpeed:$ifName", $speed);
 
@@ -255,7 +255,7 @@ class Ports implements Module
     }
 
     /** Cap the port RRD at the link speed to drop counter spikes. */
-    private function tuneSpeedLimit(Device $device, Port $port): void
+    private function tunePortRrd(Device $device, Port $port): void
     {
         $setting = $device->getAttrib('ifName_tune:' . $port->ifName)
             ?? $device->getAttrib('override_rrdtool_tune') ?? LibrenmsConfig::get('ports.rrd_tune');
@@ -264,7 +264,7 @@ class Ports implements Module
         }
     }
 
-    private function source(OS $os): ?PortDataSource
+    private function portDataSource(OS $os): ?PortDataSource
     {
         $device = $os->getDevice();
         // Use the same configured method for inventory and counters, even when its probe fails.

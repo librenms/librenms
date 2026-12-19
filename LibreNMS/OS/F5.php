@@ -99,7 +99,7 @@ class F5 extends OS implements OSPolling
         }
     }
 
-    protected function transformPortRows(array $ports): array
+    protected function modifyPortData(array $ports): array
     {
         $version = $this->getDevice()->version ?? '';
         if (version_compare($version, '11.2.0', '<') || version_compare($version, '11.7', '>=')) {

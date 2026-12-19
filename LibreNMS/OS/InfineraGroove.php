@@ -59,7 +59,7 @@ class InfineraGroove extends \LibreNMS\OS
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         foreach (['eth100g' => 100, 'eth40g' => 40, 'eth10g' => 10, 'fc16g' => 16, 'fc8g' => 8] as $type => $speed) {
             $columns = ['ifAlias' => 'AliasName', 'ifAdminStatus' => 'AdminStatus', 'ifOperStatus' => 'OperStatus'];

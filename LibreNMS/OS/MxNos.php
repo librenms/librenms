@@ -7,7 +7,7 @@ use SnmpQuery;
 
 class MxNos extends Generic
 {
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $moxa = SnmpQuery::walk(['MOXA-TCST-MIB::tcstStatGroupTable', 'MOXA-PORT-MIB::portConfigDescription'])->throwIfFailed()->valuesByIndex();
         foreach ($moxa as $index => $values) {

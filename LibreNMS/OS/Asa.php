@@ -61,7 +61,7 @@ class Asa extends Shared\Cisco
         return [];
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
         return IfMibRow::fromResponse(SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex());
     }

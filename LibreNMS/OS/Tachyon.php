@@ -266,7 +266,7 @@ class Tachyon extends OS implements
         return $sensors;
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $peers = [];
         SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()

@@ -8,9 +8,9 @@ use SnmpQuery;
 
 class Wavence extends Generic
 {
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        $rows = parent::pollPortRows($ports);
+        $rows = parent::pollPortData($ports);
         $map = ['ifHCInOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRCO', 'ifHCOutOctets' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTTO',
             'ifInErrors' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTRSEF', 'ifInDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintRxTDF', 'ifOutDiscards' => 'OPTICSIM-ETHPM-MIB::ethAggrMaintTxTDF'];
         $counters = SnmpQuery::walk(array_values($map))->throwIfFailed()->valuesByIndex();
@@ -23,7 +23,7 @@ class Wavence extends Generic
         return $rows;
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         foreach ($rows as &$row) {
             foreach (['ifName', 'ifAlias'] as $field) {

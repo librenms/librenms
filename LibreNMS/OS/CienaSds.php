@@ -209,9 +209,9 @@ class CienaSds extends OS
     /**
      * @copyright  2020 Dan Baker, Lancaster-Lebanon IU13
      */
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        $rows = parent::pollPortRows($ports);
+        $rows = parent::pollPortData($ports);
         if (! in_array($this->getDevice()->hardware, ['170-5170-905', '154-8700-930'], true)) {
             return $rows;
         }

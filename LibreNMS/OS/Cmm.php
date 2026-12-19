@@ -7,7 +7,7 @@ use SnmpQuery;
 
 class Cmm extends Generic
 {
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $switch = SnmpQuery::walk(['CMM3-MIB::cmmSwitchTable', 'CMM3-MIB::cmmPortTable'])->throwIfFailed()->valuesByIndex();
         foreach (array_values($switch) as $index => $values) {

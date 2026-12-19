@@ -170,7 +170,7 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $ethernet = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable'])->throwIfFailed()->valuesByIndex();
         foreach ($ethernet as $row) {

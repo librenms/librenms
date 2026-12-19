@@ -620,7 +620,7 @@ class Epmp extends OS implements
         return $this->isAp;
     }
 
-    protected function transformPortRows(array $ports): array
+    protected function modifyPortData(array $ports): array
     {
         $link = \SnmpQuery::get(['CAMBIUM-PMP80211-MIB::cambiumLANModeStatus.0', 'CAMBIUM-PMP80211-MIB::cambiumLANSpeedStatus.0',
             'CAMBIUM-PMP80211-MIB::cambiumLAN2ModeStatus.0', 'CAMBIUM-PMP80211-MIB::cambiumLAN2SpeedStatus.0'])->throwIfConnectionError();

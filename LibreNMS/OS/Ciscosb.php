@@ -179,9 +179,9 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
         return $this->pollMarvellPoe('CISCOSB-POE-MIB');
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
-        $rows = parent::discoverPortRows();
+        $rows = parent::discoverPortData();
         $modes = SnmpQuery::walk('CISCOSB-vlan-MIB::vlanPortModeState')->throwIfFailed()->valuesByIndex();
         foreach ($modes as $index => $values) {
             if (isset($values['CISCOSB-vlan-MIB::vlanPortModeState'], $rows[$index])) {

@@ -41,9 +41,9 @@ final readonly class PortMeasurement
     public function record(Collection $ports, array $samples, int $time): array
     {
         $tune = [];
-        foreach (DB::transaction(fn (): array => $this->save($ports, $samples, $time)) as $index => $counters) {
+        foreach (DB::transaction(fn (): array => $this->saveToDatabase($ports, $samples, $time)) as $index => $counters) {
             $port = $ports[$index];
-            $this->store($port, $counters, $samples[$index]->drops);
+            $this->writeToDatastore($port, $counters, $samples[$index]->drops);
             // The first sample created the RRD.
             if ($port->poll_time === null || ($port->isDirty('ifSpeed') && $port->ifSpeed > $port->ifSpeed_prev)) {
                 $tune[] = $port;
@@ -58,7 +58,7 @@ final readonly class PortMeasurement
      * @param  array<int, PortSample>  $samples
      * @return array<int, array<string, float|int|string|null>> The saved counters of each port
      */
-    private function save(Collection $ports, array $samples, int $time): array
+    private function saveToDatabase(Collection $ports, array $samples, int $time): array
     {
         $existing = $this->device->ports()->pluck('port_id')->flip();
         $base = [];
@@ -69,14 +69,14 @@ final readonly class PortMeasurement
             if (! $sample || ! $existing->has($port->port_id) || $port->poll_time >= $time) {
                 continue;
             }
-            $link = $this->updateLink($port, $sample);
+            $link = $this->updatePortState($port, $sample);
             if ($sample->counters === []) {
                 if ($link !== []) {
                     $base[] = ['port_id' => $port->port_id] + $link;
                 }
                 continue;
             }
-            [$main, $statistics] = $this->rates($port, $sample->counters, $time);
+            [$main, $statistics] = $this->calculateRates($port, $sample->counters, $time);
             $base[] = ['port_id' => $port->port_id] + $link + $main;
             $extended[] = ['port_id' => $port->port_id] + $statistics;
             $recorded[$index] = $main + $statistics;
@@ -98,7 +98,7 @@ final readonly class PortMeasurement
      *
      * @return array<string, mixed> The changed columns, as stored
      */
-    private function updateLink(Port $port, PortSample $sample): array
+    private function updatePortState(Port $port, PortSample $sample): array
     {
         $data = array_filter([
             'ifOperStatus' => $sample->ifOperStatus,
@@ -126,7 +126,7 @@ final readonly class PortMeasurement
      * @param  array<string, numeric-string>  $counters
      * @return array{array<string, float|int|string|null>, array<string, float|int|string|null>}
      */
-    private function rates(Port $port, array $counters, int $time): array
+    private function calculateRates(Port $port, array $counters, int $time): array
     {
         $period = $port->poll_time ? $time - $port->poll_time : null;
         $previous = $port->getRawOriginal() + ($port->statistics?->getRawOriginal() ?? []);
@@ -161,7 +161,7 @@ final readonly class PortMeasurement
      * @param  array<string, float|int|string|null>  $counters
      * @param  array<string, int|string|null>  $drops
      */
-    private function store(Port $port, array $counters, array $drops): void
+    private function writeToDatastore(Port $port, array $counters, array $drops): void
     {
         $fields = [];
         foreach (PortSample::COUNTERS as $field) {

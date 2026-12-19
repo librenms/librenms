@@ -4,7 +4,7 @@ namespace LibreNMS\OS;
 
 class Ecosdn extends Generic
 {
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $aliases = \SnmpQuery::numeric()->walk('.1.3.6.1.4.1.45555.3.2.1.10')->throwIfConnectionError()->values();
         foreach ($rows as $index => &$row) {

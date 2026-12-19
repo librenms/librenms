@@ -11,7 +11,7 @@ class Procera extends Shared\Unix
      * @author     Paul Heinrichs <pdheinrichs@gmail.com>
      * @copyright  2017 Paul Heinrichs
      */
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $oids = ['PACKETLOGIC-CHANNEL-MIB::channelName', 'PACKETLOGIC-CHANNEL-MIB::channelActive', 'PACKETLOGIC-CHANNEL-MIB::channelInternalNegotiatedMedia', 'PACKETLOGIC-CHANNEL-MIB::netDeviceTable'];
         foreach (SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex() as $index => $values) {

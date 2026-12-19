@@ -385,7 +385,7 @@ final class PortsTest extends InMemoryDbTestCase
         ];
     }
 
-    public function testAFailedEnrichmentWalkDoesNotBlockDiscovery(): void
+    public function testFailedMetadataWalkDoesNotBlockDiscovery(): void
     {
         $device = Device::factory()->create(['os' => 'generic']);
         DeviceCache::setPrimary($device->device_id);
@@ -976,7 +976,7 @@ final class PortsTest extends InMemoryDbTestCase
      */
     private function ports(array $rows): Collection
     {
-        return collect($rows)->mapWithKeys(fn (array $row): array => [$row['ifIndex'] => IfMibRow::port($row['ifIndex'], $row)]);
+        return collect($rows)->mapWithKeys(fn (array $row): array => [$row['ifIndex'] => IfMibRow::toPort($row['ifIndex'], $row)]);
     }
 
     /**
@@ -985,7 +985,7 @@ final class PortsTest extends InMemoryDbTestCase
      */
     private function samples(array $rows): array
     {
-        return array_map(IfMibRow::sample(...), array_column($rows, null, 'ifIndex'));
+        return array_map(IfMibRow::toSample(...), array_column($rows, null, 'ifIndex'));
     }
 
     private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface

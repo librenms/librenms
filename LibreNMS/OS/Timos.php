@@ -1449,16 +1449,16 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
     ];
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
-        return $this->withVrfPorts(parent::discoverPortRows(), self::VRF_PORT_METADATA);
+        return $this->addVrfPorts(parent::discoverPortData(), self::VRF_PORT_METADATA);
     }
 
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
         $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true, 'ifSpeed' => true]) + self::VRF_PORT_COUNTERS;
 
-        return $this->withVrfPorts(parent::pollPortRows($ports), $map);
+        return $this->addVrfPorts(parent::pollPortData($ports), $map);
     }
 
     /**
@@ -1466,7 +1466,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      * @param  array<string, string>  $map
      * @return array<int, array<string, mixed>>
      */
-    private function withVrfPorts(array $rows, array $map): array
+    private function addVrfPorts(array $rows, array $map): array
     {
         $interfaces = SnmpQuery::enumStrings()
             ->walk(array_values($map))->throwIfFailed()->valuesByIndex();

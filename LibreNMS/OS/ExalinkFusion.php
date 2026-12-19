@@ -8,12 +8,12 @@ use SnmpQuery;
 
 class ExalinkFusion extends Generic
 {
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        return $this->discoverPortRows();
+        return $this->discoverPortData();
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
         $rows = [];
         SnmpQuery::enumStrings()

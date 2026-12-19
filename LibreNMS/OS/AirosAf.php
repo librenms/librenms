@@ -126,7 +126,7 @@ class AirosAf extends OS implements
         ];
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $radio = SnmpQuery::walk('UBNT-AirFIBER-MIB::airFiberStatisticsEntry')->throwIfFailed()->valuesByIndex()[1] ?? [];
         if (isset($radio['UBNT-AirFIBER-MIB::rxOctetsOK'])) {

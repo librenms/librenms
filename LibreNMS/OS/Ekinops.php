@@ -70,7 +70,7 @@ class Ekinops extends OS implements OSDiscovery
      * @author     Heath Barnhart <hbarnhart@kanren.net>
      * @copyright  2020 KanREN, Inc
      */
-    protected function transformPortRows(array $ports): array
+    protected function modifyPortData(array $ports): array
     {
         foreach ($ports as &$port) {
             $parts = preg_split('/[\/,()]/', $port['ifName'] ?? '');

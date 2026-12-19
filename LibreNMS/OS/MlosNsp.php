@@ -7,7 +7,7 @@ use SnmpQuery;
 
 class MlosNsp extends Generic
 {
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $indexes = array_flip($this->getDevice()->ports()->whereNotNull('ifName')->orderByDesc('deleted')->pluck('ifName', 'ifIndex')->all());
         $trellix = SnmpQuery::walk(['TRELLIX-SENSOR-CONF-MIB::intfPortTable', 'TRELLIX-SENSOR-PERF-MIB::intfPortIf64Table'])->throwIfFailed()->valuesByIndex();

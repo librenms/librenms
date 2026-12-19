@@ -8,12 +8,12 @@ use SnmpQuery;
 
 class Bison extends Generic
 {
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        return $this->discoverPortRows();
+        return $this->discoverPortData();
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
         $columns = ['BISON-ROUTER-MIB::vifCvid', 'BISON-ROUTER-MIB::vifName', 'BISON-ROUTER-MIB::vifPort', 'BISON-ROUTER-MIB::vifRxOctets', 'BISON-ROUTER-MIB::vifTxOctets', 'BISON-ROUTER-MIB::vifRxPkts', 'BISON-ROUTER-MIB::vifTxPkts'];
         $rows = [];

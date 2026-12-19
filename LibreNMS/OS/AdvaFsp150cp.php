@@ -7,7 +7,7 @@ use SnmpQuery;
 
 class AdvaFsp150cp extends Generic
 {
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $oids = ['FSP150-MIB::fsp150IfConfigUserString', 'ENTITY-MIB::entPhysicalName'];
         $values = SnmpQuery::walk($oids)->throwIfFailed()->valuesByIndex();

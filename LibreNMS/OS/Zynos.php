@@ -58,7 +58,7 @@ class Zynos extends Zyxel implements OSDiscovery
         }
     }
 
-    protected function transformPortRows(array $ports): array
+    protected function modifyPortData(array $ports): array
     {
         foreach ($ports as &$port) {
             if (preg_match('/^swp(\d+)$/', $port['ifName'] ?? '', $match)) {

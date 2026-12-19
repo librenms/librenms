@@ -16,7 +16,7 @@ trait CiscoIosPorts
         $measured = array_keys(array_filter($samples, fn (PortSample $sample): bool => $sample->counters !== []));
         // Optional counters: a failed walk must not discard the IF-MIB samples.
         $counters = $this->getDevice()->selectedPortPolling()->isEnabled()
-            ? $this->readPortColumns($measured, array_map(fn (string $field): string => "CISCO-IF-EXTENSION-MIB::cieIf$field", self::CIE_FIELDS))
+            ? $this->fetchPortColumns($measured, array_map(fn (string $field): string => "CISCO-IF-EXTENSION-MIB::cieIf$field", self::CIE_FIELDS))
             : SnmpQuery::walk('CISCO-IF-EXTENSION-MIB::cieIfPacketStatsTable')->valuesByIndex();
         foreach ($measured as $index) {
             if (isset($counters[$index]['CISCO-IF-EXTENSION-MIB::cieIfInRuntsErrs'])) {

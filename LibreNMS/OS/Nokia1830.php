@@ -619,7 +619,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
     /**
      * @copyright  2026 LibreNMS Contributors
      */
-    protected function transformPortRows(array $ports): array
+    protected function modifyPortData(array $ports): array
     {
         foreach ($ports as &$port) {
             if (empty($port['ifDescr'])) {

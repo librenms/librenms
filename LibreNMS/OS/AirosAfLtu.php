@@ -128,7 +128,7 @@ class AirosAfLtu extends OS implements
         return $sensors;
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
         if ($this->getDevice()->polling()->snmp()->version !== 'v1') {

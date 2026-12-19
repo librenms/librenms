@@ -11,7 +11,7 @@ class CxrTs extends Generic
      * @author     PipoCanaja <PipoCanaja@gmail.com>
      * @copyright  PipoCanaja 2018
      */
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $serial = SnmpQuery::enumStrings()->walk(['CXR-TS-MIB::portTable', 'CXR-TS-MIB::portStatsTable'])->throwIfFailed()->valuesByIndex();
         foreach ($serial as $index => $values) {

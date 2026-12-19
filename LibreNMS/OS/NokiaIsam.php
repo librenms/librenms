@@ -37,13 +37,13 @@ use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
-        $rows = parent::discoverPortRows();
+        $rows = parent::discoverPortData();
         // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
         $ihubRows = [];
         try {
-            $ihubRows = $this->discoverIfMibRows('ihub');
+            $ihubRows = $this->discoverIfMib('ihub');
         } catch (DataSourceUnavailable) {
         }
         if ($ihubRows === []) {
@@ -56,15 +56,15 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
             }
         }
 
-        return $this->withCustomerAliases($rows);
+        return $this->addCustomerAliases($rows);
     }
 
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        $rows = parent::pollPortRows($ports);
+        $rows = parent::pollPortData($ports);
         if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
             try {
-                foreach ($this->pollIfMibRows($ports, 'ihub') as $index => $ihubRow) {
+                foreach ($this->pollIfMib($ports, 'ihub') as $index => $ihubRow) {
                     $rows[$index] = $ihubRow + ($rows[$index] ?? []);
                 }
             } catch (DataSourceUnavailable) {
@@ -72,11 +72,11 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
         }
 
         return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
-            ? $this->withCustomerAliases($rows)
+            ? $this->addCustomerAliases($rows)
             : $rows;
     }
 
-    protected function normalizePortValues(array $rows): array
+    protected function cleanPortValues(array $rows): array
     {
         foreach ($rows as &$row) {
             foreach ($row as $field => &$value) {
@@ -96,7 +96,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
      * @param  array<int, array<string, mixed>>  $rows
      * @return array<int, array<string, mixed>>
      */
-    private function withCustomerAliases(array $rows): array
+    private function addCustomerAliases(array $rows): array
     {
         foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
             $rows[$index]['ifAlias'] = $alias;

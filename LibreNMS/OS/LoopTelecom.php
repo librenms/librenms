@@ -9,12 +9,12 @@ use SnmpQuery;
 
 class LoopTelecom extends Generic
 {
-    protected function pollPortRows(Collection $ports): array
+    protected function pollPortData(Collection $ports): array
     {
-        return $this->discoverPortRows();
+        return $this->discoverPortData();
     }
 
-    protected function discoverPortRows(): array
+    protected function discoverPortData(): array
     {
         $traffic = array_column(SnmpQuery::walk('L-AM3440-A-Private::ethernetCountTable')->throwIfFailed()->valuesByIndex(), null, 'L-AM3440-A-Private::ethernetCountName');
         $rows = [];

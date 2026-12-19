@@ -193,7 +193,7 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
         })->filter();  // Filter out null values
     }
 
-    protected function transformPortRows(array $rows): array
+    protected function modifyPortData(array $rows): array
     {
         $names = SnmpQuery::walk('SW-MIB::swFCPortName')->throwIfFailed()->pluck();
         foreach ($names as $index => $name) {

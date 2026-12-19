@@ -24,7 +24,7 @@ final readonly class PortMatcher
         $this->byName = $stored->groupBy('ifName')->filter(fn (Collection $ports): bool => $ports->count() === 1)->map->first();
     }
 
-    public static function isNamed(Port $port): bool
+    public static function hasName(Port $port): bool
     {
         return "$port->ifName$port->ifDescr$port->ifAlias" !== '';
     }
@@ -35,7 +35,7 @@ final readonly class PortMatcher
      *
      * @return array{ifName: string, ifDescr: string, ifAlias: string}
      */
-    public function names(Port|PortSample $reported): array
+    public function resolveNames(Port|PortSample $reported): array
     {
         $ifName = (string) $reported->ifName;
         $ifDescr = (string) $reported->ifDescr;
@@ -74,7 +74,7 @@ final readonly class PortMatcher
         $claimed = [];
         foreach ($interfaces as $index => $names) {
             $key = $names[$this->mode] ?? '';
-            $port = $key === '' ? $byIndex->get($index) : $this->select($byMode->get($key), $index, $key, $interfaces);
+            $port = $key === '' ? $byIndex->get($index) : $this->pickMatch($byMode->get($key), $index, $key, $interfaces);
             $matches[$index] = $port && ! isset($claimed[$port->port_id]) ? $port : null;
             if ($port) {
                 $claimed[$port->port_id] = true;
@@ -89,7 +89,7 @@ final readonly class PortMatcher
      *
      * @param  array{ifName: string, ifDescr: string, ifAlias: string}  $names
      */
-    public function isMappable(array $names): bool
+    public function canAssociate(array $names): bool
     {
         return $this->mode === 'ifIndex' || $names[$this->mode] !== '';
     }
@@ -97,16 +97,16 @@ final readonly class PortMatcher
     /**
      * Whether the sample is of this port. An ifIndex can be reused between discoveries.
      */
-    public function isSampleOf(Port $port, PortSample $sample): bool
+    public function matchesPort(Port $port, PortSample $sample): bool
     {
-        return $this->mode === 'ifIndex' || $this->names($sample)[$this->mode] === (string) $port->getRawOriginal($this->mode);
+        return $this->mode === 'ifIndex' || $this->resolveNames($sample)[$this->mode] === (string) $port->getRawOriginal($this->mode);
     }
 
     /**
      * @param  Collection<int, Port>|null  $candidates  Stored ports with this key, by ifIndex
      * @param  array<int, array<string, string>>  $interfaces
      */
-    private function select(?Collection $candidates, int $index, string $key, array $interfaces): ?Port
+    private function pickMatch(?Collection $candidates, int $index, string $key, array $interfaces): ?Port
     {
         if (! $candidates instanceof Collection || $candidates->has($index)) {
             return $candidates?->get($index);

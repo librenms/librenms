@@ -80,15 +80,15 @@ final class IfMibRow
      *
      * @param  array<string, mixed>  $row
      */
-    public static function port(int $ifIndex, array $row): Port
+    public static function toPort(int $ifIndex, array $row): Port
     {
         $attributes = ['ifIndex' => $ifIndex] + array_intersect_key($row, array_flip(self::PORT_ATTRIBUTES));
         foreach (self::IDENTITY as $field) {
             if (isset($row[$field])) {
-                $attributes[$field] = self::name($row[$field]);
+                $attributes[$field] = self::cleanName($row[$field]);
             }
         }
-        $speed = self::speed($row);
+        $speed = self::parseSpeed($row);
         if ($speed !== null) {
             $attributes['ifSpeed'] = $speed;
         }
@@ -108,18 +108,18 @@ final class IfMibRow
     /**
      * @param  array<string, mixed>  $row
      */
-    public static function sample(array $row): PortSample
+    public static function toSample(array $row): PortSample
     {
         $sample = new PortSample;
         foreach (self::IDENTITY as $field) {
             if (isset($row[$field])) {
-                $sample->$field = self::name($row[$field]);
+                $sample->$field = self::cleanName($row[$field]);
             }
         }
         $sample->ifOperStatus = IfOperStatus::tryFromNullable($row['ifOperStatus'] ?? null);
         $sample->ifAdminStatus = IfOperStatus::tryFromNullable($row['ifAdminStatus'] ?? null);
         $sample->ifLastChange = is_numeric($row['ifLastChange'] ?? null) ? (int) $row['ifLastChange'] : null;
-        $sample->ifSpeed = self::speed($row);
+        $sample->ifSpeed = self::parseSpeed($row);
         foreach (PortSample::COUNTERS as $field) {
             // Prefer a non-zero 64-bit counter; fall back to 32-bit when missing or stuck at 0 while 32-bit counts.
             $highCapacity = $row[self::HIGH_CAPACITY_COUNTERS[$field] ?? ''] ?? null;
@@ -134,7 +134,7 @@ final class IfMibRow
         return $sample;
     }
 
-    private static function name(mixed $value): string
+    private static function cleanName(mixed $value): string
     {
         return trim(StringHelpers::inferEncoding((string) $value) ?? '');
     }
@@ -145,7 +145,7 @@ final class IfMibRow
      *
      * @param  array<string, mixed>  $row
      */
-    private static function speed(array $row): ?int
+    private static function parseSpeed(array $row): ?int
     {
         $speed = $row['ifSpeed'] ?? null;
         $highSpeed = $row['ifHighSpeed'] ?? null;
