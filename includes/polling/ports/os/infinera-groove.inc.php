@@ -24,72 +24,12 @@
  * @author     Nick Hilliard <nick@foobar.org>
  */
 
-use LibreNMS\Util\Number;
+use LibreNMS\OS\InfineraGroove;
 
-echo 'Port types:';
-
-foreach (['eth100g', 'eth40g', 'eth10g', 'fc16g', 'fc8g'] as $infineratype) {
-    echo ' ' . $infineratype;
-    preg_match('/[a-z]+(\d+)g/i', $infineratype, $matches);
-    $infspeed = $matches[1];
-
-    $cg_stats = snmpwalk_cache_multi_oid($device, $infineratype . 'Entry', [], 'CORIANT-GROOVE-MIB');
-    $cg_stats = snmpwalk_cache_multi_oid($device, $infineratype . 'Statistics', $cg_stats, 'CORIANT-GROOVE-MIB');
-
-    $required = [
-        'ifAlias' => $infineratype . 'AliasName',
-        'ifAdminStatus' => $infineratype . 'AdminStatus',
-        'ifOperStatus' => $infineratype . 'OperStatus',
-        'ifType' => 'Ethernet',
-        'ifHCInBroadcastPkts' => $infineratype . 'StatisticsEntryInBroadcastPackets',
-        'ifHCInMulticastPkts' => $infineratype . 'StatisticsEntryInMulticastPackets',
-        'ifHCInOctets' => $infineratype . 'StatisticsEntryInOctets',
-        'ifHCInUcastPkts' => $infineratype . 'StatisticsEntryInPackets',
-        'ifHCOutBroadcastPkts' => $infineratype . 'StatisticsEntryOutBroadcastPackets',
-        'ifHCOutMulticastPkts' => $infineratype . 'StatisticsEntryOutMulticastPackets',
-        'ifHCOutOctets' => $infineratype . 'StatisticsEntryOutOctets',
-        'ifHCOutUcastPkts' => $infineratype . 'StatisticsEntryOutPackets',
-        'ifHighSpeed' => $infspeed * 1000,
-    ];
-
-    foreach ($cg_stats as $index => $tmp_stats) {
-        $indexids = explode('.', (string) $index);
-
-        if (! isset($cg_stats[$index][$infineratype . 'AdminStatus'])) {
-            continue;
-        }
-
-        // The CLI port name is not available in SNMP
-        $descr = (! str_contains($infineratype, 'eth')) ? $infineratype : $infspeed . 'gbe';
-
-        // 100g and 40g ports use shelfId, slotId, portId
-        // 10g, fc16g and fc8g ports append the subportId with '.'
-        $descr .= '-' . $indexids[0] . '/' . $indexids[1] . '/' . $indexids[3];
-
-        if ($infspeed < 40) {
-            $descr .= '.' . $indexids[4];
-        }
-
-        // librenms expects the index to be bigint(20) => we grab 3 decimal
-        // spaces per indexid to make a numeric ifindex.  This is hacky.
-        $lindex = '';
-        for ($i = 0; $i <= 4; $i++) {
-            $lindex .= sprintf('%03d', $indexids[$i]);
-        }
-
-        // convert to integer
-        $lindex = Number::cast($lindex);
-
-        $port_stats[$lindex]['ifName'] = $descr;
-        $port_stats[$lindex]['ifDescr'] = $descr;
-
-        foreach ($required as $normaloid => $infineraoid) {
-            // this is a bit hacky
-            if (preg_match('/^(eth|fc)\d+/i', (string) $required[$normaloid])) {
-                $port_stats[$lindex][$normaloid] = $cg_stats[$index][$infineraoid];
-            } else {
-                $port_stats[$lindex][$normaloid] = $required[$normaloid];
-            }
-        }
+// Groove has no IF-MIB: the client ports come from the per-speed tables,
+// see LibreNMS\OS\InfineraGroove::getClientPorts()
+if ($os instanceof InfineraGroove) {
+    foreach ($os->getClientPorts(withStatistics: true) as $ifIndex => $port) {
+        $port_stats[$ifIndex] = array_merge($port_stats[$ifIndex] ?? [], $port);
     }
 }
