@@ -141,7 +141,41 @@ final class DeviceEditSectionsTest extends TestCase
             ->assertOk()
             ->assertSee('Temp &lt;A&gt;', false)
             ->assertSee('.1.3.6.1')
-            ->assertSee('Add New OID');
+            ->assertSee('Add New OID')
+            ->assertSee('Show 95th percentile');
+    }
+
+    public function testCustomoidPercentileCanBeEnabledAndDisabled(): void
+    {
+        $device = Device::factory()->create();
+        $data = ['device_id' => $device->device_id, 'name' => 'Traffic', 'oid' => '.1.3.6.1', 'datatype' => 'COUNTER'];
+        $this->actingAs($this->admin())
+            ->postJson(route('customoid.store'), $data + ['show_percentile' => true])
+            ->assertOk()->assertJsonPath('status', 'ok');
+        $oid = $device->customoids()->sole();
+        $this->getJson(route('customoid.show', $oid))->assertOk()->assertJsonPath('show_percentile', true);
+
+        $this->putJson(route('customoid.update', $oid), $data)->assertOk();
+        $this->assertTrue((bool) $oid->refresh()->customoid_show_percentile);
+
+        $this->putJson(route('customoid.update', $oid), $data + ['show_percentile' => false])
+            ->assertOk()->assertJsonPath('status', 'ok');
+        $this->getJson(route('customoid.show', $oid))->assertOk()->assertJsonPath('show_percentile', false);
+    }
+
+    public function testNewCustomoidsDefaultToNoPercentileAndRejectInvalidValues(): void
+    {
+        $device = Device::factory()->create();
+        $data = ['device_id' => $device->device_id, 'name' => 'Temperature', 'oid' => '.1.3.6.1', 'datatype' => 'GAUGE'];
+        $this->actingAs($this->admin())
+            ->postJson(route('customoid.store'), $data)
+            ->assertOk()->assertJsonPath('status', 'ok');
+        $oid = $device->customoids()->sole();
+        $this->getJson(route('customoid.show', $oid))->assertOk()->assertJsonPath('show_percentile', false);
+
+        $this->putJson(route('customoid.update', $oid), $data + ['show_percentile' => 'wrong'])
+            ->assertUnprocessable()->assertJsonValidationErrors('show_percentile');
+        $this->assertFalse((bool) $oid->refresh()->customoid_show_percentile);
     }
 
     private function admin(): User
