@@ -98,6 +98,7 @@ class Device extends BaseModel
         'groups.id',
         'serviceTemplates.id',
         'secrets.secret_id',
+        'cves.cve_id',
         'search',
         'state',
     ];
@@ -571,6 +572,38 @@ class Device extends BaseModel
             'down' => $q->where('status', 0)->where('disabled', 0),
             default => $q,
         });
+    }
+
+    /**
+     * Filter devices by related CVE id. The cves table and the device_cve pivot
+     * both carry a cve_id column, so the generic relation filter's unqualified
+     * column is ambiguous; qualify it to the cves table here.
+     *
+     * @param  Builder<Device>  $query
+     * @param  array<string, mixed>  $config
+     */
+    public function filterCvesCveId(Builder $query, mixed $value, array $config): void
+    {
+        $not = $config['not'] ?? false;
+
+        // "is empty" / "is not empty" constrain the relationship's existence, not a
+        // column: a device with no CVEs, or with any CVE, respectively.
+        if ($config['null'] ?? false) {
+            $not ? $query->whereHas('cves') : $query->whereDoesntHave('cves');
+
+            return;
+        }
+
+        // Apply the comparison inside the relationship with a positive operator,
+        // then negate (when required) at the relationship level so "not equals"
+        // means "has no such CVE", not "has some other CVE".
+        $callback = function (Builder $q) use ($value, $config): void {
+            $positive = $config;
+            $positive['not'] = false;
+            $this->applyQueryLogic($q, 'cves.cve_id', $value, $positive);
+        };
+
+        $not ? $query->whereDoesntHave('cves', $callback) : $query->whereHas('cves', $callback);
     }
 
     public function filterSearch(Builder $query, mixed $value, array $config): void
