@@ -392,13 +392,26 @@ if ($out_phaseNum == '3') {
 // BATTERY Voltage
 // Set divisor and limit ranges 1 phase UPS systems
 if ($in_phaseNum == '1') {
-    $battery_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
-    $battery_voltage1 = SnmpQuery::get($battery_voltage1_oid)->value();
+    $battery_voltage1_oid = '.1.3.6.1.2.1.33.1.2.5.0';
+    $battery_voltage1 = SnmpQuery::get('UPS-MIB::upsBatteryVoltage.0')->value();
+    if (! is_numeric($battery_voltage1) || $battery_voltage1 <= 0) {
+        $battery_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
+        $battery_voltage1 = SnmpQuery::get('XPPC-MIB::upsSmartBatteryVoltage.0')->value();
+    }
     $limit = $bat_1phase_limit;
     $warnlimit = $bat_1phase_warnlimit;
     $lowlimit = $bat_1phase_lowlimit;
     $lowwarnlimit = $bat_1phase_lowwarnlimit;
     $divisor = $bat_1phase_divisor;
+
+    $battery_rating = SnmpQuery::get('XPPC-MIB::upsSmartBatteryFullChargeVoltage.0')->value();
+    if (is_numeric($battery_rating) && $battery_rating > 0) {
+        $scale = $battery_rating / 10 / 24;
+        $limit = round($limit * $scale, 1);
+        $warnlimit = round($warnlimit * $scale, 1);
+        $lowlimit = round($lowlimit * $scale, 1);
+        $lowwarnlimit = round($lowwarnlimit * $scale, 1);
+    }
 }
 
 // Set divisor and limit ranges 3 phase UPS systems
