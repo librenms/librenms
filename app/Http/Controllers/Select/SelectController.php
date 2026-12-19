@@ -68,7 +68,7 @@ abstract class SelectController extends PaginatedAjaxController
         return $this->formatResponse($paginator, $paginator->hasMorePages());
     }
 
-    protected function buildQuery(SelectController $controller, Request $request): EloquentBuilder|Builder
+    protected function buildQuery(self $controller, Request $request): EloquentBuilder|Builder
     {
         $query = $controller->baseQuery($request);
         if ($controller->idField && $controller->textField) {

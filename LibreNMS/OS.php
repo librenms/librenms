@@ -368,7 +368,7 @@ class OS implements
      *
      * @param-out  array  $device
      */
-    public static function make(array &$device): OS
+    public static function make(array &$device): self
     {
         if (isset($device['os'])) {
             // Populate os_group

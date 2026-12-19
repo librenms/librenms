@@ -123,7 +123,7 @@ class Device extends BaseModel
 
     // ---- Helper Functions ----
 
-    public static function findByHostname(string $hostname): ?Device
+    public static function findByHostname(string $hostname): ?self
     {
         return static::where('hostname', $hostname)->first();
     }
@@ -144,7 +144,7 @@ class Device extends BaseModel
     /**
      * Find the device with this address, preferring a device that owns it over one that has it on a port.
      */
-    public static function findByIp(?string $ip): ?Device
+    public static function findByIp(?string $ip): ?self
     {
         if ($ip === null) {
             return null;
