@@ -59,15 +59,18 @@ class Trap
         // A quoted value can span lines: FastIron ends snAgGblTrapMessage with a
         // newline, so its closing quote arrives on a line of its own. A value
         // still open when the next varbind starts is closed there, so one
-        // malformed value cannot swallow the rest of the trap.
+        // malformed value cannot swallow the rest of the trap. The quotes are
+        // removed where each line is read, as only there is it known which
+        // quote closes the value.
         $oid_data = [];
+        $quoted = [];
         $open = null;
         foreach ($lines as $line) {
             if ($open !== null && ! self::startsVarbind($line)) {
-                // Whitespace after the closing quote is not part of the value.
                 $closing = rtrim($line);
                 if (self::endsQuote($closing)) {
-                    $oid_data[$open] .= $closing === '"' ? '"' : PHP_EOL . $closing;
+                    $content = substr($closing, 0, -1);
+                    $oid_data[$open] .= $content === '' ? '' : PHP_EOL . $content;
                     $open = null;
                 } else {
                     $oid_data[$open] .= PHP_EOL . $line;
@@ -76,25 +79,19 @@ class Trap
             }
 
             [$oid, $data] = array_pad(explode(' ', $line, 2), 2, '');
+            $quoted[$oid] = str_starts_with($data, '"');
+            $open = null;
+            if ($quoted[$oid]) {
+                $data = substr($data, 1);
+                if (self::endsQuote(rtrim($data))) {
+                    $data = substr(rtrim($data), 0, -1);
+                } else {
+                    $open = $oid;
+                }
+            }
             $oid_data[$oid] = $data;
-            $open = str_starts_with($data, '"') && ! self::endsQuote(substr(rtrim($data), 1)) ? $oid : null;
         }
-        $this->oid_data = new Collection($oid_data)->map(self::unquote(...));
-    }
-
-    /**
-     * A quoted value without its delimiters: one opening quote and one unescaped closing quote,
-     * so an escaped quote at the end of the text stays.
-     */
-    private static function unquote(string $data): string
-    {
-        if (! str_starts_with($data, '"')) {
-            return trim($data, '"');
-        }
-
-        $data = substr($data, 1);
-
-        return self::endsQuote($data) ? substr($data, 0, -1) : $data;
+        $this->oid_data = new Collection($oid_data)->map(fn (string $data, int|string $oid): string => $quoted[$oid] ? $data : trim($data, '"'));
     }
 
     /**

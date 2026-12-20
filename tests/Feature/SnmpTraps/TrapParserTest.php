@@ -79,6 +79,27 @@ final class TrapParserTest extends TestCase
         $this->assertSame('sw1', $trap->getOidData('SNMPv2-MIB::sysName.0'));
     }
 
+    public function testBackslashBeforeAClosingQuoteLine(): void
+    {
+        $trap = new Trap("host\nUDP: [192.168.5.6]:162->[192.168.5.5]:162\n"
+            . "SNMPv2-MIB::sysDescr.0 \"C:\\\n"
+            . "\"\n"
+            . "SNMPv2-MIB::sysName.0 sw1\n");
+
+        $this->assertSame('C:\\', $trap->getOidData('SNMPv2-MIB::sysDescr.0'));
+        $this->assertSame('sw1', $trap->getOidData('SNMPv2-MIB::sysName.0'));
+    }
+
+    public function testSingleLineClosingQuoteWithTrailingWhitespace(): void
+    {
+        $trap = new Trap("host\nUDP: [192.168.5.6]:162->[192.168.5.5]:162\n"
+            . "SNMPv2-MIB::sysDescr.0 \"text\"   \n"
+            . "SNMPv2-MIB::sysName.0 sw1\n");
+
+        $this->assertSame('text', $trap->getOidData('SNMPv2-MIB::sysDescr.0'));
+        $this->assertSame('sw1', $trap->getOidData('SNMPv2-MIB::sysName.0'));
+    }
+
     public function testQuotedValueKeepsItsInnerLines(): void
     {
         $trap = new Trap("host\nUDP: [192.168.5.6]:162->[192.168.5.5]:162\n"
