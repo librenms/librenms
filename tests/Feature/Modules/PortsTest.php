@@ -272,6 +272,11 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame('Customer 7', $inventory[7]->ifAlias);
         $this->assertSame(IfOperStatus::Up, $samples[7]->ifAdminStatus);
         $this->assertSame('258', $samples[7]->counters['ifInOctets']);
+
+        // A known ihub that does not answer is not replaced by the shub.
+        $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port']], [], ['shub' => ['IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.7' => '999']]]);
+        $samples = $os->pollPorts(collect([7 => $knownPort]));
+        $this->assertArrayNotHasKey('ifInOctets', $samples[7]->counters);
     }
 
     public function testNokiaIsamWithoutAnIhubContextKeepsItsPorts(): void
@@ -324,19 +329,38 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertSame('42', $samples[11]->counters['ifInOctets']);
     }
 
-    public function testNokiaIsamPollingBeforeTheFirstDiscoveryOutlivesARejectedIhub(): void
+    #[DataProvider('missingIhub')]
+    public function testNokiaIsamPollingBeforeTheFirstDiscoveryReadsTheShub(?string $ihub): void
     {
-        // Nothing is recorded yet (e.g. after switching from ports v1), so polling asks the ihub. One value per request makes it walk.
+        // Nothing is recorded yet (e.g. after switching from ports v1), so polling asks the ihub and then the shub. One value per request makes it walk.
         $device = Device::factory()->create(['os' => 'nokia-isam']);
         DeviceCache::setPrimary($device->device_id);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['max_oid' => 1]])]));
         $os = Mockery::mock(NokiaIsam::class)->makePartial();
         $os->allows('getDevice')->andReturn($device);
-        $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']], [], ['ihub' => 'Bad context specified']);
+        $shub = ['IF-MIB::ifTable' => ['IF-MIB::ifInOctets.11' => '43']];
+        $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']], [], array_filter(['ihub' => $ihub, 'shub' => $shub]));
 
-        $samples = $os->pollPorts(collect([7 => $device->ports()->create(['ifIndex' => 7])]));
+        $samples = $os->pollPorts(collect([7 => $device->ports()->create(['ifIndex' => 7]), 11 => $device->ports()->create(['ifIndex' => 11])]));
 
         $this->assertSame('42', $samples[7]->counters['ifInOctets']);
+        $this->assertSame('43', $samples[11]->counters['ifInOctets']);
+    }
+
+    public function testNokiaIsamStopsWhenTheHubFailsWithAnotherError(): void
+    {
+        // Only a missing context leaves the hub out. Another error stops discovery and polling.
+        $device = Device::factory()->create(['os' => 'nokia-isam']);
+        DeviceCache::setPrimary($device->device_id);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['max_oid' => 1]])]));
+        $os = Mockery::mock(NokiaIsam::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $error = 'Error in packet. Reason: (genError) A general failure occured';
+        $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port']], [], ['ihub' => $error]);
+
+        $this->assertThrows(fn () => $os->discoverPorts(), SnmpException::class, 'genError');
+        $this->assertNull($device->getAttrib('ports_if_mib_ihub_interfaces'));
+        $this->assertThrows(fn () => $os->pollPorts(collect([7 => $device->ports()->create(['ifIndex' => 7])])), SnmpException::class, 'genError');
     }
 
     /** @return array<string, array{?string}> */

@@ -51,8 +51,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
             if (! $found) {
                 try {
                     $hubRows = $this->discoverIfMib($context);
-                } catch (DataSourceUnavailable|SnmpException) {
-                    // A missing context times out on SNMPv2c, SNMPv3 rejects it.
+                } catch (DataSourceUnavailable|SnmpException $e) {
+                    $this->throwUnlessMissingContext($e);
                 }
             }
             if ($hubRows === []) {
@@ -75,22 +75,39 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
     {
         $rows = parent::pollPortData($ports);
         foreach (self::HUB_CONTEXTS as $context) {
-            if ($this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces") === '0') {
+            $interfaces = $this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces");
+            if ($interfaces === '0') {
                 continue;
             }
+            $hubRows = [];
             try {
-                foreach ($this->pollIfMib($ports, $context) as $index => $hubRow) {
-                    $rows[$index] = $hubRow + ($rows[$index] ?? []);
-                }
-            } catch (DataSourceUnavailable|SnmpException) {
+                $hubRows = $this->pollIfMib($ports, $context);
+            } catch (DataSourceUnavailable|SnmpException $e) {
+                $this->throwUnlessMissingContext($e);
             }
-
-            break;
+            foreach ($hubRows as $index => $hubRow) {
+                $rows[$index] = $hubRow + ($rows[$index] ?? []);
+            }
+            // Before the first discovery nothing is recorded, so try the shub when the ihub gives nothing.
+            if ($hubRows !== [] || $interfaces !== null) {
+                break;
+            }
         }
 
         return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
             ? $this->addCustomerAliases($rows)
             : $rows;
+    }
+
+    /**
+     * A context the ISAM does not have times out on SNMPv2c, SNMPv3 rejects it.
+     * Rethrow other errors, so they do not retire the hub ports.
+     */
+    private function throwUnlessMissingContext(DataSourceUnavailable|SnmpException $e): void
+    {
+        if ($e instanceof SnmpException && ! str_contains($e->getMessage(), 'Bad context specified')) {
+            throw $e;
+        }
     }
 
     protected function cleanPortValues(array $rows): array
