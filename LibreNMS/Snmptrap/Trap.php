@@ -64,10 +64,13 @@ class Trap
         $open = null;
         foreach ($lines as $line) {
             if ($open !== null && ! self::startsVarbind($line)) {
+                // Whitespace after the closing quote is not part of the value.
                 $closing = rtrim($line);
-                $oid_data[$open] .= $closing === '"' ? '"' : PHP_EOL . $line;
                 if (self::endsQuote($closing)) {
+                    $oid_data[$open] .= $closing === '"' ? '"' : PHP_EOL . $closing;
                     $open = null;
+                } else {
+                    $oid_data[$open] .= PHP_EOL . $line;
                 }
                 continue;
             }
@@ -76,7 +79,22 @@ class Trap
             $oid_data[$oid] = $data;
             $open = str_starts_with($data, '"') && ! self::endsQuote(substr(rtrim($data), 1)) ? $oid : null;
         }
-        $this->oid_data = new Collection($oid_data)->map(fn (string $data): string => trim($data, '"'));
+        $this->oid_data = new Collection($oid_data)->map(self::unquote(...));
+    }
+
+    /**
+     * A quoted value without its delimiters: one opening quote and one unescaped closing quote,
+     * so an escaped quote at the end of the text stays.
+     */
+    private static function unquote(string $data): string
+    {
+        if (! str_starts_with($data, '"')) {
+            return trim($data, '"');
+        }
+
+        $data = substr($data, 1);
+
+        return self::endsQuote($data) ? substr($data, 0, -1) : $data;
     }
 
     /**
