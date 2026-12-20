@@ -51,7 +51,7 @@ class Ekinops extends OS implements OSDiscovery
      * @param  string  $ekiInfo
      * @return array $inv
      */
-    public static function ekinopsInfo($ekiInfo)
+    public static function ekinopsInfo($ekiInfo): array
     {
         $info = explode("\n", $ekiInfo);
         unset($info[0]);
@@ -64,5 +64,22 @@ class Ekinops extends OS implements OSDiscovery
         }
 
         return $inv;
+    }
+
+    /**
+     * @author     Heath Barnhart <hbarnhart@kanren.net>
+     * @copyright  2020 KanREN, Inc
+     */
+    protected function modifyPortData(array $ports): array
+    {
+        foreach ($ports as &$port) {
+            $parts = preg_split('/[\/,()]/', $port['ifName'] ?? '');
+            if (isset($parts[4])) {
+                $port['ifDescr'] = implode('/', array_slice($parts, 2, 3));
+                $port['ifAlias'] = $parts[5] ?? '';
+            }
+        }
+
+        return $ports;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'TX MB/s';
 $unitlen = 8;
 $bigdescrlen = 8;

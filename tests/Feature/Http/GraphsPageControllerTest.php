@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Data\Graphing\GraphViewOptions;
@@ -18,7 +20,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Spatie\Permission\Models\Role;
 
-class GraphsPageControllerTest extends TestCase
+final class GraphsPageControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -236,6 +238,7 @@ class GraphsPageControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee(__('graph.interactive'));
         $response->assertDontSee('x-data="timeSeriesGraph', false);
+        $response->assertDontSee('graph-annotation-sources');
         $response->assertSee('graph?device=' . $device->device_id, false);
 
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
@@ -246,10 +249,13 @@ class GraphsPageControllerTest extends TestCase
         $this->assertTrue($page['interactive']);
         $this->assertSame(['from' => 1700000000, 'to' => 1700003600], $page['range']);
         $this->assertEquals(new GraphViewOptions, $page['options']);
-        $this->assertSame(['compare' => null, 'trend' => false], $page['view']);
+        $this->assertSame(['compare' => null, 'trend' => false, 'percentile_lines' => true], $page['view']);
         $this->assertSame(route('graph.data', ['device' => $device->device_id, 'type' => 'device_netstat_ip', 'showcommand' => 'yes']), $page['dataUrl']);
         $response->assertSee('x-data="graphsPage(' . Js::from($page) . ')"', false);
         $response->assertSee('x-data="timeSeriesGraph(', false);
+        $response->assertSee('graph-annotation-sources');
+        $response->assertSee(__('graph.annotations.eventlog'));
+        $response->assertSee(__('graph.legend.p95'));
         $response->assertSee('data-reload="false"', false);
         $response->assertSee(__('graph.help.title'));
         $response->assertSee(__('graph.help.zoom_range'));
@@ -259,7 +265,7 @@ class GraphsPageControllerTest extends TestCase
         $response->assertDontSee('graph.options.');
         $response->assertSee("choose('scale', 'log')", false);
         $response->assertSee("setOption('line_style', 'linear')", false);
-        $response->assertSee(__('graph.options.mirror'));
+        $response->assertSee(__('graph.options.split_axis'));
         $response->assertSee("choose('stacking', 'stack')", false);
         $response->assertSee(':disabled="! resettable()"', false);
         $response->assertSee(__('graph.copy_link'));
@@ -348,7 +354,7 @@ class GraphsPageControllerTest extends TestCase
         $page = $response->viewData('graphPage');
         $this->assertEquals(new GraphViewOptions(...$saved), $page['options']);
         $this->assertEquals(GraphViewOptions::preferenceDefaults(), $page['preferenceDefaults'], 'what restore goes back to');
-        $this->assertSame([...GraphViewOptions::addressDefaults(), 'compare' => null, 'trend' => false], $page['viewDefaults'], 'what reset goes back to');
+        $this->assertSame([...GraphViewOptions::addressDefaults(), 'compare' => null, 'trend' => false, 'percentile_lines' => true], $page['viewDefaults'], 'what reset goes back to');
         $response->assertSee('style="width: 50%; height: 400px; min-height: 0; max-height: none; aspect-ratio: auto"', false);
 
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_options', 'value' => [...$saved, 'width' => null, 'height' => null]])->assertOk();
@@ -368,14 +374,14 @@ class GraphsPageControllerTest extends TestCase
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_options', 'value' => ['line_style' => 'smooth', 'columns' => ['avg']]])->assertOk();
 
-        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&stacking=overlay&scale=log&previous=week&trend=1");
+        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&stacking=unstacked&scale=log&previous=week&trend=1&percentile_lines=0");
 
         $response->assertOk();
-        // The address shows log scaled overlays, the viewer keeps their lines and legend.
-        $shared = new GraphViewOptions(stacking: 'overlay', scale: 'log', columns: ['avg'], line_style: 'smooth');
+        // The address shows log scaled unstacked series, the viewer keeps their lines and legend.
+        $shared = new GraphViewOptions(stacking: 'unstacked', scale: 'log', columns: ['avg'], line_style: 'smooth');
         $page = $response->viewData('graphPage');
         $this->assertEquals($shared, $page['options']);
-        $this->assertSame(['compare' => 'week', 'trend' => true], $page['view']);
+        $this->assertSame(['compare' => 'week', 'trend' => true, 'percentile_lines' => false], $page['view']);
         $this->assertSame(route('graph.data', ['device' => $device->device_id, 'type' => 'device_netstat_ip']), $page['dataUrl']);
 
         // nothing of the shared graph is kept for the next one
@@ -383,17 +389,52 @@ class GraphsPageControllerTest extends TestCase
         $this->assertEquals(new GraphViewOptions(columns: ['avg'], line_style: 'smooth'), $response->viewData('graphPage')['options']);
     }
 
+    public function testSplitAxisDefaultFollowsGlobalConfig(): void
+    {
+        LibrenmsConfig::set('graphs.split_axis', false);
+        $device = Device::factory()->create();
+        $user = $this->adminUser();
+        $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
+
+        $page = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip")
+            ->assertOk()
+            ->viewData('graphPage');
+
+        $this->assertFalse($page['options']->split_axis);
+        $this->assertFalse($page['viewDefaults']['split_axis']);
+
+        $override = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&split_axis=1")
+            ->assertOk()
+            ->viewData('graphPage');
+
+        $this->assertTrue($override['options']->split_axis);
+    }
+
+    public function testInteractiveProcessorGraphDoesNotOfferPercentilesWhenDisabledGlobally(): void
+    {
+        LibrenmsConfig::set('graph_stat_percentile_disable', true);
+        $device = Device::factory()->create();
+        $user = $this->adminUser();
+        $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
+        $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_options', 'value' => ['columns' => ['avg', 'p95']]])->assertOk();
+
+        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_processor");
+
+        $response->assertSee('x-data="timeSeriesGraph(', false);
+        $response->assertDontSee(__('graph.legend.p95'));
+    }
+
     public function testViewParametersMustBeKnownValues(): void
     {
         $device = Device::factory()->create();
         $user = $this->adminUser();
 
-        foreach (['previous=month', 'scale=cubic', 'stacking=sideways', 'mirror=2', 'trend=yes'] as $query) {
+        foreach (['previous=month', 'scale=cubic', 'stacking=sideways', 'split_axis=2', 'trend=yes', 'percentile_lines=no'] as $query) {
             [$key] = explode('=', $query);
             $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&$query")
                 ->assertSessionHasErrors($key);
         }
-        $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&previous=day&scale=fit&mirror=0&trend=1")
+        $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_netstat_ip&previous=day&scale=fit&split_axis=0&stacking=combined&trend=1")
             ->assertOk();
     }
 
@@ -410,8 +451,10 @@ class GraphsPageControllerTest extends TestCase
             // how one graph is shown is only in its address
             ['scale' => 'log'],
             ['stacking' => 'stack'],
-            ['mirror' => false],
+            ['split_axis' => false],
             ['columns' => ['median']],
+            ['hidden_percentiles' => [101]],
+            ['hidden_percentiles' => 'p50'],
             ['height' => 50],
             ['width' => 1.5, 'height' => 400],
         ] as $value) {

@@ -6,10 +6,10 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\Formula;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphParameters;
+use App\Data\Graphing\RollingAverage;
 use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesSum;
 use App\Facades\LibrenmsConfig;
-use LibreNMS\Data\Store\Rrd;
 use LibreNMS\Exceptions\NoGraphData;
 
 /**
@@ -17,28 +17,17 @@ use LibreNMS\Exceptions\NoGraphData;
  */
 class RrdSeriesDefinition
 {
-    private const int LABEL_WIDTH = 16;
-    private const int PRECISION = 2;
-
-    /** @var array<string, array{suffix: string, cf: string}> legend columns and the value each one shows */
-    private const array LEGEND_COLUMNS = [
-        'now' => ['suffix' => '', 'cf' => 'LAST'],
-        'min' => ['suffix' => 'min', 'cf' => 'MIN'],
-        'max' => ['suffix' => 'max', 'cf' => 'MAX'],
-        'avg' => ['suffix' => '', 'cf' => 'AVERAGE'],
-    ];
-    // a value is 5 digits and an SI prefix
-    private const int LEGEND_VALUE_WIDTH = 6;
-    // rrdtool separates legend items with 2 spaces
-    private const int LEGEND_COLUMN_GAP = 2;
-    // series labels start further right than the heading because of the color box
-    private const int LEGEND_COLOR_BOX_WIDTH = 2;
+    // graphs this short or shorter have no room for rolling average and percentile lines
+    private const int EXTRA_LINES_MIN_HEIGHT = 25;
 
     /** @var array<string, string> rrd file of each data series that has one */
     private array $files = [];
 
     /** @var array<string, string> value id of each series that is drawn */
     private array $ids = [];
+
+    /** @var list<string> the percentiles of legend rows and lines, defined after all the values they are of */
+    private array $percentileDefs = [];
 
     /**
      * @param  array<string, DataSeries|SeriesSum>  $series
@@ -73,6 +62,7 @@ class RrdSeriesDefinition
 
         $this->files = [];
         $this->ids = [];
+        $this->percentileDefs = [];
         foreach ($this->series as $key => $series) {
             if ($series instanceof DataSeries) {
                 $filename = $this->rrdFiles->pathFor($series->metric);
@@ -81,7 +71,7 @@ class RrdSeriesDefinition
                 }
 
                 $this->files[$key] = $filename;
-            } elseif (! array_any($series->series, fn ($member) => isset($drawable[$member]))) {
+            } elseif (! array_any($series->series, fn ($member): bool => isset($drawable[$member]))) {
                 continue;
             }
 
@@ -93,10 +83,14 @@ class RrdSeriesDefinition
             throw new NoGraphData(__('graph.errors.no_data_files'));
         }
 
+        $legend = new RrdLegend($params, $this->options, $drawable, $this->percentileDef(...));
+
         $overlaid = self::overlaid($this->options);
         $theme = new GraphTheme($params->isDark(), $this->options->palette, $overlaid && $inverted);
-        $traffic = $this->options->traffic === null ? null : new RrdTrafficDefinition($this->options->traffic, $params, $theme);
-        $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
+        $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
+        $traffic = $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? new RrdTrafficDefinition($this->options->traffic, $params, $theme,
+            $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []) : null;
+        $averaged = count(array_filter(array_keys($this->files), fn (int|string $key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
@@ -105,8 +99,8 @@ class RrdSeriesDefinition
             $style = $series->style;
             $drawScale = $style->stackAverage ? $style->drawScale / $averaged : $style->drawScale;
             $factor = $style->invert && ! $overlaid ? -$drawScale : $drawScale;
-            $label = Rrd::fixedSafeDescr($series->description, self::LABEL_WIDTH);
-            $summarized = $traffic !== null && $this->options->traffic?->summarizes($key);
+            $label = $legend->label($series->description);
+            $summarized = $traffic instanceof RrdTrafficDefinition && $this->options->traffic?->summarizes($key);
 
             foreach (['' => 'AVERAGE', 'min' => 'MIN', 'max' => 'MAX'] as $suffix => $cf) {
                 array_push($defs, ...$this->periodValueDefs($key, '', $suffix, $cf));
@@ -122,8 +116,8 @@ class RrdSeriesDefinition
                 $drawnId = $this->drawnValue($id, $factor, $defs);
 
                 if ($style->stacked) {
-                    // series drawn below the axis stack separately
-                    $direction = $factor < 0 ? 'down' : 'up';
+                    // series drawn below the axis stack separately, as do inverted series overlaid above it
+                    $direction = ($factor < 0 ? 'down' : 'up') . ($style->invert && $overlaid ? 'overlaid' : '');
 
                     if (! isset($stacks[$direction])) {
                         $drawing[] = "AREA:$drawnId#$color:$label";
@@ -171,9 +165,16 @@ class RrdSeriesDefinition
                 }
             }
 
-            array_push($drawing, ...$this->legendValues($id, $series->unit, $summarized));
+            array_push($drawing, ...$legend->values($id, $series->unit));
+            if ($extraLines && $style->percentileLines) {
+                array_push($drawing, ...$this->percentileLines($id, $factor, $color ?? $theme->percentile()));
+            }
             if ($summarized) {
-                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift) => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
+                $traffic->addSeries($id, $series, $factor, $color, fn (string $period, string $suffix, string $cf, string $range, int $shift): array => $this->periodValueDefs($key, $period, $suffix, $cf, $range, $shift));
+            }
+            if ($extraLines && ! $style->legendOnly) {
+                $averages = RollingAverage::forStyle($style, $theme, $params->to - $params->from);
+                array_push($drawing, ...$this->rollingAverageLines($legend, $key, $id, $factor, $averages, $defs));
             }
         }
 
@@ -206,10 +207,72 @@ class RrdSeriesDefinition
         }
 
         // a value used by several series is defined once
-        $defs = array_values(array_unique([...$defs, ...($traffic?->definitions() ?? [])]));
+        $defs = array_values(array_unique([...$defs, ...($traffic?->definitions() ?? []), ...$this->percentileDefs]));
 
         // fills go below all lines, so they do not hide lines of other series
-        return [$this->legendHeader(), ...$defs, ...$margins, ...$maxFills, ...$fills, ...$drawing, ...($traffic?->drawing() ?? [])];
+        return [...$legend->header(), ...$defs, ...$margins, ...$maxFills, ...$fills, ...$drawing, ...($traffic?->drawing() ?? [])];
+    }
+
+    /**
+     * The rolling average lines of a series, each with a legend row summarizing its own values
+     *
+     * @param  list<RollingAverage>  $averages
+     * @param  float  $factor  what drawing multiplies the series by
+     * @param  array<int, string>  $defs  receives the definitions
+     * @return list<string>
+     */
+    private function rollingAverageLines(RrdLegend $legend, string $key, string $id, float $factor, array $averages, array &$defs): array
+    {
+        $drawing = [];
+        foreach ($averages as $average) {
+            $averageId = $id . $average->name;
+            array_push($defs, ...$this->periodValueDefs($key, $average->name, '', 'AVERAGE', ":step=$average->step"));
+
+            $lineId = $this->drawnValue($averageId, $factor, $defs);
+            $drawing[] = "LINE1.25:$lineId#$average->color:" . $legend->label($average->label);
+            array_push($drawing, ...$legend->values($averageId, $this->series[$key]->unit, sameValue: true));
+        }
+
+        return $drawing;
+    }
+
+    /**
+     * Dashed lines at the percentiles of the graph, their values are legend columns
+     *
+     * @param  string  $id  the value the percentiles are of
+     * @param  float  $factor  what drawing multiplies the value by
+     * @return list<string>
+     */
+    private function percentileLines(string $id, float $factor, string $color): array
+    {
+        $drawing = [];
+        foreach ($this->options->percentiles as $index => $percentile) {
+            $percentileId = $this->percentileDef($id, $index, $percentile);
+            $lineId = $percentileId;
+            if ($factor != 1) {
+                // a VDEF can not be scaled, scale a line holding its value instead
+                $lineId = "{$percentileId}line";
+                array_push($this->percentileDefs, "CDEF:{$percentileId}drawn=$id,POP,$percentileId" . $this->scaleRpn($factor), "VDEF:$lineId={$percentileId}drawn,FIRST");
+            }
+
+            $drawing[] = "HRULE:$lineId#$color::dashes";
+        }
+
+        return $drawing;
+    }
+
+    /**
+     * Define a percentile of a value, unknown values are left out
+     *
+     * @return string the id of the percentile
+     */
+    private function percentileDef(string $id, int $index, int|float $percentile): string
+    {
+        // indexed, a percentile such as 99.9 is not a valid name
+        $percentileId = "{$id}p$index";
+        $this->percentileDefs[] = "VDEF:$percentileId=$id," . self::number($percentile) . ',PERCENTNAN';
+
+        return $percentileId;
     }
 
     /**
@@ -293,7 +356,7 @@ class RrdSeriesDefinition
                     $defs[] = "SHIFT:{$names[$field]}:$shift";
                 }
             }
-            $defs[] = "CDEF:$id=" . implode(',', array_map(fn ($token) => is_string($token) ? $names[$token] ?? $token : self::number($token), $series->field->tokens)) . $transform;
+            $defs[] = "CDEF:$id=" . implode(',', array_map(fn (string|int|float $token): string => is_string($token) ? $names[$token] ?? $token : self::number($token), $series->field->tokens)) . $transform;
 
             return $defs;
         }
@@ -348,11 +411,11 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Stacked graphs and graphs zoomed to the port speed draw series marked invert above the axis, over the others
+     * Graphs with split axis disabled and graphs zoomed to the port speed draw series marked invert above the axis, over the others
      */
     public static function overlaid(GraphOptions $options): bool
     {
-        return LibrenmsConfig::get('webui.graph_stacked') || ($options->traffic->speedZoom ?? false);
+        return ! LibrenmsConfig::get('graphs.split_axis', true) || ($options->traffic->speedZoom ?? false);
     }
 
     /**
@@ -370,53 +433,5 @@ class RrdSeriesDefinition
         $fixed = sprintf("%.{$decimals}F", $number);
 
         return $decimals === 0 ? $fixed : rtrim(rtrim($fixed, '0'), '.');
-    }
-
-    /**
-     * The legend title and a label above each column of values, aligned with the values
-     */
-    private function legendHeader(): string
-    {
-        $unitWidth = max([0, ...array_map(fn (DataSeries|SeriesSum $series) => strlen($series->unit), $this->series)]);
-        $columnWidth = self::LEGEND_VALUE_WIDTH + $unitWidth + self::LEGEND_COLUMN_GAP;
-
-        $header = Rrd::fixedSafeDescr($this->options->legendTitle, self::LABEL_WIDTH);
-        $width = $columnWidth + self::LEGEND_COLOR_BOX_WIDTH;
-
-        foreach (array_keys(self::LEGEND_COLUMNS) as $column) {
-            $header .= mb_str_pad(__("graph.legend.$column"), $width, ' ', STR_PAD_LEFT);
-            $width = $columnWidth;
-        }
-
-        if ($this->options->traffic !== null) {
-            $header .= mb_str_pad(__('graph.legend.percentile', ['percentile' => $this->options->traffic->percentile]), $columnWidth, ' ', STR_PAD_LEFT);
-        }
-
-        return "COMMENT:$header\\l";
-    }
-
-    /**
-     * The legend values of a series, ending the legend line
-     *
-     * @return array<int, string>
-     */
-    private function legendValues(string $id, string $unit, bool $summarized): array
-    {
-        $unit = str_replace(['%', ':'], ['%%', '\\:'], $unit);
-        // the space takes the place of the prefix, so the columns line up either way
-        $format = '%5.' . self::PRECISION . 'lf' . ($this->options->unitsExponent === 0 ? ' ' : '%s') . $unit;
-        $values = [];
-
-        foreach (self::LEGEND_COLUMNS as $column) {
-            $values[] = "GPRINT:$id{$column['suffix']}:{$column['cf']}:$format";
-        }
-
-        if ($summarized) {
-            $values[] = "GPRINT:{$id}pct:$format";
-        }
-
-        $values[array_key_last($values)] .= '\\n';
-
-        return $values;
     }
 }

@@ -38,7 +38,7 @@
             @if($rowGraph ?? null)
                 <tr>
                     <td colspan="{{ count($table['headers']) }}">
-                        <x-graph-row :type="$rowGraph" :device="$device" :vars="['id' => $row->id]" columns="responsive" />
+                        <x-graph-row :type="$rowGraph" :device="$device" :vars="['id' => $row->id]" columns="responsive" legend="yes" />
                     </td>
                 </tr>
             @endif

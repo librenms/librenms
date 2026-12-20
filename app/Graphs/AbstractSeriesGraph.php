@@ -9,7 +9,6 @@ use App\Data\Graphing\GraphImage;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesSum;
 use App\Data\Graphing\Threshold;
-use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\GraphTheme;
 use App\Graphs\Rrd\RrdGraphRenderer;
 use App\Graphs\Rrd\RrdSeriesReader;
@@ -21,6 +20,14 @@ use LibreNMS\Exceptions\NoGraphData;
  */
 abstract class AbstractSeriesGraph extends AbstractGraph
 {
+    /** @return list<int> */
+    public function getAnnotationDeviceIds(): array
+    {
+        $device = $this->getPageContext()->device;
+
+        return $device instanceof \App\Models\Device ? [$device->device_id] : [];
+    }
+
     protected function options(): GraphOptions
     {
         return new GraphOptions;
@@ -70,9 +77,8 @@ abstract class AbstractSeriesGraph extends AbstractGraph
             }
 
             $options = $this->options();
-            // the browser makes overlapping series see through itself
+            // the browser makes overlapping series see through itself and applies split_axis
             $theme = new GraphTheme($this->params->isDark(), $options->palette);
-            $invert = ! LibrenmsConfig::get('webui.graph_stacked');
 
             return new GraphData(
                 timestamps: $data->timestamps,
@@ -83,16 +89,16 @@ abstract class AbstractSeriesGraph extends AbstractGraph
                     'base' => $options->base ?? 1000,
                     'margin' => $options->scaleMargin,
                 ],
-                series: GraphDataSeries::fromReadings($series, $data, $theme, $invert),
-                thresholds: array_map(fn (Threshold $threshold) => [
+                series: GraphDataSeries::fromReadings($series, $data, $theme, true, $this->params->to - $this->params->from),
+                thresholds: array_map(fn (Threshold $threshold): array => [
                     'value' => $threshold->value,
                     'label' => $threshold->label,
                     'color' => '#' . $theme->color($threshold->role),
                     'shown' => $threshold->shown,
-                    // as series marked invert, which stacked graphs draw above the axis
-                    'invert' => $threshold->invert && $invert,
-                    'mirror' => $threshold->mirror && $invert,
+                    'invert' => $threshold->invert,
+                    'mirror' => $threshold->mirror,
                 ], $options->thresholds),
+                percentiles: $options->percentiles,
             );
         });
     }

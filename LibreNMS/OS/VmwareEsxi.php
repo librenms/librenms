@@ -30,10 +30,14 @@ use App\Data\TimeSeries\MetricCollector;
 use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\VminfoDiscovery;
 use LibreNMS\Interfaces\Polling\VminfoPolling;
+use LibreNMS\OS\Traits\NetSnmpSensors;
+use LibreNMS\OS\Traits\ServerHardware;
 use LibreNMS\OS\Traits\VminfoVmware;
 
 class VmwareEsxi extends \LibreNMS\OS implements VminfoDiscovery, VminfoPolling
 {
+    use NetSnmpSensors;
+    use ServerHardware;
     use VminfoVmware;
 
     /**

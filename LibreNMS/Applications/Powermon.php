@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 
 LibreNMS Application for monitoring power consumption and cost
@@ -21,6 +23,7 @@ namespace LibreNMS\Applications;
 class Powermon extends ApplicationDefinition
 {
     public const string TYPE = 'powermon';
+    protected const ?string DOCS = 'PowerMon';
     protected const ?string NAME = 'PowerMon';
 
     protected const array GRAPHS = [

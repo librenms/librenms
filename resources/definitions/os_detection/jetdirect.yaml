@@ -1,7 +1,9 @@
 os: jetdirect
 group: printer
 text: 'HP Print server'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: printer
 icon: hp
 mib_dir: hp

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -19,7 +21,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesDefinitionTest extends TestCase
+final class RrdSeriesDefinitionTest extends TestCase
 {
     private MetricIdentity $metric;
     private RrdFileResolver&Mockery\MockInterface $rrdFiles;
@@ -30,7 +32,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
         $this->rrdFiles = Mockery::mock(RrdFileResolver::class);
         $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn('host/test.rrd')->byDefault();
-        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
+        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturnUsing(fn ($key, $default = null) => $default);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()->andReturn(['FF0000']);
     }
@@ -38,7 +40,9 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_it_draws_lines_with_fill_and_invert(): void
     {
         $this->assertSame([
-            "COMMENT:Traffic                    Now        Min        Max        Avg\l",
+            'COMMENT:Traffic            ',
+            // Min does not fit next to the labels at the default width
+            "COMMENT:         Now         Max         Avg\l",
             'DEF:ds0=host/test.rrd:in:AVERAGE',
             'DEF:ds0min=host/test.rrd:in:MIN',
             'DEF:ds0max=host/test.rrd:in:MAX',
@@ -49,15 +53,13 @@ class RrdSeriesDefinitionTest extends TestCase
             'AREA:ds0#FF000020',
             'AREA:ds1drawn#D42E08',
             'LINE1.25:ds0#FF0000:In               ',
-            'GPRINT:ds0:LAST:%5.2lf%sbps',
-            'GPRINT:ds0min:MIN:%5.2lf%sbps',
-            'GPRINT:ds0max:MAX:%5.2lf%sbps',
-            'GPRINT:ds0:AVERAGE:%5.2lf%sbps\n',
+            'GPRINT:ds0:LAST: %7.2lf%sbps\g',
+            'GPRINT:ds0max:MAX: %7.2lf%sbps\g',
+            'GPRINT:ds0:AVERAGE: %7.2lf%sbps\n',
             'LINE1.25:ds1drawn#D42E08:Out              ',
-            'GPRINT:ds1:LAST:%5.2lf%sbps',
-            'GPRINT:ds1min:MIN:%5.2lf%sbps',
-            'GPRINT:ds1max:MAX:%5.2lf%sbps',
-            'GPRINT:ds1:AVERAGE:%5.2lf%sbps\n',
+            'GPRINT:ds1:LAST: %7.2lf%sbps\g',
+            'GPRINT:ds1max:MAX: %7.2lf%sbps\g',
+            'GPRINT:ds1:AVERAGE: %7.2lf%sbps\n',
             'HRULE:0#555555',
         ], $this->build([
             'in' => new DataSeries($this->metric, 'in', 'In', 'bps', style: new SeriesStyle(fill: true)),
@@ -86,7 +88,8 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_draw_scale_only_changes_the_drawing(): void
     {
         $this->assertSame([
-            "COMMENT:Load %                  Now     Min     Max     Avg\l",
+            'COMMENT:Load %             ',
+            "COMMENT:      Now      Min      Max      Avg\l",
             'DEF:ds0=host/test.rrd:usage:AVERAGE',
             'DEF:ds0min=host/test.rrd:usage:MIN',
             'DEF:ds0max=host/test.rrd:usage:MAX',
@@ -96,15 +99,15 @@ class RrdSeriesDefinitionTest extends TestCase
             'DEF:ds1max=host/test.rrd:usage:MAX',
             'CDEF:ds1drawn=ds1,0.5,*',
             'AREA:ds0drawn#FF0000:A                ',
-            'GPRINT:ds0:LAST:%5.2lf%s',
-            'GPRINT:ds0min:MIN:%5.2lf%s',
-            'GPRINT:ds0max:MAX:%5.2lf%s',
-            'GPRINT:ds0:AVERAGE:%5.2lf%s\n',
+            'GPRINT:ds0:LAST: %7.2lf%s\g',
+            'GPRINT:ds0min:MIN: %7.2lf%s\g',
+            'GPRINT:ds0max:MAX: %7.2lf%s\g',
+            'GPRINT:ds0:AVERAGE: %7.2lf%s\n',
             'AREA:ds1drawn#FF0000:B                :STACK',
-            'GPRINT:ds1:LAST:%5.2lf%s',
-            'GPRINT:ds1min:MIN:%5.2lf%s',
-            'GPRINT:ds1max:MAX:%5.2lf%s',
-            'GPRINT:ds1:AVERAGE:%5.2lf%s\n',
+            'GPRINT:ds1:LAST: %7.2lf%s\g',
+            'GPRINT:ds1min:MIN: %7.2lf%s\g',
+            'GPRINT:ds1max:MAX: %7.2lf%s\g',
+            'GPRINT:ds1:AVERAGE: %7.2lf%s\n',
         ], $this->build([
             'a' => new DataSeries($this->metric, 'usage', 'A', style: new SeriesStyle(stacked: true, drawScale: 0.5)),
             'b' => new DataSeries($this->metric, 'usage', 'B', style: new SeriesStyle(stacked: true, drawScale: 0.5)),
@@ -114,7 +117,8 @@ class RrdSeriesDefinitionTest extends TestCase
     public function test_series_scale_changes_the_value_everywhere(): void
     {
         $this->assertSame([
-            "COMMENT:                        Now     Min     Max     Avg\l",
+            'COMMENT:                   ',
+            "COMMENT:      Now      Min      Max      Avg\l",
             'DEF:ds0raw=host/test.rrd:bytes:AVERAGE',
             'CDEF:ds0=ds0raw,8,*',
             'DEF:ds0minraw=host/test.rrd:bytes:MIN',
@@ -122,10 +126,10 @@ class RrdSeriesDefinitionTest extends TestCase
             'DEF:ds0maxraw=host/test.rrd:bytes:MAX',
             'CDEF:ds0max=ds0maxraw,8,*',
             'LINE1.25:ds0#FF0000:Bits             ',
-            'GPRINT:ds0:LAST:%5.2lf%s',
-            'GPRINT:ds0min:MIN:%5.2lf%s',
-            'GPRINT:ds0max:MAX:%5.2lf%s',
-            'GPRINT:ds0:AVERAGE:%5.2lf%s\n',
+            'GPRINT:ds0:LAST: %7.2lf%s\g',
+            'GPRINT:ds0min:MIN: %7.2lf%s\g',
+            'GPRINT:ds0max:MAX: %7.2lf%s\g',
+            'GPRINT:ds0:AVERAGE: %7.2lf%s\n',
         ], $this->build(['a' => new DataSeries($this->metric, 'bytes', 'Bits', scale: 8)]));
     }
 
@@ -156,8 +160,8 @@ class RrdSeriesDefinitionTest extends TestCase
             'DEF:ds0min0f=host/test.rrd:xmt:AVERAGE',
             'DEF:ds0min1f=host/test.rrd:rcv:AVERAGE',
             'CDEF:ds0min=ds0min0f,ds0min1f,-,ds0min0f,/,100,*',
-        ], array_slice($definition, 1, 6));
-        $this->assertContains('GPRINT:ds0min:MIN:%5.2lf%s%%', $definition);
+        ], array_slice($definition, 2, 6));
+        $this->assertContains('GPRINT:ds0min:MIN: %7.2lf%s%%\g', $definition);
     }
 
     public function test_offset_is_added_after_the_scale(): void
@@ -250,7 +254,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('CDEF:ds2min=ds0,ds1,ADDNAN', $definition);
         $this->assertContains('CDEF:ds2max=ds0,ds1,ADDNAN', $definition);
         $this->assertContains('LINE1.25:ds2#FF0000:Sum              ', $definition);
-        $this->assertContains('GPRINT:ds2max:MAX:%5.2lf%sbps', $definition);
+        $this->assertContains('GPRINT:ds2max:MAX: %7.2lf%sbps\g', $definition);
         $this->assertContains('CDEF:ds3=ds2,ds0,ADDNAN', $definition);
         $this->assertContains('HRULE:0#00000000:Nested           ', $definition);
         $this->assertEmpty(preg_grep('/^(AREA|LINE).*ds3/', $definition));
@@ -264,13 +268,16 @@ class RrdSeriesDefinitionTest extends TestCase
         $definition = $this->build([
             'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
             'in_b' => new DataSeries($this->metric, 'b', 'B', style: new SeriesStyle(stacked: true)),
-            'in' => new SeriesSum(['in_a', 'in_b'], 'In', style: new SeriesStyle(legendOnly: true)),
-        ], new GraphOptions(traffic: new TrafficOptions(series: ['in'])), ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+            'in' => new SeriesSum(['in_a', 'in_b'], 'In', style: new SeriesStyle(legendOnly: true, percentileLines: true)),
+        ], new GraphOptions(traffic: new TrafficOptions(series: ['in']), percentiles: [95]), ['from' => 100, 'to' => 200, 'previous' => 'yes']);
 
-        $this->assertContains('VDEF:ds2pct=ds2,95,PERCENT', $definition);
-        $this->assertEmpty(preg_grep('/ds[01]pct/', $definition));
-        $this->assertContains('GPRINT:ds2pct:%5.2lf%s\n', $definition);
-        $this->assertContains('GPRINT:ds1:AVERAGE:%5.2lf%s\n', $definition);
+        $this->assertContains('VDEF:ds2p0=ds2,95,PERCENTNAN', $definition);
+        // every row has the percentile column, the previous period too
+        $this->assertContains('GPRINT:ds1p0: %7.2lf%s\n', $definition);
+        $this->assertContains('GPRINT:ds2p0: %7.2lf%s\n', $definition);
+        $this->assertContains('GPRINT:ds2prevp0: %7.2lf%s\n', $definition);
+        // only the sum draws its percentile, and that of its previous period in the color of the previous period
+        $this->assertSame(['HRULE:ds2p0#AA0000::dashes', 'HRULE:ds2prevp0#333300::dashes'], array_values(preg_grep('/dashes$/', $definition)));
         // the previous period of the sum is the sum of the previous period of its series, defined once
         $this->assertContains('CDEF:ds2prev=ds0prev,ds1prev,ADDNAN', $definition);
         $this->assertContains('CDEF:ds2prevmax=ds0prev,ds1prev,ADDNAN', $definition);
@@ -317,7 +324,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE1.5:-20#000000::dashes', $definition, 'the mirrored line is in the legend once');
         $this->assertContains('LINE:-22#00000000', $definition);
 
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $stacked = $this->build($series, $options);
         $this->assertContains('LINE1.5:10#000000:out:dashes', $stacked, 'drawn above the axis with the series');
         $this->assertEmpty(preg_grep('/^LINE1.5:-/', $stacked));
@@ -336,7 +343,7 @@ class RrdSeriesDefinitionTest extends TestCase
     {
         $definition = $this->build(['a' => new DataSeries($this->metric, 'a', 'A', 'ms')], new GraphOptions(unitsExponent: 0));
 
-        $this->assertContains('GPRINT:ds0:LAST:%5.2lf ms', $definition);
+        $this->assertContains('GPRINT:ds0:LAST: %7.2lf ms\g', $definition);
     }
 
     public function test_roles_use_the_colors_of_the_style_of_the_request(): void
@@ -369,13 +376,13 @@ class RrdSeriesDefinitionTest extends TestCase
             'in_c' => new DataSeries($this->metric, 'e', 'C In', style: new SeriesStyle(SeriesRole::In, stacked: true)),
         ]);
 
-        $areas = array_map(fn ($area) => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
+        $areas = array_map(fn ($area): string => substr($area, 0, strpos($area, ':', 5)), array_values(preg_grep('/^AREA/', $definition)));
         $this->assertSame(['AREA:ds0#00AA00', 'AREA:ds1drawn#AA00AA', 'AREA:ds2#00BB00', 'AREA:ds3drawn#BB00BB', 'AREA:ds4#00AA00'], $areas);
     }
 
     public function test_overlapping_areas_and_fills_are_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
 
         $definition = $this->build([
             'in' => new DataSeries($this->metric, 'a', 'In', style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true)),
@@ -392,7 +399,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_a_drawn_inverted_sum_makes_areas_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.greens')->andReturn(['00AA00']);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.purples')->andReturn(['AA00AA']);
 
@@ -403,12 +410,38 @@ class RrdSeriesDefinitionTest extends TestCase
         ]);
 
         $this->assertContains('AREA:ds0#00AA0088:In               ', $definition);
-        $this->assertContains('AREA:ds2#AA00AA88:Total            :STACK', $definition);
+        $this->assertContains('AREA:ds2#AA00AA88:Total            ', $definition);
+    }
+
+    public function test_overlaid_inverted_stacked_series_start_their_own_stack(): void
+    {
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
+
+        $definition = $this->build([
+            'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
+            'out_a' => new DataSeries($this->metric, 'c', 'C', style: new SeriesStyle(stacked: true, invert: true)),
+            'in_b' => new DataSeries($this->metric, 'b', 'B', style: new SeriesStyle(stacked: true)),
+            'out_b' => new DataSeries($this->metric, 'd', 'D', style: new SeriesStyle(stacked: true, invert: true)),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        // drawn above the axis, out still does not stack on in
+        $this->assertContains('CDEF:ds2base=0,ds0,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3base=0,ds1,ADDNAN', $definition);
+        $this->assertSame([
+            'AREA:ds0#FF000088:A                ',
+            'AREA:ds1#FF000088:C                ',
+            'LINE:ds2base#00000000',
+            'AREA:ds2#FF000088:B                :STACK',
+            'LINE:ds3base#00000000',
+            'AREA:ds3#FF000088:D                :STACK',
+        ], array_values(preg_grep('/^(AREA:ds|LINE:)/', $definition)));
+        $this->assertContains('CDEF:previous=ds0prev,UN,0,ds0prev,IF,ds2prev,UN,0,ds2prev,IF,+', $definition);
+        $this->assertContains('CDEF:previousupoverlaid=ds1prev,UN,0,ds1prev,IF,ds3prev,UN,0,ds3prev,IF,+', $definition);
     }
 
     public function test_areas_without_overlapping_series_are_opaque(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
         $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
         $legendOnly = new SeriesStyle(invert: true, legendOnly: true);
@@ -478,8 +511,8 @@ class RrdSeriesDefinitionTest extends TestCase
     {
         $definition = $this->build(['a' => new DataSeries($this->metric, 'a', 'A', 'a%:b')]);
 
-        $this->assertContains('GPRINT:ds0:LAST:%5.2lf%sa%%\:b', $definition);
-        $this->assertSame("COMMENT:                            Now         Min         Max         Avg\l", $definition[0]);
+        $this->assertContains('GPRINT:ds0:LAST: %7.2lf%sa%%\:b\g', $definition);
+        $this->assertSame("COMMENT:          Now          Max          Avg\l", $definition[1]);
     }
 
     public function test_it_skips_series_without_an_rrd_file(): void

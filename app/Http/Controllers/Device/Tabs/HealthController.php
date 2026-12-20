@@ -85,7 +85,7 @@ class HealthController extends Controller implements DeviceTab
             'metric' => $metric,
             'metrics' => $metrics,
             'options' => collect(['overview' => __('Overview')] + $metrics)
-                ->map(fn ($text, $option) => ['text' => $text, 'link' => route('device.health', ['device' => $device->device_id, 'metric' => $option === 'overview' ? null : $option])])
+                ->map(fn ($text, $option): array => ['text' => $text, 'link' => route('device.health', ['device' => $device->device_id, 'metric' => $option === 'overview' ? null : $option])])
                 ->all(),
             'items' => match ($metric) {
                 'overview' => collect(),

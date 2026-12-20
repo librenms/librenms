@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -41,5 +43,21 @@ final class SensorTableLinksTest extends TestCase
             route('device.wireless', ['device' => $device->device_id, 'metric' => 'clients']),
             $response->json('rows.0.sensor_descr')
         );
+    }
+
+    public function testExportPageUsesTheDefaultSensorOrder(): void
+    {
+        $device = Device::factory()->create();
+        Sensor::factory()->for($device)->create(['sensor_class' => 'temperature', 'sensor_descr' => 'Zulu sensor']);
+        Sensor::factory()->for($device)->create(['sensor_class' => 'temperature', 'sensor_descr' => 'Alpha sensor']);
+
+        $response = $this->actingAs(User::factory()->admin()->create(['enabled' => 1]))
+            ->get(route('table.sensors.export', ['class' => 'temperature', 'current' => 1, 'rowCount' => 1]))
+            ->assertOk()
+            ->assertStreamed();
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Alpha sensor', $csv);
+        $this->assertStringNotContainsString('Zulu sensor', $csv);
     }
 }

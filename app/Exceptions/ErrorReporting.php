@@ -90,7 +90,7 @@ class ErrorReporting
     private function adjustErrorHandlingForAppEnv(string $environment): void
     {
         // throw exceptions and deprecations in testing and non-prod when APP_DEBUG is set.
-        if ($environment == 'testing' || ($environment !== 'production' && config('app.debug'))) {
+        if ($environment === 'testing' || ($environment !== 'production' && config('app.debug'))) {
             app()->booted(function (): void {
                 config([
                     'logging.deprecations.channel' => 'deprecations_channel',
@@ -102,7 +102,7 @@ class ErrorReporting
         }
 
         // in production, don't halt execution on non-fatal errors
-        set_error_handler(function ($severity, $message, $file, $line) {
+        set_error_handler(function ($severity, $message, $file, $line): bool {
             // If file is from a package, find the first non-vendor frame
             if (self::isUndesirableTracePath($file)) {
                 // add vendor file to message
@@ -113,7 +113,7 @@ class ErrorReporting
             if ((error_reporting() & $severity) !== 0) { // this check primarily allows @ to suppress errors
                 if ($this->errorCount++ < self::MAX_PROD_ERRORS) {
                     // limit reported errors so php-fpm headers don't get too large
-                    $max_errors = $this->errorCount == self::MAX_PROD_ERRORS ? ' (max reported errors reached)' : '';
+                    $max_errors = $this->errorCount === self::MAX_PROD_ERRORS ? ' (max reported errors reached)' : '';
 
                     error_log("\e[31mPHP Error($severity)\e[0m: $message in $file:$line$max_errors");
                 }

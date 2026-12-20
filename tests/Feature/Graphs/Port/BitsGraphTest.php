@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Port;
 
 use App\Data\Graphing\GraphOptions;
@@ -18,7 +20,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -28,7 +30,7 @@ class BitsGraphTest extends TestCase
     {
         parent::setUp();
         LibrenmsConfig::set('allow_unauth_graphs', true);
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
         LibrenmsConfig::set('graphs.port_speed_zoom', false);
         LibrenmsConfig::set('percentile_value', 95);
         LibrenmsConfig::set('rrdgraph_real_percentile', false);
@@ -101,13 +103,13 @@ class BitsGraphTest extends TestCase
         LibrenmsConfig::set('rrdgraph_real_percentile', true);
         $command = $this->command();
 
-        $this->assertStringContainsString('VDEF:ds0pct=ds0,99,PERCENT', $command);
-        $this->assertStringContainsString('CDEF:ds1pctdrawn=ds1,POP,ds1pct,-1,*', $command);
-        $this->assertStringContainsString('HRULE:ds1pctline#AA0000', $command);
+        $this->assertStringContainsString('VDEF:ds0p0=ds0,99,PERCENTNAN', $command);
+        $this->assertStringContainsString('CDEF:ds1p0drawn=ds1,POP,ds1p0,-1,*', $command);
+        $this->assertMatchesRegularExpression('/HRULE:ds1p0line#[0-9A-F]{6}::dashes/', $command);
         $this->assertStringContainsString('CDEF:ds0bytes=ds0,0.125,*', $command);
         $this->assertStringContainsString('VDEF:ds0total=ds0bytes,TOTAL', $command);
         $this->assertStringContainsString('GPRINT:trafficbytes:Total %6.2lf%sB', $command);
-        $this->assertStringContainsString('VDEF:trafficpct=traffichigh,99,PERCENT', $command);
+        $this->assertStringContainsString('VDEF:trafficpct=traffichigh,99,PERCENTNAN', $command);
         $this->assertStringNotContainsString('Port Speed', $command, 'shown when zoomed to it');
     }
 
@@ -124,11 +126,11 @@ class BitsGraphTest extends TestCase
 
     public function test_stacking_and_speed_zoom_draw_both_directions_above_zero(): void
     {
-        LibrenmsConfig::set('webui.graph_stacked', true);
+        LibrenmsConfig::set('graphs.split_axis', false);
         $stacked = $this->command();
         $this->assertStringNotContainsString('CDEF:ds1drawn=', $stacked);
         $this->assertStringContainsString('AREA:ds1#8080C088', $stacked);
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
 
         $command = $this->command(['port_speed_zoom' => true]);
 
@@ -164,12 +166,12 @@ class BitsGraphTest extends TestCase
         $this->port->update(['port_descr_speed' => '100M/20M']);
 
         $hidden = $this->graphOptions()->thresholds;
-        $this->assertSame([20000000.0, 100000000.0], array_map(fn ($threshold) => $threshold->value, $hidden));
-        $this->assertSame([false, false], array_map(fn ($threshold) => $threshold->shown, $hidden));
-        $this->assertSame([false, true], array_map(fn ($threshold) => $threshold->invert, $hidden), 'the out speed is a limit of the inverted series');
+        $this->assertSame([20000000.0, 100000000.0], array_map(fn (\App\Data\Graphing\Threshold $threshold): float => $threshold->value, $hidden));
+        $this->assertSame([false, false], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->shown, $hidden));
+        $this->assertSame([false, true], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->invert, $hidden), 'the out speed is a limit of the inverted series');
 
         LibrenmsConfig::set('graphs.port_speed_zoom', true);
-        $this->assertSame([true, true], array_map(fn ($threshold) => $threshold->shown, $this->graphOptions()->thresholds));
+        $this->assertSame([true, true], array_map(fn (\App\Data\Graphing\Threshold $threshold): bool => $threshold->shown, $this->graphOptions()->thresholds));
     }
 
     public function test_one_port_speed_is_a_mirrored_threshold(): void
@@ -194,7 +196,7 @@ class BitsGraphTest extends TestCase
     public function test_it_checks_port_permissions_even_when_an_unrelated_device_is_requested(): void
     {
         $this->actingAs(User::factory()->create());
-        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($port) => $port instanceof Port && $port->port_id === $this->port->port_id))->once()->andReturn(false);
+        Gate::shouldReceive('allows')->with('view', Mockery::on(fn ($port): bool => $port instanceof Port && $port->port_id === $this->port->port_id))->once()->andReturn(false);
 
         $this->assertFalse($this->graph(['device' => Device::factory()->create()->device_id])->authorize());
     }
@@ -212,7 +214,7 @@ class BitsGraphTest extends TestCase
         LibrenmsConfig::set('allow_unauth_graphs', false);
 
         $this->assertFalse($this->graph()->authorize());
-        $this->assertTrue(app(GraphAccess::class)->trusted(fn () => $this->graph()->authorize()));
+        $this->assertTrue(app(GraphAccess::class)->trusted(fn (): bool => $this->graph()->authorize()));
     }
 
     public function test_missing_ports_are_not_authorized(): void

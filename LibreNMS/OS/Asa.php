@@ -26,8 +26,20 @@
 
 namespace LibreNMS\OS;
 
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
+
 class Asa extends Shared\Cisco
 {
+    /**
+     * ENTITY-SENSOR-MIB values of ASA security contexts are not valid, CISCO-ENTITY-SENSOR-MIB values are
+     */
+    public function discoverEntitySensors(): Collection
+    {
+        return str_ends_with((string) $this->getDevice()->hardware, 'sc') ? $this->discoverCiscoEntitySensors() : parent::discoverEntitySensors();
+    }
+
     // disable unsupported netstats
     public function pollIcmpNetstats(array $oids): array
     {
@@ -47,5 +59,10 @@ class Asa extends Shared\Cisco
     public function pollTcpNetstats(array $oids): array
     {
         return [];
+    }
+
+    protected function discoverPortData(): array
+    {
+        return IfMibParser::fromResponse(SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex());
     }
 }

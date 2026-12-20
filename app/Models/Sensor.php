@@ -34,6 +34,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
         'sensor_oid',
         'sensor_index',
         'sensor_type',
+        'sensor_source',
         'sensor_descr',
         'sensor_divisor',
         'sensor_current',
@@ -140,9 +141,29 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
         return $this->translations->firstWhere('state_value', $this->sensor_current);
     }
 
+    /**
+     * Set the state translations of a discovered state sensor.
+     * They are saved for the state name of the sensor (sensor_type) when the sensor is synced.
+     *
+     * @param  iterable<StateTranslation|array{value: int|string, generic: int|string, descr: string, graph?: int|string}>  $states
+     */
+    public function withStates(iterable $states): static
+    {
+        $translations = new \Illuminate\Database\Eloquent\Collection;
+        foreach ($states as $state) {
+            $translations->push($state instanceof StateTranslation ? $state : new StateTranslation([
+                'state_descr' => $state['descr'],
+                'state_value' => $state['value'],
+                'state_generic_value' => $state['generic'],
+            ]));
+        }
+
+        return $this->setRelation('translations', $translations);
+    }
+
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\Eventlog, $this>
+     * @return MorphMany<Eventlog, $this>
      */
     public function events(): MorphMany
     {
@@ -150,7 +171,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOneThrough<\App\Models\StateIndex, \App\Models\SensorToStateIndex, $this>
+     * @return HasOneThrough<StateIndex, SensorToStateIndex, $this>
      */
     public function stateIndex(): HasOneThrough
     {
@@ -158,7 +179,7 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\StateTranslation, $this>
+     * @return BelongsToMany<StateTranslation, $this>
      */
     public function translations(): BelongsToMany
     {
@@ -248,14 +269,22 @@ class Sensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
      */
     public function metricIdentity(string $measurement): MetricIdentity
     {
-        $byDescr = $this->poller_type == 'ipmi' || LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr');
-
-        return new MetricIdentity($measurement, [
+        $tags = [
             'hostname' => (string) $this->device?->hostname,
             'class' => $this->sensor_class,
             'type' => $this->sensor_type,
-            $byDescr ? 'descr' : 'index' => $byDescr ? $this->sensor_descr : $this->sensor_index,
-        ]);
+        ];
+
+        if ($this->poller_type == 'ipmi') {
+            // the index of an ipmi sensor is only its position in the sdr
+            return new MetricIdentity($measurement, $tags + ['descr' => $this->sensor_descr]);
+        }
+
+        if (LibrenmsConfig::getOsSetting($this->device?->os, 'sensor_descr')) {
+            return new MetricIdentity($measurement, $tags + ['descr' => $this->sensor_descr], ['index' => $this->sensor_index]);
+        }
+
+        return new MetricIdentity($measurement, $tags + ['index' => $this->sensor_index], ['descr' => $this->sensor_descr]);
     }
 
     public function labels(): array

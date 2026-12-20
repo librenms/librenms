@@ -62,7 +62,7 @@ class PatchApply extends LnmsCommand
                     $this->warn($warning);
                 }
 
-                $key = $existing ? 'updated' : 'applied';
+                $key = $existing instanceof Patch ? 'updated' : 'applied';
                 $this->info(trans("commands.patch:apply.$key", ['patch' => $patch->label(), 'sha' => $patch->shortSha()]));
                 $applied[] = $patch;
             } catch (PatchException $e) {
@@ -75,7 +75,7 @@ class PatchApply extends LnmsCommand
             $this->afterPatchChanges($applied);
             $this->offerMigrations($applied);
 
-            $prs = implode(' ', array_map(fn (Patch $patch) => $patch->pr, $applied));
+            $prs = implode(' ', array_map(fn (Patch $patch): int => $patch->pr, $applied));
             $this->newLine();
             $this->line(trans('commands.patch:apply.remove_hint', ['prs' => $prs]));
         }

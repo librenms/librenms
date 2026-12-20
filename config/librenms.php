@@ -76,6 +76,7 @@
          'fping' => env('FPING_PATH'),
          'ipmitool' => env('IPMITOOL_PATH'),
          'nfdump' => env('NFDUMP_PATH'),
+         'ping' => env('PING_PATH'),
          'rrdtool' => env('RRDTOOL_PATH'),
          'sendmail' => env('SENDMAIL_PATH'),
          'snmpbulkwalk' => env('SNMPBULKWALK_PATH'),

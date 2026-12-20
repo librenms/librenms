@@ -45,7 +45,7 @@ class Openwrt extends OS implements
     WirelessSnrDiscovery,
     WirelessUtilizationDiscovery
 {
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         foreach ($this->wirelessTable() as $ifIndex => $row) {
@@ -78,7 +78,7 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         foreach ($this->wirelessTable() as $ifIndex => $row) {
@@ -98,7 +98,7 @@ class Openwrt extends OS implements
         return array_merge($sensors, $this->linkSensors(WirelessSensorType::Frequency, 'OPENWRT-WIRELESS-MIB::openwrtWlLinkFrequency', '.1.3.6.1.4.1.66510.1.10.4.1.4'));
     }
 
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $sensors = [];
         foreach ($this->wirelessTable() as $ifIndex => $row) {
@@ -118,7 +118,7 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         foreach ([
@@ -148,7 +148,7 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         foreach ([
@@ -174,7 +174,7 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessUtilization()
+    public function discoverWirelessUtilization(): array
     {
         $sensors = [];
         foreach ($this->wirelessTable() as $ifIndex => $row) {
@@ -196,7 +196,7 @@ class Openwrt extends OS implements
         return array_merge($sensors, $this->linkSensors(WirelessSensorType::Utilization, 'OPENWRT-WIRELESS-MIB::openwrtWlLinkChannelUtil', '.1.3.6.1.4.1.66510.1.10.4.1.6', 10));
     }
 
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         foreach ($this->wirelessTable() as $ifIndex => $row) {

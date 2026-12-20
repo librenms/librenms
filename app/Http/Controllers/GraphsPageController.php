@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\Graphing\GraphAnnotationSource;
 use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
@@ -12,6 +13,7 @@ use App\Models\Device;
 use App\Models\Port;
 use App\Models\UserPref;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\Applications\ApplicationDefinition;
@@ -27,16 +29,17 @@ class GraphsPageController extends Controller
     /** the previous parameter: what the graph drawn in the browser compares with */
     private const array COMPARE = ['yes' => 'period', 'day' => 'day', 'week' => 'week'];
     /** how a graph drawn in the browser is viewed, not what it shows */
-    private const array VIEW_PARAMETERS = [...GraphViewOptions::ADDRESS, 'previous', 'trend'];
+    private const array VIEW_PARAMETERS = [...GraphViewOptions::ADDRESS, 'previous', 'trend', 'percentile_lines'];
 
     public function __invoke(GraphRequest $request): View
     {
         $params = $request->graphParams();
-        $context = $request->graph()->getPageContext();
+        $graph = $request->graph();
+        $context = $graph->getPageContext();
         $device = $context->device;
         $port = $context->port;
         $fullType = "{$params->type}_$params->subtype";
-        $canDrawInBrowser = $request->graph() instanceof AbstractSeriesGraph;
+        $canDrawInBrowser = $graph instanceof AbstractSeriesGraph;
         $drawInBrowser = $canDrawInBrowser && UserPref::getPref($request->user(), self::RENDERER_PREFERENCE) === 'js';
         $showCommand = ! $drawInBrowser && $request->input('showcommand') === 'yes';
         $isDynamicGraph = ! $drawInBrowser && LibrenmsConfig::get('webui.dynamic_graphs', false) === true;
@@ -50,9 +53,17 @@ class GraphsPageController extends Controller
         ['width' => $width, 'height' => $height, 'thumbWidth' => $thumbWidth] = $this->graphDimensions($request);
         $mainGraphVars = $request->toVars(['height' => $height, 'width' => $width]);
         $entityTitle = $this->entityTitle($device, $port);
-        $dataUrl = $canDrawInBrowser
-            ? route('graph.data', $request->toVars(array_fill_keys(['width', 'height', 'from', 'to', ...self::VIEW_PARAMETERS], null)))
-            : null;
+        $dataVars = $request->toVars(array_fill_keys(['width', 'height', 'from', 'to', ...self::VIEW_PARAMETERS], null));
+        $annotationSources = [];
+        if ($drawInBrowser && $graph->getAnnotationDeviceIds() !== []) {
+            foreach (GraphAnnotationSource::cases() as $source) {
+                if (Gate::allows('viewAny', $source->model())) {
+                    $annotationSources[$source->value] = __("graph.annotations.$source->value");
+                }
+            }
+        }
+
+        $splitAxisDefault = (bool) LibrenmsConfig::get('graphs.split_axis', true);
 
         return view('graphs.show', [
             'device' => $device,
@@ -69,20 +80,28 @@ class GraphsPageController extends Controller
             'graphPage' => [
                 'interactive' => $drawInBrowser,
                 'range' => $params->ends_now ? ['last' => $params->period] : ['from' => $params->from, 'to' => $params->to],
-                'options' => GraphViewOptions::fromPreference(UserPref::getPref($request->user(), self::OPTIONS_PREFERENCE))->withAddress($request->query()),
+                'options' => GraphViewOptions::fromPreference(UserPref::getPref($request->user(), self::OPTIONS_PREFERENCE))->withAddress($request->query(), $splitAxisDefault),
                 'view' => [
                     'compare' => self::COMPARE[$request->input('previous')] ?? null,
                     'trend' => $request->boolean('trend'),
+                    'percentile_lines' => $request->boolean('percentile_lines', true),
                 ],
                 'fileName' => Str::slug(str_replace('.', ' ', "$entityTitle $fullType")) ?: 'graph',
-                'dataUrl' => $dataUrl,
+                'dataUrl' => $canDrawInBrowser ? route('graph.data', $dataVars) : null,
                 'preferencesUrl' => route('preferences.store'),
                 'rendererPreference' => self::RENDERER_PREFERENCE,
                 'optionsPreference' => self::OPTIONS_PREFERENCE,
-                'viewDefaults' => [...GraphViewOptions::addressDefaults(), 'compare' => null, 'trend' => false],
+                'viewDefaults' => [...GraphViewOptions::addressDefaults($splitAxisDefault), 'compare' => null, 'trend' => false, 'percentile_lines' => true],
                 'preferenceDefaults' => GraphViewOptions::preferenceDefaults(),
                 'lang' => ['copied' => __('graph.link_copied'), 'failed' => __('graph.link_not_copied')],
             ],
+            'annotationSources' => $annotationSources,
+            'annotationColors' => [
+                GraphAnnotationSource::Eventlog->value => 'tw:text-cyan-600 tw:dark:text-cyan-400',
+                GraphAnnotationSource::Syslog->value => 'tw:text-amber-600 tw:dark:text-amber-400',
+                GraphAnnotationSource::AlertLog->value => 'tw:text-rose-600 tw:dark:text-rose-400',
+            ],
+            'annotationsUrl' => $annotationSources === [] ? null : route('graph.annotations', $dataVars),
             'graphFrom' => $request->input('from') ?? '-1d',
             'graphTo' => $request->input('to'),
             'mainGraphVars' => $mainGraphVars,
@@ -122,7 +141,7 @@ class GraphsPageController extends Controller
         }
 
         return [
-            array_map(fn ($availType) => [
+            array_map(fn ($availType): array => [
                 'value' => $this->graphUrl($request, ['type' => "{$type}_{$availType}"]),
                 'text' => $this->subtypeLabel($type, $availType),
             ], $graphSubtypes),
@@ -235,7 +254,7 @@ class GraphsPageController extends Controller
      */
     private function entityTitle(?Device $device, ?Port $port): string
     {
-        if ($port !== null) {
+        if ($port instanceof Port) {
             return $device?->display . ' :: Port ' . $port->getFullLabel();
         }
 
@@ -285,8 +304,8 @@ class GraphsPageController extends Controller
     {
         try {
             return app(GraphFactory::class)->graphFor(new GraphParameters($graphVars))->getDebugCommand();
-        } catch (\Throwable $e) {
-            Log::error('RRDTool Command Error: ' . $e->getMessage(), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            Log::error('RRDTool Command Error: ' . $throwable->getMessage(), ['exception' => $throwable]);
 
             return null;
         }
@@ -304,6 +323,6 @@ class GraphsPageController extends Controller
             $changes
         );
 
-        return route('graphs', array_filter($params, fn ($v) => $v !== null));
+        return route('graphs', array_filter($params, fn ($v): bool => $v !== null));
     }
 }

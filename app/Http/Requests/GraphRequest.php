@@ -45,14 +45,15 @@ class GraphRequest extends FormRequest
             // yes for the previous period, day and week only for graphs drawn in the browser
             'previous' => ['nullable', 'string', 'in:yes,no,day,week'],
             // how a graph drawn in the browser is shown, App\Data\Graphing\GraphViewOptions::ADDRESS
-            'mirror' => ['nullable', 'in:0,1'],
+            'split_axis' => ['nullable', 'in:0,1'],
             'stacking' => ['nullable', 'in:' . implode(',', GraphViewOptions::STACKING)],
             'scale' => ['nullable', 'in:' . implode(',', GraphViewOptions::SCALES)],
             'trend' => ['nullable', 'in:0,1'],
+            'percentile_lines' => ['nullable', 'in:0,1'],
             'showcommand' => ['nullable', 'string', 'in:yes,no'],
             'port_speed_zoom' => ['nullable', 'in:0,1'],
             'device' => ['nullable', 'integer'],
-            'id' => ['nullable', 'regex:/^\d+(,\d+)*$/'],
+            'id' => ['nullable', 'regex:' . GraphParameters::ID_LIST_PATTERN],
             'customer' => ['nullable', 'string', 'max:255'],
             'width' => ['nullable', 'integer', 'min:10', 'max:' . GraphParameters::MAX_SIZE],
             'height' => ['nullable', 'integer', 'min:10', 'max:' . GraphParameters::MAX_SIZE],

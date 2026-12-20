@@ -2,8 +2,9 @@ os: rutos-rutm
 type: network
 text: "Teltonika RutOS RUTM Series"
 icon: teltonika
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: teltonika
 over:
     - { graph: device_processor, text: "Processor Usage" }

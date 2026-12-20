@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CienaCesPortNotificationTrapTest.php
  *
@@ -67,7 +69,7 @@ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortDesc $port->ifDescr",
         );
 
         $port = $port->fresh(); // refresh from database
-        $this->assertEquals(IfOperStatus::Down, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Down, $port->ifOperStatus);
     }
 
     public function testCienaCesPortUpNotification(): void
@@ -98,6 +100,6 @@ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortDesc $port->ifDescr",
         );
 
         $port = $port->fresh(); // refresh from database
-        $this->assertEquals(IfOperStatus::Up, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifOperStatus);
     }
 }

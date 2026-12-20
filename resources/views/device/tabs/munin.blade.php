@@ -11,6 +11,7 @@
                 :device="$device"
                 :vars="['plugin' => $plugin->mplug_type]"
                 columns="responsive"
+                legend="yes"
                 loading="lazy"
             ></x-graph-row>
         </x-panel>

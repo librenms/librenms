@@ -8,6 +8,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class DiskioBitsGraph extends VminfoGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('vm.diskio');

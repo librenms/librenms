@@ -7,12 +7,14 @@ use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
 use App\Data\Graphing\Threshold;
-use App\Data\Graphing\TrafficOptions;
 use App\Facades\LibrenmsConfig;
 use LibreNMS\Util\Number;
 
 class BitsGraph extends PortGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->port()->metricIdentity('port');
@@ -25,7 +27,7 @@ class BitsGraph extends PortGraph
                 description: __('graph.series.in'),
                 unit: 'bps',
                 scale: 8,
-                style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true),
+                style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true, percentileLines: true),
             ),
             'out' => new DataSeries(
                 metric: $metric,
@@ -33,7 +35,7 @@ class BitsGraph extends PortGraph
                 description: __('graph.series.out'),
                 unit: 'bps',
                 scale: 8,
-                style: new SeriesStyle(SeriesRole::Out, fill: true, maxFill: true, invert: true),
+                style: new SeriesStyle(SeriesRole::Out, fill: true, maxFill: true, invert: true, percentileLines: true),
             ),
         ];
     }
@@ -46,13 +48,8 @@ class BitsGraph extends PortGraph
         }
         $shown = $this->showsPortSpeed();
 
-        return new GraphOptions(
-            legendTitle: 'bps',
-            traffic: new TrafficOptions(
-                percentile: (float) LibrenmsConfig::get('percentile_value', 95),
-                highestPercentile: (bool) LibrenmsConfig::get('rrdgraph_real_percentile'),
-                speedZoom: $shown && ($in || $out),
-            ),
+        return GraphOptions::forTraffic(
+            speedZoom: $shown && ($in || $out),
             thresholds: $this->portSpeeds($in, $out, $shown),
         );
     }
@@ -64,7 +61,7 @@ class BitsGraph extends PortGraph
      */
     private function portSpeeds(int $in, int $out, bool $shown): array
     {
-        $label = fn (string $key, int $speed) => __($key, ['speed' => Number::formatSi($speed, 2, 0, 'bps')]);
+        $label = fn (string $key, int $speed): string => __($key, ['speed' => Number::formatSi($speed, 2, 0, 'bps')]);
 
         if ($in === $out) {
             return $in ? [new Threshold($in, $label('graph.legend.port_speed', $in), SeriesRole::PortSpeed, $shown, mirror: true)] : [];

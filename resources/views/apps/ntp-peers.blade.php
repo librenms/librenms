@@ -24,7 +24,7 @@
                         @if($graphType)
                             <tr>
                                 <td colspan="{{ count($columns) }}">
-                                    <x-graph-row :type="$graphType" :device="$deviceId" columns="responsive" loading="lazy" />
+                                    <x-graph-row :type="$graphType" :device="$deviceId" columns="responsive" legend="yes" loading="lazy" />
                                 </td>
                             </tr>
                         @endif

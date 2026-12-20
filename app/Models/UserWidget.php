@@ -24,7 +24,7 @@ class UserWidget extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -32,7 +32,7 @@ class UserWidget extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Dashboard, $this>
+     * @return BelongsTo<Dashboard, $this>
      */
     public function dashboard(): BelongsTo
     {

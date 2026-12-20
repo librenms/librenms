@@ -58,7 +58,7 @@ class Procurve extends \LibreNMS\OS implements OSPolling, NacPolling, Transceive
         }
     }
 
-    public function pollNac()
+    public function pollNac(): Collection
     {
         $nac = new Collection();
 
@@ -141,7 +141,7 @@ class Procurve extends \LibreNMS\OS implements OSPolling, NacPolling, Transceive
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable')->mapTable(fn ($data, $ifIndex) => new Transceiver([
+        return SnmpQuery::cache()->walk('HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable')->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
             'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
             'index' => $ifIndex,
             'entity_physical_index' => $ifIndex,
