@@ -591,7 +591,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     protected function fdbBridgePorts(): array
     {
         $ports = parent::fdbBridgePorts();
-        if (empty($ports)) {
+        if (empty($ports) || array_keys($ports) === [0]) {
             return $ports;
         }
 
