@@ -68,8 +68,8 @@ class Liebert extends OS implements DeviceTypeDiscovery
     protected function walkSensorYaml(array $yaml): array
     {
         if (! $this->isCoolingUnit()) {
-            return parent::walkSensorYaml(array_map(fn (array $section) => [
-                'data' => array_filter($section['data'] ?? [], fn (array $item) => ($item['oid'] ?? null) !== self::FLEXIBLE),
+            return parent::walkSensorYaml(array_map(fn (array $section): array => [
+                'data' => array_filter($section['data'] ?? [], fn (array $item): bool => ($item['oid'] ?? null) !== self::FLEXIBLE),
             ] + $section, $yaml));
         }
 
@@ -80,14 +80,14 @@ class Liebert extends OS implements DeviceTypeDiscovery
         // a card may serve its state objects without the temperature or humidity groups.
         $walked['liebert_env_temperature'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.1');
         $walked['liebert_env_humidity'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.2');
-        $walked['liebert_env_capacity'] = (int) collect(self::CAPACITY)->contains(fn (string $oid) => ! empty($walked[$oid]));
+        $walked['liebert_env_capacity'] = (int) collect(self::CAPACITY)->contains(fn (string $oid): bool => ! empty($walked[$oid]));
 
         // Each row carries its own number of decimals, and yaml takes a divisor. The short
         // label names a row, numbered where one reading has instances: the last part of the
         // index is the instance.
         $rows = $walked[self::FLEXIBLE] ?? [];
         $labels = $walked['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleBasicTable'] ?? [];
-        $reading = fn ($index) => substr((string) $index, 0, strrpos((string) $index, '.'));
+        $reading = fn ($index): string => substr((string) $index, 0, strrpos((string) $index, '.'));
         $instances = array_count_values(array_map($reading, array_keys($rows)));
         foreach ($rows as $index => $row) {
             $walked['liebert_flexible_divisor'][$index] = 10 ** (int) ($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDecimalPosition'] ?? 0);
