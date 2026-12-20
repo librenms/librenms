@@ -42,12 +42,8 @@ class SnTrapStacking implements SnmptrapHandler
      *
      * The switch names the unit and what happened to it in snAgGblTrapMessage,
      * e.g. "Stack: Stack unit 6 has been deleted from the stack system".
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $message = $trap->getOidData($trap->findOid('FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage'));
 
