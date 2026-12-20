@@ -619,7 +619,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         $l2aldVlans = SnmpQuery::walk([
             'JUNIPER-L2ALD-MIB::jnxL2aldVlanTag',
             'JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
         foreach ($l2aldVlans as $l2aldVlanIndex => $data) {
             if (isset($data['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'])) {
                 $fdbId = $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId'] ?? ((int) $l2aldVlanIndex << 16);
@@ -631,7 +631,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             return $map;
         }
 
-        foreach (SnmpQuery::walk('JUNIPER-VLAN-MIB::jnxExVlanTag')->table(1) as $vlanId => $data) {
+        foreach (SnmpQuery::walk('JUNIPER-VLAN-MIB::jnxExVlanTag')->throwIfConnectionError()->table(1) as $vlanId => $data) {
             if (isset($data['JUNIPER-VLAN-MIB::jnxExVlanTag'])) {
                 $map[(int) $vlanId] = (int) $data['JUNIPER-VLAN-MIB::jnxExVlanTag'];
             }
