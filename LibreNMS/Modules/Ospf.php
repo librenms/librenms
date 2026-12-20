@@ -91,9 +91,15 @@ class Ospf implements Module
             $snmp_context = $context_name;
             $ospf_instances_poll = [];
             foreach ($snmp_contexts as $snmp_context) {
-                $ospf_instances_poll = SnmpQuery::context($snmp_context)
+                $response = SnmpQuery::context($snmp_context)
                     ->enumStrings()
-                    ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+                    ->walk('OSPF-MIB::ospfGeneralGroup');
+                if ($snmp_context !== $context_name && $response->hasConnectionError()) {
+                    ModuleModelObserver::done();
+
+                    continue 2; // keep the saved data when an optional context does not answer
+                }
+                $ospf_instances_poll = $response->valuesByIndex();
 
                 if (! empty($ospf_instances_poll)) {
                     break;
