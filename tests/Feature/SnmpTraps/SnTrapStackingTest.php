@@ -51,6 +51,24 @@ final class SnTrapStackingTest extends SnmpTrapTestCase
         );
     }
 
+    public function testMultiLineMessageIsOneLine(): void
+    {
+        $this->assertTrapLogsMessage(<<<'TRAP_WRAP'
+        {{ hostname }}
+        UDP: [{{ ip }}]:162->[192.168.5.5]:162
+        SNMPv2-MIB::sysUpTime.0 1:8:15:23.10
+        SNMPv2-MIB::snmpTrapOID.0 FOUNDRY-SN-NOTIFICATION-MIB::snTrapStackingUnitDeleted
+        FOUNDRY-SN-AGENT-MIB::snChasUnitIndex 6
+        FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage "Stack: Stack unit 6
+        has been deleted from the stack system
+        "
+        TRAP_WRAP,
+            'Stack: Stack unit 6 has been deleted from the stack system',
+            'Could not handle snTrapStackingUnitDeleted',
+            [Severity::Warning],
+        );
+    }
+
     public function testUnitAdded(): void
     {
         $this->assertTrapLogsMessage(<<<'TRAP_WRAP'

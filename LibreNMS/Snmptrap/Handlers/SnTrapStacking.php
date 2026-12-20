@@ -45,7 +45,8 @@ class SnTrapStacking implements SnmptrapHandler
      */
     public function handle(Device $device, Trap $trap): void
     {
-        $message = $trap->getOidData($trap->findOid('FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage'));
+        // The message ends with a line break: an event is one line, in the database and in a log file.
+        $message = trim((string) preg_replace('/\s*\R\s*/', ' ', $trap->getOidData($trap->findOid('FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage'))));
 
         $trap->log($message === '' ? $this->describe($trap) : $message, $this->severity($trap->getTrapOid()));
     }
