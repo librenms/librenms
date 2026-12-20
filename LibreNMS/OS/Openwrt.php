@@ -98,6 +98,9 @@ class Openwrt extends OS implements
         return array_merge($sensors, $this->linkSensors(WirelessSensorType::Frequency, 'OPENWRT-WIRELESS-MIB::openwrtWlLinkFrequency', '.1.3.6.1.4.1.66510.1.10.4.1.4'));
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessNoiseFloor(): array
     {
         $sensors = [];
@@ -118,6 +121,9 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessRate(): array
     {
         $sensors = [];
@@ -148,6 +154,9 @@ class Openwrt extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessSnr(): array
     {
         $sensors = [];
@@ -236,7 +245,7 @@ class Openwrt extends OS implements
      */
     private function wirelessTable(): array
     {
-        return array_filter($this->wirelessData(), fn ($ifIndex) => $ifIndex !== 0, ARRAY_FILTER_USE_KEY);
+        return array_filter($this->wirelessData(), fn ($ifIndex): bool => $ifIndex !== 0, ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -275,6 +284,8 @@ class Openwrt extends OS implements
      * The kernel ifIndex of a wireless interface changes whenever the VAP is recreated (wifi reload,
      * hostapd restart, reboot), the interface name does not. Use the name as the stored sensor index so
      * history survives; the OID still carries the current ifIndex and is refreshed on discovery.
+     *
+     * @param  non-empty-array<string, mixed>|array<string, mixed>  $row
      */
     private function wirelessKey(array $row, int|string $ifIndex): string
     {
@@ -283,6 +294,8 @@ class Openwrt extends OS implements
 
     /**
      * The label is the SSID and is not unique (one SSID on several bands), so add the interface name.
+     *
+     * @param  non-empty-array<string, mixed>|array<string, mixed>  $row
      */
     private function wirelessLabel(array $row, int|string $ifIndex): string
     {
