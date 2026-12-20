@@ -256,12 +256,15 @@ final class PortsTest extends InMemoryDbTestCase
                 'IF-MIB::ifInOctets.7' => '12',
             ],
             'IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.7' => '01 02', 'IF-MIB::ifHCOutOctets.7' => '03 04'],
-        ]]);
+        ], 'shub' => ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.12' => 'Should not be queried'], 'IF-MIB::ifXTable' => ['IF-MIB::ifHCInOctets.7' => '999']]]);
 
         $inventory = $os->discoverPorts();
         // Hex ifHCInOctets was decoded before column detection, so 32-bit ifInOctets is not recorded for polling.
         $this->assertSame('ifHCInOctets', $device->getAttrib('ports_if_mib_ihub_columns'));
         $this->assertSame('2', $device->getAttrib('ports_if_mib_ihub_interfaces'));
+        $this->assertSame('0', $device->getAttrib('ports_if_mib_shub_interfaces'));
+        // Polling stops at the ihub, also on a device discovered before the shub was checked.
+        $device->forgetAttrib('ports_if_mib_shub_interfaces');
         $samples = $os->pollPorts(collect([7 => $knownPort]));
 
         $this->assertSame([7 => 'Ihub port', 11 => 'Ihub-only port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
@@ -281,17 +284,68 @@ final class PortsTest extends InMemoryDbTestCase
 
         $inventory = $os->discoverPorts();
         $this->assertSame('0', $device->getAttrib('ports_if_mib_ihub_interfaces'));
+        $this->assertSame('0', $device->getAttrib('ports_if_mib_shub_interfaces'));
 
         // Polling skips the absent ihub context and customer alias walk when not associating by ifAlias.
         $this->fakeDevice(
             ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']],
             ['ITF-MIB-EXT::asamIfExtCustomerId' => 'Should not be walked during polling'],
-            ['ihub' => ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Should not be queried']]],
+            [
+                'ihub' => ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Should not be queried', 'IF-MIB::ifInOctets.7' => '999']],
+                'shub' => ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Should not be queried', 'IF-MIB::ifInOctets.7' => '999']],
+            ],
         );
         $samples = $os->pollPorts($inventory);
 
         $this->assertSame([7 => 'Primary port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
         $this->assertSame('42', $samples[7]->counters['ifInOctets']);
+    }
+
+    #[DataProvider('missingIhub')]
+    public function testNokiaIsamReadsTheShubWhenThereIsNoIhub(?string $ihub): void
+    {
+        $device = Device::factory()->create(['os' => 'nokia-isam']);
+        DeviceCache::setPrimary($device->device_id);
+        $os = Mockery::mock(NokiaIsam::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $primary = ['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port']];
+        $shub = ['IF-MIB::ifTable' => ['IF-MIB::ifType.11' => 'ethernetCsmacd', 'IF-MIB::ifDescr.11' => 'Shub port', 'IF-MIB::ifInOctets.11' => '42']];
+        $this->fakeDevice($primary, [], array_filter(['ihub' => $ihub, 'shub' => $shub]));
+
+        $inventory = $os->discoverPorts();
+        $this->assertSame([7 => 'Primary port', 11 => 'Shub port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
+        $this->assertSame('0', $device->getAttrib('ports_if_mib_ihub_interfaces'));
+        $this->assertSame('1', $device->getAttrib('ports_if_mib_shub_interfaces'));
+
+        // Polling asks only the shub.
+        $this->fakeDevice($primary, [], ['ihub' => ['IF-MIB::ifTable' => ['IF-MIB::ifInOctets.11' => '999']], 'shub' => $shub]);
+        $samples = $os->pollPorts($inventory);
+
+        $this->assertSame('42', $samples[11]->counters['ifInOctets']);
+    }
+
+    public function testNokiaIsamPollingBeforeTheFirstDiscoveryOutlivesARejectedIhub(): void
+    {
+        // Nothing is recorded yet (e.g. after switching from ports v1), so polling asks the ihub. One value per request makes it walk.
+        $device = Device::factory()->create(['os' => 'nokia-isam']);
+        DeviceCache::setPrimary($device->device_id);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['max_oid' => 1]])]));
+        $os = Mockery::mock(NokiaIsam::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']], [], ['ihub' => 'Bad context specified']);
+
+        $samples = $os->pollPorts(collect([7 => $device->ports()->create(['ifIndex' => 7])]));
+
+        $this->assertSame('42', $samples[7]->counters['ifInOctets']);
+    }
+
+    /** @return array<string, array{?string}> */
+    public static function missingIhub(): array
+    {
+        return [
+            'SNMPv2c times out' => [null],
+            'SNMPv3 rejects the context' => ['Bad context specified'],
+        ];
     }
 
     public function testPollingStopsAskingADeviceThatTimesOut(): void
@@ -896,7 +950,7 @@ final class PortsTest extends InMemoryDbTestCase
      *
      * @param  array<string, array<string, string>>  $tables  Values keyed by "MIB::column.index", under "MIB::table"
      * @param  array<string, string>  $failing  The error the device returns for a table or column
-     * @param  array<string, array<string, array<string, string>>>  $contexts  The tables of other contexts, an unknown context times out
+     * @param  array<string, array<string, array<string, string>>|string>  $contexts  The tables of other contexts or the error they answer with, an unknown context times out
      */
     private function fakeDevice(array $tables, array $failing = [], array $contexts = []): void
     {
@@ -904,6 +958,9 @@ final class PortsTest extends InMemoryDbTestCase
             $context = $options->context === '' ? $tables : $contexts[$options->context] ?? null;
             if ($context === null) {
                 return new SnmpResponse([], 'Timeout: No Response from udp:127.0.0.1:161', 1);
+            }
+            if (is_string($context)) {
+                return new SnmpResponse([], $context, 1);
             }
             $values = $select($context, array_merge(...array_values($context)));
             $message = array_find($failing, fn (string $error, string $broken): bool => array_any(

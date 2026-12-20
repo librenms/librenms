@@ -31,28 +31,40 @@ use App\Models\Ipv4Address;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
+    /** The NT board serves its ports in the ihub context, or with an SHUB in the shub context. Some ISAMs have neither. */
+    private const array HUB_CONTEXTS = ['ihub', 'shub'];
+
     protected function discoverPortData(): array
     {
         $rows = parent::discoverPortData();
-        // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
-        $ihubRows = [];
-        try {
-            $ihubRows = $this->discoverIfMib('ihub');
-        } catch (DataSourceUnavailable) {
-        }
-        if ($ihubRows === []) {
-            if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
-                $this->getDevice()->setAttrib('ports_if_mib_ihub_interfaces', '0');
+        // Check once at discovery so polling only asks the context that has the ports.
+        $found = false;
+        foreach (self::HUB_CONTEXTS as $context) {
+            $hubRows = [];
+            if (! $found) {
+                try {
+                    $hubRows = $this->discoverIfMib($context);
+                } catch (DataSourceUnavailable|SnmpException) {
+                    // A missing context times out on SNMPv2c, SNMPv3 rejects it.
+                }
             }
-        } else {
-            foreach ($ihubRows as $index => $ihubRow) {
-                $rows[$index] = $ihubRow + ($rows[$index] ?? []);
+            if ($hubRows === []) {
+                if ($this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces") !== '0') {
+                    $this->getDevice()->setAttrib("ports_if_mib_{$context}_interfaces", '0');
+                }
+
+                continue;
+            }
+            $found = true;
+            foreach ($hubRows as $index => $hubRow) {
+                $rows[$index] = $hubRow + ($rows[$index] ?? []);
             }
         }
 
@@ -62,13 +74,18 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
     protected function pollPortData(Collection $ports): array
     {
         $rows = parent::pollPortData($ports);
-        if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
-            try {
-                foreach ($this->pollIfMib($ports, 'ihub') as $index => $ihubRow) {
-                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-                }
-            } catch (DataSourceUnavailable) {
+        foreach (self::HUB_CONTEXTS as $context) {
+            if ($this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces") === '0') {
+                continue;
             }
+            try {
+                foreach ($this->pollIfMib($ports, $context) as $index => $hubRow) {
+                    $rows[$index] = $hubRow + ($rows[$index] ?? []);
+                }
+            } catch (DataSourceUnavailable|SnmpException) {
+            }
+
+            break;
         }
 
         return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
