@@ -579,6 +579,67 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             ]));
     }
 
+    /**
+     * Junos reports dot1qTpFdbPort indexed by an internal FDB-ID and does not implement dot1qVlanFdbId,
+     * so translate the FDB-ID to the VLAN tag. ELS uses JUNIPER-L2ALD-MIB (jnxL2aldVlanFdbId or
+     * jnxL2aldVlanID << 16), non-ELS uses JUNIPER-VLAN-MIB (FDB-ID = jnxExVlanID). Devices without
+     * either table keep the generic behaviour. FDB-IDs without a mapping keep their key if it is a
+     * valid VLAN number (0..4094), otherwise they become 0 (stored as NULL).
+     *
+     * @return array<int|string, array<int|string, int|string>>
+     */
+    protected function fdbBridgePorts(): array
+    {
+        $ports = parent::fdbBridgePorts();
+        if (empty($ports)) {
+            return $ports;
+        }
+
+        $fdbIdToTag = $this->fdbIdToVlanTagMap();
+        if (empty($fdbIdToTag)) {
+            return $ports;
+        }
+
+        $byTag = [];
+        foreach ($ports as $fdbId => $macs) {
+            $fdbId = (int) $fdbId;
+            $tag = $fdbIdToTag[$fdbId] ?? ($fdbId <= 4094 ? $fdbId : 0);
+            $byTag[$tag] = array_replace($byTag[$tag] ?? [], $macs);
+        }
+
+        return $byTag;
+    }
+
+    /**
+     * @return array<int, int> FDB-ID => VLAN tag
+     */
+    private function fdbIdToVlanTagMap(): array
+    {
+        $map = [];
+        $l2aldVlans = SnmpQuery::walk([
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanTag',
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId',
+        ])->table(1);
+        foreach ($l2aldVlans as $l2aldVlanIndex => $data) {
+            if (isset($data['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'])) {
+                $fdbId = $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId'] ?? ((int) $l2aldVlanIndex << 16);
+                $map[(int) $fdbId] = (int) $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'];
+            }
+        }
+
+        if (! empty($map)) {
+            return $map;
+        }
+
+        foreach (SnmpQuery::walk('JUNIPER-VLAN-MIB::jnxExVlanTag')->table(1) as $vlanId => $data) {
+            if (isset($data['JUNIPER-VLAN-MIB::jnxExVlanTag'])) {
+                $map[(int) $vlanId] = (int) $data['JUNIPER-VLAN-MIB::jnxExVlanTag'];
+            }
+        }
+
+        return $map;
+    }
+
     public function discoverVlanPorts(Collection $vlans): Collection
     {
         if (($QBridgeMibPorts = parent::discoverVlanPorts($vlans))->isNotEmpty()) {
