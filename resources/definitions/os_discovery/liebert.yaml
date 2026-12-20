@@ -36,7 +36,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_temperature, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4125 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 2147483647
@@ -47,7 +47,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_temperature, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4125 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 4294967295
@@ -78,7 +78,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_humidity, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4132 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 2147483647
@@ -89,7 +89,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_humidity, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4132 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 4294967295
@@ -545,7 +545,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_capacity, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4124 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 2147483647
@@ -556,7 +556,7 @@ modules:
                     descr: liebert_flexible_descr
                     divisor: liebert_flexible_divisor
                     skip_values:
-                        - { oid: liebert_environmental, op: '=', value: 1 }
+                        - { oid: liebert_env_capacity, op: '=', value: 1 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum, op: '!=', value: 4124 }
                         - { oid: LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility, op: '!=', value: 1 }
                         - 4294967295

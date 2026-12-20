@@ -41,6 +41,15 @@ class Liebert extends OS implements DeviceTypeDiscovery
 
     private const string FLEXIBLE = 'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleExtendedTable';
 
+    // The capacity readings of the environmental state group, read by the yaml percent sensors.
+    private const array CAPACITY = [
+        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateCoolingCapacity',
+        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFanCapacity',
+        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFreeCoolingCapacity',
+        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateDehumidifyingCapacity',
+        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateHumidifyingCapacity',
+    ];
+
     private ?bool $coolingUnit = null;
 
     public function discoverDeviceType(): ?string
@@ -66,10 +75,12 @@ class Liebert extends OS implements DeviceTypeDiscovery
 
         $walked = parent::walkSensorYaml($yaml);
 
-        // Cards that serve the environmental MIB also repeat its temperature,
-        // humidity and capacity readings in the flexible table.
-        $next = array_key_first(SnmpQuery::numeric()->next('.1.3.6.1.4.1.476.1.42.3.4')->values()) ?? '';
-        $walked['liebert_environmental'] = (int) str_starts_with((string) $next, '.1.3.6.1.4.1.476.1.42.3.4.');
+        // Cards that serve the environmental MIB also repeat its readings in the flexible
+        // table. A flexible row is skipped only where that MIB reports the same kind of reading:
+        // a card may serve its state objects without the temperature or humidity groups.
+        $walked['liebert_env_temperature'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.1');
+        $walked['liebert_env_humidity'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.2');
+        $walked['liebert_env_capacity'] = (int) collect(self::CAPACITY)->contains(fn (string $oid) => ! empty($walked[$oid]));
 
         // Each row carries its own number of decimals, and yaml takes a divisor. The short
         // label names a row, numbered where one reading has instances: the last part of the
@@ -101,6 +112,16 @@ class Liebert extends OS implements DeviceTypeDiscovery
     protected function legacySensorPreCache(bool $withYaml = false): array
     {
         return parent::legacySensorPreCache();
+    }
+
+    /**
+     * Whether the agent serves any object under the numeric subtree.
+     */
+    private function serves(string $subtree): int
+    {
+        $next = array_key_first(SnmpQuery::numeric()->next($subtree)->values()) ?? '';
+
+        return (int) str_starts_with((string) $next, "$subtree.");
     }
 
     private function isCoolingUnit(): bool
