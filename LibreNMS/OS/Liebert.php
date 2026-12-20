@@ -25,6 +25,7 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Str;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\DeviceTypeDiscovery;
 use LibreNMS\OS;
 use SnmpQuery;
@@ -41,6 +42,21 @@ class Liebert extends OS implements DeviceTypeDiscovery
 
     private const string FLEXIBLE = 'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleExtendedTable';
 
+    // The measurements the legacy liebert includes make sensors of: the measurement
+    // columns of the temperature and humidity tables, and the return and supply air scalars.
+    private const array TEMPERATURE_READINGS = [
+        '.1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50',
+        '.1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3',
+        '.1.3.6.1.4.1.476.1.42.3.4.1.1.2',
+        '.1.3.6.1.4.1.476.1.42.3.4.1.1.3',
+    ];
+    private const array HUMIDITY_READINGS = [
+        '.1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50',
+        '.1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.3',
+        '.1.3.6.1.4.1.476.1.42.3.4.2.1.2',
+        '.1.3.6.1.4.1.476.1.42.3.4.2.1.3',
+    ];
+
     // The capacity readings of the environmental state group, read by the yaml percent sensors.
     private const array CAPACITY = [
         'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateCoolingCapacity',
@@ -54,7 +70,11 @@ class Liebert extends OS implements DeviceTypeDiscovery
 
     public function discoverDeviceType(): ?string
     {
-        return $this->isCoolingUnit() ? 'environment' : null;
+        try {
+            return $this->isCoolingUnit() ? 'environment' : null;
+        } catch (SnmpConnectionException) {
+            return $this->getDeviceArray()['type'] ?? null; // unknown: keep the type it has
+        }
     }
 
     /**
@@ -76,10 +96,11 @@ class Liebert extends OS implements DeviceTypeDiscovery
         $walked = parent::walkSensorYaml($yaml);
 
         // Cards that serve the environmental MIB also repeat its readings in the flexible
-        // table. A flexible row is skipped only where that MIB reports the same kind of reading:
-        // a card may serve its state objects without the temperature or humidity groups.
-        $walked['liebert_env_temperature'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.1');
-        $walked['liebert_env_humidity'] = $this->serves('.1.3.6.1.4.1.476.1.42.3.4.2');
+        // table. A flexible row is skipped only where that MIB has a measurement of the same
+        // kind for the legacy includes to discover: a card may serve its state objects or a
+        // setpoint without one.
+        $walked['liebert_env_temperature'] = $this->measures(self::TEMPERATURE_READINGS);
+        $walked['liebert_env_humidity'] = $this->measures(self::HUMIDITY_READINGS);
         $walked['liebert_env_capacity'] = (int) collect(self::CAPACITY)->contains(fn (string $oid): bool => ! empty($walked[$oid]));
 
         // Each row carries its own number of decimals, and yaml takes a divisor. The short
@@ -115,19 +136,33 @@ class Liebert extends OS implements DeviceTypeDiscovery
     }
 
     /**
-     * Whether the agent serves any object under the numeric subtree.
+     * Whether the agent has a numeric value under any of the columns or scalars.
+     *
+     * @param  list<string>  $readings
+     *
+     * @throws SnmpConnectionException when the device did not answer
      */
-    private function serves(string $subtree): int
+    private function measures(array $readings): int
     {
-        $next = array_key_first(SnmpQuery::numeric()->next($subtree)->values()) ?? '';
+        foreach ($readings as $reading) {
+            $values = SnmpQuery::numeric()->next($reading)->throwIfConnectionError()->values();
+            $oid = (string) array_key_first($values);
+            if (str_starts_with($oid, "$reading.") && is_numeric($values[$oid])) {
+                return 1;
+            }
+        }
 
-        return (int) str_starts_with((string) $next, "$subtree.");
+        return 0;
     }
 
+    /**
+     * @throws SnmpConnectionException when the device did not answer: an unknown product
+     *                                 is not taken for a card that is not a cooling unit
+     */
     private function isCoolingUnit(): bool
     {
         return $this->coolingUnit ??= Str::startsWith(
-            SnmpQuery::numeric()->get('LIEBERT-GP-AGENT-MIB::lgpAgentDeviceId.1')->value(),
+            SnmpQuery::numeric()->get('LIEBERT-GP-AGENT-MIB::lgpAgentDeviceId.1')->throwIfConnectionError()->value(),
             self::COOLING_PRODUCTS
         );
     }
