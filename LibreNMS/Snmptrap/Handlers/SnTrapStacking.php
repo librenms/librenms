@@ -41,12 +41,13 @@ class SnTrapStacking implements SnmptrapHandler
      * Data is pre-parsed and delivered as a Trap.
      *
      * The switch names the unit and what happened to it in snAgGblTrapMessage,
-     * e.g. "Stack: Stack unit 6 has been deleted from the stack system".
+     * e.g. "Stack: Stack unit 6 has been deleted from the stack system". Its line breaks
+     * become spaces: an event is one line, in the database and in a log file.
      */
     public function handle(Device $device, Trap $trap): void
     {
-        // The message ends with a line break: an event is one line, in the database and in a log file.
-        $message = trim((string) preg_replace('/\s*\R\s*/', ' ', $trap->getOidData($trap->findOid('FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage'))));
+        $lines = preg_split('/\R/', $trap->getOidData($trap->findOid('FOUNDRY-SN-AGENT-MIB::snAgGblTrapMessage'))) ?: [];
+        $message = implode(' ', array_filter(array_map(trim(...), $lines), fn (string $line): bool => $line !== ''));
 
         $trap->log($message === '' ? $this->describe($trap) : $message, $this->severity($trap->getTrapOid()));
     }
