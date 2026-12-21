@@ -4,6 +4,7 @@ require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
 $nototal = (($width < 224) ? 1 : 0);
+$descr_len = 19;
 $unit_text = 'State';
 $rrd_filename = Rrd::name($device['hostname'], ['app', 'adguard', $app->app_id]);
 $array = [
