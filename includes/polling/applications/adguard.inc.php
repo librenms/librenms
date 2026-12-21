@@ -8,7 +8,7 @@ try {
     $adguard = json_app_get($device, $name, 1)['data'];
 } catch (JsonAppException $jsonAppException) {
     echo PHP_EOL . $name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage() . PHP_EOL;
-    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
+    update_application($app, 'ERROR: ' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }

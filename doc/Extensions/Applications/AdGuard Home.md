@@ -6,9 +6,9 @@ exports them with SNMP Extend. It graphs DNS queries vs queries blocked by filte
 the blocked-query breakdown (filters, safe browsing, safe search,
 parental), average processing time, and the running/protection state.
 
-Values are totals over AdGuard's configured statistics interval (24 hours
-by default), not per-second rates. Changing that interval in AdGuard
-will rescale the graphs.
+Query-count values are totals over AdGuard's configured statistics interval
+(24 hours by default), not per-second rates. Changing that interval in AdGuard
+will rescale the query-count graphs.
 
 The `blocked` and `block_pct` metrics count queries blocked by filters only;
 safe browsing, safe search, and parental replacements are graphed separately.
