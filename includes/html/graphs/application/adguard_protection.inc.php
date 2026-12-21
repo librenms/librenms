@@ -2,6 +2,9 @@
 
 require 'includes/html/graphs/common.inc.php';
 
+$graph_params->scale_min = 0;
+$graph_params->scale_max = 1;
+
 $colours = 'mixed';
 $nototal = (($width < 224) ? 1 : 0);
 $descr_len = 19;
