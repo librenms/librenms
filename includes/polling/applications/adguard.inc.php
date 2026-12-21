@@ -6,9 +6,9 @@ use LibreNMS\RRD\RrdDefinition;
 $name = 'adguard';
 try {
     $adguard = json_app_get($device, $name, 1)['data'];
-} catch (JsonAppException $e) {
-    echo PHP_EOL . $name . ':' . $e->getCode() . ':' . $e->getMessage() . PHP_EOL;
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+} catch (JsonAppException $jsonAppException) {
+    echo PHP_EOL . $name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage() . PHP_EOL;
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }
