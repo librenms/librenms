@@ -1,0 +1,529 @@
+-- *****************************************************************
+-- ORION-ADDRESS-MIB.mib:  Orion Address MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-ADDRESS-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32,
+        Unsigned32
+                FROM SNMPv2-SMI
+        RowStatus,
+        TimeStamp,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC
+        EnabledStatus 
+                FROM P-BRIDGE-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionAddressMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion address mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 22}
+
+orionAddressMIBObjects OBJECT IDENTIFIER ::= { orionAddressMIB 1 }
+
+orionAddressManagementObjects OBJECT IDENTIFIER ::= { orionAddressMIBObjects 1 }
+
+orionAddressNotificationObjects OBJECT IDENTIFIER ::= { orionAddressMIBObjects 2 }
+
+ 
+--
+-- orion Address Filter 
+--
+orionDynamicAddressCurrentNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+              "The currunt number of dynamic MAC address ."
+    ::= { orionAddressManagementObjects 1 } 
+    
+orionStaticAddressCurrentNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+              "The currunt number of static MAC address ."
+    ::= { orionAddressManagementObjects 2 }
+
+orionFilterAddressCurrentNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+              "Current number of the filtering MAC address."
+    ::= { orionAddressManagementObjects 3 }
+
+orionAddressAvailableNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+              "Total Mac Address Space Available."
+    ::= { orionAddressManagementObjects 4 }
+
+orionMacAddressTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionMacAddressEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "The table of address MAC address include dynamic mac address,
+               static mac address and filter mac address."
+    ::= { orionAddressManagementObjects 5 }
+
+orionMacAddressEntry OBJECT-TYPE
+        SYNTAX  OrionMacAddressEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "The entry of MAC address table."
+        INDEX   { orionMacAddressFdbId,orionMacAddress}
+    ::= { orionMacAddressTable 1 }
+
+ OrionMacAddressEntry ::=
+     SEQUENCE {
+             orionMacAddressFdbId Unsigned32,
+             orionMacAddress MacAddress,
+             orionMacAddressPort IfIndex,
+             orionMacAddressType INTEGER,      
+             orionMacAddressStatus RowStatus                    
+   }
+
+orionMacAddressFdbId OBJECT-TYPE
+        SYNTAX       Unsigned32
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+            "The VID of vlan which the Address address blongs to."
+    ::= { orionMacAddressEntry 1 }
+    
+orionMacAddress OBJECT-TYPE
+        SYNTAX  MacAddress
+        MAX-ACCESS  read-only
+        STATUS  current
+        DESCRIPTION
+              "The MAC address which will be address static address."
+    ::= { orionMacAddressEntry 2 }
+
+orionMacAddressPort OBJECT-TYPE
+        SYNTAX       IfIndex
+        MAX-ACCESS   read-create
+        STATUS       current
+        DESCRIPTION
+            "Interface(port or trunk) number of the port from which a frame must
+             be received in order  for this entry's filtering information to apply."
+    ::= { orionMacAddressEntry 3 }
+    
+orionMacAddressType OBJECT-TYPE
+        SYNTAX  INTEGER {
+                  dynamic(1),
+                  static(2),
+                  filter(3)                   
+              }
+        MAX-ACCESS  read-create
+        STATUS  current
+        DESCRIPTION
+              "Only 'static' and 'filter' allow to be set to this object."
+    ::= { orionMacAddressEntry 4 }
+        
+orionMacAddressStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status of this entry. and the means in this enviraments can
+            reffer to the text-convention definition of the RowStatus."
+    ::= { orionMacAddressEntry 5 }
+
+
+--Address Notification
+orionMacNotiGlobalEnabled  OBJECT-TYPE
+    SYNTAX        EnabledStatus
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Indicates whether the MAC notification feature is currently 
+         running in the device.
+
+        Setting this object to disabled(2) disables the MAC notification
+        feature globally thus disabling the feature at each interface.
+
+        Setting this object to enabled(1) will start the MAC notification
+        feature running in the device. If the feature is already
+        running, setting to enabled(1) has no effect. Once the MAC
+        notification is enabled, whether the feature is running at each
+        interface is controlled by the orionMacNotiIfCfgTable."   
+        
+    ::= { orionAddressNotificationObjects 1 }
+
+orionMacNotificationInterval  OBJECT-TYPE
+    SYNTAX        Unsigned32 (0..3600)
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "This object specifies the maximum interval of time in units of seconds
+         between MacChangedNotifications being generated by the device.
+        
+        If the value of orionMacNotiGlobalEnabled is eanbled(1), the
+        device will send out the generated MacChangedNotifications
+        and archive the MAC change notification events in the
+        OrionMacNotiHisTable.  
+        
+        If the value of this object is equal to 0, the device will 
+        generate MacChangedNotifications and archive the MAC 
+        change notification events in the OrionMacNotiHisTable as soon as
+        there is MAC address learnt or removed by the device.
+
+        If the value of this object is greater than 0, the device will
+        wait for a period of time equal to the value of this object
+        before generate the MacChangedNotifications and archive
+        the MAC change notification events in the OrionMacNotiHisTable."
+    DEFVAL { 1 }
+    ::= { orionAddressNotificationObjects 2 }
+
+orionMacNotiHisTableMaxLength OBJECT-TYPE
+    SYNTAX          Unsigned32 (0..200)
+    MAX-ACCESS      read-write
+    STATUS          current
+    DESCRIPTION
+        "The upper limit on the number of entries that the
+        OrionMacNotiHisTable may contain.  A value of 0 will
+        prevent any history from being retained. When this
+        table is full, the oldest entry will be deleted and
+        a new one will be created."
+    DEFVAL  { 50 }
+    ::= { orionAddressNotificationObjects 3 }
+    
+orionMacNotiHisTableCurrentLength OBJECT-TYPE
+    SYNTAX          Unsigned32   
+    MAX-ACCESS      read-only
+    STATUS          current
+    DESCRIPTION
+        "The number of entries that the OrionMacNotiHisTable contain currently."
+    ::= { orionAddressNotificationObjects 4 }    
+
+orionMacNotiHisTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionMacNotiHisEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "This table will archive the dynamic MAC change notification events 
+        generated by this device."
+    ::= { orionAddressNotificationObjects 5 }
+
+orionMacNotiHisEntry OBJECT-TYPE
+    SYNTAX     OrionMacNotiHisEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "A dynamic MAC change notification message that was previously
+        generated by this device.  Each entry is indexed by a message
+        index."
+    INDEX   { orionMacNotiHisIndex }
+    ::= { orionMacNotiHisTable 1 }
+
+OrionMacNotiHisEntry ::=
+    SEQUENCE {
+        orionMacNotiHisIndex
+                Unsigned32,
+        orionMacNotiHisMacChangedMsg
+                OCTET STRING,
+        orionMacNotiHisTimestamp
+                TimeStamp
+    }
+
+orionMacNotiHisIndex OBJECT-TYPE
+    SYNTAX          Unsigned32 (1..4294967295)
+    MAX-ACCESS      read-only
+    STATUS          current
+    DESCRIPTION
+        "An index that uniquely identifies a MAC change notification
+        event previously generated by the device. This index orions at
+        1 and increases by one when a MAC change notification is 
+        generated.  When it reaches the maximum value, the agent wraps
+        the value back to 1."
+    ::= { orionMacNotiHisEntry 1 }
+
+orionMacNotiHisMacChangedMsg OBJECT-TYPE
+    SYNTAX        OCTET STRING (SIZE(1..254))
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object contains the information of a MAC change
+        notification event. It consists of several sections packed
+        together in the format of '<section1><section2>...'.
+        
+        Each tuple consist of 11 octets in the format of
+        '<operation><VLAN><MAC><Interface>' where 
+
+        <operation> is of size 1 octet and supports the following values
+          0 - End of MIB object.
+          1 - MAC learnt.
+          2 - MAC removed.
+
+        <VLAN> is vlan number of the VLAN which the MAC address is
+        belonged to and has size of 2 octet.
+
+        <MAC> is the Layer2 Mac Address and has size of 6 octets.
+
+        <Interface> is the value for the interface from which the MAC 
+        address is learnt and has size of 2 octets."
+    ::= { orionMacNotiHisEntry 2 }
+
+orionMacNotiHisTimestamp  OBJECT-TYPE
+    SYNTAX          TimeStamp
+    MAX-ACCESS      read-only
+    STATUS          current
+    DESCRIPTION
+        "The value of sysUpTime when the MacChangedNotification
+        containing the information denoted by the orionMacNotiHisMacChangedMsg
+        object in this entry was generated."
+    ::= { orionMacNotiHisEntry 3 }
+
+
+-- Orion Mac Notification Interface Config Table
+
+orionMacNotiIfCfgTable  OBJECT-TYPE
+    SYNTAX        SEQUENCE OF OrionMacNotiIfCfgEntry
+    MAX-ACCESS    not-accessible
+    STATUS        current
+    DESCRIPTION
+        "This table enables or disables the generation of notification
+        at each interface when MAC address is learnt or removed." 
+    ::= { orionAddressNotificationObjects 6 }
+
+orionMacNotiIfCfgEntry  OBJECT-TYPE
+    SYNTAX        OrionMacNotiIfCfgEntry
+    MAX-ACCESS    not-accessible
+    STATUS        current
+    DESCRIPTION
+        "Each entry contains the configuration for enabling the
+        MAC notification at each interface that supports this
+        feature." 
+    INDEX { orionMacNotiIfIndex }
+    ::= { orionMacNotiIfCfgTable 1 }
+
+OrionMacNotiIfCfgEntry  ::= SEQUENCE {
+    orionMacNotiIfIndex IfIndex,
+    orionIfMacAddrLearntEnable    EnabledStatus, 
+    orionIfMacAddrRemovedEnable   EnabledStatus 
+}
+
+orionMacNotiIfIndex OBJECT-TYPE
+     SYNTAX   IfIndex
+     MAX-ACCESS   read-only
+     STATUS   current
+     DESCRIPTION
+            "IfIndex vale of interface."
+    ::= { orionMacNotiIfCfgEntry 1 }
+       
+orionIfMacAddrLearntEnable OBJECT-TYPE
+    SYNTAX        EnabledStatus 
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Indicates whether this interface is enabled to send 
+        MacChangedNotification when it learns a new MAC address. This
+        variable has no effect when the value of orionMacNotiGlobalEnabled
+        object is disabled(2).
+
+        Setting this object to enabled(1) enables the sending of
+        MacChangedNotification when this interface learns a 
+        new MAC address.
+
+        Setting this object to disabled(2) disables the sending
+        of MacChangedNotification when this interface learns
+        a new MAC address."      
+    DEFVAL { disabled }
+    ::= { orionMacNotiIfCfgEntry 2 }
+
+orionIfMacAddrRemovedEnable OBJECT-TYPE
+    SYNTAX        EnabledStatus 
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Indicates whether this interface is enabled to send 
+        MacChangedNotification when a MAC address which it learnt
+        previously is removed from the forwarding table. This variable
+        has no effect when the value of orionMacNotiGlobalEnabled object
+        is disabled(2). 
+
+        Setting this object to enabled(1) enables the sending of
+        MacChangedNotification when a MAC address which this
+        interface learnt previously is removed from the forwarding
+        table.
+
+        Setting this object to disabled(2) disables the sending of
+        MacChangedNotification when a MAC address which this
+        interface learnt previously is removed from the forwarding
+        table."
+    DEFVAL { disabled }
+    ::= { orionMacNotiIfCfgEntry 3 }
+
+
+orionMacIfLearnTable  OBJECT-TYPE
+    SYNTAX        SEQUENCE OF OrionMacIfLearnEntry
+    MAX-ACCESS    not-accessible
+    STATUS        current
+    DESCRIPTION
+        "This table enables or disables the generation of notification
+        at each interface when MAC address learning enable or disable." 
+    ::= { orionAddressNotificationObjects 7 }
+
+orionMacIfLearnEntry  OBJECT-TYPE
+    SYNTAX        OrionMacIfLearnEntry
+    MAX-ACCESS    not-accessible
+    STATUS        current
+    DESCRIPTION
+        "The configuration of each entry illustrates whether each 
+         interface supports the MAC address-learning ability." 
+    INDEX { orionMacIfLearnIfIndex }
+    ::= { orionMacIfLearnTable 1 }
+
+OrionMacIfLearnEntry  ::= SEQUENCE {
+    orionMacIfLearnIfIndex IfIndex,
+    orionMacIfLearnEnable  EnabledStatus 
+}
+
+orionMacIfLearnIfIndex OBJECT-TYPE
+     SYNTAX   IfIndex
+     MAX-ACCESS   read-only
+     STATUS   current
+     DESCRIPTION
+            "IfIndex vale of interface."
+    ::= { orionMacIfLearnEntry 1 }
+       
+orionMacIfLearnEnable OBJECT-TYPE
+    SYNTAX        EnabledStatus 
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Indicates whether this interface is enabled to learn MAC address. 
+         This variable has no effect when the value of orionMacIfLearnEnable
+         object is disabled(2).
+
+        Setting this object to be enabled(1) enables the interface to learn MAC address.
+
+        Setting this object to be disabled(2) disables the interface to learn MAC address."      
+    DEFVAL { enabled }
+    ::= { orionMacIfLearnEntry 2 }
+
+orionMacGlobalLearnEnabled  OBJECT-TYPE
+    SYNTAX        EnabledStatus
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Indicates whether this device is enabled to learn MAC address. 
+        Setting this object to be enabled(1) enables the device to learn MAC address.
+        Setting this object to be disabled(2) disables the device to learn MAC address."      
+    DEFVAL { enabled }
+    ::= { orionAddressNotificationObjects 8 }
+    
+--
+-- Notification 
+--
+
+orionAddressTraps      OBJECT IDENTIFIER ::= { orionAddressMIB 2 }
+
+macChangedNotification NOTIFICATION-TYPE
+    OBJECTS { orionMacNotiHisMacChangedMsg} 
+    STATUS  current
+    DESCRIPTION
+        "This notification is generated when there is enough MAC
+        address information to fully occupy a maximum size SNMP trap
+        message. This notification is also generated when there
+        is at least one MAC address changed or removed and the amount
+        of time elapsed from the previous notification is greater
+        than the maximum wait time denoted by orionMacNotificationInterval object. 
+
+        If there are more MAC addresses information than can fit into
+        one orionMacNotiHisMacChangedMsg object, then multiple notifications
+        will be generated." 
+    ::= { orionAddressTraps 1 } 
+    
+    
+orionAddressMIBConformance OBJECT IDENTIFIER ::= { orionAddressMIB 3 }
+orionAddressMIBCompliances OBJECT IDENTIFIER ::= { orionAddressMIBConformance 1 }
+orionAddressMIBGroups      OBJECT IDENTIFIER ::= { orionAddressMIBConformance 2 }
+
+
+-- compliance statements
+
+orionAddressMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion MAC Address MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionMacAddressMIBGroup,
+                                   orionAddressNotificationMIBGroup
+                 }
+        ::= { orionAddressMIBCompliances 1 }
+                
+-- units of conformance
+       
+orionMacAddressMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionDynamicAddressCurrentNum,
+                orionStaticAddressCurrentNum,
+                orionFilterAddressCurrentNum,
+                orionAddressAvailableNum,       
+                orionMacAddressFdbId,
+                orionMacAddress,
+                orionMacAddressPort,
+                orionMacAddressType,      
+                orionMacAddressStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing address address to a
+                Orion agent."
+        ::= { orionAddressMIBGroups 1 }                         
+        
+orionAddressNotificationMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionMacNotiGlobalEnabled,
+                orionMacNotificationInterval,
+                orionMacNotiHisTableMaxLength,
+                orionMacNotiHisTableCurrentLength,
+                orionMacNotiHisIndex,
+                orionMacNotiHisMacChangedMsg,
+                orionMacNotiHisTimestamp,
+                orionMacNotiIfIndex,
+                orionIfMacAddrLearntEnable, 
+                orionIfMacAddrRemovedEnable
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing port address to a
+                Orion agent."
+        ::= { orionAddressMIBGroups 2 }                                         
+        
+END

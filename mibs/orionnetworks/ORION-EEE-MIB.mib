@@ -1,0 +1,100 @@
+-- *****************************************************************
+-- ORION-EEE-MIB.mib:  Orion EEE MIB file
+--
+-- Feb 2012
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-EEE-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32,
+        OBJECT-TYPE
+                FROM SNMPv2-SMI
+        orionMgmt
+                FROM ORION-SMI;
+
+orionEEEMIB MODULE-IDENTITY
+        LAST-UPDATED "201210160000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion EEE mibs."
+        REVISION      "201210160000Z"
+        DESCRIPTION
+                "Add a table about EEE."
+        REVISION      "201210160000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 119 }
+
+orionEEEConfigMIBObjects OBJECT IDENTIFIER ::= { orionEEEMIB 1 }
+
+orionEEETable OBJECT-TYPE
+        SYNTAX 			SEQUENCE OF OrionEEEEntry
+        MAX-ACCESS 	not-accessible
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionEEEConfigMIBObjects 1 }
+
+   
+orionEEEEntry OBJECT-TYPE
+        SYNTAX 			OrionEEEEntry
+        MAX-ACCESS 	not-accessible
+        STATUS 			current
+        DESCRIPTION
+            " "
+        INDEX { orionEEEifIndex }
+        ::= { orionEEETable 1 }
+
+OrionEEEEntry ::=
+        SEQUENCE {
+            orionEEEifIndex 		 Integer32,
+            orionEEEAdminEnable INTEGER,
+            orionEEEOperEnable  INTEGER
+        }
+       
+orionEEEifIndex OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionEEEEntry 1 }
+   
+           
+orionEEEAdminEnable OBJECT-TYPE
+        SYNTAX INTEGER {
+            enabled(1),
+            disabled(2)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionEEEEntry 2 }
+    
+orionEEEOperEnable OBJECT-TYPE
+        SYNTAX INTEGER {
+            enabled(1),
+            disabled(2)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionEEEEntry 3 }                             
+        
+END

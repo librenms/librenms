@@ -1,0 +1,205 @@
+-- *****************************************************************
+-- ORION-FLASH-MIB.mib:  Orion Flash MIB file
+--
+-- October 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-FLASH-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Unsigned32
+                FROM SNMPv2-SMI
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionFlashMIB MODULE-IDENTITY
+        LAST-UPDATED "200910090000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion system mibs."
+        REVISION      "200910090000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 47}
+
+
+orionFlashMIBObjects OBJECT IDENTIFIER ::= { orionFlashMIB 1 }
+
+    
+orionFlashDeviceTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionFlashDeviceEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of flash device entries. Each of the
+     objects provides the flash device information."
+  ::= { orionFlashMIBObjects 1 }
+
+orionFlashDeviceEntry OBJECT-TYPE
+  SYNTAX      OrionFlashDeviceEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry in the flash device table."
+  INDEX { orionFlashDeviceIndex }
+  ::= { orionFlashDeviceTable 1 }
+
+OrionFlashDeviceEntry ::=
+  SEQUENCE {
+    orionFlashDeviceIndex  Unsigned32,
+    orionFlashDeviceName   DisplayString,
+    orionFlashDeviceSize   Unsigned32,
+    orionFlashDeviceUsed   Unsigned32,
+    orionFlashDeviceFree   Unsigned32
+  }
+    
+orionFlashDeviceIndex OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a flash device."
+    ::= { orionFlashDeviceEntry 1 }
+
+orionFlashDeviceName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to the flash device."
+    ::= { orionFlashDeviceEntry 2 }
+    
+orionFlashDeviceSize OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the total size of the flash device."
+    ::= { orionFlashDeviceEntry 3 }
+
+orionFlashDeviceUsed OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the used size of the flash device."
+    ::= { orionFlashDeviceEntry 4 }
+
+orionFlashDeviceFree OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the free size of the flash device."
+    ::= { orionFlashDeviceEntry 5 }
+        
+orionBootromDeviceTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionBootromDeviceEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of bootrom device entries. Each of the
+     objects provides the bootrom device information."
+  ::= { orionFlashMIBObjects 2 }
+
+orionBootromDeviceEntry OBJECT-TYPE
+  SYNTAX      OrionBootromDeviceEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry in the bootrom device table."
+  INDEX { orionBootromDeviceIndex }
+  ::= { orionBootromDeviceTable 1 }
+
+OrionBootromDeviceEntry ::=
+  SEQUENCE {
+    orionBootromDeviceIndex  Unsigned32,
+    orionBootromDeviceName   DisplayString,
+    orionBootromDeviceSize   Unsigned32
+  }
+    
+orionBootromDeviceIndex OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a bootrom device."
+    ::= { orionBootromDeviceEntry 1 }
+
+orionBootromDeviceName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to the bootrom device."
+    ::= { orionBootromDeviceEntry 2 }  
+    
+orionBootromDeviceSize OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the total size of the bootrom device."
+    ::= { orionBootromDeviceEntry 3 }
+    
+orionFlashMIBConformance OBJECT IDENTIFIER ::= { orionFlashMIB 2 }
+orionFlashMIBCompliances OBJECT IDENTIFIER ::= { orionFlashMIBConformance 1 }
+orionFlashMIBGroups      OBJECT IDENTIFIER ::= { orionFlashMIBConformance 2 }
+
+
+-- compliance statements
+
+orionFlashMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Flash MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFlashMIBGroup
+                 }
+        ::= { orionFlashMIBCompliances 1 }
+                
+-- units of conformance
+
+orionFlashMIBGroup OBJECT-GROUP
+        OBJECTS {
+          orionFlashDeviceIndex,
+          orionFlashDeviceName,
+          orionFlashDeviceSize,
+          orionFlashDeviceUsed,
+          orionFlashDeviceFree
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing flash information to a Orion agent."
+        ::= { orionFlashMIBGroups 1 } 
+  
+orionBootromDeviceMIBGroup OBJECT-GROUP
+        OBJECTS {
+          orionBootromDeviceIndex,
+          orionBootromDeviceName,
+          orionBootromDeviceSize
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing bootrom device information to a Orion agent."
+        ::= { orionFlashMIBGroups 2 } 
+  
+END

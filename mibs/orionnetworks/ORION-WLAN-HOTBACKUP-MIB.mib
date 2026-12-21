@@ -1,0 +1,245 @@
+-- *****************************************************************
+-- ORION-WLAN-HOTBACKUP-MIB.mib:  Orion WLAN HOT-BACKUP MIB file
+--
+-- July 2012, jiangweifeng
+-- 
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- *****************************************************************
+
+
+ORION-WLAN-HOTBACKUP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY, 
+    OBJECT-TYPE,
+    Integer32,
+    IpAddress
+        FROM SNMPv2-SMI
+    orionMgmt
+        FROM ORION-SMI
+    InetAddress,
+    InetAddressType
+        FROM INET-ADDRESS-MIB;
+
+orionWlanHotbackupMIB MODULE-IDENTITY
+    LAST-UPDATED "201207310000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+            " 
+            Tel: +7 (343) 379-98-38 
+                
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "This MIB is intended to get the wlan hot-backup 
+            information on AC. AC may establish hot-backup relationship 
+            with several ACs(called peers)."
+    REVISION  "201207310000Z"
+    DESCRIPTION
+            "Initial version of this mib."
+    ::= { orionMgmt 115 }
+
+orionWlanHotbackupMIBObjects OBJECT IDENTIFIER 
+    ::= { orionWlanHotbackupMIB 1 }
+
+orionWlanHotbackupNotificationsMIBObjects OBJECT IDENTIFIER
+    ::= { orionWlanHotbackupMIB 2 }
+
+orionWlanHotbackupNtfObjects OBJECT IDENTIFIER
+    ::= { orionWlanHotbackupNotificationsMIBObjects 1 }
+
+orionWlanHotbackupNotifications OBJECT IDENTIFIER
+    ::= { orionWlanHotbackupNotificationsMIBObjects 2 }
+
+--*******************************************************************
+--orionWlanHotbackupPeerTable:  list of wlan hot-backup peer
+--*******************************************************************
+orionWlanHotbackupPeerTable  OBJECT-TYPE
+     SYNTAX      SEQUENCE OF OrionWlanHotbackupPeerEntry
+     MAX-ACCESS  not-accessible
+     STATUS      current
+     DESCRIPTION
+                 "A table listing the peers establishing hot-backup 
+                 relationship with this AC."
+     ::= { orionWlanHotbackupMIBObjects 1 }
+
+orionWlanHotbackupPeerEntry OBJECT-TYPE
+     SYNTAX      OrionWlanHotbackupPeerEntry
+     MAX-ACCESS  not-accessible
+     STATUS      current
+     DESCRIPTION
+                 "Wlan hot-backup peer entry."
+     INDEX       { orionWlanHotbackupIpAddress }
+     ::= { orionWlanHotbackupPeerTable  1 }
+
+OrionWlanHotbackupPeerEntry ::= SEQUENCE {
+         orionWlanHotbackupIpAddress        IpAddress,
+         orionWlanHotbackupIsEnabled        INTEGER,
+         orionWlanHotbackupState            INTEGER
+         }
+
+orionWlanHotbackupIpAddress OBJECT-TYPE
+     SYNTAX      IpAddress
+     MAX-ACCESS  not-accessible
+     STATUS      current
+     DESCRIPTION
+                 "Wlan hot-backup peer's IP address."
+     ::= { orionWlanHotbackupPeerEntry 1 }
+
+orionWlanHotbackupIsEnabled OBJECT-TYPE
+     SYNTAX      INTEGER {
+                     disable(0),
+                     enable(1)
+                 }
+     MAX-ACCESS  read-only
+     STATUS      current
+     DESCRIPTION
+                 "Wlan hot-backup enable state with this peer."
+     ::= { orionWlanHotbackupPeerEntry 2 }
+
+orionWlanHotbackupState OBJECT-TYPE
+     SYNTAX      INTEGER {
+                     hb-disable(1),
+                     probe(2),
+                     hdsk(3),
+                     tcp-connect(4),
+                     sulking(5),
+                     channel-up(6)
+                 }
+     MAX-ACCESS  read-only
+     STATUS      current
+     DESCRIPTION
+                 "Wlan hot-backup state with this peer."
+     ::= { orionWlanHotbackupPeerEntry 3 }
+
+--*******************************************************************
+--orionWlanHotbackupContextTable:  list of wlan hot-backup context
+--*******************************************************************
+orionWlanHotbackupContextTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionWlanHotbackupContextEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table descrips information about AC context info."
+    ::= { orionWlanHotbackupMIBObjects 2 }
+
+orionWlanHotbackupContextEntry OBJECT-TYPE
+    SYNTAX      OrionWlanHotbackupContextEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains information about AC context info."
+    INDEX { orionWlanHotbackupCtxIpAddress, orionWlanHotbackupContextId }
+    ::= { orionWlanHotbackupContextTable 1 }
+
+OrionWlanHotbackupContextEntry ::=
+    SEQUENCE {
+		orionWlanHotbackupCtxIpAddress IpAddress,
+        orionWlanHotbackupContextId  INTEGER,
+        orionWlanHotbackupContextState INTEGER
+    }
+
+orionWlanHotbackupCtxIpAddress OBJECT-TYPE
+     SYNTAX      IpAddress
+     MAX-ACCESS  read-only
+     STATUS      current
+     DESCRIPTION
+                 "Wlan hot-backup peer's IP address."
+     ::= { orionWlanHotbackupContextEntry 1 }
+	
+orionWlanHotbackupContextId OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains context id."
+    ::= { orionWlanHotbackupContextEntry 2 }
+
+orionWlanHotbackupContextState OBJECT-TYPE
+    SYNTAX      INTEGER {
+                    disable(0),
+                    unknown(1),
+                    single-active(2),
+                    single-standby(3),
+                    pair-active(4),
+                    pair-standby(5)
+                }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+         "Each entry contains context state."
+    ::= { orionWlanHotbackupContextEntry 3 }
+
+-- ****************************************
+--
+--               Notify nodes
+--
+-- ****************************************
+orionNotifyPeerIpType OBJECT-TYPE
+    SYNTAX      InetAddressType
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the peer ip type."
+    ::= { orionWlanHotbackupNtfObjects 1 }
+    
+orionNotifyPeerIp OBJECT-TYPE
+    SYNTAX      InetAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the peer ip."
+    ::= { orionWlanHotbackupNtfObjects 2 }
+
+orionNotifyCtxId OBJECT-TYPE
+    SYNTAX      INTEGER(0..65535)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the context id."
+    ::= { orionWlanHotbackupNtfObjects 3 }
+    
+orionNotifyOldState OBJECT-TYPE
+    SYNTAX      INTEGER {
+                    disable(0),
+                    unknown(1),
+                    single-active(2),
+                    single-standby(3),
+                    pair-active(4),
+                    pair-standby(5)
+                }
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the old state."
+    ::= { orionWlanHotbackupNtfObjects 4 }
+    
+orionNotifyNewState OBJECT-TYPE
+    SYNTAX      INTEGER {
+                    disable(0),
+                    unknown(1),
+                    single-active(2),
+                    single-standby(3),
+                    pair-active(4),
+                    pair-standby(5)
+                }
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the new state."
+    ::= { orionWlanHotbackupNtfObjects 5 }
+    
+orionNotifyWlanHBChange NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionNotifyPeerIpType,
+                  orionNotifyPeerIp,
+                  orionNotifyCtxId,
+                  orionNotifyOldState,
+                  orionNotifyNewState
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC hotbackup change state."
+    ::= { orionWlanHotbackupNotifications 1 }
+    
+END

@@ -1,0 +1,1137 @@
+-- *******************************************************************
+-- ORION-WLAN-FAT-AP-IN-MIB.mib : Orion MIB
+-- February 2010, ruanyucheng
+--
+-- Copyright (c) 2010 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+ORION-WLAN-FAT-AP-IN-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        IpAddress,
+        Unsigned32,
+        TimeTicks
+            FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        MacAddress,
+        RowStatus
+            FROM SNMPv2-TC
+        Gauge
+            FROM RFC1155-SMI
+        MODULE-COMPLIANCE,
+        NOTIFICATION-GROUP,
+        OBJECT-GROUP
+            FROM SNMPv2-CONF
+        orionApgWlanId
+            FROM ORION-AC-MGMT-MIB
+        ifIndex
+            FROM RFC1213-MIB
+        orionMgmt
+            FROM ORION-SMI;
+--*******************************************
+--* module definition
+--*******************************************
+orionStandardmibmodule MODULE-IDENTITY
+    LAST-UPDATED    "201002260000Z"
+    ORGANIZATION
+        "NAG LLC."
+    CONTACT-INFO
+        "Tel: +7 (343) 379-98-38
+           E-mail: support@nag.ru "
+
+    DESCRIPTION
+       "
+       Wlan software private MIB for Orion SNC according to the China
+       Mobile standard. This is device manage MIB.
+       "
+    REVISION      "201002280000Z"
+    DESCRIPTION
+       "Initial version of this MIB module."
+
+    ::= { orionMgmt  82 }
+    
+    
+                                                                                      
+orionStandardTraps               OBJECT IDENTIFIER  ::= { orionStandardmibmodule 0 }
+orionConfigInfoObjects           OBJECT IDENTIFIER  ::= { orionStandardmibmodule 1 }
+orionPerformanceStatObjects      OBJECT IDENTIFIER  ::= { orionStandardmibmodule 2 }
+
+orionSysInfoConfig               OBJECT IDENTIFIER  ::= { orionConfigInfoObjects 1 }
+orionRadioInfoConfig             OBJECT IDENTIFIER  ::= { orionConfigInfoObjects 2 }
+orionWapiConfig                  OBJECT IDENTIFIER  ::= { orionConfigInfoObjects 3 }
+orionAdminInfoConfig             OBJECT IDENTIFIER  ::= { orionConfigInfoObjects 4 }
+orionPollTimeConfig              OBJECT IDENTIFIER  ::= { orionConfigInfoObjects 5 }
+
+orionAirIfServiceStat            OBJECT IDENTIFIER  ::= { orionPerformanceStatObjects 1 }
+orionTermServiceStat             OBJECT IDENTIFIER  ::= { orionPerformanceStatObjects 2 }
+
+
+--**************************************************
+--* Traps begin here
+--**************************************************
+
+orionRadioPortTrap NOTIFICATION-TYPE
+    STATUS  current
+    DESCRIPTION
+            " Radio port trap."
+    ::= { orionStandardTraps 1 }
+    
+--**************************************************
+--* Traps end here
+--**************************************************
+
+--**************************************************
+--* orionSysInfoConfig begins here
+--**************************************************
+     
+orionDomain OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The domain of the AP."
+    ::= { orionSysInfoConfig 1}  
+    
+orionLayer2Isolate OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "Is layer 2 isolation opened."
+    ::= { orionSysInfoConfig 2} 
+    
+orionDosAttackProtect OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "Is DOS attack protected."
+    ::= { orionSysInfoConfig 3} 
+    
+--**************************************************
+--* orionVlanConfigTable begins
+--**************************************************
+orionVlanConfigTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionVlanConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Configuration of vlan"
+    ::= { orionSysInfoConfig 4 }
+
+orionVlanConfigEntry OBJECT-TYPE
+    SYNTAX OrionVlanConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of apVlanConfigTable."
+    INDEX
+    { orionWlanId}
+    ::= { orionVlanConfigTable 1 }
+
+OrionVlanConfigEntry ::=
+    SEQUENCE {
+        orionVlanId                        INTEGER,
+        orionSSID													DisplayString
+        } 
+  
+orionVlanId OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-create             
+    STATUS current               
+    DESCRIPTION               
+        "Vlan ID."               
+    ::= { orionVlanConfigEntry 1 } 
+    
+orionSSID OBJECT-TYPE               
+    SYNTAX DisplayString               
+    MAX-ACCESS read-create             
+    STATUS current               
+    DESCRIPTION               
+        "SSID."               
+    ::= { orionVlanConfigEntry 2 } 
+
+
+--**************************************************
+--* orionVlanConfigTable ends
+--************************************************** 
+
+
+--**************************************************
+--* orionSysInfoConfig ends here
+--**************************************************
+
+--**************************************************
+--* orionRadioInfoConfig begins here
+--**************************************************
+
+
+--**************************************************
+--* orionRadioConfigTable begins
+--**************************************************
+orionRadioConfigTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionRadioConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Configuration of Radio"
+    ::= { orionRadioInfoConfig 1 }
+
+orionRadioConfigEntry OBJECT-TYPE
+    SYNTAX OrionRadioConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of apRadioConfigTable."
+    INDEX
+    { ifIndex }
+    ::= { orionRadioConfigTable 1 }
+
+OrionRadioConfigEntry ::=
+    SEQUENCE {
+	orionSSIDNum  		 INTEGER,
+	orionRadioSecurityMch   INTEGER ,      
+	orionRadioSecurityParam DisplayString,          
+	orionRadioQos           INTEGER,
+	orionRtsCtsThreshold    INTEGER,        
+        orionMaxUserPermit 	 INTEGER,	            
+	orionUserNumOnLine      INTEGER,
+	orionAirInterfaceType 	 INTEGER,            
+        orionChannelMode        INTEGER,
+    	orionCurrentChannel	 INTEGER,
+    	orionSNR	 	 INTEGER,
+    	orionHoppingTimes	 INTEGER,
+        orionHopDetectItvTime 	 INTEGER,
+        orionPowerMgr     	 INTEGER,
+    	orionTxPower		 INTEGER
+        } 
+orionSSIDNum OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only              
+    STATUS current               
+    DESCRIPTION               
+        "SSID number."               
+    ::= { orionRadioConfigEntry 1 }
+    
+orionRadioSecurityMch OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Radio security mechanism of the AP."               
+    ::= { orionRadioConfigEntry 2 }
+
+orionRadioSecurityParam OBJECT-TYPE               
+    SYNTAX DisplayString               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Radio security parameter of the AP."               
+    ::= { orionRadioConfigEntry 3 }
+
+orionRadioQos OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Whether to activate VMM."               
+    ::= { orionRadioConfigEntry 4 }
+    
+orionRtsCtsThreshold OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "RTS/CTS threshold"               
+    ::= { orionRadioConfigEntry 5 }
+    
+orionMaxUserPermit OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Max user number permited"               
+    ::= { orionRadioConfigEntry 6 }
+
+orionUserNumOnLine OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only              
+    STATUS current               
+    DESCRIPTION               
+        "User number on line"               
+    ::= { orionRadioConfigEntry 7 }
+    
+orionAirInterfaceType OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Air interface type"               
+    ::= { orionRadioConfigEntry 8 }
+    
+orionChannelMode OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Channel mode of the AP."               
+    ::= { orionRadioConfigEntry 9 }
+    
+orionCurrentChannel OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Current channel."               
+    ::= { orionRadioConfigEntry 10 }
+    
+orionSNR OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only              
+    STATUS current               
+    DESCRIPTION               
+        "Signal noise ratio."               
+    ::= { orionRadioConfigEntry 11 }
+
+orionHoppingTimes OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only              
+    STATUS current               
+    DESCRIPTION               
+        "Frequency hopping times"               
+    ::= { orionRadioConfigEntry 12 }
+
+orionHopDetectItvTime OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Inteval time of hopping detection"               
+    ::= { orionRadioConfigEntry 13 }
+    
+orionPowerMgr OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write              
+    STATUS current               
+    DESCRIPTION               
+        "Power management of the AP"               
+    ::= { orionRadioConfigEntry 14 }
+    
+orionTxPower OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only              
+    STATUS current               
+    DESCRIPTION               
+        "Current transmit power of the AP"               
+    ::= { orionRadioConfigEntry 15 }  
+
+
+--**************************************************
+--* orionRadioConfigTable ends
+--************************************************** 
+
+ 
+--**************************************************
+--* orionRadioInfoConfig ends here
+--**************************************************
+
+
+--**************************************************
+--* orionWapiConfig begins here
+--**************************************************
+
+
+--**************************************************
+--* orionWapiConfigTable begins
+--**************************************************
+
+orionWapiConfigTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionWapiConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The table describe the wapi cofiguration the AP."
+    ::= { orionWapiConfig 1	 }
+
+orionWapiConfigEntry OBJECT-TYPE
+    SYNTAX OrionWapiConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of orionWapiConfigTable."
+    INDEX
+    { orionWlanId }
+    ::= { orionWapiConfigTable 1 }
+
+
+OrionWapiConfigEntry ::=
+    SEQUENCE {
+        orionWlanId								INTEGER,
+        orionTrustASCfg            INTEGER,
+        orionCertType              INTEGER,
+        orionCertState							INTEGER,
+        orionCertSetup             INTEGER
+    } 
+
+orionWlanId OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only               
+    STATUS current               
+    DESCRIPTION               
+        "Index of the table."               
+    ::= { orionWapiConfigEntry 1 } 
+  
+orionTrustASCfg OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write               
+    STATUS current               
+    DESCRIPTION               
+        "AS config trust by AP."               
+    ::= { orionWapiConfigEntry 2 } 
+
+orionCertType OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only               
+    STATUS current               
+    DESCRIPTION               
+        "Certificate type."               
+    ::= { orionWapiConfigEntry 3 } 
+    
+orionCertState OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-only               
+    STATUS current               
+    DESCRIPTION               
+        "Certificate state."               
+    ::= { orionWapiConfigEntry 4 } 
+
+orionCertSetup OBJECT-TYPE               
+    SYNTAX INTEGER               
+    MAX-ACCESS read-write               
+    STATUS current               
+    DESCRIPTION               
+        "Certificate setup."               
+    ::= { orionWapiConfigEntry 5 } 
+
+--**************************************************
+--* orionWapiConfigTable ends
+--**************************************************
+
+--**************************************************
+--* orionWapiConfig ends here
+--**************************************************
+
+
+--**************************************************
+--*orionAdminInfoConfig
+--**************************************************
+orionAdminName OBJECT-TYPE 
+    SYNTAX DisplayString  (SIZE(1..32))
+    MAX-ACCESS read-write
+    STATUS current
+				DESCRIPTION
+           "The name of the administrator."
+		::= { orionAdminInfoConfig 1 }
+				
+orionAdminPwd OBJECT-TYPE
+    SYNTAX DisplayString  (SIZE(1..32))
+    MAX-ACCESS read-write
+    STATUS current
+				DESCRIPTION
+           "The password of the administrator."
+		::= { orionAdminInfoConfig 2 }
+
+
+--**************************************************
+--*orionPollTimeConfig
+--**************************************************
+orionPollTimeOfLast OBJECT-TYPE
+    SYNTAX TimeTicks
+    MAX-ACCESS read-only
+    STATUS current
+				DESCRIPTION
+           "The last time of administrator 
+            poll the devices."
+		::= { orionPollTimeConfig 1 }
+
+
+--**************************************************
+--* orionAirIfServiceStat begins here
+--**************************************************
+orionUplinkTotalDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total uplink data frame number of channel during AP running time."
+    ::= { orionAirIfServiceStat 1} 
+
+orionDownlinkTotalDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total downlink data frame number of channel during AP running time."
+    ::= { orionAirIfServiceStat 2} 
+
+orionDownlinkTotalLostDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total downlink lost data frame number of channel during AP running time."
+    ::= { orionAirIfServiceStat 3} 
+    
+          
+                
+orionTotalSignalFrameNum OBJECT-TYPE                
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total signal frame number of the AP."
+    ::= { orionAirIfServiceStat 4}
+    
+orionCorrectPkgByteRxByMAC OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total correct package byte number receive by MAC layer."
+    ::= { orionAirIfServiceStat 5}
+    
+orionPkgByteTxByMAC OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total package byte number  transmit by MAC layer."
+    ::= { orionAirIfServiceStat 6}
+    
+orionUplinkPortFlow OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Radio uplink port flow of the AP."
+    ::= { orionAirIfServiceStat 7}    
+    
+    
+orionDownlinkPortFlow OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Radio downlink port flow of the AP."
+    ::= { orionAirIfServiceStat 8}
+    
+    
+--**************************************************
+--* orionAirIfServiceStat ends here
+--**************************************************
+
+
+--**************************************************
+--* orionTermServiceStat begins here
+--**************************************************
+
+orionTotalUserNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total user number that have connected to the AP."
+    ::= { orionTermServiceStat 1}
+
+
+orionUserAccumulateTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total accumulation time of all users that have connected to the AP."
+    ::= { orionTermServiceStat 2}
+    
+
+    
+--**************************************************
+--* orionTermServiceStatSSIDTable begins
+--**************************************************
+
+orionTermServiceStatSSIDTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionTermServiceStatSSIDEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Statistic of air terminal service by SSID."
+    ::= { orionTermServiceStat 34	 }
+
+orionTermServiceStatSSIDEntry OBJECT-TYPE
+    SYNTAX OrionTermServiceStatSSIDEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of apTermServiceStatSSIDTable."
+    INDEX
+    { orionWlanId }
+    ::= { orionTermServiceStatSSIDTable 1 }
+
+OrionTermServiceStatSSIDEntry ::=
+    SEQUENCE {
+        orionCorrectPkgByteRxByMACBySSID                       INTEGER,
+        orionPkgByteTxByMACBySSID    						              INTEGER,
+        orionAirIfResUsageRatio									              INTEGER,        
+        orionTotalAssociationUserNum                           INTEGER,
+        orionOnlineUserNum												              INTEGER,
+        orionUserReqAccessTimes									              INTEGER,
+        orionResponseReqAccessTimes							              INTEGER,
+        orionSuccessAccessTimes									              INTEGER,
+				orionIneffiLinkVerifyFailTime													INTEGER,
+				orionTimeoutLinkVerifyFailTime	                        INTEGER,
+				orionInefficiencyLinkVerifyFailTime                    INTEGER,
+				orionOtherReasonLinkVerifyFailTime                     INTEGER,
+				orionIneffiAssociationFailTime                         INTEGER,
+				orionTimeoutAssociationFailTime                        INTEGER,
+				orionInefficiencyAssociationFailTime                   INTEGER,
+				orionOtherReasonAssociationFailTime                    INTEGER,
+				orionTotalReassociationAtmptTimes                      INTEGER,
+				orionTotalReassociationSuccessTimes                    INTEGER,
+				orionIneffiReassociationFailTime                       INTEGER,
+				orionTimeoutReassociationFailTime                      INTEGER,
+				orionInefficiencyReassociationFailTime                 INTEGER,
+				orionOtherReasonReassociationFailTime                  INTEGER,
+				orionTotalIdentificationAtmptTimes                     INTEGER,
+				orionTotalIdentificationSuccessTimes                   INTEGER,
+				orionPwdErrorIdentifyFailTime                          INTEGER,
+				orionIneffiIdentificationFailTime                      INTEGER,
+				orionTimeoutIdentificationFailTime                     INTEGER,
+				orionInefficiencyIdentificationFailTime                INTEGER,
+				orionOtherReasonIdentificationFailTime                 INTEGER,
+				orionTotalRemoveLinkVerifyFailTimes                    INTEGER,
+				orionLeaveAPCoverageRemoveLinkVerifyFailTimes          INTEGER,
+				orionInefficiencyRemoveLinkVerifyFailTime              INTEGER,
+				orionLinkVerifyFailRemoveLinkVerifyFailTime            INTEGER,
+				orionOtherReasonRemoveLinkVerifyFailTime               INTEGER,
+				orionTotalRemoveLinkAssociationTimes                   INTEGER,
+				orionLeaveAPCoverageRemoveAssociationFailTimes         INTEGER,
+				orionInefficiencyRemoveAssociationFailTime             INTEGER,
+				orionAssociationFailRemoveAssociationFailTime          INTEGER,
+				orionOtherReasonRemoveAssociationFailTime              INTEGER
+    } 
+    
+orionCorrectPkgByteRxByMACBySSID OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total correct package byte number receive by MAC layer."
+    ::= { orionTermServiceStatSSIDEntry 1}
+    
+orionPkgByteTxByMACBySSID OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total package byte number  transmit by MAC layer."
+    ::= { orionTermServiceStatSSIDEntry 2}
+    
+orionAirIfResUsageRatio OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Resource usage ratio of AP air interface."
+    ::= { orionTermServiceStatSSIDEntry 3}
+  
+orionTotalAssociationUserNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total number of users associated to the AP."
+    ::= { orionTermServiceStatSSIDEntry 4}
+    
+orionOnlineUserNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of users online."
+    ::= { orionTermServiceStatSSIDEntry 5}
+    
+orionUserReqAccessTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Times of request initiate by the user."
+    ::= { orionTermServiceStatSSIDEntry 6}
+    
+orionResponseReqAccessTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Times of correct response to user access request."
+    ::= { orionTermServiceStatSSIDEntry 7}
+    
+orionSuccessAccessTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Times of succeed access to the AP."
+    ::= { orionTermServiceStatSSIDEntry 8}
+    
+orionIneffiLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total link verify failure times due to algorithm or transform SN discrepancy."
+    ::= { orionTermServiceStatSSIDEntry 9}
+
+orionTimeoutLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total link verify failure times due to timeout."
+    ::= { orionTermServiceStatSSIDEntry 10}
+    
+orionInefficiencyLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total link verify failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 11}
+    
+orionOtherReasonLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total link verify failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 12}
+    
+orionIneffiAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Association failure times due to algorithm or transform SN discrepancy."
+    ::= { orionTermServiceStatSSIDEntry 13}
+
+orionTimeoutAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Association failure times due to timeout."
+    ::= { orionTermServiceStatSSIDEntry 14}
+    
+orionInefficiencyAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Association failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 15}
+    
+orionOtherReasonAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Association failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 16}
+    
+orionTotalReassociationAtmptTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total re-association attempt times."
+    ::= { orionTermServiceStatSSIDEntry 17}
+    
+orionTotalReassociationSuccessTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total re-association success times."
+    ::= { orionTermServiceStatSSIDEntry 18}
+
+orionIneffiReassociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Reassociation failure times due to algorithm or transform SN discrepancy."
+    ::= { orionTermServiceStatSSIDEntry 19}
+
+orionTimeoutReassociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Reassociation failure times due to timeout."
+    ::= { orionTermServiceStatSSIDEntry 20}
+    
+orionInefficiencyReassociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Reassociation failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 21}
+    
+orionOtherReasonReassociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Reassociation failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 22}
+    
+orionTotalIdentificationAtmptTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification attempt times."
+    ::= { orionTermServiceStatSSIDEntry 23}
+    
+orionTotalIdentificationSuccessTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification success times."
+    ::= { orionTermServiceStatSSIDEntry 24}
+    
+orionPwdErrorIdentifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total identification failure times due to password error."
+    ::= { orionTermServiceStatSSIDEntry 25}    
+
+orionIneffiIdentificationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification failure times due to algorithm or transform SN discrepancy."
+    ::= { orionTermServiceStatSSIDEntry 26}
+
+orionTimeoutIdentificationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification failure times due to timeout."
+    ::= { orionTermServiceStatSSIDEntry 27}
+    
+orionInefficiencyIdentificationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 28}
+    
+orionOtherReasonIdentificationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total Identification failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 29}
+    
+orionTotalRemoveLinkVerifyFailTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total failure times of removing link verification."
+    ::= { orionTermServiceStatSSIDEntry 30} 
+    
+orionLeaveAPCoverageRemoveLinkVerifyFailTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total failure times due to leaving AP coverage area."
+    ::= { orionTermServiceStatSSIDEntry 31}   
+    
+orionInefficiencyRemoveLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove link failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 32}  
+    
+orionLinkVerifyFailRemoveLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove link failure times due to link verify failure."
+    ::= { orionTermServiceStatSSIDEntry 33}      
+
+orionOtherReasonRemoveLinkVerifyFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove link failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 34} 
+
+orionTotalRemoveLinkAssociationTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total failure times of removing association."
+    ::= { orionTermServiceStatSSIDEntry 35}  
+    
+orionLeaveAPCoverageRemoveAssociationFailTimes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove association failure times due to leaving AP coverage area."
+    ::= { orionTermServiceStatSSIDEntry 36}   
+    
+orionInefficiencyRemoveAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove association failure times due to inefficiency."
+    ::= { orionTermServiceStatSSIDEntry 37}  
+    
+orionAssociationFailRemoveAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove association failure times due to link verify failure."
+    ::= { orionTermServiceStatSSIDEntry 38}      
+
+orionOtherReasonRemoveAssociationFailTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total remove association failure times due to other reason."
+    ::= { orionTermServiceStatSSIDEntry 39}
+    
+
+--**************************************************
+--* orionTermServiceStatSSIDTable ends
+--**************************************************  
+    
+
+--**************************************************
+--* orionUserMacAddrTable begins
+--**************************************************
+
+orionUserMacAddrTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionUserMacAddrEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Statistic of user MAC address by SSID."
+    ::= { orionTermServiceStat 35	 }
+
+orionUserMacAddrEntry OBJECT-TYPE
+    SYNTAX OrionUserMacAddrEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of orionUserMacAddrTable."
+    INDEX
+    { orionWlanId,orionTerminalIndex}
+    ::= { orionUserMacAddrTable 1 }
+
+OrionUserMacAddrEntry ::=
+    SEQUENCE {
+        orionTerminalIndex            INTEGER,
+        orionUserMacAdddr             MacAddress
+    } 
+orionTerminalIndex OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The index of the terminal."
+    ::= { orionUserMacAddrEntry 1}
+      
+orionUserMacAdddr OBJECT-TYPE
+    SYNTAX MacAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "User MAC address."
+    ::= { orionUserMacAddrEntry 2}
+    
+    
+
+--**************************************************
+--* orionUserMacAddrTable ends
+--**************************************************     
+    
+--**************************************************
+--* orionTermServiceStatTable begins
+--**************************************************
+
+orionTermServiceStatTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionTermServiceStatEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Statistic of terminal service by terminal."
+    ::= { orionTermServiceStat 36	 }
+
+orionTermServiceStatEntry OBJECT-TYPE
+    SYNTAX OrionTermServiceStatEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "The entry of orionTermServiceStatTable."
+    INDEX
+    { orionTerminalIndex}
+    ::= { orionTermServiceStatTable 1 }
+
+OrionTermServiceStatEntry ::=
+    SEQUENCE {
+        orionTotalReTxFramNum				 INTEGER,
+        orionUserOnLineTime					 INTEGER,
+        orionRevDataFrameNum					 INTEGER,
+        orionRevErrorDataFrameNum		 INTEGER,
+        orionSendDataFrameNum				 INTEGER,
+        orionSendSuccessDataFrameNum	 INTEGER,
+        orionSendReTxDataFrameNum	 	 INTEGER,        
+        orionAvgSendRate							 INTEGER,
+        orionAvgReceiveRate					 INTEGER,
+        orionTotalDataThroughput			 INTEGER,
+        orionSignalStrength					 INTEGER,
+        orionNoise										 INTEGER
+    } 
+orionTotalReTxFramNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The total re-transmit data frame number of each user."
+    ::= { orionTermServiceStatEntry 1}
+      
+    
+orionUserOnLineTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "User on-line time."
+    ::= { orionTermServiceStatEntry 2}
+    
+orionRevDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of data frame receive by AP from user."
+    ::= { orionTermServiceStatEntry 3}
+    
+orionRevErrorDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of error data frame receive by AP from user."
+    ::= { orionTermServiceStatEntry 4}
+    
+orionSendDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of data frame sent by AP to user."
+    ::= { orionTermServiceStatEntry 5}
+    
+orionSendSuccessDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of data frame sent by AP to user successfully."
+    ::= { orionTermServiceStatEntry 6}
+    
+orionSendReTxDataFrameNum OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Number of retransmit data frame sent by AP to user successfully."
+    ::= { orionTermServiceStatEntry 7}
+
+     
+orionAvgSendRate OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Avearage rate of data that is sent from the AP to users"
+    ::= { orionTermServiceStatEntry 8}
+    
+orionAvgReceiveRate OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Avearage rate of data that is received by users from the AP"
+    ::= { orionTermServiceStatEntry 9}    
+    
+orionTotalDataThroughput OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Total data throughout of the user."
+    ::= { orionTermServiceStatEntry 10} 
+    
+orionSignalStrength OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Signal strength receive by the AP."
+    ::= { orionTermServiceStatEntry 11} 
+    
+orionNoise OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Noise when AP receive information from user."
+    ::= { orionTermServiceStatEntry 12}
+
+--**************************************************
+--* orionTermServiceStatTable ends
+--**************************************************  
+  
+    
+--**************************************************
+--* orionTermServiceStat ends here
+--**************************************************
+
+
+END

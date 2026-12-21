@@ -1,0 +1,529 @@
+-- *******************************************************************
+-- ORION-WLAN-SECURITY-MIB.mib : Orion WLAN DHCP MIB
+--
+-- Oct 2009, luolc
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+ORION-WLAN-SECURITY-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        Unsigned32
+            FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        MacAddress,
+        RowStatus
+            FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        NOTIFICATION-GROUP,
+        OBJECT-GROUP
+            FROM SNMPv2-CONF
+        orionApgWlanId
+            FROM ORION-AC-MGMT-MIB
+        orionMgmt
+            FROM ORION-SMI;
+
+
+-- **********************************************
+-- * MODULE IDENTITY
+-- **********************************************
+orionWLANsecurityMIB MODULE-IDENTITY
+    LAST-UPDATED    "200910280000Z"
+    ORGANIZATION
+        "NAG LLC."
+    CONTACT-INFO
+        "Tel: +7 (343) 379-98-38
+           E-mail: support@nag.ru "
+
+    DESCRIPTION
+       "
+       Wlan security software private MIB for Orion SNC.
+       This is AC device manage MIB.
+       "
+    REVISION      "200910280000Z"
+    DESCRIPTION
+       "Initial version of this MIB module."
+
+    ::= { orionMgmt  61 }
+
+
+-- ***************************************************************************
+-- * Major sections
+-- ***************************************************************************
+orionWLANsecurityMIBObjects OBJECT IDENTIFIER  ::= { orionWLANsecurityMIB 1 }
+
+
+--***************************************************************************
+--* AP agent MIB object
+--***************************************************************************
+
+orionAPworkmode OBJECT-TYPE
+      SYNTAX  INTEGER { fitap(1), fatap(2) }
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+        "This Attribute present AP device work mode ,
+        Value 1 means Fit AP , Value 2 means Fat AP."
+      DEFVAL { 1 }
+      ::= { orionWLANsecurityMIBObjects 1}
+
+--***************************************************************************
+--* orionWLANsecurityConfig Table
+--***************************************************************************
+
+orionWLANsecurityConfigTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionWLANsecurityConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "RuiJie Private WLAN security MIB"
+    ::={ orionWLANsecurityMIBObjects 2 }
+
+
+orionWLANsecurityConfigEntry  OBJECT-TYPE
+    SYNTAX OrionWLANsecurityConfigEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "An agent MAY process one or more WLAN security , which is identifed by orionApgWlanId.
+      In other words, wlan ID is the index of this MIB table."
+    INDEX { orionApgWlanId }
+    ::={ orionWLANsecurityConfigTable 1 }
+
+
+OrionWLANsecurityConfigEntry ::=
+    SEQUENCE {
+        orionWLANsecrymode                 INTEGER,
+        orionstaticweplength               INTEGER,
+        orion8021xweplength                INTEGER,
+        orionWPAenabled                    TruthValue,
+        orionWPAPairwisecipher             INTEGER,
+        orionWPAakmmode                    INTEGER,
+        orionWPApskPassPhrase              DisplayString,
+        orionWLANsecry80211i               TruthValue,
+        orionWAPIasuIpaddress              Unsigned32,
+        orionWAPIcertificateformat         INTEGER,
+        orionWAPImsrekeyClientoff          TruthValue,
+        orionWAPIimportcertificate         INTEGER,
+        orionWAPIcacertificatename         DisplayString,
+        orionWAPIlocalcertificatename      DisplayString,
+        orionWAPIascertificatename         DisplayString,
+        orionRSNenabled                    TruthValue,
+        orionRSNPairwisecipher             INTEGER,
+        orionRSNakmmode                    INTEGER,
+        orionRSNpskPassPhrase              DisplayString,
+        orionWEPAuthenAlgorithm            INTEGER,
+        orionWLANsecurityStatus            RowStatus,
+        orionACauthenMethodsupport         INTEGER,
+        orionWLANEAPAuthenSupport          INTEGER
+    }
+
+orionWLANsecrymode OBJECT-TYPE
+    SYNTAX INTEGER {open(1),staticwep(2), wep8021x(3),wpanone(4),wpapsk(5),wpa8021x(6),tsn(7) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "This attribute present wlan security mode. Value 1 means open,
+      Value 2 means static-wep,Value 3 means 802.1x-wep,Value 4 means WPA-PSK,
+      Value 5 means WPA-802.1x,Value 6 means TSN(Hybrid)"
+    ::= { orionWLANsecurityConfigEntry 1}
+
+orionstaticweplength OBJECT-TYPE
+    SYNTAX INTEGER  { wep40(1),wep104(2),wep128(3)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "Static WEP key length,1 means WEP-40,
+      2 means WEP-104, 3 means WEP-128,default is 2."
+    DEFVAL { 2 }
+    ::= { orionWLANsecurityConfigEntry 2}
+
+
+orion8021xweplength OBJECT-TYPE
+    SYNTAX INTEGER  { wep40(1),wep104(2),wep128(3)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "IEEE802.1x WEP key length,1 means WEP-40,
+      2 means WEP-104, 3 means WEP-128,default is 2."
+    DEFVAL { 2 }
+    ::= { orionWLANsecurityConfigEntry 3}
+
+orionWPAenabled OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "Does this WLAN open WPA1 (it is not RSNA) support. "
+    DEFVAL { false }
+    ::= { orionWLANsecurityConfigEntry 4}
+
+
+orionWPAPairwisecipher OBJECT-TYPE
+    SYNTAX INTEGER { tkip(1),aes(2), tkiporaes(3) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA1 cipher mode default is TKIP(1)."
+    DEFVAL { 1 }
+    ::= { orionWLANsecurityConfigEntry 5}
+
+
+orionWPAakmmode OBJECT-TYPE
+    SYNTAX INTEGER { ieee8021x(1), psk(2), pskor8021x(3) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA1 AKM mode ,default is 802.1x."
+    DEFVAL { 1 }
+    ::= { orionWLANsecurityConfigEntry 6}
+
+
+orionWPApskPassPhrase OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA1 PSK password ,it is write-only.
+      Any try to read it return FAIL."
+    ::= { orionWLANsecurityConfigEntry 7 }
+
+
+orionWLANsecry80211i  OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "IEEE802.11i or WAPI security mode.
+       true means IEEE802.11i, false means WAPI."
+    DEFVAL { true}
+    ::= { orionWLANsecurityConfigEntry 8 }
+
+
+orionWAPIasuIpaddress OBJECT-TYPE
+    SYNTAX Unsigned32 (1..4294967295)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WAPI ASU IP address."
+    ::= { orionWLANsecurityConfigEntry 9 }
+
+
+orionWAPIcertificateformat OBJECT-TYPE
+    SYNTAX INTEGER { x509v3(1), wapigbw(2) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "WAPI certificate format ,1 means x509v3,
+        2 means WAPI-GBW. Now we only support x509v3."
+    DEFVAL { 1 }
+    ::= { orionWLANsecurityConfigEntry 10 }
+
+
+orionWAPImsrekeyClientoff OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "When one user off line, deos the WAPI sure update group keys,
+      default is false."
+    DEFVAL { false }
+    ::= { orionWLANsecurityConfigEntry 11 }
+
+
+orionWAPIimportcertificate OBJECT-TYPE
+    SYNTAX INTEGER { ca(1),local(2),as(3) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "Import WAPI certificate,this is write-only."
+    ::= { orionWLANsecurityConfigEntry 12 }
+
+
+orionWAPIcacertificatename OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WAPI CA certificate file name, default is wapi_ca.cer."
+    ::= { orionWLANsecurityConfigEntry 13 }
+
+orionWAPIlocalcertificatename OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WAPI Local certificate file name, default is wapi_local.cer."
+    ::= { orionWLANsecurityConfigEntry 14 }
+
+orionWAPIascertificatename OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WAPI ASU certificate file name, default is wapi_as.cer."
+    ::= { orionWLANsecurityConfigEntry 15 }
+
+orionRSNenabled OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "RSNA (WPA2) enable or disable"
+    ::= { orionWLANsecurityConfigEntry 16 }
+
+orionRSNPairwisecipher OBJECT-TYPE
+    SYNTAX INTEGER { tkip(1), aes(2), tkiporaes(3) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA2 cipher mode."
+    DEFVAL { 2 }
+    ::= { orionWLANsecurityConfigEntry 17 }
+
+orionRSNakmmode OBJECT-TYPE
+    SYNTAX INTEGER { ieee8021x(1), psk(2), pskor8021x(3) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA2 authen key manage mode."
+    DEFVAL { 1 }
+    ::= { orionWLANsecurityConfigEntry 18 }
+
+orionRSNpskPassPhrase OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "WPA2 PSK password ,it is write-only.
+      Any try to read it return FAIL."
+    ::= { orionWLANsecurityConfigEntry 19 }
+
+orionWEPAuthenAlgorithm OBJECT-TYPE
+    SYNTAX INTEGER { openSystem(1), sharedKey(2) }
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "authentication algorithms supported by the Authencator.
+         The following are the values and the associated algorithm.
+         Value = 1: Open System
+         Value = 2: Shared Key"
+    ::= { orionWLANsecurityConfigEntry 20 }
+
+orionWLANsecurityStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The status column used for creating and
+         deleting instances of the columnar objects in the
+         default WEP key Table."
+    ::= { orionWLANsecurityConfigEntry 21 }
+
+orionACauthenMethodsupport OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "authentication method supported by the AC, including the 
+        EAP-SIM authentication, WEP authentication, EAP-MD5 
+        authentication."
+    ::= { orionWLANsecurityConfigEntry 22 }
+    
+orionWLANEAPAuthenSupport OBJECT-TYPE
+    SYNTAX INTEGER
+    {
+    enableEAPAuthentication(0),
+    disableEAPAuthentication(1),
+    notSupportingEAPAuthentication(2)
+    }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "Whether the current ap or ac enables or diables the EAP authentication."
+    ::= { orionWLANsecurityConfigEntry 23 }
+--********************************************************************
+-- * dot11WEPDefaultKeys TABLE
+--********************************************************************
+
+orionWEPDefaultKeysTable OBJECT-TYPE
+      SYNTAX SEQUENCE OF OrionWEPDefaultKeysEntry
+      MAX-ACCESS not-accessible
+      STATUS current
+      DESCRIPTION
+          "Conceptual table for WEP default keys. "
+      REFERENCE
+          "IEEE Std 802.11-2007, 8.3.2"
+      ::= { orionWLANsecurityMIBObjects 3 }
+
+orionWEPDefaultKeysEntry OBJECT-TYPE
+      SYNTAX OrionWEPDefaultKeysEntry
+      MAX-ACCESS not-accessible
+      STATUS current
+      DESCRIPTION
+         "An Entry (conceptual row) in the WEP Default Keys Table."
+      INDEX { orionApgWlanId,
+              orionWEPDefaultKeyIndex }
+      ::= { orionWEPDefaultKeysTable 1 }
+
+OrionWEPDefaultKeysEntry ::=
+      SEQUENCE {
+               orionWEPDefaultKeyIndex INTEGER,
+               orionWEPDefaultKeyValue OCTET STRING,
+               orionWEPDefaultKeyLength INTEGER
+               }
+
+orionWEPDefaultKeyIndex OBJECT-TYPE
+      SYNTAX INTEGER (1..4)
+      MAX-ACCESS not-accessible
+      STATUS current
+      DESCRIPTION
+          "The auxiliary variable used to identify instances
+          of the columnar objects in the WEP Default Keys Table.
+          The value of this variable is equal to the
+          WEPDefaultKeyID + 1"
+      ::= { orionWEPDefaultKeysEntry 1 }
+
+orionWEPDefaultKeyValue OBJECT-TYPE
+      SYNTAX OCTET STRING
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+          "A WEP default secret key value."
+      ::= { orionWEPDefaultKeysEntry 2 }
+
+orionWEPDefaultKeyLength OBJECT-TYPE
+      SYNTAX INTEGER { wep40(1),wep104(2),wep128(3) }
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+          "A WEP default secret key length."
+      ::= { orionWEPDefaultKeysEntry 3 }
+
+--********************************************************************
+-- * End of dot11WEPDefaultKeys TABLE
+--********************************************************************
+
+--********************************************************************
+--*    Compliance statements
+--********************************************************************
+orionWlansecurityMIBConform OBJECT IDENTIFIER  ::= { orionWLANsecurityMIB 2 }
+
+orionWlansecurityMIBCompliances OBJECT IDENTIFIER ::= { orionWlansecurityMIBConform 1 }
+
+orionWlansecurityMIBGroups      OBJECT IDENTIFIER ::= { orionWlansecurityMIBConform 2 }
+
+orionWlansecurityMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+        the wlan security module of Orion Ac device Manager"
+    MODULE
+    MANDATORY-GROUPS {
+        orionWlansecuritycofigGroup,
+        orionWEPDefaultKeysGroup,
+        orionWlansecurityTrapGroup
+    }
+    ::= { orionWlansecurityMIBCompliances 1 }
+
+--********************************************************************
+--*    Units of conformance
+--********************************************************************
+
+orionWlansecuritycofigGroup OBJECT-GROUP
+        OBJECTS {
+            orionAPworkmode,
+            orionWLANsecrymode ,
+            orionstaticweplength,
+            orion8021xweplength,
+            orionWPAenabled,
+            orionWPAPairwisecipher,
+            orionWPAakmmode,
+            orionWPApskPassPhrase,
+            orionWLANsecry80211i,
+            orionWAPIasuIpaddress,
+            orionWAPIcertificateformat,
+            orionWAPImsrekeyClientoff,
+            orionWAPIimportcertificate,
+            orionWAPIcacertificatename,
+            orionWAPIlocalcertificatename,
+            orionWAPIascertificatename,
+            orionRSNenabled,
+            orionRSNPairwisecipher,
+            orionRSNakmmode,
+            orionRSNpskPassPhrase,
+            orionWEPAuthenAlgorithm,
+            orionWLANsecurityStatus,
+            orionACauthenMethodsupport,
+            orionWLANEAPAuthenSupport,
+            orionWlansecurityWepDecrytEnableTrapVar,
+            orionWlansecurityDeviceMAC
+        }
+        STATUS     current
+        DESCRIPTION
+                "This collection of objects represents the
+                 WLAN security private MIB "
+        ::= { orionWlansecurityMIBGroups 1 }
+
+orionWEPDefaultKeysGroup OBJECT-GROUP
+        OBJECTS {
+            orionWEPDefaultKeyValue,
+            orionWEPDefaultKeyLength
+        }
+        STATUS     current
+        DESCRIPTION
+                "This collection of objects represents the
+                 WLAN WEP default keys."
+        ::= { orionWlansecurityMIBGroups 2 }
+
+orionWlansecurityTrapGroup NOTIFICATION-GROUP
+        NOTIFICATIONS {
+            orionWlansecurityWepDecrytErr   
+        }
+        STATUS     current
+        DESCRIPTION
+                "This collection of objects represents the
+                 wlan wep traps private MIB "
+        ::= { orionWlansecurityMIBGroups 3 }
+        
+--***********************************************************
+--*     variable of trap
+--***********************************************************
+orionWlansecurityTrapvar OBJECT IDENTIFIER ::= { orionWLANsecurityMIB 3 }
+
+orionWlansecurityWepDecrytEnableTrapVar OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Tell the host whether need to send the trap."
+    ::= { orionWlansecurityTrapvar 1 }
+
+orionWlansecurityDeviceMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "MAC address of the device."
+    ::= { orionWlansecurityTrapvar 2 }
+--***********************************************************
+--*     wep decryt error trap
+--***********************************************************
+orionWLANsecurityTraps OBJECT IDENTIFIER ::= { orionWLANsecurityMIB 0 }
+
+orionWlansecurityWepDecrytErr NOTIFICATION-TYPE
+    OBJECTS {
+        orionApgWlanId,
+        orionWlansecurityDeviceMAC
+    }
+    STATUS  current
+    DESCRIPTION
+            "The information of an event of a wep decrytion error."
+    ::= { orionWLANsecurityTraps 1 }
+
+
+END

@@ -1,0 +1,332 @@
+-- *****************************************************************
+-- ORION-CAPWAP-SERVER-MIB.mib:  Orion Capwap Server MIB file
+--
+-- Aug 2010
+--
+-- Copyright (c) 2010 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-CAPWAP-SERVER-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    Counter32,
+    Unsigned32,
+    IpAddress
+            FROM SNMPv2-SMI
+    InetAddressType, 
+    InetAddress
+            FROM INET-ADDRESS-MIB
+    DisplayString,
+    RowStatus
+            FROM SNMPv2-TC
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+            FROM SNMPv2-CONF
+    orionMgmt
+            FROM ORION-SMI;
+
+orionCapwapSvrMIB MODULE-IDENTITY
+    LAST-UPDATED "201008240000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+           " 
+           Tel: +7 (343) 379‒98‒38 
+
+           E-mail: support@nag.ru"
+    DESCRIPTION
+           "This module defines orion capwap server mibs."
+    REVISION      "201008240000Z"
+    DESCRIPTION
+           "Initial version of this MIB module."
+    ::= { orionMgmt 89 }
+
+
+orionCapwapSvrMIBObjects OBJECT IDENTIFIER ::= { orionCapwapSvrMIB 1 }
+
+
+-- capwap server white list url
+orionCapwapSvrWhiteListURLTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionCapwapSvrWhiteListURLEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The table of Capwap server white list URL Info."
+    ::= { orionCapwapSvrMIBObjects 1 }
+
+orionCapwapSvrWhiteListURLEntry OBJECT-TYPE
+    SYNTAX  OrionCapwapSvrWhiteListURLEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The entry of Capwap server white list URL info table."
+    INDEX   { orionCapwapSvrWhiteListIndex }
+    ::= { orionCapwapSvrWhiteListURLTable 1 }
+
+OrionCapwapSvrWhiteListURLEntry ::=
+    SEQUENCE {
+        orionCapwapSvrWhiteListIndex            Unsigned32,
+        orionCapwapSvrWhiteListURL              DisplayString,
+        orionCapwapSvrWhiteListURLParserStatus  DisplayString,
+        orionCapwapSvrWhiteListURLRowStatus     RowStatus
+    }
+
+orionCapwapSvrWhiteListIndex OBJECT-TYPE
+    SYNTAX       Unsigned32
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The index of the Capwap server white list url."    
+    ::= { orionCapwapSvrWhiteListURLEntry 1 }
+
+orionCapwapSvrWhiteListURL OBJECT-TYPE
+    SYNTAX       DisplayString (SIZE (0..255))
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The URL of the Capwap server white list."    
+    ::= { orionCapwapSvrWhiteListURLEntry 2 }
+
+orionCapwapSvrWhiteListURLParserStatus OBJECT-TYPE
+    SYNTAX       DisplayString (SIZE (0..255))
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The URL parser status of the Capwap server white list."    
+    ::= { orionCapwapSvrWhiteListURLEntry 3 }
+
+orionCapwapSvrWhiteListURLRowStatus OBJECT-TYPE
+    SYNTAX       RowStatus
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The RowStatus of the Capwap server white list URL table."  
+    ::= { orionCapwapSvrWhiteListURLEntry 4 }
+
+
+-- capwap server white list ip
+orionCapwapSvrWhiteListIPTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionCapwapSvrWhiteListIPEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The table of Capwap server white list IP Info."
+    ::= { orionCapwapSvrMIBObjects 2 }
+
+orionCapwapSvrWhiteListIPEntry OBJECT-TYPE
+    SYNTAX  OrionCapwapSvrWhiteListIPEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The entry of Capwap server white list IP info table."
+    INDEX   { orionCapwapSvrWhiteListIP }
+    ::= { orionCapwapSvrWhiteListIPTable 1 }
+
+OrionCapwapSvrWhiteListIPEntry ::=
+    SEQUENCE {
+        orionCapwapSvrWhiteListIP            IpAddress,
+        orionCapwapSvrWhiteListIPRowStatus   RowStatus
+    }
+
+orionCapwapSvrWhiteListIP OBJECT-TYPE
+    SYNTAX       IpAddress
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The IP of the Capwap server white list."    
+    ::= { orionCapwapSvrWhiteListIPEntry 1 }
+
+orionCapwapSvrWhiteListIPRowStatus OBJECT-TYPE
+    SYNTAX       RowStatus
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The RowStatus of the Capwap server white list IP table."    
+    ::= { orionCapwapSvrWhiteListIPEntry 2 }
+
+
+-- capwap server black list URL
+orionCapwapSvrBlackListURLTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionCapwapSvrBlackListURLEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The table of Portal URL Info."
+    ::= { orionCapwapSvrMIBObjects 3 }
+
+orionCapwapSvrBlackListURLEntry OBJECT-TYPE
+    SYNTAX  OrionCapwapSvrBlackListURLEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The entry of Portal URL info table."
+    INDEX   { orionCapwapSvrBlackListIndex }
+    ::= { orionCapwapSvrBlackListURLTable 1 }
+
+OrionCapwapSvrBlackListURLEntry ::=
+    SEQUENCE {
+        orionCapwapSvrBlackListIndex            Unsigned32,
+        orionCapwapSvrBlackListURL              DisplayString,
+        orionCapwapSvrBlackListURLParserStatus  DisplayString,
+        orionCapwapSvrBlackListURLRowStatus     RowStatus
+    }
+
+orionCapwapSvrBlackListIndex OBJECT-TYPE
+    SYNTAX       Unsigned32
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The URL of the Capwap server black list." 
+    ::= { orionCapwapSvrBlackListURLEntry 1 }
+
+orionCapwapSvrBlackListURL OBJECT-TYPE
+    SYNTAX       DisplayString (SIZE (0..255))
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The URL of the Capwap server black list." 
+    ::= { orionCapwapSvrBlackListURLEntry 2 }
+
+orionCapwapSvrBlackListURLParserStatus OBJECT-TYPE
+    SYNTAX       DisplayString (SIZE (0..255))
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The URL parser status of the Capwap server black list."   
+    ::= { orionCapwapSvrBlackListURLEntry 3 }
+
+orionCapwapSvrBlackListURLRowStatus OBJECT-TYPE
+    SYNTAX       RowStatus
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The RowStatus of the Capwap server black list IP table."  
+    ::= { orionCapwapSvrBlackListURLEntry 4 }
+
+    
+-- capwap server black list ip
+orionCapwapSvrBlackListIPTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionCapwapSvrBlackListIPEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The table of Capwap server black list IP Info."
+    ::= { orionCapwapSvrMIBObjects 4 }
+
+orionCapwapSvrBlackListIPEntry OBJECT-TYPE
+    SYNTAX  OrionCapwapSvrBlackListIPEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The entry of Capwap server black list IP info table."
+    INDEX   { orionCapwapSvrBlackListIP }
+    ::= { orionCapwapSvrBlackListIPTable 1 }
+
+OrionCapwapSvrBlackListIPEntry ::=
+    SEQUENCE {
+        orionCapwapSvrBlackListIP            IpAddress,
+        orionCapwapSvrBlackListIPRowStatus   RowStatus
+    }
+
+orionCapwapSvrBlackListIP OBJECT-TYPE
+    SYNTAX       IpAddress
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The IP of the Capwap server black list."   
+    ::= { orionCapwapSvrBlackListIPEntry 1 }
+
+orionCapwapSvrBlackListIPRowStatus OBJECT-TYPE
+    SYNTAX       RowStatus
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The RowStatus of the Capwap server black list IP table."   
+    ::= { orionCapwapSvrBlackListIPEntry 2 }    
+    
+
+-- capwap server black list port
+orionCapwapSvrBlackListPortTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionCapwapSvrBlackListPortEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The table of Capwap server black list port Info."
+    ::= { orionCapwapSvrMIBObjects 5 }
+
+orionCapwapSvrBlackListPortEntry OBJECT-TYPE
+    SYNTAX  OrionCapwapSvrBlackListPortEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "The entry of Capwap server black list port info table."
+    INDEX   { orionCapwapSvrBlackListPort }
+    ::= { orionCapwapSvrBlackListPortTable 1 }
+
+OrionCapwapSvrBlackListPortEntry ::=
+    SEQUENCE {
+        orionCapwapSvrBlackListPort            INTEGER,
+        orionCapwapSvrBlackListPortRowStatus   RowStatus
+    }
+
+orionCapwapSvrBlackListPort OBJECT-TYPE
+    SYNTAX       INTEGER
+    MAX-ACCESS   read-only
+    STATUS       current
+    DESCRIPTION
+        "The port of the Capwap server black list."  
+    ::= { orionCapwapSvrBlackListPortEntry 1 }
+
+orionCapwapSvrBlackListPortRowStatus OBJECT-TYPE
+    SYNTAX       RowStatus
+    MAX-ACCESS   read-create
+    STATUS       current
+    DESCRIPTION
+        "The RowStatus of the Capwap server black list port table." 
+    ::= { orionCapwapSvrBlackListPortEntry 2 } 
+
+
+---
+---compliance statements
+---
+orionCapwapSvrMIBConformance OBJECT IDENTIFIER ::= { orionCapwapSvrMIB 2 }
+orionCapwapSvrMIBCompliances OBJECT IDENTIFIER ::= { orionCapwapSvrMIBConformance 1 }
+orionCapwapSvrMIBGroups      OBJECT IDENTIFIER ::= { orionCapwapSvrMIBConformance 2 }
+
+orionCapwapSvrMIBCompliance MODULE-COMPLIANCE
+   STATUS  current
+   DESCRIPTION
+   			"The compliance statement for entities which implement
+       	 the capwapServer MIB"
+   MODULE
+   GROUP orionCapwapSvrMIBGroup
+ 	 DESCRIPTION
+        "This group is mandatory only for those system which support
+         capwapServer function."          
+   ::= { orionCapwapSvrMIBCompliances 1 }
+
+orionCapwapSvrMIBGroup OBJECT-GROUP 
+   OBJECTS { 
+        orionCapwapSvrWhiteListURL,
+        orionCapwapSvrWhiteListURLParserStatus,
+        orionCapwapSvrWhiteListURLRowStatus,
+        orionCapwapSvrWhiteListIP,
+        orionCapwapSvrWhiteListIPRowStatus,
+        orionCapwapSvrBlackListURL,
+        orionCapwapSvrBlackListURLParserStatus,
+        orionCapwapSvrBlackListURLRowStatus,        			
+        orionCapwapSvrBlackListIP,
+        orionCapwapSvrBlackListIPRowStatus,
+        orionCapwapSvrBlackListPort,
+        orionCapwapSvrBlackListPortRowStatus        
+      } 
+   STATUS  deprecated 
+   DESCRIPTION 
+         "The basic collection of objects providing management of capwapServer management." 
+   ::= { orionCapwapSvrMIBGroups 1 } 
+
+END

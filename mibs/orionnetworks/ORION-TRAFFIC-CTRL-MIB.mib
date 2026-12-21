@@ -1,0 +1,248 @@
+-- *****************************************************************
+-- ORION-TRAFFIC-CTRL-MIB.mib:  Orion traffic control MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-TRAFFIC-CTRL-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        TEXTUAL-CONVENTION
+                FROM SNMPv2-TC
+        IfIndex
+                FROM ORION-TC
+        ifIndex        
+                FROM IF-MIB
+        EnabledStatus 
+                FROM P-BRIDGE-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionTrafficCtrlMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion traffic control mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 14}
+
+-- Percentage for statistic, etc.
+--
+Percent ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "An integer that is in the range of a percent value."
+    SYNTAX INTEGER (1..100)        
+
+orionTrafficCtrlMIBObjects OBJECT IDENTIFIER ::= { orionTrafficCtrlMIB 1 }
+
+
+orionPtTrafficCtrlTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionPtTrafficCtrlEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of port-based traffic control configuration objects."
+        ::= { orionTrafficCtrlMIBObjects 1 }
+    
+orionPtTrafficCtrlEntry OBJECT-TYPE
+        SYNTAX OrionPtTrafficCtrlEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry contains port-based traffic control configuration objects."
+        INDEX { orionPtTrafficCtrlIfIndex }
+        ::= { orionPtTrafficCtrlTable 1 }
+
+OrionPtTrafficCtrlEntry ::=
+        SEQUENCE {
+            orionPtTrafficCtrlIfIndex IfIndex,
+            orionPtProtectedPortStatus EnabledStatus,
+            orionPtBroadcastStormControlStatus EnabledStatus, 
+            orionPtMulticastStormControlStatus EnabledStatus, 
+            orionPtUnicastStormControlStatus EnabledStatus,
+            orionPtBroadcastStormControlLevel Percent, 
+            orionPtMulticastStormControlLevel Percent, 
+            orionPtUnicastStormControlLevel Percent            
+        }
+
+orionPtTrafficCtrlIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionPtTrafficCtrlEntry 1 }
+                                           
+orionPtProtectedPortStatus OBJECT-TYPE
+        SYNTAX EnabledStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Some applications require that no traffic be forwarded by the 
+            Layer 2 protocol between ports on the same switch. In such an 
+            environment, there is no exchange of unicast, broadcast, 
+            or multicast traffic betweenports on the switch, and traffic 
+            between ports on the same switch is forwarded through a Layer 3 device
+            such as a router.
+            
+                To meet this requirement, you can configure ports as protected ports(Set this
+            value to enabled).Protected ports do not forward any traffic to protected ports on
+            the same switch. This means that all traffic passing between protected 
+            ports¡ªunicast, broadcast, and multicast¡ªmust be forwarded through a Layer 3 device. 
+            Protected ports can forward any type of traffic to nonprotected ports, 
+            and they forward as usual to all ports on other switches. Dynamically learnt
+            addresses are not retained if the switch is reloaded."
+        DEFVAL { disabled }            
+        ::= { orionPtTrafficCtrlEntry 2 }
+                            
+orionPtBroadcastStormControlStatus OBJECT-TYPE
+        SYNTAX EnabledStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "the broadcast storm control status of a port, can be opened by setting its
+            value to Enabled(1), or closed by setting its value to Disabled(2).
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionPtTrafficCtrlEntry 3 }
+        
+orionPtMulticastStormControlStatus OBJECT-TYPE
+        SYNTAX EnabledStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "the multicast storm control status of a port, can be opened by setting its
+            value to Enabled(1), or closed by setting its value to Disabled(2).
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionPtTrafficCtrlEntry 4 }
+        
+orionPtUnicastStormControlStatus OBJECT-TYPE
+        SYNTAX EnabledStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "the unknown unicast storm control status of a port, can be opened by setting its
+            value to Enabled(1), or closed by setting its value to Disabled(2).
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionPtTrafficCtrlEntry 5 }        
+                               
+orionPtBroadcastStormControlLevel OBJECT-TYPE
+        SYNTAX Percent
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The percentage of maximal traffic allowed to go through the broadcast packets in the interface bandwidth.
+            When the traffic of broadcast packets exceeds the percentage, the broadcast packets correspondent with 
+            the exceeded traffic will be discarded.
+             
+             It takes effect only when the broadcast storm control function is enabled on the interface."
+        DEFVAL { 10 }
+        ::= { orionPtTrafficCtrlEntry 6 }
+        
+orionPtMulticastStormControlLevel OBJECT-TYPE
+        SYNTAX Percent
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The percentage of maximal traffic allowed to go through the multicast packets in the interface bandwidth.
+            When the traffic of multicast packets exceeds the percentage, the multicast packets correspondent with 
+            the exceeded traffic will be discarded.
+             
+             It takes effect only when the broadcast storm control function is enabled on the interface."
+        DEFVAL { 10 }
+        ::= { orionPtTrafficCtrlEntry 7 }
+        
+orionPtUnicastStormControlLevel OBJECT-TYPE
+        SYNTAX Percent
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+             "The percentage of maximal traffic allowed to go through the unknown unicast packets in the interface bandwidth.
+            When the traffic of unknown unicast packets exceeds the percentage, the unknown unicast packets correspondent with 
+            the exceeded traffic will be discarded.
+             
+             It takes effect only when the broadcast storm control function is enabled on the interface."
+        DEFVAL { 10 }
+        ::= { orionPtTrafficCtrlEntry 8 }               
+                               
+orionPtTrafficCtrlTraps      OBJECT IDENTIFIER ::= { orionTrafficCtrlMIB 2 }
+
+stormViolationAlarmType OBJECT-TYPE
+        SYNTAX INTEGER{
+            unknown(1),
+            broadcast(2),
+            mutlicast(3),
+            unicast(4)            
+        }
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The type of storm of interface"
+        ::= { orionPtTrafficCtrlTraps 1 }
+        
+stormViolationAlarm NOTIFICATION-TYPE
+    OBJECTS    {ifIndex, stormViolationAlarmType}
+    STATUS  current
+    DESCRIPTION
+            "while the storm threshold has been set, if more broadcast 
+            is send to the port, then this trap will be sent."
+    ::= { orionPtTrafficCtrlTraps 2 }        
+
+orionPtTrafficCtrlMIBConformance OBJECT IDENTIFIER ::= { orionTrafficCtrlMIB 3 }
+orionPtTrafficCtrlMIBCompliances OBJECT IDENTIFIER ::= { orionPtTrafficCtrlMIBConformance 1 }
+orionPtTrafficCtrlMIBGroups      OBJECT IDENTIFIER ::= { orionPtTrafficCtrlMIBConformance 2 }
+
+
+-- compliance statements
+
+orionPtTrafficCtrlMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion IfConfig MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionPtTrafficCtrlMIBGroup
+                 }
+        ::= { orionPtTrafficCtrlMIBCompliances 1 }
+                
+-- units of conformance
+
+orionPtTrafficCtrlMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionPtTrafficCtrlIfIndex,
+            orionPtProtectedPortStatus,
+            orionPtBroadcastStormControlStatus, 
+            orionPtMulticastStormControlStatus, 
+            orionPtUnicastStormControlStatus,       
+            orionPtBroadcastStormControlLevel, 
+            orionPtMulticastStormControlLevel, 
+            orionPtUnicastStormControlLevel
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing port traffic control configure."
+        ::= { orionPtTrafficCtrlMIBGroups 1 }         
+                
+END

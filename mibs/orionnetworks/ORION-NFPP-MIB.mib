@@ -1,0 +1,103 @@
+-- *****************************************************************
+-- ORION-NFPP-MIB.mib:  Orion NFPP MIB file
+--
+-- July 2009, yuhuabing
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-NFPP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP,
+        NOTIFICATION-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionNFPPMIB MODULE-IDENTITY
+        LAST-UPDATED "200907090000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion NFPP mibs."
+        REVISION      "200907090000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 43}
+
+orionNFPPMIBObjects OBJECT IDENTIFIER ::= { orionNFPPMIB 1 }
+
+  orionNFPPMessageContent OBJECT-TYPE
+          SYNTAX OCTET STRING(SIZE(0..512))
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "NFPP Message Content"
+          ::= { orionNFPPMIBObjects 0}
+
+-- notifications
+
+orionNFPPMIBNotificationPrefix OBJECT IDENTIFIER ::= { orionNFPPMIB 2 }
+orionNFPPMIBNotifications OBJECT IDENTIFIER ::= { orionNFPPMIBNotificationPrefix 0 }
+
+orionNFPPMessageGenerated NOTIFICATION-TYPE
+	OBJECTS   {orionNFPPMessageContent}
+	STATUS	   current
+	DESCRIPTION
+	       "When NFPP Event Occur, this message is Generated."
+	::= { orionNFPPMIBNotifications 1 }
+
+
+orionNFPPMIBConformance OBJECT IDENTIFIER ::= { orionNFPPMIB 3}
+orionNFPPMIBCompliances OBJECT IDENTIFIER ::= { orionNFPPMIBConformance 1 }
+orionNFPPMIBGroups      OBJECT IDENTIFIER ::= { orionNFPPMIBConformance 2 }
+
+-- compliance statements
+
+orionNFPPMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion NFPP MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { 
+                        orionNFPPNotifObjectsGroup,
+                        orionNFPPNotificationsGroup
+                 }
+         ::= { orionNFPPMIBCompliances 1 }
+        
+-- units of conformance
+
+orionNFPPNotifObjectsGroup OBJECT-GROUP
+       OBJECTS {
+           orionNFPPMessageContent
+       }
+       STATUS  current
+       DESCRIPTION
+                "A collection of objects that specify information for
+                 TRIP notifications."
+       ::= { orionNFPPMIBGroups 1 }
+       
+orionNFPPNotificationsGroup NOTIFICATION-GROUP
+        NOTIFICATIONS {
+               orionNFPPMessageGenerated     
+        }
+        STATUS        current
+        DESCRIPTION
+              "A collection of NFPP traps."
+      ::= { orionNFPPMIBGroups 2 }
+
+END

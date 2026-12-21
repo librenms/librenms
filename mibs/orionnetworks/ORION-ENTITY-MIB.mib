@@ -1,0 +1,726 @@
+-- *****************************************************************
+-- ORION-ENTITY-MIB.mib:  Orion Entity MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-ENTITY-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32
+                FROM SNMPv2-SMI
+        DisplayString,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP,
+        NOTIFICATION-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionEntityMIB MODULE-IDENTITY
+	LAST-UPDATED "200203200000Z"
+	ORGANIZATION "NAG LLC."
+	CONTACT-INFO
+        " 
+		    Tel: +7 (343) 379‒98‒38 
+
+		    E-mail: support@nag.ru"
+	DESCRIPTION
+		"This module defines orion entity mibs."
+	REVISION      "200203200000Z"
+	DESCRIPTION
+		"Initial version of this MIB module."
+	::= { orionMgmt 21}
+
+orionDeviceMIBObjects OBJECT IDENTIFIER ::= { orionEntityMIB 1 }
+
+
+--
+-- device information
+--
+orionDeviceMaxNumber OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "Max number of devices of the system permitting."
+          ::= { orionDeviceMIBObjects 1 }
+        
+orionDeviceInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionDeviceInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "List of devices."
+        ::= { orionDeviceMIBObjects 2 }
+        
+orionDeviceInfoEntry OBJECT-TYPE
+        SYNTAX OrionDeviceInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry of a device information."
+        INDEX { orionDeviceInfoIndex }
+        ::= { orionDeviceInfoTable 1 }
+    
+OrionDeviceInfoEntry ::=
+        SEQUENCE {
+	       orionDeviceInfoIndex Integer32,
+	       orionDeviceInfoDescr DisplayString,
+	       orionDeviceInfoSlotNumber Integer32,
+               orionDevicePowerStatus  INTEGER,
+	       orionDeviceMacAddress MacAddress,
+               orionDevicePriority Integer32,
+               orionDeviceAlias  DisplayString,
+               orionDeviceSWVersion DisplayString,
+               orionDeviceHWVersion DisplayString,
+	       orionDeviceSerialNumber DisplayString,
+           orionDeviceOid   OBJECT IDENTIFIER
+        }
+        
+orionDeviceInfoIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "An unique value of each devices in system. Its value ranges between
+            1 and the value of the object orionDeviceNumber."
+        ::= { orionDeviceInfoEntry 1 }
+              
+orionDeviceInfoDescr OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the device."
+        ::= { orionDeviceInfoEntry 2 }
+        
+orionDeviceInfoSlotNumber OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The number of slots exists on the device."
+        ::= { orionDeviceInfoEntry 3 }
+        
+          
+orionDevicePowerStatus OBJECT-TYPE
+          SYNTAX  INTEGER {
+                    rpsNoLink   (1), -- no rps link or rps not electrifying,
+                    rpsLinkAndNoPower (2), -- rps linked but not electrifying,
+                    rpsLinkAndReadyForPower (3), -- rps is ready for power,
+                    rpsLinkAndPower (4)  -- rps is serving as a power
+                }
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The power status of device"
+          ::= { orionDeviceInfoEntry 4 }
+        
+orionDeviceMacAddress OBJECT-TYPE
+          SYNTAX  MacAddress
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The physical address of device"
+          ::= { orionDeviceInfoEntry 5 }
+
+orionDevicePriority OBJECT-TYPE
+          SYNTAX  Integer32(1..10)
+          MAX-ACCESS read-write
+          STATUS current
+          DESCRIPTION
+              "The device priority value"
+          ::= { orionDeviceInfoEntry 6 }
+          
+orionDeviceAlias OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Alias of the device."
+        ::= { orionDeviceInfoEntry 7 }     
+
+
+orionDeviceSWVersion OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the device."
+        ::= { orionDeviceInfoEntry 8 }
+        
+orionDeviceHWVersion OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the device."
+        ::= { orionDeviceInfoEntry 9 }  
+
+orionDeviceSerialNumber OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Serial number of the device."
+        ::= { orionDeviceInfoEntry 10 }
+		
+orionDeviceOid OBJECT-TYPE
+        SYNTAX OBJECT IDENTIFIER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Oid number of the device."
+        ::= { orionDeviceInfoEntry 11 }
+       
+--
+-- module information  
+--
+--orionModuleNumber OBJECT-TYPE
+--        SYNTAX Integer32
+--        MAX-ACCESS read-only
+--        STATUS current
+--        DESCRIPTION
+--            "Current number of modules in the system."
+--        ::= { orionDeviceMIBObjects 2 }
+
+orionSlotInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionSlotInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "a list of module Entries."
+        ::= { orionDeviceMIBObjects 3 }
+    
+orionSlotInfoEntry OBJECT-TYPE
+        SYNTAX OrionSlotInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry containing status information about one slot."
+        INDEX { orionSlotInfoDeviceIndex, orionSlotInfoIndex }
+        ::= { orionSlotInfoTable 1 }
+
+OrionSlotInfoEntry ::= 
+        SEQUENCE {
+             orionSlotInfoDeviceIndex Integer32,
+             orionSlotInfoIndex Integer32,
+             orionSlotModuleInfoDescr DisplayString,
+             orionSlotInfoPortNumber Integer32,
+             orionSlotInfoPortMaxNumber Integer32,
+             orionSlotInfoDesc  DisplayString,
+             orionSlotConfigModuleInfoDescr DisplayString,
+             orionSlotUserStatus Integer32,
+             orionSlotSoftwareStatus Integer32,
+             orionSlotSerialNumber DisplayString,
+             orionSlotHWVersion DisplayString
+        }
+    
+orionSlotInfoDeviceIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The index of the device, that the slot exists on."
+        ::= { orionSlotInfoEntry 1 }
+    
+orionSlotInfoIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A unique value for each slot exist on the device specified by
+            the field orionSlotInfoDeviceIndex, Its value ranges
+            between 1 and the value of the solt num  of this device."
+        ::= { orionSlotInfoEntry 2 }
+    
+orionSlotModuleInfoDescr OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Descriptions for the module in the Slot. just like 's1902m' etc. It is a 
+             unique value for identifing a kind of module.This value will be null string
+             if slot is empty is NULL"
+        ::= { orionSlotInfoEntry 3 }
+    
+orionSlotInfoPortNumber OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of ports on this slot.This value will be 0  if slot is empty"
+        ::= { orionSlotInfoEntry 4 }
+
+orionSlotInfoPortMaxNumber OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Max number of ports on this slot has possibly."
+        ::= { orionSlotInfoEntry 5 }
+                      
+orionSlotInfoDesc OBJECT-TYPE
+        SYNTAX  DisplayString(SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the slot,the same as the pannel show."
+        ::= { orionSlotInfoEntry 6 }
+        
+orionSlotConfigModuleInfoDescr OBJECT-TYPE
+        SYNTAX  DisplayString(SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the configured module name on the slot, such as 'M8600-48GT/4SFP','NMX-8E1/CE1H',etc.
+            This value will be 'none' if module on the slot isn't configured, or 'N/A' if not allowed to configure."
+        ::= { orionSlotInfoEntry 7 }        
+        
+orionSlotUserStatus OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "User status of the slot.
+	             value      status          	description
+			     0          NONE  	  			not configured(for linecard)
+			     1          INSTALLED 			configured to install(for linecard)
+			     2          UNINSTALLED			configured to uninstall(for linecard)
+			     3          NA             		not allowed to configure(for mainboard or Cassette switch)
+            "
+        ::= { orionSlotInfoEntry 8 }
+        
+orionSlotSoftwareStatus OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Software status of the slot.
+	            value       status          		description
+				0			NONE            		not running(for all)
+				1			OK              		running(for linecard or Cassette switch)
+				2			CONFLICT        		confilct with installed module(for linecard)  
+				3			REMOVED					module removed(for linecard)
+				4			VERSION_IMCOMPATIBLE	version error(for linecard)
+				5			CANNOT_STARTUP			can not start(for linecard)
+				6			RESETTING				restarting(for linecard)
+				7			MASTER            		master board(for mainboard)
+				8			BACKUP            		slave board(for mainboard)            
+            "
+        ::= { orionSlotInfoEntry 9 } 
+
+orionSlotSerialNumber OBJECT-TYPE
+        SYNTAX  DisplayString(SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Serial number of the module in the Slot."
+        ::= { orionSlotInfoEntry 10 }
+ 
+orionSlotHWVersion OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the slot."
+        ::= { orionSlotInfoEntry 11 }
+
+--
+--ModuleTempState
+--          
+orionModuleTempStateTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionModuleTempStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Table of entrance to module temperature state table."
+        ::= { orionDeviceMIBObjects 4 }
+    
+orionModuleTempStateEntry OBJECT-TYPE
+        SYNTAX OrionModuleTempStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entrance to module temperature state." 
+        INDEX { orionModuleTempStateDeviceIndex, orionModuleTempStateIndex }
+        ::= { orionModuleTempStateTable 1 }
+
+OrionModuleTempStateEntry ::= 
+        SEQUENCE {
+	     orionModuleTempStateDeviceIndex Integer32, 
+             orionModuleTempStateIndex Integer32,
+             orionModuleTempState  INTEGER
+        }
+
+orionModuleTempStateDeviceIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The index number for the device which the module is in." 
+        ::= { orionModuleTempStateEntry 1 }
+  
+orionModuleTempStateIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " The module index number, ranging from 1 to the maximal slot number." 
+        ::= { orionModuleTempStateEntry 2 }
+    
+orionModuleTempState OBJECT-TYPE
+        SYNTAX INTEGER{
+        	tempNormal(1),
+        	tempWarning(2)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " The module temperature state." 
+        ::= { orionModuleTempStateEntry 3 }
+
+orionPowerStateTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionPowerStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Table of entrance to the power state." 
+        ::= { orionDeviceMIBObjects 5 }
+    
+orionPowerStateEntry OBJECT-TYPE
+        SYNTAX OrionPowerStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entrance to the power state." 
+        INDEX { orionPowerStateDeviceIndex, orionPowerStateIndex }
+        ::= { orionPowerStateTable 1 }
+
+OrionPowerStateEntry ::= 
+        SEQUENCE {
+	     orionPowerStateDeviceIndex Integer32,
+             orionPowerStateIndex Integer32,
+             orionPowerState  INTEGER,
+             orionPowerStatePowerDescr  DisplayString
+        }
+
+orionPowerStateDeviceIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+             "The index number for the device which the power is in." 
+        ::= { orionPowerStateEntry 1 }
+    
+orionPowerStateIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The power index number."
+        ::= { orionPowerStateEntry 2 }
+    
+orionPowerState OBJECT-TYPE
+        SYNTAX INTEGER{
+        	noLink(1),                 --no exist
+        	linkAndNoPower(2),         --exist but no power
+        	linkAndReadyForPower(3),   --exist and ready for power
+        	linkAndPower(4),           --normal power 
+		linkAndPowerAbnormal(5)    --power,but abnormal at fan
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Power state."
+        ::= { orionPowerStateEntry 3 }
+
+orionPowerStatePowerDescr OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the power."
+        ::= { orionPowerStateEntry 4 }
+
+orionFanStateTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionFanStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Table of entrance to the fan state." 
+        ::= { orionDeviceMIBObjects 6 }
+    
+orionFanStateEntry OBJECT-TYPE
+        SYNTAX OrionFanStateEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entrance to the fan state."
+        INDEX {  orionFanStateDeviceIndex, orionFanStateIndex }
+        ::= { orionFanStateTable 1 }
+
+OrionFanStateEntry ::= 
+        SEQUENCE {
+	     orionFanStateDeviceIndex Integer32,
+             orionFanStateIndex Integer32,
+             orionFanState  INTEGER,
+             orionFanStateFanDescr  DisplayString
+        }
+
+orionFanStateDeviceIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The index number for the device which the fan is in."
+        ::= { orionFanStateEntry 1 }
+    
+orionFanStateIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Fan index number."  
+        ::= { orionFanStateEntry 2 }
+    
+orionFanState OBJECT-TYPE
+        SYNTAX INTEGER{
+        	work(1),      --fan working
+        	stop(2)      --fan stopping or no exist 
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Fan state."  
+        ::= { orionFanStateEntry 3 }
+           
+orionFanStateFanDescr OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Description of the fan."
+        ::= { orionFanStateEntry 4 }
+           
+
+orionEntityMIBTraps OBJECT IDENTIFIER ::= { orionEntityMIB 2 }      
+
+orionEntityStateChgDesc OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The description of entity change."
+        ::= { orionEntityMIBTraps 1 }       
+        
+orionEntityStatusChange NOTIFICATION-TYPE
+        OBJECTS   {orionEntityStateChgDesc}
+        STATUS     current
+        DESCRIPTION
+                "while status of the entity changed, then this trap will be sent."
+        ::= { orionEntityMIBTraps 2 }                    
+        
+orionTemperatureWarningDesc OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..255))
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "Description on the temperature state changes." 
+        ::= { orionEntityMIBTraps 3 }       
+        
+orionTemperatureWarning NOTIFICATION-TYPE
+        OBJECTS   { orionTemperatureWarningDesc }
+        STATUS     current
+        DESCRIPTION
+            " When the temperature state of this module changes, this Trap will be sent." 
+        ::= { orionEntityMIBTraps 4 }
+        
+        
+-- conformance information
+
+orionDeviceMIBConformance OBJECT IDENTIFIER ::= { orionEntityMIB 3 }
+orionDeviceMIBCompliances OBJECT IDENTIFIER ::= { orionDeviceMIBConformance 1 }
+orionDeviceMIBGroups      OBJECT IDENTIFIER ::= { orionDeviceMIBConformance 2 }
+
+
+-- compliance statements
+
+orionDeviceMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Device MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionDeviceInfoMIBGroup,
+                                   orionModuleInfoMIBGroup
+                 }
+                 GROUP      orionOptionalDevInfoMIBGroup
+                 DESCRIPTION
+                     "This group is optional for those system which support device priority,alias and macaddress 
+                      information"  
+                 
+                 GROUP      orionEntityChgDescGroup
+                 DESCRIPTION
+                     "This group is mandatory only for those system which support entity
+                     change notification."  
+                                      
+                GROUP       orionDeviceMIBNotificationGroup
+                DESCRIPTION
+                     "This group is mandatory only for those system which support entity
+                     change notification."  
+                      
+                GROUP   orionModuleTempStateGroup
+		DESCRIPTION  
+                     "This group is mandatory when the system supports temperature state detection."   
+
+                GROUP   orionPowerStateGroup
+		DESCRIPTION  
+                      "This group is mandatory when the system supports power state identification." 
+
+                GROUP   orionFanStateGroup
+		DESCRIPTION  
+                     "This group is mandatory when the system supports fan state identification." 
+  
+		GROUP  orionTemperatureWarningDescGroup 
+		DESCRIPTION
+                      "This group is mandatory when the system supports temperature state notification." 
+
+                GROUP   orionTemperatureWarningGroup
+                DESCRIPTION 
+                      "This group is mandatory when the system supports temperature state notification." 
+
+        ::= { orionDeviceMIBCompliances 1 }
+                
+-- units of conformance
+
+orionDeviceInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+          orionDeviceMaxNumber, 
+	       orionDeviceInfoIndex,
+	       orionDeviceInfoDescr,
+	       orionDeviceInfoSlotNumber,
+	       orionDevicePowerStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing device information to a
+                Orion agent."
+        ::= { orionDeviceMIBGroups 1 } 
+
+orionOptionalDevInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+	       orionDeviceMacAddress,
+	       orionDevicePriority,
+	       orionDeviceAlias,
+               orionDeviceSWVersion,
+               orionDeviceHWVersion,
+               orionDeviceSerialNumber,
+               orionDeviceOid
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing optional device information to a
+                Orion agent."
+        ::= { orionDeviceMIBGroups 2 } 
+        
+orionModuleInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+             orionSlotInfoDeviceIndex,
+             orionSlotInfoIndex,
+             orionSlotModuleInfoDescr,
+             orionSlotInfoPortNumber,
+             orionSlotInfoPortMaxNumber,
+	     orionSlotInfoDesc, 
+             orionSlotConfigModuleInfoDescr,
+             orionSlotUserStatus,
+             orionSlotSoftwareStatus,
+	     orionSlotSerialNumber,
+	     orionSlotHWVersion
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing module information to a
+                Orion agent."
+        ::= { orionDeviceMIBGroups 3 }                
+                               
+orionEntityChgDescGroup OBJECT-GROUP
+        OBJECTS {orionEntityStateChgDesc}
+        STATUS  current
+        DESCRIPTION
+                "Objects that providing a literal description of entity's change."
+        ::= { orionDeviceMIBGroups 4 }             
+        
+orionDeviceMIBNotificationGroup NOTIFICATION-GROUP
+    NOTIFICATIONS {orionEntityStatusChange}
+    STATUS        current
+    DESCRIPTION
+            "The collection of notifications which used to inform entity general status information"
+    ::= { orionDeviceMIBGroups 5}
+
+orionModuleTempStateGroup OBJECT-GROUP
+        OBJECTS {
+	     orionModuleTempStateDeviceIndex, 
+             orionModuleTempStateIndex,
+             orionModuleTempState
+		}
+        STATUS  current
+        DESCRIPTION
+                "Collection of information on temperature state."
+        ::= { orionDeviceMIBGroups 6 }             
+
+orionPowerStateGroup OBJECT-GROUP
+        OBJECTS {
+	     orionPowerStateDeviceIndex,
+             orionPowerStateIndex,
+             orionPowerState,
+             orionPowerStatePowerDescr
+		}
+        STATUS  current
+        DESCRIPTION
+                 "Collection of information on power state." 
+        ::= { orionDeviceMIBGroups 7 } 
+            
+orionFanStateGroup OBJECT-GROUP
+        OBJECTS {
+	     orionFanStateDeviceIndex,
+             orionFanStateIndex,
+             orionFanState,
+             orionFanStateFanDescr
+		}
+        STATUS  current
+        DESCRIPTION
+                 "Collection of information on fan state." 
+        ::= { orionDeviceMIBGroups 8 }   
+
+orionTemperatureWarningDescGroup OBJECT-GROUP
+        OBJECTS { orionTemperatureWarningDesc }
+        STATUS  current
+        DESCRIPTION
+                 "Collection of description on temperature change notification." 
+        ::= { orionDeviceMIBGroups 9 } 
+
+orionTemperatureWarningGroup NOTIFICATION-GROUP
+	NOTIFICATIONS { orionTemperatureWarning }
+	STATUS        current
+	DESCRIPTION
+             "Collection of temperature change notification." 
+    ::= { orionDeviceMIBGroups 10}
+          
+
+-- definitions in RFC 1213 made
+
+        
+END
+      

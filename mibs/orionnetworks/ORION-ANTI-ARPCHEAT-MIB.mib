@@ -1,0 +1,171 @@
+-- *****************************************************************
+-- ORION-ANTI-ARPCHEAT-MIB.mib:  Orion Anti Arpcheat MIB file
+--
+-- January 2007
+--
+-- Copyright (c) 2007 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+
+ORION-ANTI-ARPCHEAT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        IpAddress
+                FROM SNMPv2-SMI
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC 
+        VlanId
+                FROM Q-BRIDGE-MIB
+        orionMgmt
+                FROM ORION-SMI;
+ 
+orionAntiArpcheatMIB MODULE-IDENTITY
+        LAST-UPDATED "200701290000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion anti arpcheat mibs."
+        REVISION      "200701290000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 41}
+
+orionAntiArpcheatMIBObjects OBJECT IDENTIFIER ::= { orionAntiArpcheatMIB 1 }
+
+--
+--  user management
+--
+
+orionTrustedArpDelete OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+            "Setting the variable value to zero refers to delete all the trusted ARP and L2 interface bindings. 
+      Setting any variable values other than zero refers to no action taken."      
+    ::= { orionAntiArpcheatMIBObjects 1 }  
+
+
+orionTrustedArpTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionTrustedArpEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+            "It is used to set the trusted ARP and lists of trusted ARP and L2 interface bindings."
+   ::= { orionAntiArpcheatMIBObjects 2 }  
+
+orionTrustedArpEntry OBJECT-TYPE
+    SYNTAX  OrionTrustedArpEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+            "Lists of the trusted ARP and L2 interface bindins."
+    INDEX   { trustedArpIfIndex,
+              trustedArpIp }
+    
+    ::= { orionTrustedArpTable 1 }
+
+OrionTrustedArpEntry ::=
+    SEQUENCE {
+            trustedArpIfIndex
+                     IfIndex,
+	          trustedArpIp
+                     IpAddress,
+            trustedArpMediaPhysAddress
+                     MacAddress,
+            trustedArpVlan
+	                   VlanId,
+            trustedArpOperationType
+                     Integer32
+    }
+
+trustedArpIfIndex OBJECT-TYPE
+    SYNTAX  IfIndex
+    MAX-ACCESS  read-write
+    STATUS  current
+    DESCRIPTION
+            "The interface that is correspondent with the trusted ARP."
+    ::= { orionTrustedArpEntry 1 }
+
+trustedArpIp OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS  read-write
+     STATUS  current
+     DESCRIPTION
+             "The IP address that is correspondent with the trusted ARP."
+     ::= { orionTrustedArpEntry 2 }
+
+trustedArpMediaPhysAddress OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS  read-write
+     STATUS  current
+     DESCRIPTION
+              "The MAC address that is correspondent with the trusted ARP."          
+     ::= { orionTrustedArpEntry 3 }	     
+
+trustedArpVlan OBJECT-TYPE
+        SYNTAX  VlanId
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "The VLAN ID to which the interface that is correspondent with the trusted ARP belongs."
+    ::= { orionTrustedArpEntry 4 }    
+
+trustedArpOperationType OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+             "Setting the variable value to zero refers to delete the binding of trusted ARP and L2 interface. 
+      Setting the variable value to 1 refers to add the binding of trusted ARP and L2 interface. Setting any 
+      values other than 0 and 1 refers to no action taken." 
+    ::= { orionTrustedArpEntry 5 }  
+
+-- compliance statements
+         
+orionAntiArpcheatMIBConformance OBJECT IDENTIFIER ::= { orionAntiArpcheatMIB 2 }
+orionAntiArpcheatMIBCompliances OBJECT IDENTIFIER ::= { orionAntiArpcheatMIBConformance 1 }
+orionAntiArpcheatMIBGroups      OBJECT IDENTIFIER ::= { orionAntiArpcheatMIBConformance 2 }
+
+orionAntiArpcheatMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Anti Arpcheat MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionAntiArpcheatMIBGroup
+                 }
+                       
+        ::= { orionAntiArpcheatMIBCompliances 1 }
+                
+-- units of conformance
+
+orionAntiArpcheatMIBGroup OBJECT-GROUP
+        OBJECTS {
+         orionTrustedArpDelete,
+	       trustedArpIfIndex,
+	       trustedArpIp,
+         trustedArpMediaPhysAddress,
+         trustedArpVlan,
+         trustedArpOperationType
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing anti arpcheat management and
+                opertion to a Orion agent."
+        ::= { orionAntiArpcheatMIBGroups 1 } 
+
+END

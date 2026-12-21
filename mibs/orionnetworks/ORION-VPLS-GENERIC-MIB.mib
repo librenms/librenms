@@ -1,0 +1,891 @@
+ORION-VPLS-GENERIC-MIB DEFINITIONS ::= BEGIN
+      IMPORTS
+      NOTIFICATION-TYPE, MODULE-IDENTITY, OBJECT-TYPE,
+      Unsigned32, Counter32, transmission
+         FROM SNMPv2-SMI                    -- RFC2578
+
+      MODULE-COMPLIANCE, OBJECT-GROUP, NOTIFICATION-GROUP
+         FROM SNMPv2-CONF                   -- RFC2580
+
+      TruthValue, RowStatus, StorageType
+         FROM SNMPv2-TC                     -- RFC2579
+
+      SnmpAdminString
+         FROM SNMP-FRAMEWORK-MIB            -- RFC3411
+
+      PwIndexType
+         FROM PW-TC-STD-MIB
+
+--  We need to add this for vpls instance
+			InterfaceIndexOrZero
+        FROM IF-MIB                        -- [RFC2863]
+
+      VPNIdOrZero
+         FROM VPN-TC-STD-MIB                -- RFC4265
+
+      orionMgmt
+         FROM ORION-SMI
+      ;
+
+    -- Vpls BGP Autodiscovery specific Textual Convention
+    OrionVplsBgpRouteDistinguisher ::= TEXTUAL-CONVENTION
+      STATUS        current
+      DESCRIPTION
+          "Syntax for a route distinguisher. For a complete
+           definition of a route distinguisher, see [RFC4364].
+           For more details on use of a route distinguisher
+           for a VPLS service, see [RFC4761]"
+      REFERENCE
+          "[RFC4364]"
+      SYNTAX  OCTET STRING(SIZE (0..256))
+
+    OrionVplsBgpRouteTarget ::= TEXTUAL-CONVENTION
+      STATUS        current
+      DESCRIPTION
+          "Syntax for a route target. For a complete
+           definition of a route target, see [RFC4364]."
+      REFERENCE
+          "[RFC4364]"
+      SYNTAX  OCTET STRING(SIZE (0..256))
+
+    OrionVplsBgpRouteTargetType ::= TEXTUAL-CONVENTION
+      STATUS        current
+      DESCRIPTION
+       "Used to define the type of a route target usage.
+        Route targets can be specified to be imported,
+        exported, or both.  For a complete definition of a
+        route target, see [RFC4364]."
+      REFERENCE
+        "[RFC4364]"
+      SYNTAX INTEGER { import(1), export(2), both(3) }
+
+   orionvplsGenericDraft01MIB MODULE-IDENTITY
+      LAST-UPDATED "201004281200Z"  -- 28 April 2010 12:00:00 GMT
+      ORGANIZATION "NAG LLC."
+      CONTACT-INFO
+                "
+                Tel: +7 (343) 379-98-38
+
+                E-mail: support@nag.ru"
+
+      DESCRIPTION
+          "Copyright (C) Orion Networks.
+           This MIB module contains generic managed object definitions
+           for Virtual Private LAN Services as in [RFC4762] and
+           [RFC4761]
+
+           This MIB module enables the use of any underlying PseudoWire
+           network."
+      -- Revision history.
+      REVISION
+          "201004281200Z"  -- 28 April 2010 12:00:00 GMT
+      DESCRIPTION
+          "Changes from previous version:
+           1) Moved LDP Specific information to VPLS-LDP-MIB
+           2) Created the orionvplsStatusTable to store status information.
+          "
+      REVISION
+          "201006041200Z"  -- 4 June 2010 12:00:00 GMT
+
+
+      DESCRIPTION "Initial version"
+           ::= { orionMgmt 77 }
+
+   -- Top-level components of this MIB.
+
+   -- Notifications
+   orionvplsNotifications OBJECT IDENTIFIER
+                                 ::= { orionvplsGenericDraft01MIB 0 }
+   -- Tables, Scalars
+   orionvplsObjects       OBJECT IDENTIFIER
+                                 ::= { orionvplsGenericDraft01MIB 1 }
+   -- Conformance
+   orionvplsConformance   OBJECT IDENTIFIER
+                                 ::= { orionvplsGenericDraft01MIB 2 }
+
+   -- PW Virtual Connection Table
+
+   orionvplsConfigIndexNext OBJECT-TYPE
+      SYNTAX            Unsigned32
+      MAX-ACCESS        read-only
+      STATUS            current
+      DESCRIPTION
+          "This object contains an appropriate value to be used
+           for orionvplsConfigIndex when creating entries in the
+           orionvplsConfigTable. The value 0 indicates that no
+           unassigned entries are available.  To obtain the
+           value of orionvplsConfigIndex for a new entry in the
+           orionvplsConfigTable, the manager issues a management
+           protocol retrieval operation to obtain the current
+           value of orionvplsConfigIndex.  After each retrieval
+           operation, the agent should modify the value to
+           reflect the next unassigned index.  After a manager
+           retrieves a value the agent will determine through
+           its local policy when this index value will be made
+           available for reuse."
+      ::= { orionvplsObjects 1 }
+
+      orionvplsConfigTable OBJECT-TYPE
+          SYNTAX          SEQUENCE OF OrionVplsConfigEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "This table specifies information for configuring
+                and monitoring Virtual Private Lan Services(VPLS).
+                "
+          ::= { orionvplsObjects 2 }
+
+      orionvplsConfigEntry OBJECT-TYPE
+          SYNTAX          OrionVplsConfigEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+           "A row in this table represents a Virtual Private Lan
+            Service(VPLS) in a packet network. It is indexed by
+            orionvplsConfigIndex, which uniquely identifies a single VPLS.
+
+            A row is created by the operator or by the agent if a
+            VPLS service is created by non-SNMP application or
+            due to autodiscovery process.
+
+            None of the read-create objects values can be
+            changed when orionvplsConfigRowStatus is in the active(1)
+            state. Changes are allowed when the orionvplsConfigRowStatus
+            is in notInService(2) or notReady(3) states only.
+            If the operator need to change one of the values
+            for an active row the orionvplsConfigRowStatus should be
+            first changed to notInService(2), the objects may
+            be changed now, and later to active(1) in order to
+            re-initiate the signaling process with the new
+            values in effect.
+            "
+          INDEX           { orionvplsConfigIndex }
+          ::= { orionvplsConfigTable 1 }
+
+     OrionVplsConfigEntry ::=
+        SEQUENCE {
+         orionvplsConfigIndex                                Unsigned32,
+         orionvplsConfigName                                 SnmpAdminString,
+         orionvplsConfigDescr                                SnmpAdminString,
+         orionvplsConfigAdminStatus                          INTEGER,
+         orionvplsConfigMacLearning                          TruthValue,
+         orionvplsConfigDiscardUnknownDest                   TruthValue,
+         orionvplsConfigMacAging                             TruthValue,
+         orionvplsConfigFwdFullHighWatermark                 Unsigned32,
+         orionvplsConfigFwdFullLowWatermark                  Unsigned32,
+         orionvplsConfigRowStatus                            RowStatus,
+         orionvplsConfigMtu                                  Unsigned32,
+         orionvplsConfigVpnId                                VPNIdOrZero,
+         orionvplsConfigServiceType                          INTEGER,
+         orionvplsConfigServiceSignal                        INTEGER
+          }
+
+      orionvplsConfigIndex  OBJECT-TYPE
+          SYNTAX          Unsigned32  (1..2147483647)
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "Unique index for the conceptual row identifying
+                a VPLS service."
+          ::= { orionvplsConfigEntry 1 }
+
+      orionvplsConfigName  OBJECT-TYPE
+          SYNTAX          SnmpAdminString
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "A textual name of the VPLS.
+                If there is no local name, or this object is
+                otherwise not applicable, then this object MUST
+                contain a zero-length octet string."
+          DEFVAL           { "" }
+          ::= { orionvplsConfigEntry 2 }
+
+      orionvplsConfigDescr  OBJECT-TYPE
+          SYNTAX          SnmpAdminString
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "A textual string containing information about the
+               VPLS service. If there is no information for this VPLS
+               service, then this object MUST contain a zero-length
+               octet string."
+          DEFVAL           { "" }
+          ::= { orionvplsConfigEntry 3 }
+
+      orionvplsConfigAdminStatus OBJECT-TYPE
+          SYNTAX          INTEGER {
+                              up(1),
+                              down(2),
+                              testing(3)   -- in some test mode
+
+                          }
+          MAX-ACCESS      read-only
+          STATUS          current
+          DESCRIPTION
+               "The desired administrative state of the VPLS
+                service. If the administrative status of the
+                Vpls service is changed to enable then this
+                service is able to utilize the pseudo wire to
+                perform the tasks of a VPLS service.
+                The testing(3) state indicates that no operational
+                packets can be passed. "
+          DEFVAL           { up }
+          ::= { orionvplsConfigEntry 4 }
+
+      orionvplsConfigMacLearning OBJECT-TYPE
+          SYNTAX          TruthValue
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "This object specifies if MAC Learning is enabled
+                in this service. If this object is true then Mac
+                Learning is enabled. If false, then Mac Learning is
+                disabled."
+          DEFVAL          { true }
+          ::= { orionvplsConfigEntry 5 }
+
+      orionvplsConfigDiscardUnknownDest OBJECT-TYPE
+          SYNTAX          TruthValue
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "If the value of this object is 'true', then frames
+                received with an unknown destination MAC are discarded
+                in this VPLS. If 'false', then the packets are
+                processed."
+          DEFVAL          { false }
+          ::= { orionvplsConfigEntry 6 }
+
+      orionvplsConfigMacAging OBJECT-TYPE
+          SYNTAX          TruthValue
+          MAX-ACCESS      read-only
+          STATUS          current
+          DESCRIPTION
+               "If the value of this object is 'true'
+                then the MAC aging process is enabled in
+                this VPLS. If 'false', then the MAC aging process
+                is disabled"
+          DEFVAL          { true }
+          ::= { orionvplsConfigEntry 7 }
+
+      orionvplsConfigFwdFullHighWatermark OBJECT-TYPE
+          SYNTAX          Unsigned32 (0..100)
+          UNITS           "percentage"
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "This object specifies the utilization of the
+                forwarding database for this VPLS instance at
+                which the orionvplsFwdFullAlarmRaised notification
+                will be sent."
+          DEFVAL          { 100 }
+          ::= { orionvplsConfigEntry 8 }
+
+      orionvplsConfigFwdFullLowWatermark OBJECT-TYPE
+          SYNTAX          Unsigned32 (0..100)
+          UNITS           "percentage"
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "This object specifies the utilization of the
+                forwarding database for this VPLS instance
+                at which the orionvplsFwdFullAlarmCleared
+                notification will be sent."
+          DEFVAL          { 80 }
+          ::= { orionvplsConfigEntry 9 }
+
+      orionvplsConfigRowStatus OBJECT-TYPE
+          SYNTAX          RowStatus
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "For creating, modifying, and deleting this row.
+                None of the read-create objects in the
+                conceptual rows may be changed when this
+                object is in the active(1) state."
+          ::= { orionvplsConfigEntry 10 }
+
+      orionvplsConfigMtu OBJECT-TYPE
+          SYNTAX          Unsigned32 (46..1530)
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "The value of this object specifies the MTU of this
+                vpls instance."
+          DEFVAL          { 1500 }
+          ::= { orionvplsConfigEntry 11 }
+
+      orionvplsConfigVpnId OBJECT-TYPE
+          SYNTAX          VPNIdOrZero
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "This objects indicates the IEEE 802-1990
+                VPN ID of the associated VPLS service."
+-- Ed note: Should we import the VPNIdOrZero TC or
+--              define a new TC?
+          ::= { orionvplsConfigEntry 12 }
+
+      orionvplsConfigServiceType OBJECT-TYPE
+          SYNTAX          INTEGER {
+                           vlan     (1),
+                           ethernet (2)
+                          }
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "The value of this object specifies the type of
+                service emulated by this vpls instance. Invalid for RFC 4762"
+          DEFVAL          { vlan }
+          ::= { orionvplsConfigEntry 13 }
+
+      orionvplsConfigServiceSignal   OBJECT-TYPE
+           SYNTAX          INTEGER {
+                                   manual        (1),
+                                   autodiscovery (2)
+                           }
+           MAX-ACCESS      read-create
+           STATUS          current
+           DESCRIPTION
+                "The value of this object indicates
+                 vpls is created with LDP or BGP signalling.
+
+                 The value of this object must be
+                 specifed when the row is created and cannot
+                 be changed while the row status is active(1)"
+          ::= { orionvplsConfigEntry 14}
+
+
+-- VPLS Status table
+
+      orionvplsStatusTable OBJECT-TYPE
+          SYNTAX          SEQUENCE OF OrionVplsStatusEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+                "This table provides information for monitoring
+                Virtual Private Lan Services(VPLS).
+                "
+          ::= { orionvplsObjects 3 }
+
+      orionvplsStatusEntry OBJECT-TYPE
+          SYNTAX          OrionVplsStatusEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+
+          DESCRIPTION
+           "A row in this table represents a Virtual Private Lan
+            Service(VPLS) in a packet network. It is indexed by
+            orionvplsConfigIndex, which uniquely identifies a single VPLS.
+
+            A row in this table is automatically created by the agent
+            when a VPLS service is configured.
+            "
+          INDEX           { orionvplsConfigIndex }
+          ::= { orionvplsStatusTable 1 }
+
+     OrionVplsStatusEntry ::=
+        SEQUENCE {
+         orionvplsStatusOperStatus                        INTEGER,
+         orionvplsStatusPeerCount                         Counter32
+          }
+
+      orionvplsStatusOperStatus OBJECT-TYPE
+          SYNTAX          INTEGER {
+                              up(1),
+                              down(2)
+                          }
+          MAX-ACCESS      read-only
+          STATUS          current
+          DESCRIPTION
+               "The current operational state of this VPLS Service."
+          ::= { orionvplsStatusEntry 1 }
+
+      orionvplsStatusPeerCount OBJECT-TYPE
+          SYNTAX          Counter32
+          MAX-ACCESS      read-only
+          STATUS          current
+          DESCRIPTION
+               "This objects specifies the number of peers
+                present in this vpls instance."
+          ::= { orionvplsStatusEntry 2 }
+
+
+      -- VPLS PW Binding Table
+
+      orionvplsPwBindTable OBJECT-TYPE
+          SYNTAX          SEQUENCE OF OrionVplsPwBindEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "This table provides an association between a
+                VPLS service and the corresponding Pseudo
+                Wires. A service can have more than one Pseudo
+                Wire association. Pseudo Wires are defined in
+                the pwTable"
+          ::= { orionvplsObjects 4 }
+
+      orionvplsPwBindEntry OBJECT-TYPE
+          SYNTAX          OrionVplsPwBindEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "Each row represents an association between a
+                VPLS instance and one or more Pseudo Wires
+                defined in the pwTable. Each index is unique
+                in describing an entry in this table. However
+                both indexes are required to define the one
+                to many association of service to
+                pseudowire."
+          INDEX  { orionvplsConfigIndex,orionvplsPwBindIndex }
+          ::= { orionvplsPwBindTable 1 }
+
+      OrionVplsPwBindEntry ::=
+          SEQUENCE {
+							orionvplsPwBindIndex            Unsigned32,
+              orionvplsPwBindConfigType       INTEGER,
+              orionvplsPwBindType             INTEGER
+          }
+
+     orionvplsPwBindIndex  OBJECT-TYPE
+          SYNTAX          Unsigned32
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "Unique index for PW bind in vpls instance."
+          ::= { orionvplsPwBindEntry 1 }
+
+-- orionvplsPwBindConfigType depends on vpls implementation type.
+      orionvplsPwBindConfigType   OBJECT-TYPE
+           SYNTAX          INTEGER {
+                                   manual        (1),
+                                   autodiscovery (2)
+                           }
+           MAX-ACCESS      read-only
+           STATUS          current
+           DESCRIPTION
+                "The value of this object indicates
+                 whether the Pseudo Wire binding was created
+                 manually or via autodiscovery.
+
+                 The value of this object must be
+                 specifed when the row is created and cannot
+                 be changed while the row status is active(1)"
+          ::= { orionvplsPwBindEntry 2}
+
+--  This is hub pw or spoke pw
+      orionvplsPwBindType   OBJECT-TYPE
+           SYNTAX          INTEGER {
+                                   mesh  (1),
+                                   spoke (2)
+                           }
+           MAX-ACCESS      read-only
+           STATUS          current
+           DESCRIPTION
+                "The value of this object indicates
+                 whether the Pseudo Wire binding is of
+                 type mesh or spoke.
+
+                 The value of this object must be
+                 specifed when the row is created and cannot
+                 be changed while the row status is active(1)"
+          ::= { orionvplsPwBindEntry 3 }
+
+
+-- orionvplsBgpADConfigTable
+
+      orionvplsBgpADConfigTable OBJECT-TYPE
+            SYNTAX          SEQUENCE OF OrionVplsBgpADConfigEntry
+            MAX-ACCESS      not-accessible
+            STATUS          current
+            DESCRIPTION
+            "This table specifies information for configuring
+             BGP Auto-discovery parameters for a given Vpls service.
+            "
+            ::= { orionvplsObjects 5 }
+
+      orionvplsBgpADConfigEntry OBJECT-TYPE
+            SYNTAX          OrionVplsBgpADConfigEntry
+            MAX-ACCESS      not-accessible
+            STATUS          current
+            DESCRIPTION
+            "A row in this table represents BGP based autodiscovery
+             is in use for this instance of Vpls.
+             A row in this table is indexed by orionvplsConfigIndex, which
+             uniquely identifies a single VPLS.
+             None of the read-create objects can be changed when
+             vplsBGPADConfigRowStatus is in active(1) state. Changes
+             are allowed when the vplsBGPADConfigRowStatus is in
+             notInService(2) or notReady(3) states only.
+             If the operator need to change one of the values
+             for an active row the orionvplsConfigRowStatus should be
+             first changed to notInService(2), the objects may
+             be changed now, and later to active(1) in order to
+             re-initiate the signaling process with the new
+             values in effect.
+            "
+            INDEX      { orionvplsConfigIndex }
+            ::= { orionvplsBgpADConfigTable 1 }
+
+      OrionVplsBgpADConfigEntry ::=
+         SEQUENCE {
+          orionvplsBgpADConfigRouteDistinguisher   OrionVplsBgpRouteDistinguisher,
+          orionvplsBgpADConfigRowStatus            RowStatus
+         }
+
+      orionvplsBgpADConfigRouteDistinguisher OBJECT-TYPE
+            SYNTAX          OrionVplsBgpRouteDistinguisher
+            MAX-ACCESS      read-create
+            STATUS          current
+            DESCRIPTION
+            " The route distinguisher for this VPLS. See [RFC4364]
+            for a complete definition of a route distinguisher.
+            for more details on use of a route distinguisher
+            for a VPLS service, see [RFC4761]
+            "
+            ::= { orionvplsBgpADConfigEntry 1 }
+
+      orionvplsBgpADConfigRowStatus OBJECT-TYPE
+            SYNTAX          RowStatus
+            MAX-ACCESS      read-create
+            STATUS          current
+            DESCRIPTION
+            " For creating, modifying, and deleting this row.
+            None of the read-create objects in the
+            conceptual rows may be changed when this
+            object is in the active(1) state.
+            "
+            ::= { orionvplsBgpADConfigEntry 2 }
+
+
+    -- orionvplsBgpRteTargetTable
+
+      orionvplsBgpRteTargetTable   OBJECT-TYPE
+            SYNTAX          SEQUENCE OF OrionVplsBgpRteTargetEntry
+            MAX-ACCESS      not-accessible
+            STATUS          current
+            DESCRIPTION
+            " This table specifies the list of Route Targets
+              imported or exported by BGP during auto-discovery of VPLS.
+            "
+            ::= { orionvplsObjects 6 }
+
+      orionvplsBgpRteTargetEntry   OBJECT-TYPE
+            SYNTAX          OrionVplsBgpRteTargetEntry
+            MAX-ACCESS      not-accessible
+            STATUS          current
+            DESCRIPTION
+              "An entry in this table specifies the value of the
+               Route Target being used by BGP. Depending on the value
+               of vplsBgpRteTargetType an RT might be exported or
+               imported or both. Every VPLS which
+              uses auto-discovery for finding peer nodes can import and
+              export multiple Route Targets. This representation allows
+              support for hierarchical VPLS.
+            "
+            INDEX     { orionvplsConfigIndex, orionvplsBgpRteTargetIndex }
+            ::= { orionvplsBgpRteTargetTable 1 }
+
+      OrionVplsBgpRteTargetEntry ::=
+         SEQUENCE {
+          orionvplsBgpRteTargetIndex          Unsigned32,
+          orionvplsBgpRteTargetRTType         OrionVplsBgpRouteTargetType,
+          orionvplsBgpRteTargetRT             OrionVplsBgpRouteTarget,
+          orionvplsBgpRteTargetRTRowStatus    RowStatus
+         }
+
+      orionvplsBgpRteTargetIndex   OBJECT-TYPE
+            SYNTAX          Unsigned32
+            MAX-ACCESS      not-accessible
+            STATUS          current
+            DESCRIPTION
+            "This index along with orionvplsConfigIndex,identifies one entry
+             in the orionvplsBgpRteTargetTable. By keeping orionvplsConfigIndex
+             constant and using new value of orionvplsBgpRteTargetIndex user
+              can configure multiple Route Targets for the same Vpls.
+            "
+            ::= {orionvplsBgpRteTargetEntry  1 }
+
+      orionvplsBgpRteTargetRTType  OBJECT-TYPE
+            SYNTAX          OrionVplsBgpRouteTargetType
+            MAX-ACCESS      read-create
+            STATUS          current
+            DESCRIPTION
+            " Used to define the type of a route target usage.
+              Route targets can be specified to be imported,
+              exported, or both.  For a complete definition of a
+              route target, see [RFC4364]."
+            ::= { orionvplsBgpRteTargetEntry 2 }
+
+      orionvplsBgpRteTargetRT     OBJECT-TYPE
+            SYNTAX          OrionVplsBgpRouteTarget
+            MAX-ACCESS      read-create
+            STATUS          current
+            DESCRIPTION
+            " The route target associated with the VPLS service.
+              For more details on use of route targets
+              for a VPLS service, see [RFC4761] "
+            ::= { orionvplsBgpRteTargetEntry 3 }
+
+      orionvplsBgpRteTargetRTRowStatus     OBJECT-TYPE
+            SYNTAX          RowStatus
+            MAX-ACCESS      read-create
+            STATUS          current
+            DESCRIPTION
+            "This variable is used to create, modify, and/or
+             delete a row in this table.  When a row in this
+             table is in active(1) state, no objects in that row
+             can be modified "
+            ::= { orionvplsBgpRteTargetEntry 4 }
+
+--  orionvplsIfBindTable
+
+          orionvplsIfBindTable OBJECT-TYPE
+          SYNTAX          SEQUENCE OF OrionVplsIfBindEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "This table provides an association between a
+                VPLS service and interface. A service can bind
+                more than one interface. "
+          ::= { orionvplsObjects 7 }
+
+      orionVplsIfBindEntry OBJECT-TYPE
+          SYNTAX          OrionVplsIfBindEntry
+          MAX-ACCESS      not-accessible
+          STATUS          current
+          DESCRIPTION
+               "Each row represents an association between a
+                VPLS instance and one or more interface. Each
+                index is unique in describing an entry in this table. "
+          INDEX  { orionvplsConfigIndex,orionvplsIfBindIndex}
+          ::= { orionvplsIfBindTable 1 }
+
+      OrionVplsIfBindEntry ::=
+          SEQUENCE {
+			        orionvplsIfBindIndex           InterfaceIndexOrZero,
+							orionvplsSiteId                Unsigned32,
+							orionvplsIfRowStatus           RowStatus
+          }
+
+     orionvplsIfBindIndex  OBJECT-TYPE
+          SYNTAX          InterfaceIndexOrZero
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "Interface index for vpls instance.
+               "
+          ::= { orionVplsIfBindEntry 1 }
+
+     orionvplsSiteId  OBJECT-TYPE
+          SYNTAX          Unsigned32
+          MAX-ACCESS      read-create
+          STATUS          current
+          DESCRIPTION
+               "VE id associated with the VPLS service.
+               "
+          ::= { orionVplsIfBindEntry 2 }
+
+		orionvplsIfRowStatus OBJECT-TYPE
+        SYNTAX        RowStatus
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+            "This variable is used to create, modify, and/or
+             delete a row in this table.  When a row in this
+             table is in active(1) state, no objects in that row
+             can be modified except vplsBgpSiteRowStatus."
+        ::= { orionVplsIfBindEntry 3 }
+
+
+      -- VPLS Service Notifications
+
+      orionvplsFwdFullAlarmRaised NOTIFICATION-TYPE
+          OBJECTS {
+              orionvplsConfigVpnId,
+              orionvplsConfigFwdFullHighWatermark,
+              orionvplsConfigFwdFullLowWatermark
+          }
+          STATUS          current
+          DESCRIPTION
+               "The orionvplsFwdFullAlarmRaised notification is
+                generated when the utilization of the Forwarding
+                database is above the value specified by
+                orionvplsConfigFwdFullHighWatermark."
+          ::= { orionvplsNotifications 1 }
+
+      orionvplsFwdFullAlarmCleared NOTIFICATION-TYPE
+          OBJECTS {
+              orionvplsConfigVpnId,
+              orionvplsConfigFwdFullHighWatermark,
+              orionvplsConfigFwdFullLowWatermark
+          }
+          STATUS          current
+          DESCRIPTION
+               "The orionvplsFwdFullAlarmCleared notification is
+                generated when the utilization of the Forwarding
+                database is below the value specified by
+                orionvplsConfigFwdFullLowWatermark."
+          ::= { orionvplsNotifications 2 }
+
+   -- Compliance requirement for read-only implementations.
+
+   orionvplsCompliances
+     OBJECT IDENTIFIER ::= { orionvplsConformance 1 }
+   orionvplsModuleFullCompliance MODULE-COMPLIANCE
+      STATUS current
+      DESCRIPTION
+           "Compliance requirement for implementations that
+            provide full support for VPLS-GENERIC-DRAFT-01-MIB.
+            Such devices can then be monitored and configured using
+            this MIB module."
+      MODULE -- this module
+
+          MANDATORY-GROUPS {
+               orionvplsGroup,
+               orionvplsPwBindGroup,
+               orionvplsNotificationGroup
+           }
+
+      ::= { orionvplsCompliances 1 }
+
+
+   orionvplsModuleReadOnlyCompliance MODULE-COMPLIANCE
+      STATUS current
+      DESCRIPTION
+           "Compliance requirement for implementations that only
+            provide read-only support for VPLS-GENERIC-DRAFT-01-MIB.
+            Such devices can then be monitored but cannot be
+            configured using this MIB modules."
+
+      MODULE -- this module
+
+          MANDATORY-GROUPS {
+               orionvplsGroup,
+               orionvplsPwBindGroup,
+               orionvplsNotificationGroup
+           }
+
+           OBJECT          orionvplsConfigName
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+
+           OBJECT          orionvplsConfigDescr
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigAdminStatus
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigMacLearning
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigDiscardUnknownDest
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigMacAging
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigFwdFullHighWatermark
+           MIN-ACCESS      read-only
+           DESCRIPTION
+
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigFwdFullLowWatermark
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigRowStatus
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigMtu
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsConfigServiceType
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+           OBJECT          orionvplsPwBindConfigType
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+           OBJECT          orionvplsPwBindType
+           MIN-ACCESS      read-only
+           DESCRIPTION
+               "Write access is not required."
+
+      ::= { orionvplsCompliances 2 }
+
+-- Units of conformance.
+
+      orionvplsGroups
+        OBJECT IDENTIFIER ::= { orionvplsConformance 2 }
+
+
+      orionvplsGroup OBJECT-GROUP
+          OBJECTS {
+              orionvplsConfigName,
+              orionvplsConfigDescr,
+              orionvplsConfigAdminStatus,
+              orionvplsConfigMacLearning,
+              orionvplsConfigDiscardUnknownDest,
+              orionvplsConfigMacAging,
+              orionvplsConfigVpnId,
+              orionvplsConfigFwdFullHighWatermark,
+              orionvplsConfigFwdFullLowWatermark,
+              orionvplsConfigRowStatus,
+              orionvplsConfigIndexNext,
+              orionvplsConfigMtu,
+              orionvplsConfigServiceType,
+              orionvplsStatusOperStatus,
+              orionvplsStatusPeerCount
+          }
+          STATUS          current
+          DESCRIPTION
+               "The group of objects supporting
+                management of L2VPN VPLS services"
+          ::= { orionvplsGroups 1 }
+
+      orionvplsPwBindGroup OBJECT-GROUP
+          OBJECTS {
+              orionvplsPwBindConfigType,
+              orionvplsPwBindType
+          }
+          STATUS          current
+          DESCRIPTION
+               "The group of objects supporting
+                management of
+                Pseudo Wire (PW) Binding to VPLS."
+          ::= { orionvplsGroups 2 }
+
+      orionvplsNotificationGroup NOTIFICATION-GROUP
+          NOTIFICATIONS   {
+              orionvplsFwdFullAlarmRaised,
+              orionvplsFwdFullAlarmCleared
+          }
+          STATUS          current
+          DESCRIPTION
+               "The group of notifications supporting
+                the  Notifications generated for
+                VPLS Services"
+          ::= { orionvplsGroups 3 }
+END

@@ -1,0 +1,1233 @@
+-- ****************************************************************
+-- Orion WIFI Configuration and Statistics MIB
+--   
+-- DEC 2014, Xiongyang
+--   
+-- Copyright (c) 2014 by NAG LLC.
+-- All rights reserved.
+--   
+-- ****************************************************************
+
+
+-- Start module
+ORION-ROUTER-WIFI-MIB DEFINITIONS ::= BEGIN
+
+-- Start external defined node
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    Integer32,
+    Counter32,
+    Gauge32,
+    Unsigned32,
+    Counter64,
+    IpAddress
+        FROM SNMPv2-SMI
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+        FROM SNMPv2-CONF
+    TEXTUAL-CONVENTION,
+    DisplayString,
+    MacAddress,
+    RowStatus,
+    TruthValue
+        FROM SNMPv2-TC
+    InterfaceIndex
+        FROM IF-MIB
+    orionMgmt
+        FROM ORION-SMI;
+-- End external defined node
+
+
+-- Start root node
+orionWifiMIB MODULE-IDENTITY
+        LAST-UPDATED "201412290000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                "E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion wifi mibs."
+
+        REVISION    "201412290000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 133}
+        
+        OrionEableType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "enable or disable."
+          SYNTAX INTEGER {
+                     enable(1),
+                     disable(2)
+                         }
+
+       OrionWlanType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "wlan type."
+          SYNTAX INTEGER {
+                     ap(1),
+                     station(2)
+                         }
+       
+       OrionIsolateType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "wlan ap Isolate type."
+          SYNTAX INTEGER {
+                     isolate(1),
+                     noisolate(2)
+                         } 
+                         
+       OrionAuthenticationType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "authentication type."
+          SYNTAX INTEGER {
+                     open(1),
+                     share-key(2)
+                         } 
+         
+       OrionWapPskCiphersType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "authentication type."
+          SYNTAX INTEGER {
+                     aes(1),
+                     tkip(2),
+                     auto(3)
+                         }   
+                         
+       OrionWifiChanWidthType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "Chanle Width type."
+          SYNTAX INTEGER {
+                     twenty(1),
+                     forty(2)
+                         }   
+       OrionWifiSlotType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "Slot type."
+          SYNTAX INTEGER {
+                     short(1),
+                     long(2)
+                         } 
+       
+       OrionWifiFreChanelType ::= TEXTUAL-CONVENTION
+          STATUS  current
+          DESCRIPTION
+             "Chanle Width type."
+          SYNTAX INTEGER {
+                     two-point-four(1),
+                     five(2)
+                         }              
+                            
+-- End root node
+  
+        orionWifiMIBObjects OBJECT IDENTIFIER ::= { orionWifiMIB 1 } 
+     -- WIFI MIB    
+
+
+-- Node definitions
+        orionWifiDot11radioSupportObjects OBJECT IDENTIFIER ::= { orionWifiMIBObjects  1 } 
+        orionWifiWlanObjects OBJECT IDENTIFIER ::= { orionWifiMIBObjects  2 }
+        orionWifiDot11radioIfConfigObjects OBJECT IDENTIFIER ::= { orionWifiMIBObjects 3 }
+--      orionWifiDot11radioIfApplyObjects OBJECT IDENTIFIER ::= { orionWifiMIBObjects 4 }
+        orionWifiWlanAssociateObjects OBJECT IDENTIFIER ::= { orionWifiMIBObjects 4 }        
+ 
+-- Start wifiwlan objects       
+        orionWifiDot11radioSupportTable OBJECT-TYPE  
+            SYNTAX SEQUENCE OF OrionWifiDot11radioSupportEntry
+            MAX-ACCESS            not-accessible
+            STATUS                current
+            DESCRIPTION
+                "the router support the wifi ability ,
+                 include radio index,ap number,station number"
+            ::= { orionWifiDot11radioSupportObjects 1 }
+                
+        orionWifiDot11radioSupportEntry OBJECT-TYPE
+            SYNTAX OrionWifiDot11radioSupportEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "the router support the wifi ability entry."
+            INDEX { orionWifiDot11radioIndex }
+            ::= { orionWifiDot11radioSupportTable 1 } 
+        
+        OrionWifiDot11radioSupportEntry::=
+            SEQUENCE { 
+            	orionWifiDot11radioIndex
+            		Integer32,
+                orionWifiDot11radioApMaxCnt
+            		Integer32, 
+                orionWifiDot11radioStationMaxCnt
+            		Integer32   
+             }                
+        
+        orionWifiDot11radioIndex OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "the wifi radio interface index."
+            ::= { orionWifiDot11radioSupportEntry 1 }
+
+        orionWifiDot11radioApMaxCnt OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "the wifi radio interface support max ap count."
+            ::= { orionWifiDot11radioSupportEntry 2 } 
+        
+        orionWifiDot11radioStationMaxCnt OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "the wifi radio interface support max station count."
+            ::= { orionWifiDot11radioSupportEntry 3 }
+
+        orionWifiWlanIndexNext OBJECT-TYPE
+            SYNTAX                INTEGER
+            MAX-ACCESS            read-only
+            STATUS                current
+            DESCRIPTION   "This object contains an appropriate value to be used
+                          for orionWifiWlanIndexNext when creating entries in the
+                          orionWifiWlanTable. The value 0 indicates that no
+                          unassigned entries are available."
+            ::= { orionWifiWlanObjects 1 }
+        
+        orionWifiVlanIndexNext OBJECT-TYPE
+            SYNTAX                INTEGER
+            MAX-ACCESS            read-only
+            STATUS                current
+            DESCRIPTION   "This object contains an appropriate value to be used
+                          for orionWifiVlanIndexNext when creating entries in the
+                          orionWifiWlanTable. The value 0 indicates that no
+                          unassigned entries are available."
+            ::= { orionWifiWlanObjects 2 }  
+               
+        orionWifiWlanTable OBJECT-TYPE
+            SYNTAX SEQUENCE OF OrionWifiWlanEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "A table of wifi wlan templet."
+            ::= { orionWifiWlanObjects 3 }
+        
+        orionWifiWlanEntry OBJECT-TYPE
+            SYNTAX OrionWifiWlanEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "Wifi wlan temple entry."
+            INDEX { orionWifiWlanIndex }
+            ::= { orionWifiWlanTable 1 }
+   
+        OrionWifiWlanEntry ::=
+            SEQUENCE { 
+            	orionWifiWlanIndex
+            		Integer32,
+                orionWifiWlanType
+                    OrionWlanType,   
+                orionWifiWlanSsidName
+                    DisplayString,
+                orionWifiWlanVlanId
+                    Integer32, 
+                orionWifiWlanRowStatus           
+                    RowStatus,
+                orionWifiWlanBroadcastSsid
+                    OrionEableType,
+                orionWifiWlanIsolate
+                    OrionIsolateType,
+                orionWifiWlanBssStaLimit
+                    Integer32,  
+                rujieWifiWlanSecurityType 
+                    BITS, 
+                orionWifiWlanAuthenticationSetKey
+                    DisplayString,
+                orionWifiWlanWepAuthenticationType  
+                    OrionAuthenticationType, 
+                orionWifiWlanWpaPskCiphersType    
+                    OrionWapPskCiphersType, 
+                orionWifiWlanPassphrase 
+                    DisplayString,
+                orionWifiWlanDot11RadioIfindex
+                    Integer32,
+                orionWifiWlanDot11RadioSubIfindex
+                    Integer32
+                             }
+             
+        orionWifiWlanIndex OBJECT-TYPE
+            SYNTAX Integer32(1..15)
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The wlan index"
+            ::= { orionWifiWlanEntry 1 }
+                    
+        orionWifiWlanType OBJECT-TYPE
+            SYNTAX OrionWlanType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "Wlan type ap or station."
+            ::= { orionWifiWlanEntry 2 }
+
+        orionWifiWlanSsidName OBJECT-TYPE
+            SYNTAX DisplayString(SIZE (1..32))
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "Wlan ssid name"
+            ::= { orionWifiWlanEntry 3 }
+        
+        orionWifiWlanVlanId OBJECT-TYPE
+            SYNTAX Integer32(1..4095)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "Wlan vlan id"
+            ::= { orionWifiWlanEntry 4 }   
+            
+        orionWifiWlanRowStatus OBJECT-TYPE
+            SYNTAX RowStatus
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "create/modify/delete wlan"
+            ::= { orionWifiWlanEntry 5 }
+
+        
+        orionWifiWlanBroadcastSsid OBJECT-TYPE
+            SYNTAX OrionEableType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "BroadcastSsid enable or disable"
+            ::= { orionWifiWlanEntry 6}
+        
+        orionWifiWlanIsolate OBJECT-TYPE
+            SYNTAX OrionIsolateType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "Isolate ap"
+            ::= { orionWifiWlanEntry 7 }
+        
+        orionWifiWlanBssStaLimit OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "the number of user count of bss"
+            ::= { orionWifiWlanEntry 8 }
+        
+        rujieWifiWlanSecurityType OBJECT-TYPE
+            SYNTAX BITS {
+               null(0),
+               wep(1),
+               wpa-psk(2),
+               wpa2-psk(3)
+            }
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "wlan security type"
+            ::= { orionWifiWlanEntry 9 }
+                        
+        orionWifiWlanAuthenticationSetKey OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "wlan security authentication type"
+            ::= { orionWifiWlanEntry 10 }
+        
+            
+        orionWifiWlanWepAuthenticationType OBJECT-TYPE
+            SYNTAX OrionAuthenticationType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "the wep authentication type"
+            ::= { orionWifiWlanEntry 11 }
+ 
+ 		orionWifiWlanWpaPskCiphersType OBJECT-TYPE
+            SYNTAX OrionWapPskCiphersType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "Wpa-psk ciphers type."
+            ::= { orionWifiWlanEntry 12 }   
+
+        orionWifiWlanPassphrase OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The station connect ap setkey ."
+            ::= { orionWifiWlanEntry 13 }   
+             
+        orionWifiWlanDot11RadioIfindex OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "the ifindex of interface dot11radio"
+            ::= { orionWifiWlanEntry 14 }  
+            
+        orionWifiWlanDot11RadioSubIfindex OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "the ifindex of subinterface dot11radio"
+            ::= { orionWifiWlanEntry 15 } 
+                   
+-- End wifi wlan objects         
+
+-- Start Dot11radio interface config objects       
+        orionWifiDot11radioIfConfigTable OBJECT-TYPE
+            SYNTAX SEQUENCE OF OrionWifiDot11radioIfConfigEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "A table of wifi Dot11radio interface config."
+            ::= { orionWifiDot11radioIfConfigObjects 1 } 
+            
+         orionWifiDot11radioIfConfigEntry OBJECT-TYPE
+            SYNTAX OrionWifiDot11radioIfConfigEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "wifi Dot11radio interface config entry."
+            INDEX { orionWifiDot11radioIfConfigIfIndex }
+            ::= { orionWifiDot11radioIfConfigTable 1 }    
+            
+         
+         OrionWifiDot11radioIfConfigEntry ::=
+            SEQUENCE { 
+            	orionWifiDot11radioIfConfigIfIndex
+            	    Integer32, 
+                orionWifiDot11radioIfConfigRowStatus           
+                    RowStatus, 
+                orionWifiDot11radioIfConfigFreBand
+                    OrionWifiFreChanelType,
+                orionWifiDot11radioIfConfigChannel
+                    Integer32,
+                orionWifiDot11radioIfConfigChanWidth
+                    OrionWifiChanWidthType,
+                orionWifiDot11radioIfConfigCountryCode
+                    DisplayString,
+                orionWifiDot11radioIfConfigPowerLocal
+                    Integer32,
+                orionWifiDot11radioIfConfigWirelessProSupport 
+                    BITS,
+                orionWifiDot11radioIfConfigStaLimit
+                    Integer32,
+                orionWifiDot11radioIfConfig20ShortGiEnable
+                    OrionEableType, 
+                orionWifiDot11radioIfConfig40ShortGiEnable
+                    OrionEableType,
+                orionWifiDot11radioIfConfigShortPreambleEnable
+                    OrionEableType,
+                orionWifiDot11radioIfConfigSlottime 
+                    OrionWifiSlotType,
+                orionWifiDot11radioIfConfigRtsThreshold
+                    Integer32, 
+                orionWifiDot11radioIfConfigFragmentThreshold  
+                    Integer32, 
+                orionWifiDot11radioIfConfigResponseRssi 
+                    Integer32,  
+                orionWifiDot11radioIfConfigEnableQos
+                    OrionEableType,
+                orionWifiDot11radioIfConfigEdcaClientBgAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBgCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBgCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBgTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBeAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBeCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBeCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientBeTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientViAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientViCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientViCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientViTxop
+                    Integer32, 
+                orionWifiDot11radioIfConfigEdcaClientVoAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientVoCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientVoCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaClientVoTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBgAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBgCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBgCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBgTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBeAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBeCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBeCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioBeTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioViAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioViCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioViCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioViTxop
+                    Integer32, 
+                orionWifiDot11radioIfConfigEdcaRadioVoAifsn
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioVoCwmin 
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioVoCwmax
+                    Integer32,
+                orionWifiDot11radioIfConfigEdcaRadioVoTxop
+                    Integer32,
+                orionWifiDot11radioIfConfigAntennaTransChainmask
+                    Integer32,
+                orionWifiDot11radioIfConfigAntennaReceiveChainmask
+                    Integer32,   
+                orionWifiDot11radioIfConfigBeaconDtimPeriod
+                    Integer32,
+                orionWifiDot11radioIfConfigBeaconPeriod
+                    Integer32, 
+                orionWifiDot11radioIfConfigRetrieShortTime
+                    Integer32, 
+                orionWifiDot11radioIfConfigRetrieLongTime
+                    Integer32, 
+                orionWifiDot11radioIfConfigStaIdleTimeout
+                    Integer32,
+                orionWifiDot11radioIfConfigWlanIdList
+                    BITS
+                }                             
+                             
+       orionWifiDot11radioIfConfigIfIndex OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio interface index ."
+            ::= { orionWifiDot11radioIfConfigEntry 1 }
+            
+       orionWifiDot11radioIfConfigRowStatus OBJECT-TYPE
+            SYNTAX RowStatus
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "create/modify/delete ."
+            ::= { orionWifiDot11radioIfConfigEntry 2 }           
+                         
+       orionWifiDot11radioIfConfigFreBand OBJECT-TYPE
+            SYNTAX OrionWifiFreChanelType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio frequency band  ."
+            ::= { orionWifiDot11radioIfConfigEntry 3 }   
+        
+        orionWifiDot11radioIfConfigChannel OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio work Chanel num."
+            ::= { orionWifiDot11radioIfConfigEntry 4 } 
+            
+        orionWifiDot11radioIfConfigChanWidth OBJECT-TYPE
+            SYNTAX OrionWifiChanWidthType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio Chanel width ."
+            ::= { orionWifiDot11radioIfConfigEntry 5 }   
+            
+        orionWifiDot11radioIfConfigCountryCode OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio country code."
+            ::= { orionWifiDot11radioIfConfigEntry 6 } 
+        
+         orionWifiDot11radioIfConfigPowerLocal OBJECT-TYPE
+            SYNTAX Integer32(1..100)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio power local percent."
+            ::= { orionWifiDot11radioIfConfigEntry 7 }
+                            
+        orionWifiDot11radioIfConfigWirelessProSupport OBJECT-TYPE
+             SYNTAX BITS {
+               null(0),
+               b(1),
+               g(2),
+               n(3)
+            }
+
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio Support wireless protocol ."
+            ::= { orionWifiDot11radioIfConfigEntry 8 } 
+                           
+        orionWifiDot11radioIfConfigStaLimit OBJECT-TYPE
+            SYNTAX Integer32(1..60)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio Sta Limit ."
+            ::= { orionWifiDot11radioIfConfigEntry 9 }
+                    
+        orionWifiDot11radioIfConfig20ShortGiEnable OBJECT-TYPE
+            SYNTAX OrionEableType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio 20ShortGi enable."
+            ::= { orionWifiDot11radioIfConfigEntry 10 }
+        
+        orionWifiDot11radioIfConfig40ShortGiEnable OBJECT-TYPE
+            SYNTAX OrionEableType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio 40ShortGi enable ."
+            ::= { orionWifiDot11radioIfConfigEntry 11 }
+
+                    
+        orionWifiDot11radioIfConfigShortPreambleEnable OBJECT-TYPE
+            SYNTAX OrionEableType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio ShortPreamble enable ."
+            ::= { orionWifiDot11radioIfConfigEntry 12 } 
+        
+        orionWifiDot11radioIfConfigSlottime OBJECT-TYPE
+            SYNTAX OrionWifiSlotType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio slot time ."
+            ::= { orionWifiDot11radioIfConfigEntry 13 } 
+    
+        orionWifiDot11radioIfConfigRtsThreshold OBJECT-TYPE
+            SYNTAX Integer32(257..2347)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio rts thresholx ."
+            ::= { orionWifiDot11radioIfConfigEntry 14 }
+        
+        orionWifiDot11radioIfConfigFragmentThreshold OBJECT-TYPE
+            SYNTAX Integer32(256..2346)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio fragment threshold ."
+            ::= { orionWifiDot11radioIfConfigEntry 15 }
+        
+        orionWifiDot11radioIfConfigResponseRssi OBJECT-TYPE
+            SYNTAX Integer32(0..100)
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio response rss ."
+            ::= { orionWifiDot11radioIfConfigEntry 16 }
+            
+        orionWifiDot11radioIfConfigEnableQos OBJECT-TYPE
+            SYNTAX OrionEableType
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio qos enable or disable ."
+            ::= { orionWifiDot11radioIfConfigEntry 17 }
+            
+        orionWifiDot11radioIfConfigEdcaClientBgAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client back-groud aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 18 } 
+        
+        orionWifiDot11radioIfConfigEdcaClientBgCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client back-groud cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 19 }
+        
+        orionWifiDot11radioIfConfigEdcaClientBgCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client back-groud cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 20 }
+        
+        orionWifiDot11radioIfConfigEdcaClientBgTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client back-groud txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 21 } 
+            
+        orionWifiDot11radioIfConfigEdcaClientBeAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client best-effort aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 22 } 
+        
+        orionWifiDot11radioIfConfigEdcaClientBeCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client best-effort cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 23 }
+        
+        orionWifiDot11radioIfConfigEdcaClientBeCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client best-effort cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 24 }
+        
+        orionWifiDot11radioIfConfigEdcaClientBeTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client best-effort txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 25 }   
+        
+        orionWifiDot11radioIfConfigEdcaClientViAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client video aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 26 } 
+        
+        orionWifiDot11radioIfConfigEdcaClientViCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client video cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 27 }
+        
+        orionWifiDot11radioIfConfigEdcaClientViCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client video cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 28 }
+        
+        orionWifiDot11radioIfConfigEdcaClientViTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client video txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 29 }
+
+        orionWifiDot11radioIfConfigEdcaClientVoAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client voice aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 30 } 
+        
+        orionWifiDot11radioIfConfigEdcaClientVoCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client voice cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 31 }
+        
+        orionWifiDot11radioIfConfigEdcaClientVoCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client voice cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 32 }
+        
+        orionWifiDot11radioIfConfigEdcaClientVoTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca client voice txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 33 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioBgAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio back-groud aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 34 } 
+        
+        orionWifiDot11radioIfConfigEdcaRadioBgCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio back-groud cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 35 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioBgCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio back-groud cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 36 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioBgTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio back-groud txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 37 } 
+            
+        orionWifiDot11radioIfConfigEdcaRadioBeAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio best-effort aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 38 } 
+        
+        orionWifiDot11radioIfConfigEdcaRadioBeCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio best-effort cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 39 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioBeCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio best-effort cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 40 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioBeTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio best-effort txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 41 }   
+        
+        orionWifiDot11radioIfConfigEdcaRadioViAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio video aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 42 } 
+        
+        orionWifiDot11radioIfConfigEdcaRadioViCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio video cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 43 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioViCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio video cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 44 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioViTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio video txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 45 }
+
+        orionWifiDot11radioIfConfigEdcaRadioVoAifsn OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio voice aifsn value."
+            ::= { orionWifiDot11radioIfConfigEntry 46 } 
+        
+        orionWifiDot11radioIfConfigEdcaRadioVoCwmin OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio voice cwmin value."
+            ::= { orionWifiDot11radioIfConfigEntry 47 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioVoCwmax OBJECT-TYPE
+            SYNTAX Integer32(1..15) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio voice cwmax value."
+            ::= { orionWifiDot11radioIfConfigEntry 48 }
+        
+        orionWifiDot11radioIfConfigEdcaRadioVoTxop OBJECT-TYPE
+            SYNTAX Integer32(0..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio edca Radio voice txop value."
+            ::= { orionWifiDot11radioIfConfigEntry 49 }
+       
+        orionWifiDot11radioIfConfigAntennaTransChainmask  OBJECT-TYPE
+            SYNTAX Integer32(1..3) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio antenna transmit chainmask."
+            ::= { orionWifiDot11radioIfConfigEntry 50 }
+            
+        orionWifiDot11radioIfConfigAntennaReceiveChainmask  OBJECT-TYPE
+            SYNTAX Integer32(1..3) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio antenna receive chainmask."
+            ::= { orionWifiDot11radioIfConfigEntry 51 }
+                       
+        orionWifiDot11radioIfConfigBeaconDtimPeriod  OBJECT-TYPE
+            SYNTAX Integer32(1..255) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio beacon dtim period ."
+            ::= { orionWifiDot11radioIfConfigEntry 52 }
+                  
+        orionWifiDot11radioIfConfigBeaconPeriod  OBJECT-TYPE
+            SYNTAX Integer32(200..1000) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio beacon period."
+            ::= { orionWifiDot11radioIfConfigEntry 53 }
+                    
+         orionWifiDot11radioIfConfigRetrieShortTime  OBJECT-TYPE
+            SYNTAX Integer32(1..7) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio short frame retrie times."
+            ::= { orionWifiDot11radioIfConfigEntry 54 }
+                     
+         orionWifiDot11radioIfConfigRetrieLongTime  OBJECT-TYPE
+            SYNTAX Integer32(1..4) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio long frame retrie times."
+            ::= { orionWifiDot11radioIfConfigEntry 55 }
+                    
+          orionWifiDot11radioIfConfigStaIdleTimeout  OBJECT-TYPE
+            SYNTAX Integer32(60..86400) 
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio Station idle timeout"
+            ::= { orionWifiDot11radioIfConfigEntry 56 }
+                   
+          orionWifiDot11radioIfConfigWlanIdList  OBJECT-TYPE
+            SYNTAX BITS {
+               w0(0), 
+               w1(1),
+               w2(2),
+               w3(3),
+               w4(4),
+               w5(5),
+               w6(6),
+               w7(7),
+               w8(8),
+               w9(9),
+               w10(10),
+               w11(11),
+               w12(12), 
+               w13(13),
+               w14(14),
+               w15(15)
+            }
+            MAX-ACCESS read-write
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio Station idle timeout"
+            ::= { orionWifiDot11radioIfConfigEntry 57 }
+
+             
+-- End Dot11radio interface config objects                                                                
+ 
+-- Start Dot11radio interface apply objects        
+--        orionWifiDot11radioIfApplyTable OBJECT-TYPE
+--            SYNTAX SEQUENCE OF OrionWifiDot11radioIfApplyEntry
+--            MAX-ACCESS not-accessible
+--            STATUS current
+--            DESCRIPTION
+--                "A table of wifi Dot11radio interface wlan Apply."
+--            ::= { orionWifiDot11radioIfApplyObjects 1 } 
+--            
+--         orionWifiDot11radioIfApplyEntry OBJECT-TYPE
+--            SYNTAX OrionWifiDot11radioIfApplyEntry
+--            MAX-ACCESS not-accessible
+--            STATUS current
+--            DESCRIPTION
+--                "wifi Dot11radio interface Apply entry."
+--            INDEX { orionWifiDot11radioIfApplyIfIndex }
+--            ::= { orionWifiDot11radioIfApplyTable 1 }    
+--            
+--         
+--        OrionWifiDot11radioIfApplyEntry ::=
+--            SEQUENCE { 
+--            	orionWifiDot11radioIfApplyIfIndex
+--            		Integer32,  
+--                orionWifiDot11radioIfApplyRowStatus           
+--                    RowStatus,  
+--                orionWifiDot11radioIfApplyVlanId
+--                    Integer32,  
+--                orionWifiDot11radioIfApplyIpAddress
+--                    IpAddress,
+--                orionWifiDot11radioIfApplyMaskAddress
+--                    IpAddress, 
+--                orionWifiDot11radioIfApplyStaDhcpEnable
+--                    OrionEableType,
+--                orionWifiDot11radioIfApplyStaNatEnable
+--                    OrionEableType
+--                }                                              
+--                   
+--         orionWifiDot11radioIfApplyIfIndex OBJECT-TYPE
+--            SYNTAX Integer32
+--            MAX-ACCESS not-accessible
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply index ."
+--            ::= { orionWifiDot11radioIfApplyEntry 1 } 
+--            
+--         orionWifiDot11radioIfApplyRowStatus OBJECT-TYPE
+--            SYNTAX RowStatus
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply/delete."
+--            ::= { orionWifiDot11radioIfApplyEntry 2 }
+--               
+--         orionWifiDot11radioIfApplyVlanId OBJECT-TYPE
+--            SYNTAX Integer32
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply vlan id."
+--            ::= { orionWifiDot11radioIfApplyEntry 3 }  
+--                   
+--         orionWifiDot11radioIfApplyIpAddress OBJECT-TYPE
+--            SYNTAX IpAddress
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply station ip address ."
+--            ::= { orionWifiDot11radioIfApplyEntry 4 } 
+--                                
+--         orionWifiDot11radioIfApplyMaskAddress OBJECT-TYPE
+--            SYNTAX IpAddress
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply station ip address mask ."
+--            ::= { orionWifiDot11radioIfApplyEntry 5 }
+--            
+--         orionWifiDot11radioIfApplyStaDhcpEnable OBJECT-TYPE
+--            SYNTAX OrionEableType
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply station dhcp enable ."
+--            ::= { orionWifiDot11radioIfApplyEntry 6 }
+--         
+--         orionWifiDot11radioIfApplyStaNatEnable OBJECT-TYPE
+--            SYNTAX OrionEableType
+--            MAX-ACCESS read-write
+--            STATUS current
+--            DESCRIPTION
+--                "The Dot11radio interface Apply station nat enable ."
+--            ::= { orionWifiDot11radioIfApplyEntry 7 }    
+-- End Dot11radio interface apply objects 
+
+-- Start Wlan associate objects            
+         orionWifiWlanAssociateTable OBJECT-TYPE
+            SYNTAX SEQUENCE OF OrionWifiWlanAssociateEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "A table of wifi wlan associate infromation."
+            ::= { orionWifiWlanAssociateObjects 1 }    
+            
+          orionWifiWlanAssociateEntry OBJECT-TYPE
+            SYNTAX OrionWifiWlanAssociateEntry
+            MAX-ACCESS not-accessible
+            STATUS current
+            DESCRIPTION
+                "wifi wlan associate infromation entry."
+            INDEX {orionWifiWlanAssociateWlanId ,orionWifiWlanAssociateStaMacAdress}
+            ::= { orionWifiWlanAssociateTable 1 } 
+                      
+          OrionWifiWlanAssociateEntry ::=
+            SEQUENCE { 
+            	orionWifiWlanAssociateWlanId
+            	    Integer32, 
+                orionWifiWlanAssociateStaMacAdress
+                    DisplayString, 
+                orionWifiWlanAssociateSsidName
+                    DisplayString,      
+                orionWifiWlanAssociateStaIpAdress
+                    IpAddress,
+                orionWifiWlanAssociateStaMaskAdress
+                    IpAddress,
+                orionWifiWlanAssociateStaSigalStrength
+                    Integer32,
+                orionWifiWlanAssociateStaConnectTime
+                    DisplayString,
+                orionWifiWlanAssociateStaConnectTimeLength
+                    DisplayString,
+                orionWifiWlanAssociateStaGate
+                    IpAddress,  
+                orionWifiWlanAssociateStaDns
+                    IpAddress
+                }   
+        
+        orionWifiWlanAssociateWlanId OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio wlan id ."
+            ::= { orionWifiWlanAssociateEntry 1 }  
+            
+        orionWifiWlanAssociateStaMacAdress OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio mac address ."
+            ::= { orionWifiWlanAssociateEntry 2 } 
+            
+        orionWifiWlanAssociateSsidName OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio ssid name ."
+            ::= { orionWifiWlanAssociateEntry 3 }
+            
+        orionWifiWlanAssociateStaIpAdress OBJECT-TYPE
+            SYNTAX IpAddress
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station ip ."
+            ::= { orionWifiWlanAssociateEntry 4 } 
+        
+        orionWifiWlanAssociateStaMaskAdress OBJECT-TYPE
+            SYNTAX IpAddress
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station mask address."
+            ::= { orionWifiWlanAssociateEntry 5 }
+    
+        orionWifiWlanAssociateStaSigalStrength OBJECT-TYPE
+            SYNTAX Integer32
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate signal strength ."
+            ::= { orionWifiWlanAssociateEntry 6 }  
+            
+        orionWifiWlanAssociateStaConnectTime OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station time ."
+            ::= { orionWifiWlanAssociateEntry 7 } 
+        
+        orionWifiWlanAssociateStaConnectTimeLength OBJECT-TYPE
+            SYNTAX DisplayString
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station time length ."
+            ::= { orionWifiWlanAssociateEntry 8 }  
+                    
+        orionWifiWlanAssociateStaGate OBJECT-TYPE
+            SYNTAX IpAddress
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station gate address ."
+            ::= { orionWifiWlanAssociateEntry 9 } 
+            
+        orionWifiWlanAssociateStaDns OBJECT-TYPE
+            SYNTAX IpAddress
+            MAX-ACCESS read-only
+            STATUS current
+            DESCRIPTION
+                "The Dot11radio associate station dns address ."
+            ::= { orionWifiWlanAssociateEntry 10 }       
+
+-- End Wlan associate objects         
+END
+-- End module
+

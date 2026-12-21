@@ -1,0 +1,98 @@
+-- *****************************************************************
+-- ORION-CAPWAP-MULTICAST-MIB.mib:  Orion CAPWAP MULTICAST MIB file
+--
+-- Oct 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-CAPWAP-MULTICAST-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        IpAddress
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionCapwapMulticastMIB MODULE-IDENTITY
+        LAST-UPDATED "200910220000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion Capwap Multicast mibs."
+        REVISION      "200910220000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 59}
+
+orionCapwapMulticastMIBObjects OBJECT IDENTIFIER ::= { orionCapwapMulticastMIB 1 }
+
+
+--capwap multicast mode
+orionCapwapMulticastWorkingMode OBJECT-TYPE
+        SYNTAX INTEGER {
+            unicast(1),    -- Working in capwap unicast(1),
+            multicast(2)    -- Working in capwap multicast(2)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "System Multicast working mode:
+             unicast(1):
+                Working in capwap unicast.
+             multicast(2):
+                Working in capwap multicast."
+        DEFVAL { unicast }
+        ::= { orionCapwapMulticastMIBObjects 1 }
+
+--show capwap multicast group address
+orionCapwapMulticastGroup OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "the address of capwap multicast"
+        ::= { orionCapwapMulticastMIBObjects 2 }
+
+orionCapwapMulticastMIBConformance OBJECT IDENTIFIER ::= { orionCapwapMulticastMIB 2 }
+orionCapwapMulticastMIBCompliances OBJECT IDENTIFIER ::= { orionCapwapMulticastMIBConformance 1 }
+orionCapwapMulticastMIBGroups      OBJECT IDENTIFIER ::= { orionCapwapMulticastMIBConformance 2 }
+
+
+-- compliance statements
+
+orionCapwapMulticastMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Capwap Multicast MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionCapwapMulticastMIBGroup
+                 }
+        ::= { orionCapwapMulticastMIBCompliances 1 }
+                
+-- units of conformance
+
+orionCapwapMulticastMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionCapwapMulticastWorkingMode,
+           orionCapwapMulticastGroup
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing CapwapMulticast configure ."
+        ::= { orionCapwapMulticastMIBGroups 1 }
+        
+END

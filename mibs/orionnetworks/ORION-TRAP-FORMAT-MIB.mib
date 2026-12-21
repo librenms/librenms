@@ -1,0 +1,189 @@
+-- *****************************************************************
+-- ORION-TRAP-FORMAT-MIB.mib:  Orion TRAP FORMAT MIB file
+--
+-- May 2011, Panshiyong
+--
+-- Copyright(c) 2011 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-TRAP-FORMAT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        TimeTicks,
+        Unsigned32,
+        IpAddress
+                FROM SNMPv2-SMI
+        Counter
+                FROM RFC1155-SMI
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionTrapFormatMIB MODULE-IDENTITY
+        LAST-UPDATED "201105110000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion trap-format mibs."
+        REVISION      "201105110000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 97 }
+
+
+orionTrapFormatMIBObjects OBJECT IDENTIFIER ::= { orionTrapFormatMIB 1 }
+
+
+--**********************************************************************
+-- orion Trap Format MIB info 
+--**********************************************************************
+orionTrapFormatTrapSerialNo OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..32))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Serial NO. of trap informations."
+    ::= { orionTrapFormatMIBObjects 1 }
+
+orionTrapFormatTrapLevel OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..32))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Original level of trap informations:
+         1 - critical,
+         2 - major,
+         3 - minor,
+         4 - normal,
+         5 - uncertain.
+        "
+    ::= { orionTrapFormatMIBObjects 2 }
+
+orionTrapFormatTrapType OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..32))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Original type of trap informations:
+         1 - Communication Trap,
+         2 - Environment Trap,
+         3 - Device Trap,
+         4 - Process Error Trap,
+         5 - Quality of Service Trap.
+        "
+    ::= { orionTrapFormatMIBObjects 3 }
+
+orionTrapFormatTrapReasonNo OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Reason NO. of trap informations."
+    ::= { orionTrapFormatMIBObjects 4 }
+
+orionTrapFormatTrapReasons OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..64))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Reasons of trap informations."
+    ::= { orionTrapFormatMIBObjects 5 }
+
+orionTrapFormatTrapStatus OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Status of trap informations:
+         1 - active,
+         0 - eliminate.
+        "
+    ::= { orionTrapFormatMIBObjects 6 }
+
+orionTrapFormatTrapTitle OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..64))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Title of trap informations."
+    ::= { orionTrapFormatMIBObjects 7 }
+
+orionTrapFormatTrapContent OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..64))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Content of trap informations."
+    ::= { orionTrapFormatMIBObjects 8 }
+
+orionTrapFormatTrapTime OBJECT-TYPE
+    SYNTAX Counter
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The time (in seconds) since the trap alarm occurred 
+         of the system was last re-initialized."
+    ::= { orionTrapFormatMIBObjects 9 }
+	
+orionTrapFormatTrapSlotInfo OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The slot info(1/2 or 2) of slot that send trap."
+    ::= { orionTrapFormatMIBObjects 10 }
+	
+
+--**********************************************************************
+-- about conformance info 
+--**********************************************************************
+orionTrapFormatMIBConformance OBJECT IDENTIFIER ::= { orionTrapFormatMIB 2 }
+orionTrapFormatMIBCompliances OBJECT IDENTIFIER ::= { orionTrapFormatMIBConformance 1 }
+orionTrapFormatMIBGroups      OBJECT IDENTIFIER ::= { orionTrapFormatMIBConformance 2 }
+
+-- compliance statements
+orionTrapFormatMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+         the Orion Trap Format MIB"
+    MODULE  
+    MANDATORY-GROUPS { 
+        orionTrapFormatMIBGroup
+    }
+    ::= { orionTrapFormatMIBCompliances 1 }
+                
+-- units of conformance
+orionTrapFormatMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionTrapFormatTrapSerialNo,
+            orionTrapFormatTrapLevel,
+            orionTrapFormatTrapType,
+            orionTrapFormatTrapReasonNo,
+            orionTrapFormatTrapReasons,
+            orionTrapFormatTrapStatus,
+            orionTrapFormatTrapTitle,
+            orionTrapFormatTrapContent,
+            orionTrapFormatTrapTime,
+			orionTrapFormatTrapSlotInfo
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing Capwap App configure."
+        ::= { orionTrapFormatMIBGroups 1 }
+        
+END
+

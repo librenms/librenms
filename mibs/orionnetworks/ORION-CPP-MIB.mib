@@ -1,0 +1,169 @@
+-- *****************************************************************
+-- ORION-CPP-MIB.mib:  Orion CPP MIB file
+--
+-- Dec 2014
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-CPP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32,
+        OBJECT-TYPE
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionCPPMIB MODULE-IDENTITY
+        LAST-UPDATED "201412192100Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion cpp mibs."
+        REVISION      "201412192100Z"
+        DESCRIPTION
+                "Add a table about cpp."
+        REVISION      "201412192100Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 132 }
+
+orionCPPMIBObjects OBJECT IDENTIFIER ::= { orionCPPMIB 1 }
+
+orionCPPTable OBJECT-TYPE
+        SYNTAX 			SEQUENCE OF OrionCPPEntry
+        MAX-ACCESS 	not-accessible
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPMIBObjects 1 }
+
+orionCPPEntry OBJECT-TYPE
+        SYNTAX 			OrionCPPEntry
+        MAX-ACCESS 	not-accessible
+        STATUS 			current
+        DESCRIPTION
+            " "
+        INDEX { cppIndex }
+        ::= { orionCPPTable 1 }
+
+OrionCPPEntry ::=
+        SEQUENCE {
+            cppIndex			Integer32,
+            cppDeviceId			Integer32,
+            cppSlotId			Integer32,
+            cppCardIndex		DisplayString,
+            cppPacketType		DisplayString,
+            cppTrafficClass		Integer32,
+            cppBandwidth		Integer32,
+            cppRate			Integer32,
+            cppDrop			Integer32,
+            cppTotal			Integer32,
+            cppTotalDrop		Integer32
+        }
+cppIndex OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 1 }
+
+cppDeviceId OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 2 }
+
+cppSlotId OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 3 }
+
+cppCardIndex OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 4 }
+
+cppPacketType OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 5 }
+
+cppTrafficClass OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 6 }
+
+cppBandwidth OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 7 }
+
+cppRate OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 8 }
+
+cppDrop OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 9 }
+
+cppTotal OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 10 }
+
+cppTotalDrop OBJECT-TYPE
+        SYNTAX 			Integer32 (1..2147483647)
+        MAX-ACCESS 	read-only
+        STATUS 			current
+        DESCRIPTION
+            " "
+        ::= { orionCPPEntry 11 }
+
+END

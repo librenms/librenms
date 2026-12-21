@@ -1,0 +1,757 @@
+-- *****************************************************************
+-- ORION-SMP-MIB.mib:  Orion SMP MIB file
+--
+-- Sept 2004, Chenxin
+--
+-- Copyright (c) 2004 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-SMP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Unsigned32,
+        Integer32,
+        Gauge32,
+        IpAddress
+                FROM SNMPv2-SMI
+        RowStatus,
+        DisplayString,
+        MacAddress,
+        TruthValue
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex,
+        ConfigStatus
+                FROM ORION-TC
+        orionMgmt
+                FROM ORION-SMI
+        Community
+        	FROM ORION-SNMP-AGENT-MIB
+        VlanId
+                FROM Q-BRIDGE-MIB        				
+	InetAddressType,
+	InetAddress
+		FROM INET-ADDRESS-MIB;
+
+orionSMPMIB MODULE-IDENTITY
+        LAST-UPDATED "200409090000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines the MIB security case requires. At present, this MIB could only be accessed by 
+                the specified SMP Server." 
+        REVISION      "200409090000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 39}
+
+orionSMPMIBObjects OBJECT IDENTIFIER ::= { orionSMPMIB 1 }
+
+--
+--  user management
+--
+
+orionSMPServer OBJECT-TYPE
+		SYNTAX IpAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "IP addresses for the SMP Server."  
+    ::= { orionSMPMIBObjects 1 }
+    
+orionSMPServerKey OBJECT-TYPE
+		SYNTAX Community
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Keys for the SMP Server." 
+    ::= { orionSMPMIBObjects 2 }    
+    
+orionSMPEventSendSlice OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "The minimum interval of sending SU security event. The variable value must be less 
+             than the one defined by orionSMPHICheckInterval."
+    ::= { orionSMPMIBObjects 3 }    
+    
+orionSMPPolicyDelete OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+            "This variable value:
+             0: No action is required; other values:Delete all policy information."
+    ::= { orionSMPMIBObjects 4 }  
+        
+orionSMPPolicyChecksum OBJECT-TYPE
+    SYNTAX OCTET STRING(SIZE(16))
+    MAX-ACCESS read-only
+    STATUS      current    
+    DESCRIPTION
+            "The checksum information set on the current SMP policy table."  
+    ::= { orionSMPMIBObjects 5 }     
+
+orionSMPPolicyTimeout OBJECT-TYPE
+    SYNTAX     Unsigned32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+            "Timeout time of SMP policy."  
+    ::= { orionSMPMIBObjects 6 }    
+    
+orionSMPPolicyGroupTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionSMPPolicyGroupEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "Security policy group."  
+    ::= { orionSMPMIBObjects 9}
+
+orionSMPPolicyGroupEntry OBJECT-TYPE
+        SYNTAX  OrionSMPPolicyGroupEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "SMP policy group." 
+        INDEX   {orionSMPPolicyGroupIndex}
+    ::= { orionSMPPolicyGroupTable 1 }
+ 
+    OrionSMPPolicyGroupEntry ::=
+        SEQUENCE {
+                orionSMPPolicyGroupIndex
+                       Unsigned32,        
+                orionSMPPolicyGroupCount
+                       Unsigned32,
+                orionSMPPolicyGroupChecksum
+                       OCTET STRING(SIZE(16)),           
+                orionSMPPolicyGroupStatus
+                       RowStatus
+      }
+
+orionSMPPolicyGroupIndex OBJECT-TYPE
+        SYNTAX  Unsigned32
+        MAX-ACCESS  read-only
+        STATUS  current
+        DESCRIPTION
+              "Policy group index."
+    ::= { orionSMPPolicyGroupEntry 1 }
+
+orionSMPPolicyGroupCount OBJECT-TYPE
+        SYNTAX       Unsigned32
+        MAX-ACCESS   read-create
+        STATUS       current
+        DESCRIPTION
+            "Policy count in the policy group." 
+    ::= { orionSMPPolicyGroupEntry 2 }
+    
+orionSMPPolicyGroupChecksum OBJECT-TYPE
+        SYNTAX OCTET STRING(SIZE(16))
+        MAX-ACCESS   read-create
+        STATUS       current
+        DESCRIPTION
+            "The sole identification in the policy group."  
+    ::= { orionSMPPolicyGroupEntry 3 }
+
+orionSMPPolicyGroupStatus OBJECT-TYPE
+        SYNTAX       RowStatus
+        MAX-ACCESS   read-create
+        STATUS       current
+        DESCRIPTION
+            "The status of this conceptual row."
+    ::= { orionSMPPolicyGroupEntry 4 }
+    
+orionSMPPolicyTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionSMPPolicyEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "Security policy table." 
+    ::= { orionSMPMIBObjects 8}
+
+orionSMPPolicyEntry OBJECT-TYPE
+        SYNTAX  OrionSMPPolicyEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "SMP policy table."  
+        INDEX   {orionSMPGroupIndex,orionSMPPolicyIndex}
+    ::= { orionSMPPolicyTable 1 }
+
+    OrionSMPPolicyEntry ::=
+        SEQUENCE {
+                orionSMPGroupIndex
+                       Unsigned32,
+                orionSMPPolicyIndex
+                       Unsigned32,        
+                orionSMPPolicyStatus
+                       ConfigStatus,
+                orionSMPPolicyNumber
+                       Unsigned32,
+                orionSMPPolicyInstallPort
+                       IfIndex,           
+                orionSMPPolicyType
+                       INTEGER,  
+                orionSMPPolicyContent
+                       OCTET STRING,
+                orionSMPPolicyMask
+                       OCTET STRING,
+                orionSMPPolicyName
+                       DisplayString
+      }
+
+orionSMPGroupIndex OBJECT-TYPE
+        SYNTAX  Unsigned32
+        MAX-ACCESS  read-only
+        STATUS  current
+        DESCRIPTION
+              "The index of the policy group which the current policy is in." 
+    ::= { orionSMPPolicyEntry 1 }
+
+orionSMPPolicyIndex OBJECT-TYPE
+        SYNTAX  Unsigned32
+        MAX-ACCESS  read-only
+        STATUS  current
+        DESCRIPTION
+              "The policy index." 
+    ::= { orionSMPPolicyEntry 2 }
+
+orionSMPPolicyStatus OBJECT-TYPE
+        SYNTAX       ConfigStatus
+        MAX-ACCESS   read-write
+        STATUS       current
+        DESCRIPTION
+            "Entry state fields. For the detailed information, pls refer to ORION-TC.mib."
+    ::= { orionSMPPolicyEntry 3 }
+  
+orionSMPPolicyNumber OBJECT-TYPE
+        SYNTAX  Unsigned32
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "The policy sequence number."  
+    ::= { orionSMPPolicyEntry 4 }
+    
+orionSMPPolicyInstallPort OBJECT-TYPE
+        SYNTAX  IfIndex
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "The index of port installed the policy." 
+    ::= { orionSMPPolicyEntry 5 }
+    
+orionSMPPolicyType OBJECT-TYPE
+        SYNTAX INTEGER{
+        	hi-isolate(1),
+        	isolate(2),
+        	blocked(3),
+        	addrBind(4)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The action of policy template. Hi-isolate application failure can be detected by HI only.
+            isolate: isolation action; blocked: blocking action; addrBind: address-binding action. "
+        ::= { orionSMPPolicyEntry 6 }
+        
+orionSMPPolicyContent OBJECT-TYPE
+        SYNTAX OCTET STRING(SIZE(80))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Content(80 bytes) of policy template."  
+        ::= { orionSMPPolicyEntry 7 }
+        
+orionSMPPolicyMask OBJECT-TYPE
+        SYNTAX OCTET STRING(SIZE(80))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Mask information(80 bytes) of policy template." 
+        ::= { orionSMPPolicyEntry 8 }    
+        
+orionSMPPolicyName OBJECT-TYPE
+        SYNTAX       DisplayString(SIZE (0..32))
+        MAX-ACCESS   read-write
+        STATUS       current
+        DESCRIPTION
+            "Policy name fields."  
+    ::= { orionSMPPolicyEntry 9 }
+    
+orionSMPFrameRelayTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionSMPFrameRelayEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "SMP message forward table." 
+    ::= { orionSMPMIBObjects 7}
+
+orionSMPFrameRelayEntry OBJECT-TYPE
+        SYNTAX  OrionSMPFrameRelayEntry
+        MAX-ACCESS  not-accessible
+        STATUS  current
+        DESCRIPTION
+              "SMP message forward table."  
+        INDEX   {orionSMPFrameRelayIndex}
+    ::= { orionSMPFrameRelayTable 1 }
+
+    OrionSMPFrameRelayEntry ::=
+        SEQUENCE {
+                orionSMPFrameRelayIndex
+                       Unsigned32,        
+                orionSMPFrameRelayContent
+                       OCTET STRING,
+                orionSMPFrameRelayLength
+                       Unsigned32,           
+                orionSMPFrameRelayDestPort
+                		   IfIndex,
+                orionSMPFrameRelayDestVlan
+                		   VlanId                                       		   
+      }
+
+orionSMPFrameRelayIndex OBJECT-TYPE
+        SYNTAX  Unsigned32
+        MAX-ACCESS  read-only
+        STATUS  current
+        DESCRIPTION
+              "SMP message forward table index."   
+    ::= { orionSMPFrameRelayEntry 1 }
+    
+orionSMPFrameRelayContent OBJECT-TYPE
+        SYNTAX OCTET STRING(SIZE(0..1024))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "SMP message content with maximal 1024 bytes." 
+    ::= { orionSMPFrameRelayEntry 2 }
+    
+orionSMPFrameRelayLength OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+            "SMP message length."  
+    ::= { orionSMPFrameRelayEntry 3 } 
+
+orionSMPFrameRelayDestPort OBJECT-TYPE
+        SYNTAX  IfIndex
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "The index of destination port SMP messages are sent to." 
+    ::= { orionSMPFrameRelayEntry 4 }
+    
+orionSMPFrameRelayDestVlan OBJECT-TYPE
+        SYNTAX  VlanId
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "The VLAN ID of destination port SMP messages are sent to." 
+    ::= { orionSMPFrameRelayEntry 5 }    
+
+
+-- EG log
+orionEGMIBObjects OBJECT IDENTIFIER ::= { orionSMPMIB 2 }
+
+-- authenticated user info   
+orionEGUserTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionEGUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains generic information about every user that is authenticated."
+    ::= { orionEGMIBObjects 1 }
+
+orionEGUserEntry OBJECT-TYPE
+    SYNTAX  OrionEGUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of authenticated user table."
+    INDEX   { orionEGUserIpAddrType,orionEGUserIpAddr }
+    ::= { orionEGUserTable 1 }
+
+OrionEGUserEntry ::=
+    SEQUENCE {
+	orionEGUserIpAddrType	InetAddressType,
+	orionEGUserIpAddr	InetAddress,
+	orionEGUserId		OCTET STRING,
+	orionEGUserName	OCTET STRING,
+	orionEGUserGroupName	OCTET STRING,
+	orionEGUserMac		MacAddress,
+	orionEGNasIp		InetAddress,
+	orionEGNasPort		Gauge32,
+	orionEGGatewayIp	InetAddress,
+	orionEGVlanId		Gauge32,
+	orionEGLoginTime	OCTET STRING,
+	orionEGLogoutTime	OCTET STRING,
+	orionEGMessageType	Gauge32,
+	orionEGUserStatus	RowStatus
+    }
+
+orionEGUserIpAddrType OBJECT-TYPE
+    SYNTAX  InetAddressType
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The IP address type of the user."
+    ::= { orionEGUserEntry 1 }
+
+orionEGUserIpAddr OBJECT-TYPE
+    SYNTAX  InetAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The IP address of the user."
+    ::= { orionEGUserEntry 2 }
+
+orionEGUserId OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE(0..256))
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The Id of User."
+    ::= { orionEGUserEntry 3 }
+
+orionEGUserName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE(0..256))
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The Truename of User."
+    ::= { orionEGUserEntry 4 }
+
+orionEGUserGroupName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE(0..256))
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The group name of User."
+    ::= { orionEGUserEntry 5 }
+       
+orionEGUserMac OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The MAC Address of User."
+    ::= { orionEGUserEntry 6 }
+       
+orionEGNasIp OBJECT-TYPE
+    SYNTAX  InetAddress
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The Ip Address of 1x Nas."
+    ::= { orionEGUserEntry 7 }
+       
+orionEGNasPort OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The user port of 1x Nas."
+    ::= { orionEGUserEntry 8 }
+       
+orionEGGatewayIp OBJECT-TYPE
+    SYNTAX  InetAddress
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The ip address of gateway."
+    ::= { orionEGUserEntry 9 }
+       
+orionEGVlanId OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The vlan id of user."
+    ::= { orionEGUserEntry 10 }
+       
+orionEGLoginTime OBJECT-TYPE
+    SYNTAX  OCTET STRING
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The login time of user. for example: 2010-07-12 12:35:56"
+    ::= { orionEGUserEntry 11 }
+       
+orionEGLogoutTime OBJECT-TYPE
+    SYNTAX  OCTET STRING
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The logout time of user. for example: 2010-07-12 12:35:56"
+    ::= { orionEGUserEntry 12 }
+
+orionEGMessageType OBJECT-TYPE
+    SYNTAX Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The online(1)/offline(2) message type of the user."
+   ::= { orionEGUserEntry 13 }        
+
+orionEGUserStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+   ::= { orionEGUserEntry 14 }        
+
+orionEGUserDelete OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS      current    
+    DESCRIPTION
+            "This variable value:
+             0: No action is required; other values:Delete all orionEGUser information."
+    ::= { orionEGMIBObjects 2 }  
+        
+
+-- As the given port in SMP Server, this node will not be present in MIB. 
+  orionSMPTraps      OBJECT IDENTIFIER ::= { orionSMPMIB 65535}
+        
+  orionSMPSwitchIP OBJECT-TYPE
+          SYNTAX IpAddress
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "IP addresses for the switch sending the Trap." 
+          ::= { orionSMPTraps 1 }          
+        
+  orionSMPSwitchInterfaceID OBJECT-TYPE
+          SYNTAX IfIndex
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The interface receiving the messages to be forwarded." 
+          ::= { orionSMPTraps 2 }    
+  
+  orionSMPSwitchInterfaceVLANID OBJECT-TYPE
+          SYNTAX VlanId
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The VLAN ID of the switch interface receiving the messages to be forwarded."
+          ::= { orionSMPTraps 3 }  
+
+  orionSMPFrameContentLength OBJECT-TYPE
+          SYNTAX Unsigned32
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The encapsulated message length, which can not exceed 1024." 
+          ::= { orionSMPTraps 4 }      
+        
+  orionSMPFrameContent OBJECT-TYPE
+          SYNTAX OCTET STRING(SIZE(0..1024))
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The encapsulated message whose length can not exceed 1024." 
+          ::= { orionSMPTraps 5 }      
+        
+  orionSMPFrameRelayTrap NOTIFICATION-TYPE
+      OBJECTS  {orionSMPSwitchIP,orionSMPSwitchInterfaceID,orionSMPSwitchInterfaceVLANID,
+      			  orionSMPFrameContentLength,orionSMPFrameContent}
+      STATUS  current
+      DESCRIPTION
+              "Trap message includes: IP address for the specified received message, 
+               port receiving the message, message length and message content." 
+      ::= { orionSMPTraps 6 }
+
+
+  orionSMPArpAttackSubnetIP OBJECT-TYPE
+          SYNTAX OCTET STRING(SIZE(0..40))
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "IP addresses for all subnets of SVI where the attack source locates." 
+          ::= { orionSMPTraps 7 }          
+        
+  orionSMPArpAttackSubnetIPNum OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "Subnet IP address number." 
+          ::= { orionSMPTraps 8 }          
+
+  orionSMPArpAttackInterfaceSlot OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The slot number for the device connecting the attack source." 
+          ::= { orionSMPTraps 9 }    
+  
+  orionSMPArpAttackInterfacePort OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The interface number for the device connecting the attack source." 
+          ::= { orionSMPTraps 10}  
+
+  orionSMPArpAttackInterfaceVlanID OBJECT-TYPE
+          SYNTAX VlanId
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The VLAN ID of VLAN where the attack source locates."
+          ::= { orionSMPTraps 11 }      
+        
+  orionSMPArpAttackFrameContent OBJECT-TYPE
+          SYNTAX OCTET STRING(SIZE(0..64))
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The ARP messages sent from the attack source." 
+          ::= { orionSMPTraps 12 }      
+
+  orionSMPArpAttackStatus OBJECT-TYPE
+          SYNTAX TruthValue
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "Show whether the device is attacked by the attack source or not.
+             true: attack occurred; false: attack has been removed." 
+          ::= { orionSMPTraps 13 }
+
+  orionSMPArpAttackCriticalStatus OBJECT-TYPE
+          SYNTAX INTEGER{
+             critical(1),          -- Slight ARP attack, infulencing normal operation of the network 
+                                   -- and advertising the SMP Server. 
+             emergencies(2)        -- Severe ARP attack, leading to network crash. System blocks this 
+                                   -- attack automatically and advertise the SMP Server. 
+          }
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The severity level of device attack by attack source: 
+             critical(1),          -- Slight ARP attack, infulencing normal operation of the network
+                                      and advertising the SMP Server. 
+             emergencies(2)        -- Severe ARP attack, leading to network crash. System blocks this
+                                      attack automatically and advertise the SMP Server. "
+          ::= { orionSMPTraps 14 }
+
+  orionSMPArpAttackMac OBJECT-TYPE
+          SYNTAX MacAddress
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "MAC address for the device connecting the attack source." 
+          ::= { orionSMPTraps 15 }      
+
+  orionSMPArpAttackInterfaceIndex OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS accessible-for-notify
+          STATUS current
+          DESCRIPTION
+            "The interface index for the device connecting the attack source." 
+          ::= { orionSMPTraps 16 }      
+        
+  orionSMPArpAttackTrap NOTIFICATION-TYPE
+      OBJECTS  {orionSMPArpAttackSubnetIP, orionSMPArpAttackSubnetIPNum, orionSMPArpAttackInterfaceSlot,
+               orionSMPArpAttackInterfacePort, orionSMPArpAttackInterfaceVlanID, orionSMPArpAttackFrameContent,
+               orionSMPArpAttackStatus, orionSMPArpAttackCriticalStatus, orionSMPArpAttackMac, 
+               orionSMPArpAttackInterfaceIndex}
+      STATUS  current
+      DESCRIPTION
+              "Trap message includes: 
+                  IP addresses for all subnets of SVI where the attack source locates,
+                  Subnet IP address number,
+                  Slot number the attack source attacks,
+                  Port number the attack source attacks,
+                  VLAN ID of the VLAN the attack source belongs to,
+                  ARP message(64 bytes),
+                  Advertisement of attack occurrance and removal,
+                  MAC address for the device connecting the attack source,
+                  Interface index for the device connecting the attack source."
+      ::= { orionSMPTraps 17 }        
+
+orionSMPMIBConformance OBJECT IDENTIFIER ::= { orionSMPMIB 3 }
+orionSMPMIBCompliances OBJECT IDENTIFIER ::= { orionSMPMIBConformance 1 }
+orionSMPMIBGroups      OBJECT IDENTIFIER ::= { orionSMPMIBConformance 2 }
+
+-- compliance statements
+orionDeviceMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion SMP MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionSMPServerMibGroup,
+                                   orionSMPClientMibGroup,
+                                   orionSMPPolicyMibGroup,
+                                   orionSMPFrameRelayMibGroup}
+        ::= { orionSMPMIBCompliances 1 }
+        
+orionSMPServerMibGroup    OBJECT-GROUP
+    OBJECTS {
+    					orionSMPServer,
+    					orionSMPServerKey
+            }
+    STATUS  current
+    DESCRIPTION
+            "Collection of SMP Server information." 
+    ::= { orionSMPMIBGroups 1 }
+    
+orionSMPClientMibGroup    OBJECT-GROUP
+    OBJECTS {
+    					orionSMPEventSendSlice
+            }
+    STATUS  current
+    DESCRIPTION
+            "Collection of restricted information of SMP Client management." 
+    ::= { orionSMPMIBGroups 2 }    
+    
+orionSMPPolicyMibGroup    OBJECT-GROUP
+    OBJECTS {
+    					orionSMPPolicyDelete,
+    					orionSMPPolicyChecksum,
+              orionSMPPolicyIndex,
+              orionSMPPolicyStatus,
+              orionSMPPolicyInstallPort,
+              orionSMPPolicyType,
+              orionSMPPolicyContent,
+              orionSMPPolicyMask,
+              orionSMPPolicyName
+            }
+    STATUS  current
+    DESCRIPTION
+            "Policy information collection." 
+    ::= { orionSMPMIBGroups 3 }       
+    
+orionSMPFrameRelayMibGroup    OBJECT-GROUP
+    OBJECTS {
+              orionSMPFrameRelayIndex,
+              orionSMPFrameRelayContent,
+              orionSMPFrameRelayLength,
+              orionSMPFrameRelayDestPort,
+              orionSMPFrameRelayDestVlan
+            }
+    STATUS  current
+    DESCRIPTION
+            "Information collection of message forward table." 
+    ::= { orionSMPMIBGroups 4 }         
+
+
+END

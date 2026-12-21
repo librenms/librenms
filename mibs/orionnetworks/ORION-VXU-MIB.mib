@@ -1,0 +1,409 @@
+-- *******************************************************************
+-- ORION-VXU-MIB.mib: Orion VXU MIB file
+-- Aug 2013, hedong, liuxi
+--
+-- Copyright (c) 2013 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+--
+ORION-VXU-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        OBJECT-TYPE,
+        MODULE-IDENTITY,
+        IpAddress,
+        NOTIFICATION-TYPE
+                FROM SNMPv2-SMI
+        Gauge
+                FROM RFC1155-SMI
+        MacAddress,
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        NOTIFICATION-GROUP,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVxuMIB MODULE-IDENTITY
+        LAST-UPDATED "201309040001Z"
+        ORGANIZATION "$Company$"
+        CONTACT-INFO
+            " 
+        Tel: $Telephone$
+
+        E-mail: $E-mail$"
+        DESCRIPTION
+            "This module defines VXU management mibs."
+        REVISION "201308060000Z"
+        DESCRIPTION
+            "Initial version of this MIB module."
+    ::= { orionMgmt 126 }
+
+--********************************************************************
+--                                                                  **
+--                         VXU objects root                         **
+--                                                                  **
+--********************************************************************
+orionVxuMIBObjects OBJECT IDENTIFIER ::= { orionVxuMIB 1 }
+
+--***************** the VXU device nodes *********************
+orionVxuDeviceInfo OBJECT IDENTIFIER ::= { orionVxuMIBObjects 1 }
+
+orionVxuDeviceTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF  OrionVxuDeviceEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current         
+        DESCRIPTION     
+            "The whole device information in VXU system"
+    ::= { orionVxuDeviceInfo 1 }
+
+orionVxuDeviceEntry OBJECT-TYPE
+        SYNTAX      OrionVxuDeviceEntry 
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The device information entry"
+        INDEX       { orionVxuDeviceID }
+    ::= { orionVxuDeviceTable 1 }
+
+OrionVxuDeviceEntry ::=
+        SEQUENCE {
+            orionVxuDeviceID           INTEGER,   
+            orionVxuDeviceMac          MacAddress,
+            orionVxuDeviceDescr        DisplayString,
+            orionVxuDeviceRole         INTEGER
+        }
+
+orionVxuDeviceID OBJECT-TYPE
+        SYNTAX      INTEGER 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system member device identifier"
+    ::= { orionVxuDeviceEntry 1 }
+
+orionVxuDeviceMac OBJECT-TYPE
+        SYNTAX      MacAddress 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system member device mac address"
+    ::= { orionVxuDeviceEntry 2 }
+
+orionVxuDeviceDescr OBJECT-TYPE
+        SYNTAX      DisplayString 
+        MAX-ACCESS  read-write
+        STATUS      current
+        DESCRIPTION
+            "The VXU system member device description information"
+    ::= { orionVxuDeviceEntry 3 }
+
+orionVxuDeviceRole OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        master(1),
+                        slaver(2)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system member device role information"
+    ::= { orionVxuDeviceEntry 4 }
+
+--***************** the VXU VXL nodes *********************
+orionVxuVxl OBJECT IDENTIFIER ::= { orionVxuMIBObjects 2 }
+    
+orionVxuVxlTable OBJECT-TYPE 
+        SYNTAX SEQUENCE OF  OrionVxuVxlEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current
+        DESCRIPTION
+            "The VXU VXL AP table"
+    ::= { orionVxuVxl 1 }
+
+orionVxuVxlEntry OBJECT-TYPE
+        SYNTAX      OrionVxuVxlEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The VXU VXL AP entry"
+        INDEX       { orionVxuChildDeviceID } 
+    ::= { orionVxuVxlTable 1 }
+
+OrionVxuVxlEntry ::=
+        SEQUENCE {   
+            orionVxuChildDeviceID          INTEGER,     
+            orionVxuFatherDeviceID         INTEGER,
+            orionVxuFatherVxlIndex         INTEGER,
+            orionVxuVxlMode                INTEGER
+        }  
+        
+orionVxuChildDeviceID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The child node device identifier"
+    ::= { orionVxuVxlEntry 1 }
+
+orionVxuFatherDeviceID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The identifier of the father node of the child node"
+    ::= { orionVxuVxlEntry 2 }
+    
+orionVxuFatherVxlIndex OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU VXL AP index of the father node"
+    ::= { orionVxuVxlEntry 3 }        
+    
+orionVxuVxlMode OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        static(1),
+                        dynamic(2)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The working mode of VXL AP"
+    ::= { orionVxuVxlEntry 4 }    
+
+orionVxuVxlPortTable OBJECT-TYPE 
+        SYNTAX SEQUENCE OF  OrionVxuVxlPortEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current
+        DESCRIPTION
+            "The VXU VXL port members table"
+    ::= { orionVxuVxl 2 }
+
+orionVxuVxlPortEntry OBJECT-TYPE
+        SYNTAX      OrionVxuVxlPortEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The VXU VXL port members entry"
+        INDEX       { orionVxuVxlDeviceID, orionVxuVxlIndex, orionVxuVxlPortIndex } 
+    ::= { orionVxuVxlPortTable 1 }
+
+OrionVxuVxlPortEntry ::=
+        SEQUENCE {
+        	orionVxuVxlDeviceID         INTEGER,
+        	orionVxuVxlIndex            INTEGER,
+        	orionVxuVxlPortIndex        INTEGER,
+        	orionVxuVxlPortMode         INTEGER,
+        	orionVxuVxlPortDeviceID     INTEGER,
+        	orionVxuVxlPortSlotID       INTEGER,
+        	orionVxuVxlPortID     	     INTEGER,
+        	orionVxuVxlPortPeerDeviceID INTEGER,
+        	orionVxuVxlPortPeerSlotID   INTEGER,
+        	orionVxuVxlPortPeerID       INTEGER
+        }
+
+orionVxuVxlDeviceID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU Device id"
+    ::= { orionVxuVxlPortEntry 1 }
+    
+orionVxuVxlIndex OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXL AP id"
+    ::= { orionVxuVxlPortEntry 2 }
+    
+orionVxuVxlPortIndex OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXL Port id"
+    ::= { orionVxuVxlPortEntry 3 } 
+    
+orionVxuVxlPortMode OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        static(1),
+                        dynamic(2)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXL Port mode"
+    ::= { orionVxuVxlPortEntry 4 }       
+
+orionVxuVxlPortDeviceID OBJECT-TYPE
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The device id of local VXL Port"
+    ::= { orionVxuVxlPortEntry 5 }   
+
+orionVxuVxlPortSlotID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The slot id of local VXL Port"
+    ::= { orionVxuVxlPortEntry 6 }
+
+orionVxuVxlPortID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The port id of local VXL Port"
+    ::= { orionVxuVxlPortEntry 7 }
+
+orionVxuVxlPortPeerDeviceID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The device id of peer VXL Port"
+    ::= { orionVxuVxlPortEntry 8 }
+
+orionVxuVxlPortPeerSlotID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The slot id of peer VXL Port"
+    ::= { orionVxuVxlPortEntry 9 }
+    
+orionVxuVxlPortPeerID OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The port id of peer VXL Port"
+    ::= { orionVxuVxlPortEntry 10 }
+
+--***************** the VXU Location nodes *********************
+orionVxuLocation OBJECT IDENTIFIER ::= { orionVxuMIBObjects 3 }
+
+orionVxuLocationTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF  OrionVxuLocationEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current         
+        DESCRIPTION     
+            "Locate device in VXU system"
+    ::= { orionVxuLocation 1 }
+
+orionVxuLocationEntry OBJECT-TYPE
+        SYNTAX      OrionVxuLocationEntry 
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The device information entry"
+        INDEX       { orionVxuLocationDeviceID, orionVxuLocationSlotID }
+    ::= { orionVxuLocationTable 1 }
+
+OrionVxuLocationEntry ::=
+        SEQUENCE {
+            orionVxuLocationDeviceID      INTEGER,   
+            orionVxuLocationSlotID        INTEGER,
+            orionVxuLocationSet           INTEGER
+        }
+
+orionVxuLocationDeviceID OBJECT-TYPE
+        SYNTAX      INTEGER 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system member device identifier"
+    ::= { orionVxuLocationEntry 1 }
+    
+orionVxuLocationSlotID OBJECT-TYPE
+        SYNTAX      INTEGER 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system slot identifier"
+    ::= { orionVxuLocationEntry 2 }
+    
+orionVxuLocationSet OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        light(1)
+                    } 
+        MAX-ACCESS  read-write
+        STATUS      current
+        DESCRIPTION
+            "Light the LED of object device"
+    ::= { orionVxuLocationEntry 3 }
+
+--******************* the VXU Version nodes *********************
+orionVxuVersion OBJECT-TYPE
+        SYNTAX      DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VXU system version"
+    ::= { orionVxuMIBObjects 4 }
+
+--********************************************************************
+--                                                                  **
+--                          traps nodes                             **
+--                                                                  **
+--********************************************************************
+orionVxuMIBTraps OBJECT IDENTIFIER ::= { orionVxuMIB 2 }
+orionVxuTrapsNtfObjects OBJECT IDENTIFIER ::= { orionVxuMIBTraps 1 } 
+
+orionVxuDeviceState OBJECT-TYPE    
+        SYNTAX      INTEGER {
+                        online(1),
+                        offline(2)
+                    }
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "The description of device state change"
+    ::= { orionVxuTrapsNtfObjects 1 }
+    
+orionVxuVxlState OBJECT-TYPE    
+        SYNTAX      INTEGER {
+                        vxl(1),
+                        normal(2)
+                    }
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "The description of VXL port state change"
+    ::= { orionVxuTrapsNtfObjects 2 }    
+
+orionVxuTrapsNotifications OBJECT IDENTIFIER ::= { orionVxuMIBTraps 2 }
+    
+orionVxuNotifyDeviceChange NOTIFICATION-TYPE
+        OBJECTS     {
+                        orionVxuLocationDeviceID,
+                        orionVxuLocationSlotID,
+                        orionVxuDeviceState
+                    }
+        STATUS      current
+        DESCRIPTION
+            "This notification is send by VXU master when device plugin or remove"
+    ::= { orionVxuTrapsNotifications 1 }
+
+orionVxuNotifyVxlChange NOTIFICATION-TYPE
+        OBJECTS     {
+                        orionVxuVxlPortDeviceID,
+                        orionVxuVxlPortSlotID,
+                        orionVxuVxlPortID,
+                        orionVxuVxlState
+                    }
+        STATUS      current
+        DESCRIPTION
+            "This notification is send by VXU master when VXL Port change"
+    ::= { orionVxuTrapsNotifications 2 }       
+
+END
+

@@ -1,0 +1,1456 @@
+-- *****************************************************************
+-- ORION-AUTH-GATEWAY-MIB.mib:  Orion Auth-Gateway MIB file
+--
+-- April 2009, Chenfg
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-AUTH-GATEWAY-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    NOTIFICATION-TYPE,
+    IpAddress,
+    Unsigned32,
+    TimeTicks,
+    Gauge32
+            FROM SNMPv2-SMI
+    RowStatus,
+    MacAddress,
+    DisplayString
+            FROM SNMPv2-TC
+    IfIndex
+            FROM ORION-TC
+    InetAddressType,
+    InetAddress
+            FROM INET-ADDRESS-MIB
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP,
+    NOTIFICATION-GROUP
+            FROM SNMPv2-CONF
+    orionMgmt
+            FROM ORION-SMI;
+
+orionWebAuthMIB MODULE-IDENTITY
+    LAST-UPDATED "201003080000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+            " 
+            Tel: +7 (343) 379-98-38 
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "This module defines orion authGateway mibs."
+    REVISION      "201003080000Z"
+    DESCRIPTION
+            "Added orionWebAuthUserExtTable."
+    REVISION      "201002220000Z"
+    DESCRIPTION
+            "Add some objects for Application Security Zone Solutions 
+             by Wujj."
+    REVISION      "200904160000Z"
+    DESCRIPTION
+            "Initial version of this MIB module."
+    ::= { orionMgmt 40}
+
+orionWebAuthMIBObjects OBJECT IDENTIFIER ::= { orionWebAuthMIB 1 }
+
+
+-- Web authentication gateway user table
+  
+orionWebAuthUserTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionWebAuthUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains generic information about every user 
+            that is authenticated by web authentication gateway."
+    ::= { orionWebAuthMIBObjects 1 }
+
+orionWebAuthUserEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication gateway table."
+    INDEX   { authUserIpAddr }
+    ::= { orionWebAuthUserTable 1 }
+
+OrionWebAuthUserEntry ::=
+    SEQUENCE {
+        authUserIpAddr                   IpAddress,
+        authUserOnlineFlag               Gauge32,
+        authUserTimeLimit                Gauge32,
+        authUserTimeUsed                 Gauge32,
+        authUserStatus                   RowStatus,
+        authUserRoleName                 OCTET STRING,
+        authUserSecZoneName              OCTET STRING,
+        authUserSecZonePermissionType    Gauge32,
+        authUserSecZonePermissionList    OCTET STRING,
+        authUserOtherPermissionType      Gauge32,
+        authUserTerminateCause	         Gauge32
+    }
+
+authUserIpAddr OBJECT-TYPE
+    SYNTAX  IpAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The IP address of the user."
+    ::= { orionWebAuthUserEntry 1 }
+
+authUserOnlineFlag OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The online(1)/offline(2) flag of the user."
+    ::= { orionWebAuthUserEntry 2 }
+
+
+authUserTimeLimit OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time limit of the online user.
+            If the time is unlimited, then this object has the value 0."
+    ::= { orionWebAuthUserEntry 3 }
+
+authUserTimeUsed OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time used by the online user."
+    ::= { orionWebAuthUserEntry 4 }
+
+-- up-link bandwidth Limit
+-- ::= { orionWebAuthUserEntry 5 }     this OID is obsolete
+
+-- down-link bandwidth Limit
+-- ::= { orionWebAuthUserEntry 6 }     this OID is obsolete
+
+-- intramural up-link flow limit
+-- ::= { orionWebAuthUserEntry 7 }     this OID is obsolete
+
+-- intramural down-link flow limit
+-- ::= { orionWebAuthUserEntry 8 }     this OID is obsolete
+
+-- inland up-link flow limit
+-- ::= { orionWebAuthUserEntry 9 }     this OID is obsolete
+
+-- inland down-link flow limit
+-- ::= { orionWebAuthUserEntry 10 }    this OID is obsolete
+
+-- overseas up-link flow limit
+-- ::= { orionWebAuthUserEntry 11 }    this OID is obsolete
+
+-- overseas down-link flow limit
+-- ::= { orionWebAuthUserEntry 12 }    this OID is obsolete
+
+-- intramural up-link flow counter
+-- ::= { orionWebAuthUserEntry 13 }    this OID is obsolete
+
+-- intramural down-link flow counter
+-- ::= { orionWebAuthUserEntry 14 }    this OID is obsolete
+
+-- inland up-link flow counter
+-- ::= { orionWebAuthUserEntry 15 }    this OID is obsolete
+
+-- inland down-link flow counter
+-- ::= { orionWebAuthUserEntry 16 }    this OID is obsolete
+
+-- overseas up-link flow counter
+-- ::= { orionWebAuthUserEntry 17 }    this OID is obsolete
+
+-- overseas down-link flow counter
+-- ::= { orionWebAuthUserEntry 18 }    this OID is obsolete
+       
+authUserStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+   ::= { orionWebAuthUserEntry 19 }        
+
+authUserRoleName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (32))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The roleName of the user, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions RSR Series products."
+    ::= { orionWebAuthUserEntry 20 }
+
+authUserSecZoneName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (32))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "User login secZoneName, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products."
+    ::= { orionWebAuthUserEntry 21}
+
+authUserSecZonePermissionType OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's permission type, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            permit(1),deny(2)"
+    ::= { orionWebAuthUserEntry 22}
+
+authUserSecZonePermissionList OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (512))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's permission list, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            for example,the permission list 192.168.20.21-255.255.255.255、192.168.21.21-255.255.255.0、192.168.22.22-255.255.255.128
+            values C0A81414FFFFFFFFFFC0A81515FFFFFF00C0A81616FFFFFF80"
+    ::= { orionWebAuthUserEntry 23}
+
+authUserOtherPermissionType  OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's other permission type, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            permit(1),deny(2)"
+    ::= { orionWebAuthUserEntry 24}
+
+authUserTerminateCause OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, used by the offline user."
+    ::= { orionWebAuthUserEntry 25 }
+
+-- Web authentication gateway user extension table
+
+orionWebAuthUserExtTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionWebAuthUserExtEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains generic information about every user 
+            that is authenticated by web authentication gateway."
+    ::= { orionWebAuthMIBObjects 2 }
+
+orionWebAuthUserExtEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthUserExtEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication gateway table."
+    INDEX   { authUserExtAddrType, authUserExtAddr }
+    ::= { orionWebAuthUserExtTable 1 }
+
+OrionWebAuthUserExtEntry ::=
+    SEQUENCE {
+        authUserExtAddrType                 InetAddressType,
+        authUserExtAddr                     InetAddress,
+        authUserExtMac                      MacAddress,
+        authUserExtIfIndex                  IfIndex,
+        authUserExtVlanId                   Unsigned32,
+        authUserExtOnlineFlag               Gauge32,
+        authUserExtTimeLimit                Gauge32,
+        authUserExtTimeUsed                 Gauge32,
+        authUserExtErrCause                 DisplayString,
+        authUserExtStatus                   RowStatus
+    }
+
+authUserExtAddrType OBJECT-TYPE
+    SYNTAX  InetAddressType
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The type of Internet address of the the user."
+    ::= { orionWebAuthUserExtEntry 1 }
+
+authUserExtAddr OBJECT-TYPE
+    SYNTAX  InetAddress (SIZE(0..64))
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The Internet address of the the user. The type of this address is 
+            determined by the value of the authUserExtAddrType object."
+    ::= { orionWebAuthUserExtEntry 2 }
+
+authUserExtMac OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The MAC address of the the user."
+    ::= { orionWebAuthUserExtEntry 3 }
+
+authUserExtIfIndex OBJECT-TYPE
+    SYNTAX  IfIndex
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The interface index associated with the user."
+    ::= { orionWebAuthUserExtEntry 4 }
+
+authUserExtVlanId OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The VLAN-ID associated with the user."
+    ::= { orionWebAuthUserExtEntry 5 }
+
+authUserExtOnlineFlag OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The online(1)/offline(2) flag of the user."
+    ::= { orionWebAuthUserExtEntry 6 }
+
+authUserExtTimeLimit OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time limit of the online user.
+            If the time is unlimited, then this object has the value 0."
+    ::= { orionWebAuthUserExtEntry 7 }
+
+authUserExtTimeUsed OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time used by the online user."
+    ::= { orionWebAuthUserExtEntry 8 }
+
+authUserExtErrCause OBJECT-TYPE
+    SYNTAX DisplayString (SIZE  (0..64))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The error cause information of the offline user. 
+            The default value is the null string, which indicates no error."
+    DEFVAL { "" } 
+    ::= { orionWebAuthUserExtEntry 9 }        
+       
+authUserExtStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+    ::= { orionWebAuthUserExtEntry 10 }        
+
+
+-- webauth user white list 
+-- add 2010-06 
+orionWebAuthWhiteListTable OBJECT-TYPE
+    SYNTAX   SEQUENCE OF OrionWebAuthWhiteListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+         "A table that contains Whitelist of user authenticated 
+          by web authenticaton gateway."
+    ::= { orionWebAuthMIBObjects 3 }
+
+orionWebAuthWhiteListEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthWhiteListEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication user Whitelist 
+          table."
+    INDEX   { 
+            orionWebAuthWhiteListAddress,
+            orionWebAuthWhiteListNetMask 
+        }
+    ::= { orionWebAuthWhiteListTable 1 }
+
+OrionWebAuthWhiteListEntry ::=
+    SEQUENCE {  
+        orionWebAuthWhiteListAddress     IpAddress,
+        orionWebAuthWhiteListNetMask     IpAddress,  
+        orionWebAuthWhiteListPort1       Unsigned32,
+        orionWebAuthWhiteListPort2       Unsigned32,
+        orionWebAuthWhiteListPort3       Unsigned32,
+        orionWebAuthWhiteListPort4       Unsigned32,
+        orionWebAuthWhiteListPort5       Unsigned32,
+        orionWebAuthWhiteListPort6       Unsigned32,
+        orionWebAuthWhiteListPort7       Unsigned32,
+        orionWebAuthWhiteListPort8       Unsigned32,
+        orionWebAuthWhiteListBindArpFlag INTEGER, 
+        orionWebAuthWhiteListStatus      RowStatus
+    }
+
+orionWebAuthWhiteListAddress OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The ip address of user white list."
+    ::= { orionWebAuthWhiteListEntry 1 } 
+
+orionWebAuthWhiteListNetMask OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The NetMask of user white list."
+    ::= { orionWebAuthWhiteListEntry 2 }     
+
+orionWebAuthWhiteListPort1 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port1 of user white list."
+    ::= { orionWebAuthWhiteListEntry 3 } 
+
+orionWebAuthWhiteListPort2 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port2 of user white list."
+    ::= { orionWebAuthWhiteListEntry 4 }     
+
+orionWebAuthWhiteListPort3 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port3 of user white list."
+    ::= { orionWebAuthWhiteListEntry 5 } 
+
+orionWebAuthWhiteListPort4 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port4 of user white list."
+    ::= { orionWebAuthWhiteListEntry 6 }     
+  
+orionWebAuthWhiteListPort5 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port5 of user white list."
+    ::= { orionWebAuthWhiteListEntry 7 } 
+
+orionWebAuthWhiteListPort6 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port6 of user white list."
+    ::= { orionWebAuthWhiteListEntry 8 }  
+ 
+orionWebAuthWhiteListPort7 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port7 of user white list."
+    ::= { orionWebAuthWhiteListEntry 9 } 
+
+orionWebAuthWhiteListPort8 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port8 of user white list."
+    ::= { orionWebAuthWhiteListEntry 10 } 
+           
+orionWebAuthWhiteListBindArpFlag OBJECT-TYPE
+    SYNTAX INTEGER {
+              no(0),
+              yes(1)
+           }
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The flag represent whether bind the arp or not.
+             0 - not binding arp,
+             1 - need to binding arp"
+    ::= { orionWebAuthWhiteListEntry 11 } 
+
+orionWebAuthWhiteListStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+    ::= { orionWebAuthWhiteListEntry 12 }   
+
+
+-- webauth SDG user list 
+-- add 2010-12 
+orionWebAuthSDGUserTable OBJECT-TYPE
+    SYNTAX   SEQUENCE OF OrionWebAuthSDGUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+         "A table that contains webauth SDG user."
+    ::= { orionWebAuthMIBObjects 4 }
+
+orionWebAuthSDGUserEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthSDGUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The SDG user entry of web authentication gateway table."
+    INDEX   { authSDGUserVrfg, authSDGUserIpAddr }
+    ::= { orionWebAuthSDGUserTable 1 }
+
+OrionWebAuthSDGUserEntry ::=
+    SEQUENCE {
+        authSDGUserVrfg                   DisplayString,
+        authSDGUserIpAddr                   IpAddress,
+        authSDGUserOnlineFlag               Gauge32,
+        authSDGUserTimeLimit                Gauge32,
+        authSDGUserTimeUsed                 Gauge32,
+        authSDGUserVrf                    DisplayString,
+        authSDGUserRoleName                 OCTET STRING,
+        authSDGUserSecZoneName              OCTET STRING,
+        authSDGUserSecZonePermissionType    Gauge32,
+        authSDGUserSecZonePermissionList    OCTET STRING,
+        authSDGUserOtherPermissionType      Gauge32,
+        authSDGUserTerminateCause	         Gauge32,
+        authSDGUserStatus                   RowStatus
+    }
+
+authSDGUserVrfg OBJECT-TYPE
+    SYNTAX  DisplayString (SIZE (0..32))
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The vrf group name of the SDG user."
+    ::= { orionWebAuthSDGUserEntry 1 }
+
+authSDGUserIpAddr OBJECT-TYPE
+    SYNTAX  IpAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The IP address of the SDG user."
+    ::= { orionWebAuthSDGUserEntry 2 }
+
+authSDGUserOnlineFlag OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The online(1)/offline(2) flag of the SDG user."
+    ::= { orionWebAuthSDGUserEntry 3 }
+
+
+authSDGUserTimeLimit OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time limit of the online SDG user.
+            If the time is unlimited, then this object has the value 0."
+    ::= { orionWebAuthSDGUserEntry 4 }
+
+authSDGUserTimeUsed OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time used by the online SDG user."
+    ::= { orionWebAuthSDGUserEntry 5 }
+
+authSDGUserVrf OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The (dest) vrf name for the user."
+    ::= { orionWebAuthSDGUserEntry 6 }
+    
+-- up-link bandwidth Limit
+-- ::= { orionWebAuthSDGUserEntry 7 }     this OID is obsolete
+
+-- down-link bandwidth Limit
+-- ::= { orionWebAuthSDGUserEntry 8 }     this OID is obsolete
+
+-- intramural up-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 9 }     this OID is obsolete
+
+-- intramural down-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 10 }     this OID is obsolete
+
+-- inland up-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 11 }     this OID is obsolete
+
+-- inland down-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 12 }    this OID is obsolete
+
+-- overseas up-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 13 }    this OID is obsolete
+
+-- overseas down-link flow limit
+-- ::= { orionWebAuthSDGUserEntry 14 }    this OID is obsolete
+
+-- intramural up-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 15 }    this OID is obsolete
+
+-- intramural down-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 16 }    this OID is obsolete
+
+-- inland up-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 17 }    this OID is obsolete
+
+-- inland down-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 18 }    this OID is obsolete
+
+-- overseas up-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 19 }    this OID is obsolete
+
+-- overseas down-link flow counter
+-- ::= { orionWebAuthSDGUserEntry 20 }    this OID is obsolete
+
+authSDGUserRoleName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (32))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The roleName of the user, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions RSR Series products."
+    ::= { orionWebAuthSDGUserEntry 21 }
+
+authSDGUserSecZoneName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (32))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "User login secZoneName, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products."
+    ::= { orionWebAuthSDGUserEntry 22}
+
+authSDGUserSecZonePermissionType OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's permission type, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            permit(1),deny(2)"
+    ::= { orionWebAuthSDGUserEntry 23}
+
+authSDGUserSecZonePermissionList OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (512))
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's permission list, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            for example,the permission list 192.168.20.21-255.255.255.255、192.168.21.21-255.255.255.0、192.168.22.22-255.255.255.128
+            values C0A81414FFFFFFFFFFC0A81515FFFFFF00C0A81616FFFFFF80"
+    ::= { orionWebAuthSDGUserEntry 24}
+
+authSDGUserOtherPermissionType  OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "Login user's other permission type, defined in Application Security Zone Solutions. 
+            Apply to all support the Application Security Zone Solutions Firewall Series products.
+            permit(1),deny(2)"
+    ::= { orionWebAuthSDGUserEntry 25}
+
+authSDGUserTerminateCause OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, used by the offline user."
+    ::= { orionWebAuthSDGUserEntry 26 }
+       
+authSDGUserStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+   ::= { orionWebAuthSDGUserEntry 27 }        
+   
+
+-- Web authentication user table indexed with mac address.
+-- added 2013-03
+
+orionWebAuthMacUserTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionWebAuthMacUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains information, indexed with mac address,
+            for each user that is authenticated by web authentication gateway."
+    ::= { orionWebAuthMIBObjects 5 }
+
+orionWebAuthMacUserEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthMacUserEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication mac table."
+    INDEX   { orionAuthMacUserMacAddr }
+    ::= { orionWebAuthMacUserTable 1 }
+
+OrionWebAuthMacUserEntry ::=
+    SEQUENCE {
+        orionAuthMacUserMacAddr               MacAddress,
+        orionAuthMacUserName                  OCTET STRING,
+        orionAuthMacUserTerminalId            OCTET STRING
+    }
+
+orionAuthMacUserMacAddr OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The MAC address of the the user."
+    ::= { orionWebAuthMacUserEntry 1 }
+
+orionAuthMacUserName OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (253))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Name of the user, specified with orionAuthMacUserMacAddr. "
+    ::= { orionWebAuthMacUserEntry 2 }
+
+orionAuthMacUserTerminalId OBJECT-TYPE
+    SYNTAX  OCTET STRING(SIZE (253))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Terminal Identification of the user, specified with orionAuthMacUserMacAddr. "
+    ::= { orionWebAuthMacUserEntry 3 }
+
+orionWebAuthUserMIB OBJECT IDENTIFIER ::= { orionWebAuthMIBObjects 6 }	
+	
+orionWebAuthUserMIBTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionWebAuthUserMIBEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains information, indexed with ip address,
+			for each user that is authenticated by web authentication gateway."
+	::= { orionWebAuthUserMIB 1 }
+
+orionWebAuthUserMIBEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthUserMIBEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication ip table."
+    INDEX   { orionAuthUserMIBIpAddress }
+    ::= { orionWebAuthUserMIBTable 1 }	
+
+OrionWebAuthUserMIBEntry ::=
+    SEQUENCE {
+        orionAuthUserMIBIpAddress                IpAddress,
+        orionAuthUserMIBName                     OCTET STRING,
+        orionAuthUserMIBAuthType                 Gauge32,
+        orionAuthUserMIBMacAddress               MacAddress,
+        orionAuthUserMIBVlanId                   Gauge32,
+        orionAuthUserMIBPortIndex                Gauge32,
+        orionAuthUserMIBTimeUsed                 Gauge32
+    }
+
+orionAuthUserMIBIpAddress OBJECT-TYPE 
+    SYNTAX    IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user ip address. "
+    ::= { orionWebAuthUserMIBEntry 1 }	
+
+orionAuthUserMIBName OBJECT-TYPE 
+    SYNTAX    OCTET STRING
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth username. "
+    ::= { orionWebAuthUserMIBEntry 2 }
+
+orionAuthUserMIBAuthType OBJECT-TYPE 
+    SYNTAX    Gauge32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user authentication type, 1-v2portal, 2-iportal. "
+    ::= { orionWebAuthUserMIBEntry 3 }
+
+orionAuthUserMIBMacAddress OBJECT-TYPE 
+    SYNTAX    MacAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user mac address. "
+    ::= { orionWebAuthUserMIBEntry 4 }
+	
+orionAuthUserMIBVlanId OBJECT-TYPE 
+    SYNTAX    Gauge32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user vlanid. "
+    ::= { orionWebAuthUserMIBEntry 5 }	
+	
+orionAuthUserMIBPortIndex OBJECT-TYPE 
+    SYNTAX    Gauge32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user authentication port index. "
+    ::= { orionWebAuthUserMIBEntry 6 }	
+	
+orionAuthUserMIBTimeUsed OBJECT-TYPE 
+    SYNTAX    Gauge32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "Webauth user time used. "
+    ::= { orionWebAuthUserMIBEntry 7 }
+	
+
+-- Web authentication direct site user table
+
+orionWebAuthDirectSiteTable OBJECT-TYPE
+    SYNTAX   SEQUENCE OF OrionWebAuthDirectSiteEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+         "A table that contains DirectSite user 
+          by web authenticaton gateway."
+    ::= { orionWebAuthMIBObjects 7 }
+
+orionWebAuthDirectSiteEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthDirectSiteEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication DirectSite user 
+          table."
+    INDEX   { 
+            orionWebAuthDirectSiteAddress,
+            orionWebAuthDirectSiteNetMask 
+        }
+    ::= { orionWebAuthDirectSiteTable 1 }
+
+OrionWebAuthDirectSiteEntry ::=
+    SEQUENCE {  
+        orionWebAuthDirectSiteAddress     IpAddress,
+        orionWebAuthDirectSiteNetMask     IpAddress,       		
+        orionWebAuthDirectSiteStatus      RowStatus,
+        orionWebAuthDirectSiteBindArpFlag INTEGER
+    }
+
+orionWebAuthDirectSiteAddress OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The ip address of direct site user."
+    ::= { orionWebAuthDirectSiteEntry 1 } 
+
+orionWebAuthDirectSiteNetMask OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The NetMask of direct site user."
+    ::= { orionWebAuthDirectSiteEntry 2 }   
+
+orionWebAuthDirectSiteStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+    ::= { orionWebAuthDirectSiteEntry 3 }
+
+orionWebAuthDirectSiteBindArpFlag OBJECT-TYPE
+    SYNTAX INTEGER {
+              no(0),
+              yes(1)
+           }
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The flag represent whether bind the arp or not.
+             0 - not binding arp,
+             1 - need to binding arp"
+    ::= { orionWebAuthDirectSiteEntry 4 } 	
+	
+-- webauth direct host user table
+ 
+orionWebAuthDirectHostTable OBJECT-TYPE
+    SYNTAX   SEQUENCE OF OrionWebAuthDirectHostEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+         "A table that contains DirectHost of user authenticated 
+          by web authenticaton gateway."
+    ::= { orionWebAuthMIBObjects 8 }
+
+orionWebAuthDirectHostEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthDirectHostEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication user DirectHost 
+          table."
+    INDEX   { 
+            orionWebAuthDirectHostAddress,
+            orionWebAuthDirectHostNetMask 
+        }
+    ::= { orionWebAuthDirectHostTable 1 }
+
+OrionWebAuthDirectHostEntry ::=
+    SEQUENCE {  
+        orionWebAuthDirectHostAddress     IpAddress,
+        orionWebAuthDirectHostNetMask     IpAddress,  
+        orionWebAuthDirectHostPort1       Unsigned32,
+        orionWebAuthDirectHostPort2       Unsigned32,
+        orionWebAuthDirectHostPort3       Unsigned32,
+        orionWebAuthDirectHostPort4       Unsigned32,
+        orionWebAuthDirectHostPort5       Unsigned32,
+        orionWebAuthDirectHostPort6       Unsigned32,
+        orionWebAuthDirectHostPort7       Unsigned32,
+        orionWebAuthDirectHostPort8       Unsigned32,
+        orionWebAuthDirectHostBindArpFlag INTEGER, 
+        orionWebAuthDirectHostStatus      RowStatus,
+        orionWebAuthDirectHostPortIfx     Gauge32,
+    }
+
+orionWebAuthDirectHostAddress OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The ip address of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 1 } 
+
+orionWebAuthDirectHostNetMask OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+            "The NetMask of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 2 }     
+
+orionWebAuthDirectHostPort1 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port1 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 3 } 
+
+orionWebAuthDirectHostPort2 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port2 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 4 }     
+
+orionWebAuthDirectHostPort3 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port3 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 5 } 
+
+orionWebAuthDirectHostPort4 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port4 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 6 }     
+  
+orionWebAuthDirectHostPort5 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port5 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 7 } 
+
+orionWebAuthDirectHostPort6 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port6 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 8 }  
+ 
+orionWebAuthDirectHostPort7 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port7 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 9 } 
+
+orionWebAuthDirectHostPort8 OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access port8 of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 10 } 
+           
+orionWebAuthDirectHostBindArpFlag OBJECT-TYPE
+    SYNTAX INTEGER {
+              no(0),
+              yes(1)
+           }
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The flag represent whether bind the arp or not.
+             0 - not binding arp,
+             1 - need to binding arp"
+    ::= { orionWebAuthDirectHostEntry 11 } 
+
+orionWebAuthDirectHostStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+    ::= { orionWebAuthDirectHostEntry 12 } 
+
+orionWebAuthDirectHostPortIfx OBJECT-TYPE
+    SYNTAX Gauge32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The access portifx of user DirectHost."
+    ::= { orionWebAuthDirectHostEntry 13 } 
+	
+-- web-auth trap
+                
+orionWebAuthMIBTraps        OBJECT IDENTIFIER ::= { orionWebAuthMIB 2 }      
+orionWebAuthMIBTrapsObjects OBJECT IDENTIFIER ::= { orionWebAuthMIB 4 } 
+ 
+-- Trap Objects       
+orionWebAuthApMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a AP."
+    ::= { orionWebAuthMIBTrapsObjects 1 }
+
+orionWebAuthApIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Ip address of a AP."
+    ::= { orionWebAuthMIBTrapsObjects 2 }
+	
+orionWebAuthStaMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a STA."
+    ::= { orionWebAuthMIBTrapsObjects 3 }
+
+orionWebAuthStaIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Ip of a STA."
+    ::= { orionWebAuthMIBTrapsObjects 4 }
+
+orionWebAuthStaIpv6 OBJECT-TYPE
+    SYNTAX      InetAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta ipv6 address."
+    ::= { orionWebAuthMIBTrapsObjects 5 }
+    
+orionWebAuthStaOperType OBJECT-TYPE
+    SYNTAX      INTEGER (1..3)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the sta's web-auth operation, 1-webon,2-weboff, 3-webauthfail"
+    ::= { orionWebAuthMIBTrapsObjects 6 }
+    
+orionWebAuthStaApRadioId OBJECT-TYPE
+    SYNTAX      INTEGER(1..2)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the radio id which STA attach."
+    ::= { orionWebAuthMIBTrapsObjects 7 }
+    
+orionWebAuthStaApRadioType OBJECT-TYPE
+    SYNTAX      INTEGER (1..2)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "1--802.11b
+               2--802.11a"
+    ::= { orionWebAuthMIBTrapsObjects 8 }    
+    
+orionWebAuthStaVlanId OBJECT-TYPE
+    SYNTAX      INTEGER (1..4094)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Vlan Id the sta belongs to"
+    ::= { orionWebAuthMIBTrapsObjects 9 }
+    
+orionWebAuthStaWlanId OBJECT-TYPE
+    SYNTAX      INTEGER (1..4095)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Wlan Id the sta belongs to"
+    ::= { orionWebAuthMIBTrapsObjects 10 }
+
+orionWebAuthOperTime OBJECT-TYPE
+    SYNTAX	TimeTicks
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta auth oper time"
+    ::= { orionWebAuthMIBTrapsObjects 11 }
+	
+orionWebAuthStaAssoAuthMode OBJECT-TYPE
+    SYNTAX  INTEGER {
+        open(0),
+        wep(1),
+        dot1x-wep(2),
+        dot1x-wpa(3),
+        dot1x-wpa2(4),
+        mab(5),
+        psk-wpa(6),
+        psk-wpa2(7),
+        wapi(8)
+    }
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta associate authentication mode."
+    ::= { orionWebAuthMIBTrapsObjects 12 }
+	
+orionWebAuthStaNetAuthMode OBJECT-TYPE
+    SYNTAX  INTEGER {
+        open(0),
+        web(1)
+    }
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta's authentication mode after associated."
+    ::= { orionWebAuthMIBTrapsObjects 13 }
+	
+orionWebAuthStaRssi OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current	
+    DESCRIPTION
+            "The Sta's Received Signal Strength Indicator."
+    ::= { orionWebAuthMIBTrapsObjects 14 }	
+
+orionWebAuthStaSsid OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "Sta associate ssid."
+    ::= { orionWebAuthMIBTrapsObjects 15 }
+
+orionWebAuthStaLinkRate OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "Sta link rate."
+    ::= { orionWebAuthMIBTrapsObjects 16 }	
+
+orionWebAuthStaCurChannel OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "Sta current channel."
+    ::= { orionWebAuthMIBTrapsObjects 17 }		
+
+orionWebAuthStaUsername OBJECT-TYPE
+    SYNTAX	DisplayString (SIZE(1..255))
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta auth username"
+    ::= { orionWebAuthMIBTrapsObjects 18 }	
+	
+orionWebAuthStaTerminalType OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta terminal type"
+    ::= { orionWebAuthMIBTrapsObjects 19 }
+	
+orionWebAuthStaTerminateCause OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "Sta terminate cause."
+    ::= { orionWebAuthMIBTrapsObjects 20 }	
+
+orionWebAuthStaReplyMessage OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "Sta auth fail reason ."
+    ::= { orionWebAuthMIBTrapsObjects 21 }
+
+orionWebAuthStaTerminalId OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta terminal Identification"
+    ::= { orionWebAuthMIBTrapsObjects 22 }
+
+orionWebAuthType OBJECT-TYPE
+    SYNTAX    INTEGER (1..2)     	
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Webauth user type(1-v2portal, 2-iportal)"
+    ::= { orionWebAuthMIBTrapsObjects 23 }
+
+orionWebAuthPortIndex OBJECT-TYPE
+    SYNTAX    INTEGER     	
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Webauth user authentication port index"
+    ::= { orionWebAuthMIBTrapsObjects 24 }
+
+-- Trap Node
+orionWebAuthUserLeave NOTIFICATION-TYPE
+    OBJECTS   { authUserIpAddr, authUserTimeUsed, authUserTerminateCause }
+    STATUS     current
+    DESCRIPTION
+            "The user offline trap."
+    ::= { orionWebAuthMIBTraps 1 }                    
+
+orionWebAuthUserExtLeave NOTIFICATION-TYPE
+    OBJECTS  { 
+                authUserExtAddrType,
+                authUserExtAddr,
+                authUserExtMac,
+                authUserExtIfIndex,
+                authUserExtVlanId,
+                authUserExtTimeUsed,
+                authUserExtErrCause 
+    }
+    STATUS     current
+    DESCRIPTION
+            "The user extension offline trap."
+    ::= { orionWebAuthMIBTraps 2 }                    
+
+orionWebAuthSDGUserLeave NOTIFICATION-TYPE
+    OBJECTS   { 
+		    authSDGUserVrfg,
+		    authSDGUserIpAddr, 
+		    authSDGUserTimeUsed, 
+		    authSDGUserTerminateCause
+    }
+    STATUS     current
+    DESCRIPTION
+            "The user offline trap."
+    ::= { orionWebAuthMIBTraps 3 }                    
+	
+orionWebAuthWlanMgmt NOTIFICATION-TYPE
+    OBJECTS   { 
+          orionWebAuthApMac,
+          orionWebAuthApIp,
+          orionWebAuthStaMac,
+          orionWebAuthStaIp,
+          orionWebAuthStaIpv6,
+          orionWebAuthStaOperType,
+          orionWebAuthStaApRadioId,
+          orionWebAuthStaApRadioType,
+          orionWebAuthStaVlanId,
+          orionWebAuthStaWlanId,
+          orionWebAuthOperTime,
+          orionWebAuthStaAssoAuthMode,
+          orionWebAuthStaNetAuthMode,
+          orionWebAuthStaRssi,
+          orionWebAuthStaSsid,
+          orionWebAuthStaLinkRate,
+          orionWebAuthStaCurChannel,
+          orionWebAuthStaUsername,
+          orionWebAuthStaTerminalType,
+          orionWebAuthStaTerminateCause,
+          orionWebAuthStaReplyMessage,
+          orionWebAuthStaTerminalId
+    }
+    STATUS     current
+    DESCRIPTION
+            "Wlan Web-auth user mgmt trap sent when sta login or logout."
+    ::= { orionWebAuthMIBTraps 4 }  
+    
+orionWebAuthUserOper NOTIFICATION-TYPE
+    OBJECTS    {
+                orionWebAuthStaOperType,
+                orionWebAuthType,				
+                orionWebAuthStaUsername,
+                orionWebAuthStaIp,
+                orionWebAuthStaMac,
+                orionWebAuthStaVlanId,
+                orionWebAuthPortIndex,
+                orionWebAuthStaTerminateCause             				
+	}
+    STATUS     current
+    DESCRIPTION
+            "Web-auth user mgmt trap sent when user login, logout or authentication failed."
+    ::= { orionWebAuthMIBTraps 5 } 
+
+-- compliance statements
+         
+orionWebAuthMIBConformance OBJECT IDENTIFIER ::= { orionWebAuthMIB 3 }
+orionWebAuthMIBCompliances OBJECT IDENTIFIER ::= { orionWebAuthMIBConformance 1 }
+orionWebAuthMIBGroups      OBJECT IDENTIFIER ::= { orionWebAuthMIBConformance 2 }
+
+orionWebAuthMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+            "The compliance statement for entities which implement
+            the My WebAuth MIB"
+    MODULE  -- this module
+            MANDATORY-GROUPS { orionWebAuthMIBGroup, orionWebAuthTrapGroup
+             }
+                   
+    ::= { orionWebAuthMIBCompliances 1 }
+            
+-- units of conformance
+
+orionWebAuthMIBGroup OBJECT-GROUP
+    OBJECTS {
+         authUserIpAddr,
+         authUserOnlineFlag,
+         authUserTimeLimit,
+         authUserTimeUsed,
+         authUserStatus,
+         authUserRoleName,
+         authUserSecZoneName, 
+         authUserSecZonePermissionType,
+         authUserSecZonePermissionList,
+         authUserOtherPermissionType,
+         authUserTerminateCause,
+         authUserExtAddrType,
+         authUserExtAddr,
+         authUserExtMac,
+         authUserExtIfIndex,
+         authUserExtVlanId,
+         authUserExtOnlineFlag,
+         authUserExtTimeLimit,
+         authUserExtTimeUsed,
+         authUserExtErrCause,
+         authUserExtStatus, 
+         orionWebAuthWhiteListAddress,
+         orionWebAuthWhiteListNetMask,
+         orionWebAuthWhiteListPort1,
+         orionWebAuthWhiteListPort2,
+         orionWebAuthWhiteListPort3,
+         orionWebAuthWhiteListPort4,
+         orionWebAuthWhiteListPort5,
+         orionWebAuthWhiteListPort6,
+         orionWebAuthWhiteListPort7,
+         orionWebAuthWhiteListPort8,
+         orionWebAuthWhiteListBindArpFlag, 
+         orionWebAuthWhiteListStatus,
+         authSDGUserVrfg,
+         authSDGUserIpAddr,
+         authSDGUserOnlineFlag,
+         authSDGUserTimeLimit,
+         authSDGUserTimeUsed,
+         authSDGUserVrf,
+         authSDGUserRoleName,
+         authSDGUserSecZoneName,
+         authSDGUserSecZonePermissionType,
+         authSDGUserSecZonePermissionList,
+         authSDGUserOtherPermissionType,
+         authSDGUserTerminateCause,
+         authSDGUserStatus
+         orionWebAuthDirectSiteAddress,
+         orionWebAuthDirectSiteNetMask,
+         orionWebAuthDirectSiteStatus,
+         orionWebAuthDirectSiteBindArpFlag,
+         orionWebAuthDirectHostAddress,
+         orionWebAuthDirectHostNetMask,  
+         orionWebAuthDirectHostPort1,
+         orionWebAuthDirectHostPort2,
+         orionWebAuthDirectHostPort3,
+         orionWebAuthDirectHostPort4,
+         orionWebAuthDirectHostPort5,
+         orionWebAuthDirectHostPort6,
+         orionWebAuthDirectHostPort7,
+         orionWebAuthDirectHostPort8,
+         orionWebAuthDirectHostBindArpFlag, 
+         orionWebAuthDirectHostStatus,
+         orionWebAuthDirectHostPortIfx
+         }
+    STATUS  current
+    DESCRIPTION
+            "A collection of objects providing authGateway management and
+            opertion to a Orion agent."
+    ::= { orionWebAuthMIBGroups 1 } 
+    
+orionWebAuthTrapGroup NOTIFICATION-GROUP
+    NOTIFICATIONS {
+        orionWebAuthUserLeave,
+        orionWebAuthUserExtLeave,
+        orionWebAuthSDGUserLeave
+    }
+    STATUS  current
+    DESCRIPTION
+            "A collection of traps providing authGateway management and
+            opertion to a Orion agent."
+    ::= { orionWebAuthMIBGroups 2 }  
+    
+END

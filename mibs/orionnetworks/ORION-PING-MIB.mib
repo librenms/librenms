@@ -1,0 +1,463 @@
+-- *****************************************************************
+-- ORION-PING-MIB.mib:  Orion Ping MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-PING-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        IpAddress,
+        Unsigned32,
+        Integer32
+                FROM SNMPv2-SMI
+        TruthValue,
+        RowStatus
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC                
+        orionMgmt
+                FROM ORION-SMI;
+
+orionPingMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion ping mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 3}
+
+orionPingMIBObjects OBJECT IDENTIFIER ::= { orionPingMIB 1 }
+
+orionPingTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionPingEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of ping request entries."
+        ::= { orionPingMIBObjects 1 }
+    
+orionPingEntry OBJECT-TYPE
+        SYNTAX OrionPingEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains ping parameters and results.
+                
+                A management station wishing to create an entry should
+                first generate a pseudo-random serial number to be used
+                as the index to a ping entry.  The station should
+                then create the associated entry.
+                
+                We must set all specifies valid values for the 
+                non-defaulted configuration objects, certainly, it should
+                also modify  the default values for the other configuration 
+                objects if the defaults are not appropriate.
+                                       
+                Once the appropriate instance of all the configuration
+                objects have been created or set,the row status should be set
+                to active to initiate the request.  
+
+                Once the ping sequence has been activated, it cannot be
+                stopped -- it will run until the configured number of
+                packets have been sent.
+
+                Once the sequence completes, the management station should
+                retrieve the values of the status objects of interest, and
+                should then delete the entry.  In order to prevent old
+                entries from clogging the table, entries will be aged out,
+                but an entry will never be deleted within 5 minutes of
+                completing." 
+        INDEX { orionPingIndex }
+        ::= { orionPingTable 1 }
+        
+OrionPingEntry ::= 
+        SEQUENCE {
+                orionPingIndex Integer32,
+                orionPingAddress IpAddress,
+                orionPingDataLength Unsigned32,
+                orionPingTimes Unsigned32,
+                orionPingTimeOuts Unsigned32,
+                orionPingReturns Unsigned32,
+                orionPingMaxTime Unsigned32,
+                orionPingAvTime Unsigned32,
+                orionPingMinTime Unsigned32,
+                orionPingCompleted TruthValue,
+                orionPingEntryStauts RowStatus,
+                orionPingSourceIp    IpAddress,
+                orionPingSourceInterfaceIndex IfIndex,
+                orionPingTypeOfService    Unsigned32 
+                
+        }
+
+orionPingIndex OBJECT-TYPE
+        SYNTAX Integer32(1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "Object which specifies a unique entry in the
+                orionPingTable.  A management station wishing
+                to initiate a ping operation should use a
+                pseudo-random value for this object when creating
+                or modifying an instance of a orionPingEntry.
+                The RowStatus semantics of the orionPingEntryStatus
+                object will prevent access conflicts."
+        ::= { orionPingEntry 1 }
+    
+orionPingAddress OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Pinged host ip address."
+        ::= { orionPingEntry 2 }
+    
+orionPingDataLength OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Pinged ICMP echo datagram's data length."
+        DEFVAL { 100 }
+        ::= { orionPingEntry 3 }
+    
+orionPingTimes OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Pimes the ICMP echo datagrams will be sent."
+        DEFVAL { 5 }
+        ::= { orionPingEntry 4 }
+    
+orionPingTimeOuts OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION 
+            "Ping but no echo from required address, the time last
+            for time out, in milliseconds."
+        DEFVAL { 2000 }
+        ::= { orionPingEntry 5 }
+    
+orionPingReturns OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "How many echo request has been return by a echo reply."
+        ::= { orionPingEntry 6 }
+            
+orionPingMaxTime OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Max return time of the echo reply."
+        ::= { orionPingEntry 7 }
+    
+orionPingAvTime OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Average returned time of the echo reply of that reply
+            but not time out."
+        ::= { orionPingEntry 8 }
+    
+orionPingMinTime OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Min returned time of the echo reply."
+        ::= { orionPingEntry 9 }
+    
+orionPingCompleted OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "While the ping process has completed the value of this field
+             will be true(1), else false(2)."
+        ::= { orionPingEntry 10 }
+    
+orionPingEntryStauts OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status for this list."
+        ::= { orionPingEntry 11 }
+
+orionPingSourceIp OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "the address of source interface."
+        ::= { orionPingEntry 12 }
+
+orionPingSourceInterfaceIndex OBJECT-TYPE
+    SYNTAX     IfIndex
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this source interface."
+    ::= { orionPingEntry 13 }
+
+orionPingTypeOfService OBJECT-TYPE
+        SYNTAX Unsigned32(0..255)
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "the value of type of service."
+        ::= { orionPingEntry 14 }
+     
+-- conformance information
+
+orionPingMIBConformance OBJECT IDENTIFIER ::= { orionPingMIB 2 }
+orionPingMIBCompliances OBJECT IDENTIFIER ::= { orionPingMIBConformance 1 }
+orionPingMIBGroups      OBJECT IDENTIFIER ::= { orionPingMIBConformance 2 }
+
+
+-- compliance statements
+
+orionPingMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Ping MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionPingMIBGroup }
+        ::= { orionPingMIBCompliances 1 }
+        
+        
+-- units of conformance
+
+orionPingMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionPingIndex ,
+                orionPingAddress ,
+                orionPingDataLength ,
+                orionPingTimes ,
+                orionPingTimeOuts ,
+                orionPingReturns ,
+                orionPingMaxTime ,
+                orionPingAvTime ,
+                orionPingMinTime ,
+                orionPingCompleted ,
+                orionPingEntryStauts,
+                orionPingSourceIp    ,
+                orionPingSourceInterfaceIndex ,
+                orionPingTypeOfService      
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing ping (echo) ability to a
+                Orion agent."
+        ::= { orionPingMIBGroups 1 }        
+        
+
+-- hcb add
+
+traceRouteMIBObjects OBJECT IDENTIFIER ::= { orionPingMIB 3 }
+
+-- traceRouteTable
+
+traceRouteTable OBJECT-TYPE
+        SYNTAX        SEQUENCE OF TraceRouteEntry
+        MAX-ACCESS    not-accessible
+        STATUS        current
+        DESCRIPTION
+                "A table of trace route request entries.
+                 The traceRouteTable will contain a set of
+                 trace route requests that need to be executed
+                 at the agent."
+        ::= { traceRouteMIBObjects 1 }
+
+-- traceRouteEntry
+
+traceRouteEntry OBJECT-TYPE
+        SYNTAX        TraceRouteEntry
+        MAX-ACCESS    not-accessible
+        STATUS        current
+        DESCRIPTION
+                "A trace route request entry."
+        INDEX { traceRouteIndex }
+        ::= { traceRouteTable 1 }
+
+TraceRouteEntry ::=
+        SEQUENCE {
+            traceRouteIndex              Unsigned32,
+            traceRouteTargetAddr         IpAddress,
+            traceRouteHopCount           Unsigned32,
+            traceRoutePingCount          Unsigned32,
+            traceRoutePingTimeout        Unsigned32,
+            traceRouteRowStatus          RowStatus
+        }
+
+traceRouteIndex OBJECT-TYPE
+        SYNTAX        Unsigned32 (1..2147483647)
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+                "The index of a trace route entry. "
+        ::= { traceRouteEntry 1 }
+
+traceRouteTargetAddr OBJECT-TYPE
+        SYNTAX        IpAddress
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+                "The address of the device to which the route is to be traced."
+        ::= { traceRouteEntry 2 }
+
+traceRouteHopCount OBJECT-TYPE
+ 	SYNTAX        Unsigned32(1..100)
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+                "Wait timeout milliseconds for each reply."
+        DEFVAL { 30 }
+        ::= { traceRouteEntry 3 }
+
+traceRoutePingCount OBJECT-TYPE
+ 	SYNTAX        Unsigned32(1..6)
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+                "Repeat count for each echo."
+        DEFVAL { 3 }
+        ::= { traceRouteEntry 4 }
+
+traceRoutePingTimeout OBJECT-TYPE
+        SYNTAX 	      Unsigned32(1..60000)
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+                "Wait timeout milliseconds for each reply."
+        DEFVAL { 2000 }
+        ::= { traceRouteEntry 5 }
+
+
+traceRouteRowStatus OBJECT-TYPE
+        SYNTAX        RowStatus
+        MAX-ACCESS    read-create
+        STATUS        current
+        DESCRIPTION
+            "entry status for this list."
+        ::= { traceRouteEntry 6 }
+
+-- traceRouteHopsTable
+
+traceRouteHopsTable OBJECT-TYPE
+        SYNTAX        SEQUENCE OF TraceRouteHopsEntry
+        MAX-ACCESS    not-accessible
+        STATUS        current
+        DESCRIPTION
+                "A table of trace route hop results.
+                 This table contains the hop-by-hop result
+                 of a trace route test performed for an
+                 entry in the traceRouteTable."
+        ::= { traceRouteMIBObjects 2 }
+
+traceRouteHopsEntry OBJECT-TYPE
+        SYNTAX        TraceRouteHopsEntry
+        MAX-ACCESS    not-accessible
+        STATUS        current
+        DESCRIPTION
+                "A trace route hop entry."
+        INDEX { traceRouteIndex, traceRouteHopIndex }
+        ::= { traceRouteHopsTable 1 }
+
+TraceRouteHopsEntry ::= SEQUENCE {
+        traceRouteHopIndex               Unsigned32,
+        traceRouteHopPingIndex           Unsigned32,
+        traceRouteHopPingCompleted       TruthValue,
+        traceRouteHopPingResult          TruthValue,
+	     traceRouteHopPingReturnTime      Unsigned32,
+        traceRouteHopAddr                IpAddress
+}
+
+traceRouteHopIndex OBJECT-TYPE
+        SYNTAX        Unsigned32
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+                "This object specifies the hop index for a
+                 traceroute hop. Values for this object with
+                 respect to the same traceRouteIndex MUST start
+                 at 1 and increase monotonically.
+                 All hops (traceRouteHopsTable entries) in a
+                 trace route path MUST be updated at the same time
+                 when a trace route test completes."
+        ::= { traceRouteHopsEntry 1 }
+
+traceRouteHopPingIndex OBJECT-TYPE
+        SYNTAX        Unsigned32
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+                "This object specifies the hop index for a
+                 Icmp echo. Values for this object with
+                 respect to the same traceRouteIndex and
+                 the same traceRouteHopIndex MUST start
+                 at 1 and increase monotonically. "
+        ::= { traceRouteHopsEntry 2 }
+
+traceRouteHopPingCompleted OBJECT-TYPE
+        SYNTAX        TruthValue
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+            "While the ping process has completed the value of this field
+             will be true(1), else false(2)."
+        ::= { traceRouteHopsEntry 3 }
+
+traceRouteHopPingResult OBJECT-TYPE
+        SYNTAX        TruthValue
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+            "While the ping process has completed and
+             the Icmp echo reply or Icmp ttl expiration has received,
+             the value of this field will be true(1), else false(2)."
+        ::= { traceRouteHopsEntry 4 }
+
+traceRouteHopPingReturnTime OBJECT-TYPE
+        SYNTAX        Unsigned32
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+            "Returned time of the echo reply of that reply
+            but not time out."
+        ::= { traceRouteHopsEntry 5 }
+
+traceRouteHopAddr OBJECT-TYPE
+        SYNTAX        IpAddress
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+                "This object reports the WWN of the device
+                 associated with this hop."
+        ::= { traceRouteHopsEntry 6 }
+
+END

@@ -1,0 +1,1219 @@
+-- ====================================================================
+-- Copyright (c) 2011 by NAG LLC. All rights reserved.
+--
+-- Description: The MIB is designed to get IPSec tunnels' statistic information.
+-- Reference: orion Enterprise MIB
+-- =====================================================================
+ORION-IPSEC-MIB DEFINITIONS ::= BEGIN
+
+    IMPORTS
+        DisplayString,TEXTUAL-CONVENTION, TimeStamp
+            FROM SNMPv2-TC
+        IpAddress, Integer32, Counter32, Counter64, OBJECT-TYPE,
+        MODULE-IDENTITY, Gauge32, NOTIFICATION-TYPE, Unsigned32
+            FROM SNMPv2-SMI
+        MODULE-COMPLIANCE, OBJECT-GROUP, NOTIFICATION-GROUP
+            FROM SNMPv2-CONF
+        orionMgmt
+            FROM ORION-SMI;
+
+    orionIPSecMonitor MODULE-IDENTITY
+        LAST-UPDATED "201102170000Z"            
+        ORGANIZATION
+            "NAG LLC."
+        CONTACT-INFO
+            "Tel: +7 (343) 379‒98‒38 
+             E-mail: support@nag.ru"  
+        DESCRIPTION
+            "The MIB is designed to get statistic information of
+             IPSec tunnels. With this MIB, we can get information of a certain
+             tunnel or all tunnels."
+        REVISION      "201102170000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 94 }       
+        
+    OrionDiffHellmanGrp   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The Diffie Hellman Group used in the IKE and IPSec negotiations.
+             invalidAlg(2147483647) is defined as invalid value."
+        SYNTAX INTEGER { 
+            none(0),
+            modp768(1),
+            modp1024(2),
+            invalidMode(2147483647)
+        }
+
+    OrionEncapMode        ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The encapsulation mode used by an IPSec Phase-2 Tunnel."
+        SYNTAX INTEGER {
+            tunnel(1),
+            transport(2),
+            invalidMode(2147483647)
+        }
+
+    OrionEncryptAlgo   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The encryption algorithm used in the IKE and IPSec negotiations.
+             invalidAlg(2147483647) is defined as invalid value."
+        SYNTAX INTEGER {
+            none(0),
+            desCbc(2),
+            threedesCbc(3),
+            aesCbc(12),
+            sm1Cbc(128),
+            invalidAlg(2147483647)
+        }
+
+    OrionAuthAlgo   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The authentication algorithm used in the IKE negotiations.
+             invalidAlg(2147483647) is defined as invalid value."
+        SYNTAX INTEGER {
+            none(0),
+            md5(1),
+            sha(2),
+            invalidAlg(2147483647)
+        }
+
+    OrionSaProtocol   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The protocol of security association."
+        SYNTAX INTEGER {
+            reserved(0),
+            isakmp(1),
+            ah(2),
+            esp(3)        
+        }
+    
+    OrionTunnelProtocol   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The protocol of security association."
+        SYNTAX INTEGER {
+            none(0),
+            icmp(1),
+            igmp(2),
+            ip(4),
+            tcp(6),
+            udp(17),
+            esp(50),
+            ah(51)        
+        }
+
+        
+    OrionTrafficType   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The type of the data flow."
+        SYNTAX INTEGER {
+            ipv4Addr(1),
+            ipv4AddrSubnet(2),
+            ipv6Addr(3),
+            ipv6AddrSubnet(4),
+            ipv4AddrRange(5),
+            ipv6AddrRange(6)
+        }
+
+    OrionIPSecNegoType   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The type of key used by an IPSec Phase-2 Tunnel. invalidType(2147483647)
+             is defined as invalid value."
+        SYNTAX INTEGER {
+            ike(1),
+            manual(2),
+            invalidType(2147483647)
+        }
+
+    OrionIPSecTunnelState   ::= TEXTUAL-CONVENTION
+        STATUS     current
+        DESCRIPTION
+            "The state of IPSec tunnel."
+        SYNTAX INTEGER {
+            establishing(1),
+            active(2),
+            expiring(3)
+        }
+
+-- ========================================================================
+-- Node definitions
+-- ========================================================================
+--Begin the node of orionIPSecObjects.
+
+    orionIPSecObjects OBJECT IDENTIFIER ::= { orionIPSecMonitor 1 }
+
+-- ===============================================
+-- Begin the table of orionIPSecTunnelTable.
+-- ===============================================
+
+    orionIPSecTunnelTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIPSecTunnelEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The IPSec Phase-2 Tunnel Table. There is one
+             entry in this table for each active IPSec Phase-2 Tunnel."
+        ::= { orionIPSecObjects 1 }
+
+    orionIPSecTunnelEntry OBJECT-TYPE
+        SYNTAX OrionIPSecTunnelEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Information about orionIPSecTunnelTable."
+        INDEX { orionIPSecTunRemoteAddr }
+        ::= { orionIPSecTunnelTable 1 }
+
+    OrionIPSecTunnelEntry ::=
+        SEQUENCE {
+            orionIPSecTunIfIndex
+                Integer32,
+            orionIPSecTunIndex
+                Integer32,
+            orionIPSecTunIKETunnelIndex
+                Integer32,
+            orionIPSecTunLocalAddr
+                IpAddress,
+            orionIPSecTunRemoteAddr
+                IpAddress,  
+            orionIPSecTunLocalHostname
+                DisplayString,
+            orionIPSecTunRemoteHostname
+                DisplayString,     
+            orionIPSecTunKeyType
+                OrionIPSecNegoType,
+            orionIPSecTunEncapMode
+                OrionEncapMode,
+            orionIPSecTunInitiator
+                INTEGER,
+            orionIPSecTunLifeSize
+                Integer32,
+            orionIPSecTunLifeTime
+                Integer32,
+            orionIPSecTunRemainTime
+                Integer32,
+            orionIPSecTunActiveTime
+                Integer32,
+            orionIPSecTunCreateTime
+                TimeStamp,
+            orionIPSecTunRemainSize
+                Integer32,
+            orionIPSecTunTotalRefreshes
+                Counter32,
+            orionIPSecTunCurrentSaInstances
+                Gauge32,
+            orionIPSecTunInSaEncryptAlgo
+                OrionEncryptAlgo,
+            orionIPSecTunInSaAhAuthAlgo
+                OrionAuthAlgo,
+            orionIPSecTunInSaEspAuthAlgo
+                OrionAuthAlgo,
+            orionIPSecTunDiffHellmanGrp
+                OrionDiffHellmanGrp,
+            orionIPSecTunOutSaEncryptAlgo
+                OrionEncryptAlgo,
+            orionIPSecTunOutSaAhAuthAlgo
+                OrionAuthAlgo,
+            orionIPSecTunOutSaEspAuthAlgo
+                OrionAuthAlgo,
+            orionIPSecTunMapName
+                DisplayString,
+            orionIPSecTunSeqNum
+                Integer32,
+            orionIPSecTunStatus
+                OrionIPSecTunnelState
+        }
+
+    orionIPSecTunIfIndex OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The interface index( the ifIndex of ifTable )."
+        ::= { orionIPSecTunnelEntry 1 }
+
+    orionIPSecTunIndex OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The index of IPSec Phase-2 Tunnel Table. The value of
+             the index is a number which begins at one and is
+             incremented with each tunnel that is created. The
+             value of this object will wrap at 2,147,483,647."
+        ::= { orionIPSecTunnelEntry 2 }
+
+    orionIPSecTunIKETunnelIndex OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The index of the associated IPSec Phase-1 IKE Tunnel
+             (IKETunIndex in the IKETunnelTable). 2147483647 is defined as
+             invalid value. "
+        ::= { orionIPSecTunnelEntry 3 }
+
+    orionIPSecTunLocalAddr OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The IP address of the local peer for the IPSec Phase-2
+             Tunnel. 0.0.0.0 is defined as invalid value."
+        ::= { orionIPSecTunnelEntry 4 }
+
+    orionIPSecTunRemoteAddr OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The IP address of the remote peer for the IPSec Phase-2
+             Tunnel. 0.0.0.0 is defined as invalid value."
+        ::= { orionIPSecTunnelEntry 5 }
+
+    orionIPSecTunLocalHostname OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Hostname of the local peer for the IPSec Phase-2
+             Tunnel."
+        ::= { orionIPSecTunnelEntry 6 }
+    
+    orionIPSecTunRemoteHostname OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Hostname of the remote peer for the IPSec Phase-2
+             Tunnel. "
+        ::= { orionIPSecTunnelEntry 7 }
+    
+    orionIPSecTunKeyType OBJECT-TYPE
+        SYNTAX OrionIPSecNegoType
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The key negotiate mode used by the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 8 }
+    orionIPSecTunEncapMode OBJECT-TYPE
+        SYNTAX OrionEncapMode
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The encapsulation mode used by the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 9 }
+
+    orionIPSecTunInitiator OBJECT-TYPE
+        SYNTAX INTEGER
+            {
+                local(1),
+                remote(2),
+                none(2147483647)
+            }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The initiator of this IPSec tunnel. Value none is used for manual
+             IPsec tunnel, for there is no initiator or responder in this method."
+        ::= { orionIPSecTunnelEntry 10 }
+
+    orionIPSecTunLifeSize OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The negotiated LifeSize of the IPSec Phase-2 Tunnel in kilobytes.
+             2147483647 is defined as invalid value."
+        ::= { orionIPSecTunnelEntry 11 }
+
+    orionIPSecTunLifeTime OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The negotiated LifeTime of the IPSec Phase-2 Tunnel in seconds.
+             2147483647 is defined as invalid value."
+        ::= { orionIPSecTunnelEntry 12 }
+
+    orionIPSecTunRemainTime OBJECT-TYPE
+        SYNTAX Integer32 (0..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The remain time of SA in seconds. 2147483647 is defined as invalid
+             value."
+        ::= { orionIPSecTunnelEntry 13 }
+
+    orionIPSecTunActiveTime OBJECT-TYPE
+        SYNTAX Integer32 (0..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The duration the IPSec Phase-2 Tunnel has been active in
+             hundredths of seconds. 2147483647 is defined as invalid value."
+        ::= { orionIPSecTunnelEntry 14 }
+    
+    orionIPSecTunCreateTime OBJECT-TYPE
+        SYNTAX  Integer32 (0..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Time Stamp when the IPSec Phase-2 Tunnel created."
+        ::= { orionIPSecTunnelEntry 15 }
+    
+    orionIPSecTunRemainSize OBJECT-TYPE
+        SYNTAX Integer32 (0..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The remain LifeSize of SA in kilobytes. 2147483647 is defined as
+             invalid value."
+        ::= { orionIPSecTunnelEntry 16 }
+
+    orionIPSecTunTotalRefreshes OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of security association refreshing performed."
+        ::= { orionIPSecTunnelEntry 17 }
+
+    orionIPSecTunCurrentSaInstances OBJECT-TYPE
+        SYNTAX Gauge32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The number of security associations which are currently active
+             or expiring."
+        ::= { orionIPSecTunnelEntry 18 }
+
+    orionIPSecTunInSaEncryptAlgo OBJECT-TYPE
+        SYNTAX OrionEncryptAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The encryption algorithm used by the inbound security association
+             of the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 19 }
+
+    orionIPSecTunInSaAhAuthAlgo OBJECT-TYPE
+        SYNTAX OrionAuthAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The authentication algorithm used by the inbound authentication
+             header (AH) security association of the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 20 }
+
+    orionIPSecTunInSaEspAuthAlgo OBJECT-TYPE
+        SYNTAX OrionAuthAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The authentication algorithm used by the inbound encapsulation
+             security protocol(ESP) security association of the IPSec
+             Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 21 }
+
+    orionIPSecTunDiffHellmanGrp OBJECT-TYPE
+        SYNTAX OrionDiffHellmanGrp
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Diffie Hellman Group used by the security association of the
+             IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 22 }
+
+    orionIPSecTunOutSaEncryptAlgo OBJECT-TYPE
+        SYNTAX OrionEncryptAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The encryption algorithm used by the outbound security
+             association of the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 23 }
+
+    orionIPSecTunOutSaAhAuthAlgo OBJECT-TYPE
+        SYNTAX OrionAuthAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The authentication algorithm used by the outbound
+             authentication header (AH) security association of
+             the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 24 }
+
+    orionIPSecTunOutSaEspAuthAlgo OBJECT-TYPE
+        SYNTAX OrionAuthAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The authentication algorithm used by the outbound encapsulation
+             security protocol(ESP) security association of the IPSec
+             Phase-2 Tunnel."
+        ::= { orionIPSecTunnelEntry 25 }
+
+    orionIPSecTunMapName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Map name used by this IPSec tunnel."
+        ::= { orionIPSecTunnelEntry 26 }
+
+    orionIPSecTunSeqNum OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The sequence number of policy used by this IPSec tunnel."
+        ::= { orionIPSecTunnelEntry 27 }
+
+    orionIPSecTunStatus OBJECT-TYPE
+        SYNTAX OrionIPSecTunnelState
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The status of the IPSec Tunnel."
+        ::= { orionIPSecTunnelEntry 28 }
+
+-- ===============================================
+-- Begin the table of orionIPSecTunnelStatTable.
+-- ===============================================
+
+    orionIPSecTunnelStatTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIPSecTunnelStatEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The IPSec Phase-2 Tunnel Statistics Table. "
+        ::= { orionIPSecObjects 2 }
+
+    orionIPSecTunnelStatEntry OBJECT-TYPE
+        SYNTAX OrionIPSecTunnelStatEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Information about orionIPSecTunnelStatTable."
+        INDEX { orionIPSecTunRemoteAddr }
+        ::= { orionIPSecTunnelStatTable 1 }
+
+    OrionIPSecTunnelStatEntry ::=
+        SEQUENCE {
+            orionIPSecTunInOctets
+                Counter64,
+            orionIPSecTunInDecompOctets
+                Counter64,
+            orionIPSecTunInPkts
+                Counter64,
+            orionIPSecTunInSpeed
+            	Counter64,
+            orionIPSecTunInDropPkts
+                Counter64,
+            orionIPSecTunOutOctets
+                Counter64,
+            orionIPSecTunOutUncompOctets
+                Counter64,
+            orionIPSecTunOutPkts
+                Counter64, 
+            orionIPSecTunOutSpeed
+            	Counter64,
+            orionIPSecTunOutDropPkts
+                Counter64        
+        }
+
+    orionIPSecTunInOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of octets received by this IPSec Phase-2 Tunnel.
+             This value is accumulated BEFORE determining whether or not the
+             packet should be decompressed."
+        ::= { orionIPSecTunnelStatEntry 1 }
+
+    orionIPSecTunInDecompOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of decompressed octets received by this IPSec
+             Phase-2 Tunnel. This value is accumulated AFTER the packet
+             is decompressed."
+        ::= { orionIPSecTunnelStatEntry 2 }
+
+    orionIPSecTunInPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets received by this IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelStatEntry 3 } 
+    
+    orionIPSecTunInSpeed OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Speed(bps) of packets received by this IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelStatEntry 4 }
+
+    orionIPSecTunInDropPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets dropped during receiving process
+             by this IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelStatEntry 5 }
+
+    orionIPSecTunOutOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of octets sent by this IPSec Phase-2 Tunnel.
+             This value is accumulated AFTER determining whether or not
+             the packet should be compressed."
+        ::= { orionIPSecTunnelStatEntry 6 }
+
+    orionIPSecTunOutUncompOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of uncompressed octets sent by this IPSec Phase-2
+             Tunnel.This value is accumulated BEFORE the packet is compressed."
+        ::= { orionIPSecTunnelStatEntry 7 }
+
+    orionIPSecTunOutPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets sent by this IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelStatEntry 8 }
+    
+    orionIPSecTunOutSpeed OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Speed(bps) of packets sent by this IPSec Phase-2 Tunnel. "
+        ::= { orionIPSecTunnelStatEntry 9 }
+
+    
+    orionIPSecTunOutDropPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets dropped during sending process
+             by this IPSec Phase-2 Tunnel."
+        ::= { orionIPSecTunnelStatEntry 10 }
+
+   
+-- ===============================================
+-- Begin the table of orionIPSecSaTable.
+-- ===============================================
+
+    orionIPSecSaTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIPSecSaEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The IPSec Phase-2 Security Protection Index Table.  This table
+             contains an entry for each active and expiring security association."
+        ::= { orionIPSecObjects 3 }
+
+    orionIPSecSaEntry OBJECT-TYPE
+        SYNTAX OrionIPSecSaEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Information about orionIPSecSaTable."
+        INDEX { orionIPSecTunRemoteAddr }
+        ::= { orionIPSecSaTable 1 }
+
+    OrionIPSecSaEntry ::=
+        SEQUENCE {
+            orionIPSecSaIndex
+                Integer32,
+            orionIPSecSaDirection
+                INTEGER,
+            orionIPSecSaValue
+                Unsigned32,
+            orionIPSecSaProtocol
+                OrionSaProtocol,
+            orionIPSecSaEncryptAlgo
+                OrionEncryptAlgo,
+            orionIPSecSaAuthAlgo
+                OrionAuthAlgo,
+            orionIPSecSaStatus
+                OrionIPSecTunnelState
+        }
+
+    orionIPSecSaIndex OBJECT-TYPE
+        SYNTAX Integer32 (1..2147483647)
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The number of the Sa associated with the Phase-2 Tunnel
+             Table.  The value of this index is a number which begins
+             at one and is incremented with each Sa associated with
+             an IPSec Phase-2 Tunnel.  The value of this object will
+             wrap at 2,147,483,647."
+        ::= { orionIPSecSaEntry 1 }
+
+    orionIPSecSaDirection OBJECT-TYPE
+        SYNTAX INTEGER {
+            in(1),
+            out(2)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The direction of the SA."
+        ::= { orionIPSecSaEntry 2 }
+
+    orionIPSecSaValue OBJECT-TYPE
+        SYNTAX Unsigned32 (1..4294967295)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of the SPI."
+        ::= { orionIPSecSaEntry 3 }
+
+    orionIPSecSaProtocol OBJECT-TYPE
+        SYNTAX OrionSaProtocol
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The security protocol of the SA."
+        ::= { orionIPSecSaEntry 4 }
+
+    orionIPSecSaEncryptAlgo OBJECT-TYPE
+        SYNTAX OrionEncryptAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The encryption algorithm used by the security association
+             of the IPSec Phase-2 Tunnel."
+        ::= { orionIPSecSaEntry 5 }
+
+    orionIPSecSaAuthAlgo OBJECT-TYPE
+        SYNTAX OrionAuthAlgo
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The authentication algorithm used by the SA."
+        ::= { orionIPSecSaEntry 6 }
+
+    orionIPSecSaStatus OBJECT-TYPE
+        SYNTAX OrionIPSecTunnelState        
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status of the SA."
+        ::= { orionIPSecSaEntry 7 }
+
+-- ===============================================
+-- Begin the table of orionIPSecTrafficTable.
+-- ===============================================
+
+    orionIPSecTrafficTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIPSecTrafficEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The IPSec Phase-2 Tunnel Traffic Table. "
+        ::= { orionIPSecObjects 4 }
+
+    orionIPSecTrafficEntry OBJECT-TYPE
+        SYNTAX OrionIPSecTrafficEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Information about orionIPSecTrafficTable."
+        INDEX { orionIPSecTunRemoteAddr }
+        ::= { orionIPSecTrafficTable 1 }
+
+    OrionIPSecTrafficEntry ::=
+        SEQUENCE {
+            orionIPSecTrafficLocalType
+                OrionTrafficType,
+            orionIPSecTrafficLocalAddr1
+                IpAddress,
+            orionIPSecTrafficLocalAddr2
+                IpAddress,
+            orionIPSecTrafficLocalProtocol
+                OrionTunnelProtocol,
+            orionIPSecTrafficLocalPort
+                Integer32, 
+            orionIPSecTrafficLocalHostname
+                DisplayString,
+            orionIPSecTrafficRemoteType
+                OrionTrafficType,
+            orionIPSecTrafficRemoteAddr1
+                IpAddress,
+            orionIPSecTrafficRemoteAddr2
+                IpAddress,
+            orionIPSecTrafficRemoteProtocol
+                OrionTunnelProtocol,
+            orionIPSecTrafficRemotePort
+                Integer32,
+            orionIPSecTrafficRemoteHostname
+                DisplayString
+    }
+
+    orionIPSecTrafficLocalType OBJECT-TYPE
+        SYNTAX OrionTrafficType
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The type of local peer. Possible values are: a single
+             IP address, or an IP address range, or an IP subnet."
+        ::= { orionIPSecTrafficEntry 1 }
+
+    orionIPSecTrafficLocalAddr1 OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The first specification of local peer's IP address. If
+             the local peer type is single IP address, then this is the
+             value of the IP address. If the local peer type is IP subnet,
+             then this is the value of the subnet. If the local peer type
+             is IP address range, then this is the value of beginning IP
+             address of the range."
+        ::= { orionIPSecTrafficEntry 2 }
+
+    orionIPSecTrafficLocalAddr2 OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The second specification of local peer's IP address. If the local
+             peer type is single IP address, then this is the value of the
+             IP address. If the local peer type is IP subnet, then this is
+             the value of the subnet mask. If the local peer type is IP
+             address range, then this is the value of ending IP address of
+             the range."
+        ::= { orionIPSecTrafficEntry 3 }
+        
+    orionIPSecTrafficLocalProtocol OBJECT-TYPE
+        SYNTAX OrionTunnelProtocol
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The protocol number of the local peer's traffic."
+        ::= { orionIPSecTrafficEntry 4 }
+
+    orionIPSecTrafficLocalPort OBJECT-TYPE
+        SYNTAX Integer32 (0..65535)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The port number of the local peer's traffic."
+        ::= { orionIPSecTrafficEntry 5 }
+    
+    orionIPSecTrafficLocalHostname OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Hostname of local peer's IP address."
+        ::= { orionIPSecTrafficEntry 6 }
+
+    
+    orionIPSecTrafficRemoteType OBJECT-TYPE
+        SYNTAX OrionTrafficType
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The type of remote peer. Possible values are: a single
+             IP address, or an IP address range, or an IP subnet."
+        ::= { orionIPSecTrafficEntry 7 }
+
+    orionIPSecTrafficRemoteAddr1 OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The first specification of remote peer's IP address.
+             If the remote peer type is single IP address, then
+             this is the value of the IP address. If the remote
+             peer type is IP subnet, then this is the value
+             of the subnet. If the remote peer type is IP
+             address range, then this is the value of beginning
+             IP address of the range."
+        ::= { orionIPSecTrafficEntry 8 }
+
+    orionIPSecTrafficRemoteAddr2 OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Single IP address, then this is the value of the IP
+             address. If the remote peer type is IP subnet,
+             then this is the value of the subnet mask. If the
+             remote peer type is IP address range, then this
+             is the value of ending IP address of the range."
+        ::= { orionIPSecTrafficEntry 9 }
+          
+    orionIPSecTrafficRemoteProtocol OBJECT-TYPE
+        SYNTAX OrionTunnelProtocol
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The protocol number of the remote peer's traffic."
+        ::= { orionIPSecTrafficEntry 10 }
+
+    orionIPSecTrafficRemotePort OBJECT-TYPE
+        SYNTAX Integer32 (0..65535)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The port number of the remote peer's traffic."
+        ::= { orionIPSecTrafficEntry 11 }
+    
+    orionIPSecTrafficRemoteHostname OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Hostname of remote peer's IP address."
+        ::= { orionIPSecTrafficEntry 12 }
+
+-- ===============================================
+-- Begin the orionIPSecGlobalStats.
+-- ===============================================
+
+    orionIPSecGlobalStats OBJECT IDENTIFIER ::= { orionIPSecObjects 5 }
+
+    orionIPSecGlobalActiveTunnels OBJECT-TYPE
+        SYNTAX Gauge32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of currently active  IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 1 }
+
+    orionIPSecGlobalActiveSas OBJECT-TYPE
+        SYNTAX Gauge32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of currently active or expiring IPSec Phase-2 SA."
+        ::= { orionIPSecGlobalStats 2 }
+
+    orionIPSecGlobalInOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of octets received by all current and previous
+             IPSec Phase-2 Tunnels. This value is accumulated BEFORE determining
+             whether or not the packet should be decompressed."
+        ::= { orionIPSecGlobalStats 3 }
+
+    orionIPSecGlobalInPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets received by all current and
+             previous IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 4 }
+    
+    orionIPSecGlobalInSpeed OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total speed(bps) of packets received by all current and
+             previous IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 5 }
+    
+    orionIPSecGlobalInDrops OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets dropped during receiving
+             process by all current and previous IPSec Phase-2
+             Tunnels. "
+        ::= { orionIPSecGlobalStats 6 }
+            
+    orionIPSecGlobalOutOctets OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of octets sent by all current and previous
+             IPSec Phase-2 Tunnels. This value is accumulated AFTER
+             determining whether or not the packet should be compressed."
+        ::= { orionIPSecGlobalStats 7 }
+
+
+    orionIPSecGlobalOutPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets sent by all current and previous
+             IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 8 }
+      
+    orionIPSecGlobalOutSpeed OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total speed(bps) of packets sent by all current and previous
+             IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 9 }
+ 
+     
+    orionIPSecGlobalOutDrops OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The total number of packets dropped during sending process
+             by all current and previous IPSec Phase-2 Tunnels."
+        ::= { orionIPSecGlobalStats 10 }
+
+-- ===============================================
+-- Begin the orionIPSecTrapObject.
+-- ===============================================
+
+    orionIPSecTrapObject OBJECT IDENTIFIER ::= { orionIPSecObjects 6 }
+
+    orionIPSecMapName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+            "The IPSec map name with a trap."
+        ::= { orionIPSecTrapObject 1 }
+
+    orionIPSecSeqNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+            "The IPSec map sequence number with a trap."
+        ::= { orionIPSecTrapObject 2 }
+
+    orionIPSecSpiValue OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+            "The SPI value associated with a trap."
+        ::= { orionIPSecTrapObject 3 }
+
+
+-- ===============================================
+-- definition of traps.
+-- ===============================================
+
+    orionIPSecTrap OBJECT IDENTIFIER ::= { orionIPSecObjects 7 }
+
+    orionIPSecNotifications OBJECT IDENTIFIER ::= { orionIPSecTrap 1 }
+
+    orionIPSecTunnelStart NOTIFICATION-TYPE
+        OBJECTS { orionIPSecTunLocalAddr,
+                  orionIPSecTunRemoteAddr, 
+                  orionIPSecTunLocalHostname,
+                  orionIPSecTunRemoteHostname,
+                  orionIPSecTunLifeTime,
+                  orionIPSecTunLifeSize
+                }
+        STATUS     current
+        DESCRIPTION
+            "This notification is generated when an IPSec Phase-2
+             Tunnel is created."
+        ::= { orionIPSecNotifications 1 }
+
+    orionIPSecTunnelStop NOTIFICATION-TYPE
+        OBJECTS { orionIPSecTunLocalAddr,
+                  orionIPSecTunRemoteAddr,
+                  orionIPSecTunLocalHostname,
+                  orionIPSecTunRemoteHostname,
+                  orionIPSecTunActiveTime
+                }
+        STATUS     current
+        DESCRIPTION
+            "This notification is generated when an IPSec Phase-2
+             Tunnel is deleted."
+        ::= { orionIPSecNotifications 2 }
+        
+-- ===============================================
+-- Conformance Information
+-- ===============================================
+    orionIPSecConformance   OBJECT IDENTIFIER
+        ::= { orionIPSecMonitor 2 }
+    orionIPSecCompliances   OBJECT IDENTIFIER
+        ::= { orionIPSecConformance 1 }
+    orionIPSecGroups        OBJECT IDENTIFIER
+        ::= { orionIPSecConformance 2 }
+
+-- ===============================================
+-- Compliance Statements
+-- ===============================================
+    orionIPSecCompliance MODULE-COMPLIANCE
+        STATUS current
+        DESCRIPTION
+            " "
+        MODULE -- this module
+        MANDATORY-GROUPS
+            {
+                orionIPSecTunnelTableGroup,
+                orionIPSecTunnelStatGroup,
+                orionIPSecSaGroup,
+                orionIPSecTrafficTableGroup,
+                orionIPSecGlobalStatsGroup,
+                orionIPSecTrapObjectGroup,
+                orionIPSecTrapGroup
+            }
+        ::= { orionIPSecCompliances 1 }
+
+    orionIPSecTunnelTableGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecTunIKETunnelIndex,
+                    orionIPSecTunLocalAddr,
+                    orionIPSecTunRemoteAddr,
+                    orionIPSecTunLocalHostname,
+                    orionIPSecTunRemoteHostname,
+                    orionIPSecTunKeyType,
+                    orionIPSecTunEncapMode,
+                    orionIPSecTunInitiator,
+                    orionIPSecTunLifeSize,
+                    orionIPSecTunLifeTime,
+                    orionIPSecTunRemainTime,
+                    orionIPSecTunActiveTime,
+                    orionIPSecTunRemainSize,
+                    orionIPSecTunTotalRefreshes,
+                    orionIPSecTunCurrentSaInstances,
+                    orionIPSecTunInSaEncryptAlgo,
+                    orionIPSecTunInSaAhAuthAlgo,
+                    orionIPSecTunInSaEspAuthAlgo,
+                    orionIPSecTunDiffHellmanGrp,
+                    orionIPSecTunOutSaEncryptAlgo,
+                    orionIPSecTunOutSaAhAuthAlgo,
+                    orionIPSecTunOutSaEspAuthAlgo,
+                    --orionIPSecTunPolicyName,
+                    --orionIPSecTunPolicyNum,
+                    orionIPSecTunStatus
+                }
+        STATUS current
+        DESCRIPTION
+            "The group contains the IPSec tunnel's property information."
+        ::= { orionIPSecGroups 1 }
+
+    orionIPSecTunnelStatGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecTunInOctets,
+                    orionIPSecTunInDecompOctets,
+                    orionIPSecTunInPkts,
+                    orionIPSecTunInSpeed,
+                    orionIPSecTunInDropPkts,
+                    orionIPSecTunOutOctets,
+                    orionIPSecTunOutUncompOctets,
+                    orionIPSecTunOutPkts, 
+                    orionIPSecTunOutSpeed,
+                    orionIPSecTunOutDropPkts     
+        		}
+        STATUS current
+        DESCRIPTION
+            "The group contains the IPSec tunnel's statistic information."
+        ::= { orionIPSecGroups 2 }
+
+    orionIPSecSaGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecSaDirection,
+                    orionIPSecSaValue,
+                    orionIPSecSaProtocol,
+                    orionIPSecSaEncryptAlgo,
+                    orionIPSecSaAuthAlgo,
+                    orionIPSecSaStatus
+                }
+        STATUS current
+        DESCRIPTION
+            "The group contains the SA's property information."
+        ::= { orionIPSecGroups 3 }
+
+    orionIPSecTrafficTableGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecTrafficLocalType,
+                    orionIPSecTrafficLocalAddr1,
+                    orionIPSecTrafficLocalAddr2,
+                    orionIPSecTrafficLocalProtocol,
+                    orionIPSecTrafficLocalPort,
+                    orionIPSecTrafficLocalHostname,
+                    orionIPSecTrafficRemoteType,
+                    orionIPSecTrafficRemoteAddr1,
+                    orionIPSecTrafficRemoteAddr2,
+                    orionIPSecTrafficRemoteProtocol,
+                    orionIPSecTrafficRemotePort,
+                    orionIPSecTrafficRemoteHostname
+                }
+        STATUS current
+        DESCRIPTION
+            "The group contains the property information of the
+             data flow protected by IPSec tunnel."
+        ::= { orionIPSecGroups 4 }
+
+    orionIPSecGlobalStatsGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecGlobalActiveTunnels,
+                    orionIPSecGlobalActiveSas,
+                    orionIPSecGlobalInOctets,
+                    orionIPSecGlobalInPkts,
+                    orionIPSecGlobalInDrops,
+                    orionIPSecGlobalInSpeed,                    
+                    orionIPSecGlobalOutOctets,
+                    orionIPSecGlobalOutPkts,
+                    orionIPSecGlobalOutDrops, 
+                    orionIPSecGlobalOutSpeed
+                }
+        STATUS current
+        DESCRIPTION
+            "The group contains all of the IPSec tunnel's statistic
+             information."
+        ::= { orionIPSecGroups 5 }
+
+    orionIPSecTrapObjectGroup OBJECT-GROUP
+        OBJECTS {
+                    orionIPSecMapName,
+                    orionIPSecSeqNum,
+                    orionIPSecSpiValue
+                }
+        STATUS current
+        DESCRIPTION
+            "The group contains all of trap objects of IPSec tunnels."
+        ::= { orionIPSecGroups 6 }
+
+    orionIPSecTrapGroup NOTIFICATION-GROUP
+        NOTIFICATIONS {
+                          orionIPSecTunnelStart,
+                          orionIPSecTunnelStop
+                      }
+        STATUS current
+        DESCRIPTION
+            "The group contains all of trap of IPSec tunnels."
+        ::= { orionIPSecGroups 7 }
+
+
+END
+

@@ -1,0 +1,783 @@
+-- *****************************************************************
+-- ORION-VMSUP-MIB.mib:  Orion VirtualMachine MIB file
+--
+-- January 2011, Liupu
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-VM-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        Unsigned32,
+        IpAddress
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        RowStatus,
+        DateAndTime,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex,
+        ConfigStatus
+                FROM ORION-TC
+        VlanId
+                FROM Q-BRIDGE-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVMMIB MODULE-IDENTITY
+        LAST-UPDATED "201208220000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion VM support mibs."
+        REVISION      "201208220000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 96}
+
+
+-- VirtualMachine Information
+
+orionVMMIBObjects OBJECT IDENTIFIER ::= { orionVMMIB 1 }
+
+-- -----------------------------------------------------------------------
+-- Scalar of configuring VM support.
+-- -----------------------------------------------------------------------
+orionVMFuncVMSupport OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Indicates whether the VM support is currently running 
+                in the specified switch.
+                
+                Set this object to valid(1) and the VM support will be disabled.
+                Set this object to invalid(2) and the VM support will be enabled." 
+        ::= { orionVMMIBObjects 1 }
+
+orionVMTrapCfgNotifyStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Status of the VM notification, 
+                set its value to invalid(2) and VM notification will be turned off.
+                set its value to valid(1) and VM notification will be turned on."
+        ::= { orionVMMIBObjects 2 }
+        
+orionVMTrapCfgHistorySize OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Value of VM notification history, and this value ranges from 1 to 200."
+        ::= { orionVMMIBObjects 3 }
+        
+orionVMRateMin OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Minimum Kbps (KBits per second) for rate limit."
+        ::= { orionVMMIBObjects 12 }
+        
+orionVMRateMax OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Maximum Kbps (KBits per second) for rate limit."
+        ::= { orionVMMIBObjects 13 }
+        
+orionVMBurstMin OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Minimum Kbyte for rate burst. 
+                Burst Size: The maximum number of byte to allow in a burst."
+        ::= { orionVMMIBObjects 14 }
+
+orionVMBurstMax OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Maximum Kbyte for rate burst. 
+                Burst Size: The maximum number of byte to allow in a burst."
+        ::= { orionVMMIBObjects 15 }
+        
+-- -----------------------------------------------------------------------
+-- A table for configuring VM information.
+-- -----------------------------------------------------------------------
+orionVMInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of VM information request entries."
+        ::= { orionVMMIBObjects 4 }
+    
+orionVMInfoEntry OBJECT-TYPE
+        SYNTAX OrionVMInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains VM information in switch."  
+        INDEX { orionVMInfoVMMac, orionVMInfoVMGroup }
+        ::= { orionVMInfoTable 1 }
+        
+OrionVMInfoEntry ::=
+        SEQUENCE {
+                orionVMInfoVMMac       MacAddress,
+                orionVMInfoVMGroup     Integer32,
+                orionVMInfoRowStatus   RowStatus
+        } 
+
+orionVMInfoVMMac OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Mac address of VM is registered."
+        ::= { orionVMInfoEntry 1 }
+
+orionVMInfoVMGroup OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "VM Group number to which the VM is associated."
+        ::= { orionVMInfoEntry 2 }
+
+orionVMInfoRowStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+                "Status of the Virtual Machine information table.
+                
+                Set this object to ROW_DESTORY, delete VM from VM Group.
+                Set this object to ROW_ACTIVE, add VM to VM Group."
+        ::= { orionVMInfoEntry 3 }
+
+-- -----------------------------------------------------------------------
+-- A table for configuring VM Group.
+-- -----------------------------------------------------------------------
+orionVMGroupInfoTable  OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMGroupInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "A table of VM Group information request entries."
+        ::= { orionVMMIBObjects 5 }
+    
+orionVMGroupInfoEntry OBJECT-TYPE
+        SYNTAX OrionVMGroupInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry VM group information in switch."
+        INDEX { orionVMGroupInfoGroupName }
+        ::= { orionVMGroupInfoTable 1 }
+
+OrionVMGroupInfoEntry ::=
+        SEQUENCE {
+                orionVMGroupInfoGroupName      Integer32,
+                orionVMGroupInfoProfileCfg     ConfigStatus,
+                orionVMGroupInfoProfileName    DisplayString,
+                orionVMGroupInfoRowStatus      RowStatus
+        }
+
+orionVMGroupInfoGroupName OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Group number to which the VM Group is associated."
+        ::= { orionVMGroupInfoEntry 1 }
+
+orionVMGroupInfoProfileCfg OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Configuration of the VM Group Profile.
+                
+                Set this object to unrelated(2) remove the profile from VM Group, 
+                Set this object to related(1) relate the profile to VM Group"
+        ::= { orionVMGroupInfoEntry  2 }
+
+orionVMGroupInfoProfileName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Name of the network config file on the VM . 
+                If the profile file is not created and the VM dose not need any ACL, QOS config, 
+                this field is null."
+        ::= { orionVMGroupInfoEntry  3 }
+
+orionVMGroupInfoRowStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+                "Status of the Virtual Machine Group information table.
+                
+                Set this object to ROW_DESTORY, delete the VM Group.
+                Set this object to ROW_ACTIVE, create the VM Group and 
+                associate with this profile"
+        ::= { orionVMGroupInfoEntry 4 }
+
+-- -----------------------------------------------------------------------
+-- A table for configuring VM Profile.
+-- -----------------------------------------------------------------------
+orionVMProfileTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMProfileEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table of VM network profile information."
+        ::= { orionVMMIBObjects 6 }
+
+orionVMProfileEntry OBJECT-TYPE
+        SYNTAX OrionVMProfileEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry the VM network profile information in switch."  
+        INDEX { orionVMProfileName }
+        ::= { orionVMProfileTable 1 }
+        
+OrionVMProfileEntry ::= 
+        SEQUENCE {
+                orionVMProfileName           DisplayString,
+                orionVMProfileAclIn          DisplayString,
+                orionVMProfileAclOut         DisplayString,
+                orionVMProfileTxRate         Unsigned32,
+                orionVMProfileTxBurst        Integer32,
+                orionVMProfileRxRate         Unsigned32,
+                orionVMProfileRxBurst        Integer32,
+                orionVMProfileRowStatus      RowStatus,
+                orionVMProfileQosTrustMode   INTEGER,
+                orionVMProfileQosDefCos      INTEGER,
+                orionVMProfileQosRxPolicyMap DisplayString
+        }
+
+orionVMProfileName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "the name of the VM profile contains a set of properties 
+                that will be configured on the Switch and VirtualSwitch."
+        ::= { orionVMProfileEntry  1 }
+
+orionVMProfileAclIn OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..100))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Access list name of this entry , and the direction is in.This value 
+                is unique for every entry. When this string is used as an index, Value 
+                of a sub-identifier equals ASCII value of corresponding character(first 
+                sub-identifier corresponds first character of string). The number of 
+                sub-identifiers of this string must be 100, If length of string is less 
+                than 100, the sub-identifier(0x0) will be filled in tail."
+        ::= { orionVMProfileEntry  2 }
+
+orionVMProfileAclOut OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..100))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Access list name of this entry , and the direction is out.This value 
+                is unique for every entry. When this string is used as an index, Value 
+                of a sub-identifier equals ASCII value of corresponding character(first 
+                sub-identifier corresponds first character of string). The number of 
+                sub-identifiers of this string must be 100, If length of string is less 
+                than 100, the sub-identifier(0x0) will be filled in tail."
+        ::= { orionVMProfileEntry  3 }
+
+orionVMProfileTxRate OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Tx Rate value of VM flow output from port."
+        ::= { orionVMProfileEntry 4 }
+
+orionVMProfileTxBurst OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Output limit of burst traffic in units of byte.
+                 0 indicates that burst traffic will be not limited."
+        ::= { orionVMProfileEntry 5 }
+
+orionVMProfileRxRate OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Rx Rate value of VM flow input limit from port."
+        ::= { orionVMProfileEntry 6 }
+
+orionVMProfileRxBurst OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Input limit of burst traffic in units of byte.
+                 0 indicates that burst traffic will be not limited."
+        ::= { orionVMProfileEntry 7 }
+
+orionVMProfileRowStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+                "Status of the Virtual Machine Profile information table.
+                
+                Set this object to ROW_DESTORY, delete the profile. 
+                Set this object to ROW_ACTIVE, create the profile."
+        ::= { orionVMProfileEntry 8 }
+
+orionVMProfileQosTrustMode OBJECT-TYPE
+        SYNTAX INTEGER {
+               not-trust(0),
+               trust-cos(1),
+               trust-dscp(2),
+               trust-ip-precedence(3)
+        } 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "QoS trust mode  for VMs."
+        ::= { orionVMProfileEntry 9 }
+
+orionVMProfileQosDefCos OBJECT-TYPE
+        SYNTAX INTEGER {
+                invalid(8)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "The default ingress User Priority for VMs.
+		        This cos value is in the range (0..7) ,
+                Set this value with invalid(8), defualt cos will delete."
+        ::= { orionVMProfileEntry 10 }
+
+orionVMProfileQosRxPolicyMap OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+               "Police map name of ServerPort ingress match about VM."
+        ::= { orionVMProfileEntry  11 }
+
+-- -----------------------------------------------------------------------
+-- A table for configuring VM location.
+-- -----------------------------------------------------------------------
+orionVMLocInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMLocInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of VM location information."
+        ::= { orionVMMIBObjects 7 }
+orionVMLocInfoEntry OBJECT-TYPE
+        SYNTAX OrionVMLocInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry the VM location informations in switch."  
+        INDEX { orionVMLocInfoVMMac, orionVMLocInfoPort }
+        ::= { orionVMLocInfoTable 1 }
+        
+OrionVMLocInfoEntry ::= 
+        SEQUENCE {
+                orionVMLocInfoVMMac        MacAddress,
+                orionVMLocInfoPort         IfIndex,
+                orionVMLocInfoType         Unsigned32,
+                orionVMLocInfoRowStatus    RowStatus
+        } 
+
+orionVMLocInfoVMMac OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Mac address of VM which is discovered in server port."
+        ::= { orionVMLocInfoEntry 1 }
+        
+orionVMLocInfoPort OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "The port index where the VM is discovered in switch."
+        ::= { orionVMLocInfoEntry 2 }
+
+orionVMLocInfoType OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "The type of VM location. This object is read-only.
+                 get its value is VM_LOC_CONF(0) and the VM is configurated.
+                 get its value is VM_LOC_DIS(1) and the VM is discovered."
+        ::= { orionVMLocInfoEntry 3 }
+        
+orionVMLocInfoRowStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+                "Status of the Virtual Machine location information table.
+                 Set this object to ROW_DESTORY, delete the location of VM.
+                 Set this object to ROW_ACTIVE, add the location of VM."
+        ::= { orionVMLocInfoEntry 4 }
+
+-- -----------------------------------------------------------------------
+-- A table for configuring VM support ServerPort and ReflectPort.
+-- -----------------------------------------------------------------------
+orionVMPortInfoTable  OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMPortInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of server port information."
+        ::= { orionVMMIBObjects 8 }
+
+orionVMPortInfoEntry OBJECT-TYPE
+        SYNTAX OrionVMPortInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry the server port informations in switch."  
+        INDEX { orionVMPortInfoPort }
+        ::= { orionVMPortInfoTable 1 }
+        
+OrionVMPortInfoEntry ::= 
+        SEQUENCE {
+                orionVMPortInfoPort            IfIndex,
+                orionVMPortInfoStatus          ConfigStatus,
+                orionVMPortInfoReflectStatus   ConfigStatus
+        }
+
+orionVMPortInfoPort OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "Server port index on which VM is discovered."
+        ::= { orionVMPortInfoEntry 1 }
+
+orionVMPortInfoStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Status of this port to ServerPort function, 
+                set its value to invalid(2) and this port VM support will be disabled. 
+                set its value to valid(1) and this port VM support will be enabled."
+        ::= { orionVMPortInfoEntry 2 }
+
+orionVMPortInfoReflectStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+                "Status of this port reflectrelay function, 
+                set its value to invalid(2) and this port without reflectrelay function.
+                set its value to valid(1) and this port reflectrelay function enable."
+        ::= { orionVMPortInfoEntry 3 }
+
+-- -----------------------------------------------------------------------
+-- A table for VM support SNMP trap interface configuration.
+-- -----------------------------------------------------------------------
+orionVMPortTrapCfgTable  OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMPortTrapCfgEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "Configuration the port of VM notification."
+        ::= { orionVMMIBObjects 9 }
+
+orionVMPortTrapCfgEntry OBJECT-TYPE
+        SYNTAX OrionVMPortTrapCfgEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry the Configuration of VM notification of interface."  
+        INDEX { orionVMPortTrapCfgPort }
+        ::= { orionVMPortTrapCfgTable 1 }
+        
+OrionVMPortTrapCfgEntry ::= 
+        SEQUENCE {
+                orionVMPortTrapCfgPort         IfIndex,
+                orionVMPortTrapCfgNotifyStatus ConfigStatus
+        }
+
+orionVMPortTrapCfgPort OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The port index which VM notification will be sent in switch."
+        ::= { orionVMPortTrapCfgEntry 1 }
+
+orionVMPortTrapCfgNotifyStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Status of this port VM notification, 
+            set its value to invalid(2) and VM notification will be disabled on this port.
+            set its value to valid(1) and VM notification will be enabled on this port."
+        ::= { orionVMPortTrapCfgEntry 2 }
+
+-- -----------------------------------------------------------------------
+-- A table for VM support trap information.
+-- -----------------------------------------------------------------------
+orionVMInfoChgTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMInfoChgEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of VM notification."
+        ::= { orionVMMIBObjects 10 }
+    
+orionVMInfoChgEntry OBJECT-TYPE
+        SYNTAX OrionVMInfoChgEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry the VM notification information in switch."  
+        INDEX { orionVMInfoChgVMMac, orionVMInfoChgVlan }
+        ::= { orionVMInfoChgTable 1 }
+        
+OrionVMInfoChgEntry ::= 
+        SEQUENCE {
+                orionVMInfoChgVMMac    MacAddress,
+                orionVMInfoChgVlan     VlanId,
+                orionVMInfoChgPort     IfIndex,
+                orionVMInfoChgAction   DisplayString,
+                orionVMInfoChgDate     DateAndTime
+        } 
+        
+orionVMInfoChgVMMac OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+                "The VM mac address is discovered in switch."
+        ::= { orionVMInfoChgEntry 1 }
+        
+orionVMInfoChgVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+                "Vlan ID where the VM is discovered in switch."
+        ::= { orionVMInfoChgEntry 2 }
+        
+orionVMInfoChgPort OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+                "The port index where the VM is discovered in switch."
+        ::= { orionVMInfoChgEntry 3 }
+        
+orionVMInfoChgAction OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+                "The action of VM discover or delete, 
+                set its value to invalid and indicates the VM is deleted.
+                set its value to valid and indicates the VM is discovered."
+        ::= { orionVMInfoChgEntry 4 }
+        
+orionVMInfoChgDate OBJECT-TYPE
+        SYNTAX DateAndTime
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+                "The date and time when this VM is discovered or deleted."
+        ::= { orionVMInfoChgEntry 5 }
+
+-- -----------------------------------------------------------------------
+-- A table for configuring VM OUI.
+-- -----------------------------------------------------------------------
+orionVMOuiInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVMOuiInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of VM OUI information."
+        ::= { orionVMMIBObjects 11 }
+
+orionVMOuiInfoEntry OBJECT-TYPE
+        SYNTAX OrionVMOuiInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry the VM OUI information in switch."  
+        INDEX { orionVMOuiInfoOui }
+        ::= { orionVMOuiInfoTable 1 }
+        
+OrionVMOuiInfoEntry ::= 
+        SEQUENCE {
+                orionVMOuiInfoOui          MacAddress,
+                orionVMOuiInfoRowStatus    RowStatus
+        } 
+
+orionVMOuiInfoOui OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+                "OUI of VM which is VM will be discovered in server port,
+                Only three bytes available in front and the last three bytes 
+                should be set to 0x00, such as 0x00 0x50 0x56 0x00 0x00 0x00."
+        ::= { orionVMOuiInfoEntry 1 }
+
+orionVMOuiInfoRowStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+                "Status of the VM OUI information table.
+                 Set this object to ROW_DESTORY, delete the VM OUI.
+                 Set this object to ROW_ACTIVE, add the VM OUI"
+        ::= { orionVMOuiInfoEntry 2 }
+-- -----------------------------------------------------------------------
+-- Notification of VM support.
+-- -----------------------------------------------------------------------
+orionVMMIBTraps OBJECT IDENTIFIER ::= { orionVMMIB 2 }
+
+orionVMsupMIBTrap NOTIFICATION-TYPE
+    OBJECTS { 
+            orionVMInfoChgVMMac,
+            orionVMInfoChgVlan,
+            orionVMInfoChgPort, 
+            orionVMInfoChgAction,
+            orionVMInfoChgDate
+    } 
+    STATUS  current
+    DESCRIPTION
+            "This notification is generated when a VM is discovered or deleted. 
+            If this VM is discovered and without VM location information this 
+            notification will be sent. If this VM is deleted and activated by MAC 
+            notification, this notification will be sent." 
+    ::= { orionVMMIBTraps 1 } 
+
+-- conformance information
+
+orionVMMIBConformance OBJECT IDENTIFIER ::= { orionVMMIB 3 }
+orionVMMIBCompliances OBJECT IDENTIFIER ::= { orionVMMIBConformance 1 }
+orionVMMIBGroups      OBJECT IDENTIFIER ::= { orionVMMIBConformance 2 }
+
+
+-- compliance statements
+
+orionVMMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion VM MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionVMMIBGroup }
+        ::= { orionVMMIBCompliances 1 }
+
+
+-- units of conformance
+
+orionVMMIBGroup OBJECT-GROUP
+        OBJECTS {
+                -- Scalar
+                orionVMFuncVMSupport,
+                orionVMTrapCfgNotifyStatus,
+                orionVMTrapCfgHistorySize,
+                orionVMRateMin,
+                orionVMRateMax,
+                orionVMBurstMin,
+                orionVMBurstMax,
+                
+                -- VM information table
+                orionVMInfoVMMac,
+                orionVMInfoVMGroup,
+                orionVMInfoRowStatus,
+                
+                -- VM group information table
+                orionVMGroupInfoGroupName,
+                orionVMGroupInfoProfileCfg,
+                orionVMGroupInfoProfileName,
+                orionVMGroupInfoRowStatus,
+                
+                -- VM profile information table
+                orionVMProfileName,
+                orionVMProfileAclIn,
+                orionVMProfileAclOut,
+                orionVMProfileTxRate,
+                orionVMProfileTxBurst,
+                orionVMProfileRxRate,
+                orionVMProfileRxBurst,
+                orionVMProfileRowStatus,
+                orionVMProfileQosTrustMode,
+                orionVMProfileQosDefCos,
+                orionVMProfileQosRxPolicyMap,
+                
+                -- VM location information table
+                orionVMLocInfoVMMac,
+                orionVMLocInfoPort,
+                orionVMLocInfoType,
+                orionVMLocInfoRowStatus,
+                
+                -- VM ServerPort and ReflectPort configuration
+                orionVMPortInfoPort,
+                orionVMPortInfoStatus,
+                orionVMPortInfoReflectStatus,
+                
+                -- VM trap port configuration
+                orionVMPortTrapCfgPort,
+                orionVMPortTrapCfgNotifyStatus,
+                
+                -- VM support trap information
+                orionVMInfoChgVMMac,
+                orionVMInfoChgVlan,
+                orionVMInfoChgPort,
+                orionVMInfoChgAction,
+                orionVMInfoChgDate,
+                
+                -- VM OUI information table
+                orionVMOuiInfoOui,
+                orionVMOuiInfoRowStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing VM (echo) ability to a
+                Orion agent."
+        ::= { orionVMMIBGroups 1 }     
+        
+END

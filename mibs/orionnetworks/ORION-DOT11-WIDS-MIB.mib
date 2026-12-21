@@ -1,0 +1,1503 @@
+
+-- *******************************************************************
+-- ORION-DOT11-WIDS-MIB.mib : Orion WLAN wids MIB
+--
+-- Oct 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+--
+ORION-DOT11-WIDS-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        TruthValue,
+        MacAddress,
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        TimeTicks,
+        Integer32
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+--********************************************************************
+--*  MODULE IDENTITY
+--********************************************************************
+orionDot11WIDSMIB    MODULE-IDENTITY
+   LAST-UPDATED    "200904150900Z"
+   ORGANIZATION    "NAG LLC"
+   CONTACT-INFO
+            "
+            Tel: +7 (343) 379‒98‒38
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+          "This MIB provides information about WIDS feature.
+
+          GLOSSARY
+
+          Wireless Intrusion Detection Sensor (WIDS)
+          WIDS is designed to be employed in an area that is serviced
+          by an existing wireless network.
+          It aids in the early detection of malicious outsider attacks
+          and intrusions via wireless networks.
+
+          Rogue AP
+          A rogue access point is any Wi-Fi access point connected to
+          your network without authorization.
+          As it is not authorized, if there is any weakness in
+          the AP, the hacker will have chance to compromise your
+          network.
+
+          Rogue Station
+          It is similiar to Rogue AP, while it is a station.
+
+          Monitor AP
+          An AP will scan or listen to the air, and try to detect
+          wireless attack in the network.
+          Some AP products will work only in monitor role, while some
+          AP products could switch between normal AP role (only
+          provide wireless access service)and monitor AP role.
+
+          Ad Hoc Mode
+          Station could work under Ad hoc mode, then they
+          could directly do peer-to-peer communication without
+          other device support."
+
+          REVISION "200904150900Z"
+          DESCRIPTION
+                  "The initial revision of this MIB module."
+          ::= { orionMgmt 62 }
+
+orionDot11WIDSConfigObjects OBJECT IDENTIFIER       ::= { orionDot11WIDSMIB 1 }
+orionDot11WIDSDetectObjects OBJECT IDENTIFIER       ::= { orionDot11WIDSMIB 2 }
+--orionDot11WIDSTraps OBJECT IDENTIFIER       ::= { orionDot11WIDSMIB 0 }
+
+--*****************************************************************************
+--*  orionDot11WIDSPermitVendorTable Definition
+--*****************************************************************************
+orionDot11WIDSPermitVendorTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSPermitVendorEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides the permitted vendor list, and each vendor
+        will be identified by MAC. The legal device should be made by the permitted vendors."
+    ::= { orionDot11WIDSConfigObjects 1 }
+
+orionDot11WIDSPermitVendorEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSPermitVendorEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry provides the information of permitted vendor."
+    INDEX { orionDot11VendorOUI }
+    ::= { orionDot11WIDSPermitVendorTable 1 }
+
+OrionDot11WIDSPermitVendorEntry ::=
+    SEQUENCE {
+        orionDot11VendorOUI                Integer32,
+        orionDot11VendorOper               Integer32,
+        orionDot11VendorName               MacAddress
+    }
+
+orionDot11VendorOUI OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the vendor OUI information of the wireless device."
+    ::= { orionDot11WIDSPermitVendorEntry 1 }
+
+orionDot11VendorOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operation of vendor list."
+    ::= { orionDot11WIDSPermitVendorEntry 2 }
+
+orionDot11VendorName OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the vendor mac of the wireless device."
+    ::= { orionDot11WIDSPermitVendorEntry 3 }
+
+--*****************************************************************************
+--*  orionDot11WIDSPermitSSIDTable Definition
+--*****************************************************************************
+
+orionDot11WIDSPermitSSIDTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSPermitSSIDEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table represents the list of SSID could be permitted in
+        the wireless network."
+    ::= { orionDot11WIDSConfigObjects 2 }
+
+orionDot11WIDSPermitSSIDEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSPermitSSIDEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry provides the information of permitted SSID."
+    INDEX { orionDot11PermitNum }
+    ::= { orionDot11WIDSPermitSSIDTable 1 }
+
+OrionDot11WIDSPermitSSIDEntry ::=
+    SEQUENCE {
+        orionDot11PermitNum              Integer32,
+        orionDot11PermitOper             Integer32,
+        orionDot11PermitSSID             DisplayString
+    }
+
+orionDot11PermitNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the permitted num in the wireless network."
+    ::= { orionDot11WIDSPermitSSIDEntry 1 }
+
+orionDot11PermitOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operation of ssid list."
+    ::= { orionDot11WIDSPermitSSIDEntry 2 }
+
+orionDot11PermitSSID OBJECT-TYPE
+    SYNTAX      DisplayString(SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the permitted SSID in the wireless network."
+    ::= { orionDot11WIDSPermitSSIDEntry 3 }
+
+--*****************************************************************************
+--*  orionDot11WIDSDeviceAttackMacaddressListTable Definition
+--*****************************************************************************
+orionDot11WIDSDeviceAttackMacaddressListTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSDeviceAttackMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides the MAC address list of legal stations"
+    ::= { orionDot11WIDSConfigObjects 3 }
+
+orionDot11WIDSDeviceAttackMacaddressListEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSDeviceAttackMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the MAC address of legal stations."
+    INDEX { orionDot11AttackNum }
+    ::= { orionDot11WIDSDeviceAttackMacaddressListTable 1 }
+
+OrionDot11WIDSDeviceAttackMacaddressListEntry ::=
+    SEQUENCE {
+        orionDot11AttackNum              Integer32,
+        orionDot11AttackOper             Integer32,
+        orionDot11AttackMAC              MacAddress,
+        orionDot11AttackInfo             DisplayString
+    }
+
+orionDot11AttackNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the number of station or AP, and WIDS always
+        take it as illegal station or AP."
+    ::= { orionDot11WIDSDeviceAttackMacaddressListEntry 1 }
+
+orionDot11AttackOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operaton of attack mac address list."
+    ::= { orionDot11WIDSDeviceAttackMacaddressListEntry 2 }
+
+orionDot11AttackMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the MAC address of illegal stations."
+    ::= { orionDot11WIDSDeviceAttackMacaddressListEntry 3 }
+
+orionDot11AttackInfo OBJECT-TYPE
+    SYNTAX DisplayString (SIZE (0..255))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Represents the detail of illegal stations."
+    ::= { orionDot11WIDSDeviceAttackMacaddressListEntry 4 }
+
+--*****************************************************************************
+--*  orionDot11WIDSDevicePermitMacaddressListTable Definition
+--*****************************************************************************
+
+orionDot11WIDSDevicePermitMacaddressListTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSDevicePermitMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides the MAC address list of stations or APs,
+        and WIDS always take them as legal stations or APs."
+    ::= { orionDot11WIDSConfigObjects 4 }
+
+orionDot11WIDSDevicePermitMacaddressListEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSDevicePermitMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the MAC address of station or AP,
+        and WIDS always take it as legal station or AP."
+    INDEX { orionDot11PermitMACNum }
+    ::= { orionDot11WIDSDevicePermitMacaddressListTable 1 }
+
+OrionDot11WIDSDevicePermitMacaddressListEntry ::=
+    SEQUENCE {
+        orionDot11PermitMACNum           Integer32,
+        orionDot11PermitMACOper          Integer32,
+        orionDot11PermitMACAddr          MacAddress
+    }
+
+orionDot11PermitMACNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the number of station or AP, and WIDS always
+        take it as legal station or AP."
+    ::= { orionDot11WIDSDevicePermitMacaddressListEntry 1 }
+
+orionDot11PermitMACOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operation for mac address list."
+    ::= { orionDot11WIDSDevicePermitMacaddressListEntry 2 }
+
+orionDot11PermitMACAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the MAC address of station or AP, and WIDS always
+        take it as legal station or AP."
+    ::= { orionDot11WIDSDevicePermitMacaddressListEntry 3 }
+
+-- *****************************************************************************
+-- *  orionDot11WIDSDeviceagingDuration Definition
+-- *****************************************************************************
+
+orionDot11WIDSDeviceagingDuration OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the scope of device aging duration."
+    ::= { orionDot11WIDSConfigObjects 5 }
+
+
+-- *****************************************************************************
+-- *  orionDot11WIDSCountermeasuresMode Definition
+-- *****************************************************************************
+
+orionDot11WIDSCountermeasuresMode OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents device working countermeasures mode ."
+    ::= { orionDot11WIDSConfigObjects 6 }
+
+-- *****************************************************************************
+-- *  orionDot11WIDSCountermeasureSet Definition
+-- *****************************************************************************
+
+orionDot11WIDSCountermeasureSet OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents enable or disable device countermeasures."
+    ::= { orionDot11WIDSConfigObjects 7 }
+
+
+-- *****************************************************************************
+-- *  orionDot11WIDSMode Definition
+-- *****************************************************************************
+
+orionDot11WIDSModeTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionDot11WIDSModeEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "Orion AP device mode"
+    ::={ orionDot11WIDSConfigObjects 8 }
+
+orionDot11WIDSModeEntry OBJECT-TYPE
+    SYNTAX OrionDot11WIDSModeEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "AP MAC is the index of this MIB table."
+    INDEX { orionDot11WIDSAPID }
+    ::={ orionDot11WIDSModeTable 1 }
+
+OrionDot11WIDSModeEntry ::=
+    SEQUENCE {
+        orionDot11WIDSAPID                  Integer32,
+        orionDot11WIDSDeviceMode            Integer32
+    }
+
+orionDot11WIDSAPID OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "AP ID."
+    ::= { orionDot11WIDSModeEntry 1 }
+
+orionDot11WIDSDeviceMode OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents WIDS device mode."
+    ::= { orionDot11WIDSModeEntry 2 }
+
+--*****************************************************************************
+--*  orionDot11WIDSWhitelistMacaddressListTable Definition
+--*****************************************************************************
+
+orionDot11WIDSWhitelistMacaddressListTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSWhitelistMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides the MAC address list of stations or APs,
+        and WIDS always take them as legal stations or APs."
+    ::= { orionDot11WIDSConfigObjects 9 }
+
+orionDot11WIDSWhitelistMacaddressListEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSWhitelistMacaddressListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the MAC address of station or AP,
+        and WIDS always take it as legal station or AP."
+    INDEX { orionDot11WhitelistNum }
+    ::= { orionDot11WIDSWhitelistMacaddressListTable 1 }
+
+OrionDot11WIDSWhitelistMacaddressListEntry ::=
+    SEQUENCE {
+        orionDot11WhitelistNum              Integer32,
+        orionDot11WhitelistOper             Integer32,
+        orionDot11WhitelistMAC              MacAddress
+    }
+
+orionDot11WhitelistNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the Number of station or AP, and WIDS always
+        take it as legal station or AP."
+    ::= { orionDot11WIDSWhitelistMacaddressListEntry 1 }
+
+orionDot11WhitelistOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operation for this table."
+    ::= { orionDot11WIDSWhitelistMacaddressListEntry 2 }
+
+orionDot11WhitelistMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the MAC address of station or AP, and WIDS always
+        take it as legal station or AP."
+    ::= { orionDot11WIDSWhitelistMacaddressListEntry 3 }
+
+--*****************************************************************************
+--*  orionDot11WIDSStaticblacklistMacaddressListTable Definition
+--*****************************************************************************
+
+orionDot11WIDSStaticblackListTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSStaticblackListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides the MAC address list of stations or APs,
+        and WIDS always take them as illegal stations or APs."
+    ::= { orionDot11WIDSConfigObjects 10 }
+
+orionDot11WIDSStaticblackListEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSStaticblackListEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the MAC address of station or AP,
+        and WIDS always take it as illegal station or AP."
+    INDEX { orionDot11StaticblacklistNum }
+    ::= { orionDot11WIDSStaticblackListTable 1 }
+
+OrionDot11WIDSStaticblackListEntry ::=
+    SEQUENCE {
+        orionDot11StaticblacklistNum              Integer32,
+        orionDot11StaticblacklistOper             Integer32,
+        orionDot11StaticblacklistMAC              MacAddress
+    }
+
+orionDot11StaticblacklistNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Represents the number of station or AP, and WIDS always
+        take it as illegal station or AP."
+    ::= { orionDot11WIDSStaticblackListEntry 1 }
+
+orionDot11StaticblacklistOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the operation for this table."
+    ::= { orionDot11WIDSStaticblackListEntry 2 }
+
+orionDot11StaticblacklistMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the MAC address of station or AP, and WIDS always
+        take it as illegal station or AP."
+    ::= { orionDot11WIDSStaticblackListEntry 3 }
+
+
+--*****************************************************************************
+--*  orionDot11WIDSDynamicblacklistEnable Definition
+--*****************************************************************************
+
+orionDot11WIDSDynamicblacklistEnable OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents enable or disable devic dynamic blacklist."
+    ::= { orionDot11WIDSConfigObjects 11 }
+
+-- *****************************************************************************
+-- *  orionDot11WIDSDynamicblacklistLifetime Definition
+-- *****************************************************************************
+
+orionDot11WIDSDynamicblacklistLifetime OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents the scope of dynamic blacklist lifetime."
+    ::= { orionDot11WIDSConfigObjects 12 }
+
+--*****************************************************************************
+--*  orionDot11WIDSAttackDetectionMode Definition
+--*****************************************************************************
+
+orionDot11WIDSAttackDetectionMode OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents enable which mode of attack-detection to work."
+    ::= { orionDot11WIDSConfigObjects 13 }
+
+--*****************************************************************************
+--*  orionDot11WIDSRogueInfo Definition
+--*****************************************************************************
+orionDot11WIDSRogueInfoTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSRogueInfoEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides Rogue information."
+    ::= { orionDot11WIDSConfigObjects 14 }
+
+orionDot11WIDSRogueInfoEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSRogueInfoEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains vlan list for user-isolation."
+    INDEX { orionDot11WIDSRogueInfoNUM, orionDot11WIDSRogueInfoTYPE}
+    ::= { orionDot11WIDSRogueInfoTable 1 }
+
+OrionDot11WIDSRogueInfoEntry ::=
+    SEQUENCE {
+        orionDot11WIDSRogueInfoNUM       Integer32,
+        orionDot11WIDSRogueInfoTYPE      Integer32,
+        orionDot11WIDSRogueInfoOper      Integer32,
+        orionDot11WIDSRogueInfoMAC       MacAddress,
+        orionDot11WIDSRogueInfoString	  DisplayString
+    }
+
+orionDot11WIDSRogueInfoNUM OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the number for rogue device."
+    ::= { orionDot11WIDSRogueInfoEntry 1 }
+
+orionDot11WIDSRogueInfoTYPE OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the type for rogue device ."
+    ::= { orionDot11WIDSRogueInfoEntry 2 }
+
+orionDot11WIDSRogueInfoOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the operation for rogue device ."
+    ::= { orionDot11WIDSRogueInfoEntry 3 }
+
+orionDot11WIDSRogueInfoMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the mac for rogue device ."
+    ::= { orionDot11WIDSRogueInfoEntry 4 }
+
+orionDot11WIDSRogueInfoString OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the info for rogue device."
+    ::= { orionDot11WIDSRogueInfoEntry 5 }
+
+--*****************************************************************************
+--*  orionDot11WIDSUserisolationPermitmaclist Definition
+--*****************************************************************************
+
+orionDot11WIDSPermitmaclistEnableTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSPermitmaclistEnableEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table provides vlan Permitmaclist for user-isolation."
+    ::= { orionDot11WIDSConfigObjects 15 }
+
+orionDot11WIDSPermitmaclistEnableEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSPermitmaclistEnableEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains vlan Permitmaclist for user-isolation."
+    INDEX { orionDot11WIDSEnableVlanPermitmaclistNum }
+    ::= { orionDot11WIDSPermitmaclistEnableTable 1 }
+
+OrionDot11WIDSPermitmaclistEnableEntry ::=
+    SEQUENCE {
+        orionDot11WIDSEnableVlanPermitmaclistNum  Integer32,
+        orionDot11WIDSEnableVlanPermitmaclistOper Integer32,
+        orionDot11WIDSEnableVlanPermitmaclist     MacAddress
+    }
+
+orionDot11WIDSEnableVlanPermitmaclistNum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains vlan Permitmaclist number for user-isolation."
+    ::= { orionDot11WIDSPermitmaclistEnableEntry 1 }
+
+orionDot11WIDSEnableVlanPermitmaclistOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains vlan Permitmaclist operation for user-isolation."
+    ::= { orionDot11WIDSPermitmaclistEnableEntry 2 }
+
+orionDot11WIDSEnableVlanPermitmaclist OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains vlan Permitmaclist for user-isolation."
+    ::= { orionDot11WIDSPermitmaclistEnableEntry 3 }
+
+--*****************************************************************************
+--*  orionDot11WIDSResetStatistics Definition
+--*****************************************************************************
+
+orionDot11WIDSResetStatistics    OBJECT-TYPE
+  SYNTAX                  TruthValue
+  MAX-ACCESS              read-write
+  STATUS                  current
+  DESCRIPTION
+  "This attribute set to clears all the statistics of attack detection information."
+  ::= { orionDot11WIDSConfigObjects  18 }
+
+--*****************************************************************************
+--*  orionDot11WIDSResetRoguehistoryStatistics Definition
+--*****************************************************************************
+
+orionDot11WIDSResetRoguehistoryStatistics    OBJECT-TYPE
+  SYNTAX                  Integer32
+  MAX-ACCESS              read-write
+  STATUS                  current
+  DESCRIPTION
+  "This attribute set to clears all the statistics of rogue information."
+  ::= { orionDot11WIDSConfigObjects  19 }
+
+--*****************************************************************************
+--*  orionDot11WIDSResethistory Definition
+--*****************************************************************************
+
+orionDot11WIDSResethistory    OBJECT-TYPE
+  SYNTAX                  Integer32
+  MAX-ACCESS              read-write
+  STATUS                  current
+  DESCRIPTION
+  "This attribute set to clears the history."
+  ::= { orionDot11WIDSConfigObjects  20 }
+
+--*****************************************************************************
+--*  orionDot11WIDSResetDynamicBlacklisttable Definition
+--*****************************************************************************
+
+orionDot11WIDSResetDynamicBlacklistTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSResetDynamicBlacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table descrips information about reseting wlan dynamic-blacklist."
+    ::= { orionDot11WIDSConfigObjects 21 }
+
+orionDot11WIDSResetDynamicBlacklistEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSResetDynamicBlacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains information about reseting wlan dynamic-blacklist."
+    INDEX { orionDot11WIDSResetDynamicBlacklistMac }
+    ::= { orionDot11WIDSResetDynamicBlacklistTable 1 }
+
+OrionDot11WIDSResetDynamicBlacklistEntry ::=
+    SEQUENCE {
+        orionDot11WIDSResetDynamicBlacklistMac  MacAddress,
+        orionDot11WIDSResetDynamicBlacklistType Integer32
+    }
+
+orionDot11WIDSResetDynamicBlacklistMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSResetDynamicBlacklistEntry 1 }
+
+orionDot11WIDSResetDynamicBlacklistType OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSResetDynamicBlacklistEntry 2 }
+
+
+--*****************************************************************************
+--*  orionDot11WIDResetUserisolationStatistics Definition
+--*****************************************************************************
+
+orionDot11WIDResetUserisolationStatistics OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents information about which vlanlist to reset user-isolation statistics."
+    ::= { orionDot11WIDSConfigObjects 22 }
+
+
+--*****************************************************************************
+--*  orionDot11WIDSShowDot11IdsAttacklist Definition
+--*****************************************************************************
+
+orionDot11WIDSShowDot11IdsAttacklistTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSShowDot11IdsAttacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table descrips information about reseting wlan dynamic-blacklist."
+    ::= { orionDot11WIDSDetectObjects 1 }
+
+orionDot11WIDSShowDot11IdsAttacklistEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSShowDot11IdsAttacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains information about reseting wlan dynamic-blacklist."
+    INDEX { orionDot11WIDSShowDot11IdsAttacklistNum }
+    ::= { orionDot11WIDSShowDot11IdsAttacklistTable 1 }
+
+OrionDot11WIDSShowDot11IdsAttacklistEntry ::=
+    SEQUENCE {
+        orionDot11WIDSShowDot11IdsAttacklistNum  INTEGER,
+        orionDot11WIDSShowDot11IdsAttacklistOper INTEGER,
+        orionDot11WIDSShowDot11IdsAttacklistMac  MacAddress,
+        orionDot11WIDSShowDot11IdsAttacklistInfo DisplayString
+    }
+
+orionDot11WIDSShowDot11IdsAttacklistNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSShowDot11IdsAttacklistEntry 1 }
+
+orionDot11WIDSShowDot11IdsAttacklistOper OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains operation."
+    ::= { orionDot11WIDSShowDot11IdsAttacklistEntry 2 }
+
+orionDot11WIDSShowDot11IdsAttacklistMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSShowDot11IdsAttacklistEntry 3 }
+
+orionDot11WIDSShowDot11IdsAttacklistInfo OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+         "Each entry contains info."
+    ::= { orionDot11WIDSShowDot11IdsAttacklistEntry 4 }
+
+--*****************************************************************************
+--*  orionDot11WIDUserisolation Definition
+--*****************************************************************************
+orionDot11WIDUserisolationAC OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents information about user-isolation for AC."
+    ::= { orionDot11WIDSConfigObjects 23 }
+
+orionDot11WIDUserisolationAP OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Represents information about user-isolation for AP."
+    ::= { orionDot11WIDSConfigObjects 24 }
+
+--*****************************************************************************
+--*  orionDot11WIDSShowStatics Definition
+--*****************************************************************************
+
+orionDot11WIDSShowStaticsTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionDot11WIDSShowStaticsEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table contains statics."
+    ::= { orionDot11WIDSConfigObjects 25 }
+
+orionDot11WIDSShowStaticsEntry OBJECT-TYPE
+    SYNTAX      OrionDot11WIDSShowStaticsEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "The table contains statics."
+    INDEX { orionDot11WIDSShowStaticsNum }
+    ::= { orionDot11WIDSShowStaticsTable 1 }
+
+OrionDot11WIDSShowStaticsEntry ::=
+    SEQUENCE {
+        orionDot11WIDSShowStaticsNum  INTEGER,
+        orionDot11WIDSShowStaticsOper INTEGER,
+        orionDot11WIDSShowStaticsMac  MacAddress,
+        orionDot11WIDSShowStaticsInfo DisplayString
+    }
+
+orionDot11WIDSShowStaticsNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSShowStaticsEntry 1 }
+
+orionDot11WIDSShowStaticsOper OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains operation."
+    ::= { orionDot11WIDSShowStaticsEntry 2 }
+
+orionDot11WIDSShowStaticsMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains Macaddress."
+    ::= { orionDot11WIDSShowStaticsEntry 3 }
+
+orionDot11WIDSShowStaticsInfo OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains info."
+    ::= { orionDot11WIDSShowStaticsEntry 4 }
+--********************************************************************
+--*
+--********************************************************************
+orionDot11WIDSAssociationFailureTotalTimes  OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The total times the association fails."
+    ::= { orionDot11WIDSConfigObjects 26 }
+--********************************************************************
+--*
+--********************************************************************
+
+
+--**************************************************
+--* orionDot11WIDSSuspiciousAPInfoTable begins
+--**************************************************
+orionDot11WIDSSuspiciousAPInfoTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionDot11WIDSSuspiciousAPInfoEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "The table includes the information of the suspicious ap detected."
+    ::={ orionDot11WIDSConfigObjects 27 }
+
+orionDot11WIDSSuspiciousAPInfoEntry OBJECT-TYPE
+    SYNTAX OrionDot11WIDSSuspiciousAPInfoEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "The entry of the orionDot11WIDSSuspiciousAPInfoTable table."
+    INDEX { orionDot11WIDSSuspiciousAPBSS }
+    ::={ orionDot11WIDSSuspiciousAPInfoTable 1 }
+    
+OrionDot11WIDSSuspiciousAPInfoEntry ::=
+    SEQUENCE {
+        orionDot11WIDSSuspiciousAPBSS                  MacAddress,
+        orionDot11WIDSSuspiciousAPCount                INTEGER,
+        orionDot11WIDSMomentFirstTimeDetectedSusAP     TimeTicks,
+        orionDot11WIDSMomentLastTimeDetectedSusAP      TimeTicks,
+        orionDot11WIDSSuspiciousAPSSID                 DisplayString,
+        orionDot11WIDSSuspiciousAPMaxSignalStrength    INTEGER,
+        orionDot11WIDSSuspiciousAPUsingChannel         INTEGER,
+        orionDot11WIDSSuspiciousAPFrameEncrption       INTEGER,
+        orionDot11WIDSSuspiciousAPNeedsDealingTag      TruthValue,
+        orionDot11WIDSSuspiciousAPIgnoredTag           TruthValue
+    }
+
+orionDot11WIDSSuspiciousAPBSS OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The BSS MAC of the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 1 }
+
+orionDot11WIDSSuspiciousAPCount OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The count of the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 2 }
+
+orionDot11WIDSMomentFirstTimeDetectedSusAP OBJECT-TYPE
+    SYNTAX  TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The moment when the AP is detected as the Suspicious AP at the first time."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 3 }
+
+orionDot11WIDSMomentLastTimeDetectedSusAP OBJECT-TYPE
+    SYNTAX  TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The moment when the AP is detected as the Suspicious AP at the last time."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 4 }
+
+orionDot11WIDSSuspiciousAPSSID OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The SSID of the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 5 }
+
+orionDot11WIDSSuspiciousAPMaxSignalStrength OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The max signal strength of the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 6 }
+
+orionDot11WIDSSuspiciousAPUsingChannel OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The channel the Suspicious AP is in."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 7 }
+
+orionDot11WIDSSuspiciousAPFrameEncrption OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The frame encrption of the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 8 }
+
+orionDot11WIDSSuspiciousAPNeedsDealingTag OBJECT-TYPE
+    SYNTAX  TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The tag telling whether it needs to deal the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 9 }
+
+orionDot11WIDSSuspiciousAPIgnoredTag OBJECT-TYPE
+    SYNTAX  TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The tag telling whether to ignore the Suspicious AP."
+    ::= { orionDot11WIDSSuspiciousAPInfoEntry 10 }
+
+--**************************************************
+--* orionDot11WIDSSuspiciousAPInfoTable begins
+--**************************************************    
+    
+--**************************************************
+--* orionDot11WIDSSuspiciousSTAInfoTable begins
+--**************************************************
+
+orionDot11WIDSSuspiciousSTAInfoTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionDot11WIDSSuspiciousSTAInfoEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "The table includes the information of the suspicious STA detected."
+    ::={ orionDot11WIDSConfigObjects 28 }
+
+orionDot11WIDSSuspiciousSTAInfoEntry OBJECT-TYPE
+    SYNTAX OrionDot11WIDSSuspiciousSTAInfoEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+      "The entry of the orionDot11WIDSSuspiciousSTAInfoTable table."
+    INDEX { orionDot11WIDSSuspiciousSTAMAC }
+    ::={ orionDot11WIDSSuspiciousSTAInfoTable 1 }
+    
+OrionDot11WIDSSuspiciousSTAInfoEntry ::=
+    SEQUENCE {        
+        orionDot11WIDSSuspiciousSTAMAC                 MacAddress,
+        orionDot11WIDSAPCountDetectingSuspiciousSTA    INTEGER,
+        orionDot11WIDSMomentFirstTimeDetectedSusSTA    TimeTicks,
+        orionDot11WIDSMomentLastTimeDetectedSusSTA     TimeTicks,
+        orionDot11WIDSBSSIDSuspiciousSTAAccessing      MacAddress,
+        orionDot11WIDSSuspiciousSTAMaxSignalStrength   INTEGER,
+        orionDot11WIDSSuspiciousSTAUsingChannel        INTEGER,
+        orionDot11WIDSSuspiciousSTAWorksInAdhocMode    TruthValue,
+        orionDot11WIDSSuspiciousSTANeedsDealingTag     TruthValue,
+        orionDot11WIDSSuspiciousSTAIgnoredTag          TruthValue
+    }
+
+orionDot11WIDSSuspiciousSTAMAC OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The MAC of the the Suspicious STA."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 1 }
+
+orionDot11WIDSAPCountDetectingSuspiciousSTA OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The AP count which is detecting the Suspicious STA."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 2 }
+
+orionDot11WIDSMomentFirstTimeDetectedSusSTA OBJECT-TYPE
+    SYNTAX  TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The moment when the STA is detected as the Suspicious STA at the first time."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 3 }
+
+orionDot11WIDSMomentLastTimeDetectedSusSTA OBJECT-TYPE
+    SYNTAX  TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The moment when the AP is detected as the Suspicious AP at the last time."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 4 }
+
+orionDot11WIDSBSSIDSuspiciousSTAAccessing OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The BSSID which the the Suspicious STA is trying to access."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 5 }
+
+orionDot11WIDSSuspiciousSTAMaxSignalStrength OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The max signal strength of the Suspicious STA."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 6 }
+
+orionDot11WIDSSuspiciousSTAUsingChannel OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The channel the Suspicious sta is in."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 7 }
+
+orionDot11WIDSSuspiciousSTAWorksInAdhocMode OBJECT-TYPE
+    SYNTAX  TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The tag whether the Suspicious STA is working in the Ad hoc mode."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 8 }
+
+
+orionDot11WIDSSuspiciousSTANeedsDealingTag OBJECT-TYPE
+    SYNTAX  TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        " The tag telling whether it needs to deal the Suspicious STA."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 9 }
+
+orionDot11WIDSSuspiciousSTAIgnoredTag OBJECT-TYPE
+    SYNTAX  TruthValue
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The tag telling whether to ignore the Suspicious STA."
+    ::= { orionDot11WIDSSuspiciousSTAInfoEntry 10 }
+
+--**************************************************
+--* orionDot11WIDSSuspiciousSTAInfoTable ends
+--**************************************************
+
+--*******************************************************************
+--* traps begin here
+--*******************************************************************
+--*************************************************************
+--*************************************************************
+orionDot11WIDSTraps OBJECT IDENTIFIER ::= { orionDot11WIDSMIB 0}
+orionDot11WIDSTrapsObjects OBJECT IDENTIFIER ::= { orionDot11WIDSMIB 3 }
+
+orionDot11WIDSWirelessUserConnect NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo
+    }
+    STATUS  current
+    DESCRIPTION
+            "trap of 802.11 connection, tell the receiver information
+             as follow: STAMAC, BSSID, Information need."
+    ::= { orionDot11WIDSTraps 1 }
+    
+orionDot11WIDSWirelessUserDisconnect NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo
+    }
+    STATUS  current
+    DESCRIPTION
+            "trap of 802.11 disconnection, tell the receiver information
+             as follow: STAMAC, BSSID, Information need."
+    ::= { orionDot11WIDSTraps 2 }
+
+orionDot11WIDSWirelessUserReauthentication NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo
+    }
+    STATUS  current
+    DESCRIPTION
+            "trap of 802.11 re-authentication, tell the receiver information
+             as follow: STAMAC, BSSID, Information need."
+    ::= { orionDot11WIDSTraps 3 }
+    
+orionDot11WIDSWirelessUserAuthenticationFailure NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo
+    }
+    STATUS  current
+    DESCRIPTION
+            "trap of the failure of802.11 authentication, tell the receiver 
+             information as follow: STAMAC, BSSID, Information need."
+    ::= { orionDot11WIDSTraps 4 }
+
+orionDot11WIDSWirelessUserConnectFailure NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo
+    }
+    STATUS  current
+    DESCRIPTION
+            "trap of the failure of 802.11 connection, tell the receiver information
+             as follow: STAMAC, BSSID, Information need."
+    ::= { orionDot11WIDSTraps 5 }
+  
+--*************************************************************************
+--*************************************************************************
+orionDot11WIDSDevice NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSDeviceInfoNUM,
+        orionDot11WIDSDeviceInfoTYPE,
+        orionDot11WIDSDeviceInfoOper,
+        orionDot11WIDSDeviceInfoMAC,
+        orionDot11WIDSDeviceInfoString
+    }
+    STATUS  current
+    DESCRIPTION
+            "The information of an event of a device, which can be a rogue ap,  a debious ap,
+            a friendly ap, a rogue ad hoc, a debious ad hoc, a friendly ad hoc, a rogue sta,
+            a debious sta, a friendly sta or an attacking device."
+    ::= { orionDot11WIDSTraps 6 } 
+    
+orionDot11WIDSSuspiciousDeviceTrap NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSSuspiciousDeviceMac,
+        orionDot11WIDSSuspiciousDeviceExtensionInfo
+    }
+    STATUS  current
+    DESCRIPTION
+            " This trap will be sent at once when detecting an suspicious ap or sta."
+    ::= { orionDot11WIDSTraps 7 }
+
+orionDot11WIDSUnauthorizedSSIDTrap NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSUnauthorizedSSID,
+        orionDot11WIDSSUnauthorizedSSIDExtensionInfo
+    }
+    STATUS  current
+    DESCRIPTION
+            " This trap will be sent at once when detecting an unauthorized SSID
+            which is not in the permitted ssid list."
+    ::= { orionDot11WIDSTraps 8 }
+
+orionDot11WIDSDetectingAttackTrap NOTIFICATION-TYPE
+    OBJECTS {
+        orionDot11WIDSAttackingDeviceMac,
+        orionDot11WIDSAttackType,
+        orionDot11WIDSAttackExtensionInfo
+    }
+    STATUS  current
+    DESCRIPTION
+            " This trap will be sent at once when detecting an attack, such as flood
+            attack, spoof attack, and so on."
+    ::= { orionDot11WIDSTraps 9 }
+
+orionDot11WIDSSTAMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "MAC address of the STA."
+    ::= { orionDot11WIDSTrapsObjects 1 }
+
+orionDot11WIDSAPBSSID OBJECT-TYPE
+    SYNTAX      DisplayString(SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "BSSID of AP."
+    ::= { orionDot11WIDSTrapsObjects 2 }
+
+orionDot11WIDSInformation OBJECT-TYPE
+    SYNTAX      DisplayString(SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Information to be commited."
+    ::= { orionDot11WIDSTrapsObjects 3 }
+
+orionDot11WIDSextinfo OBJECT-TYPE
+    SYNTAX      DisplayString(SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Extensive information to be commited."
+    ::= { orionDot11WIDSTrapsObjects 4 }
+
+orionDot11WIDSDeviceInfoNUM OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the number for rogue device."
+    ::= { orionDot11WIDSTrapsObjects 5 }
+
+orionDot11WIDSDeviceInfoTYPE OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the type for rogue device ."
+    ::= { orionDot11WIDSTrapsObjects 6 }
+
+orionDot11WIDSDeviceInfoOper OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the operation for rogue device ."
+    ::= { orionDot11WIDSTrapsObjects 7 }
+
+orionDot11WIDSDeviceInfoMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the mac for rogue device ."
+    ::= { orionDot11WIDSTrapsObjects 8 }
+
+orionDot11WIDSDeviceInfoString OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Each entry contains the info for rogue device."
+    ::= { orionDot11WIDSTrapsObjects 9 }     
+    
+orionDot11WIDSSuspiciousDeviceMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The macaddress of the suspicious device."
+    ::= { orionDot11WIDSTrapsObjects 10 }
+
+orionDot11WIDSSuspiciousDeviceExtensionInfo OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The information left for the future extension."
+    ::= { orionDot11WIDSTrapsObjects 11 }
+
+orionDot11WIDSUnauthorizedSSID OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The macaddress of the suspicious device."
+    ::= { orionDot11WIDSTrapsObjects 12 }
+
+orionDot11WIDSSUnauthorizedSSIDExtensionInfo OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The information left for the future extension."
+    ::= { orionDot11WIDSTrapsObjects 13 }
+
+orionDot11WIDSAttackingDeviceMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The macaddress of the suspicious device."
+    ::= { orionDot11WIDSTrapsObjects 14 }
+
+orionDot11WIDSAttackType OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The information left for the future extension."
+    ::= { orionDot11WIDSTrapsObjects 15 }
+    
+orionDot11WIDSAttackExtensionInfo OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        " The information left for the future extension."
+    ::= { orionDot11WIDSTrapsObjects 16 }
+
+--*******************************************************************
+--* traps end here
+--*******************************************************************
+
+--********************************************************************
+--*    Compliance statements
+--********************************************************************
+orionDot11WIDSMIBConform OBJECT IDENTIFIER ::= { orionDot11WIDSMIB 4 }
+
+orionDot11WIDSMIBCompliances OBJECT IDENTIFIER ::= { orionDot11WIDSMIBConform 1 }
+
+orionDot11WIDSMIBGroups      OBJECT IDENTIFIER ::= { orionDot11WIDSMIBConform 2 }
+
+orionDot11WIDSMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+        the dot11 wids module of Orion Ac device Manager"
+    MODULE
+    MANDATORY-GROUPS {
+        orionDot11WIDSMIBGroup
+    }
+    ::= { orionDot11WIDSMIBCompliances 1 }
+
+--********************************************************************
+--*    Units of conformance
+--********************************************************************
+
+orionDot11WIDSMIBGroup OBJECT-GROUP
+    OBJECTS {
+        orionDot11VendorOper,
+        orionDot11VendorName,
+        orionDot11PermitOper,
+        orionDot11PermitSSID,
+        orionDot11AttackOper,
+        orionDot11AttackMAC,
+        orionDot11AttackInfo,
+        orionDot11PermitMACOper,
+        orionDot11PermitMACAddr,
+        orionDot11WIDSDeviceagingDuration,
+        orionDot11WIDSCountermeasuresMode,
+        orionDot11WIDSCountermeasureSet,
+        orionDot11WIDSDeviceMode,
+        orionDot11WhitelistOper,
+        orionDot11WhitelistMAC,
+        orionDot11StaticblacklistOper,
+        orionDot11StaticblacklistMAC,
+        orionDot11WIDSDynamicblacklistEnable,
+        orionDot11WIDSDynamicblacklistLifetime,
+        orionDot11WIDSAttackDetectionMode,
+        orionDot11WIDSRogueInfoOper,
+        orionDot11WIDSRogueInfoMAC,
+        orionDot11WIDSRogueInfoString,
+        orionDot11WIDSEnableVlanPermitmaclistOper,
+        orionDot11WIDSEnableVlanPermitmaclist,
+        orionDot11WIDSResetStatistics,
+        orionDot11WIDSResetRoguehistoryStatistics,
+        orionDot11WIDSResethistory,
+        orionDot11WIDSResetDynamicBlacklistType,
+        orionDot11WIDResetUserisolationStatistics,
+        orionDot11WIDSShowDot11IdsAttacklistOper,
+        orionDot11WIDSShowDot11IdsAttacklistMac,
+        orionDot11WIDSShowDot11IdsAttacklistInfo,
+        orionDot11WIDUserisolationAC,
+        orionDot11WIDUserisolationAP,
+        orionDot11WIDSShowStaticsOper,
+        orionDot11WIDSShowStaticsMac,
+        orionDot11WIDSShowStaticsInfo,
+        orionDot11WIDSAssociationFailureTotalTimes,
+        orionDot11WIDSSuspiciousAPCount,
+        orionDot11WIDSMomentFirstTimeDetectedSusAP,
+        orionDot11WIDSMomentLastTimeDetectedSusAP,
+        orionDot11WIDSSuspiciousAPSSID,
+        orionDot11WIDSSuspiciousAPMaxSignalStrength,
+        orionDot11WIDSSuspiciousAPUsingChannel,
+        orionDot11WIDSSuspiciousAPFrameEncrption,
+        orionDot11WIDSSuspiciousAPNeedsDealingTag,
+        orionDot11WIDSSuspiciousAPIgnoredTag,
+        orionDot11WIDSAPCountDetectingSuspiciousSTA,
+        orionDot11WIDSMomentFirstTimeDetectedSusSTA,
+        orionDot11WIDSMomentLastTimeDetectedSusSTA,
+        orionDot11WIDSBSSIDSuspiciousSTAAccessing,
+        orionDot11WIDSSuspiciousSTAMaxSignalStrength,
+        orionDot11WIDSSuspiciousSTAUsingChannel,
+        orionDot11WIDSSuspiciousSTAWorksInAdhocMode,
+        orionDot11WIDSSuspiciousSTANeedsDealingTag,
+        orionDot11WIDSSuspiciousSTAIgnoredTag,
+        orionDot11WIDSSuspiciousDeviceMac,
+        orionDot11WIDSSuspiciousDeviceExtensionInfo,
+        orionDot11WIDSUnauthorizedSSID,
+        orionDot11WIDSSUnauthorizedSSIDExtensionInfo,
+        orionDot11WIDSAttackingDeviceMac,
+        orionDot11WIDSAttackType,
+        orionDot11WIDSAttackExtensionInfo,        
+        orionDot11WIDSSTAMAC,
+        orionDot11WIDSAPBSSID,
+        orionDot11WIDSInformation,
+        orionDot11WIDSextinfo,        
+        orionDot11WIDSDeviceInfoNUM,
+        orionDot11WIDSDeviceInfoTYPE,
+        orionDot11WIDSDeviceInfoOper,
+        orionDot11WIDSDeviceInfoMAC,
+        orionDot11WIDSDeviceInfoString
+    }
+    STATUS     current
+    DESCRIPTION
+            "This collection of objects represents the
+             dot11 wids private MIB "
+    ::= { orionDot11WIDSMIBGroups 1 }
+
+
+
+END

@@ -1,0 +1,227 @@
+-- *******************************************************************
+-- ORION-IP-PRIVATE-MIB.mib : Orion AC IP MIB file
+-- May 2010
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+--
+ORION-IP-PRIVATE-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        IpAddress,
+        OBJECT-TYPE,
+        MODULE-IDENTITY,
+        NOTIFICATION-TYPE,
+        Counter32
+                FROM SNMPv2-SMI
+        MacAddress,
+        DisplayString,
+        RowStatus
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        NOTIFICATION-GROUP,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI; 
+                
+orionIPPrivateMgmt MODULE-IDENTITY
+    LAST-UPDATED "200909180000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        " 
+    Tel: +7 (343) 379‒98‒38
+
+    E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines ac management mibs."
+    REVISION      "200909180000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 73}
+
+-- ******** define the notify nodes *************
+orionIPPrivateAcNotificationsMIBObjects OBJECT IDENTIFIER ::= { orionIPPrivateMgmt 1 }
+orionIPPrivateAcNtfObjects              OBJECT IDENTIFIER ::= { orionIPPrivateAcNotificationsMIBObjects 1 }
+orionIPPrivateAcNotifications           OBJECT IDENTIFIER ::= { orionIPPrivateAcNotificationsMIBObjects 2 }
+
+-- ****************************************
+--
+--               Notify nodes
+--
+-- ****************************************
+orionIPPrivateAcNotifyIpv4AddressChangeType OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the AC Ipv4 address change operation, 0-del,1-add."
+    ::= { orionIPPrivateAcNtfObjects 1 }
+
+orionIPPrivateAcNotifyIpv4ChangeAddress OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the AC Ipv4 address which is changing."
+    ::= { orionIPPrivateAcNtfObjects 2 }
+
+orionIPPrivateAcNotifyIpv4ChangeAddressMask OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the AC Ipv4 address's mask which is changing."
+    ::= { orionIPPrivateAcNtfObjects 3 }
+
+orionIPPrivateAcNotifyIpv4ChangeIfIndex OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the AC Ipv4 address change on which interface."
+    ::= { orionIPPrivateAcNtfObjects 4 }
+
+orionIPPrivateAcNotifyChangeIpv4AddressAlarm NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionIPPrivateAcNotifyIpv4AddressChangeType,
+                  orionIPPrivateAcNotifyIpv4ChangeAddress,
+                  orionIPPrivateAcNotifyIpv4ChangeAddressMask,
+                  orionIPPrivateAcNotifyIpv4ChangeIfIndex
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an AC's Ipv4 address is changed."
+    ::= { orionIPPrivateAcNotifications 1 }
+
+--********************************************************************
+--                                                                  **
+--                ac query ap's ip information	                    **
+--                                                                  **
+--********************************************************************    
+orionIPPrivateAcQueryApMIBObject OBJECT IDENTIFIER ::= { orionIPPrivateAcNotificationsMIBObjects 3 }
+orionIPPrivateAcQueryApInfo      OBJECT IDENTIFIER ::= { orionIPPrivateAcQueryApMIBObject 1}
+
+--********************************************************************
+--                                                                  **
+--            table about ac query ap's ip information              **
+--                                                                  **
+--******************************************************************** 
+orionIPPrivateAcQueryApMIBTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionIPPrivateApInfoEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+            "The Ap IP information."
+    ::= { orionIPPrivateAcQueryApInfo 1 }
+
+orionIPPrivateApInfoEntry OBJECT-TYPE
+    SYNTAX  OrionIPPrivateApInfoEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+        "Get the Ap IP information."
+    INDEX   { orionIPPrivateAcApMacAddr,
+              orionIPPrivateAcApIp}
+    ::= { orionIPPrivateAcQueryApMIBTable 1 }
+
+OrionIPPrivateApInfoEntry ::=
+    SEQUENCE {
+        orionIPPrivateAcApMacAddr                 MacAddress,
+        orionIPPrivateAcApIp                      IpAddress,
+        orionIPPrivateAcApMask                    IpAddress,
+        orionIPPrivateAcApGateway                 IpAddress						
+    }
+
+orionIPPrivateAcApMacAddr OBJECT-TYPE
+    SYNTAX  MacAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The AP's ethernet mac address."
+    ::= { orionIPPrivateApInfoEntry 1}
+    
+orionIPPrivateAcApIp OBJECT-TYPE
+    SYNTAX  IpAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+        "The AP's IP address."
+    ::= { orionIPPrivateApInfoEntry 2}
+		
+orionIPPrivateAcApMask OBJECT-TYPE
+    SYNTAX  IpAddress	   
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+    	"The AP's MASK address."
+    ::= { orionIPPrivateApInfoEntry 3}				
+    
+orionIPPrivateAcApGateway OBJECT-TYPE
+    SYNTAX  IpAddress	   
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+    	"The AP's Gateway address."
+    ::= { orionIPPrivateApInfoEntry 4}
+
+
+--********************************************************************
+--                                                                  **
+--           conformance information                                **
+--                                                                  **
+--********************************************************************
+orionIPPrivateMIBConformance OBJECT IDENTIFIER ::= { orionIPPrivateMgmt 2 }
+orionIPPrivateMIBCompliances OBJECT IDENTIFIER ::= { orionIPPrivateMIBConformance 1 }
+orionIPPrivateMIBGroups      OBJECT IDENTIFIER ::= { orionIPPrivateMIBConformance 2 }
+
+
+--********************************************************************
+--                                                                  **
+--           compliance statements                                  **
+--                                                                  **
+--********************************************************************
+orionIPPrivateMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Ac Manager Ac"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionAcIPPrivateMIBGroup, orionAcIPPrivateTrapGroup }
+        ::= { orionIPPrivateMIBCompliances 1 }
+        
+
+--********************************************************************
+--                                                                  **
+--           units of conformance                                   **
+--                                                                  **
+--********************************************************************
+orionIPPrivateMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionIPPrivateAcNotifyIpv4AddressChangeType,
+            orionIPPrivateAcNotifyIpv4ChangeAddress,
+            orionIPPrivateAcNotifyIpv4ChangeAddressMask,
+            orionIPPrivateAcNotifyIpv4ChangeIfIndex,
+            orionIPPrivateAcApMacAddr,
+            orionIPPrivateAcApIp,
+            orionIPPrivateAcApMask,
+            orionIPPrivateAcApGateway 
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing ac manager (echo) ability to a
+                Orion agent."
+        ::= { orionIPPrivateMIBGroups 1 }
+
+orionIPPrivateTrapGroup NOTIFICATION-GROUP
+    NOTIFICATIONS {
+        orionIPPrivateAcNotifyChangeIpv4AddressAlarm
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of traps providing ac manager (echo) ability to a
+         Orion agent."
+    ::= { orionIPPrivateMIBGroups 2 }
+    
+END

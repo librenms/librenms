@@ -1,0 +1,282 @@
+-- *****************************************************************
+-- ORION-ARP-MIB.mib:  Orion Arp MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-ARP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        IpAddress,
+        Integer32,
+        Counter32
+                FROM SNMPv2-SMI
+        RowStatus,
+        PhysAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC        
+        orionMgmt
+                FROM ORION-SMI;
+
+orionArpMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion arp mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 2}
+
+orionArpMIBObjects OBJECT IDENTIFIER ::= { orionArpMIB 1 }
+
+
+ -- IP Address Translation table
+
+ -- The IP address translation table contain the IpAddress to
+ -- `physical' address equivalences for ARP(Address Resolution Protocol). 
+   
+ orionArpTable OBJECT-TYPE
+     SYNTAX  SEQUENCE OF OrionArpEntry
+     MAX-ACCESS  not-accessible
+     STATUS  current
+     DESCRIPTION
+             "The IP Address Translation table used for mapping
+             from IP addresses to physical addresses."
+     ::= { orionArpMIBObjects 1 }
+
+ orionArpEntry OBJECT-TYPE
+     SYNTAX  OrionArpEntry
+     MAX-ACCESS  not-accessible
+     STATUS  current
+     DESCRIPTION
+             "Each entry contains one IpAddress to `physical'
+             address equivalence."
+     INDEX   { orionArpIfIndex,
+               orionArpNetAddress }
+     ::= { orionArpTable 1 }
+
+ OrionArpEntry ::=
+     SEQUENCE {
+         orionArpIfIndex
+             IfIndex,
+         orionArpPhysAddress
+             PhysAddress,
+         orionArpNetAddress
+             IpAddress,
+         orionArpRemainAge
+             Integer32,    
+         orionArpType
+             INTEGER,
+         orionArpEntryType
+             INTEGER,    
+         orionArpStatus   
+             RowStatus 
+     }
+
+ orionArpIfIndex OBJECT-TYPE
+     SYNTAX  IfIndex
+     MAX-ACCESS  read-only
+     STATUS  current
+     DESCRIPTION
+             "The interface on which this entry's equivalence
+             is effective.  The interface identified by a
+             particular value of this index is the same
+             interface as identified by the same value of
+             ifIndex."
+     ::= { orionArpEntry 1 }
+
+ orionArpPhysAddress OBJECT-TYPE
+     SYNTAX  PhysAddress
+     MAX-ACCESS  read-create
+     STATUS  current
+     DESCRIPTION
+             "The media-dependent `physical' address."
+     ::= { orionArpEntry 2 }
+
+ orionArpNetAddress OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS  read-only
+     STATUS  current
+     DESCRIPTION
+             "The IpAddress corresponding to the media-
+             dependent `physical' address."
+     ::= { orionArpEntry 3 }
+
+ orionArpRemainAge OBJECT-TYPE
+     SYNTAX  Integer32
+     MAX-ACCESS  read-only
+     STATUS  current
+     DESCRIPTION
+             "The remain age of this ARP entry, in units of minute"
+     ::= { orionArpEntry 4 }
+     
+ orionArpType OBJECT-TYPE
+     SYNTAX  INTEGER {
+                 arpa(1)       -- none of the following
+             }
+     MAX-ACCESS  read-create
+     STATUS  current
+     DESCRIPTION
+             "The ARP type of the entry."
+     ::= { orionArpEntry 5 }
+
+ orionArpEntryType OBJECT-TYPE
+     SYNTAX  INTEGER {
+                 static(1),   -- arp entry which is configured manually, these entries will not aging
+                 dynamic(2), -- learnd by system, thest entry  may aging.
+                 interface(3), -- the arp entry of the corresponding ip of the interface
+                 vrrp(4), -- arp entry which is added by the vrrp protocol
+                 trusted(5) -- arp entrty which is added through the smp server
+             }
+     MAX-ACCESS  read-only
+     STATUS  current
+     DESCRIPTION
+             "The entry type."
+     ::= { orionArpEntry 6 }        
+        
+ orionArpStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status of this entry. and the means in this enviraments can
+            reffer to the text-convention definition of the RowStatus."
+    ::= { orionArpEntry 7 }        
+                
+
+
+
+ --  Interface configure for ARP(Address Resolution Protocol)
+   
+ orionArpIfTable OBJECT-TYPE
+     SYNTAX  SEQUENCE OF OrionArpIfEntry
+     MAX-ACCESS  not-accessible
+     STATUS  current
+     DESCRIPTION
+             "Interface configure for ARP(Address Resolution Protocol)."
+     ::= { orionArpMIBObjects 2 }
+
+ orionArpIfEntry OBJECT-TYPE
+     SYNTAX  OrionArpIfEntry
+     MAX-ACCESS  not-accessible
+     STATUS  current
+     DESCRIPTION
+             "Each entry contains a interface configure for ARP"
+     INDEX   { orionArpIfIfIndex}
+     ::= { orionArpIfTable 1 }
+
+ OrionArpIfEntry ::=
+     SEQUENCE {
+         orionArpIfIfIndex
+             IfIndex,
+         orionArpIfCacheTimeOut
+             INTEGER
+     }
+
+ orionArpIfIfIndex OBJECT-TYPE
+     SYNTAX  IfIndex
+     MAX-ACCESS  read-only
+     STATUS  current
+     DESCRIPTION
+             "The interface on which this entry's equivalence
+             is effective.  The interface identified by a
+             particular value of this index is the same
+             interface as identified by the same value of
+             ifIndex."
+     ::= { orionArpIfEntry 1 }
+                  
+ orionArpIfCacheTimeOut OBJECT-TYPE
+        SYNTAX INTEGER (60..18000)
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Aging time in units of second of Arp table"
+        ::= { orionArpIfEntry 2 }
+
+ --  Counter for ARP(Address Resolution Protocol)
+
+ orionArpCurrentTotalNumber OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of current total arp entrys this system have"
+        ::= { orionArpMIBObjects 3 }        
+
+ orionArpCurrentUnresolveNumber OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of current unresolve arp entrys this system have"
+        ::= { orionArpMIBObjects 4 }        
+         
+orionArpMIBConformance OBJECT IDENTIFIER ::= { orionArpMIB 2 }
+orionArpMIBCompliances OBJECT IDENTIFIER ::= { orionArpMIBConformance 1 }
+orionArpMIBGroups      OBJECT IDENTIFIER ::= { orionArpMIBConformance 2 }
+
+
+-- compliance statements
+
+orionArpMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Arp MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionArpMIBGroup
+                 }
+--        OBJECT           ipNetToMediaIfIndex
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--
+--        OBJECT           ipNetToMediaPhysAddress
+--        MIN-ACCESS       read-create
+--        DESCRIPTION     "read-create access is permitted."
+--        
+--        OBJECT           ipNetToMediaNetAddress
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+        
+        ::= { orionArpMIBCompliances 1 }
+                
+-- units of conformance
+
+orionArpMIBGroup OBJECT-GROUP
+        OBJECTS {
+         orionArpIfIndex,
+         orionArpPhysAddress,
+         orionArpNetAddress,
+         orionArpRemainAge,    
+         orionArpType,
+         orionArpEntryType,
+         orionArpStatus, 
+         orionArpIfIfIndex,
+         orionArpIfCacheTimeOut,
+         orionArpCurrentTotalNumber,
+         orionArpCurrentUnresolveNumber
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing arp management and
+                opertion to a Orion agent."
+        ::= { orionArpMIBGroups 1 } 
+  
+END

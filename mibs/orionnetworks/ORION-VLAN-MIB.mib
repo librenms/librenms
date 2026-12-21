@@ -1,0 +1,456 @@
+-- *****************************************************************
+-- ORION-VLAN-MIB.mib:  Orion VLAN MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-VLAN-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32
+                FROM SNMPv2-SMI
+        VlanId,
+        PortList
+                FROM Q-BRIDGE-MIB
+        DisplayString,
+        TEXTUAL-CONVENTION
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        ConfigStatus,
+        MemberMap,
+        IfIndex
+                FROM ORION-TC
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVlanMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion vlan mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 9}
+
+orionVlanMIBObjects OBJECT IDENTIFIER ::= { orionVlanMIB 1 }
+
+VlanList ::= TEXTUAL-CONVENTION
+    STATUS      current
+    DESCRIPTION
+        "Each octet within this value specifies a set of eight
+        vlans, with the first octet specifying vlans 1 through
+        8, the second octet specifying vlans 9 through 16, etc.
+        Within each octet, the most significant bit represents
+        the lowest numbered vlan, and the least significant bit
+        represents the highest numbered vlan.  Thus, each vlan
+        of the bridge is represented by a single bit within the
+        value of this object.  If that bit has a value of '1',
+        then that vlan is included in the set of vlans; the vlan
+        is not included if its bit has a value of '0'."
+    SYNTAX      OCTET STRING
+    
+orionVlanMaxNumber OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of MAX vlans this system supported."
+        ::= { orionVlanMIBObjects 1 }
+
+orionVlanCurrentNumber OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of current vlans this system have."
+        ::= { orionVlanMIBObjects 2 }
+    
+orionSystemMaxVID OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Max vlans of VID this system supported."
+        ::= { orionVlanMIBObjects 3 }    
+
+-- orionVlanIfConfigTable from the 10.3(4b3) has been abandoned. 
+orionVlanIfConfigTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVlanIfConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS obsolete
+        DESCRIPTION
+            "vlan table."
+        ::= { orionVlanMIBObjects 4 }
+    
+orionVlanIfConfigEntry OBJECT-TYPE
+        SYNTAX OrionVlanIfConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS obsolete
+        DESCRIPTION
+            "list of vlan and it's port group table."
+        INDEX { orionVlanIfConfigIfIndex}
+        ::= { orionVlanIfConfigTable 1 }
+    
+OrionVlanIfConfigEntry ::=
+        SEQUENCE {
+        orionVlanIfConfigIfIndex IfIndex,
+        orionVlanIfAccessVlan   VlanId,
+        orionVlanIfNativeVlan   VlanId,
+        orionVlanIfAllowedVlanList OCTET STRING
+        }    
+    
+orionVlanIfConfigIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS not-accessible
+        STATUS obsolete
+        DESCRIPTION
+            " "
+        ::= { orionVlanIfConfigEntry 1 }  
+
+orionVlanIfAccessVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-write
+        STATUS obsolete
+        DESCRIPTION
+            "The value indicate the VID of the vlan which that this port 
+             belong to. This field is effective for only access port."
+        ::= { orionVlanIfConfigEntry 2 }          
+
+orionVlanIfNativeVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-write
+        STATUS obsolete
+        DESCRIPTION
+            "The value indicate the VID of the native vlan of that this port .
+             This field is effective for only trunk port."
+        ::= { orionVlanIfConfigEntry 3 }                 
+        
+orionVlanIfAllowedVlanList OBJECT-TYPE
+        SYNTAX OCTET STRING(SIZE(512))
+        MAX-ACCESS read-write
+        STATUS obsolete
+        DESCRIPTION
+            "Each bit in every octet in octet string assigned to a vlan, the value of
+             the bit indicates that if the vlan is belong to allowed vlan list of this 
+             interface. It indicates that assigned vlan is member of allowed vlan list
+             of this interface if value of the bit is 1. The lowest bit of first byte 
+             correspond to vlan 1 and the lowest bit of second byte correspond to vlan 9
+             vlan. This field is effective for only trunk port."
+        ::= { orionVlanIfConfigEntry 4 }        
+
+ 
+--  orionVlanTable from the 10.3(4b3) has been abandoned.   
+orionVlanTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVlanEntry
+        MAX-ACCESS not-accessible
+        STATUS obsolete
+        DESCRIPTION
+            "vlan table."
+        ::= { orionVlanMIBObjects 5 }
+    
+orionVlanEntry OBJECT-TYPE
+        SYNTAX OrionVlanEntry
+        MAX-ACCESS not-accessible
+        STATUS obsolete
+        DESCRIPTION
+            "list of vlan and it's distribution table."
+        INDEX { orionVlanVID }
+        ::= { orionVlanTable 1 }
+    
+OrionVlanEntry ::=
+        SEQUENCE {
+        orionVlanVID VlanId,
+        orionVlanPortMemberAction MemberMap,
+        orionVlanApMemberAction MemberMap,
+        orionVlanAlias DisplayString,
+        orionVlanEntryStatus ConfigStatus
+        }
+    
+orionVlanVID OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-only
+        STATUS obsolete
+        DESCRIPTION
+            "VID of vlan ."
+        ::= { orionVlanEntry 1 }
+ 
+orionVlanPortMemberAction OBJECT-TYPE
+        SYNTAX MemberMap
+        MAX-ACCESS read-only
+        STATUS obsolete
+        DESCRIPTION
+            "Each octet in member map assigned to a physical port, the value of
+             the octect indicates the action of a physical port in the
+             vlan. Drop(1) indicate that the vlan doesn't include this physical port, 
+             Add(2) indicate that the vlan include this physical port."
+        ::= { orionVlanEntry 2 }
+        
+orionVlanApMemberAction OBJECT-TYPE
+        SYNTAX MemberMap
+        MAX-ACCESS read-only
+        STATUS obsolete
+        DESCRIPTION
+            "Each octet in member map assigned to a aggreate port, the value of
+             the octect indicates the action of a aggreate port in the
+            vlan. Drop(1) indicate that the vlan doesn't include this physical port, 
+             Add(2) indicate that the vlan include this physical port."
+        ::= { orionVlanEntry 3 }        
+        
+orionVlanAlias OBJECT-TYPE
+        SYNTAX DisplayString (SIZE (0..32))
+        MAX-ACCESS read-create
+        STATUS obsolete
+        DESCRIPTION
+            "Vlan's alias ."
+        DEFVAL{""}   
+        ::= { orionVlanEntry 4 }
+                
+orionVlanEntryStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS obsolete
+        DESCRIPTION
+            "Status of this entry, set this object to valid will creat a vlan of this entry,
+             and set its value to invalid will delete the vlan of this entry."
+        ::= { orionVlanEntry 5 }
+
+-- orionVlanPortConfigTable from the 10.3(4b3) was started to support.   
+--The table of VLAN members    
+orionVlanPortConfigTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVlanPortConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The table of VLAN members."
+        ::= { orionVlanMIBObjects 6 }
+    
+orionVlanPortConfigEntry OBJECT-TYPE
+        SYNTAX OrionVlanPortConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of ports."
+        INDEX { orionVlanPortConfigIndex}
+        ::= { orionVlanPortConfigTable 1 }
+    
+OrionVlanPortConfigEntry ::=
+        SEQUENCE {
+        orionVlanPortConfigIndex IfIndex,
+        orionVlanPortConfigMode INTEGER,
+        orionVlanPortAccessVlan   VlanId,
+        orionVlanPortNativeVlan   VlanId,
+        orionVlanPortAllowedVlanList VlanList,
+        orionIfVlanID Integer32
+        }
+        
+--the index of port    
+orionVlanPortConfigIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "port index"
+        ::= { orionVlanPortConfigEntry 1 }
+        
+--The port mode, read-only, in ORION-INTERFACE-MIB.mib can be set up.       
+orionVlanPortConfigMode OBJECT-TYPE
+        SYNTAX INTEGER {
+            access(1), -- the mode of interface is access port
+            trunk(2),  -- the mode of interface is trunk port
+            dot1q-tunnel(3),   --  the mode of interface is 802.1q tunnel port
+            hybrid(4), -- the mode of interface is hybrid port
+		  		  other(5), -- the mode of interface is unknow port
+		  		  uplink(6), -- the mode of interface is uplink port
+		  		  host(7),  -- the mode of interface is private host port
+		  		  promiscuous(8) -- the mode of interface is private promiscuous port
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Port mode, indicates that port is an 
+             access(1), trunk(2), dot1q-tunnel(3), 
+             hybrid(4), other(5), uplink(6), 
+		  		   host(7) or promiscuous(8) port."
+        ::= { orionVlanPortConfigEntry 2 }
+        
+orionVlanPortAccessVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The value indicate the VID of the vlan which that this port 
+             belong to. This field is effective for only access port."
+        ::= { orionVlanPortConfigEntry 3 }
+
+orionVlanPortNativeVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The value indicate the VID of the native vlan of that this port .
+             This field is effective for only trunk,hybrid,uplink and dot1q_tunnel port."
+        ::= { orionVlanPortConfigEntry 4 }
+    
+orionVlanPortAllowedVlanList OBJECT-TYPE
+        SYNTAX VlanList
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Each octet within this value specifies a set of eight
+             vlans, with the first octet specifying vlans 0 through
+             7, the second octet specifying vlans 8 through 15, etc.
+             Within each octet, the most significant bit represents
+             the lowest numbered vlan, and the least significant bit
+             represents the highest numbered vlan.  Thus, each vlan
+             of the bridge is represented by a single bit within the
+             value of this object.  If that bit has a value of '1',
+             then that vlan is included in the set of vlans; the vlan
+             is not included if its bit has a value of '0'"
+        ::= { orionVlanPortConfigEntry 5 }
+
+orionIfVlanID OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The value indicates the VID of the vlan which that this port 
+             belong to or of the native vlan of this port. 
+	     This field is effective for only access, trunk, 
+	     hybrid, uplink and dot1q_tunnel port."
+        ::= { orionVlanPortConfigEntry 6 }
+
+-- orionVlanConfigTable from the 10.3(4b3) was started to support.        
+orionVlanConfigTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVlanConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "vlan table."
+        ::= { orionVlanMIBObjects 7 }
+    
+orionVlanConfigEntry OBJECT-TYPE
+        SYNTAX OrionVlanConfigEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of vlan and it's distribution table."
+        INDEX { orionVlanConfigVID }
+        ::= { orionVlanConfigTable 1 }
+    
+OrionVlanConfigEntry ::=
+        SEQUENCE {
+        orionVlanConfigVID VlanId,
+        orionVlanConfigAction Integer32,
+        orionVlanConfigName DisplayString,
+        orionVlanConfigPortMember PortList
+        }
+   
+orionVlanConfigVID OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "VID of vlan ."
+        ::= { orionVlanConfigEntry 1 }
+      
+orionVlanConfigAction OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The value 1 to create a vlan, 0 to delete a vlan."
+        ::= { orionVlanConfigEntry 2 }
+      
+orionVlanConfigName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "vlan name."
+        ::= { orionVlanConfigEntry 3 }
+ 
+orionVlanConfigPortMember OBJECT-TYPE
+        SYNTAX PortList
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Each octet within this value specifies a set of eight
+             ports, with the first octet specifying ports 1 through
+             8, the second octet specifying ports 9 through 16, etc.
+             Within each octet, the most significant bit represents
+             the lowest numbered port, and the least significant bit
+             represents the highest numbered port.  Thus, each port
+             of the bridge is represented by a single bit within the
+             value of this object.  If that bit has a value of '1',
+             then that port is included in the set of ports; the port
+             is not included if its bit has a value of '0'."
+        ::= { orionVlanConfigEntry 4 }
+
+
+orionVlanMIBConformance OBJECT IDENTIFIER ::= { orionVlanMIB 2 }
+orionVlanMIBCompliances OBJECT IDENTIFIER ::= { orionVlanMIBConformance 1 }
+orionVlanMIBGroups      OBJECT IDENTIFIER ::= { orionVlanMIBConformance 2 }
+
+
+-- compliance statements
+
+orionVlanMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Vlan MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionVlanMIBGroup
+                 }
+        ::= { orionVlanMIBCompliances 1 }
+                
+-- units of conformance
+
+orionVlanMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionVlanMaxNumber,
+           orionVlanCurrentNumber,
+           orionSystemMaxVID,
+--           orionVlanIfConfigIfIndex,
+           orionVlanIfAccessVlan,
+           orionVlanIfNativeVlan,
+           orionVlanIfAllowedVlanList,
+           orionVlanVID,
+           orionVlanApMemberAction,
+           orionVlanPortMemberAction,
+           orionVlanAlias,
+           orionVlanEntryStatus,  
+--           orionManageVlanVID,
+--           orionPortDefaultVIDPortIndex,
+--           orionPortDefaultVID,
+--           orionVlanPortConfigIndex,
+           orionVlanPortConfigMode,
+           orionVlanPortAccessVlan,
+           orionVlanPortNativeVlan,
+           orionVlanPortAllowedVlanList,
+           orionIfVlanID,
+           orionVlanConfigVID,
+           orionVlanConfigAction,
+           orionVlanConfigName,
+           orionVlanConfigPortMember                    
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing vlan configure ."
+        ::= { orionVlanMIBGroups 1 }         
+END

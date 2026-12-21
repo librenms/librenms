@@ -1,0 +1,648 @@
+-- *****************************************************************
+-- ORION-DVMRP-MIB.mib:  orion Dvmrp MIB file
+--
+-- January 2003
+--
+-- Copyright (c) 2003 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+
+
+ORION-DVMRPINTEROPERABILITY-MIB DEFINITIONS ::= BEGIN
+
+    IMPORTS
+        MODULE-IDENTITY,
+        NOTIFICATION-TYPE,
+        OBJECT-TYPE,
+        Integer32,
+        Unsigned32,
+        IpAddress,
+        TimeTicks
+             FROM SNMPv2-SMI
+        RowStatus,
+        DisplayString
+             FROM SNMPv2-TC
+        InterfaceIndex
+             FROM IF-MIB
+        EnabledStatus 
+             FROM P-BRIDGE-MIB
+        orionMgmt
+             FROM ORION-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP,
+        NOTIFICATION-GROUP
+             FROM SNMPv2-CONF;
+ 
+orionDvmrpMIB MODULE-IDENTITY
+    LAST-UPDATED "200301200000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+        " 
+        Tel: +7 (343) 379-98-38 
+         
+        E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines orion dvmrp mibs."
+    REVISION      "200301200000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 29}
+
+orionDvmrpMIBObjects OBJECT IDENTIFIER ::= { orionDvmrpMIB 1 }
+
+orionDvmrpGroup OBJECT IDENTIFIER  ::= {  orionDvmrpMIBObjects 1 }
+
+orionDvmrpRouteLimit      OBJECT-TYPE
+    SYNTAX      Unsigned32(0..2147483647)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+             "Number of DVMRP routes that can be advertised."
+    DEFVAL{7000}
+    ::= { orionDvmrpGroup 1 }
+
+orionDvmrpRoutehogNotification   OBJECT-TYPE
+    SYNTAX      Unsigned32(1..2147483647)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Number of routes allowed before a syslog message 
+         is triggered."
+    DEFVAL{10000}
+    ::= { orionDvmrpGroup 2 }
+   
+  --
+  --  The orion-DVMRP Interface Table
+  --
+orionDvmrpInterfaceTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionDvmrpInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the interfaces on
+         which Dvmrp is enabled."
+    ::= {  orionDvmrpMIBObjects 2 }
+  
+orionDvmrpInterfaceEntry OBJECT-TYPE
+    SYNTAX     OrionDvmrpInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) representing an
+         interface on which Dvmrp is enabled."
+    INDEX      { orionDvmrpInterfaceIfIndex }
+    ::= { orionDvmrpInterfaceTable 1 }
+
+             
+OrionDvmrpInterfaceEntry ::= SEQUENCE {
+    orionDvmrpInterfaceIfIndex		            InterfaceIndex,                                                                      
+    orionDvmrpInterfaceDefaultInformation       INTEGER,-- 0-default 1-originate£¬2-only
+    orionDvmrpInterfaceUnicastRoutingStatus     EnabledStatus, 
+    orionDvmrpInterfaceRejectNonPrunersStatus   EnabledStatus,      
+    orionDvmrpInterfaceAutoSummaryStatus        EnabledStatus,
+    orionDvmrpInterfaceRtsRec                   Integer32,
+    orionDvmrpInterfacePoisonReverseRtsRec      Integer32,
+    orionDvmrpInterfaceUniRtAdvertised          Integer32,
+    orionDvmrpInterfaceDvmrpRtAdvertised        Integer32
+    }
+
+orionDvmrpInterfaceIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this Dvmrp interface."
+    ::= { orionDvmrpInterfaceEntry 1 }
+
+orionDvmrpInterfaceDefaultInformation     OBJECT-TYPE   
+    SYNTAX     INTEGER{default(0),originate(1),only(2)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "originate means Other routes more specific 
+         than 0.0.0.0 may be advertised,only means 
+         No DVMRP routes other than 0.0.0.0 are 
+         advertised.Default means Disable the command."
+    DEFVAL{0}
+    ::= { orionDvmrpInterfaceEntry 2 }
+
+orionDvmrpInterfaceUnicastRoutingStatus  OBJECT-TYPE   
+    SYNTAX     EnabledStatus
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Enable DVMRP unicast routing (to send and receive DVMRP routes).
+         This feature is disabled by default."
+    DEFVAL{disabled}
+    ::= { orionDvmrpInterfaceEntry 3 }
+
+orionDvmrpInterfaceRejectNonPrunersStatus  OBJECT-TYPE   
+    SYNTAX     EnabledStatus
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Prevent peering with nonpruning DVMRP neighbors."
+    DEFVAL{disabled}
+    ::= { orionDvmrpInterfaceEntry 4 }
+
+orionDvmrpInterfaceAutoSummaryStatus  OBJECT-TYPE
+    SYNTAX      EnabledStatus
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Disable or Enabled DVMRP autosummarization."
+    DEFVAL{enabled}
+    ::= { orionDvmrpInterfaceEntry 5 }
+
+orionDvmrpInterfaceRtsRec  OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of received Dvmrp Routes."
+    ::= { orionDvmrpInterfaceEntry 6 }
+
+orionDvmrpInterfacePoisonReverseRtsRec  OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of received poison-reverse Routes."
+    ::= { orionDvmrpInterfaceEntry 7}
+
+orionDvmrpInterfaceUniRtAdvertised  OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of Advertised unicast Routes."
+    ::= { orionDvmrpInterfaceEntry 8}
+
+orionDvmrpInterfaceDvmrpRtAdvertised  OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of Advertised dvmrp Routes."
+    ::= { orionDvmrpInterfaceEntry 9}
+
+--
+--metric-offset Table
+--
+
+orionDvmrpMetricOffsetTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionDvmrpMetricOffsetEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the MetricOffset on
+         which Dvmrp is enabled."
+    ::= {  orionDvmrpMIBObjects 3 }
+  
+orionDvmrpMetricOffsetEntry OBJECT-TYPE
+    SYNTAX     OrionDvmrpMetricOffsetEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) representing an
+         MetricOffset on which Dvmrp is enabled."
+    INDEX      { orionDvmrpMetricOffsetIfIndex,orionDvmrpMetricOffsetInOrOut }
+    ::= { orionDvmrpMetricOffsetTable 1 }
+              
+OrionDvmrpMetricOffsetEntry ::= SEQUENCE {
+    orionDvmrpMetricOffsetIfIndex	    InterfaceIndex,
+    orionDvmrpMetricOffsetInOrOut       INTEGER,
+    orionDvmrpMetricOffsetIncrement     Integer32  --(1-31)
+    }
+    
+orionDvmrpMetricOffsetIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this Dvmrp interface."
+    ::= { orionDvmrpMetricOffsetEntry 1 }
+
+orionDvmrpMetricOffsetInOrOut  OBJECT-TYPE
+    SYNTAX      INTEGER{in(1),out(2)}
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "in means Specifies that the increment value is added to
+         incoming DVMRP reports and is reported in mrinfo replies.
+         out means Specifies that the increment value is added to
+         outgoing DVMRP reports for routes from the DVMRP routing
+         table."
+    ::= { orionDvmrpMetricOffsetEntry 2}
+
+orionDvmrpMetricOffsetIncrement  OBJECT-TYPE
+    SYNTAX      Integer32(0..31)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Value added to the metric of a DVMRP route advertised in 
+         a report message,the default increment value for incoming 
+         routes is 1,the range is 1 to 31; and the default for outgoing 
+         routes is 0,the range is 0 to 31."
+    DEFVAL{1}
+    ::= { orionDvmrpMetricOffsetEntry 3 }
+  
+--
+--Summary Table
+--
+orionDvmrpSummaryTable     OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionDvmrpSummaryEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the Summary on
+         which Dvmrp is enabled."
+    ::= {  orionDvmrpMIBObjects 4 }
+  
+orionDvmrpSummaryEntry OBJECT-TYPE
+    SYNTAX     OrionDvmrpSummaryEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) representing 
+         Summary enabled."
+    INDEX      { orionDvmrpIfIndex, orionDvmrpSummaryAddress,
+                 orionDvmrpSummaryMask }
+    ::= { orionDvmrpSummaryTable 1 }
+              
+OrionDvmrpSummaryEntry ::= SEQUENCE {      
+    orionDvmrpIfIndex                  InterfaceIndex, 
+    orionDvmrpSummaryAddress           IpAddress,
+    orionDvmrpSummaryMask              IpAddress,
+    orionDvmrpSummaryMetric            Integer32,--(1-32) 
+    orionDvmrpSummaryStatus            RowStatus          
+    }
+    
+orionDvmrpIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this Dvmrp interface."
+    ::= { orionDvmrpSummaryEntry 1 }
+    
+orionDvmrpSummaryAddress   OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Summary IP address that is advertised instead of 
+         the more specific route."
+    ::= { orionDvmrpSummaryEntry 2 }
+
+orionDvmrpSummaryMask    OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Mask on the summary IP address."
+    ::= { orionDvmrpSummaryEntry 3 }
+
+orionDvmrpSummaryMetric  OBJECT-TYPE
+    SYNTAX      Integer32(1..32)
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "Metric that is advertised with the summary address."
+    DEFVAL{1}
+    ::= { orionDvmrpSummaryEntry 4 }
+
+orionDvmrpSummaryStatus OBJECT-TYPE
+    SYNTAX     RowStatus
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+        "The status of this entry.  Creating the entry enables PIM
+         on the interface; destroying the entry disables PIM on the
+         interface."
+    ::= { orionDvmrpSummaryEntry 5 }
+
+--
+--Metric Table
+--
+orionDvmrpMetricTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionDvmrpMetricEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the interfaces on
+         which Dvmrp is enabled."
+    ::= {  orionDvmrpMIBObjects 5 }
+  
+orionDvmrpMetricEntry OBJECT-TYPE
+    SYNTAX     OrionDvmrpMetricEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) of orionDvmrpMetricTable."
+    INDEX      {orionDvmrpMetricIfIndex,orionDvmrpMetric,
+                orionDvmrpMetricProtocolId}
+    ::= { orionDvmrpMetricTable 1 }
+
+OrionDvmrpMetricEntry ::= SEQUENCE {
+    orionDvmrpMetricIfIndex		               InterfaceIndex,            
+    orionDvmrpMetric                            Integer32,--£¨0-32£©
+    orionDvmrpMetricListAclName                 DisplayString,
+    orionDvmrpMetricProtocolId                  INTEGER,
+    orionDvmrpMetricStatus                      RowStatus
+    }
+
+orionDvmrpMetricIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this Dvmrp interface."
+    ::= { orionDvmrpMetricEntry 1 }
+    
+orionDvmrpMetric      OBJECT-TYPE
+    SYNTAX     Integer32(0..32)
+    MAX-ACCESS  not-accessible
+    STATUS     current
+    DESCRIPTION
+        "Metric associated with a set of destinations for 
+         DVMRP reports.  A value of 0 means that the route 
+         is not advertised. A value of 32 is equivalent to 
+         infinity (unreachable)."
+    ::= { orionDvmrpMetricEntry 2 }
+
+orionDvmrpMetricListAclName   OBJECT-TYPE
+    SYNTAX     DisplayString
+    MAX-ACCESS  read-create
+    STATUS     current
+    DESCRIPTION
+        "The name of an access list,only the multicast destinations that
+         match the access list are reported with the configured metric."
+   ::= { orionDvmrpMetricEntry 3 }
+   
+orionDvmrpMetricProtocolId       OBJECT-TYPE
+    SYNTAX     INTEGER{ default(0),ospf(1), rip(2), static(3),dvmrp(4) }
+    MAX-ACCESS  not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The number of Protocol Id,only routes learned by the specified 
+         routing protocol are advertised in DVMRP report messages."
+    DEFVAL {0}
+    ::= { orionDvmrpMetricEntry 4 }
+
+orionDvmrpMetricStatus    OBJECT-TYPE
+    SYNTAX     RowStatus
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+        "The status of this entry.  Creating the entry enables Dvmrp Metric; 
+         destroying the entry disables Dvmrp Metric."
+    ::= { orionDvmrpMetricEntry 5}
+ 
+orionDvmrpRouteTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionDvmrpRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the interfaces on
+         which Dvmrp is enabled."
+    ::= {  orionDvmrpMIBObjects 6}
+  
+orionDvmrpRouteEntry OBJECT-TYPE
+    SYNTAX     OrionDvmrpRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) of orionDvmrpRouteTable."
+    INDEX      { orionDvmrpRouteIpAddress,orionDvmrpRouteInterface  }
+    ::= { orionDvmrpRouteTable 1 }
+
+OrionDvmrpRouteEntry ::= SEQUENCE {
+    orionDvmrpRouteIpAddress        IpAddress,
+    orionDvmrpRouteInterface        InterfaceIndex,
+    orionDvmrpRouteDistance         Integer32,
+    orionDvmrpRouteMetric           Integer32,
+    orionDvmrpRouteUptime           TimeTicks,
+    orionDvmrpRouteExpires          TimeTicks,
+    orionDvmrpRouteNextHopAddress   IpAddress,
+    orionDvmrpRouteNextHopInterface InterfaceIndex,
+    orionDvmrpRouteStatus           EnabledStatus
+    }
+
+orionDvmrpRouteIpAddress  OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "Clears the longest matched route."         
+    ::= {  orionDvmrpRouteEntry 1 }
+
+orionDvmrpRouteInterface  OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The interface number of Dvmrp Route."
+    ::= {  orionDvmrpRouteEntry 2 }
+
+orionDvmrpRouteDistance  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "For distance, enter the administrative distance to the
+         destination. By default, the administrative distance for DVMRP
+         routes is 0 and take precedence over unicast routing table routes. If
+         you have two paths to a source, one through unicast routing (using
+         PIM as the multicast routing protocol) and another using DVMRP,
+         and if you want to use the PIM path, increase the administrative
+         distance for DVMRP routes. The range is 0 to 255."
+    ::= {  orionDvmrpRouteEntry 3 }
+
+orionDvmrpRouteMetric  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Metric associated with a set of destinations for 
+         DVMRP reports.  A value of 0 means that the route 
+         is not advertised. A value of 32 is equivalent to 
+         infinity (unreachable)."
+    ::= {  orionDvmrpRouteEntry 4 }
+
+orionDvmrpRouteUptime  OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "How long (in hours, minutes, and seconds) that the route has been in
+         the DVMRP routing table."
+    ::= {  orionDvmrpRouteEntry 5 }
+
+orionDvmrpRouteExpires  OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "How long (in hours, minutes, and seconds) until the entry is removed
+         from the DVMRP routing table."
+    ::= {  orionDvmrpRouteEntry 6 }
+
+orionDvmrpRouteNextHopAddress  OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The address of next hop."
+    ::= {  orionDvmrpRouteEntry 7 }
+
+orionDvmrpRouteNextHopInterface  OBJECT-TYPE
+      SYNTAX     InterfaceIndex
+      MAX-ACCESS read-only
+      STATUS     current
+      DESCRIPTION
+         "The ifindex of next hop."
+      ::= {  orionDvmrpRouteEntry 8 }
+
+orionDvmrpRouteStatus OBJECT-TYPE
+    SYNTAX     EnabledStatus
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The status of this entry.  only be used to 
+         destroy the entry disables Dvmrp Route,the
+         satuss of enabled will destroy all entry and
+         disabled only destroy one entry associate with
+         orionDvmrpRouteIpAddress and orionDvmrpRouteInterface."
+    ::= { orionDvmrpRouteEntry 9 }
+
+--
+-- Notification 
+--
+orionDvmrpTraps  OBJECT IDENTIFIER ::= { orionDvmrpMIBObjects 7 }
+orionDvmrpRouteInformation NOTIFICATION-TYPE   
+    STATUS             current
+    DESCRIPTION
+        "A orionDvmrpRouteInformation trap signifies the
+        Number of routes is more than The limit of 
+        orionDvmrpRoutehogNotification in one minute,
+        then the trap should be generated."
+    ::= { orionDvmrpTraps 1 }
+
+
+-- units of conformance
+
+orionDvmrpMIBConformance OBJECT IDENTIFIER ::= { orionDvmrpMIB 2 }
+orionDvmrpMIBCompliances OBJECT IDENTIFIER ::= { orionDvmrpMIBConformance 1 }
+orionDvmrpMIBGroups      OBJECT IDENTIFIER ::= { orionDvmrpMIBConformance 2 }
+
+
+-- compliance statements
+
+orionDvmrpMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+         the Orion DVMRP MIB"
+    MODULE  -- this module
+    MANDATORY-GROUPS {
+        orionDvmrpBaseMIBGroup,    
+        orionDvmrpInterfaceMIBGroup,
+        orionDvmrpMetricOffsetMIBGroup,
+        orionDvmrpSummaryMIBGroup,
+        orionDvmrpMetricMIBGroup,
+        orionDvmrpRouteMIBGroup,
+        orionDvmrpRouteTrapGroup
+        }
+    ::= { orionDvmrpMIBCompliances 1 }
+                
+-- conformance information
+
+orionDvmrpBaseMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpRouteLimit,
+    orionDvmrpRoutehogNotification
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of general objects providing DVMRP managment."
+    ::= { orionDvmrpMIBGroups 1 }
+
+orionDvmrpInterfaceMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpInterfaceDefaultInformation,
+    orionDvmrpInterfaceUnicastRoutingStatus, 
+    orionDvmrpInterfaceRejectNonPrunersStatus,      
+    orionDvmrpInterfaceAutoSummaryStatus,
+    orionDvmrpInterfaceRtsRec,
+    orionDvmrpInterfacePoisonReverseRtsRec,
+    orionDvmrpInterfaceUniRtAdvertised,
+    orionDvmrpInterfaceDvmrpRtAdvertised
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP interface managment."
+    ::= { orionDvmrpMIBGroups 2 }
+    
+orionDvmrpMetricOffsetMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpMetricOffsetIncrement
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP metric offset objects."
+    ::= { orionDvmrpMIBGroups 3 }
+    
+orionDvmrpSummaryMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpSummaryMetric, 
+    orionDvmrpSummaryStatus   
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP summary objects."
+    ::= { orionDvmrpMIBGroups 4 }
+ 
+orionDvmrpMetricMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpMetricListAclName,
+    orionDvmrpMetricStatus
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP metric objects."
+    ::= { orionDvmrpMIBGroups 5 }
+    
+orionDvmrpRouteMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionDvmrpRouteDistance,
+    orionDvmrpRouteMetric,
+    orionDvmrpRouteUptime,
+    orionDvmrpRouteExpires,
+    orionDvmrpRouteNextHopAddress,
+    orionDvmrpRouteNextHopInterface,
+    orionDvmrpRouteStatus
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP route objects."
+    ::= { orionDvmrpMIBGroups 6 }                
+
+orionDvmrpRouteTrapGroup NOTIFICATION-GROUP
+    NOTIFICATIONS {
+        orionDvmrpRouteInformation
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of DVMRP route traps."
+    ::= { orionDvmrpMIBGroups 7 } 
+END
+
+
+
+
+    
+    
+               
+                                                 

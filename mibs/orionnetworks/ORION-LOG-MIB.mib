@@ -1,0 +1,500 @@
+-- *****************************************************************
+-- ORION-LOG-MIB.mib:  Orion Log MIB file
+--
+-- March 2002
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-LOG-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        IpAddress
+                FROM SNMPv2-SMI
+        DisplayString,
+        DateAndTime,
+        TimeStamp,
+        TEXTUAL-CONVENTION
+                FROM SNMPv2-TC
+        EnabledStatus 
+                FROM P-BRIDGE-MIB
+        ConfigStatus,
+        IfIndex
+                FROM ORION-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionLogMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion event mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 4}
+
+orionLogMIBObjects OBJECT IDENTIFIER ::= { orionLogMIB 1 }
+
+       
+LogSeverity ::= TEXTUAL-CONVENTION
+	STATUS	current
+	DESCRIPTION
+	       "The severity of a log message."
+	SYNTAX	INTEGER {
+			emergency(0),
+			alert(1),
+			critical(2),
+			error(3),
+			warning(4),
+			notice(5),
+			info(6),
+			debug(7)
+		}      
+LogTimeStamp ::= TEXTUAL-CONVENTION
+	STATUS	current
+	DESCRIPTION
+	       "The timestamp of a log message."
+	SYNTAX	INTEGER {
+			disabled(1),
+			datetime(2),
+			uptime(3)
+	
+		}     
+
+LogSyslogFacility ::= TEXTUAL-CONVENTION
+	STATUS	current
+	DESCRIPTION
+	       "The facility of a syslog message."
+	SYNTAX	INTEGER {
+                        kernel(0),                            
+			user(1),                        
+			mail(2),                              
+			system(3),     
+			security(4),                                                
+			syslogd(5),    
+			lineprinter(6),                      
+			network(7),                      
+			uUCP(8),                              
+			clockdaemon(9),                     
+			authorization(10),  
+			fTP(11),                                  
+			nTP(12),                               
+			logaudit(13),                         
+			logalert(14),                       
+			clockdaemon2(15),                   
+			localuse0(16),                      
+			localuse1(17),                     
+			localuse2(18),                       
+			localuse3(19),                       
+			localuse4(20),                       
+			localuse5(21),                       
+			localuse6(22),                       
+			localuse7(23)                     
+		}   		
+--
+-- Log 
+--
+
+orionLogGlobalStatus OBJECT-TYPE
+        SYNTAX          EnabledStatus
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates whether the system logging feature is currently 
+           running in the device."
+	DEFVAL { enabled }
+	::= { orionLogMIBObjects 1 }
+
+orionLogSendConsoleStatus OBJECT-TYPE
+        SYNTAX          EnabledStatus
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates whether the system log will be sent to console(out-band)."
+        DEFVAL { enabled }
+	::= { orionLogMIBObjects 2 }	
+	
+orionLogSendConsoleMaxSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which severity levels system log will be
+      	  sent to console(out-band).  Any system log message with a severity value
+      	  greater than this value will be ignored by the agent.Setting this value
+      	  to 0 will prevent any log to send to console."
+      	DEFVAL { debug }
+	::= { orionLogMIBObjects 3 }	
+
+orionLogSendMonitorStatus OBJECT-TYPE
+        SYNTAX          EnabledStatus
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates whether the system log will be sent to monitor(telnet)."
+        DEFVAL { disabled }
+	::= { orionLogMIBObjects 4 }
+	
+orionLogSendMonitorMaxSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which severity levels system log will be
+      	  sendt to monitor(telnet).  Any system log message with a severity value
+      	  greater than this value will be ignored by the agent.Setting this value
+      	  to 0 will prevent any log to send to telnet."
+        DEFVAL { debug }
+	::= { orionLogMIBObjects 5 }
+  
+orionLogSaveFileName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Setting this value to a non-null string will save all entries of event log 
+             table into file which name is assigned by this value. Setting this value 
+             to a null string will not save log to file."
+        DEFVAL { ""}
+        ::= { orionLogMIBObjects 6 }
+			
+orionLogFileMaxSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which severity levels system log will be
+      	  sent to monitor(telnet).  Any system log message with a severity value
+      	  greater than this value will be ignored by the agent.Setting this value
+      	  to 0 will prevent any log to send to telnet."
+        DEFVAL { notice } 	  
+	::= { orionLogMIBObjects 7 }	
+	
+orionLogFileMaxSize OBJECT-TYPE
+        SYNTAX Integer32(4096..2000000)
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The size of log file in units of byte."
+        DEFVAL { 4096 }    
+   ::= { orionLogMIBObjects 8 }      	
+   
+orionLogSendBufferStatus OBJECT-TYPE
+        SYNTAX          EnabledStatus
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates whether the system log will be sent to buffer for retaining."
+        DEFVAL { enabled }
+	::= { orionLogMIBObjects 9 }
+	
+orionLogSendBufferMaxSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which severity levels system log will be
+      	  sendt to monitor(telnet).  Any system log message with a severity value
+      	  greater than this value will be ignored by the agent.Setting this value
+      	  to 0 will prevent any log to send to telnet."
+        DEFVAL { debug }
+	::= { orionLogMIBObjects 10 }
+
+orionLogClearBuffer OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "It will clear logging buffer to set this object to any value but 0,
+             Set its value to 0 will cause no action of agent,  
+             when query always return value 0."
+   ::= { orionLogMIBObjects 11 }      
+	
+--
+-- log history table
+--            
+orionLogHisRecordMaxNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "The upper limit on the number of entries that the
+                log history table may contain."
+        ::= { orionLogMIBObjects 12 }
+
+orionLogHisTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionLogHisEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A list of log history record , and when the table is full 
+             the oldest entry will be deleted and a new one will be created."
+    ::= { orionLogMIBObjects 13 }
+    
+orionLogHisEntry OBJECT-TYPE
+        SYNTAX OrionLogHisEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry obtains history information of each logging."
+        INDEX { orionLogHisIndex }
+        ::= { orionLogHisTable 1 }
+        
+OrionLogHisEntry ::=
+        SEQUENCE {
+           orionLogHisIndex Integer32,
+           orionLogHisSeverity LogSeverity,
+           orionLogHisMsgName DisplayString ,
+           orionLogHisDescription DisplayString,
+           orionLogHisTime DateAndTime,
+           orionLogHisStamps TimeStamp
+        }
+    
+orionLogHisIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A unique vlaue for each log Entry."
+        ::= { orionLogHisEntry 1 }
+        
+orionLogHisSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-only
+        STATUS          current
+        DESCRIPTION
+	       "The severity of the log message."
+	::= { orionLogHisEntry 2 }
+    
+orionLogHisMsgName OBJECT-TYPE
+        SYNTAX          DisplayString (SIZE (1..30))
+        MAX-ACCESS      read-only
+        STATUS          current
+        DESCRIPTION
+	       "A textual identification for the log message type.  A 
+		     facility name  uniquely identifies a message type."
+	::= { orionLogHisEntry 3 }
+        
+orionLogHisDescription OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..80))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Text description for this log message."
+        ::= { orionLogHisEntry 4 }        
+
+orionLogHisTime OBJECT-TYPE
+        SYNTAX DateAndTime
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Date and time for this message was generated. "
+        ::= { orionLogHisEntry 5 }
+
+orionLogHisStamps OBJECT-TYPE
+        SYNTAX TimeStamp
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The history timestamp that is multipled by 0.01s from the Startup to log print."
+        ::= { orionLogHisEntry 6 }   
+        
+orionLogSequenceGlobalStatus OBJECT-TYPE
+	SYNTAX          EnabledStatus
+	MAX-ACCESS      read-write
+	STATUS          current
+	DESCRIPTION
+	       "Indicates whether the  system log sequence  feature is currently 
+	   running in the device."
+	DEFVAL { disabled }
+	::= { orionLogMIBObjects 14 }    
+	      
+orionLogTimeStampGlobalStatus OBJECT-TYPE
+	SYNTAX          LogTimeStamp
+	MAX-ACCESS      read-write
+	STATUS          current
+	DESCRIPTION
+	       "Indicates whether the  system log timestamp date feature is currently 
+	   running in the device."
+	DEFVAL { datetime }
+	::= { orionLogMIBObjects 15}  	
+	
+	
+orionLogSyslogRelayGlobalStatus OBJECT-TYPE
+	SYNTAX          EnabledStatus
+	MAX-ACCESS      read-write
+	STATUS          current
+	DESCRIPTION
+	       "Indicates whether the  syslog relay feature is currently 
+	   running in the device."
+	DEFVAL { disabled }
+	::= { orionLogMIBObjects 16 }  
+
+
+orionLogSyslogFacility OBJECT-TYPE
+        SYNTAX          LogSyslogFacility
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which Facility value syslog will be
+      	  sent to syslog server. "
+        DEFVAL { localuse7} 	  
+	::= { orionLogMIBObjects 17 }	
+	
+orionLogSyslogSeverity OBJECT-TYPE
+        SYNTAX          LogSeverity
+        MAX-ACCESS      read-write
+        STATUS          current
+        DESCRIPTION
+	       "Indicates which severity levels syslog will be
+      	  sent to syslog server.  Any syslog message with a severity value
+      	  greater than this value will be ignored."
+      	DEFVAL { debug }
+	::= { orionLogMIBObjects 18 }
+	
+orionLogSyslogServerTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionLogSyslogServerEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            "A list of the syslog server ."
+        ::= { orionLogMIBObjects 19 }	
+        
+
+orionLogSyslogServerEntry OBJECT-TYPE
+        SYNTAX OrionLogSyslogServerEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry obtains information of each syslog server ."
+        INDEX { orionLogSyslogServerIpAddr }
+        ::= { orionLogSyslogServerTable 1 }        
+
+OrionLogSyslogServerEntry ::=
+        SEQUENCE {
+           orionLogSyslogServerIpAddr IpAddress,
+           orionLogSyslogServerIpStatus ConfigStatus
+        }   
+
+orionLogSyslogServerIpAddr OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A ip address of a syslog server."
+        ::= { orionLogSyslogServerEntry 1 }     
+                                 
+orionLogSyslogServerIpStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "entry status. Setting this value to 'invalid' will remove this server"
+        ::= { orionLogSyslogServerEntry 2 }
+        
+orionLogSyslogSendSrcIfindex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The source ifindex which syslog send ."
+        ::= { orionLogMIBObjects 20 }  
+   
+orionLogSyslogSendSrcIp OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The source Ip which syslog send ."
+        ::= { orionLogMIBObjects 21}        
+        
+
+	  
+        
+orionLogMIBConformance OBJECT IDENTIFIER ::= { orionLogMIB 4 }
+orionLogMIBCompliances OBJECT IDENTIFIER ::= { orionLogMIBConformance 1 }
+orionLogMIBGroups      OBJECT IDENTIFIER ::= { orionLogMIBConformance 2 }
+
+
+-- compliance statements
+
+orionLogMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Log MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionLogMIBGroup
+                 }
+		
+
+		GROUP orionLogHisStampsMIBGroup
+		DESCRIPTION  
+                     "This group is mandatory when the system has no RTC."  
+
+
+        ::= { orionLogMIBCompliances 1 }
+                
+-- units of conformance
+       
+orionLogMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionLogGlobalStatus,
+           orionLogSendConsoleStatus,
+           orionLogSendConsoleMaxSeverity,
+           orionLogSendMonitorStatus,
+           orionLogSendMonitorMaxSeverity, 
+           orionLogSaveFileName,
+           orionLogFileMaxSeverity,
+           orionLogFileMaxSize,
+           orionLogSendBufferStatus,
+           orionLogSendBufferMaxSeverity,
+           orionLogClearBuffer,
+           orionLogHisRecordMaxNum,
+           orionLogHisIndex,
+           orionLogHisSeverity,
+           orionLogHisMsgName,
+           orionLogHisDescription,
+           orionLogHisTime,
+           orionLogSequenceGlobalStatus,
+           orionLogTimeStampGlobalStatus,
+           orionLogSyslogRelayGlobalStatus,
+           orionLogSyslogFacility,
+           orionLogSyslogSeverity,
+           orionLogSyslogServerIpAddr,
+           orionLogSyslogServerIpStatus,
+           orionLogSyslogSendSrcIfindex,
+           orionLogSyslogSendSrcIp           
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing logging to a
+                 Orion agent."
+        ::= { orionLogMIBGroups 1 }                 
+                
+orionLogHisStampsMIBGroup OBJECT-GROUP
+        OBJECTS { 
+           orionLogHisStamps
+        }
+        STATUS  current
+        DESCRIPTION
+                "Collection of log history timestamp."  
+        ::= { orionLogMIBGroups 2 }                 
+       
+END                  
+  

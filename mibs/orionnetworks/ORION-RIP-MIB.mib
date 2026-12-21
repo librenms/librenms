@@ -1,0 +1,633 @@
+-- *****************************************************************
+-- ORION-RIP-MIB.mib:  Orion RIP MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-RIP-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        TimeTicks,
+        Unsigned32,
+        Integer32,
+        Counter32,
+        IpAddress
+                FROM SNMPv2-SMI
+        DisplayString,
+        RowStatus
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP 
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC
+        EnabledStatus 
+                FROM P-BRIDGE-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionRIPMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion Rip mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 13}
+
+orionRIPMIBObjects OBJECT IDENTIFIER ::= { orionRIPMIB 1 }
+
+---
+---RIP GROUP
+---
+orionRipEnable OBJECT-TYPE
+    SYNTAX EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+          "Rip management function status"
+    DEFVAL { disabled }
+          ::={ orionRIPMIBObjects 1 } 
+
+orionRipUpdateTime OBJECT-TYPE
+    SYNTAX Integer32 (0..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+                "The rate (time in seconds between updates) at which routing updates are sent."
+    DEFVAL {30}
+        ::={ orionRIPMIBObjects 2 } 
+
+orionRipInvalidTime OBJECT-TYPE
+    SYNTAX Integer32 (1..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+                "The interval of time (in seconds) after which a route is declared invalid."
+    DEFVAL {180}        
+        ::={ orionRIPMIBObjects 3 } 
+
+orionRipHolddownTime OBJECT-TYPE
+    SYNTAX Integer32 (0..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+         "The amount of time (in seconds) that must pass before a route 
+         is removed from the routing table"
+    DEFVAL {120}
+    ::={ orionRIPMIBObjects 4 }
+    
+orionRipRecommendSetting OBJECT-TYPE
+    SYNTAX INTEGER{ 
+            ripv1(1),
+            ripv2(2),
+            compatible(3)
+        }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+              "User can set this object to 1,2,3.
+               1 means that the system sending and receiving RIP version1 packets,
+               2 means that the system sending and receiving RIP version2 packets,
+               3 means that the system sending RIP version1 packets and receiving both
+                 RIP version1 and RIP version2 packets.
+                 
+               If the system RIP interface configuration has been modified by user,this 
+               object will be 4."
+    DEFVAL {3}
+        ::={orionRIPMIBObjects 5}
+ 
+ 
+-- The RIP Interface Status Table.
+
+orionRipIfStatTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionRipIfStatEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "A list of subnets which require separate
+           status monitoring in RIP."
+       ::= { orionRIPMIBObjects 6 }
+
+orionRipIfStatEntry OBJECT-TYPE
+       SYNTAX   OrionRipIfStatEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "A Single Routing Domain in a single Subnet."
+      INDEX { orionRipIfStatIfIndex }
+      ::= { orionRipIfStatTable 1 }
+
+OrionRipIfStatEntry ::=
+        SEQUENCE {
+        orionRipIfStatIfIndex
+                IfIndex,
+        orionRipIfStatRcvBadPackets
+                Counter32,
+        orionRipIfStatRcvBadRoutes
+                Counter32,
+        orionRipIfStatSentUpdates
+                Counter32
+            }
+
+orionRipIfStatIfIndex OBJECT-TYPE
+        SYNTAX   IfIndex
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "VID of vlan which each net interface associate."
+       ::= { orionRipIfStatEntry 1 }
+
+orionRipIfStatRcvBadPackets OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of RIP response packets received by
+           the RIP process which were subsequently discarded
+           for any reason (e.g. a version 0 packet, or an
+           unknown command type)."
+       ::= { orionRipIfStatEntry 2 }
+
+orionRipIfStatRcvBadRoutes OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of routes, in valid RIP packets,
+           which were ignored for any reason (e.g. unknown
+           address family, or invalid metric)."
+       ::= { orionRipIfStatEntry 3 }
+
+orionRipIfStatSentUpdates OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of triggered RIP updates actually
+           sent on this interface.  This explicitly does
+           NOT include full updates sent containing new
+           information."
+       ::= { orionRipIfStatEntry 4 }
+ 
+-- The RIP Interface Configuration Table.
+
+orionRipIfConfTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionRipIfConfEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "A list of interfaces which require separate
+           configuration in RIP."
+       ::= { orionRIPMIBObjects  7 }
+
+orionRipIfConfEntry OBJECT-TYPE
+       SYNTAX   OrionRipIfConfEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "A Single Routing Domain in a single interface."
+      INDEX { orionRipIfConfIfIndex }
+      ::= { orionRipIfConfTable 1 }
+
+    OrionRipIfConfEntry ::=
+        SEQUENCE {
+         orionRipIfConfIfIndex
+                IfIndex,
+         orionRipIfConfAuthType
+                INTEGER,
+         orionRipIfConfAuthKeyChain
+                DisplayString,
+         orionRipIfConfSend
+                INTEGER,
+         orionRipIfConfReceive
+                INTEGER,
+         orionRipIfPassiveStatus
+                EnabledStatus,
+         orionRipIfBroadcastEnable       
+                EnabledStatus,
+         orionRipIfAdminStat 
+                EnabledStatus               
+     }
+
+orionRipIfConfIfIndex OBJECT-TYPE
+        SYNTAX   IfIndex
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "IfIndex vale of vlan interface."
+       ::= { orionRipIfConfEntry 1 }
+
+ 
+orionRipIfConfAuthType OBJECT-TYPE
+        SYNTAX  INTEGER {
+                    noAuthentication(1),
+                    simplePassword (2),
+                    md5(3)    
+                 }
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The type of Authentication used on this
+           interface."
+       DEFVAL { noAuthentication }
+       ::= { orionRipIfConfEntry 2 }
+
+orionRipIfConfAuthKeyChain OBJECT-TYPE
+        SYNTAX   DisplayString(SIZE(1..32))
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The key chain name which interface associated. It indicate that 
+            this interface doesn't match any key chain which this string is null"
+        REFERENCE
+           "orionAuthenKeyChainName in ORION-AUTHEN-KEY-MIB."   
+       ::= { orionRipIfConfEntry 3 }
+
+orionRipIfConfSend OBJECT-TYPE
+        SYNTAX   INTEGER {
+                    ripVersion1 (1),
+                    rip1Compatible (2),
+                    ripVersion2 (3)                     
+                 }
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "What the router sends on this interface.
+           ripVersion1 implies sending RIP updates compliant
+           with  RFC  1058.   rip1Compatible implies
+           broadcasting RIP-2 updates using RFC 1058 route
+           subsumption rules.  ripVersion2 implies
+           multicasting RIP-2 updates.  ripV1Demand indicates
+           the use of Demand RIP on a WAN interface under RIP
+           Version 1 rules.  ripV2Demand indicates the use of
+           Demand RIP on a WAN interface under Version 2 rules."
+       DEFVAL { rip1Compatible }
+       ::= { orionRipIfConfEntry 4 }
+
+orionRipIfConfReceive OBJECT-TYPE
+        SYNTAX   INTEGER {
+                    rip1 (1),
+                    rip2 (2),
+                    rip1OrRip2 (3)
+                 }
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "This indicates which version of RIP updates
+           are to be accepted.  Note that rip2 and
+           rip1OrRip2 implies reception of multicast
+           packets."
+       DEFVAL { rip1OrRip2 }
+       ::= { orionRipIfConfEntry 5 }
+
+orionRipIfPassiveStatus  OBJECT-TYPE
+       SYNTAX EnabledStatus
+       MAX-ACCESS read-write
+       STATUS current
+       DESCRIPTION
+             " The interface will not send routing updates if this value is 'enabled'"
+       DEFVAL { disabled }
+             ::={ orionRipIfConfEntry 6 } 
+
+orionRipIfBroadcastEnable OBJECT-TYPE
+       SYNTAX EnabledStatus
+       MAX-ACCESS read-write
+       STATUS current
+       DESCRIPTION
+             "Enable or disable broadcast updats of RIP in this interface"
+       DEFVAL { disabled }
+             ::={ orionRipIfConfEntry 7 }
+
+orionRipIfAdminStat OBJECT-TYPE
+        SYNTAX   EnabledStatus
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The RIP  interface's  administrative  status.
+           The  value formed on the interface, and the in-
+           terface will be advertised as an internal route
+           to  some  area.   The  value 'disabled' denotes
+           that the interface is external to RIP."
+       ::= { orionRipIfConfEntry 8 }
+
+                   
+orionRipOffsetMetric OBJECT-TYPE
+    SYNTAX Integer32 (1..15)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+         "This object means the value of increasing incoming 
+           and outgoing metrics to routes learned via RIP "
+    DEFVAL {1}
+    ::={ orionRIPMIBObjects 8 }
+
+orionRipAdministrativeDistance OBJECT-TYPE
+    SYNTAX Integer32 (0..255)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+                "This object specified the priority of route information learned via RIP."
+    ::={ orionRIPMIBObjects 9}  
+
+orionRipValidateUpdateSrcEnable  OBJECT-TYPE
+    SYNTAX EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+          "This object allow of enabling or disabling validate the
+           source IP address of incoming RIP routing updates."
+    DEFVAL { enabled }
+          ::={ orionRIPMIBObjects 10 } 
+
+orionRipPassiveStatus  OBJECT-TYPE
+       SYNTAX EnabledStatus
+       MAX-ACCESS read-write
+       STATUS current
+       DESCRIPTION
+             "The orionRipIfPassiveStatus of a interface equal to this object value
+              when this interface is created. If you change this object value to 'enabled'
+              or 'disabled'all interfaces which have exist will also change their 
+              orionRipIfPassiveStatus to 'enabled' or 'disabled'."
+       DEFVAL { disabled }
+             ::={ orionRIPMIBObjects 11 } 
+
+
+orionRipNextDueIn  OBJECT-TYPE
+       SYNTAX TimeTicks
+       MAX-ACCESS read-only
+       STATUS current
+       DESCRIPTION
+             "Waitting time interval before next update packet generatting 
+             in units of second"
+             ::={ orionRIPMIBObjects 12 }
+
+-- The RIP Interface Offset Table.
+orionRipIfOffsetTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionRipIfOffsetEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "The interface configuration about offset.
+            Apply an offset list to routing metrics to increase incoming and 
+            outgoing metrics to routes learned through RIP. You can limit 
+            the offset list with an access list or an interface."
+       ::= { orionRIPMIBObjects 13 }
+
+orionRipIfOffsetEntry OBJECT-TYPE
+       SYNTAX   OrionRipIfOffsetEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX { orionRipIfOffsetIfIndex,orionRipIfOffsetMethod }
+      ::= { orionRipIfOffsetTable 1 }
+
+OrionRipIfOffsetEntry ::=
+        SEQUENCE {
+        orionRipIfOffsetIfIndex
+                Integer32,
+        orionRipIfOffsetMethod
+                INTEGER,
+        orionRipIfOffsetAclName
+                DisplayString,
+        orionRipIfOffsetMetric
+                Unsigned32,                
+        orionRipIfOffsetStatus
+                RowStatus
+            }
+
+orionRipIfOffsetIfIndex OBJECT-TYPE
+        SYNTAX   Integer32 (0..2147483647)
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "the interface that this offset list apply to.
+               
+                If this value is 0,it indicate that this offset list apply in all 
+                interfaces except the interfaceswhich which have not Offset configure.
+                
+                Other value is equal to TEXTUAL-CONVENTION IfIndex meaning,this offset
+                list will apply in only the designate interface"
+       ::= { orionRipIfOffsetEntry 1 }
+
+orionRipIfOffsetMethod OBJECT-TYPE
+        SYNTAX   INTEGER{
+                         out(1),
+                         in(2)
+                        }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the offset list apply to incoming routes or 
+           outgoing routes."
+       ::= { orionRipIfOffsetEntry 2 }
+
+orionRipIfOffsetAclName OBJECT-TYPE
+        SYNTAX   DisplayString(SIZE(1..32))
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           " the offset list with Access list name ."
+       ::= { orionRipIfOffsetEntry 3 }
+       
+orionRipIfOffsetMetric OBJECT-TYPE
+        SYNTAX   Unsigned32(0..16)
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "the offset list with offset value,
+            in condition the value will be added to route metric."
+       ::= { orionRipIfOffsetEntry 4 }
+
+orionRipIfOffsetStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           " if this value is setted destroy,
+             the entry will be deleted ."
+       ::= { orionRipIfOffsetEntry 5 }                    
+
+
+--network table
+orionRipNetworkTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionRipNetworkEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "the network for rip routing."
+       ::= { orionRIPMIBObjects 14 }
+
+orionRipNetworkEntry OBJECT-TYPE
+       SYNTAX   OrionRipNetworkEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX { orionRipNetworkAddr }
+      ::= { orionRipNetworkTable 1 }
+
+OrionRipNetworkEntry ::=
+        SEQUENCE {
+        orionRipNetworkAddr
+                IpAddress,
+        orionRipNetworkMask
+                IpAddress,                
+        orionRipNetworkStatus
+                RowStatus
+            }
+
+orionRipNetworkAddr OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "define a network for rip routing ."
+       ::= { orionRipNetworkEntry 1 }
+
+orionRipNetworkMask OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "define a network's mask for rip routing ."
+       ::= { orionRipNetworkEntry 2 }
+              
+orionRipNetworkStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+               "if destroy is setted,
+                this entry will be deleted ."
+       ::= { orionRipNetworkEntry 3 }
+
+--neighbor table
+orionRipNeighborTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionRipNeighborEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "the neighbor for rip routing."
+       ::= { orionRIPMIBObjects 15 }
+
+orionRipNeighborEntry OBJECT-TYPE
+       SYNTAX   OrionRipNeighborEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX { orionRipNeighborIndex }
+      ::= { orionRipNeighborTable 1 }
+
+OrionRipNeighborEntry ::=
+        SEQUENCE {
+        orionRipNeighborIndex
+                IpAddress,
+        orionRipNeighborStatus
+                RowStatus
+            }
+
+orionRipNeighborIndex OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "define a neighbor for rip  ."
+       ::= { orionRipNeighborEntry 1 }
+       
+orionRipNeighborStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+               "if destroy is setted,
+                this entry will be deleted."
+       ::= { orionRipNeighborEntry 2 }
+             
+orionRIPMIBConformance OBJECT IDENTIFIER ::= { orionRIPMIB 2 }
+orionRIPMIBCompliances OBJECT IDENTIFIER ::= { orionRIPMIBConformance 1 }
+orionRIPMIBGroups      OBJECT IDENTIFIER ::= { orionRIPMIBConformance 2 }
+
+
+-- compliance statements
+
+orionRIPMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Snooping Dhcp MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionRipMIBGroup,
+                                   orionRIPExtendMIBGroup  
+                 }
+        ::= { orionRIPMIBCompliances 1 }
+                
+-- units of conformance
+
+orionRipMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionRipEnable,
+           orionRipUpdateTime,
+           orionRipInvalidTime,
+           orionRipHolddownTime,
+           orionRipRecommendSetting,
+           orionRipIfStatIfIndex,
+           orionRipIfStatRcvBadPackets,
+           orionRipIfStatRcvBadRoutes,
+           orionRipIfStatSentUpdates,           
+           orionRipIfConfIfIndex,
+           orionRipIfConfAuthType,
+           orionRipIfConfAuthKeyChain,
+           orionRipIfConfSend,
+           orionRipIfConfReceive,
+           orionRipIfPassiveStatus,
+           orionRipIfBroadcastEnable,
+           orionRipIfAdminStat,
+           orionRipOffsetMetric,
+           orionRipAdministrativeDistance,
+           orionRipValidateUpdateSrcEnable
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing rip managment."
+        ::= { orionRIPMIBGroups 1 }
+
+orionRIPExtendMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionRipNextDueIn,
+           
+           orionRipIfOffsetIfIndex,
+           orionRipIfOffsetMethod,
+           orionRipIfOffsetAclName,
+           orionRipIfOffsetMetric,                
+           orionRipIfOffsetStatus,
+           
+           orionRipNetworkAddr,
+           orionRipNetworkMask,
+           orionRipNetworkStatus,
+           
+           orionRipNeighborIndex,
+           orionRipNeighborStatus        
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing rip extend managment."
+        ::= { orionRIPMIBGroups 2 }
+                
+        
+END

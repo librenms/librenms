@@ -1,0 +1,1389 @@
+-- *******************************************************************
+-- ORION-CAPWAP-MOBILITY-MIB.mib : Orion MOBILITY MIB file
+-- January 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+--
+ORION-CAPWAP-MOBILITY-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        IpAddress,
+        OBJECT-TYPE,
+        MODULE-IDENTITY,
+        Counter32
+                FROM SNMPv2-SMI
+        MacAddress,
+        DisplayString,
+        RowStatus
+                FROM SNMPv2-TC
+        Ipv6Address
+                FROM IPV6-TC
+        InetAddressType,
+        InetAddress
+                FROM INET-ADDRESS-MIB
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionMobilityMIB MODULE-IDENTITY
+    LAST-UPDATED "200909180000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+        "
+    Tel: +7 (343) 379‒98‒38
+
+    E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines roam mobility mibs."
+    REVISION      "200909180000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 64}
+
+
+--*****************define the roam mobility nodes********************
+orionMobilityMIBObjects OBJECT IDENTIFIER   ::= {orionMobilityMIB 1}
+orionMobility           OBJECT IDENTIFIER   ::= {orionMobilityMIBObjects 1}
+orionMobilityIf         OBJECT IDENTIFIER   ::= {orionMobilityMIBObjects 2}
+orionMobilityTrap       OBJECT IDENTIFIER   ::= {orionMobilityMIBObjects 3}
+
+--********************************************************************
+--                                                                  **
+--                       MOBILITY GROUP MIB                         **
+--                                                                  **
+--********************************************************************
+
+--*********1.Roam Mobility Group Entry***************
+orionMobilityEntryTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMobilityEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "Creat the roam mobility group"
+    ::= {orionMobility 1}
+
+orionMobilityEntry OBJECT-TYPE
+    SYNTAX OrionMobilityEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "The entry of roam mobility group table"
+    INDEX  { orionRoamGroupId }
+    ::= { orionMobilityEntryTable 1 }
+
+OrionMobilityEntry ::=
+    SEQUENCE {
+        orionRoamGroupId                    INTEGER,
+        orionRoamGroupName                  DisplayString,
+        orionRoamGroupMyAddress             IpAddress,
+        orionRoamGroupMcEnable              INTEGER,
+        orionRoamGroupMcAddress             IpAddress,
+        orionRoamGroupKeepaliveCount        INTEGER,
+        orionRoamGroupKeepaliveInterval     INTEGER,
+        orionRoamGroupIsFast                INTEGER,
+        orionRoamGroupCreateStatus          RowStatus,
+        orionRoamGroupMyAddressIPv6         Ipv6Address
+    }
+
+--The group id of roam mobility group
+orionRoamGroupId OBJECT-TYPE
+     SYNTAX  INTEGER (0..8)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The group id of roam mobility group"
+     ::= { orionMobilityEntry 1 }
+
+--The group name of roam mobility group
+orionRoamGroupName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The group name of roam mobility group"
+     ::= { orionMobilityEntry 2 }
+
+--The group ipv4 address of roam mobility group
+orionRoamGroupMyAddress OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The group local ipv4 address of roam mobility group"
+     ::= { orionMobilityEntry 3 }
+
+--The flag whether the roam mobility group mc is enable
+orionRoamGroupMcEnable OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The flag whether the roam mobility group mc is enable"
+     ::= { orionMobilityEntry 4 }
+
+--The multicast addr of roam mobility group
+orionRoamGroupMcAddress OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+             "The multicast addr of roam mobility group"
+     ::= { orionMobilityEntry 5 }
+
+--The keepalive count of roam mobility group
+orionRoamGroupKeepaliveCount OBJECT-TYPE
+     SYNTAX  INTEGER (2..30)
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The keepalive count of roam mobility group"
+     ::= { orionMobilityEntry 6 }
+
+--The keepalive interval of roam mobility group
+orionRoamGroupKeepaliveInterval OBJECT-TYPE
+     SYNTAX  INTEGER (1..30)
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The keepalive interval in seconds of roam mobility group"
+     ::= { orionMobilityEntry 7 }
+
+--The flag whether the roam mobility group run in fast roaming mode
+orionRoamGroupIsFast OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The flag whether the roam mobility group run in fast roaming mode"
+     ::= {orionMobilityEntry 8 }
+
+--This object indicate the creat or delete of the table
+orionRoamGroupCreateStatus OBJECT-TYPE
+    SYNTAX   RowStatus
+    MAX-ACCESS read-create
+    STATUS   current
+    DESCRIPTION
+           "This object indicate the creat or delete of the Mobility table"
+    ::= { orionMobilityEntry 9 }
+
+--The group ipv6 address of roam mobility group
+orionRoamGroupMyAddressIPv6 OBJECT-TYPE
+     SYNTAX  Ipv6Address
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The group local ipv6 address of roam mobility group"
+     ::= { orionMobilityEntry 10 }
+
+--*********2.Roam Mobility Member Entry***************
+orionMobilityMemberEntryTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMobilityMemberEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "Creat the roam mobility group member"
+    ::= {orionMobility 2}
+
+orionMobilityMemberEntry OBJECT-TYPE
+    SYNTAX OrionMobilityMemberEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "The entry of roam mobility member"
+    INDEX  { orionRoamMemberGroupId, orionRoamMemberPeerAddress }
+    ::= { orionMobilityMemberEntryTable 1 }
+
+OrionMobilityMemberEntry ::=
+    SEQUENCE {
+        orionRoamMemberGroupId               INTEGER,
+        orionRoamMemberPeerAddress           IpAddress,
+        orionRoamMemberIsList                INTEGER,
+        orionRoamMemberDataChannelIsOK       INTEGER,
+        orionRoamMemberDataChannelFailTimes  INTEGER,
+        orionRoamMemberDTLSIsClient          INTEGER,
+        orionRoamMemberDTLSIsOK              INTEGER,
+        orionRoamMemberCreateStatus          RowStatus
+    }
+
+--The group id of roam mobility group member
+orionRoamMemberGroupId OBJECT-TYPE
+     SYNTAX  INTEGER (0..8)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The group id of roam mobility group"
+     ::= { orionMobilityMemberEntry 1 }
+
+--The peer ipv4 address of roam mobility group member
+orionRoamMemberPeerAddress OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The peer ipv4 address of roam mobility group member"
+     ::= { orionMobilityMemberEntry 2 }
+
+--The flag whether roam mobility group member in roam list
+orionRoamMemberIsList OBJECT-TYPE
+ SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+             "The flag whether roam mobility group member in roam list"
+     ::= { orionMobilityMemberEntry 3 }
+
+--The flag whether the data channel of roam mobility group member is ok
+orionRoamMemberDataChannelIsOK OBJECT-TYPE
+     SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the data channel of roam mobility group member is ok"
+     ::= { orionMobilityMemberEntry 4 }
+
+--The Fail times of the data channel of roam mobility group member
+orionRoamMemberDataChannelFailTimes OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The Fail times of the data channel of roam mobility group member"
+     ::= { orionMobilityMemberEntry 5 }
+
+--The flag whether the roam group member is client
+orionRoamMemberDTLSIsClient OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the roam mobility group member is client"
+     ::= { orionMobilityMemberEntry 6 }
+
+--The flag whether the roam group member dtls is ok
+orionRoamMemberDTLSIsOK OBJECT-TYPE
+     SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the roam mobility group member dtls is ok"
+     ::= { orionMobilityMemberEntry 7 }
+
+--This object indicate the creat or delete of the table
+orionRoamMemberCreateStatus OBJECT-TYPE
+     SYNTAX   RowStatus
+     MAX-ACCESS read-create
+     STATUS   current
+     DESCRIPTION
+           "This object indicate the creat or delete of the Mobility table"
+     ::= { orionMobilityMemberEntry 8 }
+
+--*********3.creat the AP control entry***************
+orionAPCtrlCreatEntryTable OBJECT-TYPE
+   SYNTAX SEQUENCE OF OrionAPCtrlCreatEntry
+   MAX-ACCESS not-accessible
+   STATUS current
+   DESCRIPTION
+          "Creat the AP control block"
+   ::= {orionMobility 3}
+
+orionAPCtrlCreatEntry OBJECT-TYPE
+   SYNTAX OrionAPCtrlCreatEntry
+   MAX-ACCESS not-accessible
+   STATUS current
+   DESCRIPTION
+          "The entry of the AP control block"
+   INDEX { orionAPName }
+   ::= { orionAPCtrlCreatEntryTable 1}
+
+OrionAPCtrlCreatEntry ::=
+    SEQUENCE {
+        orionAPName                DisplayString,
+        orionPriority              INTEGER,
+        orionPrimaryACIP           IpAddress,
+        orionPrimaryACName         DisplayString,
+        orionSecondaryACIP         IpAddress,
+        orionSecondaryACName       DisplayString,
+        orionTertiaryACIP          IpAddress,
+        orionTertiaryACName        DisplayString,
+        orionAPCtrlCreatStatus     RowStatus
+    }
+
+--The AP control block name
+orionAPName OBJECT-TYPE
+     SYNTAX DisplayString
+     MAX-ACCESS not-accessible
+     STATUS current
+     DESCRIPTION
+             "The name of the AP control block"
+     ::= { orionAPCtrlCreatEntry 1}
+
+--The priority of AP control block
+orionPriority OBJECT-TYPE
+    SYNTAX INTEGER (1..4)
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The priority of AP control block"
+    ::= { orionAPCtrlCreatEntry 2 }
+
+--The primary AC  ip of AP control block
+orionPrimaryACIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The primary AC IP of AP control block"
+    ::= { orionAPCtrlCreatEntry 3 }
+
+--The primary AC Name of AP control block
+orionPrimaryACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The primary AC Name of AP control block"
+     ::= { orionAPCtrlCreatEntry 4 }
+
+--The secondary AC  ip of AP control block
+orionSecondaryACIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The secondary AC IP of AP control block"
+    ::= { orionAPCtrlCreatEntry 5 }
+
+--The secondary AC Name of AP control block
+orionSecondaryACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The secondary AC Name of AP control block"
+     ::= { orionAPCtrlCreatEntry 6 }
+
+--The tertiary AC  ip of AP control block
+orionTertiaryACIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The tertiary AC IP of AP control block"
+    ::= { orionAPCtrlCreatEntry 7 }
+
+--The tertiary AC Name of AP control block
+orionTertiaryACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The tertiary AC Name of AP control block"
+     ::= { orionAPCtrlCreatEntry 8 }
+
+--The object indicates the creat or delete of the AP control table
+orionAPCtrlCreatStatus OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+           "The flag of the AP control table"
+    ::= {orionAPCtrlCreatEntry 9}
+
+
+--*********5.creat the Wlan control entry***************
+orionWLANCtrlCreatEntryTable OBJECT-TYPE
+   SYNTAX SEQUENCE OF OrionWLANCtrlCreatEntry
+   MAX-ACCESS not-accessible
+   STATUS current
+   DESCRIPTION
+          "Creat the WLAN control block"
+   ::= {orionMobility 4}
+
+orionWLANCtrlCreatEntry OBJECT-TYPE
+   SYNTAX OrionWLANCtrlCreatEntry
+   MAX-ACCESS not-accessible
+   STATUS current
+   DESCRIPTION
+          "The entry of the WLAN group control block"
+   INDEX { orionWLANID }
+   ::= { orionWLANCtrlCreatEntryTable 1}
+
+OrionWLANCtrlCreatEntry ::=
+    SEQUENCE {
+         orionWLANID              INTEGER,
+         orionAnchorACIPaddr      IpAddress,
+         orionWLANCtrlCreatStatus RowStatus,
+         orionAnchorACIPaddrIPv6  Ipv6Address
+    }
+
+--the name of WLAN
+orionWLANID OBJECT-TYPE
+     SYNTAX INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The name of the wlan"
+     ::= { orionWLANCtrlCreatEntry 1 }
+
+--the anchor ac ipv4 address of wlan
+orionAnchorACIPaddr OBJECT-TYPE
+     SYNTAX IpAddress
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+             "The anchor ac ip address of wlan"
+     ::= { orionWLANCtrlCreatEntry 2 }
+
+--the object indicate creat or delete of the WLAN control table
+orionWLANCtrlCreatStatus  OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+           "the object indicate creat or delete of the WLAN control table"
+    ::= { orionWLANCtrlCreatEntry 3 }
+
+--the anchor ac ipv6 address of wlan
+orionAnchorACIPaddrIPv6 OBJECT-TYPE
+     SYNTAX Ipv6Address
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+             "The anchor ac ipv6 address of wlan"
+     ::= { orionWLANCtrlCreatEntry 4 }
+
+--***************simple param***************
+--6 ping the other AC in the mobility
+orionMobilityACPing OBJECT-TYPE
+     SYNTAX IpAddress
+     MAX-ACCESS read-write
+     STATUS current
+     DESCRIPTION
+              "Ping the other AC in the mobility"
+     ::= {orionMobility 5}
+
+--7 Handoff Requests Received of Global Mobility Statistics
+orionGlobalHandoffRequestsReceived OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+               "Handoff requests received of global mobility statistics"
+      ::= {orionMobility 6}
+
+--8 Handoff End Requests Received
+orionGlobalHandoffEndRequestsReceived OBJECT-TYPE
+     SYNTAX INTEGER
+     MAX-ACCESS read-write
+     STATUS current
+     DESCRIPTION
+             "Handoff end requests received"
+     ::= {orionMobility 7}
+
+--9 State Transitions Disabllowed
+orionGlobalStateTransitionsDisabled OBJECT-TYPE
+     SYNTAX INTEGER
+     MAX-ACCESS read-write
+     STATUS current
+     DESCRIPTION
+             "State transitions Disallowed"
+     ::= {orionMobility 8}
+
+--10 Resource Unavailable
+orionGlobalResourceUnavailable OBJECT-TYPE
+     SYNTAX INTEGER
+     MAX-ACCESS read-write
+     STATUS current
+     DESCRIPTION
+            "Resource Unavailable"
+     ::= {orionMobility 9}
+
+--11 Handoff Requests Ignored
+orionRespondeHandoffRequestIgnored OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff Requests Ignored"
+      ::= {orionMobility 10}
+
+--12 Ping Pong Handoff Requests Dropped
+orionRespondePingPongHandoffRequestsDropped OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Ping Pong handoff Requests Dropped"
+      ::= {orionMobility 11}
+
+--13 Handoff Requests Drooped
+orionRespondeHandoffRequestsDroped OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff Requests Droped"
+      ::= {orionMobility 12}
+
+--14 Handoff Requests Denied
+orionRespondeHandoffRequestsDenied OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff Requests Denied"
+      ::= {orionMobility 13}
+
+--15 Client Handoff as local
+orionRespondeClientHandoffasLocal OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Client Handoff as local"
+      ::= {orionMobility 14}
+
+--16 Client Handoff as Foreign
+orionRespondeClientHandoffasForeign OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Client Handoff as Foreign"
+      ::= {orionMobility 15}
+
+--17 Anchor Requests Received
+orionRespondeAnchorRequestsReceived OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Anchor Requests Received"
+      ::= {orionMobility 16}
+
+--18 Anchor Requests Denied
+orionRespondeAnchorRequestDenied OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Anchor Requests Denied"
+      ::= {orionMobility 17}
+
+--19 Anchor Transferred
+orionRespondeAnchorTransferred OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Anchor Transferred"
+      ::= {orionMobility 18}
+
+--20 Handoff Requests Sent
+orionInitHandoffRequestsSent OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff Requests Sent"
+      ::= {orionMobility 19}
+
+--21 Handoff Replies Received
+orionInitHandoffReplyReceived OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff Replies Received"
+      ::= {orionMobility 20}
+
+--22 Handoff as local reveived
+orionInitHandoffasLocalReceived OBJECT-TYPE
+      SYNTAX INTEGER
+      MAX-ACCESS read-write
+      STATUS current
+      DESCRIPTION
+             "Handoff as local received"
+      ::= {orionMobility 21}
+
+--23 Handoff as Foreign Received
+orionInitHandoffasForeignReceived OBJECT-TYPE
+       SYNTAX INTEGER
+       MAX-ACCESS read-write
+       STATUS current
+       DESCRIPTION
+              "Handoff as Foreign Received"
+       ::= {orionMobility 22}
+
+--24 Handoff Denys Received
+orionInitHandoffDenyReceived OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+              "Handoff Denys Received"
+        ::= {orionMobility 23}
+
+--25 Anchor Request Sent
+orionInitAnchorRequestSent OBJECT-TYPE
+         SYNTAX INTEGER
+         MAX-ACCESS read-write
+         STATUS current
+         DESCRIPTION
+                "Anchor Request Sent"
+         ::= {orionMobility 24}
+
+--26 Anchor Deny Received
+orionInitAnchorDenyReceived OBJECT-TYPE
+         SYNTAX INTEGER
+         MAX-ACCESS read-write
+         STATUS current
+         DESCRIPTION
+                "Anchor Deny Received"
+         ::= {orionMobility 25}
+
+--27 AP priority enable
+orionAPPriorityEnable OBJECT-TYPE
+         SYNTAX INTEGER
+         MAX-ACCESS read-write
+         STATUS current
+         DESCRIPTION
+                "AP priority enable"
+         ::= {orionMobility 26}
+
+--28 The primary backup ac ip of ALL AP control block
+orionPrimaryBackUpACIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The primary backup AC IP of ALL AP control block"
+    ::= { orionMobility 27 }
+
+--29 The primary backup ac name of ALL AP control block
+orionPrimaryBackUpACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The primary backup ac name of ALL AP control block"
+     ::= { orionMobility 28 }
+
+--30 The secondary backup ac ip of ALL AP control block
+orionSecondaryBackUpACIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The secondary backup AC IP of ALL AP control block"
+    ::= { orionMobility 29 }
+
+--31 The secondary backup ac name of ALL AP control block
+orionSecondaryBackUpACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The secondary backup ac name of ALL AP control block"
+     ::= { orionMobility 30 }
+
+--32 The teriary backup ac ip of ALL AP control block
+orionTeriaryBackUpACip OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The teriary backup AC IP of ALL AP control block"
+    ::= { orionMobility 31 }
+
+--33 The teriary backup ac name of ALL AP control block
+orionTeriaryBackUpACName OBJECT-TYPE
+     SYNTAX  DisplayString
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+              "The teriary backup ac name of ALL AP control block"
+     ::= { orionMobility 32 }
+
+--34 The roaming successful times which in the same control domain (local roam)
+orionACIntraRoam OBJECT-TYPE
+     SYNTAX  Counter32
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The roaming successful times which in the same control domain"
+     ::= { orionMobility 33 }
+
+--35 The roaming out successful times which in the different control domain (inter ac roam)
+orionACInterRoamIn OBJECT-TYPE
+     SYNTAX  Counter32
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The roaming in successful times which in the different control domain"
+     ::= { orionMobility 34 }
+
+--36 The roaming in successful times which in the different control domain (inter ac roam)
+orionACInterRoamOut OBJECT-TYPE
+     SYNTAX  Counter32
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The roaming out successful times which in the different control domain"
+     ::= { orionMobility 35 }
+
+--37 ping the other IPv6 member in the mobility group
+orionMobilityACPingIPv6 OBJECT-TYPE
+     SYNTAX Ipv6Address
+     MAX-ACCESS read-write
+     STATUS current
+     DESCRIPTION
+              "Ping the other IPv6 AC in the mobility"
+     ::= {orionMobility 36}
+
+--*********38.Roam Mobility Member Entry***************
+orionMobilityIPv6MemberEntryTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMobilityIPv6MemberEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "Creat the roam mobility group member"
+    ::= {orionMobility 37}
+
+orionMobilityIPv6MemberEntry OBJECT-TYPE
+    SYNTAX OrionMobilityIPv6MemberEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "The entry of roam mobility member"
+    INDEX  { orionRoamIPv6MemberGroupId, orionRoamIPv6MemberPeerAddress }
+    ::= { orionMobilityIPv6MemberEntryTable 1 }
+
+OrionMobilityIPv6MemberEntry ::=
+    SEQUENCE {
+        orionRoamIPv6MemberGroupId                 INTEGER,
+        orionRoamIPv6MemberPeerAddress             Ipv6Address,
+        orionRoamIPv6MemberIsList                  INTEGER,
+        orionRoamIPv6MemberDataChannelIsOK         INTEGER,
+        orionRoamIPv6MemberDataChannelFailTimes    INTEGER,
+        orionRoamIPv6MemberDTLSIsClient            INTEGER,
+        orionRoamIPv6MemberDTLSIsOK                INTEGER,
+        orionRoamIPv6MemberCreateStatus            RowStatus
+    }
+
+--The group id of roam mobility group member
+orionRoamIPv6MemberGroupId OBJECT-TYPE
+     SYNTAX  INTEGER (0..8)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The group id of roam mobility group"
+     ::= { orionMobilityIPv6MemberEntry 1 }
+
+--The peer ipv4 address of roam mobility group member
+orionRoamIPv6MemberPeerAddress OBJECT-TYPE
+     SYNTAX  Ipv6Address
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The peer ipv4 address of roam mobility group member"
+     ::= { orionMobilityIPv6MemberEntry 2 }
+
+--The flag whether roam mobility group member in roam list
+orionRoamIPv6MemberIsList OBJECT-TYPE
+ SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-create
+     STATUS current
+     DESCRIPTION
+             "The flag whether roam mobility group member in roam list"
+     ::= { orionMobilityIPv6MemberEntry 3 }
+
+--The flag whether the data channel of roam mobility group member is ok
+orionRoamIPv6MemberDataChannelIsOK OBJECT-TYPE
+     SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the data channel of roam mobility group member is ok"
+     ::= { orionMobilityIPv6MemberEntry 4 }
+
+--The Fail times of the data channel of roam mobility group member
+orionRoamIPv6MemberDataChannelFailTimes OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The Fail times of the data channel of roam mobility group member"
+     ::= { orionMobilityIPv6MemberEntry 5 }
+
+--The flag whether the roam group member is client
+orionRoamIPv6MemberDTLSIsClient OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the roam mobility group member is client"
+     ::= { orionMobilityIPv6MemberEntry 6 }
+
+--The flag whether the roam group member dtls is ok
+orionRoamIPv6MemberDTLSIsOK OBJECT-TYPE
+     SYNTAX  INTEGER (0..1)
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The flag whether the roam mobility group member dtls is ok"
+     ::= { orionMobilityIPv6MemberEntry 7 }
+
+--This object indicate the creat or delete of the table
+orionRoamIPv6MemberCreateStatus OBJECT-TYPE
+     SYNTAX   RowStatus
+     MAX-ACCESS read-create
+     STATUS   current
+     DESCRIPTION
+           "This object indicate the creat or delete of the Mobility table"
+     ::= { orionMobilityIPv6MemberEntry 8 }
+
+--*********39.Roam Mobility User***************
+orionMobilityUserEntryTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMobilityUserEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "Show the mobility user"
+    ::= {orionMobility 38}
+
+orionMobilityUserEntry OBJECT-TYPE
+    SYNTAX OrionMobilityUserEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "The entry of mobility user"
+    INDEX  { orionRoamUserMac }
+    ::= { orionMobilityUserEntryTable 1 }
+
+OrionMobilityUserEntry ::=
+    SEQUENCE {
+        orionRoamUserMac                           MacAddress,
+        orionRoamUserRoamType                      INTEGER,
+        orionRoamUserRoamOutAcAddressType          InetAddressType,
+        orionRoamUserRoamOutAcAddress              InetAddress,
+        orionRoamUserRoamInAcAddressType           InetAddressType,
+        orionRoamUserRoamInAcAddress               InetAddress,
+        orionRoamUserRoamOutApMac                  MacAddress,
+        orionRoamUserRoamInApMac                   MacAddress,
+        orionRoamUserRoamOutVid                    INTEGER,
+        orionRoamUserRoamInVid                     INTEGER
+    }
+
+--The STA MAC of mobility user entry
+orionRoamUserMac OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The STA MAC of mobility user entry"
+     ::= { orionMobilityUserEntry 1 }
+     
+--The Roam Type of mobility user entry
+orionRoamUserRoamType OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The Roam Type of mobility user entry"
+     ::= { orionMobilityUserEntry 2 }
+     
+--The RO-AC Address Type of mobility user entry
+orionRoamUserRoamOutAcAddressType OBJECT-TYPE
+     SYNTAX  InetAddressType
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RO-AC Address Type of mobility user entry"
+     ::= { orionMobilityUserEntry 3 }
+     
+--The RO-AC Address of mobility user entry
+orionRoamUserRoamOutAcAddress OBJECT-TYPE
+     SYNTAX  InetAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RO-AC Address of mobility user entry"
+     ::= { orionMobilityUserEntry 4 }
+    
+--The RI-AC Address Type of mobility user entry
+orionRoamUserRoamInAcAddressType OBJECT-TYPE
+     SYNTAX  InetAddressType
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RI-AC Address Type of mobility user entry"
+     ::= { orionMobilityUserEntry 5 }
+     
+--The RI-AC Address of mobility user entry
+orionRoamUserRoamInAcAddress OBJECT-TYPE
+     SYNTAX  InetAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RI-AC Address of mobility user entry"
+     ::= { orionMobilityUserEntry 6 }
+
+--The RO-AP MAC of mobility user entry
+orionRoamUserRoamOutApMac OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RO-AP MAC of mobility user entry"
+     ::= { orionMobilityUserEntry 7 }
+     
+--The RI-AP MAC of mobility user entry
+orionRoamUserRoamInApMac OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RI-AP MAC of mobility user entry"
+     ::= { orionMobilityUserEntry 8 }
+    
+--The RO-VLAN of mobility user entry
+orionRoamUserRoamOutVid OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RO-VLAN of mobility user entry"
+     ::= { orionMobilityUserEntry 9 }
+     
+--The RI-VLAN of mobility user entry
+orionRoamUserRoamInVid OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The RI-VLAN of mobility user entry"
+     ::= { orionMobilityUserEntry 10 }
+     
+--*********40.Roam Mobility Track Entry***************
+orionMobilityTrackEntryTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMobilityTrackEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "Show the roam track of user"
+    ::= {orionMobility 39}
+
+orionMobilityTrackEntry OBJECT-TYPE
+    SYNTAX OrionMobilityTrackEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+         "The entry of roam mobility track"
+    INDEX  { orionRoamTrackStaMac, orionRoamTrackId }
+    ::= { orionMobilityTrackEntryTable 1 }
+
+OrionMobilityTrackEntry ::=
+    SEQUENCE {
+        orionRoamTrackStaMac                       MacAddress,
+        orionRoamTrackId                           INTEGER,
+        orionRoamTrackAcAddressType                InetAddressType,
+        orionRoamTrackAcAddress                    InetAddress,
+        orionRoamTrackApMac                        MacAddress,
+        orionRoamTrackRadioId                      INTEGER,
+        orionRoamTrackStaIp                        IpAddress,
+        orionRoamTrackStaIpv6                      Ipv6Address,
+        orionRoamTrackStaOnlineTime                INTEGER
+    }
+
+--The STA MAC of roam mobility track entry
+orionRoamTrackStaMac OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The STA MAC of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 1 }
+
+--The TrackId of roam mobility track entry
+orionRoamTrackId OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The TrackId of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 2 }
+
+--The AC Address Type of roam mobility track entry
+orionRoamTrackAcAddressType OBJECT-TYPE
+     SYNTAX  InetAddressType
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The AC Address Type of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 3 }
+
+--The AC Address of roam mobility track entry
+orionRoamTrackAcAddress OBJECT-TYPE
+     SYNTAX  InetAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The AC Address Type of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 4 }
+     
+--The AP Mac of roam mobility track entry
+orionRoamTrackApMac OBJECT-TYPE
+     SYNTAX  MacAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+              "The AP Mac of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 5 }
+
+--The RadioId of roam mobility track entry
+orionRoamTrackRadioId OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The RadioId of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 6 }
+
+--The STA IPv4 Address of roam mobility track entry
+orionRoamTrackStaIp OBJECT-TYPE
+     SYNTAX  IpAddress
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The STA IPv4 Address of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 7 }
+
+--The STA IPv6 Address of roam mobility track entry
+orionRoamTrackStaIpv6 OBJECT-TYPE
+     SYNTAX  Ipv6Address
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The STA IPv6 Address of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 8 }
+     
+--The STA online time of roam mobility track entry
+orionRoamTrackStaOnlineTime OBJECT-TYPE
+     SYNTAX  INTEGER
+     MAX-ACCESS read-only
+     STATUS current
+     DESCRIPTION
+             "The STA online time of roam mobility track entry"
+     ::= { orionMobilityTrackEntry 9 }
+
+orionMobilityMIBCompliances OBJECT IDENTIFIER ::={orionMobilityIf 1}
+orionMobilityMIBGroups      OBJECT IDENTIFIER ::={orionMobilityIf 2}
+
+--compliance statements
+orionMobilityMIBCompliance MODULE-COMPLIANCE
+      STATUS current
+      DESCRIPTION
+               "The compliance statement for entities which implement the CAPWAP MOBILITY MIB"
+      MODULE -- this module
+             MANDATORY-GROUPS{ orionMobilityMIBGroup
+             }
+      ::= { orionMobilityMIBCompliances 1}
+
+--units of conformance
+orionMobilityMIBGroup OBJECT-GROUP
+      OBJECTS {
+--ROAM GROUP
+        orionRoamGroupName,
+        orionRoamGroupMyAddress,
+        orionRoamGroupMcEnable,
+        orionRoamGroupMcAddress,
+        orionRoamGroupKeepaliveCount,
+        orionRoamGroupKeepaliveInterval,
+        orionRoamGroupIsFast,
+        orionRoamGroupCreateStatus,
+--ROAM MEMBER
+        orionRoamMemberIsList,
+        orionRoamMemberDataChannelIsOK,
+        orionRoamMemberDataChannelFailTimes,
+        orionRoamMemberDTLSIsClient,
+        orionRoamMemberDTLSIsOK,
+        orionRoamMemberCreateStatus,
+--AP  MEMBER
+        orionPriority,
+        orionPrimaryACIP,
+        orionPrimaryACName,
+        orionSecondaryACIP,
+        orionSecondaryACName,
+        orionTertiaryACIP,
+        orionTertiaryACName,
+        orionAPCtrlCreatStatus,
+--WLAN MEMBER
+        orionAnchorACIPaddr,
+        orionWLANCtrlCreatStatus,
+--Mobility staticstic
+        orionGlobalHandoffRequestsReceived,
+        orionGlobalHandoffEndRequestsReceived,
+        orionGlobalStateTransitionsDisabled,
+        orionGlobalResourceUnavailable,
+        orionRespondeHandoffRequestIgnored,
+        orionRespondePingPongHandoffRequestsDropped,
+        orionRespondeHandoffRequestsDroped,
+        orionRespondeHandoffRequestsDenied,
+        orionRespondeClientHandoffasLocal,
+        orionRespondeClientHandoffasForeign,
+        orionRespondeAnchorRequestsReceived,
+        orionRespondeAnchorRequestDenied,
+        orionRespondeAnchorTransferred,
+        orionInitHandoffRequestsSent,
+        orionInitHandoffReplyReceived,
+        orionInitHandoffasLocalReceived,
+        orionInitHandoffasForeignReceived,
+        orionInitHandoffDenyReceived,
+        orionInitAnchorRequestSent,
+        orionInitAnchorDenyReceived,
+        orionAPPriorityEnable,
+        orionPrimaryBackUpACIP,
+        orionPrimaryBackUpACName,
+        orionSecondaryBackUpACIP,
+        orionSecondaryBackUpACName,
+        orionTeriaryBackUpACip,
+        orionTeriaryBackUpACName,
+        orionACIntraRoam,
+        orionACInterRoamIn,
+        orionACInterRoamOut,
+        orionMobilityACPingIPv6,
+--ROAM IPv6 Member
+        orionRoamIPv6MemberGroupId,
+        orionRoamIPv6MemberPeerAddress,
+        orionRoamIPv6MemberIsList,
+        orionRoamIPv6MemberDataChannelIsOK,
+        orionRoamIPv6MemberDataChannelFailTimes,
+        orionRoamIPv6MemberDTLSIsClient,
+        orionRoamIPv6MemberDTLSIsOK,
+        orionRoamIPv6MemberCreateStatus,
+--ROAM User Entry
+        orionRoamUserMac,
+        orionRoamUserRoamType,
+        orionRoamUserRoamOutAcAddressType,
+        orionRoamUserRoamOutAcAddress,
+        orionRoamUserRoamInAcAddressType,
+        orionRoamUserRoamInAcAddress,
+        orionRoamUserRoamOutApMac,
+        orionRoamUserRoamInApMac,
+        orionRoamUserRoamOutVid,
+        orionRoamUserRoamInVid,
+--ROAM Track Entry
+        orionRoamTrackStaMac,
+        orionRoamTrackId,
+        orionRoamTrackAcAddressType,
+        orionRoamTrackAcAddress,
+        orionRoamTrackApMac,
+        orionRoamTrackRadioId,
+        orionRoamTrackStaIp,
+        orionRoamTrackStaIpv6,
+        orionRoamTrackStaOnlineTime
+      }
+      STATUS current
+      DESCRIPTION
+               "A collection of objects providing mobility configure."
+      ::= {orionMobilityMIBGroups 1 }
+
+
+orionMobilityTrapSta       OBJECT IDENTIFIER ::= { orionMobilityTrap 1 }
+orionMobilityTrapStaIf     OBJECT IDENTIFIER ::= { orionMobilityTrap 2 }
+
+-- ****************************************
+--
+--               Notify nodes
+--
+-- ****************************************
+orionMobilityNotifyApMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a WTP."
+    ::= { orionMobilityTrapSta 1 }
+
+orionMobilityNotifyStaMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a STA."
+    ::= { orionMobilityTrapSta 2 }
+
+orionMobilityNotifyApIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Ip address of a WTP."
+    ::= { orionMobilityTrapSta 3 }
+
+orionMobilityNotifyStaIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Ip of a STA."
+    ::= { orionMobilityTrapSta 4 }
+
+orionMobilityNotifyStaOperType OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the STA operation, 1-del,2-add,3-roaming,4-ipupdate,5-ipv6update"
+    ::= { orionMobilityTrapSta 5 }
+
+orionMobilityNotifyStaApRadioId OBJECT-TYPE
+    SYNTAX      INTEGER(1..2)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the radio id which STA attach."
+    ::= { orionMobilityTrapSta 6 }
+
+orionMobilityNotifyStaApRadioType OBJECT-TYPE
+    SYNTAX      INTEGER (1..2)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "1--802.11b
+               2--802.11a"
+    ::= { orionMobilityTrapSta 7 }
+
+orionMobilityNotifyStaVlanId OBJECT-TYPE
+    SYNTAX      INTEGER (1..4094)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Vlan Id the sta belongs to"
+    ::= { orionMobilityTrapSta 8 }
+
+orionMobilityNotifyStaWlanId OBJECT-TYPE
+    SYNTAX      INTEGER (1..4095)
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Wlan Id the sta belongs to"
+    ::= { orionMobilityTrapSta 9 }
+
+orionMobilityNotifyStaIpv6 OBJECT-TYPE
+    SYNTAX      Ipv6Address
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+              "Sta ipv6 address."
+    ::= { orionMobilityTrapSta 10 }
+
+orionMobilityNotifyStaAssoAuthMode  OBJECT-TYPE
+    SYNTAX  INTEGER {
+        open(0),
+        wep(1),
+        dot1x-wep(2),
+        dot1x-wpa(3),
+        dot1x-wpa2(4),
+        mab(5),
+        psk-wpa(6),
+        psk-wpa2(7),
+        wapi(8)
+    }
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta associate authentication mode."
+    ::= { orionMobilityTrapSta 11}
+
+orionMobilityNotifyStaNetAuthMode  OBJECT-TYPE
+    SYNTAX  INTEGER {
+        open(0),
+        web(1)
+    }
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta's authentication mode after associated."
+    ::= { orionMobilityTrapSta 12}
+
+orionMobilityNotifyStaSsid  OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The wlan ssid with the sta associated."
+    ::= { orionMobilityTrapSta 13}
+
+orionMobilityNotifyStaLinkRate  OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The link rate with the sta associated, unit: 1kbps."
+    ::= { orionMobilityTrapSta 14}
+
+orionMobilityNotifyStaCurChan  OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta current use channel after associated."
+    ::= { orionMobilityTrapSta 15}
+
+orionMobilityNotifyStaClientType  OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta's type."
+    ::= { orionMobilityTrapSta 16}
+
+orionMobilityNotifyStaRssi OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta's RSSI."
+    ::= { orionMobilityTrapSta 17}
+
+orionMobilityNotifyStaReason OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS  current
+    DESCRIPTION
+            "The Sta's down reason."
+    ::= { orionMobilityTrapSta 18}
+
+orionMobilityNotifyStaOper NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionMobilityNotifyApMac,
+                  orionMobilityNotifyStaMac,
+                  orionMobilityNotifyApIp,
+                  orionMobilityNotifyStaIp,
+                  orionMobilityNotifyStaOperType,
+                  orionMobilityNotifyStaApRadioId,
+                  orionMobilityNotifyStaApRadioType,
+                  orionMobilityNotifyStaVlanId,
+                  orionMobilityNotifyStaWlanId,
+                  orionMobilityNotifyStaIpv6,
+                  orionMobilityNotifyStaAssoAuthMode,
+                  orionMobilityNotifyStaNetAuthMode,
+                  orionMobilityNotifyStaSsid,
+                  orionMobilityNotifyStaLinkRate,
+                  orionMobilityNotifyStaCurChan,
+                  orionMobilityNotifyStaClientType,
+                  orionMobilityNotifyStaRssi,
+                  orionMobilityNotifyStaReason
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when a sta enter or quit or ip update."
+    ::= { orionMobilityTrapStaIf 1 }
+
+END

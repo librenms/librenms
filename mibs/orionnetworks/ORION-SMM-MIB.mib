@@ -1,0 +1,154 @@
+-- ====================================================================
+-- Copyright (c) 2012 by NAG LLC. All rights reserved.
+--
+-- Description: The MIB is designed to get SMM(short message management) statistic information of 3G router .
+-- Reference: rujie Enterprise MIB
+-- =====================================================================
+
+ORION-SMM-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        MODULE-IDENTITY,
+        NOTIFICATION-TYPE,
+        OBJECT-TYPE,
+        IpAddress,
+        Integer32,
+        Counter32,
+        Counter64,
+        Gauge32,
+        Unsigned32
+            FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP,
+        NOTIFICATION-GROUP
+            FROM SNMPv2-CONF
+        DisplayString,
+        TEXTUAL-CONVENTION,
+        TimeStamp
+            FROM SNMPv2-TC
+        orionMgmt
+            FROM ORION-SMI;
+
+    orionSmmMIB MODULE-IDENTITY
+        LAST-UPDATED "201212100000Z"            
+        ORGANIZATION
+            "NAG LLC."
+        CONTACT-INFO
+            "Tel: +7 (343) 379-98-38 
+             E-mail: support@nag.ru"  
+        DESCRIPTION
+            "The MIB is designed to get SMM statistic information of 3G router.
+            With this MIB, we can get information of a certain 3G user or all users."
+        REVISION      "201212100000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 120 }       
+
+    orionSmmObjects OBJECT IDENTIFIER ::= { orionSmmMIB 1 }
+    orionSmmTrapObjects OBJECT IDENTIFIER ::= { orionSmmMIB 2 }
+    orionSmmTraps OBJECT IDENTIFIER ::= { orionSmmMIB 3 }
+  
+-- ===============================================
+-- Begin the scalar parameters
+-- =============================================== 
+    orionReportSimBillSwitch OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The switch of reporting sim bill."
+        ::= { orionSmmObjects 1 }
+    
+    orionQuerySimBillCmd OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (0..256))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The cmd of query sim bill"
+        ::= { orionSmmObjects 2 }
+			
+-- ===============================================
+-- Begin the table of orionSmsUseTable.
+-- ===============================================
+    orionSmsUseTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionSmsUseEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The statistic information of sms."
+        ::= { orionSmmObjects 3 }
+    
+    orionSmsUseEntry OBJECT-TYPE
+        SYNTAX OrionSmsUseEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The statistic information of sms."
+        INDEX { orionSimImsi }
+        ::= { orionSmsUseTable 1 }
+    
+    OrionSmsUseEntry ::=
+        SEQUENCE {
+            orionSimImsi
+                DisplayString,
+            orionSmsUseCnt
+           	    Unsigned32
+        }
+   
+    orionSimImsi OBJECT-TYPE
+        SYNTAX DisplayString (SIZE (0..20))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The imsi of sim card."
+        ::= { orionSmsUseEntry 1 } 
+    
+    orionSmsUseCnt OBJECT-TYPE
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The sms count of using"
+        ::= { orionSmsUseEntry 2 }  
+		
+-- ===============================================
+-- Begin the trap bindvar.
+-- ===============================================
+    orionSimBillTrapObjects OBJECT IDENTIFIER ::= { orionSmmTrapObjects 1 }
+    orionQuerySimBillContent OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (0..1024))
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+            "The sim bill content of query "
+        ::= { orionSimBillTrapObjects 1 }
+ 
+    orionReportSimBillContent OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (0..1024))
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+            "The sim bill content of report "
+        ::= { orionSimBillTrapObjects 2 }
+
+
+-- ===============================================
+-- Begin the orionSimBillTrap.
+-- =============================================== 
+	orionSimBillNotifications OBJECT IDENTIFIER ::= { orionSmmTraps 1 } 
+    orionQuerySimBill NOTIFICATION-TYPE
+        OBJECTS { orionQuerySimBillContent }
+        STATUS current
+        DESCRIPTION
+            "This notification is sim bill content of query."
+        ::= { orionSimBillNotifications 1 }
+
+    orionReportSimBill NOTIFICATION-TYPE
+        OBJECTS { orionReportSimBillContent }
+        STATUS current
+        DESCRIPTION
+            "This notification is sim bill content of report."
+        ::= { orionSimBillNotifications 2 }     
+       
+
+    
+END

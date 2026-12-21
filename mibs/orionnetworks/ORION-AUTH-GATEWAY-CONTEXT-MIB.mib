@@ -1,0 +1,167 @@
+-- *****************************************************************
+-- ORION-AUTH-GATEWAY-CONTEXT-MIB.mib:  Orion Auth-Gateway MIB file for multiple context
+--
+--
+-- December 2009, rendh
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-AUTH-GATEWAY-CONTEXT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    IpAddress, 
+    Gauge32
+            FROM SNMPv2-SMI
+    DisplayString,
+    RowStatus
+            FROM SNMPv2-TC
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+            FROM SNMPv2-CONF
+    orionMgmt
+            FROM ORION-SMI;
+
+orionWebAuthVCMIB MODULE-IDENTITY
+    LAST-UPDATED "200912060000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+            " 
+            Tel: +7 (343) 379‒98‒38 
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "This module defines my authGateway mibs for multiple context."
+    REVISION      "200912060000Z"
+    DESCRIPTION
+            "Initial version of this MIB module."
+    ::= { orionMgmt 67 }
+
+orionWebAuthVCMIBObjects OBJECT IDENTIFIER ::= { orionWebAuthVCMIB 1 }
+
+
+-- Web authentication gateway user table
+  
+orionWebAuthUserVCTable OBJECT-TYPE
+    SYNTAX  SEQUENCE OF OrionWebAuthUserVCEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A table that contains generic information about every user 
+            that is authenticated by web authentication gateway."
+    ::= { orionWebAuthVCMIBObjects 1 }
+
+orionWebAuthUserVCEntry OBJECT-TYPE
+    SYNTAX  OrionWebAuthUserVCEntry
+    MAX-ACCESS  not-accessible
+    STATUS  current
+    DESCRIPTION
+         "The entry of web authentication gateway table."
+    INDEX   { authUserContextNameVC,authUserIpAddrVC }
+    ::= { orionWebAuthUserVCTable 1 }
+
+OrionWebAuthUserVCEntry ::=
+    SEQUENCE {
+        authUserContextNameVC     DisplayString, 
+        authUserIpAddrVC          IpAddress,
+        authUserOnlineFlagVC      Gauge32,
+        authUserTimeLimitVC       Gauge32,
+        authUserTimeUsedVC        Gauge32,
+        authUserStatusVC          RowStatus
+    }
+    
+authUserContextNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionWebAuthUserVCEntry  1 }        
+
+authUserIpAddrVC OBJECT-TYPE
+    SYNTAX  IpAddress
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The IP address of the user."
+    ::= { orionWebAuthUserVCEntry 2 }
+
+authUserOnlineFlagVC OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The online(1)/offline(2) flag of the user."
+    ::= { orionWebAuthUserVCEntry 3 }
+
+
+authUserTimeLimitVC OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-create
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time limit of the online user.
+            If the time is unlimited, then this object has the value 0."
+    ::= { orionWebAuthUserVCEntry 4 }
+
+authUserTimeUsedVC OBJECT-TYPE
+    SYNTAX  Gauge32
+    MAX-ACCESS  read-only
+    STATUS  current
+    DESCRIPTION
+            "The value, in seconds, is time used by the online user."
+    ::= { orionWebAuthUserVCEntry 5 }
+       
+authUserStatusVC OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+            "The status of this row, by which new entries may be
+            created, or old entries deleted from this table."
+   ::= { orionWebAuthUserVCEntry 6 }        
+
+
+
+-- compliance statements
+         
+orionWebAuthVCMIBConformance OBJECT IDENTIFIER ::= { orionWebAuthVCMIB 3 }
+orionWebAuthVCMIBCompliances OBJECT IDENTIFIER ::= { orionWebAuthVCMIBConformance 1 }
+orionWebAuthVCMIBGroups      OBJECT IDENTIFIER ::= { orionWebAuthVCMIBConformance 2 }
+
+orionWebAuthVCMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+            "The compliance statement for entities which implement
+            the My WebAuth MIB for multiple context"
+    MODULE  -- this module
+            MANDATORY-GROUPS { orionWebAuthVCMIBGroup
+             }
+                   
+    ::= { orionWebAuthVCMIBCompliances 1 }
+            
+-- units of conformance
+
+orionWebAuthVCMIBGroup OBJECT-GROUP
+    OBJECTS {
+         authUserContextNameVC,
+         authUserIpAddrVC,
+         authUserOnlineFlagVC,
+         authUserTimeLimitVC,
+         authUserTimeUsedVC,
+         authUserStatusVC   
+    }
+    STATUS  current
+    DESCRIPTION
+            "A collection of objects providing authGateway management and
+            opertion to a My agent."
+    ::= { orionWebAuthVCMIBGroups 1 } 
+
+-- 
+
+END

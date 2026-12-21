@@ -1,0 +1,335 @@
+-- *****************************************************************
+-- ORION-VOICE-VLAN-MIB.mib:  Orion Voice VLAN MIB file
+--
+-- June 2009, miaoshifu
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-VOICE-VLAN-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE
+                FROM SNMPv2-SMI
+        RowStatus,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC        
+        EnabledStatus
+        	      FROM P-BRIDGE-MIB        
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVoiceVlanMIB MODULE-IDENTITY
+        LAST-UPDATED "200906180000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion voice vlan mibs."
+        REVISION      "200906180000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 52}
+
+-- Voice VLAN
+
+orionVoiceVlanMIBObjects OBJECT IDENTIFIER ::= { orionVoiceVlanMIB 1 }
+
+
+orionVoiceVlanOuiTable OBJECT-TYPE
+		    SYNTAX  SEQUENCE OF OrionVoiceVlanOuiEntry
+		    MAX-ACCESS not-accessible
+		    STATUS   current
+		    DESCRIPTION
+		        " A table containing the mac address which can be identified by voice vlan "
+		    ::= { orionVoiceVlanMIBObjects 1 }
+
+orionVoiceVlanOuiEntry OBJECT-TYPE
+		    SYNTAX  OrionVoiceVlanOuiEntry
+		    MAX-ACCESS not-accessible
+		    STATUS current
+		    DESCRIPTION
+		        " A table containing the mac address which can be identified by voice vlan "
+        INDEX   { orionVoiceVlanOuiAddress }		
+        ::= { orionVoiceVlanOuiTable 1}
+
+OrionVoiceVlanOuiEntry	::=
+	      SEQUENCE {
+		            orionVoiceVlanOuiAddress	MacAddress  ,
+		            orionVoiceVlanOuiMask	MacAddress  ,
+		            orionVoiceVlanOuiDescription	OCTET STRING  ,
+		            orionVoiceVlanOuiRowStatus  	RowStatus
+		    }
+
+orionVoiceVlanOuiAddress OBJECT-TYPE
+    		SYNTAX  MacAddress  
+		    MAX-ACCESS read-only
+		    STATUS current
+		    DESCRIPTION
+		        " Mac address can be identified by voice vlan "
+		    ::= { orionVoiceVlanOuiEntry 1 }
+
+orionVoiceVlanOuiMask OBJECT-TYPE
+    		SYNTAX  MacAddress  
+		    MAX-ACCESS read-write
+		    STATUS current
+		    DESCRIPTION
+		        " The mask of mac address "
+		    ::= { orionVoiceVlanOuiEntry 2 }
+
+orionVoiceVlanOuiDescription OBJECT-TYPE
+    		SYNTAX  OCTET STRING (SIZE(0..30))
+		    MAX-ACCESS read-write
+		    STATUS current
+		    DESCRIPTION
+		        " The description of oui "
+		    ::= { orionVoiceVlanOuiEntry 3 }
+
+orionVoiceVlanOuiRowStatus OBJECT-TYPE
+    		SYNTAX  RowStatus  
+		    MAX-ACCESS read-write
+		    STATUS current
+		    DESCRIPTION
+		        " Current operation status of the row  "
+		    ::= { orionVoiceVlanOuiEntry 4 }
+
+orionVoiceVlanEnabledId  OBJECT-TYPE
+        SYNTAX  INTEGER
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            " Voice vlan enable status: enabled (2..4094), disabled (0xffffffff) "
+        ::= { orionVoiceVlanMIBObjects 2 }
+
+orionVoiceVlanPortEnableTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionVoiceVlanPortEnableEntry
+        MAX-ACCESS not-accessible
+        STATUS   current
+        DESCRIPTION
+            " A list of voice vlan enable entries."
+        ::= { orionVoiceVlanMIBObjects  3  }
+
+orionVoiceVlanPortEnableEntry OBJECT-TYPE
+        SYNTAX  OrionVoiceVlanPortEnableEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            " list of interface voice vlan enable status."
+        INDEX   { orionVoiceVlanPortEnableIfIndex }		
+        ::= { orionVoiceVlanPortEnableTable 1}
+
+OrionVoiceVlanPortEnableEntry ::=
+        SEQUENCE {
+		            orionVoiceVlanPortEnableIfIndex  IfIndex,
+		            orionVoiceVlanPortStatus   EnabledStatus 
+		    }
+
+orionVoiceVlanPortEnableIfIndex OBJECT-TYPE
+        SYNTAX  IfIndex
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            " "
+--      REFERENCE "ifIndex in RFC1213"            
+	      ::= { orionVoiceVlanPortEnableEntry 1 }
+
+orionVoiceVlanPortStatus OBJECT-TYPE
+        SYNTAX  EnabledStatus
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+             " Port voice vlan status"
+        ::= { orionVoiceVlanPortEnableEntry 2 }
+
+orionVoiceVlanAgingTime  OBJECT-TYPE
+        SYNTAX  INTEGER (5..10000)
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION 
+            " Voice vlan aging time, the unit of which is minute"
+	      DEFVAL      { 1440 }
+        ::= { orionVoiceVlanMIBObjects  4 }
+
+orionVoiceVlanSecurityState  OBJECT-TYPE
+       SYNTAX  INTEGER
+       {
+        security (1),
+        normal (2)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION 
+            " Voice vlan security mode status "
+        ::= { orionVoiceVlanMIBObjects 5 }
+
+orionVoiceVlanCos  OBJECT-TYPE
+        SYNTAX  INTEGER (0..7)
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            " Voice vlan cos"
+	      DEFVAL      { 6 }
+        ::= { orionVoiceVlanMIBObjects  6 }    
+
+orionVoiceVlanDscp  OBJECT-TYPE
+        SYNTAX  INTEGER
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            " Voice vlan dscp"
+	      DEFVAL      { 46 }
+        ::= { orionVoiceVlanMIBObjects  7 }               
+
+orionVoiceVlanPortModeTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionVoiceVlanPortModeEntry
+        MAX-ACCESS not-accessible
+        STATUS   current
+        DESCRIPTION
+            " A list of voice vlan mode entries."
+        ::= { orionVoiceVlanMIBObjects  8  }
+
+orionVoiceVlanPortModeEntry OBJECT-TYPE
+        SYNTAX  OrionVoiceVlanPortModeEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            " An entry containing voice vlan mode information,
+            which is applicable to a voice vlan enabled interface."
+        INDEX   { orionVoiceVlanPortIfIndex }		
+        ::= { orionVoiceVlanPortModeTable 1}
+
+OrionVoiceVlanPortModeEntry ::=
+        SEQUENCE {
+		            orionVoiceVlanPortIfIndex  IfIndex ,
+		            orionVoiceVlanPortMode	    INTEGER 
+		    }
+
+orionVoiceVlanPortIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            " The index of interface on which voice vlan function
+            is enabled."
+--      REFERENCE "ifIndex in RFC1213"            
+	      ::= { orionVoiceVlanPortModeEntry 1 }
+
+orionVoiceVlanPortMode OBJECT-TYPE
+        SYNTAX  INTEGER
+        	{
+        	auto (1),
+        	manual (2)
+        	}
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+             " Voice vlan configuration mode status, which is 
+            applicable to a voice vlan enabled interface."
+        ::= { orionVoiceVlanPortModeEntry 2 }
+
+orionVoiceVlanMacTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF OrionVoiceVlanMacEntry
+        MAX-ACCESS not-accessible
+        STATUS   current
+        DESCRIPTION
+            " A list of telephone device entries."
+        ::= { orionVoiceVlanMIBObjects  9  }
+
+orionVoiceVlanMacEntry OBJECT-TYPE
+        SYNTAX  OrionVoiceVlanMacEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION 
+            " An entry containing telephone device information,
+            which is applicable to a voice vlan enabled interface."
+        INDEX   { orionVoiceVlanMacAddress, orionVoiceVlanMacIfIndex }		
+        ::= { orionVoiceVlanMacTable 1}
+
+OrionVoiceVlanMacEntry ::=
+        SEQUENCE {
+               orionVoiceVlanMacAddress         MacAddress,
+               orionVoiceVlanMacIfIndex         IfIndex ,
+               orionVoiceVlanMacDescription     OCTET STRING 
+        }
+
+orionVoiceVlanMacAddress OBJECT-TYPE
+        SYNTAX  MacAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+             " Mac address can be identified by voice vlan."
+        ::= { orionVoiceVlanMacEntry 1 }
+
+orionVoiceVlanMacIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION 
+            " The index of interface on which voice vlan function
+            is enabled."
+--      REFERENCE "ifIndex in RFC1213"            
+        ::= { orionVoiceVlanMacEntry 2 }
+
+orionVoiceVlanMacDescription OBJECT-TYPE
+        SYNTAX  OCTET STRING (SIZE(0..30))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " The description of telephone device."
+        ::= { orionVoiceVlanMacEntry 3 }
+
+
+orionVoiceVlanMIBConformance OBJECT IDENTIFIER ::= { orionVoiceVlanMIB 2 }
+orionVoiceVlanMIBCompliances OBJECT IDENTIFIER ::= { orionVoiceVlanMIBConformance 1 }
+orionVoiceVlanMIBGroups      OBJECT IDENTIFIER ::= { orionVoiceVlanMIBConformance 2 }
+
+
+-- compliance statements
+
+orionVoiceVlanMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Voice Vlan MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { 
+                        orionVoiceVlanMIBGroup
+                 }
+         ::= { orionVoiceVlanMIBCompliances 1 }
+         
+-- units of conformance
+
+orionVoiceVlanMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionVoiceVlanOuiAddress,
+		        orionVoiceVlanOuiMask,
+		        orionVoiceVlanOuiDescription,
+		        orionVoiceVlanOuiRowStatus,
+		        orionVoiceVlanEnabledId,
+		        orionVoiceVlanPortStatus,
+		        orionVoiceVlanAgingTime,
+		        orionVoiceVlanSecurityState, 
+		        orionVoiceVlanCos,
+		        orionVoiceVlanDscp,
+		        orionVoiceVlanPortMode,
+                        orionVoiceVlanMacAddress,
+                        orionVoiceVlanMacIfIndex,
+                        orionVoiceVlanMacDescription
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing voice vlan managment."
+        ::= { orionVoiceVlanMIBGroups 1 }
+END

@@ -1,0 +1,197 @@
+-- *****************************************************************
+-- ORION-IP-SET-MIB.mib:  Orion IP SET MIB file
+--
+-- February 15 2012
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+
+ORION-IP-SET-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE,
+    Integer32, IpAddress 
+                     FROM SNMPv2-SMI
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+                     FROM SNMPv2-CONF
+    InetAddress,
+    InetAddressType
+                     FROM INET-ADDRESS-MIB
+    InterfaceIndex
+                     FROM IF-MIB
+    orionMgmt
+                     FROM ORION-SMI;
+                
+orionIPSetMgmt MODULE-IDENTITY
+    LAST-UPDATED "201202150000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        " 
+    Tel: +7 (343) 379‒98‒38
+
+    E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines ac management mibs."
+    REVISION      "201202150000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 111}
+
+-- ******** define the IP set nodes *************
+orionIPSetMIBObjects OBJECT IDENTIFIER ::= { orionIPSetMgmt 1 }
+
+orionIPSetipAddressTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIPSetIpAddressEntry
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+           "This table is orion private mib imitate ip-4293's 
+            ipAddrTable, because that mib no mask field can not set the 
+            address mask.This table contains addressing information 
+            relevant to the entity's interfaces.
+
+            This table does not contain multicast address information.
+            Tables for such information should be contained in multicast
+            specific MIBs, such as RFC 3019.
+
+            While this table is writable.  The intention in allowing a 
+            user to write to this table is to allow them to add or 
+            remove any entry that isn't
+
+            permanent.  The user should be allowed to modify objects
+            and entries when that would not cause inconsistencies
+            within the table.  Allowing write access to objects, such
+            as ipAddressOrigin, could allow a user to insert an entry
+            and then label it incorrectly.
+
+            Note well: When including IPv6 link-local addresses in this
+            table, the entry must use an InetAddressType of 'ipv6z' in
+            order to differentiate between the possible interfaces."
+    ::= { orionIPSetMIBObjects 1 }
+
+orionIPSetIpAddressEntry OBJECT-TYPE
+    SYNTAX     OrionIPSetIpAddressEntry
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+           "An address mapping for a particular interface."
+    INDEX { orionIPSetipAddressIfIndex }
+    ::= { orionIPSetipAddressTable 1 }
+
+OrionIPSetIpAddressEntry ::= SEQUENCE {
+        orionIPSetipAddressIfIndex      InterfaceIndex,
+        orionIPSetipAddressAddr         IpAddress,
+        orionIPSetipAddressMask         IpAddress,
+        orionIPSetipAddressStatus       INTEGER,
+        orionIPSetipAddressType         INTEGER
+    }
+
+orionIPSetipAddressIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+           "The index value that uniquely identifies the interface to
+            which this entry is applicable.  The interface identified by
+            a particular value of this index is the same interface as
+            identified by the same value of the IF-MIB's ifIndex."
+    ::= { orionIPSetIpAddressEntry 1 }
+
+orionIPSetipAddressAddr OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+           "The IP address to which this entry's addressing information
+
+            pertains.  The address type of this object is specified in
+            orionIPSetipAddressAddrType.
+
+            Implementors need to be aware that if the size of
+            orionIPSetipAddressAddr exceeds 116 octets, then OIDS 
+            of instances of columns in this row will have more than 128 
+            sub-identifiers and cannot be accessed using SNMPv1, 
+            SNMPv2c, or SNMPv3."
+    ::= { orionIPSetIpAddressEntry 2 }
+
+orionIPSetipAddressMask OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+           "The IP address mask to which this entry's addressing information
+
+            pertains.  The address type of this object is specified in
+            orionIPSetipAddressAddrType.
+
+            Implementors need to be aware that if the size of
+            orionIPSetipAddressMask exceeds 116 octets, then OIDS 
+            of instances of columns in this row will have more than 128 
+            sub-identifiers and cannot be accessed using SNMPv1, SNMPv2c, 
+            or SNMPv3."
+    ::= { orionIPSetIpAddressEntry 3 }
+    
+orionIPSetipAddressStatus OBJECT-TYPE
+    SYNTAX     INTEGER {
+                 delete(0),
+                 add(1)
+    }
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+           "The IP address to add or to delete, value 1 is add, and value 0
+            is delete"
+    ::= { orionIPSetIpAddressEntry 4 }
+
+orionIPSetipAddressType OBJECT-TYPE
+    SYNTAX     INTEGER {
+                 unicast(1),
+                 anycast(2),
+                 broadcast(3)
+    }
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+           "The type of address.  broadcast(3) is not a valid value for
+            IPv6 addresses (RFC 3513)."
+    DEFVAL { unicast }
+    ::= { orionIPSetIpAddressEntry 5 }
+    
+-- conformance information
+
+orionIpSetMIBConformance OBJECT IDENTIFIER ::= { orionIPSetMgmt 2 }
+
+orionIpSetMIBCompliances OBJECT IDENTIFIER ::= { orionIpSetMIBConformance 1 }
+orionIpSetMIBGroups      OBJECT IDENTIFIER ::= { orionIpSetMIBConformance 2 }
+
+-- compliance statements
+
+orionIcmpMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion IP Set MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionIpSetMIBGroup
+                 }
+        ::= { orionIpSetMIBCompliances 1 }
+
+-- units of conformance
+
+orionIpSetMIBGroup OBJECT-GROUP
+    OBJECTS   { orionIPSetipAddressIfIndex, 
+                orionIPSetipAddressAddr,
+                orionIPSetipAddressMask,
+                orionIPSetipAddressStatus,
+                orionIPSetipAddressType
+              }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing icmp management and
+                opertion to a Orion agent."
+        ::= { orionIpSetMIBGroups 1 } 
+
+END

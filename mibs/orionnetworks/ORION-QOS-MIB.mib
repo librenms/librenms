@@ -1,0 +1,1137 @@
+-- *****************************************************************
+-- ORION-QOS-MIB.mib:  Orion QoS MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-QOS-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        Counter64,
+        Unsigned32
+                FROM SNMPv2-SMI
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        ConfigStatus,
+        IfIndex
+                FROM ORION-TC    
+        EnabledStatus 
+                FROM P-BRIDGE-MIB                            
+        orionMgmt
+                FROM ORION-SMI;
+
+orionQoSMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion QoS(Policy-Based Quality of Service) mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 18}
+
+-- Priority configure
+
+orionQoSPriorityMIBObjects OBJECT IDENTIFIER ::= { orionQoSMIB 1 }
+
+orionQoSGlobalStatus OBJECT-TYPE
+    SYNTAX  EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+           "QoS function status"
+         ::={ orionQoSPriorityMIBObjects 1 }
+                  
+orionPriorityTrafficClassNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of the traffic class the priority can mapping to.
+            Traffic class is a  number in the range (1..orionPriorityTrafficClassNum)"
+        ::= { orionQoSPriorityMIBObjects 2 }
+
+orionPriorityClassNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Number of the priority class.
+             The range of Priority class is (0..(orionPriorityClassNum-1))"
+        ::= { orionQoSPriorityMIBObjects 3 }
+
+orionPriorityDscpMaxValue OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "max value of the dscp in system."
+        ::= { orionQoSPriorityMIBObjects 4 }
+    
+orionTrafficClassTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionTrafficClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table mapping evaluated User Priority to Traffic
+            Class, for forwarding by the bridge.  Traffic class is a
+            number in the range (1..orionPriorityTrafficClassNum)."
+    ::= { orionQoSPriorityMIBObjects 5 }
+    
+orionTrafficClassEntry OBJECT-TYPE
+        SYNTAX OrionTrafficClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "User Priority to Traffic Class mapping."
+        INDEX { orionTrafficClassPriority }
+    ::= { orionTrafficClassTable 1 }
+
+    
+OrionTrafficClassEntry ::=
+        SEQUENCE {
+        orionTrafficClassPriority
+                INTEGER,
+        orionTrafficClass
+                INTEGER,
+        orionPriorityToDscp
+                Integer32
+        }
+    
+orionTrafficClassPriority OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Priority value determined for the received frame.
+            This value is equivalent to the priority indicated in
+            the tagged frame received, or one of the evaluated
+            priorities, determined according to the media-type.
+    
+            For untagged frames received from Ethernet media, this
+            value is equal to the orionPortDefaultUserPriority value
+            for the ingress port.
+    
+            For untagged frames received from non-Ethernet media,
+            this value is equal to the orionRegenUserPriority value
+            for the ingress port and media-specific user priority.
+            
+            This value is in the range(0..(orionPriorityClassNum-1))"
+    ::= { orionTrafficClassEntry 1 }
+    
+orionTrafficClass OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The Traffic Class the received frame is mapped to, Its value
+            ranges between 0 and the value of the object orionPriorityTrafficClass - 1.
+            The priority is higher if this value is bigger."
+    ::= { orionTrafficClassEntry 2 }
+    
+orionPriorityToDscp OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Dscp value of priority mapping to."
+    ::= { orionTrafficClassEntry 3 }
+
+-- mapping of dscp to priority
+orionDscpClassTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionDscpClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table mapping evaluated dscp to priority."
+    ::= { orionQoSPriorityMIBObjects 6 }
+    
+orionDscpClassEntry OBJECT-TYPE
+        SYNTAX OrionDscpClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A entry mapping evaluated dscp to priority."
+        INDEX { orionDscpClass }
+    ::= { orionDscpClassTable 1 }
+    
+OrionDscpClassEntry ::=
+        SEQUENCE {
+        orionDscpClass
+                INTEGER,
+        orionDscpTrafficClassPriority
+                INTEGER                
+        }
+
+orionDscpClass OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Dscp value.This value is even number in 0 between62"
+    ::= { orionDscpClassEntry 1 }
+        
+orionDscpTrafficClassPriority OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The priority which dscp value mapped to.            
+            This value is in the range(0..(orionPriorityClassNum-1))"
+    ::= { orionDscpClassEntry 2 }
+             
+
+orionPriorityTrafficClassOperMode OBJECT-TYPE
+        SYNTAX INTEGER{
+                   qos-sp(1),  -- SP arithmetic
+                   qos-wrr(2),  -- WRR arithmetic
+                   qos-drr(3)
+               }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The global arithmetic type which the priority traffic class use."  
+        ::= { orionQoSPriorityMIBObjects 7 }
+        
+orionPriorityBandWidth OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The global weight setting for every queue  
+             Each octet indicate a traffic class queue in the range(1..255)
+              ,first octet indicate first queue. 
+              The string length equal to orionPriorityTrafficClassNum."  
+        ::= { orionQoSPriorityMIBObjects 8 }
+        
+        
+orionIfPriorityTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfPriorityEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table that contains information about every interface"
+    ::= { orionQoSPriorityMIBObjects 9 }
+
+orionIfPriorityEntry OBJECT-TYPE
+        SYNTAX OrionIfPriorityEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A list of Default User Priorities for each interface."
+        INDEX { orionIfPriorityIfIndex }
+    ::= { orionIfPriorityTable 1 }
+    
+OrionIfPriorityEntry ::=
+        SEQUENCE {
+            orionIfPriorityIfIndex
+                IfIndex,
+            orionIfPriority
+                Integer32,
+            orionIfPriTrafficClassOperMode
+                INTEGER,
+            orionIfPriorityBandwidth
+                OCTET STRING,
+            orionIfPriorityQosTrustMode
+                INTEGER
+        }
+orionIfPriorityIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            ""
+     ::= { orionIfPriorityEntry 1 }
+                
+orionIfPriority OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The default ingress User Priority for this interface.
+            This value is in the range (0..(orionPriorityClassNum-1))"
+    ::= { orionIfPriorityEntry 2 }
+      
+--orionIfPriorityDscpMutation OBJECT-TYPE
+--        SYNTAX DisplayString(SIZE (1..32))
+--        MAX-ACCESS read-write
+--        STATUS current
+--        DESCRIPTION
+--            "Dscp Mutation name of this interface match. It indicate that 
+--            this interface doesn't match any dscp mutation which this string is null"
+--        ::= { orionIfPriorityEntry  3 }  
+
+orionIfPriTrafficClassOperMode OBJECT-TYPE
+        SYNTAX INTEGER{
+                   qos-sp(1),  -- SP arithmetic
+                   qos-wrr(2),  -- WRR arithmetic
+                   qos-drr(3)
+               }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The arithmetic type which the priority traffic class use in this interface."  
+        ::= { orionIfPriorityEntry 3 }
+            
+orionIfPriorityBandwidth OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The weight of every queue on a interface. 
+             Each octet indicate a traffic class queue in the range(1..255)
+              ,first octet indicate first queue. 
+              The string length equal to orionPriorityTrafficClassNum."  
+        ::= { orionIfPriorityEntry 4 }
+
+orionIfPriorityQosTrustMode OBJECT-TYPE
+        SYNTAX INTEGER{
+               not-trust(1),       
+               trust-cos(2),
+               trust-dscp(3),
+               trust-ip-precedence(4)  
+           } 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "QoS trust mode  for this interface."
+    ::= { orionIfPriorityEntry 5 }
+
+-- ippre to dscp table
+orionIpPreClassTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIpPreClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table mapping ip precedence to dscp value." 
+    ::= { orionQoSPriorityMIBObjects 10 }
+    
+orionIpPreClassEntry OBJECT-TYPE
+        SYNTAX OrionIpPreClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Ip precedence to dscp mapping."
+        INDEX { orionIpPreClassPriority }
+    ::= { orionIpPreClassTable 1 }
+
+    
+OrionIpPreClassEntry ::=
+        SEQUENCE {
+        orionIpPreClassPriority
+                INTEGER,
+        orionIpPreToDscp
+                Integer32
+        }
+    
+orionIpPreClassPriority OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The Ip precedence value determined for the received frame."
+    ::= { orionIpPreClassEntry 1 }
+    
+    
+orionIpPreToDscp OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Dscp value of priority mapping to."
+    ::= { orionIpPreClassEntry 2 }
+
+-- Rate limit support
+orionIfRateLimitTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfRateLimitEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of rate limit interface objects."
+        ::= { orionQoSPriorityMIBObjects 11 }
+    
+orionIfRateLimitEntry OBJECT-TYPE
+        SYNTAX OrionIfRateLimitEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry ACL interface information."
+        INDEX { orionIfRateLimitIndex }
+        ::= { orionIfRateLimitTable 1 }
+
+OrionIfRateLimitEntry ::=
+        SEQUENCE {
+            orionIfRateLimitIndex IfIndex,
+            orionIfRateLimitInMaxBandWidth Unsigned32,
+            orionIfRateLimitInBurstFlowLimit Integer32,
+            orionIfRateLimitOutMaxBandWidth Unsigned32,
+            orionIfRateLimitOutBurstFlowLimit Integer32
+        }
+
+orionIfRateLimitIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionIfRateLimitEntry 1 }
+
+orionIfRateLimitInMaxBandWidth OBJECT-TYPE
+        SYNTAX Unsigned32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Input maximum bandwidth of in units of kbps.
+             0 indicate that bandwidth will be not limitted."
+        ::= { orionIfRateLimitEntry 2 }
+        
+orionIfRateLimitInBurstFlowLimit OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Input limit of burst traffic in units of byte.
+             0 indicate that burst traffic will be not limitted."
+        ::= { orionIfRateLimitEntry 3 }
+
+orionIfRateLimitOutMaxBandWidth OBJECT-TYPE
+        SYNTAX Unsigned32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Ouput maximum bandwidth of in units of kbps.
+             0 indicate that bandwidth will be not limitted."
+        ::= { orionIfRateLimitEntry 4 }
+        
+orionIfRateLimitOutBurstFlowLimit OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Ouput limit of burst traffic in units of byte.
+             0 indicate that burst traffic will be not limitted."
+        ::= { orionIfRateLimitEntry 5 }
+
+-- queue support
+orionIfQueueSupportTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfQueueSupportEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "List queues of interfaces."
+        ::= { orionQoSPriorityMIBObjects 12 }
+    
+orionIfQueueSupportEntry OBJECT-TYPE
+        SYNTAX OrionIfQueueSupportEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Queue Entry."
+        INDEX { orionIfIndex, orionIfQueueIndex}
+        ::= { orionIfQueueSupportTable 1 }
+
+OrionIfQueueSupportEntry ::=
+        SEQUENCE {
+            orionIfIndex IfIndex,
+            orionIfQueueIndex Integer32,
+            orionIfQueueSupportTransmitPacket Counter64,
+            orionIfQueueSupportTransmitBytes Counter64,
+            orionIfQueueSupportDropPacket Counter64,
+            orionIfQueueSupportDropBytes Counter64
+        }
+
+orionIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface index."
+        ::= { orionIfQueueSupportEntry 1 }
+		
+orionIfQueueIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Queue index."
+        ::= { orionIfQueueSupportEntry 2 }
+
+orionIfQueueSupportTransmitPacket OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Transmit packets of queues."
+        ::= { orionIfQueueSupportEntry 3 }
+        
+orionIfQueueSupportTransmitBytes OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Transmit bytes of queues."
+        ::= { orionIfQueueSupportEntry 4 }
+
+orionIfQueueSupportDropPacket OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Drop packets of queues."
+        ::= { orionIfQueueSupportEntry 5 }
+        
+orionIfQueueSupportDropBytes OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Drop packets of queues."
+        ::= { orionIfQueueSupportEntry 6 }
+		
+-- multicast queue support
+orionIfMulticastQueueSupportTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfMulticastQueueSupportEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "List multicast queues of interfaces."
+        ::= { orionQoSPriorityMIBObjects 13 }
+    
+orionIfMulticastQueueSupportEntry OBJECT-TYPE
+        SYNTAX OrionIfMulticastQueueSupportEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Multicast Queue Entry."
+        INDEX { orionIfIndexMulticast, orionIfMulticastQueueIndex}
+        ::= { orionIfMulticastQueueSupportTable 1 }
+
+OrionIfMulticastQueueSupportEntry ::=
+        SEQUENCE {
+            orionIfIndexMulticast IfIndex,
+            orionIfMulticastQueueIndex Integer32,
+            orionIfMulticastQueueSupportTransmitPacket Counter64,
+            orionIfMulticastQueueSupportTransmitBytes Counter64,
+            orionIfMulticastQueueSupportDropPacket Counter64,
+            orionIfMulticastQueueSupportDropBytes Counter64
+        }
+
+orionIfIndexMulticast OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface index."
+        ::= { orionIfMulticastQueueSupportEntry 1 }
+		
+orionIfMulticastQueueIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Multicast Queue index."
+        ::= { orionIfMulticastQueueSupportEntry 2 }
+
+orionIfMulticastQueueSupportTransmitPacket OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Transmit packets of multicast queues."
+        ::= { orionIfMulticastQueueSupportEntry 3 }
+        
+orionIfMulticastQueueSupportTransmitBytes OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Transmit bytes of multicast queues."
+        ::= { orionIfMulticastQueueSupportEntry 4 }
+
+orionIfMulticastQueueSupportDropPacket OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Drop packets of multicast queues."
+        ::= { orionIfMulticastQueueSupportEntry 5 }
+        
+orionIfMulticastQueueSupportDropBytes OBJECT-TYPE
+        SYNTAX Counter64 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Drop packets of multicast queues."
+        ::= { orionIfMulticastQueueSupportEntry 6 }
+		
+--------------------------------------------------------------
+-- QoS traffic classification
+---------------------------------------------------------------
+orionQoSTrafficClassMIBObjects OBJECT IDENTIFIER ::= { orionQoSMIB 2 }
+
+orionQoSTrafficClassTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionQoSTrafficClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of Qos traffic classification entries."
+        ::= { orionQoSTrafficClassMIBObjects 1 }
+    
+orionQoSTrafficClassEntry OBJECT-TYPE
+        SYNTAX OrionQoSTrafficClassEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "QoS traffic classification entry.Every valid QoS traffic 
+                 classification entry need make use of a OrionAclEntry which
+                 orionAclFlowAction is 'permit'."  
+        INDEX { orionQosClassMapName }
+        ::= { orionQoSTrafficClassTable 1 }
+        
+OrionQoSTrafficClassEntry ::= 
+        SEQUENCE {
+                orionQosClassMapName DisplayString,
+                orionQosClassAclName DisplayString,
+                orionQosClassMapEntryStatus ConfigStatus
+        }
+orionQosClassMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Name of this QoS class map.This value is unique for every entry.
+            When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionQoSTrafficClassEntry  1 }
+         
+orionQosClassAclName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Access list name of this class map match.Null indicate that this class 
+            map doesn't match any acl"
+        ::= { orionQoSTrafficClassEntry  2 } 
+        
+orionQosClassMapEntryStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set this object to valid will creat a class map entry,
+             and set its value to invalid will delete this entry."
+        ::= { orionQoSTrafficClassEntry 3 }
+        
+
+orionQoSPoliceMapTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionQoSPoliceMapEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of Qos police map entries."
+        ::= { orionQoSTrafficClassMIBObjects 2 }
+    
+orionQoSPoliceMapEntry OBJECT-TYPE
+        SYNTAX OrionQoSPoliceMapEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "QoS police map entry."  
+        INDEX { orionQosPoliceMapName}
+        ::= { orionQoSPoliceMapTable 1 }
+        
+OrionQoSPoliceMapEntry ::= 
+        SEQUENCE {
+                orionQosPoliceMapName DisplayString,
+                orionQosPoliceMapEntryStatus ConfigStatus
+        }
+orionQosPoliceMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Name of this QoS police map.
+             When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionQoSPoliceMapEntry  1 }
+                
+orionQosPoliceMapEntryStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set this object to valid will creat a entry,
+             and set its value to invalid will delete this entry."
+        ::= { orionQoSPoliceMapEntry 2 }
+
+orionQoSPoliceMapConfTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionQoSPoliceMapConfEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of Qos police map config entries."
+        ::= { orionQoSTrafficClassMIBObjects 3 }
+    
+orionQoSPoliceMapConfEntry OBJECT-TYPE
+        SYNTAX OrionQoSPoliceMapConfEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "QoS police map config entry."  
+        INDEX { orionQoSPoliceCfgPoliceMapName,orionQoSPoliceCfgClassMapName}
+        ::= { orionQoSPoliceMapConfTable 1 }
+        
+OrionQoSPoliceMapConfEntry ::= 
+        SEQUENCE {
+                orionQoSPoliceCfgPoliceMapName DisplayString,
+                orionQoSPoliceCfgClassMapName DisplayString,
+                orionQoSPoliceMapConfMaxBandWidth Unsigned32,
+                orionQoSPoliceMapConfBurstFlowLimit Integer32,
+                orionQoSPoliceMapConfExceedAction INTEGER,
+                orionQoSPoliceMapConfExceedDscp Integer32,
+                orionQoSPoliceMapConfNewDscp Integer32,
+                orionQoSPoliceMapCfgEntryStatus ConfigStatus,
+                orionQoSPoliceMapConfMaxHighBandWidth Unsigned32
+        }
+orionQoSPoliceCfgPoliceMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Name of this QoS police map.
+             When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionQoSPoliceMapConfEntry  1 }
+         
+orionQoSPoliceCfgClassMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "A QoS class map name of this police map match.
+            When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionQoSPoliceMapConfEntry  2 } 
+    
+orionQoSPoliceMapConfMaxBandWidth OBJECT-TYPE
+        SYNTAX Unsigned32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Maximum bandwidth of this traffic classification in units of bps.
+            If the Maximum bandwidth is greater than the maximum value
+            reportable by this object then this object should report its
+            maximum value (4,294,967,295) and orionQoSPoliceMapConfMaxBandWidth
+             must be used to set or report the Maximum bandwidth. 
+             0 indicate that bandwidth will be not limitted."
+        ::= { orionQoSPoliceMapConfEntry 3 }
+        
+orionQoSPoliceMapConfBurstFlowLimit OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Limit of burst traffic of this traffic classification in units of byte.
+             0 indicate that burst traffic will be not limitted."
+        ::= { orionQoSPoliceMapConfEntry 4 }
+                
+        
+orionQoSPoliceMapConfExceedAction OBJECT-TYPE
+        SYNTAX INTEGER{
+               discard(1),     --discard part exceeded bandwidth of traffic
+               modify-dscp(2)  --modify dscp value of packet exceeded bandwidth
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The action deal with the traffic exceeded bandwidth."
+        ::= { orionQoSPoliceMapConfEntry 5 }        
+        
+orionQoSPoliceMapConfExceedDscp OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The new dscp value will replaces the old dscp value of packet when 
+             traffic of packet has exceeded bandwidth. This value has meaning only
+             when value of orionQoSPoliceMapConfExceedAction is 'modify-dscp' ."
+        ::= { orionQoSPoliceMapConfEntry 6 }
+        
+orionQoSPoliceMapConfNewDscp OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The new dscp value will replaces the old dscp value of packet regardless
+             whether the traffic has exceeded bandwidth. Setting this value to -1 indicate
+             that the dscp value of packet will not be modifed"            
+        ::= { orionQoSPoliceMapConfEntry 7 }        
+        
+orionQoSPoliceMapCfgEntryStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set this object to valid will creat a entry,
+             and set its value to invalid will delete this entry."
+        ::= { orionQoSPoliceMapConfEntry 8 }
+
+    
+orionQoSPoliceMapConfMaxHighBandWidth OBJECT-TYPE
+        SYNTAX Unsigned32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Maximum bandwidth of this traffic classification in units of kbps.
+            0 indicate that bandwidth will be not limitted.
+            when orionQoSPoliceMapConfMaxBandWidth is equal to ,this object display
+            the real  Maximum bandwidth of this traffic classification"
+        ::= { orionQoSPoliceMapConfEntry 9 }
+        
+--orionQosPoliceIfTable OBJECT-TYPE
+--        SYNTAX SEQUENCE OF OrionQosPoliceIfEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--            "list of QoS Police Map interface objects."
+--        ::= { orionQoSTrafficClassMIBObjects 4 } this oid is obsolete
+--    
+--orionQosPoliceIfEntry OBJECT-TYPE
+--        SYNTAX OrionQosPoliceIfEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--            "Entry ACL interface information."
+--        INDEX { orionQosPoliceIfIndex }
+--        ::= { orionQosPoliceIfTable 1 }
+--
+--OrionQosPoliceIfEntry ::=
+--        SEQUENCE {
+--            orionQosPoliceIfIndex IfIndex,
+--            orionIfPoliceMapName  DisplayString
+--        }
+--
+--orionQosPoliceIfIndex OBJECT-TYPE
+--        SYNTAX IfIndex
+--        MAX-ACCESS read-only
+--        STATUS current
+--        DESCRIPTION
+--            " "
+--        ::= { orionQosPoliceIfEntry 1 }
+--
+--orionIfPoliceMapName OBJECT-TYPE
+--        SYNTAX DisplayString(SIZE (1..32))
+--        MAX-ACCESS read-write
+--        STATUS current
+--        DESCRIPTION
+--            "Police map name of this interface match. It indicate that 
+--            this interface doesn't match any ACL which this string is null"
+--        ::= { orionQosPoliceIfEntry  2 }        
+
+orionQosPoliceIfExtTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionQosPoliceIfExtEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of QoS Police Map interface objects."
+        ::= { orionQoSTrafficClassMIBObjects 5 }
+    
+orionQosPoliceIfExtEntry OBJECT-TYPE
+        SYNTAX OrionQosPoliceIfExtEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry ACL interface information."
+        INDEX { orionQosPoliceIfIndex }
+        ::= { orionQosPoliceIfExtTable 1 }
+
+OrionQosPoliceIfExtEntry ::=
+        SEQUENCE {
+            orionQosPoliceIfIndex IfIndex,
+            orionIfInPoliceMapName  DisplayString,
+            orionIfOutPoliceMapName  DisplayString
+        }
+
+orionQosPoliceIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionQosPoliceIfExtEntry 1 }
+
+orionIfInPoliceMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Police map name of this interface ingress match. It indicate that 
+            this interface doesn't match any ACL which this string is null"
+        ::= { orionQosPoliceIfExtEntry  2 }        
+
+orionIfOutPoliceMapName OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Police map name of this interface egress match. It indicate that 
+            this interface doesn't match any ACL which this string is null"
+        ::= { orionQosPoliceIfExtEntry  3 }        
+
+-- conformance information
+
+orionQoSMIBConformance OBJECT IDENTIFIER ::= { orionQoSMIB 3 }
+orionQoSMIBCompliances OBJECT IDENTIFIER ::= { orionQoSMIBConformance 1 }
+orionQoSMIBGroups      OBJECT IDENTIFIER ::= { orionQoSMIBConformance 2 }
+
+
+-- compliance statements
+
+orionQoSMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion QoS MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { 
+                          orionQoSPriorityMIBGroup,
+                          orionQoSTrafficClassMIBGroup 
+                          }
+        ::= { orionQoSMIBCompliances 1 }
+
+-- units of conformance
+
+orionQoSPriorityMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionQoSGlobalStatus, 
+                orionPriorityTrafficClassNum,
+                orionPriorityClassNum,
+                orionPriorityDscpMaxValue,
+                
+                orionTrafficClassPriority,
+                orionTrafficClass,
+                orionPriorityToDscp,
+                
+                orionDscpClass,
+                orionDscpTrafficClassPriority,
+                                                 
+                orionPriorityTrafficClassOperMode,
+                orionPriorityBandWidth,
+                
+                orionIfPriorityIfIndex,
+                orionIfPriority,
+                orionIfPriTrafficClassOperMode,
+                orionIfPriorityBandwidth,
+                orionIfPriorityQosTrustMode,
+
+                orionIpPreClassPriority,
+                orionIpPreToDscp
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing qos priority ability to a
+                Orion agent."
+        ::= { orionQoSMIBGroups 1 }        
+        
+orionQoSTrafficClassMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionQosClassMapName,
+                orionQosClassAclName,
+                orionQosClassMapEntryStatus,
+                
+                orionQosPoliceMapName,
+--                orionQosPoliceClassMapName,
+                orionQosPoliceMapEntryStatus,
+                
+                orionQoSPoliceCfgPoliceMapName,
+                orionQoSPoliceCfgClassMapName,
+                orionQoSPoliceMapConfMaxBandWidth,
+                orionQoSPoliceMapConfExceedAction,
+                orionQoSPoliceMapConfExceedDscp,
+                orionQoSPoliceMapConfNewDscp,
+                orionQoSPoliceMapCfgEntryStatus, 
+                orionQoSPoliceMapConfMaxHighBandWidth,               
+                
+                orionQosPoliceIfIndex,
+                orionIfInPoliceMapName,
+                orionIfOutPoliceMapName
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing qos traffic classification ability to a
+                Orion agent."
+        ::= { orionQoSMIBGroups 2 }                
+        
+END
+
+
+-- mapping of ip precedence to dscp
+--orionIpPrecToDscpTable OBJECT-TYPE
+--        SYNTAX SEQUENCE OF OrionIpPrecToDscpEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--            "A table mapping evaluated ip precedence to dscp."
+--    ::= { orionQoSPriorityMIBObjects 6 }
+--    
+--orionIpPrecToDscpEntry OBJECT-TYPE
+--        SYNTAX OrionIpPrecToDscpEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--            "A entry mapping evaluated ip precedence to dscp."
+--        INDEX { orionDscpIpPrecToDscpIpPrec }
+--    ::= { orionIpPrecToDscpTable 1 }
+--    
+--OrionIpPrecToDscpEntry ::=
+--        SEQUENCE {
+--        orionDscpIpPrecToDscpIpPrec
+--                Integer32,
+--        orionIpPrecToDscpDscp
+--                Integer32                
+--        }
+--orionDscpIpPrecToDscpIpPrec OBJECT-TYPE
+--        SYNTAX Integer32
+--        MAX-ACCESS read-only
+--        STATUS current
+--        DESCRIPTION
+--            "The ip precedence which dscp value mapped to."
+--    ::= { orionIpPrecToDscpEntry 1 }
+--
+--orionIpPrecToDscpDscp OBJECT-TYPE
+--        SYNTAX Integer32
+--        MAX-ACCESS read-write
+--        STATUS current
+--        DESCRIPTION
+--            "Dscp value."
+--    ::= { orionIpPrecToDscpEntry 2 }
+--           
+--
+--orionDscpMutationTable OBJECT-TYPE
+--        SYNTAX SEQUENCE OF OrionDscpMutationEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--               "A table of Dscp Mutation request entries."
+--        ::= { orionQoSPriorityMIBObjects 7 }
+--    
+--orionDscpMutationEntry OBJECT-TYPE
+--        SYNTAX OrionDscpMutationEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--                "Entry contains Dscp Mutation name"  
+--        INDEX { orionDscpMutationName }
+--        ::= { orionDscpMutationTable 1 }
+--        
+--OrionDscpMutationEntry ::= 
+--        SEQUENCE {
+--                orionDscpMutationName DisplayString,
+--                orionDscpMutationStatus ConfigStatus
+--        } 
+--           
+--orionDscpMutationName OBJECT-TYPE
+--        SYNTAX DisplayString(SIZE (1..32))
+--        MAX-ACCESS read-only
+--        STATUS current
+--        DESCRIPTION
+--            "Dscp mutation name of this entry.This value is unique for every entry
+--            When this string be used as an index,Value of a sub-identifier equal 
+--            ASCII value of corresponding character(first sub-identifier corresponds
+--            first character of string). The number of sub-identifiers of this string
+--            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+--            will be filled in tail."
+--        ::= { orionDscpMutationEntry  1 }
+--                
+--orionDscpMutationStatus OBJECT-TYPE
+--        SYNTAX ConfigStatus
+--        MAX-ACCESS read-create
+--        STATUS current
+--        DESCRIPTION
+--            "Status of this entry, set this object to valid will creat a entry,
+--             and set its value to invalid will delete this entry."
+--        ::= { orionDscpMutationEntry 2 }    
+--
+--orionDscpMutationMapTable OBJECT-TYPE
+--        SYNTAX SEQUENCE OF OrionDscpMutationMapEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--               "A table of Dscp Mutation mapping input dscp to output dscp entries .
+--                Default mapping is that output dscp value equals input
+--                dscp value.The table doesn't include default mapping."
+--        ::= { orionQoSPriorityMIBObjects 8 }
+--    
+--orionDscpMutationMapEntry OBJECT-TYPE
+--        SYNTAX OrionDscpMutationMapEntry
+--        MAX-ACCESS not-accessible
+--        STATUS current
+--        DESCRIPTION
+--                "Entry of Dscp Mutation mapping."  
+--        INDEX { orionDscpMutationMapName }
+--        ::= { orionDscpMutationMapTable 1 }
+--        
+--OrionDscpMutationMapEntry ::= 
+--        SEQUENCE {
+--                orionDscpMutationMapName DisplayString,
+--                orionDscpMutationInputDscp Integer32,
+--                orionDscpMutationOutputDscp Integer32
+--        } 
+--           
+--orionDscpMutationMapName OBJECT-TYPE
+--        SYNTAX DisplayString(SIZE (1..32))
+--        MAX-ACCESS read-only
+--        STATUS current
+--        DESCRIPTION
+--            "Dscp mutation name of this entry.This value is unique for every entry
+--            When this string be used as an index,Value of a sub-identifier equal 
+--            ASCII value of corresponding character(first sub-identifier corresponds
+--            first character of string). The number of sub-identifiers of this string
+--            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+--            will be filled in tail."
+--        ::= { orionDscpMutationMapEntry  1 }
+--
+--orionDscpMutationInputDscp OBJECT-TYPE
+--        SYNTAX Integer32
+--        MAX-ACCESS read-write
+--        STATUS current
+--        DESCRIPTION
+--            "Input dscp value."
+--        ::= { orionDscpMutationMapEntry 2 }
+--
+--orionDscpMutationOutputDscp OBJECT-TYPE
+--        SYNTAX Integer32
+--        MAX-ACCESS read-write
+--        STATUS current
+--        DESCRIPTION
+--            "Output dscp value."
+--       ::= { orionDscpMutationMapEntry 3 }    
+

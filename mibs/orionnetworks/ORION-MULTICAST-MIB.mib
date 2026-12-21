@@ -1,0 +1,885 @@
+-- *****************************************************************
+-- ORION-MULTICAST-MIB.mib:  Orion Multicast MIB file
+--
+-- January 2003, zhenggao
+--
+-- Copyright (c) 2003 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+
+
+ORION-MULTICAST-MIB DEFINITIONS ::= BEGIN
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    Counter64,
+    Counter32,
+    Integer32,
+    Unsigned32,
+    IpAddress,
+    TimeTicks
+        FROM SNMPv2-SMI
+    RowStatus,
+    DisplayString,
+    TruthValue
+        FROM SNMPv2-TC
+    orionMgmt
+        FROM ORION-SMI
+    InterfaceIndex
+        FROM IF-MIB
+    VlanId
+        FROM Q-BRIDGE-MIB
+    IfIndex
+        FROM ORION-TC
+    IANAipMRouteProtocol
+        FROM IANA-RTPROTO-MIB
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+        FROM SNMPv2-CONF;
+ 
+orionMultMIB MODULE-IDENTITY
+    LAST-UPDATED "200301200000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        "
+        Tel: +7 (343) 379-98-38
+        
+        E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines orion multicast mibs."
+    REVISION      "200301200000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 28}
+
+orionMultMIBObjects OBJECT IDENTIFIER ::= { orionMultMIB 1 }
+        
+orionIpMRouteInterfaceTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIpMRouteInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table containing multicast routing
+         information specific to interfaces."
+    ::= { orionMultMIBObjects 1 }
+
+orionIpMRouteInterfaceEntry OBJECT-TYPE
+    SYNTAX     OrionIpMRouteInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) containing the multicast routing
+         information for a particular interface."
+    INDEX      { orionIpMRouteInterfaceIfIndex }
+    ::= { orionIpMRouteInterfaceTable 1 }
+
+OrionIpMRouteInterfaceEntry ::= SEQUENCE {
+    orionIpMRouteInterfaceIfIndex          InterfaceIndex,
+    orionIpMRouteInterfaceTtl              Integer32,
+    orionIpMRouteInterfaceProtocol         IANAipMRouteProtocol,
+    orionIpMRouteInterfaceRateLimit        Integer32,
+    orionIpMRouteInterfaceInMcastOctets    Counter32,
+    orionIpMRouteInterfaceOutMcastOctets   Counter32,
+    orionIpMRouteInterfaceHCInMcastOctets  Counter64,
+    orionIpMRouteInterfaceHCOutMcastOctets Counter64,
+    orionIpMRouteBoundaryAclName           DisplayString
+    }
+
+orionIpMRouteInterfaceIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of the interface for which this entry
+         contains information."
+    ::= { orionIpMRouteInterfaceEntry 1 }
+
+orionIpMRouteInterfaceTtl OBJECT-TYPE
+    SYNTAX     Integer32 (0..255)
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The datagram TTL threshold for the interface. Any IP
+         multicast datagrams with a TTL less than this threshold will
+         not be forwarded out the interface. The default value of 0
+         means all multicast packets are forwarded out the
+         interface."
+    DEFVAL     { 0 }
+    ::= { orionIpMRouteInterfaceEntry 2 }
+
+orionIpMRouteInterfaceProtocol OBJECT-TYPE
+    SYNTAX     IANAipMRouteProtocol
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The routing protocol running on this interface."
+    ::= { orionIpMRouteInterfaceEntry 3 }
+
+orionIpMRouteInterfaceRateLimit OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The rate-limit, in kilobits per second, of forwarded
+         multicast traffic on the interface.  A rate-limit of 0
+         indicates that no rate limiting is done."
+    DEFVAL     { 0 }
+    ::= { orionIpMRouteInterfaceEntry 4 }
+
+orionIpMRouteInterfaceInMcastOctets OBJECT-TYPE
+    SYNTAX     Counter32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The number of octets of multicast packets that have arrived
+         on the interface, including framing characters.  This object
+         is similar to ifInOctets in the Interfaces MIB, except that
+         only multicast packets are counted."
+    ::= { orionIpMRouteInterfaceEntry 5 }
+
+orionIpMRouteInterfaceOutMcastOctets OBJECT-TYPE
+    SYNTAX     Counter32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The number of octets of multicast packets that have been
+         sent on the interface."
+    ::= { orionIpMRouteInterfaceEntry 6 }
+
+orionIpMRouteInterfaceHCInMcastOctets OBJECT-TYPE
+    SYNTAX     Counter64
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The number of octets of multicast packets that have arrived
+         on the interface, including framing characters.  This object
+         is a 64-bit version of ipMRouteInterfaceInMcastOctets.  It
+         is similar to ifHCInOctets in the Interfaces MIB, except
+         that only multicast packets are counted."
+    ::= { orionIpMRouteInterfaceEntry 7 }
+
+orionIpMRouteInterfaceHCOutMcastOctets OBJECT-TYPE
+    SYNTAX     Counter64
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The number of octets of multicast packets that have been
+         sent on the interface.  This object is a 64-bit version of
+         ipMRouteInterfaceOutMcastOctets."
+    ::= { orionIpMRouteInterfaceEntry 8 }
+
+orionIpMRouteBoundaryAclName   OBJECT-TYPE
+    SYNTAX     DisplayString
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION      
+        "The name of an access list."
+    ::= { orionIpMRouteInterfaceEntry 9 }
+    
+orionIpRpfTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIpRpfEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the router's scoped
+         multicast address boundaries."
+    ::= { orionMultMIBObjects 2 }  
+    
+orionIpRpfEntry OBJECT-TYPE
+    SYNTAX     OrionIpRpfEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the starIpRpfTable
+         representing a scoped boundary."
+    INDEX      { orionIpRpfSourceAddress}
+    ::= { orionIpRpfTable 1 }
+OrionIpRpfEntry ::= SEQUENCE {
+    orionIpRpfSourceAddress                 IpAddress,
+    orionIpRpfInterface                     InterfaceIndex,
+    orionIpRpfNeighborAddress               IpAddress,
+    orionIpRpfRouteAddress                  IpAddress,
+    orionIpRpfRouteMask                     IpAddress,
+    orionIpRpfType                          INTEGER
+    }
+
+orionIpRpfSourceAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "source address that this information concerns."
+    ::= { orionIpRpfEntry 1 }
+
+orionIpRpfInterface   OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "For the given source, interface from which the 
+         router expects to get packets."
+    ::= { orionIpRpfEntry 2 }
+    
+orionIpRpfNeighborAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "For given source, neighbor from which the router expects to get
+         packets."
+    ::= { orionIpRpfEntry 3 }
+
+orionIpRpfRouteAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Route address and mask that matched against this source."
+    ::= { orionIpRpfEntry 4 }
+    
+orionIpRpfRouteMask OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Route address and mask that matched against this source."
+    ::= { orionIpRpfEntry 5 }
+
+orionIpRpfType    OBJECT-TYPE
+    SYNTAX     INTEGER{unicast(1),dvmrp(2)}
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Routing table from which this route was obtained, either unicast,
+         or  DVMRP mroutes."
+    ::= { orionIpRpfEntry 6 }
+
+orionMPingTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionMPingEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "generate multicast traffic in the lab to test the multicast 
+         tree since it pings all members of the group, and all members
+         respond."
+    ::= { orionMultMIBObjects 3 }  
+    
+orionMPingEntry OBJECT-TYPE
+    SYNTAX     OrionMPingEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the starMPingTable."
+    INDEX      { orionMPingIndex ,orionMPingGroupAddress ,orionMPingGroupMember}
+    ::= { orionMPingTable 1 }
+    
+OrionMPingEntry ::= SEQUENCE {
+    orionMPingIndex                          Integer32,
+    orionMPingGroupAddress                   IpAddress,
+    orionMPingGroupMember                    IpAddress,
+    orionMPingResponseTime                   TimeTicks,
+    orionMPingDataLength                     Unsigned32,
+    orionMPingTimeOuts                       Unsigned32,       
+    orionMPingCompleted                      TruthValue,
+    orionMPingEntryStauts                    RowStatus    
+    }
+    
+orionMPingIndex OBJECT-TYPE
+    SYNTAX Integer32(1..2147483647)
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Object which specifies a unique entry in the
+         orionPingTable.  A management station wishing
+         to initiate a ping operation should use a
+         pseudo-random value for this object when creating
+         or modifying an instance of a orionPingEntry.
+         The RowStatus semantics of the orionPingEntryStatus
+         object will prevent access conflicts."
+    ::= { orionMPingEntry 1 }
+        
+orionMPingGroupAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The address of group."
+    ::= { orionMPingEntry 2 }
+
+orionMPingGroupMember OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The address of Member."
+    ::= { orionMPingEntry 3 }
+
+orionMPingResponseTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The response time of member."
+    ::= { orionMPingEntry 4 }
+
+orionMPingDataLength OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+        "Pinged ICMP echo datagram's data length."
+    DEFVAL { 1500 }
+    ::= { orionMPingEntry 5 }
+
+orionMPingTimeOuts OBJECT-TYPE
+    SYNTAX Unsigned32
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION 
+        "Ping but no echo from required address, the time last
+         for time out, in milliseconds."
+    DEFVAL { 1000 }
+    ::= { orionMPingEntry 6 }
+
+orionMPingCompleted OBJECT-TYPE
+    SYNTAX TruthValue
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "While the ping process has completed the value of this field
+         will be true(1), else false(2)."
+    ::= { orionMPingEntry 7 }
+    
+orionMPingEntryStauts OBJECT-TYPE
+    SYNTAX RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+        "entry status for this list."
+    ::= { orionMPingEntry 8 }
+
+orionIpMRouteTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIpMRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table containing multicast routing
+         information for IP datagrams sent by particular sources to
+         the IP multicast groups known to this router."
+    ::= { orionMultMIBObjects 4 }
+
+orionIpMRouteEntry OBJECT-TYPE
+    SYNTAX     OrionIpMRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) containing the multicast routing
+         information for IP datagrams from a particular source and
+         addressed to a particular IP multicast group address.
+         Discontinuities in counters in this entry can be detected by
+         observing the value of ipMRouteUpTime."
+    INDEX      { orionIpMRouteGroup,
+                 orionIpMRouteSource,
+                 orionIpMRouteSourceMask}
+    ::= { orionIpMRouteTable 1 }
+
+OrionIpMRouteEntry ::= SEQUENCE {
+    orionIpMRouteGroup                 IpAddress,
+    orionIpMRouteSource                IpAddress,
+    orionIpMRouteSourceMask            IpAddress,
+    orionIpMRouteRP                    IpAddress,
+    orionIpMRoutePruneFlag             TruthValue,
+    orionIpMRouteSparseFlag            TruthValue,
+    orionIpMRouteConnectedFlag         TruthValue,
+    orionIpMRouteLocalFlag             TruthValue,
+    orionIpMRouteRegisterFlag          TruthValue,
+    orionIpMRouteRpFlag                TruthValue,
+    orionIpMRouteSptFlag               TruthValue,
+    orionIpMRouteInLimit               Integer32,
+    orionIpMRouteLifeAvg               Integer32,
+    orionIpMrouteGroupPktsCount        Integer32,
+    orionIpMrouteSouceCount            Integer32,
+    orionIpMrouteRpPkts                Integer32,
+    orionIpMrouteRpPktsPerSec          Integer32,
+    orionIpMrouteRpAvgPktsSize         Integer32,
+    orionIpMrouteRpKilobitsPerSec      Integer32,
+    orionIpMrouteSoucePkts             Integer32,
+    orionIpMrouteSoucePktsPerSec       Integer32,
+    orionIpMrouteSouceAvgPktsSize      Integer32,
+    orionIpMrouteSouceKilobitsPerSec   Integer32
+    }
+
+orionIpMRouteGroup OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The address of group."
+    ::= { orionIpMRouteEntry 1 }  
+
+orionIpMRouteSource OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The address of Souce."
+    ::= { orionIpMRouteEntry 2 }
+
+orionIpMRouteSourceMask OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The Mask of Souce address."
+    ::= { orionIpMRouteEntry 3 }
+
+orionIpMRouteRP OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The address of RP Route."
+    ::= { orionIpMRouteEntry 4 }
+
+orionIpMRoutePruneFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicates whether this route is pruned. A pruned
+         route is one that has an empty outgoing interface list or
+         all interfaces are in Pruned state. A multicast packet
+         that matches a pruned route doesn't get forwarded."
+    ::= { orionIpMRouteEntry 5 }
+
+orionIpMRouteSparseFlag OBJECT-TYPE
+    SYNTAX     TruthValue   
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicating PIM multicast routing protocol
+         sparse-mode (versus dense-mode).  In sparse-mode, packets
+         are forwarded only out interfaces that have been joined.
+         In dense-mode, they are forwarded out all interfaces that
+         have not been pruned."
+    ::= { orionIpMRouteEntry 6 }
+ 
+orionIpMRouteConnectedFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicating whether there is a directly connected
+         member for a group attached to the router."
+    ::= { orionIpMRouteEntry 7 }
+
+orionIpMRouteLocalFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicating whether local system is a member of a
+         group on any interface."
+    ::= { orionIpMRouteEntry 8 }
+
+orionIpMRouteRegisterFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicates whether to send registers for the
+         entry. A first hop router directly connected to a
+         multicast source host, as well as a border router on the
+         boundary of two domains running different multicast
+         routing protocols, encapsulates packets to be sent on the
+         shared tree. This is done until the RP sends Joins back to
+         this router."
+    ::= { orionIpMRouteEntry 9 }
+
+orionIpMRouteRpFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicating whether there is a Prune state for
+         this source along the shared tree."
+    ::= { orionIpMRouteEntry 10 }
+ 
+orionIpMRouteSptFlag OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Boolean, indicating whether data is being received on the
+         SPT tree, ie the Shortest Path Tree."
+    ::= { orionIpMRouteEntry 11 }
+
+orionIpMRouteInLimit OBJECT-TYPE
+    SYNTAX     Integer32 (0..2147483647)
+    UNITS      "Kbits/second"
+    MAX-ACCESS read-only
+    STATUS     obsolete
+    DESCRIPTION
+        "Incoming interface's limit for rate limiting data
+         traffic, in Kbps. "
+    ::= { orionIpMRouteEntry 12 }
+
+orionIpMRouteLifeAvg  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The average of data traffic."
+    ::= { orionIpMRouteEntry 13 }
+
+orionIpMrouteGroupPktsCount  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The count of group packets."
+    ::= { orionIpMRouteEntry 14 }
+
+orionIpMrouteSouceCount  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The count of souce."
+    ::= { orionIpMRouteEntry 15 }
+
+orionIpMrouteRpPkts  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The packets count of Rp-Tree ."
+    ::= { orionIpMRouteEntry 16 }
+
+orionIpMrouteRpPktsPerSec  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The packets count which Rp-Tree send in one second."
+    ::= { orionIpMRouteEntry 17 }
+
+orionIpMrouteRpAvgPktsSize  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The average packets size which Rp-Tree send ."
+    ::= { orionIpMRouteEntry 18 }
+
+orionIpMrouteRpKilobitsPerSec   OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Kilobits of Rp-Tree send in one second ."
+    ::= { orionIpMRouteEntry 19 }
+
+orionIpMrouteSoucePkts  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The packets count of souce ."
+    ::= { orionIpMRouteEntry 20 }
+
+orionIpMrouteSoucePktsPerSec  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The packets count which souce send in one second."
+    ::= { orionIpMRouteEntry 21 }
+
+orionIpMrouteSouceAvgPktsSize  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The average packets size which souce send ."
+    ::= { orionIpMRouteEntry 22 }
+
+orionIpMrouteSouceKilobitsPerSec   OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Kilobits of Souce send in one second ."
+    ::= { orionIpMRouteEntry 23 }  
+
+--
+--mrinfo table
+--
+orionMrinfoTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionMrinfoEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table containing multicast routing
+         information for PIM neighbor."
+    ::= { orionMultMIBObjects 5 }
+
+orionMrinfoEntry OBJECT-TYPE
+    SYNTAX     OrionMrinfoEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) of starMrinfoTable."
+    INDEX      { orionMrinfoIfAddress}
+    ::= { orionMrinfoTable 1 }
+
+OrionMrinfoEntry ::= SEQUENCE {
+    orionMrinfoIfAddress        IpAddress,     
+    orionMrinfoNeighbor       IpAddress,
+    orionMrinfoTtlThreshold   Integer32,
+    orionMrinfoMetricOffset   Integer32,
+    orionMrinfoQuerier        TruthValue,
+    orionMrinfoDown           TruthValue,
+    orionMrinfoLeaf           TruthValue
+    }    
+ 
+orionMrinfoIfAddress  OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The address of Interface Router to request."
+    ::= { orionMrinfoEntry 1 }
+
+orionMrinfoNeighbor  OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The address of Interface neighbor,if there is no neigbor then 
+         return 0.0.0.0."
+    ::= { orionMrinfoEntry 2 }
+
+orionMrinfoTtlThreshold  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The datagram TTL threshold for the interface. Any IP
+         multicast datagrams with a TTL less than this threshold will
+         not be forwarded out the interface. The default value of 0
+         means all multicast packets are forwarded out the
+         interface."
+    ::= { orionMrinfoEntry 3 }
+
+orionMrinfoMetricOffset  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Value added to the metric of a DVMRP route advertised in 
+         a report message."
+    ::= { orionMrinfoEntry 4 }
+    
+orionMrinfoQuerier  OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "If this interface is querier then the value of this field
+         will be true(1), else false(2)."
+    ::= { orionMrinfoEntry 5 }
+    
+orionMrinfoDown  OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "If this interface is down then the value of this field
+         will be true(1), else false(2)."
+    ::= { orionMrinfoEntry 6 }
+
+orionMrinfoLeaf  OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "If locoal switch  is leaf switch  then the value of this field
+         will be true(1), else false(2)."
+    ::= { orionMrinfoEntry 7 }
+    
+--
+--multicast vlan id Table
+--
+orionMultVidTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionMultVidEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table containing multicast routing
+         vlan id for interface."
+    ::= { orionMultMIBObjects 6 }
+
+orionMultVidEntry OBJECT-TYPE
+    SYNTAX     OrionMultVidEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) of orionMultVidTable."
+    INDEX      { orionMultInterfaceIfIndex }
+    ::= { orionMultVidTable 1 }
+
+OrionMultVidEntry ::= SEQUENCE {
+    orionMultInterfaceIfIndex        IfIndex,  
+    orionMultVlan                    VlanId                
+    }    
+ 
+orionMultInterfaceIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionMultVidEntry 1 } 
+
+orionMultVlan  OBJECT-TYPE
+    SYNTAX     VlanId    
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The value indicate the VID of the vlan which that this port 
+         belong to. This field is effective for only trunk port.The 
+         default value indicate the VID of the native vlan of that 
+         this port."
+    ::= { orionMultVidEntry 2 }
+
+-- units of conformance
+
+orionMultMIBConformance OBJECT IDENTIFIER ::= { orionMultMIB 2 }
+orionMultMIBCompliances OBJECT IDENTIFIER ::= { orionMultMIBConformance 1 }
+orionMultMIBGroups      OBJECT IDENTIFIER ::= { orionMultMIBConformance 2 }
+
+-- compliance statements
+orionMultMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+         the Orion MULTICAST MIB"
+    MODULE  -- this module
+    MANDATORY-GROUPS {
+        orionIpMRouteInterfaceMIBGroup,    
+        orionIpRpfMIBGroup,
+        orionMPingMIBGroup,
+        orionIpMRouteMIBGroup,
+        orionMrinfoMIBGroup,
+        orionMultVidMIBGroup
+        }
+    ::= { orionMultMIBCompliances 1 }
+
+-- conformance information
+
+orionIpMRouteInterfaceMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionIpMRouteInterfaceIfIndex,
+    orionIpMRouteInterfaceTtl,
+    orionIpMRouteInterfaceProtocol,
+    orionIpMRouteInterfaceRateLimit,
+    orionIpMRouteInterfaceInMcastOctets,
+    orionIpMRouteInterfaceOutMcastOctets,
+    orionIpMRouteInterfaceHCInMcastOctets,
+    orionIpMRouteInterfaceHCOutMcastOctets,
+    orionIpMRouteBoundaryAclName
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of IP multicast route interface managment."
+    ::= { orionMultMIBGroups 1 }
+
+orionIpRpfMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionIpRpfSourceAddress,
+    orionIpRpfInterface,
+    orionIpRpfNeighborAddress,
+    orionIpRpfRouteAddress,
+    orionIpRpfRouteMask,
+    orionIpRpfType
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of IP RPF managment."
+    ::= { orionMultMIBGroups 2 }
+
+orionMPingMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionMPingIndex,
+--    orionMPingGroupAddress,
+--    orionMPingGroupMember,
+    orionMPingResponseTime,
+    orionMPingDataLength,
+    orionMPingTimeOuts,       
+    orionMPingCompleted,
+    orionMPingEntryStauts    
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of multicast ping managment."
+    ::= { orionMultMIBGroups 3 }
+
+orionIpMRouteMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionIpMRouteGroup,
+--    orionIpMRouteSource,
+--    orionIpMRouteSourceMask,
+    orionIpMRouteRP,
+    orionIpMRoutePruneFlag,
+    orionIpMRouteSparseFlag,
+    orionIpMRouteConnectedFlag,
+    orionIpMRouteLocalFlag,
+    orionIpMRouteRegisterFlag,
+    orionIpMRouteRpFlag,
+    orionIpMRouteSptFlag,
+    orionIpMRouteInLimit,
+    orionIpMRouteLifeAvg,
+    orionIpMrouteGroupPktsCount,
+    orionIpMrouteSouceCount,
+    orionIpMrouteRpPkts,
+    orionIpMrouteRpPktsPerSec,
+    orionIpMrouteRpAvgPktsSize,
+    orionIpMrouteRpKilobitsPerSec,
+    orionIpMrouteSoucePkts,
+    orionIpMrouteSoucePktsPerSec,
+    orionIpMrouteSouceAvgPktsSize,
+    orionIpMrouteSouceKilobitsPerSec
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of IP multicast route managment."
+    ::= { orionMultMIBGroups 4 }
+
+orionMrinfoMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionMrinfoIfAddress,
+    orionMrinfoNeighbor,
+    orionMrinfoTtlThreshold,
+    orionMrinfoMetricOffset,
+    orionMrinfoQuerier,
+    orionMrinfoDown,
+    orionMrinfoLeaf
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of multicast information"
+    ::= { orionMultMIBGroups 5 } 
+
+orionMultVidMIBGroup OBJECT-GROUP
+    OBJECTS {
+--    orionMultInterfaceIfIndex,
+    orionMultVlan      
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of multicast vid information"
+    ::= { orionMultMIBGroups 6 }            
+END
+

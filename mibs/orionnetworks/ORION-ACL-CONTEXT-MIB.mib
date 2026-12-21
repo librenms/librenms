@@ -1,0 +1,898 @@
+-- *****************************************************************
+-- ORION-ACL-CONTEXT-MIB.mib:  Orion Acl MIB file for multiple context
+--
+--
+-- December 2009, rendh
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-ACL-CONTEXT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Integer32,
+        Unsigned32,
+        IpAddress
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        RowStatus,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex,
+        ConfigStatus
+                FROM ORION-TC        
+        orionMgmt
+                FROM ORION-SMI;
+
+orionAclVCMIB MODULE-IDENTITY
+        LAST-UPDATED "200912060000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion acl mibs for multiple context."
+        REVISION      "200912060000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 66}
+
+--ACLNO ::= TEXTUAL-CONVENTION
+--    STATUS current
+--    DESCRIPTION
+--        " Serial number of Access control list entry, Access control list entry of 
+--          bigger ACL number will have  higher implement priority. One ACL number 
+--          corresponding to only one entry."
+--    SYNTAX      INTEGER
+
+-- Access control list
+orionAclVCMIBObjects OBJECT IDENTIFIER ::= { orionAclVCMIB 1 }
+
+
+orionAclVCTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionAclVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of acl request entries."
+        ::= { orionAclVCMIBObjects 1 }
+    
+orionAclVCEntry OBJECT-TYPE
+        SYNTAX OrionAclVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains acl name and mode."  
+        INDEX { orionAclContextNameVC,  orionAclNameVC }
+        ::= { orionAclVCTable 1 }
+        
+OrionAclVCEntry ::= 
+        SEQUENCE {
+                orionAclContextNameVC   DisplayString,
+                orionAclNameVC          DisplayString,
+                orionAclModeVC          INTEGER,
+                orionAclEntryStatusVC   ConfigStatus
+        } 
+
+orionAclContextNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionAclVCEntry  1 }        
+           
+orionAclNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Access list name of this entry.This value is unique for every entry
+            When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionAclVCEntry  2 }
+                
+orionAclModeVC OBJECT-TYPE
+        SYNTAX INTEGER{
+               acl-ip-standard(1),   
+               acl-ip-extended(2),   
+               acl-mac-extended(3),  
+               acl-expert(4), 
+               acl-ipv6-extended(5)
+            }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+               " Config mode of this ACL"
+        ::= { orionAclVCEntry 3 }    
+
+orionAclEntryStatusVC OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set its value to invalid will delete this entry.
+            set its value to valid has no effect."
+        ::= { orionAclVCEntry 4 }
+
+-- if table ******************************************
+    
+
+        
+
+orionAclIfVCTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionAclIfVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of ACL interface objects."
+        ::= { orionAclVCMIBObjects 2 }
+    
+orionAclIfVCEntry OBJECT-TYPE
+        SYNTAX OrionAclIfVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry ACL interface information."
+        INDEX { orionAclIfContextNameVC, orionAclIfIndexVC }
+        ::= { orionAclIfVCTable 1 }
+        
+        
+
+OrionAclIfVCEntry ::=
+        SEQUENCE {
+            orionAclIfContextNameVC      DisplayString,
+            orionAclIfIndexVC            IfIndex,
+            orionAclIfMaxEntryNumVC      Integer32,
+            orionAclIfCurruntEntryNumVC  Integer32,
+            orionIfInAclNameVC           DisplayString,
+            orionIfOutAclNameVC          DisplayString
+        }
+
+orionAclIfContextNameVC   OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionAclIfVCEntry 1 }   
+    
+
+orionAclIfIndexVC OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionAclIfVCEntry 2 }
+
+orionAclIfMaxEntryNumVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "Max num of ACL entry(ACE) in a interface."
+        ::= { orionAclIfVCEntry 3 }
+
+orionAclIfCurruntEntryNumVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "Currunt valid num of ACL entry(ACE) in a interface."
+        ::= { orionAclIfVCEntry 4 }
+        
+orionIfInAclNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Access list name of ACL of this interface match for input. 
+            It indicate that this interface doesn't match any ACL for input 
+            if this string is null"
+        ::= { orionAclIfVCEntry  5 }        
+        
+orionIfOutAclNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (0..32))
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Access list name of ACL of this interface match for output. 
+            It indicate that this interface doesn't match any ACL for output 
+            if this string is null
+            
+            This relation function apply only L3 interface."
+        ::= { orionAclIfVCEntry  6 }
+        
+        
+-- AceExt************************************************
+
+orionAceExtVCTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionAceExtVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of ACE request entries."
+        ::= { orionAclVCMIBObjects 3 }
+  
+orionAceExtVCEntry OBJECT-TYPE
+        SYNTAX OrionAceExtVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains ace parameters and results.
+                
+                A management station wishing to create an entry should
+                first generate a pseudo-random serial number to be used
+                as the index to a ace entry of a acl.  The station should
+                then create the associated entry.
+                
+                We must set all specifies valid values for the 
+                non-defaulted configuration objects, certainly, it should
+                also modify  the default values for the other configuration 
+                objects if the defaults are not appropriate.
+                                       
+                Once the appropriate instance of all the configuration
+                objects have been created or set,the row status should be set
+                to active to initiate the request."  
+        INDEX {  orionAceExtContextNameVC, orionAceExtAclNameVC,orionAceExtIndexVC }
+        ::= { orionAceExtVCTable 1 }
+        
+OrionAceExtVCEntry ::= 
+        SEQUENCE {
+                orionAceExtContextNameVC DisplayString,
+                orionAceExtAclNameVC DisplayString,
+                orionAceExtIndexVC Integer32,
+                orionAceExtIfAnyVIDVC TruthValue,
+                orionAceExtVIDVC Unsigned32,
+                orionAceExtIfAnySourceIpVC TruthValue,
+                orionAceExtSourceIpVC IpAddress,
+                orionAceExtIfAnySourceWildCardVC TruthValue,
+                orionAceExtSourceWildCardVC IpAddress,
+                orionAceExtIfAnySourceMacAddrVC TruthValue,
+                orionAceExtSourceMacAddrVC MacAddress,
+                orionAceExtIfAnyDestIpVC TruthValue,
+                orionAceExtDestIpVC IpAddress,
+                orionAceExtIfAnyDestWildCardVC TruthValue,
+                orionAceExtDestIpWildCardVC IpAddress,
+                orionAceExtIfAnyDestMacAddrVC TruthValue,
+                orionAceExtDestMacAddrVC MacAddress,
+                orionAceExtIfAnyEtherLikeTypeVC TruthValue,
+                orionAceExtEtherLikeTypeVC Integer32,
+                orionAceExtIfAnyIpProtocolFieldVC TruthValue,
+                orionAceExtIpProtocolFieldVC Integer32,
+                orionAceExtSourceProtocolPortVC Integer32,
+                orionAceExtDestProtocolPortVC Integer32,
+                orionAceExtIfAnyProtocolTypeVC TruthValue,
+                orionAceExtProtocolTypeVC Integer32,
+                orionAceExtFlowActionVC INTEGER,
+                orionAceExtEntryStautsVC RowStatus,
+                orionAceExtTimeRangeNameVC DisplayString,
+                orionAceExtSourcePortOpVC INTEGER,
+                orionAceExtSourceProtocolPortRangeVC Integer32,
+                orionAceExtDestPortOpVC INTEGER,
+                orionAceExtDestProtocolPortRangeVC Integer32,
+                orionAceExtIfAnyCosVC TruthValue,
+                orionAceExtCosVC Integer32,
+                orionAceExtIfAnyIpPrecVC TruthValue,
+                orionAceExtIpPrecVC Integer32,
+                orionAceExtIfAnyDscpVC TruthValue,
+                orionAceExtDscpVC Integer32,
+                orionAceExtIfAnySourceMacAddrWildCardVC TruthValue,
+                orionAceExtSourceMacAddrWildCardVC MacAddress,
+                orionAceExtIfAnyDestMacAddrWildCardVC TruthValue,
+                orionAceExtDestMacAddrWildCardVC MacAddress,
+                orionAceExtIfAnyTcpFlagVC TruthValue,
+                orionAceExtTcpFlagVC Integer32,
+                orionAceExtIfAnySourceIp6VC TruthValue,
+                orionAceExtSourceIp6VC OCTET STRING,
+                orionAceExtIfAnySourceIp6WildCardVC TruthValue,
+                orionAceExtSourceIp6WildCardVC OCTET STRING,
+                orionAceExtIfAnyDestIp6VC TruthValue,
+                orionAceExtDestIp6VC OCTET STRING,
+                orionAceExtIfAnyDestIp6WildCardVC TruthValue,
+                orionAceExtDestIp6WildCardVC OCTET STRING
+        }
+        
+orionAceExtContextNameVC   OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionAceExtVCEntry  1 }      
+
+orionAceExtAclNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Access list name of this ace belong to.
+            When this string be used as an index,Value of a sub-identifier equal 
+            ASCII value of corresponding character(first sub-identifier corresponds
+            first character of string). The number of sub-identifiers of this string
+            must be 32,If length of string is less than 32 the sub-identifier(0x0) 
+            will be filled in tail."
+        ::= { orionAceExtVCEntry  2 }
+
+orionAceExtIndexVC OBJECT-TYPE
+        SYNTAX Integer32(1..2147483647)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+               "Object which specifies a unique entry in the
+                orionAclTable.  A management station wishing
+                to initiate a acl operation should use a
+                pseudo-random value for this object when creating
+                or modifying an instance of a orionAclEntry.
+                The RowStatus semantics of the orionAclEntryStatus
+                object will prevent access conflicts."
+        ::= { orionAceExtVCEntry 3 }
+   
+orionAceExtIfAnyVIDVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "VID of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 4 }
+   
+orionAceExtVIDVC OBJECT-TYPE
+        SYNTAX Unsigned32(0..4094)
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "VID of Ace flow definition."
+        ::= { orionAceExtVCEntry 5 }
+    
+orionAceExtIfAnySourceIpVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ip of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 6 }
+            
+orionAceExtSourceIpVC OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece ip address of Ace flow definition."
+        ::= { orionAceExtVCEntry 7 }
+
+orionAceExtIfAnySourceWildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ip wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 8 }
+                
+orionAceExtSourceWildCardVC OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece ip wild card(in reverse ip address mask)of Ace flow definition."
+        ::= { orionAceExtVCEntry 9 }        
+
+orionAceExtIfAnySourceMacAddrVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source mac address of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 10 }
+                
+orionAceExtSourceMacAddrVC OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece Mac address of Ace flow definition."
+        ::= { orionAceExtVCEntry 11 }                
+ 
+orionAceExtIfAnyDestIpVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Destination Ip wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 12 }
+         
+orionAceExtDestIpVC OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Destination ip address of Ace flow definition."
+        ::= { orionAceExtVCEntry 13 }
+
+orionAceExtIfAnyDestWildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ip wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 14 }
+                
+orionAceExtDestIpWildCardVC OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Destination ip wild card(in reverse ip address mask) of Ace flow definition."
+        ::= { orionAceExtVCEntry 15 }        
+
+orionAceExtIfAnyDestMacAddrVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ip wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 16 }
+                
+orionAceExtDestMacAddrVC OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Destination Mac address of Ace flow definition."
+        ::= { orionAceExtVCEntry 17 }
+
+orionAceExtIfAnyEtherLikeTypeVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Ether Like Type in MAC packet will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 18 }
+            
+orionAceExtEtherLikeTypeVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Ether Like Type in MAC packet of Ace flow definition. "
+        ::= { orionAceExtVCEntry 19 }
+
+orionAceExtIfAnyIpProtocolFieldVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ip wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 20 }
+            
+orionAceExtIpProtocolFieldVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The value of protocol field in IP packet of Ace flow definition."
+        ::= { orionAceExtVCEntry 21 }
+      
+orionAceExtSourceProtocolPortVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The value of source protocol port in IP packet of Ace flow definition. It is 
+             significative only to those protocol which support this field."
+        ::= { orionAceExtVCEntry 22 }
+
+orionAceExtDestProtocolPortVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The value of destination protocol port in IP packet of Ace flow definition. It is 
+             significative only to those protocol which support this field(tcp,udp)."
+        ::= { orionAceExtVCEntry 23 }        
+
+orionAceExtIfAnyProtocolTypeVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The value of protocol type field in IP packet will not be checked if this 
+            value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 24 }
+            
+orionAceExtProtocolTypeVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The value of protocol type field in IP packet of Ace flow definition. It is 
+             significative only to those protocol which support this field(icmp,igmp)."
+        ::= { orionAceExtVCEntry 25 }            
+                
+orionAceExtFlowActionVC OBJECT-TYPE
+        SYNTAX INTEGER{
+               permit(1),
+               deny(2) 
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Permit indicate that the kind of  flow which entry define will be allow to access ,
+             deny indicate that the kind of flow which entry define will be refuse to access"
+        ::= { orionAceExtVCEntry 26 }
+    
+orionAceExtEntryStautsVC OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status for this list."
+        ::= { orionAceExtVCEntry 27 }
+
+orionAceExtTimeRangeNameVC OBJECT-TYPE
+    SYNTAX      DisplayString(SIZE (0..32))
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "Name of time-range of this ACE match. It indicate that 
+         this ACE doesn't match any time-range if this string is null"
+    ::= { orionAceExtVCEntry 28 }
+
+orionAceExtSourcePortOpVC OBJECT-TYPE
+        SYNTAX   INTEGER {
+               noOperator(1), 
+               lt(2), 
+               gt(3),
+               eq(4), 
+               neq(5), 
+               range(6) 
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "noOperator(1), which is the default value, means that no
+             comparison is to be made with the Source TCP/UDP port
+             number.
+             lt(2) means less than.
+             gt(3) means greater than.
+             eq(4) means equal. 
+             neq(5) means not equal." 
+        ::= { orionAceExtVCEntry 29 }
+
+orionAceExtSourceProtocolPortRangeVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The ending value of source protocol port in IP packet of Ace flow definition. It is 
+             significative only to those protocol which support this field. The orionAceExtSourcePortOp
+             must set to range(6)."
+        ::= { orionAceExtVCEntry 30 }
+
+orionAceExtDestPortOpVC OBJECT-TYPE
+        SYNTAX   INTEGER {
+               noOperator(1), 
+               lt(2), 
+               gt(3),
+               eq(4), 
+               neq(5), 
+               range(6) 
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "noOperator(1), which is the default value, means that no
+             comparison is to be made with the Dest TCP/UDP port
+             number.
+             lt(2) means less than.
+             gt(3) means greater than.
+             eq(4) means equal. 
+             neq(5) means not equal." 
+        ::= { orionAceExtVCEntry 31 }
+
+orionAceExtDestProtocolPortRangeVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "The ending value of dest protocol port in IP packet of Ace flow definition. It is 
+             significative only to those protocol which support this field. The orionAceExtSourcePortOp
+             must set to range(6)."
+        ::= { orionAceExtVCEntry 32 }
+
+orionAceExtIfAnyCosVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Cos will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 33 }
+   
+orionAceExtCosVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Cos of Ace flow definition."
+        ::= { orionAceExtVCEntry 34 }
+
+orionAceExtIfAnyIpPrecVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Ip precedence will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 35 }
+   
+orionAceExtIpPrecVC OBJECT-TYPE
+        SYNTAX Integer32 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Ip precedence of Ace flow definition."
+        ::= { orionAceExtVCEntry 36 }
+
+orionAceExtIfAnyDscpVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dscp will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 37 }
+   
+orionAceExtDscpVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dscp of Ace flow definition."
+        ::= { orionAceExtVCEntry 38 }
+
+orionAceExtIfAnyTcpFlagVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Tcp flag will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 39 }
+   
+orionAceExtTcpFlagVC OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Tcp flag of Ace flow definition."
+        ::= { orionAceExtVCEntry 40 }
+        
+orionAceExtIfAnySourceMacAddrWildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source mac address wildcard of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 41 }
+                
+orionAceExtSourceMacAddrWildCardVC OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece Mac address wildcard of Ace flow definition."
+        ::= { orionAceExtVCEntry 42 }                
+
+orionAceExtIfAnyDestMacAddrWildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest mac address wildcard of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 43 }
+                
+orionAceExtDestMacAddrWildCardVC OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest Mac address wildcard of Ace flow definition."
+        ::= { orionAceExtVCEntry 44 }                
+
+orionAceExtIfAnySourceIp6VC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ipv6 address of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 45 }
+            
+orionAceExtSourceIp6VC OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (16))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece ipv6 address of Ace flow definition."
+        ::= { orionAceExtVCEntry 46 }
+
+orionAceExtIfAnySourceIp6WildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Source Ipv6 address wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 47 }
+                
+orionAceExtSourceIp6WildCardVC OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (16))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Sourece ipv6 address wild card(in reverse ip address mask)of Ace flow definition."
+        ::= { orionAceExtVCEntry 48 }        
+
+orionAceExtIfAnyDestIp6VC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest Ipv6 address of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 49 }
+            
+orionAceExtDestIp6VC OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (16))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest ipv6 address of Ace flow definition."
+        ::= { orionAceExtVCEntry 50 }
+
+orionAceExtIfAnyDestIp6WildCardVC OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest Ipv6 address wild card of class will not be checked if this value is true."
+        DEFVAL{ true }
+        ::= { orionAceExtVCEntry 51 }
+                
+orionAceExtDestIp6WildCardVC OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (16))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Dest ipv6 address wild card(in reverse ip address mask)of Ace flow definition."
+        ::= { orionAceExtVCEntry 52 }        
+
+
+
+-- conformance information
+
+orionAclVCMIBConformance OBJECT IDENTIFIER ::= { orionAclVCMIB 2 }
+orionAclVCMIBCompliances OBJECT IDENTIFIER ::= { orionAclVCMIBConformance 1 }
+orionAclVCMIBGroups      OBJECT IDENTIFIER ::= { orionAclVCMIBConformance 2 }
+
+
+-- compliance statements
+
+orionAclVCMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Acl MIB for multiple context"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionAclVCMIBGroup }
+        ::= { orionAclVCMIBCompliances 1 }
+        
+        
+-- units of conformance
+
+orionAclVCMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionAclContextNameVC,
+                orionAclNameVC,
+                orionAclModeVC,
+                orionAclEntryStatusVC,
+                
+                orionAceExtContextNameVC,
+                orionAceExtAclNameVC,
+                orionAceExtIndexVC,
+                orionAceExtIfAnyVIDVC,
+                orionAceExtVIDVC,
+                orionAceExtIfAnySourceIpVC,
+                orionAceExtSourceIpVC,
+                orionAceExtIfAnySourceWildCardVC,
+                orionAceExtSourceWildCardVC,
+                orionAceExtIfAnySourceMacAddrVC,
+                orionAceExtSourceMacAddrVC,
+                orionAceExtIfAnyDestIpVC,
+                orionAceExtDestIpVC,
+                orionAceExtIfAnyDestWildCardVC,
+                orionAceExtDestIpWildCardVC,
+                orionAceExtIfAnyDestMacAddrVC,
+                orionAceExtDestMacAddrVC,
+                orionAceExtIfAnyEtherLikeTypeVC,
+                orionAceExtEtherLikeTypeVC,
+                orionAceExtIfAnyIpProtocolFieldVC,
+                orionAceExtIpProtocolFieldVC,
+                orionAceExtSourceProtocolPortVC,
+                orionAceExtDestProtocolPortVC,
+                orionAceExtProtocolTypeVC,
+                orionAceExtProtocolTypeVC,
+                orionAceExtFlowActionVC,
+                orionAceExtEntryStautsVC,
+                orionAceExtTimeRangeNameVC,
+                orionAceExtSourcePortOpVC,
+                orionAceExtSourceProtocolPortRangeVC,
+                --orionAceExtIfAnySourceProtocolPortVC,
+                orionAceExtDestPortOpVC,
+                orionAceExtDestProtocolPortRangeVC,
+                --orionAceExtIfAnyDestProtocolPortVC,
+                orionAceExtIfAnyCosVC,
+                orionAceExtCosVC,
+                orionAceExtIfAnyIpPrecVC,
+                orionAceExtIpPrecVC,
+                orionAceExtIfAnyDscpVC,
+                orionAceExtDscpVC,
+                orionAceExtIfAnyTcpFlagVC,
+                orionAceExtTcpFlagVC,
+                orionAceExtIfAnySourceMacAddrWildCardVC,
+                orionAceExtSourceMacAddrWildCardVC,
+                orionAceExtIfAnyDestMacAddrWildCardVC,
+                orionAceExtDestMacAddrWildCardVC,
+                orionAceExtIfAnySourceIp6VC,
+                orionAceExtSourceIp6VC,
+                orionAceExtIfAnySourceIp6WildCardVC,
+                orionAceExtSourceIp6WildCardVC,
+                orionAceExtIfAnyDestIp6VC,
+                orionAceExtDestIp6VC,
+                orionAceExtIfAnyDestIp6WildCardVC,
+                orionAceExtDestIp6WildCardVC,
+                
+                orionAclIfContextNameVC,
+                orionAclIfIndexVC,
+                orionAclIfMaxEntryNumVC,
+                orionAclIfCurruntEntryNumVC,
+                orionIfInAclNameVC,
+                orionIfOutAclNameVC
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing acl (echo) ability to a
+                Orion agent."
+        ::= { orionAclVCMIBGroups 1 }        
+
+
+--
+        
+END

@@ -1,0 +1,1089 @@
+-- *****************************************************************
+-- ORION-CLUSTER-MIB.mib:  Orion CLUSTER MIB file
+--
+-- july 2012
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- *****************************************************************
+
+ORION-CLUSTER-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    NOTIFICATION-TYPE,
+    Unsigned32
+        FROM SNMPv2-SMI
+    MacAddress,
+    TimeStamp,
+    DisplayString,
+    RowStatus
+        FROM SNMPv2-TC
+    IpAddress
+        FROM SNMPv2-SMI
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+        FROM SNMPv2-CONF
+    EnabledStatus
+        FROM P-BRIDGE-MIB
+    orionMgmt
+        FROM ORION-SMI;
+
+orionClusterMIB MODULE-IDENTITY
+    LAST-UPDATED "201207010000Z"
+    ORGANIZATION "NAG LLC"
+    CONTACT-INFO
+            "
+            Tel: +7 (343) 379-98-38
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "The MIB module for the management of a group of
+            devices called a 'cluster'.  A cluster comprises:
+
+            1. A manager device, which is a device that can provide
+               a single point of management (including SNMP, Web
+               Console and CLI/Telnet Console) for the devices
+               in the cluster;
+
+            2. Zero or more expansion devicees, or called the
+               cluster members throughout the context of this MIB,
+               which are devices that can be managed via a manager
+               device.  The manager device is also considered as a
+               cluster member.  Thus it has an entry in the MIB tables
+               defined below for cluster members.
+
+            Only the manager device IP address, passwords, and SNMP
+            community strings need to be configured in order to
+            provide management access to members of the cluster.
+
+            The Entity MIB is not cross-referenced from this MIB.
+
+            To determine if a particular device can be a manager device
+            or a member device please refer to the device's
+            user's guide."
+    REVISION  "201207010000Z"
+    DESCRIPTION
+            "Initial version of this mib."
+    ::= { orionMgmt 31 }
+
+orionClusterMIBObjects OBJECT IDENTIFIER ::= { orionClusterMIB 1 }
+
+-- MIB contains 7 groups
+
+orionClusterName OBJECT-TYPE
+    SYNTAX        DisplayString (SIZE (0..31))
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "The name of the cluster.  Cluster command switch
+             functionality is only enabled if this object is
+             a string. a NULL string will create the cluster named 'cluster',
+             This object and orionClusterStatus in this MIB are
+             the only objects that will be instantiated if the
+             command switch functionality is not enabled.         
+             This object in candidate switch is read-write, 
+             and in candidate switch will return null
+             string when retrive. But in member switch this object is
+             read-only ."
+    DEFVAL        { "" }
+    ::= { orionClusterMIBObjects 1 }
+
+orionClusterStatus OBJECT-TYPE
+    SYNTAX    EnabledStatus
+    MAX-ACCESS    read-write
+    STATUS      current
+    DESCRIPTION
+            "if the role of device is manage device, the value set disable
+             the manage device will delete the cluster,this command 
+            can only be used on manage device delete cluster."
+    DEFVAL { 1 }
+   ::= { orionClusterMIBObjects 2 }
+   
+orionClusterCmdMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The management MAC address of the manager device of the
+             cluster, ie. the CPU MAC address.
+             This object is not-accessible for candidate device."
+    ::= { orionClusterMIBObjects 3 }
+
+orionClusterCmdName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The name of the manager device of the cluster.
+            This object is not-accessible for candidate device."
+    ::= { orionClusterMIBObjects 4 }
+
+orionClusterVlan OBJECT-TYPE
+    SYNTAX      INTEGER(0..4094)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "For the vlan created by a cluster. After this value is altered, 
+            the previous cluster will be deleted and a new cluster will be created 
+            according to the newly value of vlan, when the value is set 0 ,the vlan
+            will be get a idle vlan between 2049 and 3000"
+    ::= { orionClusterMIBObjects 5}
+
+orionClusterHopsLimit OBJECT-TYPE
+    SYNTAX        INTEGER(1..16)
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "The hop counts between the farthest device and the manage device 
+            in the topology discovery, namely, the scope of topology discovery. 
+            Devices within this scope can be discovered by the manage device."
+    DEFVAL        { 5}
+    ::= { orionClusterMIBObjects 6}
+
+orionClusterTimerTopo OBJECT-TYPE
+    SYNTAX        INTEGER(10..300)
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Set the timer time for cluster topology collect. This value ranges 
+            from 10 to 300 (60 by default), and the unit is second."
+    DEFVAL        { 60}
+    ::= { orionClusterMIBObjects 7}
+
+orionClusterTimerHello OBJECT-TYPE
+    SYNTAX        INTEGER(10..300)
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Set handshaking time administrator device and member device,This value ranges 
+            from 10 to 300 (30 by default), and the unit is second."
+    DEFVAL        { 30}
+    ::= { orionClusterMIBObjects 8 }
+
+orionClusterTimerHold OBJECT-TYPE
+    SYNTAX        INTEGER(10..300)
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Set holdtime of administrator device in the cluster,This value ranges 
+            from 10 to 300 (90 by default), and the unit is second."
+    DEFVAL        { 90}
+    ::= { orionClusterMIBObjects 9}
+
+orionClusterTftpServer OBJECT-TYPE
+    SYNTAX        IpAddress
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Set the shared TFTP server of the cluster. When the public network IP addresses
+            are not set on member devices, use the TFTP agent service of the management device
+            to upload or download files from the designated TFTP server."
+    ::= { orionClusterMIBObjects 10 }
+
+orionClusterNumberOfMembers OBJECT-TYPE
+    SYNTAX        INTEGER(0..240)
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The number of cluster member devices,The manager device is considered as a cluster
+             member also. "
+    DEFVAL        { 0}
+    ::= { orionClusterMIBObjects 11 }
+
+
+orionClusterMaxNumberOfMembers OBJECT-TYPE
+    SYNTAX        INTEGER(0..240)
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The maximum number of cluster member devices allowed in the
+             cluster.  The manager device is considered as a cluster
+             member also. "
+    DEFVAL        { 0}
+    ::= { orionClusterMIBObjects 12 }
+
+orionClusterDevMaxCapicity OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The maximum number of cluster dev allowed in the
+             cluster. the max number of cluster members is 512"
+    DEFVAL        { 0}
+    ::= { orionClusterMIBObjects 13 }
+
+orionClusterAutoAdd OBJECT-TYPE
+    SYNTAX        INTEGER {
+                            disable-with-def(0),
+                            enable(1),
+                            disabled-with-static(2),
+                            disabled-with-del(3)
+                          }
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Description the add Members method of Cluster.Set the value 1 to enable auto-add functionality.
+            Set the value 0 or 3 to delete all auto-add Members by Cluster.
+            The value 2 indicates that Cluster will change all Members to static."
+    DEFVAL   { 1 }
+    ::= { orionClusterMIBObjects 14}
+
+orionClusterExplore OBJECT-TYPE
+    SYNTAX       EnabledStatus
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Collect topology information manually. This command improves 
+            the convergence of the cluster topology. And this command 
+            can only be used on manage device."
+    DEFVAL { 2 }
+    ::= { orionClusterMIBObjects 15 }
+  
+orionClusterSpecifyAdmin       OBJECT IDENTIFIER ::= { orionClusterMIBObjects 16}
+
+orionClusterSpecifyAdminAddress OBJECT-TYPE
+    SYNTAX       MacAddress
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Specify the mac address of the cluster that the manage device ,
+            And this command can only be used on member devices of the cluster 
+            or the candidate devices of the cluster."
+    ::= { orionClusterSpecifyAdmin 1 }
+
+orionClusterSpecifyAdminName OBJECT-TYPE
+    SYNTAX       DisplayString (SIZE (0..31))
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+            "Specify the name of the manage device of the cluster,
+            And this command can only be used on member devices of the cluster 
+            or the candidate devices of the cluster."
+    ::= { orionClusterSpecifyAdmin 2 }
+
+-- The Cluster device info
+orionClusterDeviceInfo                          OBJECT IDENTIFIER ::= { orionClusterMIBObjects 17}
+
+orionClusterDeviceEnable OBJECT-TYPE
+    SYNTAX    EnabledStatus
+    MAX-ACCESS    read-write
+    STATUS      current
+    DESCRIPTION
+            "Wether the device can be added to a cluster, if this device
+            is already in a cluster, will be delete from cluster(if in the
+            cluster) and will never be added to any cluster."
+    DEFVAL { 1 }
+   ::= { orionClusterDeviceInfo 1 }
+
+orionClusterDeviceRole OBJECT-TYPE
+    SYNTAX       INTEGER {
+                           candidateDevice(1),
+                           managerDevice(2),
+                           memberDevice(3)
+                          }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The role of the device.  A device can become a member
+             device only when it is added to the cluster at the manager
+             device.  For devices that do not belong to any cluster,
+             the orionStatusClusterMode is set to 'candidateDevice'."
+     DEFVAL { 1 }
+    ::= { orionClusterDeviceInfo 2 }
+
+orionClusterDeviceIP OBJECT-TYPE
+    SYNTAX       IpAddress
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "The ip address of the device that specified by the manage device of the cluster"
+    ::= { orionClusterDeviceInfo 3 }
+
+orionClusterDeviceSn OBJECT-TYPE
+    SYNTAX       INTEGER(1..240)
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+            "the uniquely identifies of the device of the cluster."
+    ::= { orionClusterDeviceInfo 4 }
+    
+    
+    -- The Cluster Ip Pool table   
+orionClusterIpPoolTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterIpPoolEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "The table is used config the cluster ip address pool."
+    ::= { orionClusterMIBObjects 18 } 
+    
+orionClusterIpPoolEntry OBJECT-TYPE
+    SYNTAX      OrionClusterIpPoolEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "Entry items"
+    INDEX { orionClusterIpPool, orionClusterIpMask }
+    ::= { orionClusterIpPoolTable 1 } 
+    
+OrionClusterIpPoolEntry ::=
+      SEQUENCE {
+               orionClusterIpPool                   IpAddress,
+               orionClusterIpMask                     IpAddress,
+               orionClusterIpPoolRowStatus         RowStatus
+      } 
+      
+orionClusterIpPool OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "As the management ip-pool configured by Cluster is altered, the cluster will be deleted. 
+             A new cluster will be created according to the newly ip-pool. the management ip-pool must be private address of enterprises£¨10.0.0.0-10.255.255.255£»172.16.0.0-172.37.255.255£»192.168.0.0-192.168.255.255£©"
+    ::= { orionClusterIpPoolEntry 1 }  
+    
+orionClusterIpMask OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "For the IP address mask created by a cluster. After this value is altered, 
+            the previous cluster will be deleted and a new cluster will be created 
+            according to the newly created cluster IP mask."
+    ::= { orionClusterIpPoolEntry 2 } 
+    
+orionClusterIpPoolRowStatus OBJECT-TYPE
+    SYNTAX      RowStatus
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "The row status of this table."
+    ::= { orionClusterIpPoolEntry 3 } 
+
+--   The Cluster Member Add Table
+
+orionClusterMemberAddTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterMemberAddEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "The table of manage the member device of the cluster or assign uniquely identifies
+            of the clsuter to any device"
+    ::= { orionClusterMIBObjects 19 }
+
+orionClusterMemberAddEntry OBJECT-TYPE
+    SYNTAX      OrionClusterMemberAddEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            " The table of member add configuration identified by its 
+            mac address and the member id."
+    INDEX { orionClusterMemberAddSn }
+    ::= { orionClusterMemberAddTable 1 }
+
+OrionClusterMemberAddEntry ::=
+      SEQUENCE {
+                orionClusterMemberAddSn                     INTEGER,
+                orionClusterMemberAddMacAddress               MacAddress,              
+                orionClusterMemberAddRowStatus              RowStatus
+      }
+
+orionClusterMemberAddSn OBJECT-TYPE
+    SYNTAX      INTEGER(0..240)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "An arbitrary value which uniquely identifies the
+             cluster member device number. when the value set 0,
+             the value of number will be specify a idle number beween 2 and 240,
+             when the value set 1,the value is invalid."
+    ::= { orionClusterMemberAddEntry 1 }
+orionClusterMemberAddMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the member device."
+    ::= { orionClusterMemberAddEntry 2 }
+
+orionClusterMemberAddRowStatus OBJECT-TYPE
+    SYNTAX      RowStatus
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "The row status of this table."
+    ::= { orionClusterMemberAddEntry 3 }
+
+--    The Cluster Member Table
+
+orionClusterMemberTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterMemberEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "This table contains one row per cluster member,
+            including the manager device."
+    ::= { orionClusterMIBObjects 20}
+
+orionClusterMemberEntry OBJECT-TYPE
+    SYNTAX      OrionClusterMemberEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "An entry containing cluster management information
+            applicable to a particular cluster member. If the
+            entry contain the manager device, this entry cannot
+            be modified."
+    INDEX { orionClusterMemberSn, orionClusterMemberUpMAC, orionClusterMemberLcIfx, orionClusterMemberUpIfx}
+    ::= { orionClusterMemberTable 1 }
+
+OrionClusterMemberEntry ::=
+      SEQUENCE {
+                orionClusterMemberSn                       Unsigned32,
+                orionClusterMemberUpMAC                    MacAddress,
+                orionClusterMemberLcIfx                    Unsigned32,
+                orionClusterMemberUpIfx                    Unsigned32,
+                orionClusterMemberLcPort                   DisplayString,
+                orionClusterMemberUpPort                   DisplayString,
+                orionClusterMemberMacAddress               MacAddress,
+                orionClusterMemberName                     DisplayString,
+                orionClusterMemberIp                       IpAddress,
+                orionClusterMemberHops                     Unsigned32,
+                orionClusterMemberState                    DisplayString,      
+                orionClusterMemberUpSn                     Unsigned32,              
+                orionClusterMemberLastTopoUpdateTime       Unsigned32,
+                orionClusterMemberLastUdpUpdateTime        Unsigned32,
+                orionClusterMemberNoRecvTopoRspCount       Unsigned32,
+                orionClusterMemberNoRecvUdpRspCount        Unsigned32,
+                orionClusterMemberReload                   EnabledStatus
+      }
+
+orionClusterMemberSn OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "An arbitrary value which uniquely identifies the
+             cluster member device number. It ranges from 0 to
+             orionStatusMaxNumberOfMembers - 1. incluing the manager
+             device."
+    ::= { orionClusterMemberEntry 1 }
+    
+orionClusterMemberUpMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The mac address of the uplink device of the cluster."
+    ::= { orionClusterMemberEntry 2 }
+    
+orionClusterMemberLcIfx OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The interface index of port of the member device of the cluster."
+    ::= { orionClusterMemberEntry 3 }
+    
+orionClusterMemberUpIfx OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The interface index of port of the uplink device of the cluster."
+    ::= { orionClusterMemberEntry 4 }
+    
+orionClusterMemberLcPort OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The port member of the member device of the cluster."
+    ::= { orionClusterMemberEntry 5 }
+
+orionClusterMemberUpPort OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The port member of the uplink device of the cluster."
+    ::= { orionClusterMemberEntry 6 }
+    
+orionClusterMemberMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The management MAC address of the member device."
+    ::= { orionClusterMemberEntry 7 }
+
+orionClusterMemberName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The name of the device."
+    ::= { orionClusterMemberEntry 8 }
+
+orionClusterMemberIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The private IP address of the member device of the cluster "
+    ::= { orionClusterMemberEntry 9 }
+
+orionClusterMemberHops OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The hop counts between the device and the management device 
+            in the topology discovery."
+    ::= { orionClusterMemberEntry 10 }
+
+orionClusterMemberState OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The status of cluster management connectivity between
+            the manage device and a cluster member. Cluster management
+            connectivity is determined by the exchange of cluster
+            management messages between the manage device and a
+            cluster member. A member that has failed to exchange
+            cluster management messages with the manage device is
+            deemed to be inactive. Otherwise, it is deemed to be active."
+    ::= { orionClusterMemberEntry 11 }
+
+orionClusterMemberUpSn OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The uniquely identifies of the uplink device of the member device,
+             if the uplink device of the member device is null,
+             the orionClusterMemberUpSn vlaue is 0."
+    ::= { orionClusterMemberEntry 12 }
+
+orionClusterMemberLastTopoUpdateTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The last time of the device for cluster topology collect."
+    ::= { orionClusterMemberEntry 13 }
+
+orionClusterMemberLastUdpUpdateTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The last update time of the member device of the cluster."
+    ::= { orionClusterMemberEntry 14 }
+
+orionClusterMemberNoRecvTopoRspCount OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The count that no receive the response of the topology collect of the member device."
+    ::= { orionClusterMemberEntry 15 }
+
+orionClusterMemberNoRecvUdpRspCount OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The count that no receive the response package of the hello time of the member device."
+    ::= { orionClusterMemberEntry 16 }
+    
+orionClusterMemberReload OBJECT-TYPE
+    SYNTAX      EnabledStatus
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "when the value is set enable,the member device will reboot."
+    ::= { orionClusterMemberEntry 17 }
+--      The Cluster Candidate Table
+
+orionClusterCandidateTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterCandidateEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "This table contains one row per cluster candidate,
+             A cluster candidate is a device that is currently
+             eligible to be added to the cluster of a manager
+             device.  A device is eligible if it satisfies the
+             following conditions:
+             1. It supports the cluster management protocol.
+
+
+             The entries in this table and the entries in
+             orionMemberTable are mutually exclusive at all
+             times.  That is, any device that is a cluster
+             member never shows up in the orionCandidateTable
+             or is never a candidate at the same time .  Also, any
+             candidate that shows up in orionCandidateTable should not
+             appear in orionMemberTable."
+    ::= { orionClusterMIBObjects 21 }
+
+orionClusterCandidateEntry       OBJECT-TYPE
+    SYNTAX      OrionClusterCandidateEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "An entry pertaining to a single candidate device."
+    INDEX { orionClusterCandidateMacAddress, orionClusterCandidateUpMAC, orionClusterCandidateLcIfx, orionClusterCandidateUpIfx}
+    ::= { orionClusterCandidateTable 1 }
+
+OrionClusterCandidateEntry ::= SEQUENCE {
+        orionClusterCandidateMacAddress            MacAddress,
+        orionClusterCandidateUpMAC                 MacAddress,
+        orionClusterCandidateLcIfx                 Unsigned32,
+        orionClusterCandidateUpIfx                 Unsigned32, 
+        orionClusterCandidateLcPort                DisplayString,
+        orionClusterCandidateUpPort                DisplayString,
+        orionClusterCandidateUpSn                  Unsigned32,    
+        orionClusterCandidateHops                  Unsigned32,
+        orionClusterCandidateState                 DisplayString
+}
+
+orionClusterCandidateMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The management MAC address of a device qualified to
+             to be a cluster member of the manager device
+             cluster."
+    ::= { orionClusterCandidateEntry 1 }
+    
+orionClusterCandidateUpMAC OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The mac address of the uplink device of the candidate device."
+    ::= { orionClusterCandidateEntry 2 }
+    
+orionClusterCandidateLcIfx OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The interface index of port of the candidate device of the cluster."
+    ::= { orionClusterCandidateEntry 3 }
+    
+orionClusterCandidateUpIfx OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The interface index of port of the uplink device of the candidate device."
+    ::= { orionClusterCandidateEntry 4 }    
+
+orionClusterCandidateLcPort OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The port number of the candidate device of the cluster."
+    ::= { orionClusterCandidateEntry 5 }
+
+orionClusterCandidateUpPort OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The port number of the uplink device of the candidate device."
+    ::= { orionClusterCandidateEntry 6 }
+    
+orionClusterCandidateUpSn OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The port number of the uplink device of the candidate device."
+    ::= { orionClusterCandidateEntry 7 }   
+    
+orionClusterCandidateHops OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The hop counts between the candidate device and the management device 
+            in the topology discovery."
+    ::= { orionClusterCandidateEntry 8 }
+    
+orionClusterCandidateState OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The status of cluster management connectivity between
+            the manage device and a cluster candidate. Cluster management
+            connectivity is determined by the exchange of cluster
+            management messages between the manage device and a
+            cluster candidate member. A candidate member that has failed to exchange
+            cluster management messages with the manage device is
+            deemed to be inactive. Otherwise, it is deemed to be active."
+    ::= { orionClusterCandidateEntry 9 }
+    
+--    The Cluster blacklist Table
+
+orionClusterBlacklistTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterBlacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "This table contains one row per cluster blacklist,
+            the device is not permitted to join in any cluster
+            in the black list table"
+    ::= { orionClusterMIBObjects 22}
+
+orionClusterBlacklistEntry       OBJECT-TYPE
+    SYNTAX      OrionClusterBlacklistEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "An entry pertaining to a single device in blacklist table."
+    INDEX { orionClusterBlacklistMacAddress }
+    ::= { orionClusterBlacklistTable 1 }
+
+OrionClusterBlacklistEntry ::= SEQUENCE {
+      orionClusterBlacklistMacAddress                MacAddress,
+      orionClusterBlackListRowStatus                 RowStatus
+}
+
+orionClusterBlacklistMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The management MAC address of a device which is
+            in blacklist table ."
+    ::= { orionClusterBlacklistEntry 1 }
+
+orionClusterBlackListRowStatus OBJECT-TYPE
+    SYNTAX      RowStatus
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "The status of the table."
+    ::= { orionClusterBlacklistEntry 2 }
+
+--     The Cluster Password Auth Pool Table
+
+orionClusterPasswordAuth                    OBJECT IDENTIFIER ::= { orionClusterMIBObjects 23}
+
+orionClusterPasswordAuthPoolTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterPasswordAuthPoolEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "This table shows current configurations for the password pool of the cluster."
+    ::= { orionClusterPasswordAuth 1 }
+
+orionClusterPasswordAuthPoolEntry       OBJECT-TYPE
+    SYNTAX      OrionClusterPasswordAuthPoolEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "Entry items"
+    INDEX { orionClusterPasswordSn }
+    ::= { orionClusterPasswordAuthPoolTable 1 }
+
+OrionClusterPasswordAuthPoolEntry ::= SEQUENCE {
+      orionClusterPasswordSn                    INTEGER,
+      orionClusterPassword                      DisplayString,
+      orionClusterPasswordAuthRowStatus        RowStatus
+}
+
+orionClusterPasswordSn OBJECT-TYPE
+    SYNTAX      INTEGER(1..16)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The uniquely identifies of the password pool of the cluster."
+    ::= { orionClusterPasswordAuthPoolEntry 1 }
+
+orionClusterPassword OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (1..126))
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+            "The password of the password pool."
+    ::= { orionClusterPasswordAuthPoolEntry 2 }
+
+orionClusterPasswordAuthRowStatus OBJECT-TYPE
+    SYNTAX      RowStatus
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "The status of the table."
+    ::= { orionClusterPasswordAuthPoolEntry 3}
+
+--  The Cluster device auth password Tables
+
+orionClusterDeviceAuthPasswordTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionClusterDeviceAuthPasswordEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "This table shows current configurations for the password of the cluster devices."
+    ::= { orionClusterPasswordAuth 2 }
+
+orionClusterDeviceAuthPasswordEntry       OBJECT-TYPE
+    SYNTAX      OrionClusterDeviceAuthPasswordEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "Entry items"
+    INDEX { orionClusterDeviceMacAddress }
+    ::= { orionClusterDeviceAuthPasswordTable 1 }
+
+OrionClusterDeviceAuthPasswordEntry ::= SEQUENCE {
+      orionClusterDeviceMacAddress                MacAddress,
+      orionClusterDevicePassword                DisplayString ,
+      orionClusterDevicePasswordRowStatus        RowStatus
+}
+
+orionClusterDeviceMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The mac address of the device."
+    ::= { orionClusterDeviceAuthPasswordEntry 1 }
+
+orionClusterDevicePassword OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (1..126))
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+            " The auth password of the device."
+    ::= { orionClusterDeviceAuthPasswordEntry 2 }
+
+orionClusterDevicePasswordRowStatus OBJECT-TYPE
+    SYNTAX      RowStatus
+    MAX-ACCESS  read-create
+    STATUS      current
+    DESCRIPTION
+        "The status of the table."
+    ::= { orionClusterDeviceAuthPasswordEntry 3}
+
+-- traps definition
+
+orionClusterTraps OBJECT IDENTIFIER ::= { orionClusterMIB 2 }
+
+orionClusterMemberStateChangeTrap    NOTIFICATION-TYPE
+                OBJECTS { orionClusterMemberSn,orionClusterMemberState}
+                STATUS  current
+                DESCRIPTION
+                    "While the state of member device changed, then this trap will be sent.
+                    The orionClusterMemberState node is as follow, 1 indicates Ready status, 
+                    2 indicates Active status, 3 indicates Connect status, 
+                    and 4 indicates Disconnect status. The node value is as follow."
+            ::= { orionClusterTraps 1}
+
+orionClusterMemberFailureTrap    NOTIFICATION-TYPE
+                OBJECTS {orionClusterCandidateMacAddress}
+                STATUS  current
+                DESCRIPTION
+                    "When a device add cluster failure, send a snmp trap to the network
+                    management. then this trap will be sent."
+            ::= { orionClusterTraps 2}
+
+
+orionClusterDevMaximumAllowedTrap    NOTIFICATION-TYPE
+                STATUS  current
+                DESCRIPTION
+                    "The number of cluster devices including candidates and members reaches the maximum allowed,
+                    then this trap will be sent."
+            ::= { orionClusterTraps 3}
+            
+orionClusterMemberMaximumAllowedTrap    NOTIFICATION-TYPE
+                STATUS  current
+                DESCRIPTION
+                    "The number of cluster member including members reaches the maximum allowed,
+                    then this trap will be sent."
+            ::= { orionClusterTraps 4}
+
+-- Conformance Information
+
+orionClusterMIBConformance OBJECT IDENTIFIER ::= { orionClusterMIB 3 }
+orionClusterMIBCompliances OBJECT IDENTIFIER
+            ::= { orionClusterMIBConformance 1 }
+orionClusterMIBGroups      OBJECT IDENTIFIER
+            ::= { orionClusterMIBConformance 2 }
+
+-- Compliance statements
+
+orionClusterCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+            "The compliance statement for the CLUSTER MIB."
+    MODULE  -- this module
+    MANDATORY-GROUPS { orionClusterStatusGroup,
+                        orionClusterMemberStatusGroup,
+                        orionClusterMemberGroup,
+                        orionClusterCandidateGroup,
+                        orionClusterMemberAddGroup,
+                        orionClusterBlackListGroup,
+                        orionClusterPasswordAuthPoolGroup,
+                        orionDeviceAuthPasswordGroup,
+                        orionClusterCandidateStatusGroup
+                       }
+    ::= { orionClusterMIBCompliances 1 }
+
+-- MIB groupings
+
+orionClusterStatusGroup  OBJECT-GROUP
+    OBJECTS {
+             orionClusterName,
+             orionClusterCmdMacAddress,
+             orionClusterIpPool,
+             orionClusterIpMask,
+             orionClusterVlan,
+             orionClusterHopsLimit,
+             orionClusterHopsLimit,
+             orionClusterTimerTopo,
+             orionClusterTimerHello,
+             orionClusterTimerHold,
+             orionClusterTftpServer,
+             orionClusterNumberOfMembers,
+             orionClusterMaxNumberOfMembers,
+             orionClusterDevMaxCapicity
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             the status of the cluster."
+    ::= { orionClusterMIBGroups 1 }
+
+orionClusterMemberStatusGroup OBJECT-GROUP
+    OBJECTS {
+            orionClusterName,
+            orionClusterDeviceEnable,
+            orionClusterDeviceRole,
+            orionClusterDeviceIP,
+            orionClusterDeviceSn
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             the status of the cluster member.  These objects are accessible
+             on the cluster members and the manager device."
+    ::= { orionClusterMIBGroups 2 }
+
+orionClusterCandidateStatusGroup OBJECT-GROUP
+    OBJECTS {
+             orionClusterName,
+             orionClusterDeviceRole,
+             orionClusterDeviceEnable
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             the status of single devices which are not in any cluster.
+             These objects are accessible on any single device."
+    ::= { orionClusterMIBGroups 3 }
+
+orionClusterMemberGroup    OBJECT-GROUP
+    OBJECTS {
+                orionClusterMemberSn,
+                orionClusterMemberMacAddress,
+                orionClusterMemberLcIfx ,
+                orionClusterMemberUpIfx ,
+                orionClusterMemberLcPort,
+                orionClusterMemberUpPort,
+                orionClusterMemberName,
+                orionClusterMemberIp,
+                orionClusterMemberHops,
+                orionClusterMemberState,                
+                orionClusterMemberUpSn,
+                orionClusterMemberUpMAC,                
+                orionClusterMemberLastTopoUpdateTime,
+                orionClusterMemberLastUdpUpdateTime,
+                orionClusterMemberNoRecvTopoRspCount,
+                orionClusterMemberNoRecvUdpRspCount,
+                orionClusterMemberReload
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             the members of a cluster."
+    ::= { orionClusterMIBGroups 4 }
+
+orionClusterCandidateGroup    OBJECT-GROUP
+    OBJECTS {
+                orionClusterCandidateMacAddress,
+                orionClusterCandidateUpMAC,
+                orionClusterCandidateLcIfx,
+                orionClusterCandidateUpIfx, 
+                orionClusterCandidateLcPort,
+                orionClusterCandidateUpPort,
+                orionClusterCandidateHops,               
+                orionClusterCandidateUpSn,                   
+                orionClusterCandidateState                  
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             cluster candidates.  These objects are accessible
+             on the manager device only."
+    ::= { orionClusterMIBGroups 5 }
+
+orionClusterMemberAddGroup    OBJECT-GROUP
+    OBJECTS {
+             orionClusterMemberAddMacAddress,
+             orionClusterMemberAddSn,
+             orionClusterMemberAddRowStatus
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             cluster Member add operate.  These objects are accessible
+             on the manager device only."
+    ::= { orionClusterMIBGroups 6 }
+
+orionClusterBlackListGroup    OBJECT-GROUP
+    OBJECTS {
+             orionClusterBlacklistMacAddress
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             cluster blackList.  These objects are accessible
+             on the manager device only."
+    ::= { orionClusterMIBGroups 7 }
+
+orionClusterPasswordAuthPoolGroup    OBJECT-GROUP
+    OBJECTS {
+             orionClusterPasswordSn,
+             orionClusterPassword
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             cluster auth password pool.  These objects are accessible
+             on the manager device only."
+    ::= { orionClusterMIBGroups 8 }
+
+orionClsuterDeviceAuthPasswordGroup    OBJECT-GROUP
+    OBJECTS {
+             orionClusterDeviceMacAddress,
+             orionClusterDevicePassword
+            }
+    STATUS  current
+    DESCRIPTION
+            "The collection of objects which are used to represent
+             cluster device auth Password.  These objects are accessible
+             on the manager device only."
+    ::= { orionClusterMIBGroups 9 }
+
+END

@@ -1,0 +1,2199 @@
+-- *******************************************************************
+-- Orion-FRAME-RELAY-MIB.mib
+--        Orion Frame Relay MIB file, providing Frame Relay specific
+--        information that are either excluded by RFC 1315 (FR DTE MIB)
+--        or specific to Orion products.
+--
+-- May 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+--
+-- *******************************************************************
+
+-- Note:
+-- Until future change, it is no intention for this MIB to cover 
+-- every Frame Relay related feature, configuration statement, or
+-- exec command display. The focus is to provide key information
+-- that are unavailable in any of the existing MIB's, but are
+-- currently available through the Frame Relay show commands and/or
+-- configuration displays.
+
+
+ORION-FRAME-RELAY-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Counter32,
+        Integer32,
+        IpAddress
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        TEXTUAL-CONVENTION,
+        DisplayString,
+        TruthValue
+                FROM SNMPv2-TC
+        orionMgmt
+                FROM ORION-SMI
+        InterfaceIndex,
+        ifIndex
+                FROM IF-MIB
+        frDlcmiEntry,
+        frCircuitEntry,
+        frCircuitIfIndex,
+        frCircuitDlci
+                FROM FRAME-RELAY-DTE-MIB;
+
+-- All table indicies in this MIB that involve interface index and
+-- DLCI are derived from frCircuitIfIndex and frCircuitDlci 
+-- respectively from RFC 1315.
+
+orionFrameRelayMIB     MODULE-IDENTITY
+        LAST-UPDATED   "200010130000Z"
+        ORGANIZATION   "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "Orion Frame Relay MIB"
+
+        REVISION        "200010130000Z"
+        DESCRIPTION
+                "(1) Added objects of FR Switching, FR Fragmentation 
+                and FR/ATM Interworking.
+                (2) Objects for per PVC I/O rate is added to 
+                cfrExtCircuitTable"
+
+        REVISION        "200005220000Z"
+        DESCRIPTION
+                "(1) Added  ELMI subgroup for ELMI objects."
+
+        REVISION        "200005160000Z"
+        DESCRIPTION
+                "(1) Added Traffic Shaping parameter objects to
+                orionfrExtCircuitTable.
+                (2) Deprecated orionfrSvcMinThruputOut and 
+                orionfrSvcMinThruputIn. Added orionfrExtCircuitMinThruputOut 
+                and orionfrExtCircuitMinThruputIn in orionfrExtCircuitTable 
+                inorder to make them applicable to both PVC/SVC. 
+                (3) Added orionfrExtCircuitBandwidth object to 
+                orionfrExtCircuitTable."
+
+        REVISION        "200905180000Z"
+        DESCRIPTION
+                "(1) add an integer value for orionfrMapPayloadCompressType;
+                (2) reword the Description statements for 
+                      { orionfrMapPayloadCompressType,
+                      orionfrExtCircuitUncompressIns,
+                      orionfrExtCircuitUncompressOuts }
+                so that they are not limited to software compression."
+
+        REVISION        "9908210000Z"
+        DESCRIPTION
+                "(1) Added orionfrExtCircuitUncompressOuts and
+                orionfrExtCircuitUncompressIns to the circuit subgroup;
+                (2) Added orionfrMapRtpHdrCompress and orionfrMapPayloadCompressType
+                to the mapping subgroup;
+                (3) orionfrMapPayloadCompress becomes deprecated, obsoleted
+                by orionfrMapPayloadCompressType;
+                (4) frCircuitSentOctets and frCircuitReceivedOctets
+                per RFC1315 will reflect the number of bytes in Frame Relay
+                frames sent to and received from the physical layer. Same
+                effect is applied to ifOutOctets and ifInOctets as well
+                when ifIndex refers to a Frame Relay subinterface."
+
+        REVISION        "9608150000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+
+        ::= { orionMgmt 50 }
+
+
+orionFrMIBObjects OBJECT IDENTIFIER ::= { orionFrameRelayMIB 1 }
+
+-- Subgroups:
+-- The objects include four subgroups on the topics of
+--        o LMI (Local Management Interface, see ANSI T1.617 Annex D and
+--          the Frame Relay Specification with Extensions by DEC,
+--          NT, StrataCom, and Orion.),
+--        o Virtual circuits,
+--        o Circuit mapping information, 
+--        o SVC (switched virtual circuits, see CCITT/ITU Q.933 and 
+--           Q.922.),
+--        o ELMI (Enhanced Link Management Interface) objects,
+--        o Fragmentation objects,
+--        o Frame Relay/ATM Network Interworking objects,
+--        o Frame Relay/ATM PVC Service Interworking objects, and
+--        o Frame Relay Switching objects.
+
+orionfrLmiObjs        OBJECT IDENTIFIER ::= { orionFrMIBObjects 1 }
+
+orionfrCircuitObjs    OBJECT IDENTIFIER ::= { orionFrMIBObjects 2 }
+
+orionfrMapObjs        OBJECT IDENTIFIER ::= { orionFrMIBObjects 3 }
+
+orionfrSvcObjs        OBJECT IDENTIFIER ::= { orionFrMIBObjects 4 }
+
+orionfrElmiObjs       OBJECT IDENTIFIER ::= { orionFrMIBObjects 5 }
+
+orionfrFragObjs       OBJECT IDENTIFIER ::= { orionFrMIBObjects 6 }
+
+orionfrConnectionObjs  OBJECT IDENTIFIER ::= { orionFrMIBObjects 7 }
+
+DlciNumber ::= TEXTUAL-CONVENTION
+        STATUS  current
+        DESCRIPTION
+                "Numerical format of Data Link Connection Identifier
+                (DLCI) in decimal, identical to the 'DLCI' as INTEGER
+                of 0..DLCINumber in RFC1315. The maximum value depends
+                on Frame Relay implementation, which is currently set
+                to be 1023 for 2-octet address format per UNI
+                Implementation Agreement FRF.1."
+        SYNTAX        INTEGER (0..1023)
+
+OrionfrMapProtocols ::= TEXTUAL-CONVENTION
+        STATUS  current
+        DESCRIPTION
+                "Orion link types (network protocols) that run
+                over Frame Relay. Associated values, except for
+                wildcard, match assigned values of internal software
+                respectively."
+        SYNTAX  INTEGER
+        {
+                arp(1),
+                serialArp(6),
+                ip(7),
+                xns(10),
+                novell(11),
+                apollo(12),
+                vines(13),
+                appletalk(16),
+                ieeeSpanning(18),
+                decnet(22),
+                clns(25),
+                rsrb(37),
+                bridge(38),
+                stun(39),
+                frArp(40),
+                uncompressedTcp(47),
+                compressedTcp(48),
+                llc2(49),
+                frSwitch(53),
+                dlsw(63),
+                nhrp(74),
+                compressedRtp(83),
+                wildcard(999)        -- either means no applicable type for
+                                -- the circuit or means point-to-point
+        }
+
+
+-- LMI sub-group {
+
+orionfrLmiTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrLmiEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of Frame Relay LMI information that are
+                either supplemental to the frDlcmiTable of RFC 1315
+                or specific to Orion's implementation."
+        REFERENCE
+                "American National Standard T1.617-1991, Annex D"
+        ::= { orionfrLmiObjs 1 }
+
+orionfrLmiEntry OBJECT-TYPE
+        SYNTAX      OrionfrLmiEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains information
+                of Frame Relay LMI over one physical interface.
+                They are mostly FR generic and some Orion specific."
+        AUGMENTS { frDlcmiEntry }
+        ::= { orionfrLmiTable 1 }
+
+OrionfrLmiEntry ::=
+        SEQUENCE {
+            orionfrLmiLinkstatus             INTEGER, 
+            orionfrLmiLinkType               INTEGER, 
+            orionfrLmiEnquiryIns             Counter32,
+            orionfrLmiEnquiryOuts            Counter32,
+            orionfrLmiStatusIns              Counter32, 
+            orionfrLmiStatusOuts             Counter32,
+            orionfrLmiUpdateStatusIns        Counter32, 
+            orionfrLmiUpdateStatusOuts       Counter32, 
+            orionfrLmiStatusTimeouts         Counter32,
+            orionfrLmiStatusEnqTimeouts      Counter32,
+            orionfrLmiN392Dce                INTEGER,
+            orionfrLmiN393Dce                INTEGER,
+            orionfrLmiT392Dce                INTEGER
+        }
+
+-- Note: for LMI type, i.e. ANSI or cisco, see frDlcmiState
+-- of RFC 1315. Also, for LMI parameters for DTE not listed here,
+-- e.g. T391, N391, N392, and N393, see RFC 1315.
+--
+-- Although based on the current logic the value for
+-- cfrLmiDLstatus is equivalent to ifOperStatus, the object
+-- remains herein for future possible development change.
+
+orionfrLmiLinkstatus OBJECT-TYPE
+        SYNTAX  INTEGER {
+                    up(1),
+                    down(2)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Data link status via LMI."
+        ::= { orionfrLmiEntry 1 }
+
+orionfrLmiLinkType OBJECT-TYPE
+        SYNTAX  INTEGER {
+                    dte(1),
+                    dce(2),
+                    nni(3)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Frame Relay link type."
+        ::= { orionfrLmiEntry 2 }
+
+
+orionfrLmiEnquiryIns OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Status Enquiry messages received."
+        ::= { orionfrLmiEntry 3 }
+
+orionfrLmiEnquiryOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Status Enquiry messages sent."
+        ::= { orionfrLmiEntry 4 }
+
+orionfrLmiStatusIns OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Status messages received."
+        ::= { orionfrLmiEntry 5 }
+
+orionfrLmiStatusOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Status messages sent."
+        ::= { orionfrLmiEntry 6 }
+
+orionfrLmiUpdateStatusIns OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Update Status messages received."
+        ::= { orionfrLmiEntry 7 }
+
+orionfrLmiUpdateStatusOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "messages"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of Update Status messages sent"
+        ::= { orionfrLmiEntry 8 }
+
+orionfrLmiStatusTimeouts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "times"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of times when timeout occurred on waiting
+                for Status message"
+        ::= { orionfrLmiEntry 9 }
+
+orionfrLmiStatusEnqTimeouts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "times"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of times when timeout occurred on waiting
+                for Status Enquiry message"
+        ::= { orionfrLmiEntry 10 }
+
+orionfrLmiN392Dce OBJECT-TYPE
+        SYNTAX      INTEGER (0..10)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "LMI error threshold for DCE interface.
+                For DTE, value becomes 0."
+        ::= { orionfrLmiEntry 11 }
+
+orionfrLmiN393Dce OBJECT-TYPE
+        SYNTAX      INTEGER (0..10)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "LMI monitored event count for DCE interface.
+                For DTE, value becomes zero (0)."
+        ::= { orionfrLmiEntry 12 }
+
+orionfrLmiT392Dce OBJECT-TYPE
+        SYNTAX      INTEGER (0..30)
+        UNITS       "seconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "DCE polling verification timer for DCE interface
+                For DTE, the value becomes zero (0)."
+        ::= { orionfrLmiEntry 13 }
+
+-- end LMI subgroup }
+
+-- Circut sub-group {
+
+orionfrCircuitTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrCircuitEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of descriptive and statistics information
+                that are generic to Frame Relay virtual circuits."
+        ::= { orionfrCircuitObjs 1 }
+
+orionfrCircuitEntry OBJECT-TYPE
+        SYNTAX      OrionfrCircuitEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains information of a
+                circuit that are not included in frCircuitTable of
+                RFC1315 but are generic to Frame Relay."
+        AUGMENTS { frCircuitEntry }
+                -- indexed by { frCircuitIfIndex, frCircuitDlci }
+        ::= { orionfrCircuitTable 1 }
+
+OrionfrCircuitEntry ::=
+        SEQUENCE {
+            orionfrCircuitDEins              Counter32,
+            orionfrCircuitDEouts             Counter32,
+            orionfrCircuitDropPktsOuts       Counter32,
+            orionfrCircuitType               INTEGER
+        }
+
+orionfrCircuitDEins OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of packets received with the Discarded
+                Eligibility indictor (the DE bit) set."
+        ::= { orionfrCircuitEntry 1 }
+
+orionfrCircuitDEouts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of packets transmitted with DE bit set."
+        ::= { orionfrCircuitEntry 2 }
+
+orionfrCircuitDropPktsOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of discarded packets that were to be sent."
+        ::= { orionfrCircuitEntry 3 }
+
+orionfrCircuitType OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    pvc(1),        -- permanent virtual circuit
+                    svc(2)        -- switched virtual circuit
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Basic circuit type"
+        ::= { orionfrCircuitEntry 4 }
+
+-- Orion specific circuit information:
+
+orionfrExtCircuitTable  OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrExtCircuitEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of Orion implementation specific FR
+                circuit information. This is a Orion extension
+                for the frCircuitTable of RFC 1315."
+        ::= { orionfrCircuitObjs 2 }
+
+orionfrExtCircuitEntry  OBJECT-TYPE
+        SYNTAX      OrionfrExtCircuitEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains information
+                of a Frame Relay virtual circuit that are specific
+                to Orion implementation."
+        AUGMENTS { frCircuitEntry }
+                -- indexed by { frCircuitIfIndex, frCircuitDlci }
+        ::= { orionfrExtCircuitTable 1 }
+
+OrionfrExtCircuitEntry ::=
+        SEQUENCE {
+            orionfrExtCircuitIfName             DisplayString,
+            orionfrExtCircuitIfType             INTEGER,
+            orionfrExtCircuitSubifIndex         InterfaceIndex,
+            orionfrExtCircuitMapStatus          INTEGER,
+            orionfrExtCircuitCreateType         INTEGER,
+            orionfrExtCircuitMulticast          TruthValue,
+            orionfrExtCircuitRoutedDlci         DlciNumber, 
+            orionfrExtCircuitRoutedIf           InterfaceIndex,
+            orionfrExtCircuitUncompressIns      Counter32,
+            orionfrExtCircuitUncompressOuts     Counter32,
+            orionfrExtCircuitFECNOuts           Counter32,  
+            orionfrExtCircuitBECNOuts           Counter32,  
+            orionfrExtCircuitMinThruputOut      Integer32,
+            orionfrExtCircuitMinThruputIn       Integer32,
+            orionfrExtCircuitBcastPktOuts       Counter32,
+            orionfrExtCircuitBcastByteOuts      Counter32,
+            orionfrExtCircuitBandwidth          Integer32,
+            orionfrExtCircuitShapeByteLimit     Integer32,
+            orionfrExtCircuitShapeInterval      Integer32,
+            orionfrExtCircuitShapeByteIncrement Integer32,
+            orionfrExtCircuitShapePkts          Counter32,
+            orionfrExtCircuitShapeBytes         Counter32,
+            orionfrExtCircuitShapePktsDelay     Counter32,
+            orionfrExtCircuitShapeBytesDelay    Counter32,
+            orionfrExtCircuitShapeActive        TruthValue,
+            orionfrExtCircuitShapeAdapting      INTEGER,
+            orionfrExtCircuitTxDataRate         INTEGER,
+            orionfrExtCircuitTxPktRate          INTEGER,
+            orionfrExtCircuitRcvDataRate        INTEGER,
+            orionfrExtCircuitRcvPktRate         INTEGER 
+        }
+
+orionfrExtCircuitIfName  OBJECT-TYPE
+        SYNTAX       DisplayString
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+                "The textual name of the main interface or the 
+                subinterface that this DLCI is associated with.
+                This is the same name string of an interface used
+                in the configuration and all console displays,
+                such as 'serial 0', 'serial 3/0.3', etc."
+        ::= { orionfrExtCircuitEntry 1 }
+
+orionfrExtCircuitIfType  OBJECT-TYPE
+        SYNTAX  INTEGER {
+                  mainInterface(1),
+                  pointToPoint(2),        -- subinterface
+                  multipoint(3)           -- subinterface
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Type of the subinterface this DLCI is associated
+                with, if configured."
+        ::= { orionfrExtCircuitEntry 2 }
+
+orionfrExtCircuitSubifIndex OBJECT-TYPE
+        SYNTAX      InterfaceIndex
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "For value greater than zero (0), it indicates
+                the network management interface index
+                for the subinterface associated with
+                this DLCI. Value 0 means the DLCI is not
+                associated with any subinterface." 
+        ::= { orionfrExtCircuitEntry 3 }
+
+orionfrExtCircuitMapStatus OBJECT-TYPE
+        SYNTAX      INTEGER (0..2047)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "The mapping protocols (internally considered as
+                the 'link type') applied on this circuit.
+                The value ranges from 0 to 2047.
+                For point-to-point DLCI, the value stays zero.
+                Otherwise, the value is a sum. It initially takes
+                the value zero, then, for each type of Protocol,
+                2 raised to a power is added to the sum.
+                The following table presents respective power and
+                equivalent value for each applicable type:
+
+                        Protocol        Power    Value
+                        --------        -----    -----
+                        IP              0        1
+                        IPX             1        2
+                        Appletalk       2        4
+                        XNS             3        8
+                        VINES           4        16
+                        DECnet          5        32
+                        CLNS            6        64
+                        Bridging        7        128
+                        RSRB            8        256
+                        STUN            9        512
+                        LLC2            10       1024
+
+                For example, value 3 means the circuit's mapping
+                protocols include IP and IPX. (3 = 2**1 + 2**0,
+                where 0 corresponds to IP and 1 to IPX.) Value 0
+                means there is currently no mapping protocol for
+                the circuit.
+                See orionfrMapTable for more mapping information."
+        ::= { orionfrExtCircuitEntry 4 }
+
+orionfrExtCircuitCreateType OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    dynamic(1),      -- PVC established through LMI
+                                     -- or an SVC established through
+                                     -- SVC signalling
+                    static(2)        -- circuit was configured
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Identify the last source of the circuit's creation."
+        ::= { orionfrExtCircuitEntry 5 }
+
+orionfrExtCircuitMulticast  OBJECT-TYPE
+        SYNTAX      TruthValue
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Indicate if this DLCI is a multicast DLCI."
+        ::= { orionfrExtCircuitEntry 6 }
+
+orionfrExtCircuitRoutedDlci OBJECT-TYPE
+        SYNTAX      DlciNumber
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "The routed DLCI to pair up with this DLCI
+                for switching function. NOTE: Value zero (0)
+                indicates that there is no such routed DLCI
+                corresponding to this DLCI."
+        ::= { orionfrExtCircuitEntry 7 }
+
+orionfrExtCircuitRoutedIf OBJECT-TYPE
+        SYNTAX      InterfaceIndex
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "The interface for the routed DLCI that pairs up
+                with this DLCI for switching. Value greater than 0
+                is the InterfaceIndex for that interface. Value
+                zero (0) indicates that there is no such routed DLCI
+                corresponding to this DLCI."
+        ::= { orionfrExtCircuitEntry 8 }
+
+orionfrExtCircuitUncompressIns OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of inbound octets of the data packets,
+                accounted at Frame Relay level after FRF.9
+                payload decompression is applied. In the case of
+                non-FRF.9, this value could be identical to
+                frCircuitReceivedOctets, unless otherwise noted."
+        ::= { orionfrExtCircuitEntry 9 }
+
+orionfrExtCircuitUncompressOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of outbound octets of the data packets,
+                accounted at Frame Relay level before FRF.9
+                payload compression is applied. In the case of
+                non-FRF.9, this value could be identical to
+                frCircuitSentOctets, unless otherwise noted."
+        ::= { orionfrExtCircuitEntry 10 }
+
+orionfrExtCircuitFECNOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames sent out to the network 
+                indicating forward congestion."
+        ::= { orionfrExtCircuitEntry 11 }
+
+orionfrExtCircuitBECNOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames sent out to the network 
+                indicating backward congestion."
+        ::= { orionfrExtCircuitEntry 12 }
+
+orionfrExtCircuitMinThruputOut OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's outgoing minimal Throughput based on 
+                configuration."
+        ::= { orionfrExtCircuitEntry 13 }
+
+orionfrExtCircuitMinThruputIn  OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's incoming minimal Throughput based on
+                configuration."
+        ::= { orionfrExtCircuitEntry 14 }
+
+orionfrExtCircuitBcastPktOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of broadcast packets sent out to the 
+                 network."
+        ::= { orionfrExtCircuitEntry 15 }
+
+orionfrExtCircuitBcastByteOuts OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes sent out to the network in 
+                broadcast packets."
+        ::= { orionfrExtCircuitEntry 16 }
+
+orionfrExtCircuitBandwidth OBJECT-TYPE
+        SYNTAX      Integer32 (0..16777215)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Bandwidth of the virtual circuit, acquired from 
+                Orion typed LMI Full Status message."
+        ::= { orionfrExtCircuitEntry 17 }
+
+orionfrExtCircuitShapeByteLimit OBJECT-TYPE
+        SYNTAX      Integer32 (125..2147483647)
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Maximum number of tokens a token bucket can hold in any
+                time interval in case of traffic shaping."
+        ::= { orionfrExtCircuitEntry 18 }
+
+orionfrExtCircuitShapeInterval OBJECT-TYPE
+        SYNTAX      Integer32 (10..125)
+        UNITS       "milliseconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Committed rate measurement interval."
+        ::= { orionfrExtCircuitEntry 19 }
+
+orionfrExtCircuitShapeByteIncrement OBJECT-TYPE
+        SYNTAX      Integer32 (125..2147483647)
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of tokens added into the token bucket per time
+                interval in case of traffic shaping."
+        ::= { orionfrExtCircuitEntry 20 }
+
+orionfrExtCircuitShapePkts OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of packets that went through traffic 
+                shaping."
+        ::= { orionfrExtCircuitEntry 21 }
+
+orionfrExtCircuitShapeBytes OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes that went through traffic 
+                shaping."
+        ::= { orionfrExtCircuitEntry 22 }
+
+orionfrExtCircuitShapePktsDelay OBJECT-TYPE
+        SYNTAX      Counter32
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of packets that were delayed by the 
+                traffic shaper."
+        ::= { orionfrExtCircuitEntry 23 }
+
+orionfrExtCircuitShapeBytesDelay OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes that were delayed by the 
+                traffic shaper."
+        ::= { orionfrExtCircuitEntry 24 }
+
+orionfrExtCircuitShapeActive OBJECT-TYPE
+        SYNTAX      TruthValue
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Shows whether shaping is active or not."
+        ::= { orionfrExtCircuitEntry 25 }
+
+orionfrExtCircuitShapeAdapting  OBJECT-TYPE
+        SYNTAX  INTEGER {
+                  none(1),
+                  becn(2),
+                  foreSight(3)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Type of Adaptive Shaping configured.
+                none(1)      - No adaptive shaping configured
+                becn(2)      - Backward Explicit Congestion Notification
+                foreSight(3) - ForeSight is the network traffic control 
+                               software used in Orion WAN switches"
+        ::= { orionfrExtCircuitEntry 26 }
+
+orionfrExtCircuitTxDataRate OBJECT-TYPE
+        SYNTAX       INTEGER (1..45000000)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The average rate (bytes/second) at which data is 
+               transmitted in this circuit. "
+        ::= { orionfrExtCircuitEntry 27 }
+
+orionfrExtCircuitTxPktRate OBJECT-TYPE
+        SYNTAX       INTEGER (1..45000000)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+              "The average number of packets sent in a second in this 
+              circuit."
+        ::= { orionfrExtCircuitEntry 28 }
+
+orionfrExtCircuitRcvDataRate OBJECT-TYPE
+        SYNTAX       INTEGER (1..45000000)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The average rate (bytes/second) at which data is 
+               received in this circuit. "
+        ::= { orionfrExtCircuitEntry 29 }
+
+orionfrExtCircuitRcvPktRate OBJECT-TYPE
+        SYNTAX       INTEGER (1..45000000)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The average number of packets received in a second in 
+               this circuit. "
+       ::= { orionfrExtCircuitEntry 30 }
+
+-- end circuit subgroup }
+
+-- Mapping sub-group {
+
+orionfrMapTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrMapEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of protocols and addresses mapping
+                information of FR virtual circuit."
+        ::= { orionfrMapObjs 1 }
+
+orionfrMapEntry OBJECT-TYPE
+        SYNTAX      OrionfrMapEntry
+        MAX-ACCESS  not-accessible
+        STATUS     current
+        DESCRIPTION
+                "Each entry of the table contains one mapping 
+                information of a Frame Relay virtual circuit."
+        INDEX { frCircuitIfIndex, frCircuitDlci, orionfrMapIndex } 
+        ::= { orionfrMapTable 1 }
+
+OrionfrMapEntry ::=
+        SEQUENCE {
+            orionfrMapIndex                 INTEGER,
+            orionfrMapProtocol              OrionfrMapProtocols,
+            orionfrMapAddress               OCTET STRING (SIZE(0..64)),
+            orionfrMapType                  INTEGER,
+            orionfrMapEncaps                INTEGER,
+            orionfrMapBroadcast             TruthValue,
+            orionfrMapPayloadCompress       TruthValue,
+            orionfrMapTcpHdrCompress        INTEGER,
+            orionfrMapRtpHdrCompress        INTEGER,
+            orionfrMapPayloadCompressType   INTEGER
+        }
+
+orionfrMapIndex OBJECT-TYPE
+        SYNTAX      INTEGER (1..999)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "An arbitrary Index to the mapping information
+                associated with a certain circuit. The maximum
+                value is arbitrarily picked which is considered
+                sufficient for usual configuration."
+        ::= { orionfrMapEntry 1 }
+
+orionfrMapProtocol OBJECT-TYPE
+        SYNTAX      OrionfrMapProtocols
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Mapping protocol for this circuit."
+        ::= { orionfrMapEntry 2 }
+
+orionfrMapAddress OBJECT-TYPE
+        SYNTAX      OCTET STRING (SIZE(0..64))
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Mapping protocol address at remote end for
+                this DLCI.
+                NOTE: For point-to-point DLCI, the string is fixed
+                to be point-to-point."
+        ::= { orionfrMapEntry 3 }
+
+orionfrMapType OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    static(1),
+                    dynamic(2),
+                    svc(3)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Type for the map creation."
+        ::= { orionfrMapEntry 4 }
+
+orionfrMapEncaps OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    ietf(1),    -- following IETF specifications
+                                -- (RFC 1490 as up to date)
+                    cisco(2)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Indication of the encapsulation type for this
+                mapping protocol."
+        ::= { orionfrMapEntry 5 }
+
+orionfrMapBroadcast OBJECT-TYPE
+        SYNTAX      TruthValue
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Broadcast enabled or disabled."
+        ::= { orionfrMapEntry 6 }
+
+orionfrMapPayloadCompress OBJECT-TYPE
+        SYNTAX      TruthValue
+        MAX-ACCESS  read-only
+        STATUS      deprecated
+                    -- obsoleted by orionfrMapPayloadCompressType
+        DESCRIPTION
+                "Indicate if payload compression is enabled."
+        ::= { orionfrMapEntry 7 }
+
+orionfrMapTcpHdrCompress OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    inapplicable(1),
+                    passive(2),
+                    active(3)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "TCP header compression type, if applicable."
+        ::= { orionfrMapEntry 8 }
+
+orionfrMapRtpHdrCompress OBJECT-TYPE
+        SYNTAX  INTEGER
+                {
+                    inapplicable(1),
+                    passive(2),
+                    active(3)
+                }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "RTP header compression type, if applicable.
+                The value 'passive' means that the header of an
+                outgoing RTP/IP packet is compressed only if an
+                incoming RTP/IP packet had a compressed header.
+                The value 'active' means the header of every outgoing
+                RTP/IP packet is compressed."
+        ::= { orionfrMapEntry 9 }
+
+orionfrMapPayloadCompressType OBJECT-TYPE
+        SYNTAX  INTEGER
+             {
+                inapplicable(1),
+                cisco(2),         -- cisco proprietary FR packet-
+                                  -- by-packet payload compression
+                frf9Software(3),  -- FRF.9 software payload compression
+                frf9Hardware(4)   -- FRF.9 hardware payload compression
+             }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "FR payload compression type, if applicable.
+                FRF.9 is the Frame Relay Forum Implementation Agreement
+                on FR payload compression. The compression can be done
+                by either software or hardware (when equipped with the
+                supporting hardware), depending on configuration."
+        REFERENCE
+                "Frame Relay Forum document number FRF.9"
+        ::= { orionfrMapEntry 10 }
+
+-- end mapping subgroup }
+
+-- SVC sub-group {
+--        containing SVC spcific information
+
+orionfrSvcTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrSvcEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of FR SVC specific, descriptive
+                and statistics information."
+        ::= { orionfrSvcObjs 1 }
+
+orionfrSvcEntry OBJECT-TYPE
+        SYNTAX      OrionfrSvcEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains circuit information
+                specific to a Frame Relay Switched Virtual Circuit."
+        INDEX { frCircuitIfIndex, frCircuitDlci } 
+        ::= { orionfrSvcTable 1 }
+
+OrionfrSvcEntry ::=
+        SEQUENCE {
+            orionfrSvcAddrLocal           OCTET STRING (SIZE(0..64)),
+            orionfrSvcAddrRemote          OCTET STRING (SIZE(0..64)),
+            orionfrSvcThroughputIn        Integer32,
+            orionfrSvcMinThruputOut       Integer32,
+            orionfrSvcMinThruputIn        Integer32,
+            orionfrSvcCommitBurstIn       Integer32,
+            orionfrSvcExcessBurstIn       Integer32,
+            orionfrSvcIdleTime            Integer32
+        }
+
+-- For circuit (DLCI) outbound throughput and outbound Committed 
+-- and Excess Burst size, please refer to the following from
+-- RFC1315 respectively:
+--        frCircuitThroughput, 
+--        frCircuitCommittedBurst, and
+--        frCircuitExcessBurst
+
+
+orionfrSvcAddrLocal OBJECT-TYPE
+        SYNTAX      OCTET STRING (SIZE(0..64))
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Local E.164/X.125 address for the circuit."
+        ::= { orionfrSvcEntry 1 }
+
+orionfrSvcAddrRemote OBJECT-TYPE
+        SYNTAX      OCTET STRING (SIZE(0..64))
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Remote E.164/X.125 address for the circuit."
+        ::= { orionfrSvcEntry 2 }
+
+orionfrSvcThroughputIn OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's incoming throughput. For outgoing 
+                throughput (commonly referred to as CIR) see
+                frCircuitThroughput per RFC1315."
+        ::= { orionfrSvcEntry 3 }
+
+orionfrSvcMinThruputOut OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      deprecated -- deprecated by 
+                               -- cfrExtCircuitMinThruputOut
+        DESCRIPTION
+                "Circuit's outgoing minimal Throughput."
+        ::= { orionfrSvcEntry 4 }
+
+orionfrSvcMinThruputIn  OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        UNITS       "bits per second"
+        MAX-ACCESS  read-only
+        STATUS      deprecated -- deprecated by 
+                               -- cfrExtCircuitMinThruputIn
+        DESCRIPTION
+                "Circuit's incoming minimal Throughput."
+        ::= { orionfrSvcEntry 5 }
+
+orionfrSvcCommitBurstIn OBJECT-TYPE
+        SYNTAX      Integer32 (9600..1544000)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's incoming Committed Burst Rate.
+                See ANSI and/or ITU specifications for
+                definition and calculations. For outgoing
+                CBR, see frCircuitCommittedBurst per RFC 1315."
+        ::= { orionfrSvcEntry 6 }
+
+orionfrSvcExcessBurstIn OBJECT-TYPE
+        SYNTAX      Integer32 (9600..2440000)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's incoming Excess Burst Rate.
+                See ANSI and/or ITU specifications for
+                definition and calculations. For outgoing
+                EBR, see frCircuitExcessBurst per RFC 1315."
+        ::= { orionfrSvcEntry 7 }
+
+orionfrSvcIdleTime      OBJECT-TYPE
+        SYNTAX      Integer32
+        UNITS       "seconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Circuit's idle time period. If expires, the
+                circuit is cleared."
+        ::= { orionfrSvcEntry 8 }
+
+-- end SVC subgroup }
+
+-- Enhanced Link Management Interface(ELMI) sub-group {
+-- ELMI is the protocol that learns QOS parameters(CIR,Bc,Be etc)
+-- of a VC from the switch.
+-- This sub group contains ELMI specific information.
+
+orionfrElmiIpAddr      OBJECT-TYPE
+        SYNTAX     IpAddress
+        MAX-ACCESS read-only
+        STATUS     current
+        DESCRIPTION
+                "This object represents the Management address of the
+                 device used for address registration. 
+                 Network management station can send management
+                 messages to this IP address. This can be 
+                 user configured address or the address of one of the
+                 interfaces on the device. If address registration is
+                 disabled then this will have a value of 0.0.0.0. 
+                 This object is accessible only if the ELMI protocol 
+                 is supported on the device"
+        ::= { orionfrElmiObjs 1 }
+
+orionfrElmiTable       OBJECT-TYPE
+        SYNTAX     SEQUENCE OF OrionfrElmiEntry
+        MAX-ACCESS not-accessible
+        STATUS     current
+        DESCRIPTION
+                "Table of ORION Frame Relay ELMI information that is
+                 specific to ORION implementation"
+        ::= { orionfrElmiObjs 2 }
+
+orionfrElmiEntry       OBJECT-TYPE
+        SYNTAX     OrionfrElmiEntry
+        MAX-ACCESS not-accessible
+        STATUS     current
+        DESCRIPTION
+                "Each entry of the table contains information about a
+                 physical interface. The table can be accessible only
+                 if the device supports ELMI protocol and if LMI is
+                 enabled on the interface."
+        INDEX { ifIndex }
+        ::= { orionfrElmiTable 1 }
+  
+OrionfrElmiEntry ::=
+        SEQUENCE {
+            orionfrElmiLinkStatus
+                INTEGER,
+            orionfrElmiArStatus
+                INTEGER,
+            orionfrElmiRemoteStatus
+                INTEGER
+        }
+
+orionfrElmiLinkStatus  OBJECT-TYPE
+        SYNTAX     INTEGER {
+                       enabled(1),
+                       disabled(2)
+                   }
+        MAX-ACCESS read-only
+        STATUS     current
+        DESCRIPTION
+                "This variable states whether Enhanced Link Management
+                 Interface(ELMI) protocol is enabled or not on a 
+                 frame relay interface."
+        ::= { orionfrElmiEntry 1 }
+
+orionfrElmiArStatus    OBJECT-TYPE
+        SYNTAX     INTEGER {
+                       enabled(1),
+                       disabled(2)
+                   }
+        MAX-ACCESS read-only
+        STATUS     current
+        DESCRIPTION
+                "This variable states whether the Enhanced Link
+                 Management Interface(ELMI) address registration(AR)
+                 mechanism is enabled or not on a frame relay 
+                 interface. A value of 1 indicates ELMI AR is 
+                 supported on the interface. A value of 2 indicates
+                 ELMI AR is supported but the user disabled the
+                 exchange of IP address and ifIndex with the
+                 neighboring device. This object doesn't have any
+                 significance if cfrElmiLinkStatus is disabled
+                 on the interface."
+        ::= { orionfrElmiEntry 2 }
+
+orionfrElmiRemoteStatus OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        enabled(1),
+                        disabled(2)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "This variable states the Enhanced Link 
+                 Management(ELMI) status on the other end of the
+                 interface. If cfrElmiLinkStatus is enabled on the
+                 other end a value of 1 will be returned,
+                 else 2 will be returned. This object doesn't have any
+                 significance if cfrElmiLinkStatus is disabled on the
+                 interface"
+        ::= { orionfrElmiEntry 3 }
+
+orionfrElmiNeighborTable    OBJECT-TYPE
+        SYNTAX          SEQUENCE OF OrionfrElmiNeighborEntry
+        MAX-ACCESS      not-accessible
+        STATUS          current
+        DESCRIPTION
+                "Table of ORION Frame Relay Neighbor ELMI information
+                 that is specific to ORION implementation."
+        ::= { orionfrElmiObjs 3 }
+
+orionfrElmiNeighborEntry OBJECT-TYPE
+        SYNTAX       OrionfrElmiNeighborEntry
+        MAX-ACCESS   not-accessible
+        STATUS       current
+        DESCRIPTION
+                "Each entry of the table contains information of the
+                 neighboring device connected to a physical interface.
+                 The entry will be present only if ELMI is enabled on
+                 the neighboring device interface. If the value of the
+                 orionfrElmiRemoteStatus in the orionfrElmiEntry is 1 then a 
+                 valid entry exists for the interface. If ELMI is not 
+                 supported on the remote end then, the neighbor 
+                 information for the interface will not be present"
+        INDEX { ifIndex }
+        ::= { orionfrElmiNeighborTable 1 }
+
+OrionfrElmiNeighborEntry ::=
+        SEQUENCE {
+            orionfrElmiNeighborArStatus
+                INTEGER,
+            orionfrElmiNeighborIpAddress
+                IpAddress,
+            orionfrElmiNeighborIfIndex
+                InterfaceIndex,
+            orionfrElmiNeighborVendorName
+                DisplayString,
+            orionfrElmiNeighborPlatformName
+                DisplayString,
+            orionfrElmiNeighborDeviceName
+                DisplayString
+        }
+
+
+orionfrElmiNeighborArStatus OBJECT-TYPE
+        SYNTAX          INTEGER {
+                            notsupported(1),
+                            enabled(2),
+                            disabled(3)
+                        }
+        MAX-ACCESS      read-only
+        STATUS          current
+        DESCRIPTION
+                "This variable indicates the status of ELMI Address 
+                 registration(AR) on the neighboring device. A value 
+                 of 1 indicates ELMI AR is not supported on the 
+                 neighboring device. A value of 2 indicates ELMI AR is
+                 enabled on the interface. A value of 3 indicates AR is
+                 supported, but user disabled the exchange of IP 
+                 address and ifIndex with the neighbor."
+        ::= { orionfrElmiNeighborEntry 1 }
+
+orionfrElmiNeighborIpAddress OBJECT-TYPE
+        SYNTAX           IpAddress
+        MAX-ACCESS       read-only
+        STATUS           current
+        DESCRIPTION
+                "The Management IP address of the neighboring device 
+                 to which the other end of this interface is 
+                 connected. Network management system can use this
+                 address to send management messages to the device.
+                 If address registration is not supported on the
+                 remote end then the value will be 0.0.0.0.
+                 NMS uses this object in the topology discovery of the
+                 network."
+        ::= { orionfrElmiNeighborEntry 2 }
+
+orionfrElmiNeighborIfIndex   OBJECT-TYPE
+        SYNTAX           InterfaceIndex
+        MAX-ACCESS       read-only
+        STATUS           current
+        DESCRIPTION
+                "The Interface index of the neighboring device to 
+                 which this interface is connected. If the value of
+                 orionfrElmiNeighborArStatus is 2 then this will have a
+                 valid value. If the value of orionfrElmiNeighborArStatus
+                 is 3 or 1 then value of this object will be 0. NMS
+                 uses this object in the topology discovery of the
+                 network."
+        ::= { orionfrElmiNeighborEntry 3 }
+
+orionfrElmiNeighborVendorName OBJECT-TYPE
+        SYNTAX            DisplayString
+        MAX-ACCESS        read-only
+        STATUS            current
+        DESCRIPTION
+                "Vendor name of the neighboring device to which the
+                 other end of this interface is connected."
+        ::= { orionfrElmiNeighborEntry 4 }
+
+orionfrElmiNeighborPlatformName OBJECT-TYPE
+        SYNTAX              DisplayString
+        MAX-ACCESS          read-only
+        STATUS              current
+        DESCRIPTION
+                "Platform name of the neighboring device to which the
+                 other end of this interface is connected."
+        ::= { orionfrElmiNeighborEntry 5 }
+
+orionfrElmiNeighborDeviceName   OBJECT-TYPE
+        SYNTAX              DisplayString
+        MAX-ACCESS          read-only
+        STATUS              current
+        DESCRIPTION
+                "Device name of the neighboring device to which the
+                 other end of this interface is connected."
+        ::= { orionfrElmiNeighborEntry 6 }
+
+-- end ELMI sub-group }
+
+-- Fragmentation sub-group {
+
+orionfrFragTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrFragEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of Frame Relay Fragmentation information. 
+                These are specific to Orion's implementation."
+        ::= { orionfrFragObjs 1 }
+
+orionfrFragEntry OBJECT-TYPE
+        SYNTAX      OrionfrFragEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains details of 
+                fragmentation configured on  this circuit. "
+        INDEX { frCircuitIfIndex, frCircuitDlci}
+        ::= { orionfrFragTable 1 }
+
+OrionfrFragEntry ::=
+        SEQUENCE {
+            orionfrFragSize                       INTEGER,
+            orionfrFragType                       DisplayString,
+            orionfrFragInPkts                     Counter32,
+            orionfrFragOutPkts                    Counter32,
+            orionfrFragInOctets                   Counter32,
+            orionfrFragOutOctets                  Counter32,
+            orionfrFragNotInPkts                  Counter32,
+            orionfrFragNotOutPkts                 Counter32,
+            orionfrFragNotInOctets                Counter32,
+            orionfrFragNotOutOctets               Counter32,
+            orionfrFragAssembledInPkts            Counter32,
+            orionfrFragAssembledInOctets          Counter32,
+            orionfrFragPreOutPkts                 Counter32,
+            orionfrFragPreOutOctets               Counter32,
+            orionfrFragDroppedReAssembledInPkts   Counter32,
+            orionfrFragDroppedFragmentedOutPkts   Counter32,
+            orionfrFragTimeoutsIn                 INTEGER,
+            orionfrFragOutOfSeqFragPkts           Counter32,
+            orionfrFragUnexpectedBBitSetPkts      Counter32,
+            orionfrFragSeqMissedPkts              Counter32,
+            orionfrFragInterleavedOutPkts         Counter32
+        }
+
+orionfrFragSize OBJECT-TYPE
+        SYNTAX      INTEGER (16..1600)
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "orionfrFragSize defines the payload size of a fragment 
+                and it excludes the FR headers and any FR fragmentation
+                header."
+
+        ::= { orionfrFragEntry 1 }
+orionfrFragType OBJECT-TYPE
+        SYNTAX  DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Fragmentation type configured by the user. The types
+                supported are end-to-end, VoFR-orion and VoFR."
+        ::= { orionfrFragEntry 2 }
+
+orionfrFragInPkts  OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames received that have a 
+                fragmentation header."
+        ::= { orionfrFragEntry 3 }
+
+orionfrFragOutPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of fragments that are transmitted with a
+                fragmenation header."
+        ::= { orionfrFragEntry 4 }
+
+orionfrFragInOctets OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes received in frames that have a 
+                fragmentation header. The number of bytes include the
+                FR header." 
+        ::= { orionfrFragEntry 5}
+
+orionfrFragOutOctets OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes that are transmitted in frames
+                with a fragmenation header. The number of bytes also
+                includes the FR header." 
+        ::= { orionfrFragEntry 6}
+
+orionfrFragNotInPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames received that do not require 
+                reassembly and therefore will not contain the 
+                fragmentation header. This counter is valid only when
+                end-to-end fragmentation type is set." 
+        ::= { orionfrFragEntry 7}
+
+orionfrFragNotOutPkts  OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames transmitted without fragmenting
+                and therefore will not contain the fragmentation header.
+                This counter is valid only when end-to-end fragmentation
+                type is set." 
+        ::= { orionfrFragEntry 8}
+
+orionfrFragNotInOctets  OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes received in frames that do not 
+                require reassembly and therefore will not contain the 
+                fragmentation header. This counter is valid only when
+                end-to-end fragmentation type is set." 
+        ::= { orionfrFragEntry 9}
+
+orionfrFragNotOutOctets OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes transmitted in frames that are
+                not fragmented and therefore will not contain the 
+                fragmentation header. This counter is valid only when 
+                end-to-end fragmentation type is set." 
+        ::= { orionfrFragEntry 10}
+
+orionfrFragAssembledInPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of fully reassembled frames. It also 
+                counts the number of packets received without FR 
+                fragmentation header (i.e. in un-fragmentated pkts)."
+        ::= { orionfrFragEntry 11}
+
+orionfrFragAssembledInOctets OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes received in fully reassembled 
+                frames. It also counts the number of packets received
+                without FR fragmentation header (i.e.in un-fragmentated
+                pkts)."
+        ::= { orionfrFragEntry 12}
+
+orionfrFragPreOutPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of frames fragmented and trasmitted. It 
+                also counts the number of packets trasmitted without FR
+                fragmentation header (i.e. in un-fragmentated pkts)."
+        ::= { orionfrFragEntry 13}
+
+orionfrFragPreOutOctets OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "octets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Total number of bytes transmitted in fragmented frames.
+                It also counts the number of bytes trasmitted in frames
+                without FR fragmentation header (i.e. in un-fragmentated
+                pkts)."
+        ::= { orionfrFragEntry 14}
+
+orionfrFragDroppedReAssembledInPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of received fragments dropped for reasons such
+                as : running out of memory, receiving segments out of 
+                sequence, receiving an unexpected frame with a B bit 
+                set, timing out on a reassembling frame." 
+        ::= { orionfrFragEntry 15}
+
+orionfrFragDroppedFragmentedOutPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of fragments dropped because of running 
+                out of memory." 
+        ::= { orionfrFragEntry 16}
+
+orionfrFragTimeoutsIn OBJECT-TYPE
+        SYNTAX      INTEGER (0..1000)
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of reassemble timer timeouts for this circuit.
+                A frame requiring more than two minutes to fully 
+                reassemble is dropped and timeout will be incremented
+                by one." 
+        ::= { orionfrFragEntry 17}
+
+orionfrFragOutOfSeqFragPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Indicates the total number of packets received with an
+                unexpected sequence number. All fragments being 
+                reassembled are dropped. Start a new packet with the
+                received segment only if the B bit is set on the 
+                segment. Otherwise the new segment is also dropped." 
+        ::= { orionfrFragEntry 18}
+
+orionfrFragUnexpectedBBitSetPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of fragments received in this circuit with 
+                a B bit set. All fragments being reassembled are dropped
+                and a new packet is started with this segment." 
+        ::= { orionfrFragEntry 19}
+
+orionfrFragSeqMissedPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of fragments received in this circuit with 
+                skipped sequence number."
+        ::= { orionfrFragEntry 20}
+
+orionfrFragInterleavedOutPkts OBJECT-TYPE
+        SYNTAX      Counter32
+        UNITS       "packets"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Number of packets that have been interleaved between 
+                segments." 
+        ::= { orionfrFragEntry 21}
+
+-- end Fragmentation sub-group }
+
+
+-- Connect sub-group {
+
+orionfrConnectionTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionfrConnectionEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Table of Frame Relay/Frame Relay and Frame Relay/ATM
+                Network/Service Interworking connection information. 
+                These are specific to Orion's implementation."
+        ::= { orionfrConnectionObjs 1 }
+
+orionfrConnectionEntry OBJECT-TYPE
+        SYNTAX      OrionfrConnectionEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+                "Each entry of the table contains information of a
+                connection that is established for Frame Relay/Frame 
+                Relay and Frame Relay/ATM Network/Service Interworking."
+        INDEX { frCircuitIfIndex, frCircuitDlci}
+        ::= { orionfrConnectionTable 1 }
+
+OrionfrConnectionEntry ::=
+        SEQUENCE {
+            orionfrConnName               DisplayString,
+            orionfrConnID                 INTEGER,
+            orionfrConnState              DisplayString,
+            orionfrConnSegment1Name       DisplayString,
+            orionfrConnSegment1VCGroup    DisplayString,
+            orionfrConnSegment1Dlci       DlciNumber,
+            orionfrConnSegment2Name       DisplayString, 
+            orionfrConnSegment2Vpi        INTEGER,
+            orionfrConnSegment2Vci        INTEGER,
+            orionfrConnServiceTranslation INTEGER,
+            orionfrConnFrSscsDlci         DlciNumber,
+            orionfrConnEfciBit            INTEGER,
+            orionfrConnDeBit              INTEGER,
+            orionfrConnClpBit             INTEGER
+        }
+
+orionfrConnName OBJECT-TYPE
+        SYNTAX       DisplayString
+        MAX-ACCESS   read-only
+        STATUS       current        
+        DESCRIPTION
+               "The textual name of a for FR/FR or FR/ATM  
+               Network/Service Interworking connection."
+        ::= { orionfrConnectionEntry 1 }
+
+orionfrConnID OBJECT-TYPE
+        SYNTAX       INTEGER (1..2000)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The numerical identifier of a FR/FR or FR/ATM  
+               Network/Service Interworking connection."
+        ::= { orionfrConnectionEntry 2 }
+
+orionfrConnState OBJECT-TYPE
+        SYNTAX      DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+                "Status of a FR/FR or FR/ATM  Network/Service 
+                Interworking connection."
+        ::= { orionfrConnectionEntry 3}
+
+orionfrConnSegment1Name OBJECT-TYPE
+        SYNTAX       DisplayString
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The textual name used to identify the first segment of 
+               a FR/FR or FR/ATM  Network/Service Interworking 
+               connection."
+        ::= { orionfrConnectionEntry 4}
+
+orionfrConnSegment1VCGroup OBJECT-TYPE
+        SYNTAX       DisplayString
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The textual name used to identify the VC-Group in the
+               first segment of a Frame Relay/ATM  Network Interworking
+               (FRF.5)connection. 
+               This field is not applicabe in case of,
+                        FRF.8 (Frame Relay/ATM  Service Interworking)
+                        and
+                        FR-FR connectione. "
+       ::= { orionfrConnectionEntry 5}
+
+orionfrConnSegment1Dlci OBJECT-TYPE
+        SYNTAX       DlciNumber
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The DLCI used as the first segment of a FR-FR or FR-ATM
+               Network/Service Interworking connection."
+        ::= { orionfrConnectionEntry 6}
+
+orionfrConnSegment2Name OBJECT-TYPE
+        SYNTAX       DisplayString
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The interface on which second segment of a FR-FR or 
+               FR-ATM  Network/Service Interworking connection is 
+               configured."
+        ::= { orionfrConnectionEntry 7}
+
+orionfrConnSegment2Vpi OBJECT-TYPE
+        SYNTAX       INTEGER (0..4095)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The value of  VPI, in the ATM connection, used as the
+               second segment of a FR-ATM  Network/Service Interworking
+               connection. In case of FR-FR connection, the same will 
+               be used to display the DLCI used as the second segment."
+        ::= { orionfrConnectionEntry 8}
+
+orionfrConnSegment2Vci OBJECT-TYPE
+        SYNTAX       INTEGER (0..4095)
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The value of  VCI, in the ATM connection, used as the
+               second segment of a FR-ATM  Network/Service Interworking
+               connection. In case of FR-FR connection, this is not 
+               supported."
+       ::= { orionfrConnectionEntry 9}
+
+orionfrConnServiceTranslation OBJECT-TYPE
+        SYNTAX       INTEGER {
+                        serviceTranslationEnabled(1),
+                        serviceTranslationNotEnabled(2)
+                     }
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "Shows whether Service Translation Mode is supported or
+               not. Translation Mode is the interworking of 
+               internetworking (routed and/or bridged) protocols used 
+               in FR-ATM  Service PVC Interworking(FRF.8).
+               This is not supported in case of FRF.5 (FR-ATM network
+               Interworking) and FR-FR connections."
+       ::= { orionfrConnectionEntry 10}
+
+orionfrConnFrSscsDlci OBJECT-TYPE
+        SYNTAX       DlciNumber
+        MAX-ACCESS   read-only
+        STATUS       current        
+        DESCRIPTION
+               "The DLCI value used at the FR-SSCS layer. This is one of
+               connection multiplexing methods used in Frame Relay/ATM  
+               Network Interworking.
+               Not supported in case of FRF.8 (FR-ATM Service PVC 
+               Interworking) and FR-FR connections"
+        ::= { orionfrConnectionEntry 11}
+
+orionfrConnEfciBit OBJECT-TYPE
+        SYNTAX       INTEGER  {
+                         mapFecn(1),
+                         notMapFecn(2)
+                     }
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "Shows whether the FECN field in the FR frame is mapped 
+               to the ATM EFCI field of every cell generated out of the 
+               FR frame. This is used to indicate congestion in FR to
+               ATM direction in case of Frame Relay/ATM  Service PVC 
+               Interworking.
+               Not supported in FRF.5 (Frame Relay/ATM Network 
+               Interworking and FR-FR connections."
+::= { orionfrConnectionEntry 12}
+
+orionfrConnDeBit OBJECT-TYPE
+        SYNTAX       INTEGER {
+                         noMapClp(1),
+                         mapClp(2),
+                         setDe0(3),
+                         setDe1(4)
+                     }
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The method of operation for loss priority mapping in the
+               B-ISDN to FR direction..
+               Not supported in case of FR-FR connection."
+        ::= { orionfrConnectionEntry 13}
+
+orionfrConnClpBit OBJECT-TYPE
+        SYNTAX  INTEGER {
+                  setClpTo0AndCopyDeToFrsscsDe(1),
+                  setClpTo1AndCopyDeToFrsscsDe(2),
+                  copyDeToFrsscsDeAndClp(3),
+                  copyDeToClp(4),
+                  setClp1(5),
+                  setClp0(6)
+                }
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+               "The method of operation used to map loss priority
+               mapping in the FR to ATM direction.
+               Not supported in case of FR-FR connection."
+        ::= { orionfrConnectionEntry 14}
+
+-- end Conn subgroup }
+
+orionFrMIBConformance OBJECT IDENTIFIER ::= { orionFrameRelayMIB 3 }
+orionFrMIBCompliances OBJECT IDENTIFIER ::= { orionFrMIBConformance 1 }
+orionFrMIBGroups      OBJECT IDENTIFIER ::= { orionFrMIBConformance 2 }
+
+orionFrMIBCompliance MODULE-COMPLIANCE
+        STATUS  obsolete  -- obsoleted by orionFrMIBCompliancesRev2
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this Orion Frame Relay MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFrMIBGroup }
+        ::= { orionFrMIBCompliances 1 }
+
+orionFrMIBCompliancesRev1 MODULE-COMPLIANCE
+        STATUS  obsolete  -- obsoleted by orionFrMIBCompliancesRev2
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this Orion Frame Relay MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFrMIBGroupRev1 }
+        ::= { orionFrMIBCompliances 2 }
+
+orionFrMIBCompliancesRev2 MODULE-COMPLIANCE
+        STATUS  obsolete  -- obsoleted by orionFrMIBCompliancesRev3 
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this Orion Frame Relay MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFrLmiMIBGroup, 
+                                   orionFrCircuitMIBGroup,
+                                   orionExtCircuitMIBGroup,
+                                   orionFrTsMIBGroup,
+                                   orionFrMapMIBGroup,
+                                   orionFrSvcMIBGroup }
+        ::= { orionFrMIBCompliances 3 }
+
+orionFrMIBCompliancesRev3 MODULE-COMPLIANCE
+        STATUS  deprecated  -- deprecated by orionFrMIBCompliancesRev4
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this Orion Frame Relay MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFrLmiMIBGroup,
+                                   orionFrCircuitMIBGroup,
+                                   orionExtCircuitMIBGroup,
+                                   orionFrTsMIBGroup,
+                                   orionFrMapMIBGroup,
+                                   orionFrSvcMIBGroup,
+                                   orionFrElmiMIBGroup}
+        ::= { orionFrMIBCompliances 4 }
+
+orionFrMIBCompliancesRev4 MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this orion Frame Relay MIB."
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFrLmiMIBGroup,
+                                   orionFrCircuitMIBGroup,
+                                   orionExtCircuitMIBGroup1,
+                                   orionFrTsMIBGroup,
+                                   orionFrMapMIBGroup,
+                                   orionFrSvcMIBGroup,
+                                   orionFrElmiMIBGroup1,
+                                   orionFrFragMIBGroup,
+                                   orionFrConnMIBGroup}
+        ::= { orionFrMIBCompliances 5 }
+
+-- units of conformance:
+
+orionFrMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionfrLmiLinkstatus,
+            orionfrLmiLinkType,
+            orionfrLmiEnquiryIns,
+            orionfrLmiEnquiryOuts,
+            orionfrLmiStatusIns,
+            orionfrLmiStatusOuts,
+            orionfrLmiUpdateStatusIns,
+            orionfrLmiUpdateStatusOuts,
+            orionfrLmiStatusTimeouts,
+            orionfrLmiStatusEnqTimeouts,
+            orionfrLmiN392Dce,
+            orionfrLmiN393Dce,
+            orionfrLmiT392Dce,
+            orionfrCircuitDEins,
+            orionfrCircuitDEouts,
+            orionfrCircuitDropPktsOuts,
+            orionfrCircuitType,
+            orionfrExtCircuitIfName,
+            orionfrExtCircuitIfType,
+            orionfrExtCircuitSubifIndex,
+            orionfrExtCircuitMapStatus,
+            orionfrExtCircuitCreateType,
+            orionfrExtCircuitMulticast,
+            orionfrExtCircuitRoutedDlci,
+            orionfrExtCircuitRoutedIf,
+            orionfrMapIndex,
+            orionfrMapProtocol,
+            orionfrMapAddress,
+            orionfrMapType,
+            orionfrMapEncaps,
+            orionfrMapBroadcast,
+            orionfrMapPayloadCompress,
+            orionfrMapTcpHdrCompress,
+            orionfrSvcAddrLocal,
+            orionfrSvcAddrRemote,
+            orionfrSvcThroughputIn,
+            orionfrSvcMinThruputOut,
+            orionfrSvcMinThruputIn,
+            orionfrSvcCommitBurstIn,
+            orionfrSvcExcessBurstIn,
+            orionfrSvcIdleTime
+        }
+        STATUS  deprecated       -- obsoleted by orionFrMIBGroupRev1
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                this Orion Frame Relay MIB."
+        ::= { orionFrMIBGroups 1 }
+
+orionFrMIBGroupRev1 OBJECT-GROUP
+        OBJECTS {
+            orionfrLmiLinkstatus,
+            orionfrLmiLinkType,
+            orionfrLmiEnquiryIns,
+            orionfrLmiEnquiryOuts,
+            orionfrLmiStatusIns,
+            orionfrLmiStatusOuts,
+            orionfrLmiUpdateStatusIns,
+            orionfrLmiUpdateStatusOuts,
+            orionfrLmiStatusTimeouts,
+            orionfrLmiStatusEnqTimeouts,
+            orionfrLmiN392Dce,
+            orionfrLmiN393Dce,
+            orionfrLmiT392Dce,
+            orionfrCircuitDEins,
+            orionfrCircuitDEouts,
+            orionfrCircuitDropPktsOuts,
+            orionfrCircuitType,
+            orionfrExtCircuitIfName,
+            orionfrExtCircuitIfType,
+            orionfrExtCircuitSubifIndex,
+            orionfrExtCircuitMapStatus,
+            orionfrExtCircuitCreateType,
+            orionfrExtCircuitMulticast,
+            orionfrExtCircuitRoutedDlci,
+            orionfrExtCircuitRoutedIf,
+            orionfrExtCircuitUncompressIns,  
+            orionfrExtCircuitUncompressOuts,
+            orionfrMapIndex,
+            orionfrMapProtocol,
+            orionfrMapAddress,
+            orionfrMapType,
+            orionfrMapEncaps,
+            orionfrMapBroadcast,
+-- removed  orionfrMapPayloadCompress, obsoleted by orionfrMapPayloadCompressType
+            orionfrMapTcpHdrCompress,
+            orionfrMapRtpHdrCompress,          
+            orionfrMapPayloadCompressType,    
+            orionfrSvcAddrLocal,
+            orionfrSvcAddrRemote,
+            orionfrSvcThroughputIn,
+            orionfrSvcMinThruputOut,
+            orionfrSvcMinThruputIn,
+            orionfrSvcCommitBurstIn,
+            orionfrSvcExcessBurstIn,
+            orionfrSvcIdleTime
+        }
+        STATUS  deprecated       
+        DESCRIPTION
+                "A collection of objects providing router's
+                Frame Relay configuration and statistics
+                information that are additional to the IETF
+                standard Frame Relay DTE MIB."
+        ::= { orionFrMIBGroups 2 }
+
+orionFrLmiMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrLmiLinkstatus, orionfrLmiLinkType, orionfrLmiEnquiryIns,
+            orionfrLmiEnquiryOuts, orionfrLmiStatusIns, orionfrLmiStatusOuts,
+            orionfrLmiUpdateStatusIns, orionfrLmiUpdateStatusOuts,
+            orionfrLmiStatusTimeouts, orionfrLmiStatusEnqTimeouts,
+            orionfrLmiN392Dce, orionfrLmiN393Dce, orionfrLmiT392Dce
+        }   
+        STATUS current
+        DESCRIPTION
+                "A collection of objects providing router's
+                 Frame Relay LMI configuration and statistics
+                 information either supplemental to the 
+                 frDlcmiTable of RFC 1315 or specific to orion's 
+                 implementation."
+        ::= { orionFrMIBGroups 3 }
+ 
+orionFrCircuitMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrCircuitDEins, orionfrCircuitDEouts,
+            orionfrCircuitDropPktsOuts, orionfrCircuitType
+        }   
+        STATUS current
+        DESCRIPTION
+                "A collection of objects providing information of a
+                circuit that are not included in frCircuitTable of
+                RFC1315 but are generic to Frame Relay."
+        ::= { orionFrMIBGroups 4 }
+
+orionExtCircuitMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrExtCircuitIfName, orionfrExtCircuitIfType,
+            orionfrExtCircuitSubifIndex, orionfrExtCircuitMapStatus,
+            orionfrExtCircuitCreateType, orionfrExtCircuitMulticast,
+            orionfrExtCircuitRoutedDlci, orionfrExtCircuitRoutedIf,
+            orionfrExtCircuitUncompressIns, orionfrExtCircuitUncompressOuts,
+            orionfrExtCircuitFECNOuts, orionfrExtCircuitBECNOuts,
+            orionfrExtCircuitMinThruputOut, orionfrExtCircuitMinThruputIn,
+            orionfrExtCircuitBcastPktOuts, orionfrExtCircuitBcastByteOuts,
+            orionfrExtCircuitBandwidth
+        }   
+        STATUS  deprecated       
+        DESCRIPTION
+                "A collection of objects that provide orion 
+                implementation specific FR circuit information. 
+                This is a orion extension for the frCircuitTable 
+                of RFC 1315."
+        ::= { orionFrMIBGroups 5 }
+
+orionExtCircuitMIBGroup1    OBJECT-GROUP
+        OBJECTS {
+            orionfrExtCircuitIfName, orionfrExtCircuitIfType,
+            orionfrExtCircuitSubifIndex, orionfrExtCircuitMapStatus,
+            orionfrExtCircuitCreateType, orionfrExtCircuitMulticast,
+            orionfrExtCircuitRoutedDlci, orionfrExtCircuitRoutedIf,
+            orionfrExtCircuitUncompressIns, orionfrExtCircuitUncompressOuts,
+            orionfrExtCircuitFECNOuts, orionfrExtCircuitBECNOuts,
+            orionfrExtCircuitMinThruputOut, orionfrExtCircuitMinThruputIn,
+            orionfrExtCircuitBcastPktOuts, orionfrExtCircuitBcastByteOuts,
+            orionfrExtCircuitBandwidth, orionfrExtCircuitTxDataRate,
+            orionfrExtCircuitTxPktRate, orionfrExtCircuitRcvDataRate,
+            orionfrExtCircuitRcvPktRate
+        }
+        STATUS current
+        DESCRIPTION
+                "A collection of objects that provide orion
+                implementation specific FR circuit information.
+                This is a orion extension for the frCircuitTable
+                of RFC 1315."
+        ::= { orionFrMIBGroups 13 }
+
+
+orionFrTsMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrExtCircuitShapeByteLimit, orionfrExtCircuitShapeInterval,
+            orionfrExtCircuitShapeByteIncrement, orionfrExtCircuitShapePkts,
+            orionfrExtCircuitShapeBytes, orionfrExtCircuitShapePktsDelay,
+            orionfrExtCircuitShapeBytesDelay, orionfrExtCircuitShapeActive,
+            orionfrExtCircuitShapeAdapting
+        }   
+        STATUS current
+        DESCRIPTION
+                "A collection of objects that provide information
+                about Frame Relay Traffic Shaping. These are 
+                additional to the IETF standard Frame Relay DTE MIB." 
+        ::= { orionFrMIBGroups 6 }
+
+orionFrMapMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrMapIndex, orionfrMapProtocol, orionfrMapAddress,
+            orionfrMapType, orionfrMapEncaps, orionfrMapBroadcast,
+            orionfrMapTcpHdrCompress, orionfrMapRtpHdrCompress,         
+            orionfrMapPayloadCompressType  
+        }   
+        STATUS current
+        DESCRIPTION
+                "A collection of objects to provide mapping 
+                information of a Frame Relay virtual circuit.
+                These are additional to the IETF standard 
+                Frame Relay DTE MIB."
+        ::= { orionFrMIBGroups 7 }
+
+orionFrSvcMIBGroup    OBJECT-GROUP
+        OBJECTS { 
+            orionfrSvcAddrLocal,
+            orionfrSvcAddrRemote,
+            orionfrSvcThroughputIn,
+            orionfrSvcCommitBurstIn,
+            orionfrSvcExcessBurstIn,
+            orionfrSvcIdleTime
+        }   
+        STATUS current
+        DESCRIPTION
+                "A collection of objects to provide circuit
+                information specific to a Frame Relay Switched
+                Virtual Circuit.This is in addition to the IETF 
+                standard Frame Relay DTE MIB."        
+        ::= { orionFrMIBGroups 8 }
+
+orionFrElmiMIBGroup    OBJECT-GROUP
+        OBJECTS {
+            orionfrElmiIpAddr, orionfrElmiArStatus, orionfrElmiRemoteStatus,
+            orionfrElmiNeighborArStatus, orionfrElmiNeighborIpAddress,
+            orionfrElmiNeighborIfIndex, orionfrElmiNeighborVendorName,
+            orionfrElmiNeighborPlatformName, orionfrElmiNeighborDeviceName
+        }
+        STATUS deprecated
+        DESCRIPTION
+                "A collection of objects providing router's
+                ELMI information."
+        ::= { orionFrMIBGroups 9 }
+
+orionFrElmiMIBGroup1    OBJECT-GROUP
+        OBJECTS {
+            orionfrElmiIpAddr, orionfrElmiArStatus, orionfrElmiRemoteStatus,
+            orionfrElmiNeighborArStatus, orionfrElmiNeighborIpAddress,
+            orionfrElmiNeighborIfIndex, orionfrElmiNeighborVendorName,
+            orionfrElmiNeighborPlatformName, orionfrElmiNeighborDeviceName,
+            orionfrElmiLinkStatus
+        }
+        STATUS current
+        DESCRIPTION
+                "A collection of objects providing router's
+                ELMI information."
+        ::= { orionFrMIBGroups 10 }
+
+orionFrFragMIBGroup    OBJECT-GROUP
+        OBJECTS {
+            orionfrFragSize, orionfrFragType, orionfrFragInPkts, orionfrFragOutPkts,
+            orionfrFragInOctets, orionfrFragOutOctets, orionfrFragNotInPkts,
+            orionfrFragNotOutPkts, orionfrFragNotInOctets, orionfrFragNotOutOctets,
+            orionfrFragAssembledInPkts, orionfrFragAssembledInOctets, 
+            orionfrFragPreOutPkts, orionfrFragPreOutOctets,
+            orionfrFragDroppedReAssembledInPkts, 
+            orionfrFragDroppedFragmentedOutPkts,
+            orionfrFragTimeoutsIn, orionfrFragOutOfSeqFragPkts,
+            orionfrFragUnexpectedBBitSetPkts, orionfrFragSeqMissedPkts, 
+            orionfrFragInterleavedOutPkts  
+        }
+        STATUS current
+        DESCRIPTION
+                "A collection of objects providing router's
+                fragmentation information."
+        ::= { orionFrMIBGroups 11 }
+            
+orionFrConnMIBGroup    OBJECT-GROUP
+        OBJECTS {
+            orionfrConnName, orionfrConnID, orionfrConnState, orionfrConnSegment1Name,
+            orionfrConnSegment1VCGroup, orionfrConnSegment1Dlci,  
+            orionfrConnSegment2Name, orionfrConnSegment2Vpi,
+            orionfrConnSegment2Vci, orionfrConnServiceTranslation, 
+            orionfrConnFrSscsDlci, orionfrConnEfciBit,
+            orionfrConnDeBit, orionfrConnClpBit        
+        }
+        STATUS current
+        DESCRIPTION
+                "A collection of objects providing router's
+                fragmentation information."
+        ::= { orionFrMIBGroups 12 }
+            
+
+END

@@ -1,0 +1,3477 @@
+-- *******************************************************************
+-- ORION-RRM-MIB.mib : Orion RRM MIB file
+-- November 2009, chenmingjin
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+
+ORION-RRM-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        IpAddress,
+        OBJECT-TYPE,
+        MODULE-IDENTITY,
+        NOTIFICATION-TYPE,
+        Integer32,
+        Unsigned32
+                FROM SNMPv2-SMI
+        MacAddress,
+        DisplayString,
+        TruthValue
+                FROM SNMPv2-TC
+        NOTIFICATION-GROUP,
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+--********************************************************************
+--  MODULE IDENTITY
+--********************************************************************
+
+orionRrmMIB MODULE-IDENTITY
+    LAST-UPDATED "200912150000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        "
+    Tel: +7 (343) 379-98-38
+
+    E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines wlan rrm mibs."
+    REVISION      "200912150000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 63 }
+
+
+--********************** define the Rrm root nodes ***************************
+orionRrmMIBObjects     OBJECT IDENTIFIER     ::= { orionRrmMIB 1 }
+orionRrmMIBTraps       OBJECT IDENTIFIER     ::= { orionRrmMIB 2 }
+orionRrmMIBConformance OBJECT IDENTIFIER     ::= { orionRrmMIB 3 }
+
+
+--***************** define the orionRrmMIBObjects nodes *********************
+orionRrmObjectsGroup   OBJECT IDENTIFIER      ::= { orionRrmMIBObjects 1 }
+orionRrmObjectsDot11a  OBJECT IDENTIFIER      ::= { orionRrmMIBObjects 2 }
+orionRrmObjectsDot11b  OBJECT IDENTIFIER      ::= { orionRrmMIBObjects 3 }
+orionRrmObjectsAP     	OBJECT IDENTIFIER      ::= { orionRrmMIBObjects 4 }
+
+--***************** define the orionRrmObjectsDot11a nodes *****************
+orionRrmDCADot11a      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 1 }
+orionRrmTPCDot11a      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 2 }
+orionRrmCHDDot11a      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 3 }
+orionRrmGroupDot11a    OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 4 }
+orionRrmProfileDot11a  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 5 }
+orionRrmMonitorDot11a  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 6 }
+orionRrmFactoryDot11a  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11a 7 }
+
+--***************** define the orionRrmObjectsDot11a nodes *****************
+orionRrmDCADot11b      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 1 }
+orionRrmTPCDot11b      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 2 }
+orionRrmCHDDot11b      OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 3 }
+orionRrmGroupDot11b    OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 4 }
+orionRrmProfileDot11b  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 5 }
+orionRrmMonitorDot11b  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 6 }
+orionRrmFactoryDot11b  OBJECT IDENTIFIER      ::= { orionRrmObjectsDot11b 7 }
+
+
+--********************************************************************
+--                                                                  **
+--                           Rf group name                          **
+--                                                                  **
+--********************************************************************
+
+orionRrmRFNetworkName OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE(1..19))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "RF Network Group Name to which this Orion Switch belongs.
+         Airespace Switches on a network form a RF Network Group as
+         well as a Mobility Group. RF Network Groups does the channel
+         and power management of AP while Mobility Group does load
+         balancing and hand off for clients."
+    ::= { orionRrmObjectsGroup 1 }
+
+
+--********************************************************************
+--                                                                  **
+--                       AP Profile Display                         **
+--                                                                  **
+--********************************************************************
+ProfileState ::= INTEGER { pass (1), fail (0) }
+
+orionRrmAPIfSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmObjectsAP 1 }
+
+orionRrmAPName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Name assigned to this AP. If an AP is not configured its
+         		factory default name will be ap:<last three byte of
+         		MACAddress> eg. ap:af:12:be"
+    ::= { orionRrmObjectsAP 2 }
+
+
+--********************************************************************
+-- * Begin of orionRrmAPIfProfileThresholdConfigTable
+--********************************************************************
+
+orionRrmAPIfProfileThresholdConfigTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfProfileThresholdConfigEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+        		"Table of attributes for various thresholds to be
+         		set on each Airespace AP Interface for Load
+        		performance profile , interference performance
+        		profile and Noise performance profile."
+		::= { orionRrmObjectsAP 3 }
+
+orionRrmAPIfProfileThresholdConfigEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfProfileThresholdConfigEntry
+ 		MAX-ACCESS 	not-accessible
+  	STATUS 			current
+  	DESCRIPTION
+         		"An entry (conceptual row) in the Phy Thresholds
+          	Table. Entries in this MIB are indexed by
+        		orionRrmAPDot3MacAddress and orionRrmAPIfSlotId"
+   	INDEX { orionRrmAPIfThresholdMacAddr, orionRrmAPIfThresholdRadioType }
+    ::= { orionRrmAPIfProfileThresholdConfigTable 1 }
+
+OrionRrmAPIfProfileThresholdConfigEntry ::=
+     	SEQUENCE {
+     				orionRrmAPIfThresholdMacAddr    MacAddress,
+            orionRrmAPIfThresholdRadioType  INTEGER,
+            orionRrmAPIfThresholdName DisplayString,
+            orionRrmAPIfForeignInterferenceThreshold INTEGER,
+            orionRrmAPIfForeignNoiseThreshold        INTEGER,
+            orionRrmAPIfRFUtilizationThreshold       INTEGER,
+            orionRrmAPIfThroughputThreshold          Unsigned32,
+            orionRrmAPIfMobilesThreshold             INTEGER,
+            orionRrmAPIfForeignGlobalConfig          INTEGER,
+            orionRrmAPIfNoiseGlobalConfig            INTEGER,
+            orionRrmAPIfRFUtilizationGlobalConfig    INTEGER,
+            orionRrmAPIfThroughputGlobalConfig       INTEGER,
+            orionRrmAPIfMobilesGlobalConfig          INTEGER
+		}
+
+orionRrmAPIfThresholdRadioType OBJECT-TYPE
+    SYNTAX 			INTEGER {type80211a(0),type80211b(1)}
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+      			"radio type, type 802.11b means 2.4GHz, type 802.11a means 5GHz,"
+		::= {orionRrmAPIfProfileThresholdConfigEntry 1 }
+
+orionRrmAPIfForeignInterferenceThreshold OBJECT-TYPE
+    SYNTAX 			INTEGER(1..100)
+    MAX-ACCESS 	read-write
+    STATUS 			current
+    DESCRIPTION
+      			"foreign interference threshold between 1 and 100 percent."
+		::= {orionRrmAPIfProfileThresholdConfigEntry 2 }
+
+orionRrmAPIfForeignNoiseThreshold OBJECT-TYPE
+    SYNTAX 			INTEGER(-127..0)
+    MAX-ACCESS 	read-write
+    STATUS 			current
+    DESCRIPTION
+     				"foreign noise threshold between -127 and 0 dBm."
+   	::= {orionRrmAPIfProfileThresholdConfigEntry 3 }
+
+orionRrmAPIfRFUtilizationThreshold OBJECT-TYPE
+    SYNTAX 			INTEGER(1..100)
+    MAX-ACCESS 	read-write
+    STATUS 			current
+    DESCRIPTION
+    				"RF utlization threshold between 1 and 100 percent."
+		::= {orionRrmAPIfProfileThresholdConfigEntry 4 }
+
+orionRrmAPIfThroughputThreshold OBJECT-TYPE
+    SYNTAX 			Unsigned32(1000..10000000)
+    MAX-ACCESS 	read-write
+    STATUS 			current
+    DESCRIPTION
+    				" Airespace AP data-rate threshold between 1000 and 1000000000."
+		::= {orionRrmAPIfProfileThresholdConfigEntry 5 }
+
+orionRrmAPIfMobilesThreshold OBJECT-TYPE
+    SYNTAX 			INTEGER(1..128)
+    MAX-ACCESS 	read-write
+    STATUS 			current
+    DESCRIPTION
+    				" Airespace AP mobiles threshold between 1 and 128."
+		::= {orionRrmAPIfProfileThresholdConfigEntry 6 }
+
+orionRrmAPIfThresholdName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 7 }
+
+orionRrmAPIfThresholdMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 8 }
+
+orionRrmAPIfForeignGlobalConfig OBJECT-TYPE
+    SYNTAX 			INTEGER(0..1)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Interference threshold inherited from global or not, 1: global config, 0: ap config"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 9 }
+
+orionRrmAPIfNoiseGlobalConfig OBJECT-TYPE
+    SYNTAX 			INTEGER(0..1)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Noise threshold inherited from global or not, 1: global config, 0: ap config"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 10 }
+
+orionRrmAPIfRFUtilizationGlobalConfig OBJECT-TYPE
+    SYNTAX 			INTEGER(0..1)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "RFUtilization threshold inherited from global or not, 1: global config, 0: ap config"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 11 }
+
+orionRrmAPIfThroughputGlobalConfig OBJECT-TYPE
+    SYNTAX 			INTEGER(0..1)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Throughput threshold inherited from global or not, 1: global config, 0: ap config"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 12 }
+
+orionRrmAPIfMobilesGlobalConfig OBJECT-TYPE
+    SYNTAX 			INTEGER(0..1)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Mobiles threshold inherited from global or not, 1: global config, 0: ap config"
+    ::= { orionRrmAPIfProfileThresholdConfigEntry 13 }
+
+--********************************************************************
+-- * Begin of orionRrmAPIfLoadParametersTable
+--********************************************************************
+orionRrmAPIfLoadParametersTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfLoadParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+        		"These are RRM performance related read only parameters
+        		per Airespace AP"
+		::= { orionRrmObjectsAP 4 }
+
+orionRrmAPIfLoadParametersEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfLoadParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+          	"An entry (conceptual row) in the Table.
+          	Entries in this MIB are indexed by
+         	orionRrmAPDot3MacAddress and orionRrmAPIfSlotId"
+ 		INDEX { orionRrmAPIfLoadMacAddr, orionRrmAPIfLoadSlotId }
+ 		::= { orionRrmAPIfLoadParametersTable 1 }
+
+OrionRrmAPIfLoadParametersEntry ::=
+  	SEQUENCE {
+  	    orionRrmAPIfLoadName DisplayString,
+        orionRrmAPIfLoadMacAddr MacAddress,
+        orionRrmAPIfLoadSlotId INTEGER,
+     		orionRrmAPIfLoadRxUtilization        INTEGER,
+   			orionRrmAPIfLoadTxUtilization        INTEGER,
+  			orionRrmAPIfLoadChannelUtilization   INTEGER,
+   			orionRrmAPIfLoadNumOfClients         Integer32,
+   			orionRrmAPIfPoorSNRClients           Integer32,
+   			orionRrmAPIfThroughput		      INTEGER
+		}
+
+orionRrmAPIfLoadRxUtilization OBJECT-TYPE
+		SYNTAX 			INTEGER(0..100)
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"This is the percentage of time the Airespace AP
+        		receiver is busy operating on packets. It is a number
+       			from 0-100 representing a load from 0 to 1."
+		::= { orionRrmAPIfLoadParametersEntry 1 }
+
+orionRrmAPIfLoadTxUtilization OBJECT-TYPE
+ 		SYNTAX 			INTEGER(0..100)
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"This is the percentage of time the Airespace AP
+         		transmitter is busy operating on packets. It is a
+       			number from 0-100 representing a load from 0 to 1."
+		::= { orionRrmAPIfLoadParametersEntry 2 }
+
+orionRrmAPIfLoadChannelUtilization OBJECT-TYPE
+    SYNTAX 			INTEGER(0..100)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+            "Channel Utilization"
+    ::= { orionRrmAPIfLoadParametersEntry 3 }
+
+orionRrmAPIfLoadNumOfClients OBJECT-TYPE
+		SYNTAX 			Integer32
+   	MAX-ACCESS 	read-only
+   	STATUS 			current
+   	DESCRIPTION
+         		"This is the number of clients attached to this Airespace
+        		AP at the last measurement interval(This comes from
+        		APF)"
+    ::= { orionRrmAPIfLoadParametersEntry 4 }
+
+orionRrmAPIfPoorSNRClients OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+           	"This is the number of clients with poor SNR attached to
+          	this Airespace AP at the last measurement interval
+          	( This comes from APF )."
+		::= { orionRrmAPIfLoadParametersEntry 5 }
+
+orionRrmAPIfLoadName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfLoadParametersEntry 6 }
+
+orionRrmAPIfLoadMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfLoadParametersEntry 7 }
+
+orionRrmAPIfLoadSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfLoadParametersEntry 8 }
+
+orionRrmAPIfThroughput OBJECT-TYPE
+    SYNTAX 			INTEGER
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Throughput in ap's radio, it represent the performance of
+        		ap"
+    ::= {  orionRrmAPIfLoadParametersEntry 9 }
+
+
+--********************************************************************
+-- * Begin of orionRrmAPIfChannelInterferenceInfoTable
+--********************************************************************
+
+orionRrmAPIfChannelInterferenceInfoTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfChannelInterferenceInfoEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+         		"This is a table of channel information like interference
+         		and noise from other 802.11 networks on each channel."
+		::= { orionRrmObjectsAP 5 }
+
+orionRrmAPIfChannelInterferenceInfoEntry OBJECT-TYPE
+ 		SYNTAX 			OrionRrmAPIfChannelInterferenceInfoEntry
+ 		MAX-ACCESS 	not-accessible
+  	STATUS 			current
+		DESCRIPTION
+        		"An entry (conceptual row) in the Table.
+          	Entries in this MIB are indexed by
+        		orionRrmAPDot3MacAddress, orionRrmAPIfSlotId"
+		INDEX { orionRrmAPIfInterferenceMacAddr, orionRrmAPIfInterferenceSlotId,
+                orionRrmAPIfInterferenceChannelNo}
+		::= { orionRrmAPIfChannelInterferenceInfoTable 1 }
+
+OrionRrmAPIfChannelInterferenceInfoEntry ::=
+    SEQUENCE {
+        orionRrmAPIfInterferenceName DisplayString,
+        orionRrmAPIfInterferenceMacAddr MacAddress,
+        orionRrmAPIfInterferenceSlotId INTEGER,
+    		orionRrmAPIfInterferenceChannelNo     		Integer32,
+    		orionRrmAPIfInterferencePower         		Integer32,
+    		orionRrmAPIfInterferenceUtilization   		INTEGER
+    }
+
+orionRrmAPIfInterferenceChannelNo OBJECT-TYPE
+  	SYNTAX 			Integer32
+   	MAX-ACCESS 	read-only
+   	STATUS 			current
+   	DESCRIPTION
+           	"Channel Number on AP"
+    ::= { orionRrmAPIfChannelInterferenceInfoEntry 1}
+
+orionRrmAPIfInterferencePower OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Power of Interference from other 802.11 networks on
+		        this channel"
+		::= { orionRrmAPIfChannelInterferenceInfoEntry 2}
+
+orionRrmAPIfInterferenceUtilization OBJECT-TYPE
+		SYNTAX 			INTEGER(0..100)
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+						"Interference from other 802.11 networks on this
+		        channel"
+		::= { orionRrmAPIfChannelInterferenceInfoEntry 3}
+
+orionRrmAPIfInterferenceName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfChannelInterferenceInfoEntry 4 }
+
+orionRrmAPIfInterferenceMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfChannelInterferenceInfoEntry 5 }
+
+orionRrmAPIfInterferenceSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfChannelInterferenceInfoEntry 6 }
+
+--********************************************************************
+-- * Begin of orionRrmAPIfChannelNoiseInfoTable
+--********************************************************************
+orionRrmAPIfChannelNoiseInfoTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfChannelNoiseInfoEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+          	"This is a table of channel information like
+         		interference and noise from other 802.11 networks on
+          	each channel."
+		::= { orionRrmObjectsAP 6 }
+
+orionRrmAPIfChannelNoiseInfoEntry OBJECT-TYPE
+  	SYNTAX OrionRrmAPIfChannelNoiseInfoEntry
+  	MAX-ACCESS not-accessible
+ 		STATUS current
+ 		DESCRIPTION
+          	"An entry (conceptual row) in the Table.
+           	Entries in this MIB are indexed by orionRrmAPDot3MacAddress,
+           	orionRrmAPIfSlotId"
+  	INDEX { orionRrmAPIfNoiseMacAddr, orionRrmAPIfNoiseSlotId,
+               orionRrmAPIfNoiseChannelNo }
+ 		::= { orionRrmAPIfChannelNoiseInfoTable 1 }
+
+OrionRrmAPIfChannelNoiseInfoEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfNoiseName DisplayString,
+        orionRrmAPIfNoiseMacAddr MacAddress,
+        orionRrmAPIfNoiseSlotId INTEGER,
+     		orionRrmAPIfNoiseChannelNo         	Integer32,
+ 				orionRrmAPIfDBNoisePower          		Integer32
+		}
+
+orionRrmAPIfNoiseChannelNo OBJECT-TYPE
+		SYNTAX 			Integer32
+ 		MAX-ACCESS 	read-only
+   	STATUS 			current
+  	DESCRIPTION
+           	"Channel Number on AP"
+    ::= { orionRrmAPIfChannelNoiseInfoEntry 1 }
+
+orionRrmAPIfDBNoisePower OBJECT-TYPE
+ 		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+        		"This is the average noise power in dBm on
+          	each channel that is available to Airespace AP"
+    ::= { orionRrmAPIfChannelNoiseInfoEntry 2 }
+
+orionRrmAPIfNoiseName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfChannelNoiseInfoEntry 3 }
+
+orionRrmAPIfNoiseMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfChannelNoiseInfoEntry 4 }
+
+orionRrmAPIfNoiseSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfChannelNoiseInfoEntry 5 }
+
+--********************************************************************
+-- * Begin of orionRrmAPIfProfileStateTable
+--********************************************************************
+
+orionRrmAPIfProfileStateTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfProfileStateEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		        "This is a table of state of interference monitor
+		         on each Airespace AP"
+		::= { orionRrmObjectsAP 7 }
+
+orionRrmAPIfProfileStateEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfProfileStateEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		       "An entry (conceptual row) in the Table.
+		        Entries in this MIB are indexed by orionRrmAPDot3MacAddress,
+		        orionRrmAPIfSlotId"
+		INDEX { orionRrmAPIfProfileMacAddr, orionRrmAPIfProfileSlotId }
+		::= { orionRrmAPIfProfileStateTable 1 }
+
+OrionRrmAPIfProfileStateEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfProfileName DisplayString,
+        orionRrmAPIfProfileMacAddr MacAddress,
+        orionRrmAPIfProfileSlotId INTEGER,
+        orionRrmAPIfLoadProfileState          	ProfileState,
+        orionRrmAPIfInterferenceProfileState 	ProfileState,
+        orionRrmAPIfNoiseProfileState         	ProfileState,
+        orionRrmAPIfCoverageProfileState      	ProfileState,
+        orionRrmAPIfPerformanceProfileState 		ProfileState
+		}
+
+orionRrmAPIfLoadProfileState OBJECT-TYPE
+		SYNTAX 			ProfileState
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		        "This field represents the current state of the LOAD
+		         monitor. This is a total measurement of the business of
+		         this Airespace AP. PASS indicates that this Airespace
+		         AP is performing adequately compared to the Airespace
+		         AP profile. FAIL indicates the Airespace AP is not
+		         performing adequately against the LOAD profile."
+		::= { orionRrmAPIfProfileStateEntry 1 }
+
+
+orionRrmAPIfInterferenceProfileState OBJECT-TYPE
+		SYNTAX 			ProfileState
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "This field represents the current state of Interference
+		        monitor. This is a total measurement of the interference
+		        present at this Airespace AP. PASS indicates that this
+		        Airespace AP is performing adequately compared to the
+		        Interference profile.  FAIL indicates the Airespace AP
+		        is not performing adequately against the Interference
+		        profile."
+		::= { orionRrmAPIfProfileStateEntry 2 }
+
+orionRrmAPIfNoiseProfileState OBJECT-TYPE
+		SYNTAX 			ProfileState
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+						"This field represents the current state of Noise
+						monitor. This is a total measurement of the noise
+						present at this Airespace AP. PASS indicates that this
+						Airespace AP is performing adequately compared to the
+						noise profile.
+						FAIL indicates the Airespace AP is not performing
+						adequately against the noise profile."
+		::= { orionRrmAPIfProfileStateEntry 3 }
+
+orionRrmAPIfCoverageProfileState OBJECT-TYPE
+		SYNTAX 			ProfileState
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "This field represents the current state of coverage
+		        monitor. This is a total measurement of the client
+		        coverage at this Airespace AP. PASS indicates that
+		        this  Airespace AP is performing adequately compared
+		        to the  coverage profile. FAIL indicates the Airespace
+		        AP is not performing adequately against the coverage
+		        profile."
+		::= { orionRrmAPIfProfileStateEntry 4}
+
+orionRrmAPIfPerformanceProfileState OBJECT-TYPE
+		SYNTAX 			ProfileState
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       ""
+		::= { orionRrmAPIfProfileStateEntry 5}
+
+orionRrmAPIfProfileName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfProfileStateEntry 6 }
+
+orionRrmAPIfProfileMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfProfileStateEntry 7 }
+
+orionRrmAPIfProfileSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfProfileStateEntry 8 }
+
+--********************************************************************
+-- * Begin of orionRrmAPIfRxNeighborsTable
+--********************************************************************
+orionRrmAPIfRxNeighborsTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfRxNeighborsEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		        "This is a table of Rx Neighbors for each Airespace AP
+		         with their RSSI value."
+		::= { orionRrmObjectsAP 8 }
+
+orionRrmAPIfRxNeighborsEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfRxNeighborsEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		        "An entry (conceptual row) in the Table.
+		         Entries in this MIB are indexed by orionRrmAPDot3MacAddress
+		         orionRrmAPIfSlotId, orionRrmAPIfRxNeighborMacAddress"
+		INDEX { orionRrmAPIfRxNeighborMacAddr, orionRrmAPIfRxNeighborSlotId,
+		        orionRrmAPIfRxNeighborMacAddress, orionRrmAPIfRxNeighborSlot}
+		::= { orionRrmAPIfRxNeighborsTable 1 }
+
+OrionRrmAPIfRxNeighborsEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfRxNeighborName DisplayString,
+        orionRrmAPIfRxNeighborMacAddr MacAddress,
+        orionRrmAPIfRxNeighborSlotId INTEGER,
+				orionRrmAPIfRxNeighborMacAddress          	MacAddress,
+				orionRrmAPIfRxNeighborSlot                	Integer32,
+				orionRrmAPIfRxNeighborIpAddress           	IpAddress,
+				orionRrmAPIfRxNeighborRSSI                	Integer32,
+				orionRrmAPIfRxNeighborSNR                	Integer32,
+				orionRrmAPIfRxNeighborChannel             	Integer32,
+				orionRrmAPIfRxNeighborChannelWidth        	INTEGER
+		}
+
+orionRrmAPIfRxNeighborMacAddress OBJECT-TYPE
+		SYNTAX 			MacAddress
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		   			"MAC Address of Rx Neighbor of the Airespace AP"
+		::= { orionRrmAPIfRxNeighborsEntry 1 }
+
+orionRrmAPIfRxNeighborSlot OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Slot value of the Rx Neighbor"
+		::= { orionRrmAPIfRxNeighborsEntry 2 }
+
+orionRrmAPIfRxNeighborIpAddress OBJECT-TYPE
+		SYNTAX 			IpAddress
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "IP Address of Rx Neighbor of the Airespace AP"
+		::= { orionRrmAPIfRxNeighborsEntry 3 }
+
+orionRrmAPIfRxNeighborRSSI OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "RSSI value of the Rx Neighbor"
+		::= { orionRrmAPIfRxNeighborsEntry 4 }
+
+orionRrmAPIfRxNeighborSNR OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "SNR value of the Rx Neighbor"
+		::= { orionRrmAPIfRxNeighborsEntry 5 }
+
+orionRrmAPIfRxNeighborChannel OBJECT-TYPE
+		SYNTAX  		Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		    		"This object represents Channel information which
+		     		neighboring Access point is using."
+		::= { orionRrmAPIfRxNeighborsEntry 6 }
+
+orionRrmAPIfRxNeighborChannelWidth OBJECT-TYPE
+		SYNTAX  		INTEGER {
+		           five(1),
+		           ten(2),
+		           twenty(3),
+		           aboveforty(4),
+		           belowforty(5)
+		}
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		    		"This object represents Channel bandwidth information
+		     		which neighboring Access point is using."
+		::= { orionRrmAPIfRxNeighborsEntry 7 }
+
+orionRrmAPIfRxNeighborName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfRxNeighborsEntry 8 }
+
+orionRrmAPIfRxNeighborMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfRxNeighborsEntry 9 }
+
+orionRrmAPIfRxNeighborSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfRxNeighborsEntry 10 }
+
+-- *****************************************************************
+
+
+--********************************************************************
+-- * Begin of orionRrmAPIfStationRSSICoverageInfoTable
+--********************************************************************
+orionRrmAPIfStationRSSICoverageInfoTable OBJECT-TYPE
+    SYNTAX 			SEQUENCE OF OrionRrmAPIfStationRSSICoverageInfoEntry
+    MAX-ACCESS 	not-accessible
+    STATUS 			current
+    DESCRIPTION
+            "This is a table of channel information like interference
+             and noise from other 802.11 networks on each channel."
+    ::= { orionRrmObjectsAP 9 }
+
+orionRrmAPIfStationRSSICoverageInfoEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfStationRSSICoverageInfoEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		       "An entry (conceptual row) in the Table.
+		        Entries in this MIB are indexed by orionRrmAPDot3MacAddress,
+		        orionRrmAPIfSlotId"
+		INDEX { orionRrmAPIfStationRSSIMacAddr, orionRrmAPIfStationRSSISlotId,
+		        orionRrmAPIfStationRSSICoverageIndex}
+		::= { orionRrmAPIfStationRSSICoverageInfoTable 1 }
+
+OrionRrmAPIfStationRSSICoverageInfoEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfStationRSSIName DisplayString,
+        orionRrmAPIfStationRSSIMacAddr MacAddress,
+        orionRrmAPIfStationRSSISlotId INTEGER,
+				orionRrmAPIfStationRSSICoverageIndex     Integer32,
+				orionRrmAPIfRSSILevel                    Integer32,
+				orionRrmAPIfStationCountOnRSSI           Integer32
+		}
+
+orionRrmAPIfStationRSSICoverageIndex OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "RSSI Coverage Index on AP"
+		::= { orionRrmAPIfStationRSSICoverageInfoEntry 1 }
+
+orionRrmAPIfRSSILevel OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "RSSI Level"
+		::= { orionRrmAPIfStationRSSICoverageInfoEntry 2 }
+
+orionRrmAPIfStationCountOnRSSI OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		        "Number of stations on this RSSI Level"
+		::= { orionRrmAPIfStationRSSICoverageInfoEntry 3 }
+
+orionRrmAPIfStationRSSIName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfStationRSSICoverageInfoEntry 4 }
+
+orionRrmAPIfStationRSSIMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfStationRSSICoverageInfoEntry 5 }
+
+orionRrmAPIfStationRSSISlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfStationRSSICoverageInfoEntry 6 }
+
+-- ********************************************************************
+-- * Begin of orionRrmAPIfStationSNRCoverageInfoTable
+-- ********************************************************************
+orionRrmAPIfStationSNRCoverageInfoTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfStationSNRCoverageInfoEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		        "This is a table of Signal to Noise ratio Coverage
+		         information on an AP Interface."
+		::= { orionRrmObjectsAP 10 }
+
+orionRrmAPIfStationSNRCoverageInfoEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfStationSNRCoverageInfoEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		       "An entry (conceptual row) in the Table.
+		        Entries in this MIB are indexed by orionRrmAPDot3MacAddress,
+		        orionRrmAPIfSlotId"
+		INDEX { orionRrmAPIfStationSNRMacAddr, orionRrmAPIfStationSNRSlotId,
+		        orionRrmAPIfStationSNRCoverageIndex}
+		::= { orionRrmAPIfStationSNRCoverageInfoTable 1 }
+
+OrionRrmAPIfStationSNRCoverageInfoEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfStationSNRName DisplayString,
+        orionRrmAPIfStationSNRMacAddr MacAddress,
+        orionRrmAPIfStationSNRSlotId INTEGER,
+				orionRrmAPIfStationSNRCoverageIndex     	Integer32,
+				orionRrmAPIfSNRLevel                 		Integer32,
+				orionRrmAPIfStationCountOnSNR        		Integer32
+		}
+
+orionRrmAPIfStationSNRCoverageIndex OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "SNR Coverage Index on AP"
+    ::= { orionRrmAPIfStationSNRCoverageInfoEntry 1}
+
+orionRrmAPIfSNRLevel OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "SNR Level"
+		::= { orionRrmAPIfStationSNRCoverageInfoEntry 2}
+
+orionRrmAPIfStationCountOnSNR OBJECT-TYPE
+    SYNTAX 			Integer32
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+          "Number of stations on this SNR Level"
+    ::= { orionRrmAPIfStationSNRCoverageInfoEntry 3}
+
+orionRrmAPIfStationSNRName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfStationSNRCoverageInfoEntry 4 }
+
+orionRrmAPIfStationSNRMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfStationSNRCoverageInfoEntry 5 }
+
+orionRrmAPIfStationSNRSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfStationSNRCoverageInfoEntry 6 }
+
+-- ********************************************************************
+-- * Begin of orionRrmAPIfRecommendedRFParametersTable
+-- ********************************************************************
+orionRrmAPIfRecommendedRFParametersTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfRecommendedRFParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		  			" This table list Best Channel,Best TxPowerLevel,
+		    		Best RTSThreshold,Best FragmentationThreshold etc
+		    		for this AP Interface as determined by RRM."
+		::= { orionRrmObjectsAP 11 }
+
+orionRrmAPIfRecommendedRFParametersEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfRecommendedRFParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+		       "An entry (conceptual row) in the Table.
+		        Entries in this MIB are indexed by orionRrmAPDot3MacAddress,
+		        orionRrmAPIfSlotId"
+		INDEX { orionRrmAPIfRecommendedMacAddr, orionRrmAPIfRecommendedSlotId}
+    ::= { orionRrmAPIfRecommendedRFParametersTable 1 }
+
+OrionRrmAPIfRecommendedRFParametersEntry ::=
+		SEQUENCE {
+		    orionRrmAPIfRecommendedName DisplayString,
+        orionRrmAPIfRecommendedMacAddr MacAddress,
+        orionRrmAPIfRecommendedSlotId INTEGER,
+				orionRrmAPIfRecommendedChannelNumber             Integer32,
+				orionRrmAPIfRecommendedTxPowerLevel              Integer32,
+				orionRrmAPIfRecommendedRTSThreshold              Integer32,
+				orionRrmAPIfRecommendedFragmentationThreshold    Integer32
+		}
+
+orionRrmAPIfRecommendedChannelNumber OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Recommended ChannelNumber by RRM for this APIf"
+		::= { orionRrmAPIfRecommendedRFParametersEntry 1}
+
+orionRrmAPIfRecommendedTxPowerLevel OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Recommended TxPowerLevel by RRM for this APIf"
+		::= { orionRrmAPIfRecommendedRFParametersEntry 2}
+
+orionRrmAPIfRecommendedRTSThreshold OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Recommended RTSThreshold by RRM for this APIf"
+		::= { orionRrmAPIfRecommendedRFParametersEntry 3}
+
+orionRrmAPIfRecommendedFragmentationThreshold OBJECT-TYPE
+		SYNTAX 			Integer32
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+		       "Recommended Fragmentation Threshold by RRM for this
+		        APIf"
+		::= { orionRrmAPIfRecommendedRFParametersEntry 4}
+
+orionRrmAPIfRecommendedName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfRecommendedRFParametersEntry 5 }
+
+orionRrmAPIfRecommendedMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfRecommendedRFParametersEntry 6 }
+
+orionRrmAPIfRecommendedSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= {  orionRrmAPIfRecommendedRFParametersEntry 7 }
+
+--********************************************************************
+-- * Begin of orionRrmAPRadioTable
+--********************************************************************
+
+orionRrmAPRadioTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPRadioEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+        		"ap radio table"
+		::= { orionRrmObjectsAP 12 }
+
+orionRrmAPRadioEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPRadioEntry
+ 		MAX-ACCESS 	not-accessible
+  	STATUS 			current
+  	DESCRIPTION
+         		"all radio in aps"
+   	INDEX { orionRrmAPMacAddr, orionRrmAPRadioID}
+    ::= { orionRrmAPRadioTable 1 }
+
+OrionRrmAPRadioEntry ::=
+ 		SEQUENCE {
+ 						orionRrmAPRealName  DisplayString,
+            orionRrmAPMacAddr MacAddress,
+     				orionRrmAPRadioID    INTEGER,
+     				orionRrmAPRadioType  INTEGER
+		}
+
+orionRrmAPRadioID OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Orion AP.
+         		Currently maximum 32 interfaces are supported."
+    ::= { orionRrmAPRadioEntry 1 }
+
+orionRrmAPRadioType OBJECT-TYPE
+    SYNTAX 			INTEGER {type80211a(0),type80211b(1)}
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+      			"radio type, type 802.11b means 2.4GHz, type 802.11a means 5GHz,"
+		::= { orionRrmAPRadioEntry 2 }
+
+orionRrmAPRealName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..32))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPRadioEntry 3 }
+
+orionRrmAPMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPRadioEntry 4 }
+
+--********************************************************************
+-- * Begin of orionRrmAPIfThroughputParametersTable
+--********************************************************************
+orionRrmAPIfThroughputParametersTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPIfThroughputParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+        		"These are RRM performance related read only parameters
+        		per Airespace AP"
+		::= { orionRrmObjectsAP 13 }
+
+orionRrmAPIfThroughputParametersEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPIfThroughputParametersEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+          	"An entry (conceptual row) in the Table.
+          	Entries in this MIB are indexed by
+         	orionRrmAPDot3MacAddress and orionRrmAPIfSlotId"
+ 		INDEX { orionRrmAPIfThroughputMacAddr, orionRrmAPIfThroughputSlotId }
+ 		::= { orionRrmAPIfThroughputParametersTable 1 }
+
+OrionRrmAPIfThroughputParametersEntry ::=
+  	SEQUENCE {
+        orionRrmAPIfThroughputMacAddr MacAddress,
+        orionRrmAPIfThroughputSlotId  INTEGER,
+        orionRrmAPIfThroughputAPName  DisplayString,
+     		orionRrmAPIfThroughputRx      INTEGER,
+   			orionRrmAPIfThroughputTx      INTEGER,
+   			orionRrmAPIfThroughputTotal	 INTEGER
+		}
+
+orionRrmAPIfThroughputMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPIfThroughputParametersEntry 1 }
+
+orionRrmAPIfThroughputSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= { orionRrmAPIfThroughputParametersEntry 2 }
+
+orionRrmAPIfThroughputAPName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..64))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPIfThroughputParametersEntry 3 }
+
+orionRrmAPIfThroughputRx OBJECT-TYPE
+		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"This is the RX throughput"
+		::= { orionRrmAPIfThroughputParametersEntry 4 }
+
+orionRrmAPIfThroughputTx OBJECT-TYPE
+ 		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"This is the TX throughput"
+		::= { orionRrmAPIfThroughputParametersEntry 5 }
+
+orionRrmAPIfThroughputTotal OBJECT-TYPE
+    SYNTAX 			INTEGER
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+            "This is the total throughput"
+    ::= { orionRrmAPIfThroughputParametersEntry 6 }
+
+--********************************************************************
+-- * Begin of orionRrmAPSnrBSSIDTable
+--********************************************************************
+orionRrmAPSnrBSSIDTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF OrionRrmAPSnrBSSIDEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+        		"These are stat on ap snr BSSID"
+		::= { orionRrmObjectsAP 14 }
+
+orionRrmAPSnrBSSIDEntry OBJECT-TYPE
+		SYNTAX 			OrionRrmAPSnrBSSIDEntry
+		MAX-ACCESS 	not-accessible
+		STATUS 			current
+		DESCRIPTION
+          	"An entry (conceptual row) in the Table.
+          	Entries in this MIB are indexed by
+         	orionRrmAPDot3MacAddress and orionRrmAPIfSlotId"
+ 		INDEX { orionRrmAPSnrBSSIDMacAddr, orionRrmAPSnrBSSIDSlotId }
+ 		::= { orionRrmAPSnrBSSIDTable 1 }
+
+OrionRrmAPSnrBSSIDEntry ::=
+  	SEQUENCE {
+        orionRrmAPSnrBSSIDMacAddr                  MacAddress,
+        orionRrmAPSnrBSSIDSlotId                   INTEGER,
+        orionRrmAPSnrBSSIDAPName                   DisplayString,
+     		orionRrmAPSnrBSSIDAverageSignalStrength    INTEGER,
+   			orionRrmAPSnrBSSIDSignalPkts               INTEGER,
+   			orionRrmAPSnrBSSIDHighestRxSignalStrength  INTEGER,
+   			orionRrmAPSnrBSSIDLowestRxSignalStrength   INTEGER,
+   			orionRrmAPSnrBSSIDSampleTime               INTEGER
+		}
+
+orionRrmAPSnrBSSIDMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of radio on the AP"
+    ::= { orionRrmAPSnrBSSIDEntry 1 }
+
+orionRrmAPSnrBSSIDSlotId OBJECT-TYPE
+    SYNTAX 			INTEGER(1..32)
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"Number of Radio Interfaces on the Airespace AP.
+         		Currently maximum two interfaces are supported.
+         		One would be of type 802.11a and other of type
+         		802.11b/g."
+    ::= { orionRrmAPSnrBSSIDEntry 2 }
+
+orionRrmAPSnrBSSIDAPName OBJECT-TYPE
+    SYNTAX 			DisplayString (SIZE(1..64))
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+        		"The name of the AP"
+    ::= { orionRrmAPSnrBSSIDEntry 3 }
+
+orionRrmAPSnrBSSIDAverageSignalStrength OBJECT-TYPE
+		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"The average signal strength during monitor"
+		::= { orionRrmAPSnrBSSIDEntry 4 }
+
+orionRrmAPSnrBSSIDSignalPkts OBJECT-TYPE
+ 		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"The number of signal packets"
+		::= { orionRrmAPSnrBSSIDEntry 5 }
+
+orionRrmAPSnrBSSIDHighestRxSignalStrength OBJECT-TYPE
+    SYNTAX 			INTEGER
+    MAX-ACCESS 	read-only
+    STATUS 			current
+    DESCRIPTION
+            "The highest rx signal strength during monitor"
+    ::= { orionRrmAPSnrBSSIDEntry 6 }
+
+orionRrmAPSnrBSSIDLowestRxSignalStrength OBJECT-TYPE
+		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"The lowest rx signal strength during monitor"
+		::= { orionRrmAPSnrBSSIDEntry 7 }
+
+orionRrmAPSnrBSSIDSampleTime OBJECT-TYPE
+ 		SYNTAX 			INTEGER
+		MAX-ACCESS 	read-only
+		STATUS 			current
+		DESCRIPTION
+      			"The sample time"
+		::= { orionRrmAPSnrBSSIDEntry 8 }
+
+--********************************************************************
+--                                                                  **
+--                           DCA Algorithm                          **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bDynamicChannelAssignment OBJECT-TYPE
+    SYNTAX      INTEGER {
+        automatic (1),
+        runOnce (2),
+        static (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Dynamic channel assignment(DCA) has three modes. When the
+            mode is auto, the channel assignment will be periodically
+            updated for all APs that permit this operation. When the
+            DCA is runOnce, channel assignments are updated based on
+            the UPDATE_CMD received from the management. When the DCA
+            is static, no dynamic channel assignments occurs and value
+            are set to their global default.  Default is auto."
+    DEFVAL { automatic }
+    ::= { orionRrmDCADot11b 1 }
+
+orionRrmDot11bAnchorTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "the time of DCA algorithm to start"
+    DEFVAL { 0 }
+    ::= { orionRrmDCADot11b 2 }
+
+orionRrmDot11bChannalWidth11n OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "channel width in DCA for 802.11n"
+    DEFVAL { 20 }
+    ::= { orionRrmDCADot11b 3 }
+
+orionRrmDot11bDynamicChannelUpdateInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "When Channel dynamic alogirthm is running, this interval
+            (in secs) specifies how often Channel assignement updates
+            are attempted on an AP. NOTE: hysteresis is built into
+            the algorithms so we will not have uproductive changes
+            occuring. Default value is 600 secs"
+    DEFVAL { 600 }
+    ::= { orionRrmDCADot11b 4 }
+
+orionRrmDot11bDCASensitivity OBJECT-TYPE
+    SYNTAX      INTEGER {
+        low (1),
+        medium (2),
+        high (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { medium }
+    ::= { orionRrmDCADot11b 5 }
+
+orionRrmDot11bForeignInterfereFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { enable }
+    ::= { orionRrmDCADot11b 6 }
+
+orionRrmDot11bLoadFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { disable }
+    ::= { orionRrmDCADot11b 7 }
+
+orionRrmDot11bNoiseFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { disable }
+    ::= { orionRrmDCADot11b 8 }
+
+orionRrmDot11bChannelUpdateCmdInvoke OBJECT-TYPE
+    SYNTAX      INTEGER { default (0), activate (1) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "When set to activate this starts a DCA calculation regardless
+         of the dynamic update interval. This command should be invoke
+         on Group Leader Orion Switch.Invoking on a Orion
+         Switch which is not a Group leader has no effect."
+    ::= {  orionRrmDCADot11b 9 }
+
+orionRrmDot11bDCAChannelTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11bDCAChannelEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       "This is a table of Orion Switch addresses that identifies
+        the members of the Dot11a RF group containing this Orion
+        Switch. Max size is 20 entries."
+    ::= { orionRrmDCADot11b 10 }
+
+orionRrmDot11bDCAChannelEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11bDCAChannelEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11bDCAChannelIndex }
+    ::= { orionRrmDot11bDCAChannelTable 1 }
+
+OrionRrmDot11bDCAChannelEntry ::=
+    SEQUENCE {
+        orionRrmDot11bDCAChannelIndex        INTEGER,
+        orionRrmDot11bDCAChannelOperation    INTEGER
+    }
+
+orionRrmDot11bDCAChannelIndex OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "the index of dca channel."
+    ::= { orionRrmDot11bDCAChannelEntry 1 }
+
+orionRrmDot11bDCAChannelOperation OBJECT-TYPE
+    SYNTAX      INTEGER {delete(0),add(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "add or delete the channel using in DCA algorithm."
+    ::= { orionRrmDot11bDCAChannelEntry 2 }
+
+
+orionRrmDot11aDynamicChannelAssignment OBJECT-TYPE
+    SYNTAX      INTEGER {
+        automatic (1),
+        runOnce (2),
+        static (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Dynamic channel assignment(DCA) has three modes. When the
+            mode is auto, the channel assignment will be periodically
+            updated for all APs that permit this operation. When the
+            DCA is runOnce, channel assignments are updated based on
+            the UPDATE_CMD received from the management. When the DCA
+            is static, no dynamic channel assignments occurs and value
+            are set to their global default.  Default is auto."
+    DEFVAL { automatic }
+    ::= { orionRrmDCADot11a 1 }
+
+orionRrmDot11aAnchorTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "the time of DCA algorithm to start"
+    DEFVAL { 0 }
+    ::= { orionRrmDCADot11a 2 }
+
+orionRrmDot11aChannalWidth11n OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "channel width in DCA for 802.11n"
+    DEFVAL { 20 }
+    ::= { orionRrmDCADot11a 3 }
+
+orionRrmDot11aDynamicChannelUpdateInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "When Channel dynamic alogirthm is running, this interval
+            (in secs) specifies how often Channel assignement updates
+            are attempted on an AP. NOTE: hysteresis is built into
+            the algorithms so we will not have uproductive changes
+            occuring. Default value is 600 secs"
+    DEFVAL { 600 }
+    ::= { orionRrmDCADot11a 4 }
+
+orionRrmDot11aDCASensitivity OBJECT-TYPE
+    SYNTAX      INTEGER {
+        low (1),
+        medium (2),
+        high (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { medium }
+    ::= { orionRrmDCADot11a 5 }
+
+orionRrmDot11aForeignInterfereFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { enable }
+    ::= { orionRrmDCADot11a 6 }
+
+orionRrmDot11aLoadFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { disable }
+    ::= { orionRrmDCADot11a 7 }
+
+orionRrmDot11aNoiseFactorEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "Consider foreign factor in DCA algorithm"
+    DEFVAL  { disable }
+    ::= { orionRrmDCADot11a 8 }
+
+orionRrmDot11aChannelUpdateCmdInvoke OBJECT-TYPE
+    SYNTAX      INTEGER { default (0), activate (1) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "When set to activate this starts a DCA calculation regardless
+         of the dynamic update interval. This command should be invoke
+         on Group Leader Orion Switch.Invoking on a Orion
+         Switch which is not a Group leader has no effect."
+    ::= {  orionRrmDCADot11a 9 }
+
+orionRrmDot11aDCAChannelTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11aDCAChannelEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       "This is a table of Orion Switch addresses that identifies
+        the members of the Dot11a RF group containing this Orion
+        Switch. Max size is 20 entries."
+    ::= { orionRrmDCADot11a 10 }
+
+orionRrmDot11aDCAChannelEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11aDCAChannelEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11aDCAChannelIndex }
+    ::= { orionRrmDot11aDCAChannelTable 1 }
+
+OrionRrmDot11aDCAChannelEntry ::=
+    SEQUENCE {
+        orionRrmDot11aDCAChannelIndex        INTEGER,
+        orionRrmDot11aDCAChannelOperation    INTEGER
+    }
+
+orionRrmDot11aDCAChannelIndex OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "the index of dca channel."
+    ::= { orionRrmDot11aDCAChannelEntry 1 }
+
+orionRrmDot11aDCAChannelOperation OBJECT-TYPE
+    SYNTAX      INTEGER {delete(0),add(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "add or delete the channel using in DCA algorithm."
+    ::= { orionRrmDot11aDCAChannelEntry 2 }
+
+--********************************************************************
+--                                                                  **
+--                           TPC Algorithm                          **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bDTPCSupport OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS current
+    DESCRIPTION
+        "This attribute may be used to enable the DTPC support on all
+        802.11b/g radios. DTPC or Dynamic Transmit Power Control support
+        means that the radio's transmit power will be advertised in the
+        beacons and probe responses."
+    DEFVAL { enable }
+    ::= { orionRrmTPCDot11b 1 }
+
+orionRrmDot11bDynamicTransmitPowerControl OBJECT-TYPE
+    SYNTAX      INTEGER {
+        automatic (1),
+        runOnce (2),
+        static (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Dynamic transmit power (DTP) has three modes. When the mode
+         is auto, the transmit power of each Orion AP will be
+         periodically updated for all Orion APs that permit this
+         operation. When the DTP is runOnce,transmit power update will
+         occur based on the UPDATE_CMD received from the management.
+         When the DTP is static, no dynamic transmit power updates
+         occur and their global defaults are used.  Default is auto."
+    DEFVAL { automatic }
+    ::= { orionRrmTPCDot11b 2 }
+
+orionRrmDot11bDynamicTxPowerControlInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "When Tx PowerControl dynamic alogirthm is running, this
+         interval(in secs) specifies how often TxPower control updates
+         are attempted on an Orion AP. NOTE: hysteresis is
+         build into the algorithms so we will not have uproductive
+         changes occuring. Default value is 600 secs"
+   DEFVAL { 600 }
+   ::= { orionRrmTPCDot11b 3 }
+
+orionRrmDot11bCurrentTxPowerLevel OBJECT-TYPE
+    SYNTAX      INTEGER (1..8)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "The TxPowerLevel N currently being used to transmit data.
+            Some PHYs also use this value to determine the receiver
+            sensitivity requirements for CCA."
+    ::= { orionRrmTPCDot11b 4 }
+
+orionRrmDot11bPowerUpdateCmdInvoke OBJECT-TYPE
+    SYNTAX      INTEGER { default (0), activate (1) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "When set to activate this starts a DTP calculation regardless
+         of the dynamic update interval. This command should be
+         invoke on Group Leader Orion Switch.Invoking on a
+         Orion Switch which is not a Group leader has no effect."
+    ::= {  orionRrmTPCDot11b 5 }
+
+orionRrmDot11bTXPowerThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "threshold value in TPC algorithm"
+    DEFVAL { -70 }
+    ::= { orionRrmTPCDot11b 6 }
+
+orionRrmDot11bTPCNeighborNumber OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "threshold value in TPC algorithm"
+    DEFVAL { 3 }
+    ::= { orionRrmTPCDot11b 7 }
+
+orionRrmDot11aDTPCSupport OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS current
+    DESCRIPTION
+        "This attribute may be used to enable the DTPC support on all
+        802.11b/g radios. DTPC or Dynamic Transmit Power Control support
+        means that the radio's transmit power will be advertised in the
+        beacons and probe responses."
+    DEFVAL { enable }
+    ::= { orionRrmTPCDot11a 1 }
+
+orionRrmDot11aDynamicTransmitPowerControl OBJECT-TYPE
+    SYNTAX      INTEGER {
+        automatic (1),
+        runOnce (2),
+        static (3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Dynamic transmit power (DTP) has three modes. When the mode
+         is auto, the transmit power of each Orion AP will be
+         periodically updated for all Orion APs that permit this
+         operation. When the DTP is runOnce,transmit power update will
+         occur based on the UPDATE_CMD received from the management.
+         When the DTP is static, no dynamic transmit power updates
+         occur and their global defaults are used.  Default is auto."
+    DEFVAL { automatic }
+    ::= { orionRrmTPCDot11a 2 }
+
+orionRrmDot11aDynamicTxPowerControlInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "When Tx PowerControl dynamic alogirthm is running, this
+         interval(in secs) specifies how often TxPower control updates
+         are attempted on an Orion AP. NOTE: hysteresis is
+         build into the algorithms so we will not have uproductive
+         changes occuring. Default value is 600 secs"
+   DEFVAL { 600 }
+   ::= { orionRrmTPCDot11a 3 }
+
+orionRrmDot11aCurrentTxPowerLevel OBJECT-TYPE
+    SYNTAX      INTEGER (1..8)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "The TxPowerLevel N currently being used to transmit data.
+            Some PHYs also use this value to determine the receiver
+            sensitivity requirements for CCA."
+    ::= { orionRrmTPCDot11a 4 }
+
+orionRrmDot11aPowerUpdateCmdInvoke OBJECT-TYPE
+    SYNTAX      INTEGER { default (0), activate (1) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "When set to activate this starts a DTP calculation regardless
+         of the dynamic update interval. This command should be
+         invoke on Group Leader Orion Switch.Invoking on a
+         Orion Switch which is not a Group leader has no effect."
+    ::= {  orionRrmTPCDot11a 5 }
+
+orionRrmDot11aTXPowerThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "threshold value in TPC algorithm"
+    DEFVAL { -70 }
+    ::= { orionRrmTPCDot11a 6 }
+
+orionRrmDot11aTPCNeighborNumber OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "threshold value in TPC algorithm"
+    DEFVAL { 3 }
+    ::= { orionRrmTPCDot11a 7 }
+
+--********************************************************************
+--                                                                  **
+--                           CHD Algorithm                          **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bCoverageEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm. Default is enable."
+    DEFVAL { enable }
+    ::= { orionRrmCHDDot11b 1 }
+
+orionRrmDot11bCoverageExceptionGlobal OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 25 }
+    ::= { orionRrmCHDDot11b 2 }
+
+orionRrmDot11bCoverageLevelGlobal OBJECT-TYPE
+    SYNTAX      INTEGER (1..75)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 3 }
+    ::= { orionRrmCHDDot11b 3 }
+
+orionRrmDot11bCoverageDataRSSIThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { -80 }
+    ::= { orionRrmCHDDot11b 4 }
+
+orionRrmDot11bCoverageVoiceRSSIThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { -75 }
+    ::= { orionRrmCHDDot11b 5 }
+
+orionRrmDot11bCoverageDataPacketCount OBJECT-TYPE
+    SYNTAX      INTEGER (1..255)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 10 }
+    ::= { orionRrmCHDDot11b 6 }
+
+orionRrmDot11bCoverageVoicePacketCount OBJECT-TYPE
+    SYNTAX      INTEGER (1..255)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 10 }
+    ::= { orionRrmCHDDot11b 7 }
+
+orionRrmDot11bCoverageDataFailRate OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 20 }
+    ::= { orionRrmCHDDot11b 8 }
+
+orionRrmDot11bCoverageVoiceFailRate OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 20 }
+    ::= { orionRrmCHDDot11b 9 }
+
+orionRrmDot11aCoverageEnable OBJECT-TYPE
+    SYNTAX      INTEGER {disable(0),enable(1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm. Default is enable."
+    DEFVAL { enable }
+    ::= { orionRrmCHDDot11a 1 }
+
+orionRrmDot11aCoverageExceptionGlobal OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 25 }
+    ::= { orionRrmCHDDot11a 2 }
+
+orionRrmDot11aCoverageLevelGlobal OBJECT-TYPE
+    SYNTAX      INTEGER (1..75)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 3 }
+    ::= { orionRrmCHDDot11a 3 }
+
+orionRrmDot11aCoverageDataRSSIThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { -80 }
+    ::= { orionRrmCHDDot11a 4 }
+
+orionRrmDot11aCoverageVoiceRSSIThreshold OBJECT-TYPE
+    SYNTAX      INTEGER (-90..-60)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { -75 }
+    ::= { orionRrmCHDDot11a 5 }
+
+orionRrmDot11aCoverageDataPacketCount OBJECT-TYPE
+    SYNTAX      INTEGER (1..255)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 10 }
+    ::= { orionRrmCHDDot11a 6 }
+
+orionRrmDot11aCoverageVoicePacketCount OBJECT-TYPE
+    SYNTAX      INTEGER (1..255)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 10 }
+    ::= { orionRrmCHDDot11a 7 }
+
+orionRrmDot11aCoverageDataFailRate OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 20 }
+    ::= { orionRrmCHDDot11a 8 }
+
+orionRrmDot11aCoverageVoiceFailRate OBJECT-TYPE
+    SYNTAX      INTEGER (1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "CHD algorighm."
+    DEFVAL { 20 }
+    ::= { orionRrmCHDDot11a 9 }
+
+--********************************************************************
+--                                                                  **
+--                      RRM Group Infomation                        **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bGlobalAutomaticGrouping OBJECT-TYPE
+    SYNTAX      INTEGER { automatic (1), off (0) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Dynamic grouping has two modes: on and off. When the grouping
+         is off, no dynamic grouping occurs. Each Orion Switch
+         optimizes only its own Orion APs' parameters. When
+         grouping is on, the Orion Switches form groups and
+         elect leaders to perform better dynamic parameter
+         optimization."
+    DEFVAL { automatic }
+    ::= { orionRrmGroupDot11b 1 }
+
+orionRrmDot11bGroupLeaderMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "This is the MAC address of the group leader for the Dot11b
+         group containing this Orion Switch."
+    ::= { orionRrmGroupDot11b 2 }
+
+orionRrmDot11bGroupLeader OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "If this Orion Switch is a Dot11b Group Leader then this
+         attribute will be true else it will be false."
+    ::= { orionRrmGroupDot11b 3 }
+
+orionRrmDot11bGroupLastUpdateTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Last time the Dot11b grouping was updated on this Orion
+         Switch. This is valid only if the Orion Switch is a
+         group leader."
+    ::= { orionRrmGroupDot11b 4 }
+
+orionRrmDot11bGroupInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "When grouping is on, this interval(in secs) represents the
+         period with which the grouping algorithm is run. Grouping
+         algorithm will also run when the group contents changes and
+         the automatic grouping is enabled. A dynamic grouping can be
+         started upon request from the system administrator. Default
+         value is 3600 secs."
+    DEFVAL { 3600 }
+    ::= {orionRrmGroupDot11b 5}
+
+orionRrmDot11bGroupTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11bGroupEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       "This is a table of Orion Switch addresses that identifies
+        the members of the Dot11b RF group containing this Orion
+        Switch. Max size is 20 entries."
+    ::= { orionRrmGroupDot11b 6 }
+
+orionRrmDot11bGroupEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11bGroupEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11bPeerMacAddress }
+    ::= { orionRrmDot11bGroupTable 1 }
+
+OrionRrmDot11bGroupEntry ::=
+    SEQUENCE {
+        orionRrmDot11bPeerMacAddress       MacAddress,
+        orionRrmDot11bPeerIpAddress        IpAddress
+    }
+
+orionRrmDot11bPeerMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the member Switch."
+    ::= { orionRrmDot11bGroupEntry 1 }
+
+orionRrmDot11bPeerIpAddress OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The IP address of the Orion Switch."
+    ::= { orionRrmDot11bGroupEntry 2 }
+
+orionRrmDot11bSummaryTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11bSummaryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       ""
+    ::= { orionRrmGroupDot11b 7 }
+
+orionRrmDot11bSummaryEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11bSummaryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11bSummaryMacAddress, orionRrmDot11bAPRadioID}
+    ::= { orionRrmDot11bSummaryTable 1 }
+
+OrionRrmDot11bSummaryEntry ::=
+    SEQUENCE {
+        orionRrmDot11bSummaryMacAddress   MacAddress,
+        orionRrmDot11bAPname           					DisplayString,
+        orionRrmDot11bAPRadioID									Unsigned32,
+        orionRrmDot11bAPChannel        					Unsigned32,
+        orionRrmDot11bAPTxPower        					Unsigned32,
+        orionRrmDot11bAPChannelRrmChangeFlag    	INTEGER,
+        orionRrmDot11bAPTxPowerRrmChangeFlag    	INTEGER
+    }
+
+orionRrmDot11bAPname OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 1 }
+
+orionRrmDot11bAPRadioID OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 2 }
+
+orionRrmDot11bAPChannel OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 3 }
+
+orionRrmDot11bAPTxPower OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 4 }
+
+orionRrmDot11bAPChannelRrmChangeFlag OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 5 }
+
+orionRrmDot11bAPTxPowerRrmChangeFlag OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11bSummaryEntry 6 }
+
+orionRrmDot11bSummaryMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the member Switch."
+    ::= { orionRrmDot11bSummaryEntry 7 }
+
+
+orionRrmDot11aGlobalAutomaticGrouping OBJECT-TYPE
+    SYNTAX      INTEGER { automatic (1), off (0) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Dynamic grouping has two modes: on and off. When the grouping
+         is off, no dynamic grouping occurs. Each Orion Switch
+         optimizes only its own Orion APs' parameters. When
+         grouping is on, the Orion Switches form groups and
+         elect leaders to perform better dynamic parameter
+         optimization."
+    DEFVAL { automatic }
+    ::= { orionRrmGroupDot11a 1 }
+
+orionRrmDot11aGroupLeaderMacAddr OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "This is the MAC address of the group leader for the dot11a
+         group containing this Orion Switch."
+    ::= { orionRrmGroupDot11a 2 }
+
+orionRrmDot11aGroupLeader OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "If this Orion Switch is a Dot11a Group Leader then this
+         attribute will be true else it will be false."
+    ::= { orionRrmGroupDot11a 3 }
+
+orionRrmDot11aGroupLastUpdateTime OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Last time the dot11a grouping was updated on this Orion
+         Switch. This is valid only if the Orion Switch is a
+         group leader."
+    ::= { orionRrmGroupDot11a 4 }
+
+orionRrmDot11aGroupInterval OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "When grouping is on, this interval(in secs) represents the
+         period with which the grouping algorithm is run. Grouping
+         algorithm will also run when the group contents changes and
+         the automatic grouping is enabled. A dynamic grouping can be
+         started upon request from the system administrator. Default
+         value is 3600 secs."
+    DEFVAL { 3600 }
+    ::= {orionRrmGroupDot11a 5}
+
+orionRrmDot11aGroupTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11aGroupEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       "This is a table of Orion Switch addresses that identifies
+        the members of the Dot11a RF group containing this Orion
+        Switch. Max size is 20 entries."
+    ::= { orionRrmGroupDot11a 6 }
+
+orionRrmDot11aGroupEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11aGroupEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11aPeerMacAddress }
+    ::= { orionRrmDot11aGroupTable 1 }
+
+OrionRrmDot11aGroupEntry ::=
+    SEQUENCE {
+        orionRrmDot11aPeerMacAddress       MacAddress,
+        orionRrmDot11aPeerIpAddress        IpAddress
+    }
+
+orionRrmDot11aPeerMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the member Switch."
+    ::= { orionRrmDot11aGroupEntry 1 }
+
+orionRrmDot11aPeerIpAddress OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The IP address of the Orion Switch."
+    ::= { orionRrmDot11aGroupEntry 2 }
+
+orionRrmDot11aSummaryTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionRrmDot11aSummaryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+       ""
+    ::= { orionRrmGroupDot11a 7 }
+
+orionRrmDot11aSummaryEntry OBJECT-TYPE
+    SYNTAX      OrionRrmDot11aSummaryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        " ... "
+    INDEX { orionRrmDot11aSummaryMacAddress,  orionRrmDot11aAPRadioID}
+    ::= { orionRrmDot11aSummaryTable 1 }
+
+OrionRrmDot11aSummaryEntry ::=
+    SEQUENCE {
+        orionRrmDot11aSummaryMacAddress MacAddress,
+        orionRrmDot11aAPname           					DisplayString,
+        orionRrmDot11aAPRadioID									Unsigned32,
+        orionRrmDot11aAPChannel        					Unsigned32,
+        orionRrmDot11aAPTxPower        					Unsigned32,
+        orionRrmDot11aAPChannelRrmChangeFlag    	INTEGER,
+        orionRrmDot11aAPTxPowerRrmChangeFlag    	INTEGER
+    }
+
+orionRrmDot11aAPname OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 1 }
+
+orionRrmDot11aAPRadioID OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 2 }
+
+orionRrmDot11aAPChannel OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 3 }
+
+orionRrmDot11aAPTxPower OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 4 }
+
+orionRrmDot11aAPChannelRrmChangeFlag OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 5 }
+
+orionRrmDot11aAPTxPowerRrmChangeFlag OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            ""
+    ::= { orionRrmDot11aSummaryEntry 6 }
+
+orionRrmDot11aSummaryMacAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the member Switch."
+    ::= { orionRrmDot11aSummaryEntry 7 }
+
+--********************************************************************
+--                                                                  **
+--                       RRM Profile Value                          **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bForeignInterferenceThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "foreign 802.11B interference threshold between 0 and 100
+            percent."
+    DEFVAL { 10 }
+    ::= {orionRrmProfileDot11b 1 }
+
+orionRrmDot11bForeignNoiseThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(-127..0)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            " 802.11B foreign noise threshold between -127 and 0 dBm."
+    DEFVAL { -70 }
+    ::= {orionRrmProfileDot11b 2 }
+
+orionRrmDot11bRFUtilizationThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "802.11B RF utlization threshold between 0 and 100
+            percent."
+    DEFVAL { 80 }
+    ::= {orionRrmProfileDot11b 3 }
+
+orionRrmDot11bThroughputThreshold OBJECT-TYPE
+    SYNTAX      Unsigned32(1000..10000000)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            " 802.11B throughput threshold between 1000 and 10000000"
+    DEFVAL { 1000000 }
+    ::= {orionRrmProfileDot11b 4 }
+
+orionRrmDot11bMobilesThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..75)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "802.11B mobiles threshold between 1 and 75"
+    DEFVAL { 12 }
+    ::= {orionRrmProfileDot11b 5 }
+
+
+orionRrmDot11aForeignInterferenceThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "foreign 802.11A interference threshold between 0 and 100
+            percent."
+    DEFVAL { 10 }
+    ::= {orionRrmProfileDot11a 1 }
+
+orionRrmDot11aForeignNoiseThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(-127..0)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            " 802.11A foreign noise threshold between -127 and 0 dBm."
+    DEFVAL { -70 }
+    ::= {orionRrmProfileDot11a 2 }
+
+orionRrmDot11aRFUtilizationThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..100)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "802.11A RF utlization threshold between 0 and 100
+            percent."
+    DEFVAL { 80 }
+    ::= {orionRrmProfileDot11a 3 }
+
+orionRrmDot11aThroughputThreshold OBJECT-TYPE
+    SYNTAX      Unsigned32(1000..10000000)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            " 802.11A throughput threshold between 1000 and 10000000"
+    DEFVAL { 1000000 }
+    ::= {orionRrmProfileDot11a 4 }
+
+orionRrmDot11aMobilesThreshold OBJECT-TYPE
+    SYNTAX      INTEGER(1..75)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "802.11A mobiles threshold between 1 and 75"
+    DEFVAL { 12 }
+    ::= {orionRrmProfileDot11a 5 }
+
+
+--********************************************************************
+--                                                                  **
+--                         RRM Monitor                              **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bMonitorEnable OBJECT-TYPE
+    SYNTAX      INTEGER { enable (1), disable (0) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Enable or disable monitor function."
+    DEFVAL { enable }
+    ::= { orionRrmMonitorDot11b 1 }
+
+orionRrmDot11bChannelMonitorList OBJECT-TYPE
+    SYNTAX      INTEGER {
+        all(1),
+        country(2),
+        dca(3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+    "This attribute specifies the channels on which the switch monitors
+     noise, interference and rogues.  The first option allows
+     monitoring on all channels while the second one on only those
+     that are supported by the country of operation. the option dca
+     implies that the monitor channel list will include those channels
+     that are used by automatic channel assignment."
+    DEFVAL { country }
+    ::= { orionRrmMonitorDot11b 2 }
+
+orionRrmDot11bMonitorInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often the AP goto off
+       channel state to monitor. Default is 300 secs"
+    DEFVAL { 180 }
+    ::= {orionRrmMonitorDot11b 3}
+
+orionRrmDot11bCoverageMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+       coverage measurements at each Orion AP. Default is 300 secs"
+    DEFVAL { 180 }
+    ::= {orionRrmMonitorDot11b 4}
+
+orionRrmDot11bLoadMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+       load measurements at each Orion AP. Default is 300 secs"
+    DEFVAL { 60 }
+    ::= {orionRrmMonitorDot11b 5}
+
+orionRrmDot11bNoiseMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+        noise and interference measurements at each Orion AP.
+        Default is 300 secs"
+    DEFVAL { 180 }
+    ::= { orionRrmMonitorDot11b 6 }
+
+orionRrmDot11bSignalMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval (in secs) specifies how often do we get new
+        signal strength measurements at each Orion AP. Default is
+        300 secs"
+    DEFVAL { 60 }
+    ::= { orionRrmMonitorDot11b 7 }
+
+orionRrmDot11bNeighborMessageInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval (in secs) specifies how often the AP send
+       neighbor message"
+    DEFVAL { 60 }
+    ::= { orionRrmMonitorDot11b 8 }
+
+
+orionRrmDot11aMonitorEnable OBJECT-TYPE
+    SYNTAX      INTEGER { enable (1), disable (0) }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "Enable or disable monitor function."
+    DEFVAL { enable }
+    ::= { orionRrmMonitorDot11a 1 }
+
+orionRrmDot11aChannelMonitorList OBJECT-TYPE
+    SYNTAX      INTEGER {
+        all(1),
+        country(2),
+        dca(3)
+    }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+    "This attribute specifies the channels on which the switch monitors
+     noise, interference and rogues.  The first option allows
+     monitoring on all channels while the second one on only those
+     that are supported by the country of operation. the option dca
+     implies that the monitor channel list will include those channels
+     that are used by automatic channel assignment."
+    DEFVAL { country }
+    ::= { orionRrmMonitorDot11a 2 }
+
+orionRrmDot11aMonitorInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often the AP goto off
+       channel state to monitor. Default is 300 secs"
+    DEFVAL { 180 }
+    ::= {orionRrmMonitorDot11a 3}
+
+orionRrmDot11aCoverageMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+       coverage measurements at each Orion AP. Default is 300 secs"
+    DEFVAL { 180 }
+    ::= {orionRrmMonitorDot11a 4}
+
+orionRrmDot11aLoadMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+       load measurements at each Orion AP. Default is 300 secs"
+    DEFVAL { 60 }
+    ::= {orionRrmMonitorDot11a 5}
+
+orionRrmDot11aNoiseMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval( in secs) specifies how often do we get new
+        noise and interference measurements at each Orion AP.
+        Default is 300 secs"
+    DEFVAL { 180 }
+    ::= { orionRrmMonitorDot11a 6 }
+
+orionRrmDot11aSignalMeasurementInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval (in secs) specifies how often do we get new
+        signal strength measurements at each Orion AP. Default is
+        300 secs"
+    DEFVAL { 60 }
+    ::= { orionRrmMonitorDot11a 7 }
+
+orionRrmDot11aNeighborMessageInterval OBJECT-TYPE
+    SYNTAX      Unsigned32(60..3600)
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+       "This interval (in secs) specifies how often the AP send
+       neighbor message"
+    DEFVAL { 60 }
+    ::= { orionRrmMonitorDot11a 8 }
+
+
+--********************************************************************
+--                                                                  **
+--                    Set Factory Defaults                          **
+--                                                                  **
+--********************************************************************
+orionRrmDot11bSetFactoryDefault OBJECT-TYPE
+    SYNTAX      INTEGER {default(0),activate (1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "When set to activate all Rrm parameters are reset to
+            factory defaults"
+   ::= { orionRrmFactoryDot11b 1 }
+
+orionRrmDot11aSetFactoryDefault OBJECT-TYPE
+    SYNTAX      INTEGER {default(0),activate (1)}
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "When set to activate all Rrm parameters are reset to
+            factory defaults"
+   ::= { orionRrmFactoryDot11a 1 }
+
+
+-- *************************************************************
+-- orionRrmTrapControl would specify all the objects that enable/disable the
+-- the generation of traps by Orion Switch
+-- orionRrmTraps would specify all the possible traps that Orion Switch
+-- would need to generate
+-- *************************************************************
+
+--***************** define the orionRrmMIBObjects nodes *****************
+orionRrmTrapControl    OBJECT IDENTIFIER ::= { orionRrmMIBTraps 1 }
+orionRrmTrapVariable   OBJECT IDENTIFIER ::= { orionRrmMIBTraps 2 }
+orionRrmTraps          OBJECT IDENTIFIER ::= { orionRrmMIBTraps 3 }
+
+
+-- *************************************************************
+-- extra trap variables definining here
+-- *************************************************************
+-- for AP infomation
+orionRrmAPMacAddrTrapVariable OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of ap radio MAC address in trap"
+    ::= { orionRrmTrapVariable 1 }
+
+orionRrmAPRadioIDTrapVariable OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of radio id in trap"
+    ::= { orionRrmTrapVariable 2 }
+
+orionRrmAPRadioTypeTrapVariable OBJECT-TYPE
+    SYNTAX      INTEGER  {type80211a(0), type80211b(1)}
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of radio type in trap"
+    ::= { orionRrmTrapVariable 3 }
+
+-- Get Trap Value
+orionRrmClientNumberTrapVariable OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of client number in trap"
+    ::= { orionRrmTrapVariable 4 }
+
+orionRrmForeignInterfereTrapVariable OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of interference in trap"
+    ::= { orionRrmTrapVariable 5 }
+
+orionRrmNoiseTrapVariable OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of noise in trap"
+    ::= { orionRrmTrapVariable 6 }
+
+orionRrmThroughputTrapVariable OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of throughput in trap"
+    ::= { orionRrmTrapVariable 7 }
+
+orionRrmUtilizationTrapVariable OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "the variable of utilization in trap"
+    ::= { orionRrmTrapVariable 8 }
+
+-- for TPC
+orionRrmAPTxPowerBeforeChange OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    "The txpower level before change"
+    ::= {  orionRrmTrapVariable 9 }
+
+orionRrmAPTxPowerAfterChange OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    "The txpower level after change"
+    ::= {  orionRrmTrapVariable 10 }
+
+-- for DCA
+orionRrmAPChannelNumberBeforeChannge OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    "The channel before change"
+    ::= {  orionRrmTrapVariable 11 }
+
+orionRrmAPChannelNumberAfterChannge OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    "The channel after channge"
+    ::= {  orionRrmTrapVariable 12 }
+
+
+orionRrmDot11bGroupLeaderMacAddrTrapVariable OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the group leader."
+    ::= { orionRrmTrapVariable 13 }
+
+orionRrmDot11aGroupLeaderMacAddrTrapVariable OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+            "The MAC address of the group leader."
+    ::= { orionRrmTrapVariable 14 }
+
+orionRrmAPChannelChangeReason OBJECT-TYPE
+    SYNTAX  	INTEGER {
+            signal(1),
+            interference(2),
+            noise(3),
+	          load(4),
+	          radar(5),
+	          other(6)
+     }
+    MAX-ACCESS 	accessible-for-notify
+    STATUS 	current
+    DESCRIPTION
+	     "The reason cause the channel changed"
+    ::= { orionRrmTrapVariable 15 }
+
+orionRrmAPChannelChangeReasonValue OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    	     "The special value along with the reason of channel change"
+    ::= {  orionRrmTrapVariable 16 }
+
+orionRrmAPTxPowerChangeCoverageFlag OBJECT-TYPE
+    SYNTAX      INTEGER {no(0),yes(1)}
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    	    "Indication the power change cause by which algorithm, TPC
+    	    Algorithm or CHD Algorithm"
+    ::= {  orionRrmTrapVariable 17 }
+
+orionRrmDFSFreeCount OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    	    "Indication the number of channel usable"
+    ::= {  orionRrmTrapVariable 18 }
+
+orionRrmAPChannelChangeCount OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+    	    "the number of channel change"
+    ::= {  orionRrmTrapVariable 19 }
+
+-- *************************************************************
+-- Whenever LOAD, NOISE, INTERFERENCE, COVERAGE Profile state changes
+-- from PASS to FAIL for Orion AP IF, notification will be sent, if
+-- configured to do so.
+-- *************************************************************
+
+orionRrmAPDot11bProfileTrapControlMask OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+           "This mask describes what events merit traps to network
+            management. If the bit for a particular event is turned
+            on then notification will be generated on event occurance.
+                Event                    corresponding bit
+                -----                    -----------------
+                ClientNumProfileFail             1
+                LoadProfileFail                  2
+                NoiseProfileFail                 4
+                InterferenceProfileFail          8
+                PerformanceProfileFailed         16
+           "
+    DEFVAL { 0 }
+    ::= { orionRrmTrapControl 1 }
+
+orionRrmAPDot11aProfileTrapControlMask OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+           "This mask describes what events merit traps to network
+            management. If the bit for a particular event is turned
+            on then notification will be generated on event occurance.
+                Event                    corresponding bit
+                -----                    -----------------
+                ClientNumProfileFail             1
+                LoadProfileFail                  2
+                NoiseProfileFail                 4
+                InterferenceProfileFail          8
+                PerformanceProfileFailed         16
+           "
+    DEFVAL { 0 }
+    ::= { orionRrmTrapControl 2 }
+
+orionRrmAPClientNumProfileFailed NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmClientNumberTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "too many clients "
+    ::= { orionRrmTraps 1 }
+
+orionRrmAPLoadProfileFailed NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmUtilizationTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When LOAD Profile state changes from PASS to FAIL,
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable/disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 2 }
+
+orionRrmAPNoiseProfileFailed NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmNoiseTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When Noise Profile state changes from PASS to FAIL,
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable/disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 3 }
+
+orionRrmAPInterferenceProfileFailed NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmForeignInterfereTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When Interference Profile state changes from PASS to FAIL,
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable/disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 4 }
+
+orionRrmAPPerformanceProfileFailed NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmThroughputTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        " "
+    ::= { orionRrmTraps 5 }
+
+orionRrmAPClientNumProfileUpdatedToPass NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmClientNumberTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        ""
+    ::= { orionRrmTraps 6 }
+
+orionRrmAPLoadProfileUpdatedToPass NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmUtilizationTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When LOAD Profile state changes from FAIL to PASSt this
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable/disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 7 }
+
+orionRrmAPNoiseProfileUpdatedToPass NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmNoiseTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When Noise Profile state changes from FAIL tp PASS,
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable/disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 8 }
+
+orionRrmAPInterferenceProfileUpdatedToPass NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmForeignInterfereTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        "When Interference Profile state changes from FAIL tp PASS,
+         notification will be sent with Dot3 MAC address of Orion
+         AP and slot ID of Orion AP IF. This trap sending can be
+         enable /disable using orionRrmRrmProfileTrapControlFlag "
+    ::= { orionRrmTraps 9 }
+
+orionRrmAPPerformanceProfileUpdatedToPass NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmThroughputTrapVariable
+    }
+    STATUS current
+    DESCRIPTION
+        " "
+    ::= { orionRrmTraps 10 }
+
+
+orionRrmAPDot11bParamUpdateTrapControlMask OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+           "Mac Parameters are updated for a Orion AP interface
+            whenever Dynamic Algorithm are run. This mask describes
+            what update events merit traps to network management. If
+            the bit for a particular event is turned on then
+            notification will be generated on event occurance.
+                Event                    corresponding bit
+                -----                    -----------------
+                TxPowerChange                  1
+                ChannelChange                  2
+           "
+    DEFVAL { 0 }
+    ::= { orionRrmTrapControl 3 }
+
+orionRrmAPDot11aParamUpdateTrapControlMask OBJECT-TYPE
+    SYNTAX      Unsigned32
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+           "Mac Parameters are updated for a Orion AP interface
+            whenever Dynamic Algorithm are run. This mask describes
+            what update events merit traps to network management. If
+            the bit for a particular event is turned on then
+            notification will be generated on event occurance.
+                Event                    corresponding bit
+                -----                    -----------------
+                TxPowerChange                  1
+                ChannelChange                  2
+           "
+    DEFVAL { 0 }
+    ::= { orionRrmTrapControl 4 }
+
+orionRrmAPCurrentTxPowerChanged NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmAPTxPowerBeforeChange,
+        orionRrmAPTxPowerAfterChange,
+        orionRrmAPTxPowerChangeCoverageFlag
+    }
+    STATUS current
+    DESCRIPTION
+        "Whenever dynamic algorithms are running and
+         orionRrmAPIfPhyPowerAutomaticOn is true, Orion AP Interface's
+         CurrentTxPower might get updated by algorithm. When
+         this occurs notification will be sent with Dot3 MAC address of
+         Orion AP and slot ID of Orion AP IF along with the
+         currentTxPower for this Orion AP IF"
+    ::= { orionRrmTraps 11 }
+
+orionRrmAPCurrentChannelChanged NOTIFICATION-TYPE
+    OBJECTS {
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+        orionRrmAPChannelNumberBeforeChannge,
+        orionRrmAPChannelNumberAfterChannge,
+        orionRrmAPChannelChangeReason,
+        orionRrmAPChannelChangeReasonValue,
+        orionRrmAPChannelChangeCount
+    }
+    STATUS current
+    DESCRIPTION
+        "Whenever dynamic algorithms are running and
+         orionRrmAPIfPhyChannelAutomaticOn is true, Orion AP
+         Interface's CurrentChannel might get updated by algorithm.
+         When this occurs notification will be sent with Dot3 MAC
+         address of Orion AP and slot ID of Orion AP IF along
+         with the currentChannel for this Orion AP IF"
+    ::= { orionRrmTraps 12 }
+
+
+-- *************************************************************
+-- Also, when dynamic grouping is done and new Group leader is choosen
+-- NMS needs to be informed so that necessary updates can be done in
+-- NMS.
+-- *************************************************************
+
+orionRrmDot11bGroupingDone NOTIFICATION-TYPE
+    OBJECTS { orionRrmDot11bGroupLeaderMacAddrTrapVariable }
+    STATUS current
+    DESCRIPTION
+        "When Grouping is done, this notification will be sent from the
+         previous Group Leader where grouping algorithm was run. It has
+         MAC address of the new Group Leader."
+    ::= { orionRrmTraps 13 }
+
+orionRrmDot11aGroupingDone NOTIFICATION-TYPE
+    OBJECTS { orionRrmDot11aGroupLeaderMacAddrTrapVariable }
+    STATUS current
+    DESCRIPTION
+        "When Grouping is done, this notification will be sent from the
+         previous Group Leader where grouping algorithm was run. It has
+         MAC address of the new Group Leader."
+    ::= { orionRrmTraps 14 }
+
+
+orionRrmDot11bDFSFreeCountBelowThreshold NOTIFICATION-TYPE
+    OBJECTS { orionRrmDFSFreeCount }
+    STATUS current
+    DESCRIPTION
+        "When the free channel in 802.11b DCA too few, this notification
+         will be sent"
+    ::= { orionRrmTraps 15 }
+
+orionRrmDot11aDFSFreeCountBelowThreshold NOTIFICATION-TYPE
+    OBJECTS { orionRrmDFSFreeCount }
+    STATUS current
+    DESCRIPTION
+        "When the free channel in 802.11b DCA too few, this notification
+         will be sent"
+    ::= { orionRrmTraps 16 }
+
+orionRrmNeighborAPInterference NOTIFICATION-TYPE
+    OBJECTS { orionRrmAPMacAddrTrapVariable }
+    STATUS current
+    DESCRIPTION
+        "notice when find interference form neighbor AP"
+    ::= { orionRrmTraps 17 }
+
+orionRrmStationInterference NOTIFICATION-TYPE
+    OBJECTS { orionRrmAPMacAddrTrapVariable }
+    STATUS current
+    DESCRIPTION
+        "notice when find interference form station"
+    ::= { orionRrmTraps 18 }
+
+orionRrmOtherDiveceInterference NOTIFICATION-TYPE
+    OBJECTS { orionRrmAPMacAddrTrapVariable }
+    STATUS current
+    DESCRIPTION
+        "notice when find interference form other divece"
+    ::= { orionRrmTraps 19 }
+
+--***************** define the orionRrmMIBConformance nodes ************
+orionRrmMIBCompliances OBJECT IDENTIFIER ::= { orionRrmMIBConformance 1 }
+orionRrmMIBGroups      OBJECT IDENTIFIER ::= { orionRrmMIBConformance 2 }
+
+--********************************************************************
+--                                                                  **
+--           compliance statements                                  **
+--                                                                  **
+--********************************************************************
+orionRrmMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+            "The compliance statement for entities which implement
+            the Orion RRM module"
+    MODULE  -- this module
+        MANDATORY-GROUPS {
+            orionRrmMIBGroup,
+            orionRrmTrapsGroup
+        }
+    ::= { orionRrmMIBCompliances 1 }
+
+--********************************************************************
+--                                                                  **
+--           units of conformance                                   **
+--                                                                  **
+--********************************************************************
+orionRrmMIBGroup OBJECT-GROUP
+    OBJECTS {
+
+--Begin rf group
+        orionRrmRFNetworkName,
+
+--Begin AP auto-rf
+				orionRrmAPName,
+				orionRrmAPIfThresholdRadioType,
+				orionRrmAPIfForeignInterferenceThreshold,
+				orionRrmAPIfForeignNoiseThreshold,
+				orionRrmAPIfRFUtilizationThreshold,
+				orionRrmAPIfThroughputThreshold,
+				orionRrmAPIfMobilesThreshold,
+				orionRrmAPIfThresholdMacAddr,
+        orionRrmAPIfThresholdRadioType,
+        orionRrmAPIfThresholdName,
+
+				orionRrmAPIfLoadRxUtilization,
+				orionRrmAPIfLoadTxUtilization,
+				orionRrmAPIfLoadChannelUtilization,
+				orionRrmAPIfLoadNumOfClients,
+				orionRrmAPIfPoorSNRClients,
+				orionRrmAPIfLoadName,
+        orionRrmAPIfLoadMacAddr,
+        orionRrmAPIfLoadSlotId,
+        orionRrmAPIfThroughput,
+
+				orionRrmAPIfInterferenceChannelNo,
+				orionRrmAPIfInterferencePower,
+				orionRrmAPIfInterferenceUtilization,
+				orionRrmAPIfInterferenceName,
+        orionRrmAPIfInterferenceMacAddr,
+        orionRrmAPIfInterferenceSlotId,
+
+				orionRrmAPIfNoiseChannelNo,
+				orionRrmAPIfDBNoisePower,
+				orionRrmAPIfNoiseName,
+        orionRrmAPIfNoiseMacAddr,
+        orionRrmAPIfNoiseSlotId,
+
+				orionRrmAPIfLoadProfileState,
+				orionRrmAPIfInterferenceProfileState,
+				orionRrmAPIfNoiseProfileState,
+				orionRrmAPIfCoverageProfileState,
+				orionRrmAPIfPerformanceProfileState,
+				orionRrmAPIfProfileName,
+        orionRrmAPIfProfileMacAddr,
+        orionRrmAPIfProfileSlotId,
+
+				orionRrmAPIfRxNeighborMacAddress,
+				orionRrmAPIfRxNeighborSlot,
+				orionRrmAPIfRxNeighborIpAddress,
+				orionRrmAPIfRxNeighborRSSI,
+				orionRrmAPIfRxNeighborSNR,
+				orionRrmAPIfRxNeighborChannel,
+				orionRrmAPIfRxNeighborChannelWidth,
+				orionRrmAPIfRxNeighborName,
+        orionRrmAPIfRxNeighborMacAddr,
+        orionRrmAPIfRxNeighborSlotId,
+
+				orionRrmAPIfStationRSSICoverageIndex,
+				orionRrmAPIfRSSILevel,
+				orionRrmAPIfStationCountOnRSSI,
+				orionRrmAPIfStationRSSIName,
+        orionRrmAPIfStationRSSIMacAddr,
+        orionRrmAPIfStationRSSISlotId,
+
+				orionRrmAPIfStationSNRCoverageIndex,
+				orionRrmAPIfSNRLevel,
+				orionRrmAPIfStationCountOnSNR,
+				orionRrmAPIfStationSNRName,
+        orionRrmAPIfStationSNRMacAddr,
+        orionRrmAPIfStationSNRSlotId,
+
+				orionRrmAPIfRecommendedChannelNumber,
+				orionRrmAPIfRecommendedTxPowerLevel,
+				orionRrmAPIfRecommendedRTSThreshold,
+				orionRrmAPIfRecommendedFragmentationThreshold,
+				orionRrmAPIfRecommendedName,
+        orionRrmAPIfRecommendedMacAddr,
+        orionRrmAPIfRecommendedSlotId,
+
+     		orionRrmAPRadioID,
+     		orionRrmAPRadioType,
+     		orionRrmAPRealName,
+        orionRrmAPMacAddr,
+
+        orionRrmAPIfThroughputMacAddr,
+        orionRrmAPIfThroughputSlotId,
+        orionRrmAPIfThroughputAPName,
+     	orionRrmAPIfThroughputRx,
+   	orionRrmAPIfThroughputTx,
+   	orionRrmAPIfThroughputTotal,
+
+        orionRrmAPSnrBSSIDMacAddr,
+        orionRrmAPSnrBSSIDSlotId,
+        orionRrmAPSnrBSSIDAPName,
+     	orionRrmAPSnrBSSIDAverageSignalStrength,
+   	orionRrmAPSnrBSSIDSignalPkts,
+   	orionRrmAPSnrBSSIDHighestRxSignalStrength,
+   	orionRrmAPSnrBSSIDLowestRxSignalStrength,
+   	orionRrmAPSnrBSSIDSampleTime,
+
+--Begin orionRrmDCA
+        orionRrmDot11bDynamicChannelAssignment,
+        orionRrmDot11bAnchorTime,
+        orionRrmDot11bChannalWidth11n,
+        orionRrmDot11bDynamicChannelUpdateInterval,
+        orionRrmDot11bDCASensitivity,
+        orionRrmDot11bForeignInterfereFactorEnable,
+        orionRrmDot11bLoadFactorEnable,
+        orionRrmDot11bNoiseFactorEnable,
+        orionRrmDot11bChannelUpdateCmdInvoke,
+        orionRrmDot11bDCAChannelIndex,
+        orionRrmDot11bDCAChannelOperation,
+        orionRrmDot11aDynamicChannelAssignment,
+        orionRrmDot11aAnchorTime,
+        orionRrmDot11aChannalWidth11n,
+        orionRrmDot11aDynamicChannelUpdateInterval,
+        orionRrmDot11aDCASensitivity,
+        orionRrmDot11aForeignInterfereFactorEnable,
+        orionRrmDot11aLoadFactorEnable,
+        orionRrmDot11aNoiseFactorEnable,
+        orionRrmDot11aChannelUpdateCmdInvoke,
+        orionRrmDot11aDCAChannelIndex,
+        orionRrmDot11aDCAChannelOperation,
+
+--Begin orionRrmTPC
+        orionRrmDot11bDTPCSupport,
+        orionRrmDot11bDynamicTransmitPowerControl,
+        orionRrmDot11bDynamicTxPowerControlInterval,
+        orionRrmDot11bCurrentTxPowerLevel,
+        orionRrmDot11bPowerUpdateCmdInvoke,
+        orionRrmDot11bTXPowerThreshold,
+        orionRrmDot11bTPCNeighborNumber,
+        orionRrmDot11aDTPCSupport,
+        orionRrmDot11aDynamicTransmitPowerControl,
+        orionRrmDot11aDynamicTxPowerControlInterval,
+        orionRrmDot11aCurrentTxPowerLevel,
+        orionRrmDot11aPowerUpdateCmdInvoke,
+        orionRrmDot11aTXPowerThreshold,
+        orionRrmDot11aTPCNeighborNumber,
+
+--Begin orionRrmCHD
+        orionRrmDot11bCoverageEnable,
+        orionRrmDot11bCoverageExceptionGlobal,
+        orionRrmDot11bCoverageLevelGlobal,
+        orionRrmDot11bCoverageDataRSSIThreshold,
+        orionRrmDot11bCoverageVoiceRSSIThreshold,
+        orionRrmDot11bCoverageDataPacketCount,
+        orionRrmDot11bCoverageVoicePacketCount,
+        orionRrmDot11bCoverageDataFailRate,
+        orionRrmDot11bCoverageVoiceFailRate,
+        orionRrmDot11aCoverageEnable,
+        orionRrmDot11aCoverageExceptionGlobal,
+        orionRrmDot11aCoverageLevelGlobal,
+        orionRrmDot11aCoverageDataRSSIThreshold,
+        orionRrmDot11aCoverageVoiceRSSIThreshold,
+        orionRrmDot11aCoverageDataPacketCount,
+        orionRrmDot11aCoverageVoicePacketCount,
+        orionRrmDot11aCoverageDataFailRate,
+        orionRrmDot11aCoverageVoiceFailRate,
+
+--Begin orionRrmGroup
+        orionRrmDot11bGlobalAutomaticGrouping,
+        orionRrmDot11bGroupLeaderMacAddr,
+        orionRrmDot11bGroupLeader,
+        orionRrmDot11bGroupLastUpdateTime,
+        orionRrmDot11bGroupInterval,
+        orionRrmDot11bPeerMacAddress,
+        orionRrmDot11bPeerIpAddress,
+        orionRrmDot11bAPname,
+        orionRrmDot11bAPRadioID,
+        orionRrmDot11bAPChannel,
+        orionRrmDot11bAPTxPower,
+        orionRrmDot11bAPChannelRrmChangeFlag,
+        orionRrmDot11bAPTxPowerRrmChangeFlag,
+        orionRrmDot11bSummaryMacAddress,
+
+        orionRrmDot11aGlobalAutomaticGrouping,
+        orionRrmDot11aGroupLeader,
+        orionRrmDot11aGroupLastUpdateTime,
+        orionRrmDot11aGroupInterval,
+        orionRrmDot11aPeerMacAddress,
+        orionRrmDot11aPeerIpAddress,
+        orionRrmDot11aAPname,
+        orionRrmDot11aAPRadioID,
+        orionRrmDot11aAPChannel,
+        orionRrmDot11aAPTxPower,
+        orionRrmDot11aAPChannelRrmChangeFlag,
+        orionRrmDot11aAPTxPowerRrmChangeFlag,
+        orionRrmDot11aSummaryMacAddress,
+
+--Begin orionRrmProfile
+        orionRrmDot11bForeignInterferenceThreshold,
+        orionRrmDot11bForeignNoiseThreshold,
+        orionRrmDot11bRFUtilizationThreshold,
+        orionRrmDot11bThroughputThreshold,
+        orionRrmDot11bMobilesThreshold,
+        orionRrmDot11aForeignInterferenceThreshold,
+        orionRrmDot11aForeignNoiseThreshold,
+        orionRrmDot11aRFUtilizationThreshold,
+        orionRrmDot11aThroughputThreshold,
+        orionRrmDot11aMobilesThreshold,
+
+--Begin orionRrmMonitor
+        orionRrmDot11bMonitorEnable,
+        orionRrmDot11bChannelMonitorList,
+        orionRrmDot11bMonitorInterval,
+        orionRrmDot11bCoverageMeasurementInterval,
+        orionRrmDot11bLoadMeasurementInterval,
+        orionRrmDot11bNoiseMeasurementInterval,
+        orionRrmDot11bSignalMeasurementInterval,
+        orionRrmDot11bNeighborMessageInterval,
+        orionRrmDot11aMonitorEnable,
+        orionRrmDot11aChannelMonitorList,
+        orionRrmDot11aMonitorInterval,
+        orionRrmDot11aCoverageMeasurementInterval,
+        orionRrmDot11aLoadMeasurementInterval,
+        orionRrmDot11aNoiseMeasurementInterval,
+        orionRrmDot11aSignalMeasurementInterval,
+        orionRrmDot11aNeighborMessageInterval,
+
+--Begin orionRrmFactory
+        orionRrmDot11bSetFactoryDefault,
+        orionRrmDot11aSetFactoryDefault
+    }
+    STATUS      current
+    DESCRIPTION
+        "This collection of objects provide the information
+         about Orion Radio Resource Management Configuration
+         Parameters. These objects are defined under orionRrmRrm object."
+    ::= { orionRrmMIBGroups 1 }
+
+orionRrmTrapsGroup OBJECT-GROUP
+    OBJECTS {
+--Begin orionRrmTrapControl
+        orionRrmAPDot11bProfileTrapControlMask,
+        orionRrmAPDot11aProfileTrapControlMask,
+        orionRrmAPDot11bParamUpdateTrapControlMask,
+        orionRrmAPDot11aParamUpdateTrapControlMask,
+
+--Begin orionRrmTrapVariable
+-- for Ap info
+        orionRrmAPMacAddrTrapVariable,
+        orionRrmAPRadioIDTrapVariable,
+        orionRrmAPRadioTypeTrapVariable,
+-- for Trap value
+        orionRrmClientNumberTrapVariable,
+        orionRrmForeignInterfereTrapVariable,
+        orionRrmNoiseTrapVariable,
+        orionRrmThroughputTrapVariable,
+        orionRrmUtilizationTrapVariable,
+-- for TPC
+        orionRrmAPTxPowerBeforeChange,
+        orionRrmAPTxPowerAfterChange,
+        orionRrmAPTxPowerChangeCoverageFlag,
+
+-- for DCA
+        orionRrmAPChannelNumberBeforeChannge,
+        orionRrmAPChannelNumberAfterChannge,
+        orionRrmAPChannelChangeReason,
+        orionRrmAPChannelChangeReasonValue,
+        orionRrmAPChannelChangeCount,
+        orionRrmDFSFreeCount,
+
+-- for leader
+        orionRrmDot11bGroupLeaderMacAddrTrapVariable,
+        orionRrmDot11aGroupLeaderMacAddrTrapVariable
+    }
+    STATUS      current
+    DESCRIPTION
+        "This collection of objects provide the information
+         about Orion Trap Configuration and Trap definition.
+         These objects are defined under orionRrmTrap."
+    ::= { orionRrmMIBGroups 2 }
+
+orionRrmTrap NOTIFICATION-GROUP
+    NOTIFICATIONS {
+        orionRrmAPClientNumProfileFailed,
+        orionRrmAPLoadProfileFailed,
+        orionRrmAPNoiseProfileFailed,
+        orionRrmAPInterferenceProfileFailed,
+        orionRrmAPPerformanceProfileFailed,
+        orionRrmAPClientNumProfileUpdatedToPass,
+        orionRrmAPLoadProfileUpdatedToPass,
+        orionRrmAPNoiseProfileUpdatedToPass,
+        orionRrmAPInterferenceProfileUpdatedToPass,
+        orionRrmAPPerformanceProfileUpdatedToPass,
+        orionRrmAPCurrentTxPowerChanged,
+        orionRrmAPCurrentChannelChanged,
+        orionRrmDot11bGroupingDone,
+        orionRrmDot11aGroupingDone,
+        orionRrmDot11bDFSFreeCountBelowThreshold,
+        orionRrmDot11aDFSFreeCountBelowThreshold,
+        orionRrmNeighborAPInterference,
+        orionRrmStationInterference,
+        orionRrmOtherDiveceInterference
+    }
+    STATUS      current
+    DESCRIPTION
+        "This  collection of objects provides all notification
+         that Switch need to generate to the Management System."
+    ::= { orionRrmMIBGroups 3 }
+
+END
+
+

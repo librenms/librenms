@@ -1,0 +1,258 @@
+-- *******************************************************************
+-- ORION-VSF-MIB.mib: Orion VSF MIB file
+-- June 2015, lishengcao
+--
+-- Copyright (c) 2015 by NAG LLC.
+-- All rights reserved.
+-- *******************************************************************
+--
+ORION-VSF-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        OBJECT-TYPE,
+        MODULE-IDENTITY,
+        IpAddress,
+        NOTIFICATION-TYPE
+                FROM SNMPv2-SMI
+        Gauge
+                FROM RFC1155-SMI
+        MacAddress,
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        NOTIFICATION-GROUP,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVsfMIB MODULE-IDENTITY
+        LAST-UPDATED "201506010000Z"
+        ORGANIZATION "$Company$"
+        CONTACT-INFO
+            " 
+        Tel: $Telephone$
+
+        E-mail: $E-mail$"
+        DESCRIPTION
+            "This module defines VSF management mibs."
+        REVISION "201506010000Z"
+        DESCRIPTION
+            "Initial version of this MIB module."
+    ::= { orionMgmt 140 }
+
+--********************************************************************
+--                                                                  **
+--                         VSF objects root                         **
+--                                                                  **
+--********************************************************************
+orionVsfMIBObjects OBJECT IDENTIFIER ::= { orionVsfMIB 1 }
+
+
+--***************** the VSF device nodes *********************
+orionVsfDeviceInfo OBJECT IDENTIFIER ::= { orionVsfMIBObjects 1 }
+
+orionVsfDeviceTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF  OrionVsfDeviceEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current         
+        DESCRIPTION     
+            "The whole device information in VSF system"
+    ::= { orionVsfDeviceInfo 1 }
+
+orionVsfDeviceEntry OBJECT-TYPE
+        SYNTAX      OrionVsfDeviceEntry 
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The device information entry"
+        INDEX       { orionVsfDeviceID }
+    ::= { orionVsfDeviceTable 1 }
+
+OrionVsfDeviceEntry ::=
+        SEQUENCE {
+            orionVsfDeviceID           INTEGER,   
+            orionVsfDeviceMac          MacAddress,
+            orionVsfDeviceDescr        DisplayString,
+            orionVsfDeviceStatus       INTEGER
+        }
+
+orionVsfDeviceID OBJECT-TYPE
+        SYNTAX      INTEGER 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF system member device identifier"
+    ::= { orionVsfDeviceEntry 1 }
+
+orionVsfDeviceMac OBJECT-TYPE
+        SYNTAX      MacAddress 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF system member device mac address"
+    ::= { orionVsfDeviceEntry 2 }
+
+orionVsfDeviceDescr OBJECT-TYPE
+        SYNTAX      DisplayString 
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF system member device description information"
+    ::= { orionVsfDeviceEntry 3 }
+
+orionVsfDeviceStatus OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        ok(1),
+                        recovery(2)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF system member device status information"
+    ::= { orionVsfDeviceEntry 4 }
+
+--***************** the VSF PORT nodes *********************
+orionVsf OBJECT IDENTIFIER ::= { orionVsfMIBObjects 2 }
+
+orionVsfPortTable OBJECT-TYPE 
+        SYNTAX SEQUENCE OF  OrionVsfPortEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current
+        DESCRIPTION
+            "The VSF port members table"
+    ::= { orionVsf 1 }
+
+orionVsfPortEntry OBJECT-TYPE
+        SYNTAX      OrionVsfPortEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The VSF port members entry"
+        INDEX       { orionVsfPortIfIndex } 
+    ::= { orionVsfPortTable 1 }
+
+OrionVsfPortEntry ::=
+        SEQUENCE {
+            orionVsfPortIfIndex     INTEGER,       
+            orionVsfApIf            DisplayString,
+            orionVsfPortState       INTEGER,
+            orionVsfPortPeerIfIndex INTEGER
+        }
+
+orionVsfPortIfIndex OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF  port index"
+    ::= { orionVsfPortEntry 1 }
+    
+orionVsfApIf OBJECT-TYPE    
+        SYNTAX      DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF  port ap"
+    ::= { orionVsfPortEntry 2 }
+
+orionVsfPortState OBJECT-TYPE
+        SYNTAX      INTEGER {
+                        down(1),        
+                        up(2),
+                        ok(3),
+                        disable(4),
+                        aged(5)
+                    }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF  port's state"
+    ::= { orionVsfPortEntry 3 }
+
+orionVsfPortPeerIfIndex OBJECT-TYPE
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF  port's peer port index"
+    ::= { orionVsfPortEntry 4 }
+    
+orionVsfApTable OBJECT-TYPE 
+        SYNTAX SEQUENCE OF  OrionVsfApEntry
+        MAX-ACCESS          not-accessible 
+        STATUS              current
+        DESCRIPTION
+            "The VSF AP table"
+    ::= { orionVsf 2 }
+
+orionVsfApEntry OBJECT-TYPE
+        SYNTAX      OrionVsfApEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The VSF AP entry"
+        INDEX       { orionVsfApIndex } 
+    ::= { orionVsfApTable 1 }
+
+OrionVsfApEntry ::=
+        SEQUENCE {   
+            orionVsfApIndex         INTEGER,
+            orionVsfApUptime        DisplayString
+        }
+    
+orionVsfApIndex OBJECT-TYPE    
+        SYNTAX      INTEGER
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF AP index"
+    ::= { orionVsfApEntry 1 }
+
+orionVsfApUptime OBJECT-TYPE    
+        SYNTAX      DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The VSF AP UP time"
+    ::= { orionVsfApEntry 2 }
+    
+--********************************************************************
+--                                                                  **
+--                conformance information                           **
+--                                                                  **
+--********************************************************************
+orionVsfMIBConformance OBJECT IDENTIFIER ::= { orionVsfMIB 3}
+orionVsfMIBCompliances OBJECT IDENTIFIER ::= { orionVsfMIBConformance 1}
+orionVsfMIBGroups OBJECT IDENTIFIER ::= { orionVsfMIBConformance 2}   
+
+--***************** compliance information ********************
+orionVsfMIBCompliance MODULE-COMPLIANCE
+        STATUS current
+        DESCRIPTION
+            "The compliance statement for entities which implement the Orion VSF"
+        MODULE 
+            MANDATORY-GROUPS { orionVsfMIBObjectsGroup }  
+    ::= { orionVsfMIBCompliances 1 }
+
+--***************** units of conformance ********************
+orionVsfMIBObjectsGroup OBJECT-GROUP
+        OBJECTS {
+            orionVsfDeviceID,
+            orionVsfDeviceMac,
+            orionVsfDeviceDescr,
+            orionVsfDeviceStatus,
+            orionVsfPortIfIndex,
+            orionVsfApIf,
+            orionVsfPortState,
+            orionVsfPortPeerIfIndex,
+            orionVsfApIndex,
+            orionVsfApUptime
+        }
+        STATUS  current
+        DESCRIPTION
+            "A collection of objects providing VSF running status to a Orion agent"
+    ::= { orionVsfMIBGroups 1 } 
+
+END
+

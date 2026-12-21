@@ -1,0 +1,407 @@
+-- *****************************************************************
+-- ORION-VSD-MIB.mib:  Orion VSD MIB file
+--
+-- April 2014, YuShouhua
+--
+-- Copyright (c) 2014 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-MIB-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32
+                FROM SNMPv2-SMI
+        DisplayString,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP,
+        NOTIFICATION-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionVSDMIB MODULE-IDENTITY
+    LAST-UPDATED "201404020000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        " 
+            Tel: +7 (343) 379-98-38 
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines orion VSD mibs."
+    REVISION      "201404020000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 129}
+
+orionVSDMIBObjects OBJECT IDENTIFIER ::= { orionVSDMIB 1 }
+
+
+--
+-- VSD information
+--
+
+orionVSDSupport OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "This node describes whether to support VSD in this device. 0 for not support, 1 for support."
+          ::= { orionVSDMIBObjects 1 }
+  
+orionVSDCurrentID OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The current VSD ID."
+          ::= { orionVSDMIBObjects 2 }
+          
+orionVSDMaxNumber OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "Max number of VSDs of the system permitting, including VSD 0.Only valid in VSD 0."
+          ::= { orionVSDMIBObjects 3 }
+          
+orionVSDCurrentNumber OBJECT-TYPE
+          SYNTAX Integer32
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The number of VSDs of this device at this time, including VSD 0. Only valid in VSD 0."
+          ::= { orionVSDMIBObjects 4 }   
+          
+orionVSDMasterMac OBJECT-TYPE
+          SYNTAX MacAddress
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The MAC address of this device."
+          ::= { orionVSDMIBObjects 5 }
+          
+orionVSDCurrentMac OBJECT-TYPE
+          SYNTAX MacAddress
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The MAC address of this VSD."
+          ::= { orionVSDMIBObjects 6 }
+        
+orionVSDVituralSerial OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The virtual serial number of this VSD."
+        ::= { orionVSDMIBObjects 7 }
+
+orionVSDMasterSerial OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The serial number of this device."
+        ::= { orionVSDMIBObjects 8 }
+
+orionVSDInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVSDInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "List of VSDs."
+        ::= { orionVSDMIBObjects 9 }
+        
+orionVSDInfoEntry OBJECT-TYPE
+        SYNTAX OrionVSDInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry of a VSD information. Only valid in VSD 0."
+        INDEX { orionVSDInfoIndex }
+        ::= { orionVSDInfoTable 1 }
+    
+OrionVSDInfoEntry ::=
+        SEQUENCE {
+           orionVSDInfoIndex Integer32,
+           orionVSDValid Integer32,
+           orionVSDName DisplayString,
+           orionVSDMacAddress MacAddress,
+           orionVSDSerialNumber DisplayString,
+           orionVSDUniqueNumber DisplayString 
+        }
+        
+orionVSDInfoIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "An unique value of each VSD in VSDInfoTable, equal to the value of VSD_ID + 1 . Its value ranges between
+             1 and the value of the object orionVSDMaxNumber."
+        ::= { orionVSDInfoEntry 1 }
+              
+orionVSDValid OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Is this VSD valid. 0-for not valid,1-for valid"
+        ::= { orionVSDInfoEntry 2 }
+
+orionVSDName OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(0..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Name of the vsd."
+        ::= { orionVSDInfoEntry 3 }
+        
+orionVSDMacAddress OBJECT-TYPE
+          SYNTAX  MacAddress
+          MAX-ACCESS read-only
+          STATUS current
+          DESCRIPTION
+              "The MAC address of VSD"
+          ::= { orionVSDInfoEntry 4 }
+
+orionVSDSerialNumber OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Serial number of the device which this VSD belongs."
+        ::= { orionVSDInfoEntry 5 }
+
+orionVSDUniqueNumber OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A unique number of this VSD."
+        ::= { orionVSDInfoEntry 6 }
+
+orionVSDPortInfoTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionVSDPortInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "a list of port Entries."
+        ::= { orionVSDMIBObjects 10 }
+    
+orionVSDPortInfoEntry OBJECT-TYPE
+        SYNTAX OrionVSDPortInfoEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry containing VSD information about one port."
+        INDEX { orionVSDPortDevice,  orionVSDPortSlot, orionVSDPortSubslot, orionVSDPortPortIdx}
+        ::= { orionVSDPortInfoTable 1 }
+
+OrionVSDPortInfoEntry ::= 
+        SEQUENCE {
+             orionVSDPortDevice Integer32,
+             orionVSDPortSlot Integer32,
+             orionVSDPortSubslot Integer32,
+             orionVSDPortPortIdx Integer32,
+             orionVSDPortIfIndex Integer32,
+             orionVSDPortVSDIndex Integer32
+        }
+    
+orionVSDPortDevice OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The device id of this port."
+        ::= { orionVSDPortInfoEntry 1 }
+
+orionVSDPortSlot OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The slot id of this port."
+        ::= { orionVSDPortInfoEntry 2 }
+
+orionVSDPortSubslot OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The sub slot id of this port. In switch, it always be 0."
+        ::= { orionVSDPortInfoEntry 3 }
+
+orionVSDPortPortIdx OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The port index of this port in this card."
+        ::= { orionVSDPortInfoEntry 4 }
+
+orionVSDPortIfIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The If index of this port in VSD."
+        ::= { orionVSDPortInfoEntry 5 }
+    
+orionVSDPortVSDIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The index of VSD which this port belongs."
+        ::= { orionVSDPortInfoEntry 6 }
+    
+orionVSDMIBTraps OBJECT IDENTIFIER ::= { orionVSDMIB 2 }      
+
+orionVSDChgDesc OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The description of VSD changes, such as creating a new VSD, removing a VSD, etc."
+        ::= { orionVSDMIBTraps 1 }       
+        
+orionVSDStatusChange NOTIFICATION-TYPE
+        OBJECTS   {orionVSDChgDesc}
+        STATUS     current
+        DESCRIPTION
+                "While status of the VSD changed, this trap will be sent. Only valid in VSD 0."
+        ::= { orionVSDMIBTraps 2 }           
+
+orionVSDPortChgDesc OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The description of VSD port changes, such as alloc ports to VSD, etc."
+        ::= { orionVSDMIBTraps 3 }       
+        
+orionVSDPortStatusChange NOTIFICATION-TYPE
+        OBJECTS   {orionVSDPortChgDesc}
+        STATUS     current
+        DESCRIPTION
+                "While port status of the VSD changed, this trap will be sent. Only valid in VSD 0."
+        ::= { orionVSDMIBTraps 4 }        
+
+-- conformance information
+
+orionVSDMIBConformance OBJECT IDENTIFIER ::= { orionVSDMIB 3 }
+orionVSDMIBCompliances OBJECT IDENTIFIER ::= { orionVSDMIBConformance 1 }
+orionVSDMIBGroups      OBJECT IDENTIFIER ::= { orionVSDMIBConformance 2 }
+
+
+-- compliance statements
+
+orionVSDMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion VSD MIB"
+        MODULE  -- this module
+                 
+                GROUP      orionVSDInfoMIBGroup
+                 DESCRIPTION
+                     "VSD general information."  
+
+                GROUP      orionVSDDetailInfoMIBGroup
+                 DESCRIPTION
+                     "Information of each VSD¡£"  
+                 
+                GROUP      orionVSDPortInfoMIBGroup
+                 DESCRIPTION
+                     "VSD port infomation¡£" 
+                 
+                GROUP      orionVSDChgDescGroup
+                 DESCRIPTION
+                     "Objects for VSD change notification."  
+                                      
+                GROUP       orionVSDMIBNotificationGroup
+                DESCRIPTION
+                     "VSD change notification."  
+                     
+        ::= { orionVSDMIBCompliances 1 }        
+                    
+-- units of conformance
+
+orionVSDInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+          orionVSDSupport,
+          orionVSDCurrentID,
+          orionVSDMaxNumber, 
+          orionVSDCurrentNumber,
+          orionVSDMasterMac,
+          orionVSDCurrentMac,
+          orionVSDVituralSerial,
+          orionVSDMasterSerial
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing VSD information to a Orion agent."
+        ::= { orionVSDMIBGroups 1 } 
+
+orionVSDDetailInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionVSDInfoIndex,
+           orionVSDValid,
+           orionVSDName,
+           orionVSDMacAddress,
+           orionVSDSerialNumber,
+           orionVSDUniqueNumber
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing optional VSD information."
+        ::= { orionVSDMIBGroups 2 } 
+        
+orionVSDPortInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+             orionVSDPortDevice,
+             orionVSDPortSlot,
+             orionVSDPortSubslot,
+             orionVSDPortPortIdx,
+             orionVSDPortIfIndex,
+             orionVSDPortVSDIndex
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing port information of VSDs."
+        ::= { orionVSDMIBGroups 3 }                
+                               
+orionVSDChgDescGroup OBJECT-GROUP
+        OBJECTS {
+             orionVSDChgDesc,
+             orionVSDPortChgDesc
+        }
+        STATUS  current
+        DESCRIPTION
+                "Objects that providing a literal description of VSD's change."
+        ::= { orionVSDMIBGroups 4 }             
+        
+orionVSDMIBNotificationGroup NOTIFICATION-GROUP
+        NOTIFICATIONS {
+            orionVSDStatusChange,
+            orionVSDPortStatusChange
+        }
+        STATUS        current
+        DESCRIPTION
+                "The collection of notifications which used to inform VSD general status information"
+        ::= { orionVSDMIBGroups 5}          
+
+-- definitions in RFC 1213 made
+
+        
+END
+      

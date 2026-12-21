@@ -1,0 +1,303 @@
+-- *****************************************************************
+-- ORION-MPLS-SIGNAL-MIB.mib:  Orion MPLS Signal MIB file
+--
+-- MAY 2011
+--
+-- Copyright (c) 2011 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-MPLS-SIGNAL-MIB DEFINITIONS ::= BEGIN
+
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        TimeTicks,
+        IpAddress,
+        Unsigned32,
+        Gauge32,
+        Counter32
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        RowStatus
+                FROM SNMPv2-TC
+        TimeStamp
+                FROM SNMPv2-TC          -- [RFC2579]
+        InetAddressPrefixLength,
+        InetAddressType,
+        InetAddress,
+        InetPortNumber
+             FROM INET-ADDRESS-MIB      --  [RFC3291]                
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        ConfigStatus
+                FROM ORION-TC    
+        EnabledStatus 
+                FROM P-BRIDGE-MIB                
+        AreaID,
+        Status,
+        PositiveInteger,
+        DesignatedRouterPriority,
+        RouterID,
+        HelloRange 
+                FROM OSPF-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionMplsSignalMIB MODULE-IDENTITY
+        LAST-UPDATED "201105150000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion mpls signal mibs."
+        REVISION      "201105150000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 98}
+
+orionMplsSignalMIBObjects OBJECT IDENTIFIER ::= { orionMplsSignalMIB 1 }
+--****************************************************************
+
+orionMplsSignalObjects       OBJECT IDENTIFIER ::= { orionMplsSignalMIBObjects 1 }
+orionMplsSignalConformance   OBJECT IDENTIFIER ::= { orionMplsSignalMIBObjects 2 }
+
+--****************************************************************
+-- MPLS Signale Objects
+--****************************************************************
+
+orionMplsSignalmplsGernalMibObjects  OBJECT IDENTIFIER ::= { orionMplsSignalObjects 1 }     
+orionMplsSignalConfigMibObjects      OBJECT IDENTIFIER ::= { orionMplsSignalObjects 2 } 
+
+orionMplsVersion OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Current mpls version used."
+     ::={ orionMplsSignalmplsGernalMibObjects 1 }
+orionMPLSSignal    OBJECT-TYPE
+    SYNTAX  INTEGER {
+                     ldp(1),
+                     rsvp-te(2),
+                     cr-ldp(3),
+                     other(4)
+                       }
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "MPLS signal we support."
+     ::={ orionMplsSignalmplsGernalMibObjects 2 }
+orionMPLSTESignal     OBJECT-TYPE
+    SYNTAX      TruthValue     
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION   
+          "Enable TE or not."
+    ::={ orionMplsSignalmplsGernalMibObjects 3 }     
+                        
+orionMPLSConfigLspNum  OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "The number of static LSP configuration."
+     ::={ orionMplsSignalConfigMibObjects 1 }   
+        
+orionMPLSActiveLspNum  OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Total number of active LSP."
+     ::={ orionMplsSignalConfigMibObjects 2 }   
+              
+orionMPLSAdministrativeGroupTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionMPLSAdministrativeGroupEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "Information describing the configured  parame-ters  
+         and cumulative statistics of the LSP Administrative Group."
+    ::= { orionMplsSignalObjects 3} 
+          
+orionMPLSAdministrativeGroupEntry OBJECT-TYPE
+    SYNTAX OrionMPLSAdministrativeGroupEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+            "The entry of orionMPLSAdministrativeGroupTable."
+    INDEX { orionMPLSFecIndex }
+    ::= { orionMPLSAdministrativeGroupTable 1 }     
+
+OrionMPLSAdministrativeGroupEntry ::= 
+    SEQUENCE {
+      orionMPLSFecIndex                INTEGER,
+      orionMPLSLSPName                 DisplayString,
+      orionMPLSLSPStates               INTEGER,
+      orionMPLSLSPForwardBytes         INTEGER,
+      orionMPLSLSPForwardPackets       INTEGER,
+      orionMPLSLSPActiveTime           TimeStamp,
+      orionMPLSLSPCreationTime         TimeStamp,
+      orionMPLSLSPPrimaryCreationTime  TimeStamp,
+      orionMPLSLSPSwitchTimes          INTEGER,
+      orionMPLSLSPLatestSwitchTime     TimeStamp,
+      orionMPLSLSPPathchangeTime       TimeStamp,
+      orionMPLSLSPConfigChangeTime     TimeStamp,
+      orionMPLSLSPBackupPath           DisplayString,
+      orionMPLSLSPOperationPath        INTEGER,
+      orionMPLSLSPIngress              InetAddressType,
+      orionMPLSLSPDestination          InetAddressType,
+      orionMPLSLSPAdministrativeGroupName DisplayString
+    }
+
+orionMPLSFecIndex OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+           "The index which uniquely identifies this entry."
+     ::={ orionMPLSAdministrativeGroupEntry 1 } 
+     
+orionMPLSLSPName       OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "LSP name."
+     ::={ orionMPLSAdministrativeGroupEntry 2 }  
+orionMPLSLSPStates          OBJECT-TYPE
+    SYNTAX                 INTEGER {
+                                    active(1),
+                                    inactive(2)
+                                   }
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "LSP states"
+      ::= { orionMPLSAdministrativeGroupEntry 3 }
+orionMPLSLSPForwardBytes       OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Forwarding bytes by LSP,where 0 means does not support."
+     ::={ orionMPLSAdministrativeGroupEntry 4 }  
+     
+orionMPLSLSPForwardPackets       OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Forwarding packets by LSP,where 0 means does not support"
+     ::={ orionMPLSAdministrativeGroupEntry 5 }  
+     
+orionMPLSLSPActiveTime      OBJECT-TYPE  
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Total LSP Active time."
+     ::={ orionMPLSAdministrativeGroupEntry 6 }  
+      
+orionMPLSLSPCreationTime      OBJECT-TYPE  
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "LSP creation time."
+     ::={ orionMPLSAdministrativeGroupEntry 7 }    
+     
+orionMPLSLSPPrimaryCreationTime      OBJECT-TYPE  
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Primary LSP creation time."
+     ::={ orionMPLSAdministrativeGroupEntry 8 } 
+      
+orionMPLSLSPSwitchTimes    OBJECT-TYPE
+    SYNTAX  INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Total primary-standby switching times."
+     ::={ orionMPLSAdministrativeGroupEntry 9 }
+       
+orionMPLSLSPLatestSwitchTime      OBJECT-TYPE   
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "The latest switching time"
+     ::={ orionMPLSAdministrativeGroupEntry 10 }   
+       
+orionMPLSLSPPathchangeTime      OBJECT-TYPE   
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "The latest LSP change time."
+     ::={ orionMPLSAdministrativeGroupEntry 11 }  
+     
+orionMPLSLSPConfigChangeTime      OBJECT-TYPE   
+    SYNTAX  TimeStamp
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "The Latest LSP configuration change time."
+     ::={ orionMPLSAdministrativeGroupEntry 12 }   
+     
+orionMPLSLSPBackupPath      OBJECT-TYPE   
+    SYNTAX  DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Backup path name."
+     ::={ orionMPLSAdministrativeGroupEntry 13 }   
+     
+orionMPLSLSPOperationPath      OBJECT-TYPE   
+    SYNTAX  INTEGER {
+                    primary(1),
+                    backup(2),
+                    none(3)
+                    }
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Operational path which is used"
+     ::={ orionMPLSAdministrativeGroupEntry 14 }
+     
+orionMPLSLSPIngress        OBJECT-TYPE   
+    SYNTAX  InetAddressType
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "LSP ingress."
+     ::={ orionMPLSAdministrativeGroupEntry 15 }   
+     
+orionMPLSLSPDestination        OBJECT-TYPE   
+    SYNTAX  InetAddressType
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "LSP egress."
+     ::={ orionMPLSAdministrativeGroupEntry 16 }  
+
+orionMPLSLSPAdministrativeGroupName     OBJECT-TYPE
+    SYNTAX  DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "LSP Administrative Group name."
+     ::={ orionMPLSAdministrativeGroupEntry 17 }                             
+END
+                

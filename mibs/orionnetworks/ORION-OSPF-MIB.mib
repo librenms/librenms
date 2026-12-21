@@ -1,0 +1,2956 @@
+-- *****************************************************************
+-- ORION-OSPF-MIB.mib:  Orion Ospf MIB file
+--
+-- November 2002, ChenXingBin
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-OSPF-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        TimeTicks,
+        IpAddress,
+        Unsigned32,
+        Gauge32,
+        Counter32
+                FROM SNMPv2-SMI
+        TruthValue,
+        RowStatus
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        ConfigStatus
+                FROM ORION-TC    
+        EnabledStatus 
+                FROM P-BRIDGE-MIB                
+        AreaID,
+        Status,
+        PositiveInteger,
+        DesignatedRouterPriority,
+        RouterID,
+        HelloRange 
+                FROM OSPF-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionOspfMIB MODULE-IDENTITY
+        LAST-UPDATED "200211200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion Ospf mibs."
+        REVISION      "200211200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 30}
+
+orionOspfMIBObjects OBJECT IDENTIFIER ::= { orionOspfMIB 1 }
+
+-- general mib
+orionOspfGeneralMibsGroup OBJECT IDENTIFIER ::= { orionOspfMIBObjects 1 }
+
+--Minimum LSA interval
+orionOspfMiniLsaInterval  OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Minimum LSA interval that the two LSA generate."
+     ::={ orionOspfGeneralMibsGroup 1 }
+ 
+--Minimum LSA arrival
+orionOspfMiniLsaArrival  OBJECT-TYPE
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Minimum LSA Interval of the two LSA arrival."
+     ::={ orionOspfGeneralMibsGroup 2 }
+     
+--Number of areas in this router
+orionOspfAreasNum OBJECT-TYPE   
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Number of areas in this router"    
+         ::={ orionOspfGeneralMibsGroup 3 }
+         
+orionOspfNormalAreasNum OBJECT-TYPE   
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Number of normal areas in this router"    
+         ::={ orionOspfGeneralMibsGroup 4}   
+
+orionOspfStubAreasNum OBJECT-TYPE   
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Number of stub areas in this router"    
+         ::={ orionOspfGeneralMibsGroup 5 }
+                     
+orionOspfNssaAreasNum OBJECT-TYPE   
+    SYNTAX  Unsigned32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+           "Number of nssa areas in this router"    
+         ::={ orionOspfGeneralMibsGroup 6 }
+                       
+orionOspfSpfDelay OBJECT-TYPE   
+    SYNTAX  Unsigned32(0..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+           "Ospf Spf shedule time, an integer from 0 to 65535. The default is 5
+           seconds,0 means no delay."
+    DEFVAL {5}
+         ::={ orionOspfGeneralMibsGroup 7 }  
+         
+orionOspfSpfHoldTime OBJECT-TYPE   
+    SYNTAX  Unsigned32(0..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+           "hold time between two Spfs.an integer from 0 to 65535. The default is
+            10 seconds; 0 means no delay."
+    DEFVAL {10}
+         ::={ orionOspfGeneralMibsGroup 8 }
+         
+orionOspfAutoCostRefBandWidthRef OBJECT-TYPE
+    SYNTAX  Unsigned32(0..2147483647)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+           "Set AutoCost bandwidth referenc value in unit of Mbits.
+            Setting this value to 0 indicate that disable the feature of 
+            autocost bandwidth referenc."
+    DEFVAL {100}
+         ::={ orionOspfGeneralMibsGroup 9 }   
+         
+orionOspfLsaGroupPacing OBJECT-TYPE
+    SYNTAX  Unsigned32(10..1800)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+           "set  the group pacing of LSAs."
+    DEFVAL {240}
+         ::={ orionOspfGeneralMibsGroup 10}
+    
+orionOspfInterDistance OBJECT-TYPE
+     SYNTAX   Unsigned32(1..255)
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "Set  inter-area distance."
+     DEFVAL {110}
+    ::= { orionOspfGeneralMibsGroup 11 }     
+     
+orionOspfIntraDistance OBJECT-TYPE
+     SYNTAX   Unsigned32(1..255)
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "Set  intra-area distance."
+     DEFVAL {110}
+    ::= { orionOspfGeneralMibsGroup 12 }
+    
+orionOspfExternDistance OBJECT-TYPE
+     SYNTAX   Unsigned32(1..255)
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "Set  extern distance."
+     DEFVAL {110}
+    ::= { orionOspfGeneralMibsGroup 13 }       
+
+--LogAdjChangeNotify
+orionOspfLogAdjChangeNotify OBJECT-TYPE
+     SYNTAX   EnabledStatus
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "if enabled status is setted,
+        Send syslog message when a neighbor state changes."
+     DEFVAL {enabled}
+     ::= { orionOspfGeneralMibsGroup 14 } 
+    
+orionOspfPassiveStatus  OBJECT-TYPE
+    SYNTAX EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+          "The orionOspfIfPassiveStatus of a interface equal to this object value
+           when this interface is created. If you change this object value to 'enabled'
+           or 'disabled'all interfaces which have exist will also change their 
+           orionOspfIfPassiveStatus to 'enabled' or 'disabled'."
+    DEFVAL { disabled }
+    ::={ orionOspfGeneralMibsGroup 15 }
+
+orionOspfRFC1583Compatibility  OBJECT-TYPE
+    SYNTAX EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+         "Controls the preference rules used in calculating AS external routes
+         (RFC2328 Section 16.4) when choosing among multiple AS-external-LSAs 
+         advertising the same destination. When set to 'enabled', the preference
+         rules remain those specified by RFC 1583 ([Ref9]). When set
+         to 'disabled', the preference rules are those stated in
+         'RFC2328 Section 16.4.1' which prevent routing loops when AS-
+         external-LSAs for the same destination have been originated
+         from different areas. Set to 'enabled' by default."
+    REFERENCE
+       "OSPF Version 2(RFC2328), C.1 Global parameters"                   
+    DEFVAL { enabled }
+    ::={ orionOspfGeneralMibsGroup 16 } 
+ 
+orionOspfRouteRedisDefMetricVal OBJECT-TYPE
+     SYNTAX   Unsigned32(1..16777214)
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "When this value is setted,Cause the current routing protocol(ospf) 
+         to use the same metricvalue for all redistributed routes (BGP, RIP, and OSPF)." 
+     DEFVAL {20}       
+    ::= { orionOspfGeneralMibsGroup 17} 
+    
+orionOspfAdminiDistance OBJECT-TYPE
+     SYNTAX   Unsigned32(1..255)
+     MAX-ACCESS   read-write
+     STATUS   current
+     DESCRIPTION
+        "ospf Administrative distance." 
+     DEFVAL {110}       
+    ::= { orionOspfGeneralMibsGroup 18}     
+ 
+ 
+--table mib
+              
+--orionOspfAreaTable 
+orionOspfAreaTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionOspfAreaEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Information describing the configured  parame-
+             ters  and cumulative statistics of the router's
+             attached areas.This table is superset of ospfAreaTable"
+    ::= { orionOspfMIBObjects 2}
+    
+orionOspfAreaEntry OBJECT-TYPE
+        SYNTAX OrionOspfAreaEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "The entry of orionOspfAreaTable."
+        INDEX { orionOspfAreaId}
+    ::= { orionOspfAreaTable 1 }
+   
+OrionOspfAreaEntry ::=
+        SEQUENCE {
+         orionOspfAreaId
+                AreaID,
+         orionOspfAuthType
+                INTEGER,
+         orionOspfImportAsExtern
+                INTEGER,
+         orionOspfSpfRuns
+                Counter32,
+         orionOspfAreaBdrRtrCount
+                Gauge32,
+         orionOspfAsBdrRtrCount
+                Gauge32,
+         orionOspfAreaLsaCount
+                Gauge32,
+         orionOspfAreaLsaCksumSum
+                Unsigned32,
+         orionOspfAreaSummary
+                INTEGER,
+         orionOspfAreaStatus
+                RowStatus,        
+-- extend parts                
+         orionOspfAreaInterfaceNum
+                Unsigned32,
+         orionOspfAreaNssaIsRedistribution
+                TruthValue,
+         orionOspfAreaNssaIsDefInfoOriginate
+                TruthValue
+         }
+    orionOspfAreaId OBJECT-TYPE
+        SYNTAX   AreaID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "A 32-bit integer uniquely identifying an area.
+           Area ID 0.0.0.0 is used for the OSPF backbone."
+       REFERENCE
+          "OSPF Version 2, Appendix C.2 Area parameters"
+      ::= { orionOspfAreaEntry 1 }
+
+
+    orionOspfAuthType OBJECT-TYPE
+        SYNTAX   INTEGER{
+                    none(0),
+                    simplePassword(1),
+                    md5 (2)
+                    -- reserved for specification by IANA (> 2)
+                    }
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The authentication type specified for an area.
+           Additional authentication types may be assigned
+           locally on a per Area basis."
+       REFERENCE
+          "OSPF Version 2, Appendix E Authentication"
+      DEFVAL { 0 }        -- no authentication, by default
+      ::= { orionOspfAreaEntry 2 }
+
+    orionOspfImportAsExtern OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    importExternal (1), --normal area
+                    importNoExternal (2), -- stub area
+                    importNssa (3)        -- NSSA area
+                  }
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The area's support for importing  AS  external
+           link- state advertisements."
+       REFERENCE
+          "OSPF Version 2, Appendix C.2 Area parameters"
+      DEFVAL { importExternal }
+      ::= { orionOspfAreaEntry 3 }
+
+
+    orionOspfSpfRuns OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of times that the intra-area  route
+           table  has  been  calculated  using this area's
+           link-state database.  This  is  typically  done
+           using Dijkstra's algorithm."
+       ::= { orionOspfAreaEntry 4 } 
+           
+    orionOspfAreaBdrRtrCount OBJECT-TYPE
+        SYNTAX   Gauge32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The total number of area border routers reach-
+           able within this area.  This is initially zero,
+           and is calculated in each SPF Pass."
+       ::= { orionOspfAreaEntry 5 }
+
+    orionOspfAsBdrRtrCount OBJECT-TYPE
+        SYNTAX   Gauge32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The total number of Autonomous  System  border
+           routers  reachable  within  this area.  This is
+           initially zero, and is calculated in  each  SPF
+           Pass."
+       ::= { orionOspfAreaEntry 6 }
+
+
+    orionOspfAreaLsaCount OBJECT-TYPE
+        SYNTAX   Gauge32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The total number of link-state  advertisements
+           in  this  area's link-state database, excluding
+           AS External LSA's."
+       ::= { orionOspfAreaEntry 7 }
+
+
+    orionOspfAreaLsaCksumSum OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The 32-bit unsigned sum of the link-state  ad-
+           vertisements'  LS  checksums  contained in this
+           area's link-state database.  This sum  excludes
+           external (LS type 5) link-state advertisements.
+           The sum can be used to determine if  there  has
+           been  a  change  in a router's link state data-
+           base, and to compare the link-state database of
+           two routers."
+       DEFVAL   { 0 }
+       ::= { orionOspfAreaEntry 8 }
+
+    orionOspfAreaSummary OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    noAreaSummary (1),
+                    sendAreaSummary (2)
+                  }
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The variable ospfAreaSummary controls the  im-
+           port  of  summary LSAs into stub areas.  It has
+           no effect on other areas.
+
+           If it is noAreaSummary, the router will neither
+           originate  nor  propagate summary LSAs into the
+           stub area.  It will rely entirely  on  its  de-
+           fault route.
+
+           If it is sendAreaSummary, the router will  both
+           summarize and propagate summary LSAs."
+       DEFVAL   { sendAreaSummary }
+       ::= { orionOspfAreaEntry 9 }
+
+
+    orionOspfAreaStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "This variable displays the status of  the  en-
+           try.  Setting it to 'invalid' has the effect of
+           rendering it inoperative.  The internal  effect
+           (row removal) is implementation dependent."
+       ::= { orionOspfAreaEntry 10 }
+              
+   orionOspfAreaInterfaceNum OBJECT-TYPE   --for command "show 
+        SYNTAX Unsigned32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " the interface number of this area" 
+    ::= { orionOspfAreaEntry 11 }
+    
+   orionOspfAreaNssaIsRedistribution OBJECT-TYPE  
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            " if it's disabled , when the router is an NSSA ABR and
+            you want the redistribute command to import routes into normal
+            areas, but not into the NSSA,
+            this field is vaild for nssa area"
+        DEFVAL {true}
+    ::= { orionOspfAreaEntry 12}
+    
+   orionOspfAreaNssaIsDefInfoOriginate OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "if it's enabled it meaning that on an ABR to allow
+            importing type 7 LSAs into the NSSA,
+            this field is valid for nssa area"
+        DEFVAL {false}
+    ::= { orionOspfAreaEntry 13}
+   
+    
+--network address scope table   
+orionOspfAddressScopeTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionOspfAddressScopeEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Define an interface on which OSPF runs and the area ID for that
+            interface. You can use the wildcard-mask to use a single
+            command to define one or more multiple interfaces to be
+            associated with a specific OSPF area. "
+    ::= { orionOspfMIBObjects 3 }
+    
+orionOspfAddressScopeEntry OBJECT-TYPE
+        SYNTAX OrionOspfAddressScopeEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "the entry define an scope of address for ospf routing."
+        INDEX { orionOspfNetWorkAreaID,orionOspfNetWorkAddress, orionOspfNetWorkMask}
+    ::= { orionOspfAddressScopeTable 1 }
+
+    
+OrionOspfAddressScopeEntry ::=
+        SEQUENCE {
+        orionOspfNetWorkAreaID
+                IpAddress,
+        orionOspfNetWorkAddress
+                IpAddress,
+        orionOspfNetWorkMask
+                IpAddress,
+        orionOspfNetWorkStatus
+                 RowStatus
+
+        }
+    
+orionOspfNetWorkAreaID OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "area ID"
+    ::= { orionOspfAddressScopeEntry 1 }
+    
+orionOspfNetWorkAddress OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " Routing for Networks Ipaddress"
+    ::= { orionOspfAddressScopeEntry 2 }
+    
+orionOspfNetWorkMask OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " Routing for Networks mask"
+    ::= { orionOspfAddressScopeEntry 3 }
+    
+orionOspfNetWorkStatus    OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            " when this value is destroy,the 
+            entry will be deleted"
+    ::= { orionOspfAddressScopeEntry 4 }     
+
+
+-- The Ospf Interface Configuration Table
+
+orionOspfIfTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfIfEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "The OSPF Interface Table describes the  interfaces 
+           from the viewpoint of OSPF."
+       REFERENCE
+          "ospfIfTable in rfc1850"    
+       ::= { orionOspfMIBObjects  4 }
+
+orionOspfIfEntry OBJECT-TYPE
+       SYNTAX   OrionOspfIfEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "The OSPF Interface Entry describes one  inter-
+           face configuration of OSPF."
+      INDEX { orionOspfIfIpAddress, orionOspfAddressLessIf  }
+      ::= { orionOspfIfTable 1 }
+    
+OrionOspfIfEntry ::=
+        SEQUENCE {
+         orionOspfIfIpAddress
+            IpAddress,
+         orionOspfAddressLessIf
+            Unsigned32,
+         orionOspfIfAreaId
+            AreaID,
+         orionOspfIfType
+            INTEGER,
+         orionOspfIfAdminStat
+            Status,
+         orionOspfIfRtrPriority
+            DesignatedRouterPriority,
+         orionOspfIfTransitDelay
+            Unsigned32,
+         orionOspfIfRetransInterval
+            Unsigned32,
+         orionOspfIfHelloInterval
+            HelloRange,
+         orionOspfIfRtrDeadInterval
+            PositiveInteger,
+         orionOspfIfPollInterval
+            PositiveInteger,
+         orionOspfIfState
+            INTEGER,
+         orionOspfIfDesignatedRouter
+            IpAddress,
+         orionOspfIfBackupDesignatedRouter
+            IpAddress,
+         orionOspfIfEvents
+            Counter32,
+         orionOspfIfAuthType
+            INTEGER,
+         orionOspfIfAuthKey
+            OCTET STRING,
+         orionOspfIfStatus
+            RowStatus,
+         orionOspfIfMulticastForwarding
+            INTEGER,
+         orionOspfIfDemand
+            TruthValue,        
+         orionOspfIfDatabaseFilterAllOut
+                EnabledStatus,
+         orionOspfIfDesignateRouterId     
+                IpAddress,
+         orionOspfIfBackupDesignateRouterId 
+                IpAddress,
+         orionOspfIfWaitInternal
+                TimeTicks,
+         orionOspfIfPassiveStatus
+                EnabledStatus,
+         orionOspfIfCurrentUsedMd5AuthKeyId
+                Unsigned32
+                 }
+orionOspfIfIpAddress OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP address of this OSPF interface."
+       ::= { orionOspfIfEntry 1 }
+
+orionOspfAddressLessIf OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "For the purpose of easing  the  instancing  of
+           addressed   and  addressless  interfaces;  This
+           variable takes the value 0 on  interfaces  with
+           IP  Addresses,  and  the corresponding value of
+           ifIndex for interfaces having no IP Address."
+       ::= { orionOspfIfEntry 2 }
+
+
+orionOspfIfAreaId OBJECT-TYPE
+        SYNTAX   AreaID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "A 32-bit integer uniquely identifying the area
+           to  which  the  interface  connects.   Area  ID
+           0.0.0.0 is used for the OSPF backbone."
+       DEFVAL   { '00000000'H }    -- 0.0.0.0
+       ::= { orionOspfIfEntry 3 }
+
+orionOspfIfType OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    broadcast (1),
+                    nbma (2),
+                    pointToPoint (3),
+                    pointToMultipoint (5),
+                    loopback(6)
+                  }
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The OSPF interface type.
+
+           By way of a default, this field may be intuited
+           from the corresponding value of ifType.  Broad-
+           cast LANs, such as  Ethernet  and  IEEE  802.5,
+           take  the  value  'broadcast', X.25 and similar
+           technologies take the value 'nbma',  and  links
+           that  are  definitively point to point take the
+           value 'pointToPoint'."
+       ::= { orionOspfIfEntry 4 }
+
+
+orionOspfIfAdminStat OBJECT-TYPE
+        SYNTAX   Status
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The OSPF  interface's  administrative  status.
+           The  value formed on the interface, and the in-
+           terface will be advertised as an internal route
+           to  some  area.   The  value 'disabled' denotes
+           that the interface is external to OSPF."
+       ::= { orionOspfIfEntry 5 }
+
+orionOspfIfRtrPriority OBJECT-TYPE
+        SYNTAX   DesignatedRouterPriority
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The  priority  of  this  interface.   Used  in
+           multi-access  networks,  this  field is used in
+           the designated router election algorithm.   The
+           value 0 signifies that the router is not eligi-
+           ble to become the  designated  router  on  this
+           particular  network.   In the event of a tie in
+           this value, routers will use their Router ID as
+           a tie breaker."
+       DEFVAL { 1 }
+       ::= { orionOspfIfEntry 6 }
+
+
+orionOspfIfTransitDelay OBJECT-TYPE
+        SYNTAX   Unsigned32 (1..65535)
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The estimated number of seconds  it  takes  to
+           transmit  a  link state update packet over this
+           interface."
+       DEFVAL { 1 }
+       ::= { orionOspfIfEntry 7 }
+
+
+orionOspfIfRetransInterval OBJECT-TYPE
+        SYNTAX   Unsigned32 (1..65535)
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The number of seconds between  link-state  ad-
+           vertisement  retransmissions,  for  adjacencies
+           belonging to this  interface.   This  value  is
+           also used when retransmitting database descrip-
+           tion and link-state request packets."
+       DEFVAL { 5 }
+       ::= { orionOspfIfEntry 8 }
+
+
+orionOspfIfHelloInterval OBJECT-TYPE
+        SYNTAX   HelloRange
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The length of time, in  seconds,  between  the
+           Hello  packets that the router sends on the in-
+           terface.  This value must be the same  for  all
+           routers attached to a common network."
+       DEFVAL { 10 }
+       ::= { orionOspfIfEntry 9 }
+
+
+orionOspfIfRtrDeadInterval OBJECT-TYPE
+        SYNTAX   PositiveInteger
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The number of seconds that  a  router's  Hello
+           packets  have  not been seen before it's neigh-
+           bors declare the router down.  This  should  be
+           some  multiple  of  the  Hello  interval.  This
+           value must be the same for all routers attached
+           to a common network."
+       DEFVAL { 40 }
+       ::= { orionOspfIfEntry 10 }
+
+
+orionOspfIfPollInterval OBJECT-TYPE
+        SYNTAX   PositiveInteger
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The larger time interval, in seconds,  between
+           the  Hello  packets  sent  to  an inactive non-
+           broadcast multi- access neighbor."
+       ::= { orionOspfIfEntry 11 }
+
+
+orionOspfIfState OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    down (1),
+                    loopback (2),
+                    waiting (3),
+                    pointToPoint (4),
+                    designatedRouter (5),
+                    backupDesignatedRouter (6),
+                    otherDesignatedRouter (7)
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The OSPF Interface State."
+       DEFVAL { down }
+       ::= { orionOspfIfEntry 12 }
+
+
+orionOspfIfDesignatedRouter OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP Address of the interface which connected the local router in 
+            the Designated Router."
+       DEFVAL   { '00000000'H }    -- 0.0.0.0
+       ::= { orionOspfIfEntry 13 }
+
+
+orionOspfIfBackupDesignatedRouter OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP Address of the interface which connected the local router in 
+            the Backup Designated Router."
+       DEFVAL   { '00000000'H }    -- 0.0.0.0
+       ::= { orionOspfIfEntry 14 }
+
+orionOspfIfEvents OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of times this  OSPF  interface  has
+           changed its state, or an error has occurred."
+       ::= { orionOspfIfEntry 15 }
+
+
+orionOspfIfAuthKey OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE (0..256))
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The Authentication Key.  If the Area's Author-
+           ization  Type  is  simplePassword,  and the key
+           length is shorter than 8 octets, the agent will
+           left adjust and zero fill to 8 octets.
+
+           Note that unauthenticated  interfaces  need  no
+           authentication key, and simple password authen-
+           tication cannot use a key of more  than  8  oc-
+           tets.  Larger keys are useful only with authen-
+           tication mechanisms not specified in this docu-
+           ment.
+
+           When read, orionOspfIfAuthKey always returns an  Oc-
+           tet String of length zero."
+       REFERENCE
+          "OSPF Version 2, Section 9  The  Interface  Data
+          Structure"
+      DEFVAL   { '0000000000000000'H }    -- 0.0.0.0.0.0.0.0
+      ::= { orionOspfIfEntry 16 }
+
+orionOspfIfStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This value will be  active(1) always."
+       ::= { orionOspfIfEntry 17 }
+
+
+orionOspfIfMulticastForwarding OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                            blocked (1),        -- no multicast forwarding
+                            multicast (2),        -- using multicast address
+                            unicast (3)        -- to each OSPF neighbor
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The way multicasts should  forwarded  on  this
+           interface;  not  forwarded,  forwarded  as data
+           link multicasts, or forwarded as data link uni-
+           casts.   Data link multicasting is not meaning-
+           ful on point to point and NBMA interfaces,  and
+           setting ospfMulticastForwarding to 0 effective-
+           ly disables all multicast forwarding."
+       DEFVAL { blocked }
+       ::= { orionOspfIfEntry 18 }
+
+
+orionOspfIfDemand OBJECT-TYPE
+        SYNTAX   TruthValue
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "Indicates whether Demand OSPF procedures (hel-
+           lo supression to FULL neighbors and setting the
+           DoNotAge flag on proogated LSAs) should be per-
+           formed on this interface."
+       DEFVAL { false }
+       ::= { orionOspfIfEntry 19 }
+
+
+orionOspfIfAuthType OBJECT-TYPE
+        SYNTAX   INTEGER (0..255)
+                    -- none (0),
+                    -- simplePassword (1)
+                    -- md5 (2)
+                    -- default (3)
+                    -- reserved for specification by IANA (> 2)
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "The authentication type specified for  an  interface. Setting this value to 
+            'default' means using default authentication type referenced to Area Authentication, 
+            this value only for set,not be read. Additional  authentication types may
+            be assigned locally."
+       REFERENCE
+          "OSPF Version 2, Appendix E Authentication"
+      DEFVAL { 0 }        -- no authentication, by default
+      ::= { orionOspfIfEntry 20 }
+                              
+orionOspfIfDatabaseFilterAllOut OBJECT-TYPE
+        SYNTAX   EnabledStatus                    
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "Block flooding of OSPF LSA packets to the interface. By
+           default, OSPF floods new LSAs over all interfaces in the same area,
+           except the interface on which the LSA arrives."
+        DEFVAL {disabled}
+       ::= { orionOspfIfEntry 21 } 
+       
+orionOspfIfDesignateRouterId OBJECT-TYPE  
+        SYNTAX   IpAddress                    
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "DR RouterID of this interface,
+           when DR does not selected,DR Id is 0.0.0.0"
+        DEFVAL {'00000000'H}
+       ::= { orionOspfIfEntry 22 } 
+       
+orionOspfIfBackupDesignateRouterId OBJECT-TYPE  
+        SYNTAX   IpAddress                    
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "Backup DR RouterId of this interface ,
+           when Backup DR does not selected,BDR Id is 0.0.0.0"
+        DEFVAL {'00000000'H}
+       ::= { orionOspfIfEntry 23 }  
+
+orionOspfIfWaitInternal OBJECT-TYPE  
+        SYNTAX  TimeTicks                   
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The wait time of hello generate"
+       ::= { orionOspfIfEntry 24 }
+
+orionOspfIfPassiveStatus OBJECT-TYPE
+        SYNTAX   EnabledStatus
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+               "Setting this object value to 'enabled' ,the interface will 
+               become a passive interface."
+        DEFVAL { disabled }               
+        ::= { orionOspfIfEntry 25 } 
+orionOspfIfCurrentUsedMd5AuthKeyId     OBJECT-TYPE  
+       SYNTAX   Unsigned32 (0..255)                    
+        MAX-ACCESS   read-write
+        STATUS   current
+        DESCRIPTION
+           "key-id which current used for md5 authentication,this value is 
+            valid from 1 to 255, the value 0 is default value.."
+        DEFVAL {0}
+       ::= { orionOspfIfEntry 26 }   
+
+
+-- The Ospf Interface MD5 authentication key configuration table
+
+orionOspfIfMd5AuthKeyTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfIfMd5AuthKeyEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "Configuration table of the key-id for md5 authentication for OSPF protocol."
+       ::= { orionOspfMIBObjects  5 }
+
+orionOspfIfMd5AuthKeyEntry OBJECT-TYPE
+       SYNTAX   OrionOspfIfMd5AuthKeyEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "Configuration entry of the key-id for md5 authentication for OSPF protocol"
+      INDEX {orionOspfIfMd5AuthKeyIf, orionOspfIfMd5AuthKeyId }
+      ::= { orionOspfIfMd5AuthKeyTable 1 }
+    
+OrionOspfIfMd5AuthKeyEntry ::=
+        SEQUENCE { 
+         orionOspfIfMd5AuthKeyIf
+            Unsigned32,
+         orionOspfIfMd5AuthKeyId
+            Unsigned32,
+         orionOspfIfMd5AuthKey
+            OCTET STRING,
+         orionOspfIfMd5AuthKeySt   
+            ConfigStatus
+                 }
+                 
+orionOspfIfMd5AuthKeyIf OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "Corresponding value of ifIndex for interfaces."
+       ::= { orionOspfIfMd5AuthKeyEntry 1 }
+
+orionOspfIfMd5AuthKeyId     OBJECT-TYPE  
+        SYNTAX   Unsigned32 (1..255)                    
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the key-id for md5 authentication."
+       ::= { orionOspfIfMd5AuthKeyEntry 2 } 
+
+orionOspfIfMd5AuthKey OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE (0..256))
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The Authentication Key for MD5.
+           
+           When read, orionOspfIfMd5AuthKey always returns an  Oc-
+           tet String of length zero."
+       REFERENCE
+          "OSPF Version 2, Section 9  The  Interface  Data
+          Structure"
+      ::= { orionOspfIfMd5AuthKeyEntry 3 }
+
+orionOspfIfMd5AuthKeySt OBJECT-TYPE
+        SYNTAX   ConfigStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "Setting this value to 'invalid' will delete this entry.
+            Setting this value to 'valid' will have no effect."
+      ::= { orionOspfIfMd5AuthKeyEntry 4 }
+
+
+
+-- The Orion Ospf Virtual Link Table
+
+orionOspfVirtTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfVirtEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "Information about this router's virtual inter-
+            faces.Include ospfVirtIfTable in rfc1850"
+        REFERENCE
+          "ospfVirtIfTable in rfc1850"    
+       ::= { orionOspfMIBObjects  6 }
+
+orionOspfVirtEntry OBJECT-TYPE
+       SYNTAX   OrionOspfVirtEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "Information about a single Virtual Interface"
+      INDEX {orionOspfVirtIfAreaId, orionOspfVirtIfNeighbor}
+      ::= { orionOspfVirtTable 1 }
+    
+OrionOspfVirtEntry ::=
+        SEQUENCE {
+      orionOspfVirtIfAreaId
+         AreaID,
+      orionOspfVirtIfNeighbor
+         RouterID,
+      orionOspfVirtIfTransitDelay
+         Unsigned32,
+      orionOspfVirtIfRetransInterval
+         Unsigned32,
+      orionOspfVirtIfHelloInterval
+         HelloRange,
+      orionOspfVirtIfRtrDeadInterval
+         PositiveInteger,
+      orionOspfVirtIfState
+         INTEGER,
+      orionOspfVirtIfEvents
+         Counter32,
+      orionOspfVirtIfAuthType
+         INTEGER,
+      orionOspfVirtIfAuthKey
+         OCTET STRING,
+      orionOspfVirtIfStatus
+         RowStatus,        
+      orionOspfVirtCost
+            Unsigned32,
+      orionOspfVirtNativeIfIndex   
+            INTEGER,
+      orionOspfVirtLinkState 
+            INTEGER,     
+      orionOspfVirtHelloDueIn  
+            TimeTicks,
+     orionOspfVirtCurrentUsedMd5AuthKeyId
+            Unsigned32
+                 }
+
+    orionOspfVirtIfAreaId OBJECT-TYPE
+        SYNTAX   AreaID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The  Transit  Area  that  the   Virtual   Link
+           traverses.  By definition, this is not 0.0.0.0"
+       ::= { orionOspfVirtEntry 1 }
+
+
+    orionOspfVirtIfNeighbor OBJECT-TYPE
+        SYNTAX   RouterID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The Router ID of the Virtual Neighbor."
+       ::= { orionOspfVirtEntry 2 }
+
+
+    orionOspfVirtIfTransitDelay OBJECT-TYPE
+        SYNTAX   Unsigned32 (1..65535)
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The estimated number of seconds  it  takes  to
+           transmit  a link- state update packet over this
+           interface."
+       DEFVAL { 1 }
+       ::= { orionOspfVirtEntry 3 }
+
+
+    orionOspfVirtIfRetransInterval OBJECT-TYPE
+        SYNTAX   Unsigned32 (1..65535)
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The number of seconds between  link-state  ad-
+           vertisement  retransmissions,  for  adjacencies
+           belonging to this  interface.   This  value  is
+           also used when retransmitting database descrip-
+           tion  and  link-state  request  packets.   This
+           value  should  be well over the expected round-
+           trip time."
+       DEFVAL { 5 }
+       ::= { orionOspfVirtEntry 4 }
+
+
+    orionOspfVirtIfHelloInterval OBJECT-TYPE
+        SYNTAX   HelloRange
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The length of time, in  seconds,  between  the
+           Hello  packets that the router sends on the in-
+           terface.  This value must be the same  for  the
+           virtual neighbor."
+       DEFVAL { 10 }
+       ::= { orionOspfVirtEntry 5 }
+
+
+    orionOspfVirtIfRtrDeadInterval OBJECT-TYPE
+        SYNTAX   PositiveInteger
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The number of seconds that  a  router's  Hello
+           packets  have  not been seen before it's neigh-
+           bors declare the router down.  This  should  be
+           some  multiple  of  the  Hello  interval.  This
+           value must be the same for the  virtual  neigh-
+           bor."
+       DEFVAL { 40 }
+       ::= { orionOspfVirtEntry 6 }
+
+
+    orionOspfVirtIfState OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    down (1),            -- these use the same encoding
+                    pointToPoint (4)     -- as the ospfIfTable
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "OSPF virtual interface states."
+       DEFVAL   { down }
+       ::= { orionOspfVirtEntry 7 }
+
+
+    orionOspfVirtIfEvents OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of state changes or error events on
+           this Virtual Link"
+       ::= { orionOspfVirtEntry 8 }
+
+
+    orionOspfVirtIfAuthKey OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE(0..256))
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "If Authentication Type is simplePassword,  the
+           device  will left adjust and zero fill to 8 oc-
+           tets.
+
+           Note that unauthenticated  interfaces  need  no
+           authentication key, and simple password authen-
+           tication cannot use a key of more  than  8  oc-
+           tets.  Larger keys are useful only with authen-
+           tication mechanisms not specified in this docu-
+           ment.
+
+           When  read,  ospfVifAuthKey  always  returns  a
+           string of length zero."
+       REFERENCE
+          "OSPF Version 2, Section 9  The  Interface  Data
+          Structure"
+      DEFVAL   { '0000000000000000'H }    -- 0.0.0.0.0.0.0.0
+      ::= { orionOspfVirtEntry 9 }
+
+
+    orionOspfVirtIfStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "This variable displays the status of  the  en-
+           try.  Setting it to 'invalid' has the effect of
+           rendering it inoperative.  The internal  effect
+           (row removal) is implementation dependent."
+       ::= { orionOspfVirtEntry 10 }
+
+
+    orionOspfVirtIfAuthType OBJECT-TYPE
+        SYNTAX   INTEGER (0..255)
+                    -- none (0),
+                    -- simplePassword (1),
+                    -- md5 (2),
+                    -- default (3)
+                    -- reserved for specification by IANA (> 2)
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The authentication type specified for a virtual  interface. Setting this value 
+           'default' means using default authentication type referenced to Area Authentication,
+            this value only for set,not be read. Additional authentication types
+            may be assigned locally."
+       REFERENCE
+          "OSPF Version 2, Appendix E Authentication"
+      DEFVAL { 0 }        -- no authentication, by default
+      ::= { orionOspfVirtEntry 11 }
+
+                 
+   orionOspfVirtCost OBJECT-TYPE
+        SYNTAX   Unsigned32 
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               "Explicitly specify the cost of sending a packet on the
+                interface."
+        ::= { orionOspfVirtEntry 12 }   
+        
+    orionOspfVirtNativeIfIndex OBJECT-TYPE 
+        SYNTAX   INTEGER 
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               " the Interface's Index that The Virtual Link
+                 via this interface."
+        ::= { orionOspfVirtEntry 13 } 
+        
+    orionOspfVirtLinkState OBJECT-TYPE
+        SYNTAX  INTEGER{
+          		         up(1),
+                        down(2)
+                       }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The  Virtual Link State is up or down."
+       ::= { orionOspfVirtEntry 14 }
+
+    orionOspfVirtHelloDueIn OBJECT-TYPE
+        SYNTAX   TimeTicks 
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+               " the time when hello due in." 
+        ::= { orionOspfVirtEntry 15 } 
+        
+    orionOspfVirtCurrentUsedMd5AuthKeyId     OBJECT-TYPE  
+       SYNTAX   Unsigned32 (0..255)                    
+       MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "the key-id which current used for md5 authentication,this value is 
+            valid from 1 to 255, the value 0 is default value."
+        DEFVAL {0}
+       ::= { orionOspfVirtEntry 16 }
+
+
+-- The Ospf Virtual Interface MD5 authentication key configuration table
+
+orionOspfVirtIfMd5AuthKeyTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfVirtIfMd5AuthKeyEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "Configuration table of the key-id for md5 authentication in VirtIf 
+            for OSPF protocol."
+       ::= { orionOspfMIBObjects  7 }
+
+orionOspfVirtIfMd5AuthKeyEntry OBJECT-TYPE
+       SYNTAX   OrionOspfVirtIfMd5AuthKeyEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "Configuration entry of the key-id for md5 authentication in VirtIf
+           for OSPF protocol"
+      INDEX {orionOspfVirtIfMd5AuthKeyAreaId, orionOspfVirtIfMd5AuthKeyNeighbor,
+             orionOspfVirtIfMd5AuthKeyId }
+      ::= { orionOspfVirtIfMd5AuthKeyTable 1 }
+    
+OrionOspfVirtIfMd5AuthKeyEntry ::=
+        SEQUENCE { 
+         orionOspfVirtIfMd5AuthKeyAreaId
+            AreaID,
+         orionOspfVirtIfMd5AuthKeyNeighbor
+            RouterID,
+         orionOspfVirtIfMd5AuthKeyId
+            Unsigned32,
+         orionOspfVirtIfMd5AuthKey
+            OCTET STRING,
+         orionOspfVirtIfMd5AuthKeySt   
+            ConfigStatus
+                 }
+                 
+orionOspfVirtIfMd5AuthKeyAreaId OBJECT-TYPE
+        SYNTAX   AreaID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The  Transit  Area  that  the   Virtual   Link
+           traverses.  By definition, this is not 0.0.0.0"
+       ::= { orionOspfVirtIfMd5AuthKeyEntry 1 }
+
+orionOspfVirtIfMd5AuthKeyNeighbor OBJECT-TYPE
+        SYNTAX   RouterID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The Router ID of the Virtual Neighbor."
+       ::= { orionOspfVirtIfMd5AuthKeyEntry 2 }
+
+orionOspfVirtIfMd5AuthKeyId     OBJECT-TYPE  
+        SYNTAX   Unsigned32 (1..255)                    
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the key-id for md5 authentication."
+       ::= { orionOspfVirtIfMd5AuthKeyEntry 3 } 
+
+orionOspfVirtIfMd5AuthKey OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE (0..256))
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "The Authentication Key for MD5.
+           
+           When read, orionOspfVirtIfMd5AuthKey always returns an  Oc-
+           tet String of length zero."
+       REFERENCE
+          "OSPF Version 2, Section 9  The  Interface  Data
+          Structure"
+      ::= { orionOspfVirtIfMd5AuthKeyEntry 4 }
+
+orionOspfVirtIfMd5AuthKeySt OBJECT-TYPE
+        SYNTAX   ConfigStatus
+        MAX-ACCESS   read-create
+        STATUS   current
+        DESCRIPTION
+           "Setting this value to 'invalid' will delete this entry.
+            Setting this value to 'valid' will have no effect."
+      ::= { orionOspfVirtIfMd5AuthKeyEntry 5 }
+                             
+     
+orionOspfLsaDetailInfoMibsGroup OBJECT IDENTIFIER ::= { orionOspfMIBObjects 8 }       
+
+
+--  OSPF Link State Database
+
+--      The Link State Database contains the Link State
+--      Advertisements from throughout the areas that the
+--      device is attached to.
+
+
+orionOspfLsdbTable OBJECT-TYPE
+     SYNTAX   SEQUENCE OF OrionOspfLsdbEntry
+     MAX-ACCESS   not-accessible
+     STATUS   current
+     DESCRIPTION
+        "The OSPF Process's Link State Database."
+    REFERENCE
+       "OSPF Version 2, Section 12  Link  State  Adver-
+       tisements"
+   ::= { orionOspfLsaDetailInfoMibsGroup 1 }
+
+
+orionOspfLsdbEntry OBJECT-TYPE
+     SYNTAX   OrionOspfLsdbEntry
+     MAX-ACCESS   not-accessible
+     STATUS   current
+     DESCRIPTION
+        "A single Link State Advertisement."
+    INDEX { orionOspfLsdbAreaId, orionOspfLsdbType,
+            orionOspfLsdbLsid, orionOspfLsdbRouterId }
+    ::= { orionOspfLsdbTable 1 }
+
+OrionOspfLsdbEntry ::=
+    SEQUENCE {
+        orionOspfLsdbAreaId
+            AreaID,
+        orionOspfLsdbType
+            INTEGER,
+        orionOspfLsdbLsid
+            IpAddress,
+        orionOspfLsdbRouterId
+            RouterID,
+        orionOspfLsdbSequence
+            Unsigned32,
+        orionOspfLsdbAge
+            Unsigned32,
+        orionOspfLsdbChecksum
+            Unsigned32,
+        orionOspfLsdbAdvertisement
+            OCTET STRING,
+        orionOspfLsdbLinkNum  --equal LinkCount 
+            Unsigned32,
+        orionOspfLsdbPacketLength
+            Unsigned32,
+        orionOspfSummaryLsaNetworkMask
+            IpAddress,
+        orionOspfSummaryLsaTos0Metric
+            Unsigned32,
+        orionOspfNssaLsaDetailMetricType
+            INTEGER,
+        orionOspfNssaLsaDetailForwardAddr 
+            IpAddress,
+        orionOspfNssaLsaDetailRouteTag
+            Unsigned32,
+        orionOspfLsdbOption
+            Unsigned32  
+              }
+orionOspfLsdbAreaId OBJECT-TYPE
+        SYNTAX   AreaID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The 32 bit identifier of the Area  from  which
+           the LSA was received."
+       REFERENCE
+          "OSPF Version 2, Appendix C.2 Area parameters"
+      ::= { orionOspfLsdbEntry 1 }
+
+-- External Link State Advertisements are permitted
+-- for backward compatibility, but should be displayed in
+-- the ospfExtLsdbTable rather than here.
+
+orionOspfLsdbType OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    routerLink (1),
+                    networkLink (2),
+                    summaryLink (3),
+                    asSummaryLink (4),
+                    asExternalLink (5), -- but see orionOspfExtLsdbTable
+                    multicastLink (6),
+                    nssaExternalLink (7)
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The type  of  the  link  state  advertisement.
+           Each  link state type has a separate advertise-
+           ment format."
+       REFERENCE
+          "OSPF Version 2, Appendix A.4.1 The  Link  State
+          Advertisement header"
+      ::= { orionOspfLsdbEntry 2 }
+
+orionOspfLsdbLsid OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The Link State ID is an LS Type Specific field
+           containing either a Router ID or an IP Address;
+           it identifies the piece of the  routing  domain
+           that is being described by the advertisement."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.4 Link State ID"
+      ::= { orionOspfLsdbEntry 3 }
+
+orionOspfLsdbRouterId OBJECT-TYPE
+        SYNTAX   RouterID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The 32 bit number that uniquely identifies the
+           originating router in the Autonomous System."
+       REFERENCE
+          "OSPF Version 2, Appendix C.1 Global parameters"
+      ::= { orionOspfLsdbEntry 4 }
+
+--  Note that the OSPF Sequence Number is a 32 bit signed
+--  integer.  It orions with the value '80000001'h,
+--  or -'7FFFFFFF'h, and increments until '7FFFFFFF'h
+--  Thus, a typical sequence number will be very negative.
+
+orionOspfLsdbSequence OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The sequence number field is a  signed  32-bit
+           integer.   It  is used to detect old and dupli-
+           cate link state advertisements.  The  space  of
+           sequence  numbers  is  linearly  ordered.   The
+           larger the sequence number the more recent  the
+           advertisement."
+       REFERENCE
+          "OSPF Version  2,  Section  12.1.6  LS  sequence
+          number"
+      ::= { orionOspfLsdbEntry 5 }
+
+orionOspfLsdbAge OBJECT-TYPE
+        SYNTAX   Unsigned32    -- Should be 0..MaxAge
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This field is the age of the link state adver-
+           tisement in seconds."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.1 LS age"
+      ::= { orionOspfLsdbEntry 6 }
+
+orionOspfLsdbChecksum OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This field is the  checksum  of  the  complete
+           contents  of  the  advertisement, excepting the
+           age field.  The age field is excepted  so  that
+           an   advertisement's  age  can  be  incremented
+           without updating the  checksum.   The  checksum
+           used  is  the same that is used for ISO connec-
+           tionless datagrams; it is commonly referred  to
+           as the Fletcher checksum."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.7 LS checksum"
+      ::= { orionOspfLsdbEntry 7 }
+
+orionOspfLsdbAdvertisement OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE (1..512))
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The entire Link State Advertisement, including
+           its header."
+       REFERENCE
+          "OSPF Version 2, Section 12  Link  State  Adver-
+          tisements"
+      ::= { orionOspfLsdbEntry 8 }
+      
+ orionOspfLsdbLinkNum   OBJECT-TYPE                                            
+        SYNTAX   Unsigned32(0..4294967295)
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "  the link count of this Router Link Lsa ,
+              this field is only valid for Router Link Lsa£¨type 1 LSA)"
+       ::= { orionOspfLsdbEntry 9 }         
+
+orionOspfLsdbPacketLength   OBJECT-TYPE
+        SYNTAX   Unsigned32(0..65535)
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the  lsa packet  length   ."
+       ::= { orionOspfLsdbEntry 10 }  
+      
+orionOspfSummaryLsaNetworkMask  OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "this field is only useful when  ospfLsdbType is type-3 or 
+           type-4 or type-7,it's the Lsa's network mask  ."
+       ::= { orionOspfLsdbEntry 11 } 
+
+orionOspfSummaryLsaTos0Metric OBJECT-TYPE
+        SYNTAX   Unsigned32(0..65535)
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "this field is only useful when  ospfLsdbType is type-3 or 
+           type-4 or type-7,it's the  Lsa's tos0 metric  ."
+       ::= { orionOspfLsdbEntry 12 } 
+       
+orionOspfNssaLsaDetailMetricType   OBJECT-TYPE
+        SYNTAX   INTEGER
+                       { type1(1),
+                         type2(2)
+                        }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "    this field is valid when Lsa is a type-7 LSA.
+	        The type of Nssa ernal metric.  If bit E is set, the metric
+	        specified is a Type 2 external metric.  This means the metric is
+	        considered larger than any link state path.  If bit E is zero,
+	        the specified metric is a Type 1 external metric.  This means
+	        that it is expressed in the same units as the link state metric
+	        (i.e., the same units as interface cost).  "
+       ::= { orionOspfLsdbEntry 13 }  
+       
+ orionOspfNssaLsaDetailForwardAddr   OBJECT-TYPE  
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "this field is valid when Lsa is a type-7 LSA. 
+            Data traffic for the advertised destination will be forwarded to
+            this address.  If the Forwarding address is set to 0.0.0.0, data
+            traffic will be forwarded instead to the LSA's originator (i.e.,
+            the responsible AS boundary router)  ."            
+       ::= { orionOspfLsdbEntry 14 }         
+       
+ orionOspfNssaLsaDetailRouteTag   OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " this field is valid when Lsa is a type-7 LSA.
+             A 32-bit field attached to each external route.  This is not
+             used by the OSPF protocol itself.  It may be used to communicate
+             information between AS boundary routers; the precise nature of
+             such information is outside the scope of this specification."
+       ::= { orionOspfLsdbEntry 15 }          
+
+ orionOspfLsdbOption   OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the option field indicate which optional capabilities
+            area associated with the LSA. "
+        REFERENCE
+          "OSPF Version 2, Appendix A.2, the Options Field"
+       ::= { orionOspfLsdbEntry 16 }           
+
+--  OSPF Link State Database, External
+
+--      The Link State Database contains the Link State
+--      Advertisements from throughout the areas that the
+--      device is attached to.
+
+--             This table is identical to the OSPF LSDB Table in
+--      format, but contains only External Link State
+--             Advertisements.  The purpose is to allow external
+--      LSAs to be displayed once for the router rather
+--      than once in each non-stub area.
+
+orionOspfExtLsdbTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfExtLsdbEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "The OSPF Process's Links State Database."
+        REFERENCE
+          "OSPF Version 2, Section 12  Link  State  Adver-
+          tisements"
+       ::= { orionOspfLsaDetailInfoMibsGroup  2 }
+
+orionOspfExtLsdbEntry OBJECT-TYPE
+       SYNTAX   OrionOspfExtLsdbEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current        
+       DESCRIPTION
+           "A single Link State Advertisement."
+       INDEX { orionOspfExtLsdbType, orionOspfExtLsdbLsid, orionOspfExtLsdbRouterId }    
+      ::= { orionOspfExtLsdbTable 1 }
+      
+OrionOspfExtLsdbEntry ::=
+     SEQUENCE{
+        orionOspfExtLsdbType
+            INTEGER,
+        orionOspfExtLsdbLsid
+            IpAddress,
+        orionOspfExtLsdbRouterId
+            RouterID,
+        orionOspfExtLsdbSequence
+            Unsigned32,
+        orionOspfExtLsdbAge
+            Unsigned32,
+        orionOspfExtLsdbChecksum
+            Unsigned32,
+        orionOspfExtLsdbAdvertisement
+            OCTET STRING,     
+        orionOspfExtLsdbNetworkMask
+            IpAddress,
+        orionOspfExtLsdbMetricType   
+            INTEGER,
+        orionOspfExtLsdbForwardAddr
+            IpAddress,
+        orionOspfExtLsdbRouteTag
+            Unsigned32,
+        orionOspfExtLsdbMetric   
+            INTEGER,
+        orionOspfExtLsdbOption
+            Unsigned32,
+        orionOspfExtLsdbPacketLength 
+            Unsigned32   
+              }          
+
+ orionOspfExtLsdbType OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    asExternalLink (5)
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The type  of  the  link  state  advertisement.
+           Each  link state type has a separate advertise-
+           ment format."
+       REFERENCE
+          "OSPF Version 2, Appendix A.4.1 The  Link  State
+          Advertisement header"
+      ::= { orionOspfExtLsdbEntry 1 }
+
+
+ orionOspfExtLsdbLsid OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The Link State ID is an LS Type Specific field
+           containing either a Router ID or an IP Address;
+           it identifies the piece of the  routing  domain
+           that is being described by the advertisement."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.4 Link State ID"
+      ::= { orionOspfExtLsdbEntry 2 }
+
+
+ orionOspfExtLsdbRouterId OBJECT-TYPE
+        SYNTAX   RouterID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The 32 bit number that uniquely identifies the
+           originating router in the Autonomous System."
+       REFERENCE
+          "OSPF Version 2, Appendix C.1 Global parameters"
+      ::= { orionOspfExtLsdbEntry 3 }
+
+--  Note that the OSPF Sequence Number is a 32 bit signed
+--  integer.  It orions with the value '80000001'h,
+--  or -'7FFFFFFF'h, and increments until '7FFFFFFF'h
+--  Thus, a typical sequence number will be very negative.
+
+ orionOspfExtLsdbSequence OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The sequence number field is a  signed  32-bit
+           integer.   It  is used to detect old and dupli-
+           cate link state advertisements.  The  space  of
+           sequence  numbers  is  linearly  ordered.   The
+           larger the sequence number the more recent  the
+           advertisement."
+       REFERENCE
+          "OSPF Version  2,  Section  12.1.6  LS  sequence
+          number"
+      ::= { orionOspfExtLsdbEntry 4 }
+
+
+ orionOspfExtLsdbAge OBJECT-TYPE
+        SYNTAX   Unsigned32    -- Should be 0..MaxAge
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This field is the age of the link state adver-
+           tisement in seconds."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.1 LS age"
+      ::= { orionOspfExtLsdbEntry 5 }
+
+
+ orionOspfExtLsdbChecksum OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This field is the  checksum  of  the  complete
+           contents  of  the  advertisement, excepting the
+           age field.  The age field is excepted  so  that
+           an   advertisement's  age  can  be  incremented
+           without updating the  checksum.   The  checksum
+           used  is  the same that is used for ISO connec-
+           tionless datagrams; it is commonly referred  to
+           as the Fletcher checksum."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.7 LS checksum"
+      ::= { orionOspfExtLsdbEntry 6 }
+
+
+ orionOspfExtLsdbAdvertisement OBJECT-TYPE
+        SYNTAX   OCTET STRING (SIZE(36))
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The entire Link State Advertisement, including
+           its header."
+       REFERENCE
+          "OSPF Version 2, Section 12  Link  State  Adver-
+          tisements"
+      ::= { orionOspfExtLsdbEntry 7 }
+                  
+ orionOspfExtLsdbNetworkMask   OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP address mask for the advertised destination.  For
+            example, when advertising a class A network the mask 0xff000000
+            would be used."
+       ::= { orionOspfExtLsdbEntry 8 }   
+
+ orionOspfExtLsdbMetric   OBJECT-TYPE
+        SYNTAX   INTEGER                       
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " The cost of this route.  Interpretation depends on the external
+             type indication.  "
+       ::= { orionOspfExtLsdbEntry 9 } 
+               
+ orionOspfExtLsdbMetricType   OBJECT-TYPE
+        SYNTAX   INTEGER
+                       { type1(1),
+                         type2(2)
+                        }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " The type of external metric.  If bit E is set, the metric
+            specified is a Type 2 external metric.  This means the metric is
+            considered larger than any link state path.  If bit E is zero,
+            the specified metric is a Type 1 external metric.  This means
+            that it is expressed in the same units as the link state metric
+            (i.e., the same units as interface cost).  "
+       ::= { orionOspfExtLsdbEntry 10 }  
+       
+ orionOspfExtLsdbForwardAddr   OBJECT-TYPE  
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "  Data traffic for the advertised destination will be forwarded to
+              this address.  If the Forwarding address is set to 0.0.0.0, data
+              traffic will be forwarded instead to the LSA's originator (i.e.,
+              the responsible AS boundary router)  ."
+       ::= { orionOspfExtLsdbEntry 11 }      
+          
+ orionOspfExtLsdbRouteTag   OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "A 32-bit field attached to each external route.  This is not
+           used by the OSPF protocol itself.  It may be used to communicate
+           information between AS boundary routers; the precise nature of
+           such information is outside the scope of this specification."
+       ::= { orionOspfExtLsdbEntry 12 }    
+       
+ 
+              
+ orionOspfExtLsdbOption   OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the option field indicate which optional capabilities
+            area associated with the LSA. "
+        REFERENCE
+          "OSPF Version 2, Appendix A.2, the Options Field"
+       ::= { orionOspfExtLsdbEntry 13 } 
+       
+orionOspfExtLsdbPacketLength   OBJECT-TYPE
+        SYNTAX   Unsigned32(0..65535)
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the  lsa packet  length   ."
+       ::= { orionOspfExtLsdbEntry 14 }       
+
+--Router Lsa's detail information table  
+
+orionOspfRouterLsaDetailTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfRouterLsaDetailEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "the router Lsa's detail Infromtion."
+       ::= { orionOspfLsaDetailInfoMibsGroup  3 }
+
+orionOspfRouterLsaDetailEntry OBJECT-TYPE
+       SYNTAX   OrionOspfRouterLsaDetailEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX {orionOspfLsdbAreaId, orionOspfLsdbType,
+             orionOspfLsdbLsid, orionOspfLsdbRouterId,
+             orionOspfRouterLsaDetailLinkID
+             }
+      ::= { orionOspfRouterLsaDetailTable 1 }
+      
+OrionOspfRouterLsaDetailEntry ::=
+     SEQUENCE{
+        orionOspfRouterLsaDetailLinkID
+            IpAddress,
+        orionOspfRouterLsaDetailLinkType
+            INTEGER,
+        orionOspfRouterLsaDetailLinkData
+            IpAddress,
+        orionOspfRouterLsaDetailTos0Metric  
+            Unsigned32
+              }   
+
+ orionOspfRouterLsaDetailLinkID   OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "router lsa's link ID Identifies the object that this router
+            link connects to.  Value  depends on the link's Type.  
+            When connecting to an object that  also originates an 
+            LSA (i.e., another router or a transit  network) the 
+            Link ID is equal to the neighboring LSA's Link
+           State ID.  This provides the key for looking up the neighboring
+           LSA in the link state database during the routing table
+           calculation. See Section 12.2 for more details.
+                       Type   Link ID
+                       ________________________________________
+                       1      Neighboring router's Router ID
+                       2      IP address of Designated Router
+                       3      IP network/subnet number
+                       4      Neighboring router's Router ID
+           "
+       ::= { orionOspfRouterLsaDetailEntry 1 }  
+                     
+ orionOspfRouterLsaDetailLinkType   OBJECT-TYPE
+        SYNTAX   INTEGER{
+                         pointtopointConnectionToAnotherRouter(1),
+                         connectionToaTransitNetwork(2),
+                         connectionToaStubNetwork(3),
+                         virtualLink(4)
+                        }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "router lsa's link type
+            A quick description of the router link.  One of the following.
+           Note that host routes are classified as links to stub networks
+           with network mask of 0xffffffff."
+       ::= { orionOspfRouterLsaDetailEntry 2 }    
+              
+ orionOspfRouterLsaDetailLinkData   OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " Value again depends on the link's Type field. For connections to
+             stub networks, Link Data specifies the network's IP address
+             mask. For unnumbered point-to-point connections, it specifies
+             the interface's MIB-II  ifIndex value. For the other link
+             types it specifies the router interface's IP address. This
+            latter piece of information is needed during the routing table
+            build process, when calculating the IP address of the next hop.            "
+       ::= { orionOspfRouterLsaDetailEntry 3 } 
+              
+orionOspfRouterLsaDetailTos0Metric   OBJECT-TYPE  
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "TOS0-specific metric information."
+       ::= { orionOspfRouterLsaDetailEntry 4 }    
+        
+        
+--NetWork Lsa's detail information table  
+
+orionOspfNetWorkLsaDetailTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfNetWorkLsaDetailEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "the NetWork Lsa's detail Infromtion."
+       ::= { orionOspfLsaDetailInfoMibsGroup  4 }
+
+orionOspfNetWorkLsaDetailEntry OBJECT-TYPE
+       SYNTAX   OrionOspfNetWorkLsaDetailEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX {orionOspfLsdbAreaId, orionOspfLsdbType,
+             orionOspfLsdbLsid, orionOspfLsdbRouterId,
+             orionOspfNetWorkLsaDetailAttachedRouter
+             }
+      ::= { orionOspfNetWorkLsaDetailTable 1 }
+      
+OrionOspfNetWorkLsaDetailEntry ::=
+     SEQUENCE{
+        orionOspfNetWorkLsaDetailAttachedRouter   
+            IpAddress,     
+        orionOspfNetWorkLsaDetailNetworkMask 
+            IpAddress        
+              }                 
+ orionOspfNetWorkLsaDetailAttachedRouter   OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " The Router IDs of each of the routers attached to the network.
+             Actually, only those routers that are fully adjacent to the
+             Designated Router are listed.  The Designated Router includes
+             itself in this list.  The number of routers included can be
+             deduced from the LSA header's length field.  "
+       ::= { orionOspfNetWorkLsaDetailEntry 1 }   
+                         
+ orionOspfNetWorkLsaDetailNetworkMask   OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP address mask for the network.  For example, a class A
+            network would have the mask 0xff000000."
+       ::= { orionOspfNetWorkLsaDetailEntry 2 }    
+       
+
+--orion Ospf Area Lsa Database Summary Table 
+
+orionOspfAreaLsaDBSumTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfAreaLsaDBSumEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "The OSPF Area LSA database summary Infromtion."
+       ::= { orionOspfLsaDetailInfoMibsGroup  5 }
+
+orionOspfAreaLsaDBSumEntry OBJECT-TYPE
+       SYNTAX   OrionOspfAreaLsaDBSumEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX {orionOspfAreaLsaDBSumAreaId, 
+             orionOspfAreaLsaDBSumLsaType
+             }
+      ::= { orionOspfAreaLsaDBSumTable 1 }
+      
+OrionOspfAreaLsaDBSumEntry ::=
+     SEQUENCE{
+        orionOspfAreaLsaDBSumAreaId
+            IpAddress,
+        orionOspfAreaLsaDBSumLsaType
+            INTEGER,
+        orionOspfAreaLsaDBSumCounts   
+            Counter32,
+        orionOspfAreaLsaDBSumDeletes
+            Counter32,
+        orionOspfAreaLsaDBSumMaxage
+            Counter32 
+            }   
+ orionOspfAreaLsaDBSumAreaId   OBJECT-TYPE  
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The area Id."
+       ::= { orionOspfAreaLsaDBSumEntry 1 }  
+              
+ orionOspfAreaLsaDBSumLsaType   OBJECT-TYPE
+        SYNTAX   INTEGER 
+        	{ routerLink (1),
+           networkLink (2),
+           summaryLink (3),
+           asSummaryLink (4),
+           --asExternalLink (5), because in each area,type 5 lsa is no meaning
+                                 --it's only meaning in one router
+           -- multicastLink (6),  not implement
+           nssaExternalLink (7),
+           subtotal(8)
+           --subtotal is use for total counter for all type LSA in this area.
+           }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the entry's entry type."
+       ::= { orionOspfAreaLsaDBSumEntry 2 }    
+       
+ orionOspfAreaLsaDBSumCounts   OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " number os this type Lsa in this area ,
+             if this type Lsa does not exist,this field is 0."
+       ::= { orionOspfAreaLsaDBSumEntry 3 } 
+       
+orionOspfAreaLsaDBSumDeletes    OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " number os this type Lsa which has been delete in this area ,
+             if this type Lsa is not been deleted,this field is 0"
+       ::= { orionOspfAreaLsaDBSumEntry 4 }   
+       
+ orionOspfAreaLsaDBSumMaxage   OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " number of this type Lsa which has up to Maxage,
+             if this type Lsa which has up to Maxage does not exist,
+             this field is 0"
+       ::= { orionOspfAreaLsaDBSumEntry 5 }  
+ 
+
+--orion Ospf Lsa Database total summary table 
+
+orionOspfLsaDBSumTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfLsaDBSumEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "LSA database total summary infromtion in the all areas ."
+       ::= { orionOspfLsaDetailInfoMibsGroup  6 }
+
+orionOspfLsaDBSumEntry OBJECT-TYPE
+       SYNTAX   OrionOspfLsaDBSumEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX {   
+               orionOspfLsaDBSumLsaType
+            }
+      ::= { orionOspfLsaDBSumTable 1 }
+      
+OrionOspfLsaDBSumEntry ::=
+     SEQUENCE{
+        orionOspfLsaDBSumLsaType
+            INTEGER,
+        orionOspfLsaDBSumCounts   
+            Counter32,
+        orionOspfLsaDBSumDeletes
+            Counter32,
+        orionOspfLsaDBSumMaxage
+            Counter32
+              }   
+     
+ orionOspfLsaDBSumLsaType   OBJECT-TYPE
+        SYNTAX   INTEGER 
+        	{ routerLink (1),
+           networkLink (2),
+           summaryTotalLink (3),
+           asSummaryTotalLink (4),
+           asExternalLink (5), 
+           -- multicastLink (6),  not implement
+           nssaExternalLink (7),
+           total(8)
+           --subtotal is use for total counter for all type LSA in this router. 
+                 }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the table's entry type."
+       ::= { orionOspfLsaDBSumEntry 1 }   
+        
+ orionOspfLsaDBSumCounts   OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "total number of this type Lsa in all area ."
+       ::= { orionOspfLsaDBSumEntry 2 } 
+       
+orionOspfLsaDBSumDeletes    OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           " total number of this type Lsa deleted in all area ."
+       ::= { orionOspfLsaDBSumEntry 3 }  
+        
+orionOspfLsaDBSumMaxage   OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "total number of this type Lsa which has been up to max age in all area "
+       ::= { orionOspfLsaDBSumEntry 4 } 
+       
+
+--      The OSPF Neighbor Table describes all neighbors in
+--      the locality of the subject router.
+
+orionOspfNeighborTable OBJECT-TYPE
+        SYNTAX   SEQUENCE OF OrionOspfNeighborEntry
+        MAX-ACCESS   not-accessible
+        STATUS   current
+        DESCRIPTION
+           "the neighbor detail infomation ."
+       REFERENCE
+          "ospfNbrTable in rfc1850"           
+       ::= { orionOspfMIBObjects  9 }
+
+orionOspfNeighborEntry OBJECT-TYPE
+       SYNTAX   OrionOspfNeighborEntry
+       MAX-ACCESS   not-accessible
+       STATUS   current
+       DESCRIPTION
+          "the entry of this table."
+      INDEX {   orionOspfNbrIpAddr, 
+                orionOspfNbrAddressLessIndex
+             }
+      ::= { orionOspfNeighborTable 1 }
+      
+OrionOspfNeighborEntry ::=
+     SEQUENCE{
+        orionOspfNbrIpAddr
+            IpAddress,
+        orionOspfNbrAddressLessIndex
+            Unsigned32,
+        orionOspfNbrRtrId
+            RouterID,
+        orionOspfNbrOptions
+            Unsigned32,
+        orionOspfNbrPriority
+            DesignatedRouterPriority,
+        orionOspfNbrState
+            INTEGER,
+        orionOspfNbrEvents
+            Counter32,
+        orionOspfNbrLsRetransQLen
+            Gauge32,
+        orionOspfNbmaNbrStatus
+            RowStatus,
+        orionOspfNbmaNbrPermanence
+            INTEGER,
+        orionOspfNbrHelloSuppressed
+            TruthValue,     
+        orionOspfNbrDeadTimeDueIn   
+            TimeTicks,
+        orionOspfNbrNeighborUpTime
+            TimeTicks,
+        orionOspfNbrDR
+            IpAddress,
+        orionOspfNbrBDR
+            IpAddress,
+        orionOspfNbrArea
+            IpAddress,
+        orionOspfNbrRetransmissionNum
+            Counter32,
+        orionOspfNbrIfState
+            INTEGER
+              }   
+orionOspfNbrIpAddr OBJECT-TYPE
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The IP address this neighbor(neighbor's interface IP address) 
+           is using  in  its IP  Source  Address.  Note that, on addressless
+           links, this will not be 0.0.0.0,  but  the  ad-
+           dress of another of the neighbor's interfaces."
+       ::= { orionOspfNeighborEntry 1 }
+
+
+orionOspfNbrAddressLessIndex OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "On an interface having an  IP  Address,  zero.
+           On  addressless  interfaces,  the corresponding
+           value of ifIndex in the Internet Standard  MIB.
+           On  row  creation, this can be derived from the
+           instance."
+       ::= { orionOspfNeighborEntry 2 }
+
+
+orionOspfNbrRtrId OBJECT-TYPE
+        SYNTAX   RouterID
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "A 32-bit integer (represented as a type  IpAd-
+           dress)  uniquely  identifying  the  neighboring
+           router in the Autonomous System."
+       ::= { orionOspfNeighborEntry 3 }
+
+
+orionOspfNbrOptions OBJECT-TYPE
+        SYNTAX   Unsigned32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "A Bit Mask corresponding to the neighbor's op-
+           tions field.
+
+           Bit 0, if set, indicates that the  system  will
+           operate  on  Type of Service metrics other than
+           TOS 0.  If zero, the neighbor will  ignore  all
+           metrics except the TOS 0 metric.
+
+           Bit 1, if set, indicates  that  the  associated
+           area  accepts and operates on external informa-
+           tion; if zero, it is a stub area.
+
+           Bit 2, if set, indicates that the system is ca-
+           pable  of routing IP Multicast datagrams; i.e.,
+           that it implements the Multicast Extensions  to
+           OSPF.
+
+           Bit 3, if set, indicates  that  the  associated
+           area  is  an  NSSA.  These areas are capable of
+           carrying type 7 external advertisements,  which
+           are  translated into type 5 external advertise-
+           ments at NSSA borders."
+       REFERENCE
+          "OSPF Version 2, Section 12.1.2 Options"
+      ::= { orionOspfNeighborEntry 4 }
+
+
+orionOspfNbrPriority OBJECT-TYPE
+        SYNTAX   DesignatedRouterPriority
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The priority of this neighbor in the designat-
+           ed router election algorithm.  The value 0 sig-
+           nifies that the neighbor is not eligible to be-
+           come  the  designated router on this particular
+           network."
+       ::= { orionOspfNeighborEntry 5 }
+
+
+orionOspfNbrState OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    down (1),
+                    attempt (2),
+                    init (3),
+                    twoWay (4),
+                    exchangeOrion (5),
+                    exchange (6),
+                    loading (7),
+                    full (8)
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The State of the relationship with this Neigh-
+           bor."
+       REFERENCE
+          "OSPF Version 2, Section 10.1 Neighbor States"
+      ::= { orionOspfNeighborEntry 6 }
+
+
+orionOspfNbrEvents OBJECT-TYPE
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The number of times this neighbor relationship
+           has changed state, or an error has occurred."
+       ::= { orionOspfNeighborEntry 7 }
+
+
+orionOspfNbrLsRetransQLen OBJECT-TYPE
+        SYNTAX   Gauge32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The  current  length  of  the   retransmission
+           queue."
+       ::= { orionOspfNeighborEntry 8 }
+
+
+orionOspfNbmaNbrStatus OBJECT-TYPE
+        SYNTAX   RowStatus
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This variable displays the status of  the  en-
+           try.  Setting it to 'invalid' has the effect of
+           rendering it inoperative.  The internal  effect
+           (row removal) is implementation dependent."
+       ::= { orionOspfNeighborEntry 9 }
+
+
+orionOspfNbmaNbrPermanence OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    dynamic (1),        -- learned through protocol
+                    permanent (2)       -- configured address
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "This variable displays the status of  the  en-
+           try.   'dynamic'  and  'permanent' refer to how
+           the neighbor became known."
+       ::= { orionOspfNeighborEntry 10 }
+
+
+orionOspfNbrHelloSuppressed OBJECT-TYPE
+        SYNTAX   TruthValue
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "Indicates whether Hellos are being  suppressed
+           to the neighbor"
+       ::= { orionOspfNeighborEntry 11 }
+                     
+orionOspfNbrDeadTimeDueIn OBJECT-TYPE 
+        SYNTAX   TimeTicks
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "if in this interval ,hello packet is not been received ,
+            the neighbor is recognized dead.if received,it 
+            will recovery the dead time which has been setted."
+       ::= { orionOspfNeighborEntry 12 }
+       
+orionOspfNbrNeighborUpTime OBJECT-TYPE 
+        SYNTAX   TimeTicks
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the time that the neighbor has been up."
+       ::= { orionOspfNeighborEntry 13 }
+       
+orionOspfNbrDR OBJECT-TYPE 
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the Designated Router of this neighbor."
+       ::= { orionOspfNeighborEntry 14 }
+       
+orionOspfNbrBDR OBJECT-TYPE 
+        SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the Backup Designated Router of this neighbor."
+       ::= { orionOspfNeighborEntry 15 }
+       
+orionOspfNbrArea  OBJECT-TYPE	
+	SYNTAX   IpAddress
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the area where the neighbor is in."
+       ::= { orionOspfNeighborEntry 16 }
+       
+orionOspfNbrRetransmissionNum  OBJECT-TYPE 
+        SYNTAX   Counter32
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "the Retransmission times."
+       ::= { orionOspfNeighborEntry 17 }
+
+orionOspfNbrIfState OBJECT-TYPE
+        SYNTAX   INTEGER    {
+                    other(0),
+                    designatedRouter (1),
+                    backupDesignatedRouter (2),
+                    otherDesignatedRouter (3)
+                  }
+        MAX-ACCESS   read-only
+        STATUS   current
+        DESCRIPTION
+           "The neighbor's interface State which connected to local router."
+        ::= { orionOspfNeighborEntry 18 }
+
+--OSPF border routing information
+orionOspfRouteTable OBJECT-TYPE
+    SYNTAX   SEQUENCE OF OrionOspfRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS   current
+    DESCRIPTION
+       "This entity's OSPF border routing table."
+    ::= { orionOspfMIBObjects  10 }
+
+orionOspfRouteEntry OBJECT-TYPE
+    SYNTAX   OrionOspfRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS   current
+    DESCRIPTION
+       "A  route to  a  destination."
+    INDEX {
+        orionOspfRouteDest,
+        orionOspfRouteArea,        
+        orionOspfRouteNextHop        
+        }
+    ::= { orionOspfRouteTable 1 }
+
+OrionOspfRouteEntry ::=
+    SEQUENCE {
+        orionOspfRouteDest
+            IpAddress,
+        orionOspfRouteArea
+            IpAddress,            
+        orionOspfRouteNextHop
+             IpAddress,
+        orionOspfRouteCost
+            Unsigned32,
+        orionOspfRouteType
+            INTEGER,            
+        orionOspfRouteDRType
+            INTEGER,
+        orionOspfRouteSpfNo
+            Counter32
+   }
+                 
+orionOspfRouteDest OBJECT-TYPE
+    SYNTAX   IpAddress
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       "Router ID of the destination."
+    ::= { orionOspfRouteEntry 1 }
+
+orionOspfRouteArea OBJECT-TYPE
+    SYNTAX   IpAddress
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       "The area ID of the area from which this route is learned."
+    ::= { orionOspfRouteEntry 2 }
+
+orionOspfRouteNextHop OBJECT-TYPE
+    SYNTAX   IpAddress
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       "Next hop toward the destination."
+    ::= { orionOspfRouteEntry 3 }
+
+orionOspfRouteCost OBJECT-TYPE
+    SYNTAX   Unsigned32
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       " Cost of using this route."
+
+    ::= { orionOspfRouteEntry 4 }
+    
+orionOspfRouteDRType OBJECT-TYPE
+    SYNTAX   INTEGER {
+                      abr(1),
+                      asbr(2),
+                      both(3) --abr and asbr
+                     }
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       "The router type of the destination;
+        it is either an ABR or ASBR or both."
+    ::= { orionOspfRouteEntry 5 }
+
+orionOspfRouteType  OBJECT-TYPE
+    SYNTAX   INTEGER {
+                       intral-area-route(1),
+                       inter-area-route(2)
+                       } 
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION 
+              "this field indicate this route is an intral area route 
+               or inter area route."
+      ::= { orionOspfRouteEntry 6 } 
+          
+orionOspfRouteSpfNo OBJECT-TYPE
+    SYNTAX   Counter32
+    MAX-ACCESS read-only
+    STATUS   current
+    DESCRIPTION
+       " The internal number of the shortest path first (SPF) calculation that
+         installs this route."
+    ::= { orionOspfRouteEntry 7 }
+                             
+-- conformance information
+
+orionOspfMIBConformance OBJECT IDENTIFIER ::= { orionOspfMIB 2 }
+orionOspfMIBCompliances OBJECT IDENTIFIER ::= { orionOspfMIBConformance 1 }
+orionOspfMIBGroups      OBJECT IDENTIFIER ::= { orionOspfMIBConformance 2 }
+
+
+-- compliance statements
+
+orionOspfMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion OSPF MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS {
+                     orionOspfBaseMIBGroup,
+                     orionOspfAreaMIBGroup,
+                     orionOspfLsaMIBGroup,
+                     orionOspfIfMIBGroup,
+                     orionOspfVirtMIBGroup,
+                     orionOspfNeighborMIBGroup,
+                     orionOspfRouteInfoMIBGroup
+                 }
+        ::= { orionOspfMIBCompliances 1 }
+                
+-- units of conformance
+
+orionOspfBaseMIBGroup OBJECT-GROUP
+        OBJECTS {
+               orionOspfMiniLsaInterval         ,
+               orionOspfMiniLsaArrival          , 
+               orionOspfAreasNum                ,        
+               orionOspfNormalAreasNum          ,   
+               orionOspfStubAreasNum            ,   
+               orionOspfNssaAreasNum            ,   
+               orionOspfSpfDelay                ,            
+               orionOspfSpfHoldTime             ,   
+               orionOspfAutoCostRefBandWidthRef ,         
+               orionOspfLsaGroupPacing          ,           
+               orionOspfInterDistance           ,
+               orionOspfIntraDistance           ,      
+               orionOspfExternDistance          ,
+               orionOspfLogAdjChangeNotify      ,
+               orionOspfPassiveStatus           ,
+               orionOspfRFC1583Compatibility    ,
+               orionOspfRouteRedisDefMetricVal
+   
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of general objects providing OSPF managment."
+        ::= { orionOspfMIBGroups 1 }
+
+orionOspfAreaMIBGroup OBJECT-GROUP
+        OBJECTS {
+               orionOspfAreaId,
+               orionOspfAuthType,
+               orionOspfImportAsExtern,
+               orionOspfSpfRuns,
+               orionOspfAreaBdrRtrCount,
+               orionOspfAsBdrRtrCount,
+               orionOspfAreaLsaCount,
+               orionOspfAreaLsaCksumSum,
+               orionOspfAreaSummary,
+               orionOspfAreaStatus,        
+               orionOspfAreaInterfaceNum,
+               orionOspfAreaNssaIsRedistribution,
+               orionOspfAreaNssaIsDefInfoOriginate,
+               orionOspfNetWorkAreaID,
+               orionOspfNetWorkAddress,
+               orionOspfNetWorkMask,
+               orionOspfNetWorkStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of area objects providing OSPF managment."
+        ::= { orionOspfMIBGroups 2 }
+                
+orionOspfLsaMIBGroup OBJECT-GROUP
+        OBJECTS {
+           orionOspfLsdbAreaId,
+           orionOspfLsdbType,
+           orionOspfLsdbLsid,
+           orionOspfLsdbRouterId,
+           orionOspfLsdbSequence,
+           orionOspfLsdbAge,
+           orionOspfLsdbChecksum,
+           orionOspfLsdbAdvertisement,
+           orionOspfLsdbLinkNum,
+           orionOspfLsdbPacketLength,
+           orionOspfSummaryLsaNetworkMask,
+           orionOspfSummaryLsaTos0Metric,
+           orionOspfNssaLsaDetailMetricType,
+           orionOspfNssaLsaDetailForwardAddr ,
+           orionOspfNssaLsaDetailRouteTag ,
+           orionOspfLsdbOption,
+           
+           orionOspfExtLsdbType,
+           orionOspfExtLsdbLsid,
+           orionOspfExtLsdbRouterId,
+           orionOspfExtLsdbSequence,
+           orionOspfExtLsdbAge,
+           orionOspfExtLsdbChecksum,
+           orionOspfExtLsdbAdvertisement,  
+           orionOspfExtLsdbNetworkMask,
+           orionOspfExtLsdbMetricType,
+           orionOspfExtLsdbForwardAddr,
+           orionOspfExtLsdbRouteTag,
+           orionOspfExtLsdbMetric,
+           orionOspfExtLsdbOption,
+           orionOspfExtLsdbPacketLength,
+                      
+           orionOspfRouterLsaDetailLinkID,
+           orionOspfRouterLsaDetailLinkType,
+           orionOspfRouterLsaDetailLinkData,
+           orionOspfRouterLsaDetailTos0Metric,
+           
+           orionOspfNetWorkLsaDetailAttachedRouter,     
+           orionOspfNetWorkLsaDetailNetworkMask,  
+           
+           orionOspfAreaLsaDBSumAreaId,
+           orionOspfAreaLsaDBSumLsaType,
+           orionOspfAreaLsaDBSumCounts   ,
+           orionOspfAreaLsaDBSumDeletes,
+           orionOspfAreaLsaDBSumMaxage,
+            
+           orionOspfLsaDBSumLsaType,
+           orionOspfLsaDBSumCounts,
+           orionOspfLsaDBSumDeletes,
+           orionOspfLsaDBSumMaxage
+           
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of OSPF Link State Database objects providing OSPF managment."
+        ::= { orionOspfMIBGroups 3 }
+
+orionOspfIfMIBGroup OBJECT-GROUP
+        OBJECTS {
+         orionOspfIfIpAddress,
+         orionOspfAddressLessIf,
+         orionOspfIfAreaId,
+         orionOspfIfType,
+         orionOspfIfAdminStat,
+         orionOspfIfRtrPriority,
+         orionOspfIfTransitDelay,
+         orionOspfIfRetransInterval,
+         orionOspfIfHelloInterval,
+         orionOspfIfRtrDeadInterval,
+         orionOspfIfPollInterval,
+         orionOspfIfState,
+         orionOspfIfDesignatedRouter,
+         orionOspfIfBackupDesignatedRouter,
+         orionOspfIfEvents,
+         orionOspfIfAuthType,
+         orionOspfIfAuthKey,
+         orionOspfIfStatus,
+         orionOspfIfMulticastForwarding,
+         orionOspfIfDemand,  
+         orionOspfIfDatabaseFilterAllOut,
+         orionOspfIfDesignateRouterId     ,
+         orionOspfIfBackupDesignateRouterId ,
+--         orionOspfIfMd5AuthKeyId,
+         orionOspfIfWaitInternal,
+         orionOspfIfPassiveStatus,
+         orionOspfIfCurrentUsedMd5AuthKeyId,
+         
+         orionOspfIfMd5AuthKeyIf,
+         orionOspfIfMd5AuthKeyId,
+         orionOspfIfMd5AuthKey,
+         orionOspfIfMd5AuthKeySt
+                
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of OSPF interface managment."
+        ::= { orionOspfMIBGroups 4 }
+
+
+orionOspfVirtMIBGroup OBJECT-GROUP
+        OBJECTS {
+        orionOspfVirtIfAreaId,
+        orionOspfVirtIfNeighbor,
+        orionOspfVirtIfTransitDelay,
+        orionOspfVirtIfRetransInterval,
+        orionOspfVirtIfHelloInterval,
+        orionOspfVirtIfRtrDeadInterval,
+        orionOspfVirtIfState,
+        orionOspfVirtIfEvents,
+        orionOspfVirtIfAuthType,
+        orionOspfVirtIfAuthKey,
+        orionOspfVirtIfStatus,
+        orionOspfVirtCost,
+        orionOspfVirtNativeIfIndex,
+        orionOspfVirtLinkState,     
+        orionOspfVirtHelloDueIn,
+        
+        orionOspfVirtIfMd5AuthKeyAreaId,
+        orionOspfVirtIfMd5AuthKeyNeighbor,
+        orionOspfVirtIfMd5AuthKeyId,
+        orionOspfVirtIfMd5AuthKey,
+        orionOspfVirtIfMd5AuthKeySt,
+        orionOspfVirtCurrentUsedMd5AuthKeyId
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of OSPF Virtual Link managment."
+        ::= { orionOspfMIBGroups 5 }
+
+orionOspfNeighborMIBGroup OBJECT-GROUP
+        OBJECTS {
+        orionOspfNbrIpAddr,
+        orionOspfNbrAddressLessIndex,
+        orionOspfNbrRtrId,
+        orionOspfNbrOptions,
+        orionOspfNbrPriority,
+        orionOspfNbrState,
+        orionOspfNbrEvents,
+        orionOspfNbrLsRetransQLen,
+        orionOspfNbmaNbrStatus,
+        orionOspfNbmaNbrPermanence,
+        orionOspfNbrHelloSuppressed,     
+        orionOspfNbrDeadTimeDueIn,
+        orionOspfNbrNeighborUpTime,
+        orionOspfNbrDR,
+        orionOspfNbrBDR,
+        orionOspfNbrArea,
+        orionOspfNbrRetransmissionNum
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of OSPF Neighbor information."
+        ::= { orionOspfMIBGroups 6 }
+
+orionOspfRouteInfoMIBGroup OBJECT-GROUP
+        OBJECTS {
+        orionOspfRouteType,
+        orionOspfRouteDest,
+        orionOspfRouteNextHop,
+        orionOspfRouteCost,
+        orionOspfRouteDRType,
+        orionOspfRouteArea,
+        orionOspfRouteSpfNo
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of OSPF route information."
+        ::= { orionOspfMIBGroups 7 }
+                
+-- -------------------------------------------------------------
+-- Compliance statements
+-- -------------------------------------------------------------
+ospfMIBConformance OBJECT IDENTIFIER ::= { orionOspfMIB 3 }
+ospfMIBCompliances OBJECT IDENTIFIER ::= { ospfMIBConformance 1 }
+
+ospfExternCompliance MODULE-COMPLIANCE
+    STATUS      current
+    DESCRIPTION
+        "The compliance statement for device support of OSPF
+         services."
+         
+    MODULE
+--        OBJECT           ospfASBdrRtrStatus
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--            
+--        OBJECT           ospfTOSSupport
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--                    
+--        OBJECT           ospfExtLsdbLimit
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--                            
+--        OBJECT           ospfMulticastExtensions
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--                                    
+--        OBJECT           ospfExitOverflowInterval
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--        
+--        OBJECT           ospfDemandExtensions
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--
+--        OBJECT           ospfIfAreaId
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--
+--        OBJECT           ospfIfStatus
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Create access is not required."
+--
+--                
+--        OBJECT           ospfStubMetric
+--        MIN-ACCESS       read-write
+--        DESCRIPTION     "Create access is not required."                
+--                                                    
+--        OBJECT           ospfStubStatus
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."
+--         
+--        OBJECT           ospfStubMetricType
+--        MIN-ACCESS       read-write
+--        DESCRIPTION     "Create access is not required."         
+--        
+--        OBJECT           ospfIfAdminStat
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Write access is not required."                 
+--         
+--        OBJECT           ospfNbmaNbrStatus
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Read-create access is not required."                 
+--        
+--        OBJECT           ospfNbrPriority
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Read-create access is not required."  
+--
+--        OBJECT           ospfIfPollInterval
+--        MIN-ACCESS       read-only
+--        DESCRIPTION     "Read-create access is not required."                  
+--        
+--        OBJECT           ospfIfTransitDelay
+--        SYNTAX           Unsigned32 (1..65535)
+--        DESCRIPTION     "Range of value is changed."  
+--        
+--        OBJECT           ospfIfRetransInterval
+--        SYNTAX           Unsigned32 (1..65535)
+--        DESCRIPTION     "Range of value is changed."          
+--        
+--        OBJECT           ospfVirtIfTransitDelay
+--        SYNTAX           Unsigned32 (1..65535)
+--        DESCRIPTION     "Range of value is changed."          
+--
+--        OBJECT           ospfIfType
+--        SYNTAX           INTEGER    {
+--                             broadcast (1),
+--                             nbma (2),
+--                             pointToPoint (3),
+--                             pointToMultipoint (5),
+--                             loopback(6)
+--                         }
+--        DESCRIPTION     "add type 'loopback'."          
+--                
+--        OBJECT           ospfVirtIfRetransInterval
+--        SYNTAX           Unsigned32 (1..65535)
+--        DESCRIPTION     "Range of value is changed."       
+        
+        OBJECT           orionOspfVirtIfRtrDeadInterval
+        SYNTAX           PositiveInteger
+        DESCRIPTION     "default value change from 60 to 40."                           
+                                   
+    ::= { ospfMIBCompliances 1 }
+
+        
+END

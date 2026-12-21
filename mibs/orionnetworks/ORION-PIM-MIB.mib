@@ -1,0 +1,1407 @@
+-- *****************************************************************
+-- This mib was extracted from draft-ietf-pim-mib-v2-01.txt
+--
+-- January 2003, zhenggao
+--
+-- Copyright (c) 2003 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+ORION-PIM-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY, 
+    OBJECT-TYPE, 
+    NOTIFICATION-TYPE,
+    Integer32, 
+    IpAddress, 
+    TimeTicks  
+        FROM SNMPv2-SMI
+    DisplayString, 
+    RowStatus, 
+    TruthValue            
+        FROM SNMPv2-TC
+    MODULE-COMPLIANCE,
+    NOTIFICATION-GROUP,
+    OBJECT-GROUP
+        FROM SNMPv2-CONF
+    ipMRouteGroup, 
+    ipMRouteSource,
+    ipMRouteSourceMask, 
+    ipMRouteNextHopGroup,
+    ipMRouteNextHopSource, 
+    ipMRouteNextHopSourceMask,
+    ipMRouteNextHopIfIndex,
+    ipMRouteNextHopAddress           
+        FROM IPMROUTE-STD-MIB
+    EnabledStatus                
+        FROM P-BRIDGE-MIB 
+    orionMgmt                
+        FROM ORION-SMI
+    InterfaceIndex                   
+        FROM IF-MIB;
+
+orionPimMIB MODULE-IDENTITY
+    LAST-UPDATED "200301200000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        "
+        Tel: +7 (343) 379-98-38
+        
+        E-mail:  support@nag.ru"
+    DESCRIPTION
+        "This module defines orion Pim mibs."
+    REVISION      "200301200000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 27}
+
+orionPimMIBObjects OBJECT IDENTIFIER ::= { orionPimMIB 1 }
+
+orionPimTraps      OBJECT IDENTIFIER ::= { orionPimMIBObjects 2 }
+
+orionPim           OBJECT IDENTIFIER ::= { orionPimMIBObjects 1 }
+
+orionPimJoinPruneInterval OBJECT-TYPE
+    SYNTAX     Integer32
+    UNITS      "seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The default interval at which periodic PIM-SM Join/Prune
+         messages are to be sent."
+    DEFVAL { 60 }
+    ::= { orionPim 1 }
+
+-- The PIM Interface Table
+
+orionPimInterfaceTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the router's PIM interfaces.
+         IGMP and PIM are enabled on all interfaces listed in this
+         table."
+    ::= { orionPim 2 }
+
+orionPimInterfaceEntry OBJECT-TYPE
+    SYNTAX     OrionPimInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the orionPimInterfaceTable."
+    INDEX      { orionPimInterfaceIfIndex }
+    ::= { orionPimInterfaceTable 1 }
+
+OrionPimInterfaceEntry ::= SEQUENCE {
+    orionPimInterfaceIfIndex                   InterfaceIndex,
+    orionPimInterfaceAddress                   IpAddress,
+    orionPimInterfaceNetMask                   IpAddress,
+    orionPimInterfaceMode                      INTEGER,
+    orionPimInterfaceDR                        IpAddress,
+    orionPimInterfaceHelloInterval             Integer32,
+    orionPimInterfaceJoinPruneInterval         Integer32,
+    orionPimInterfaceCBSRPreference            Integer32,
+    orionPimInterfaceTrigHelloInterval         Integer32,
+    orionPimInterfaceHelloHoldtime             Integer32,
+    orionPimInterfaceLanPruneDelay             INTEGER,
+    orionPimInterfacePropagationDelay          Integer32,
+    orionPimInterfaceOverrideInterval          Integer32,
+    orionPimInterfaceGenerationID              INTEGER,
+    orionPimInterfaceJoinPruneHoldtime         Integer32,
+    orionPimInterfaceGraftRetryInterval        Integer32,
+    orionPimInterfaceMaxGraftRetries           Integer32,
+    orionPimInterfaceSRTTLThreshold            Integer32,
+    orionPimInterfaceLanDelayEnabled           TruthValue,
+    orionPimInterfaceSRCapable                 TruthValue,
+    orionPimInterfaceDRPriority                Integer32,
+    orionPimInterfaceNbrCounter                Integer32,     
+    orionPimInterfaceBsrBorderEnabled          EnabledStatus,     
+    orionPimInterfaceCountIn                   Integer32,
+    orionPimInterfaceCountOut                  Integer32,
+    orionPimInterfaceEnabled                   EnabledStatus, 
+    orionPimNeighborFilterAcl                  DisplayString, 
+    orionPimDrSupportAddressBound              DisplayString
+}
+
+orionPimInterfaceIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of this PIM interface."
+    ::= { orionPimInterfaceEntry 1 }
+
+orionPimInterfaceAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The IP address of the PIM interface."
+    ::= { orionPimInterfaceEntry 2 }
+
+orionPimInterfaceNetMask OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The network mask for the IP address of the PIM interface."
+    ::= { orionPimInterfaceEntry 3 }
+
+orionPimInterfaceMode OBJECT-TYPE
+    SYNTAX     INTEGER { dense(1), sparse(2), sparseDense(3) }
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The configured mode of this PIM interface.  A value of
+         sparseDense is only valid for PIMv1."
+    DEFVAL     { dense }
+    ::= { orionPimInterfaceEntry 4 }
+
+orionPimInterfaceDR OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The Designated Router on this PIM interface."
+    ::= { orionPimInterfaceEntry 5 }
+
+orionPimInterfaceHelloInterval OBJECT-TYPE
+    SYNTAX     Integer32(0..65535)
+    UNITS      "seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The frequency at which PIM Hello messages are transmitted
+         on this interface."
+    DEFVAL     { 30 }
+    ::= { orionPimInterfaceEntry 6 }
+
+orionPimInterfaceJoinPruneInterval OBJECT-TYPE
+    SYNTAX     Integer32
+    UNITS      "seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The frequency at which PIM Join/Prune messages are
+         transmitted on this PIM interface.  The default value of
+         this object is the pimJoinPruneInterval."
+    ::= { orionPimInterfaceEntry 7 }
+
+orionPimInterfaceCBSRPreference OBJECT-TYPE
+    SYNTAX     Integer32 (-1..255)
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The preference value for the local interface as a candidate
+         bootstrap router.  The value of -1 is used to indicate that
+         the local interface is not a candidate BSR interface."
+    DEFVAL     { 0 }
+    ::= { orionPimInterfaceEntry 8 }
+
+orionPimInterfaceTrigHelloInterval OBJECT-TYPE 
+    SYNTAX Integer32 
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "The maximum time before a triggered PIM Hello message 
+         is transmitted on this interface."
+    DEFVAL { 5 } 
+    ::= { orionPimInterfaceEntry 9 } 
+
+orionPimInterfaceHelloHoldtime OBJECT-TYPE 
+    SYNTAX Integer32 (0..65535) 
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "The value set in the Holdtime field of Hello messages 
+         transmitted on this interface.  This should be 3.5 
+         times the value of pimInterfaceHelloInterval."
+    DEFVAL { 105 } 
+    ::= { orionPimInterfaceEntry 10 } 
+
+orionPimInterfaceLanPruneDelay OBJECT-TYPE 
+    SYNTAX INTEGER { off (2), on (1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "Turns the LAN Prune Delay Option off and on on this 
+         interface."
+    DEFVAL { off }
+    ::= { orionPimInterfaceEntry 11 }
+
+orionPimInterfacePropagationDelay OBJECT-TYPE 
+    SYNTAX Integer32 (0..32767)
+    UNITS "milliseconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The value inserted into the LAN Prune Delay field of a 
+         LAN Prune Delay option on this interface."
+    DEFVAL { 500 } 
+    ::= { orionPimInterfaceEntry 12 }
+
+orionPimInterfaceOverrideInterval OBJECT-TYPE 
+    SYNTAX Integer32 (0..65535)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The value inserted into the Override Interval field of 
+         a LAN Prune Delay option on this interface."
+    DEFVAL { 2500 } 
+    ::= { orionPimInterfaceEntry 13 } 
+
+orionPimInterfaceGenerationID OBJECT-TYPE 
+    SYNTAX INTEGER { off (2), on (1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "Turns the Generation ID Option off and on on this 
+         interface."
+    DEFVAL {off} 
+    ::= { orionPimInterfaceEntry 14 }
+
+orionPimInterfaceJoinPruneHoldtime OBJECT-TYPE
+    SYNTAX Integer32 (0..65535)
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The value inserted into the Holdtime field of a Join/
+         Prune message sent on this interface.  The value should
+         be 3.5 times pimInterfaceJoinPruneInterval."
+    DEFVAL { 210 }
+    ::= { orionPimInterfaceEntry 15 }
+
+orionPimInterfaceGraftRetryInterval OBJECT-TYPE 
+    SYNTAX Integer32
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The interval a PIM router waits for a Graft Ack before 
+         resending a Graft on this interface."
+    DEFVAL { 3 } 
+    ::= { orionPimInterfaceEntry 16 } 
+
+orionPimInterfaceMaxGraftRetries OBJECT-TYPE 
+    SYNTAX Integer32 
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The maximum number of times this router will resend a 
+         Graft on this interface."
+    DEFVAL { 2 } 
+    ::= { orionPimInterfaceEntry 17 }
+
+orionPimInterfaceSRTTLThreshold OBJECT-TYPE 
+    SYNTAX Integer32 
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The Time To Live in a PIM-DM Refresh message at
+         which it is not forwarded on this interface."
+    DEFVAL { 0 }
+    ::= { orionPimInterfaceEntry 18 }
+
+orionPimInterfaceLanDelayEnabled OBJECT-TYPE 
+    SYNTAX TruthValue
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Evaluates to TRUE if all routers on this interface are
+         using the LAN Prune Delay Option."
+    ::= { orionPimInterfaceEntry 19 }
+
+orionPimInterfaceSRCapable OBJECT-TYPE 
+    SYNTAX TruthValue
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Evaluates to TRUE if all routers on this interface are
+         using the State Refresh Capable Option."
+    ::= { orionPimInterfaceEntry 20 }
+
+orionPimInterfaceDRPriority OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The Designater Router Priority inserted into the DR
+         priority option on this interface."
+    DEFVAL { 1 } 
+    ::= { orionPimInterfaceEntry 21 }
+
+orionPimInterfaceNbrCounter OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The number of interface's neighbour."
+    ::= { orionPimInterfaceEntry 22 }
+    
+orionPimInterfaceBsrBorderEnabled    OBJECT-TYPE
+    SYNTAX    EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "Enabled means Define a PIM bootstrap message boundary 
+         for the PIM domain,use disabled to remove the PIM border."
+    DEFVAL {disabled}
+    ::= { orionPimInterfaceEntry 23 }
+    
+orionPimInterfaceCountIn       OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION 
+        "Number of packets into  the interface since the 
+         router has been up."
+    ::= { orionPimInterfaceEntry 24 }
+
+orionPimInterfaceCountOut       OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION 
+        "Number of packets out of the interface 
+         since the router has been up."
+    ::= { orionPimInterfaceEntry 25 }
+
+orionPimInterfaceEnabled OBJECT-TYPE 
+    SYNTAX EnabledStatus
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "use the ip pim command in interface configuration mode. 
+         To disable PIM on the interface, use the no form of this 
+         command."
+    DEFVAL{disabled}
+    ::= { orionPimInterfaceEntry 26 } 
+
+orionPimNeighborFilterAcl   OBJECT-TYPE
+    SYNTAX     DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The name of the neighbor filter address list,which limits
+         the scope of  the neighbor,The default value means all 
+         neighbors will be allowed."
+    DEFVAL{""}
+    ::= { orionPimInterfaceEntry 27}    
+    
+orionPimDrSupportAddressBound    OBJECT-TYPE
+    SYNTAX     DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "The name of the DR support address  list,which limits the scope of 
+         the souce address ,this will be only used when the interface is DR,
+         The default value means all souce address will be allowed."
+    DEFVAL{""}
+    ::= { orionPimInterfaceEntry 28 }
+
+--
+-- The PIM Neighbor Table
+--
+orionPimNeighborTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimNeighborEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the router's PIM neighbors."
+    ::= { orionPim 3 }
+
+orionPimNeighborEntry OBJECT-TYPE
+    SYNTAX     OrionPimNeighborEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the orionPimNeighborTable."
+    INDEX      { orionPimNeighborAddress }
+    ::= { orionPimNeighborTable 1 }
+
+OrionPimNeighborEntry ::= SEQUENCE {
+   orionPimNeighborAddress          IpAddress,
+   orionPimNeighborIfIndex          InterfaceIndex,
+   orionPimNeighborUpTime           TimeTicks,
+   orionPimNeighborExpiryTime       TimeTicks,
+   orionPimNeighborMode             INTEGER,
+   orionPimNeighborLanPruneDelay    Integer32,
+   orionPimNeighborOverrideInterval Integer32,
+   orionPimNeighborTBit             Integer32,
+   orionPimNeighborSRCapable        TruthValue,
+   orionPimNeighborDRPresent        TruthValue
+}
+
+orionPimNeighborAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The IP address of the PIM neighbor for which this entry
+         contains information."
+    ::= { orionPimNeighborEntry 1 }
+
+orionPimNeighborIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The value of ifIndex for the interface used to reach this
+         PIM neighbor."
+    ::= { orionPimNeighborEntry 2 }
+
+orionPimNeighborUpTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The time since this PIM neighbor (last) became a neighbor
+         of the local router."
+    ::= { orionPimNeighborEntry 3 }
+
+orionPimNeighborExpiryTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The minimum time remaining before this PIM neighbor will be
+         aged out."
+    ::= { orionPimNeighborEntry 4 }
+    
+orionPimNeighborMode OBJECT-TYPE
+    SYNTAX     INTEGER { dense(1), sparse(2) }
+    MAX-ACCESS read-only
+    STATUS     deprecated
+    DESCRIPTION
+        "The active PIM mode of this neighbor.  This object is
+         deprecated for PIMv2 routers since all neighbors on the
+         interface must be either dense or sparse as determined by
+         the protocol running on the interface."
+    ::= { orionPimNeighborEntry 5 }                   
+
+orionPimNeighborLanPruneDelay OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The value of LAN Prune Delay field of the LAN Prune 
+         Delay Option received from this neighbor.  A value of 
+         0 indicates that no LAN Prune Delay Option was 
+         received from this neigbor."
+    ::= { orionPimNeighborEntry 6 }
+
+orionPimNeighborOverrideInterval OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The value of Override Interval field of the LAN Prune
+         Delay Option received from this neighbor.  A value of 
+         0 indicates that no LAN Prune Delay Option was
+         received from this neigbor."
+    ::= { orionPimNeighborEntry 7 }
+
+orionPimNeighborTBit OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The value of the T bit field of the LAN Prune
+         Delay Option received from this neighbor.  The T bit
+         specifies the ability of the neighbor to disable
+         join suppression."
+    ::= { orionPimNeighborEntry 8 }
+
+orionPimNeighborSRCapable OBJECT-TYPE 
+    SYNTAX TruthValue
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Evaluates to TRUE if this neighbor is using the State
+         Refresh Capable Option."
+    ::= { orionPimNeighborEntry 9 }
+
+orionPimNeighborDRPresent OBJECT-TYPE 
+    SYNTAX TruthValue
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Evaluates to TRUE if this neighbor is using the
+         Designated Router Option."
+    ::= { orionPimNeighborEntry 10 }
+
+--
+-- The PIM IP Multicast Route Table
+--
+
+orionPimIpMRouteTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimIpMRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing PIM-specific information on
+         a subset of the rows of the ipMRouteTable defined in the IP
+         Multicast MIB."
+    ::= { orionPim 4 }
+
+orionPimIpMRouteEntry OBJECT-TYPE
+    SYNTAX     OrionPimIpMRouteEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimIpMRouteTable.  There
+         is one entry per entry in the ipMRouteTable whose incoming
+         interface is running PIM."
+    INDEX      { ipMRouteGroup, ipMRouteSource, ipMRouteSourceMask }
+    ::= { orionPimIpMRouteTable 1 }
+
+OrionPimIpMRouteEntry ::= SEQUENCE {
+  orionPimIpMRouteUpstreamAssertTimer   TimeTicks,
+  orionPimIpMRouteAssertMetric          Integer32,
+  orionPimIpMRouteAssertMetricPref      Integer32,
+  orionPimIpMRouteAssertRPTBit          TruthValue,
+  orionPimIpMRouteFlags                 INTEGER,
+  orionPimIpMRouteRPFNeighbor           IpAddress,
+  orionPimIpMRouteSourceTimer           TimeTicks,
+  orionPimIpMRouteOriginatorSRTTL       Integer32
+}
+
+orionPimIpMRouteUpstreamAssertTimer OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The time remaining before the router changes its upstream
+         neighbor back to its RPF neighbor.  This timer is called the
+         Assert timer in the PIM Sparse and Dense mode specification.
+         A value of 0 indicates that no Assert has changed the
+            upstream neighbor away from the RPF neighbor."
+    ::= { orionPimIpMRouteEntry 1 }
+
+orionPimIpMRouteAssertMetric OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The metric advertised by the assert winner on the upstream
+         interface, or 0 if no such assert is in received."
+    ::= { orionPimIpMRouteEntry 2 }
+
+orionPimIpMRouteAssertMetricPref OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The preference advertised by the assert winner on the
+         upstream interface, or 0 if no such assert is in effect."
+    ::= { orionPimIpMRouteEntry 3 }
+
+orionPimIpMRouteAssertRPTBit OBJECT-TYPE
+    SYNTAX     TruthValue
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The value of the RPT-bit advertised by the assert winner on
+         the upstream interface, or false if no such assert is in
+         effect."
+    ::= { orionPimIpMRouteEntry 4 }
+
+orionPimIpMRouteFlags OBJECT-TYPE
+    SYNTAX  INTEGER {
+                  rpt(0),
+                  spt(1) 
+                 }
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "This object describes PIM-specific flags related to a
+         multicast state entry.  See the PIM Sparse Mode
+         specification for the meaning of the RPT and SPT bits."
+    ::= { orionPimIpMRouteEntry 5 }
+
+orionPimIpMRouteRPFNeighbor OBJECT-TYPE 
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION 
+        "The IP Address of the current RPF neighbor.  If there
+         is an upstream Assert Winner, it will be the RPF
+         neighbor.  Otherwise, the RPF neighbor will be
+         the next hop indicated by unicast routing."
+    ::= { orionPimIpMRouteEntry 6 }
+
+orionPimIpMRouteSourceTimer OBJECT-TYPE 
+    SYNTAX TimeTicks
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION 
+        "The time before this router ceases originating State
+         Refresh messages for this route."
+    ::= { orionPimIpMRouteEntry 7 }
+    
+orionPimIpMRouteOriginatorSRTTL  OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The TTL used in State Refresh messages originated by
+         this router for this route."
+    ::= { orionPimIpMRouteEntry 8 }
+
+--
+-- The PIM Next Hop Table
+--
+
+orionPimIpMRouteNextHopTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimIpMRouteNextHopEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing PIM-specific information on
+         a subset of the rows of the ipMRouteNextHopTable defined in
+         the IP Multicast MIB."
+    ::= { orionPim 5 }
+orionPimIpMRouteNextHopEntry OBJECT-TYPE
+    SYNTAX     OrionPimIpMRouteNextHopEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimIpMRouteNextHopTable.
+         There is one entry per entry in the ipMRouteNextHopTable
+         whose interface is running PIM and whose
+         ipMRouteNextHopState is pruned(1)."
+    INDEX   { ipMRouteNextHopGroup, ipMRouteNextHopSource,
+              ipMRouteNextHopSourceMask, ipMRouteNextHopIfIndex,
+              ipMRouteNextHopAddress }
+    ::= { orionPimIpMRouteNextHopTable 1 }
+
+OrionPimIpMRouteNextHopEntry ::= SEQUENCE {
+   orionPimIpMRouteNextHopPruneReason       INTEGER,
+   orionPimIpMRouteNextHopAssertWinner      IpAddress,
+   orionPimIpMRouteNextHopAssertTimer       TimeTicks,
+   orionPimIpMRouteNextHopAssertMetric      Integer32,
+   orionPimIpMRouteNextHopAssertMetricPref  Integer32,
+   orionPimIpMRouteNextHopJoinPruneTimer    TimeTicks
+    }
+
+orionPimIpMRouteNextHopPruneReason OBJECT-TYPE
+    SYNTAX   INTEGER {
+                     other (1),
+                     prune (2),
+                     assert (3)
+                     }
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "This object indicates why the downstream interface was
+         pruned, whether in response to a PIM prune message or due to
+         PIM Assert processing."
+    ::= { orionPimIpMRouteNextHopEntry 1 }      
+
+orionPimIpMRouteNextHopAssertWinner OBJECT-TYPE 
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION 
+        "The IP Address of the Assert Winner."
+    ::= { orionPimIpMRouteNextHopEntry 2 }
+
+orionPimIpMRouteNextHopAssertTimer OBJECT-TYPE 
+    SYNTAX TimeTicks
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The time remaining before the PIM router leaves the
+         current Assert state.  A value of 0 indicates that the
+         router is in the No Info state."
+    ::= { orionPimIpMRouteNextHopEntry 3 }
+
+orionPimIpMRouteNextHopAssertMetric OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The metric advertised by the Assert Winner."
+    ::= { orionPimIpMRouteNextHopEntry 4 }
+
+orionPimIpMRouteNextHopAssertMetricPref OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The metric preference advertised by the Assert Winner."
+    ::= { orionPimIpMRouteNextHopEntry 5 }
+
+orionPimIpMRouteNextHopJoinPruneTimer OBJECT-TYPE 
+    SYNTAX TimeTicks
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The time remaining before the PIM router reverts to
+         default operation on this interface.  PIM-SM will 
+         cease forwarding, PIM-DM will resume forwarding."
+    ::= { orionPimIpMRouteNextHopEntry 6 }
+
+--
+-- The PIM RP-Set Table 
+--
+orionPimRPSetTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimRPSetEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing PIM information for
+         candidate Rendezvous Points (RPs) for IP multicast groups.
+         When the local router is the BSR, this information is
+         obtained from received Candidate-RP-Advertisements.  When
+         the local router is not the BSR, this information is
+         obtained from received RP-Set messages."
+    ::= { orionPim 6 }
+
+orionPimRPSetEntry OBJECT-TYPE
+    SYNTAX     OrionPimRPSetEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimRPSetTable."
+    INDEX   { orionPimRPSetComponent, orionPimRPSetGroupAddress,
+              orionPimRPSetGroupMask, orionPimRPSetAddress }
+    ::= { orionPimRPSetTable 1 }
+
+OrionPimRPSetEntry ::= SEQUENCE {
+     orionPimRPSetGroupAddress    IpAddress, 
+   orionPimRPSetGroupMask       IpAddress,
+   orionPimRPSetAddress         IpAddress,
+   orionPimRPSetHoldTime        Integer32,
+   orionPimRPSetExpiryTime      TimeTicks,
+   orionPimRPSetComponent       Integer32,
+   orionPimRPSetUpTime          TimeTicks
+    }
+
+orionPimRPSetGroupAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The IP multicast group address which, when combined with
+         pimRPSetGroupMask, gives the group prefix for which this
+         entry contains information about the Candidate-RP."
+    ::= { orionPimRPSetEntry 1 }
+    
+orionPimRPSetGroupMask OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The multicast group address mask which, when combined with
+         pimRPSetGroupAddress, gives the group prefix for which this
+         entry contains information about the Candidate-RP."
+    ::= { orionPimRPSetEntry 2 }
+
+orionPimRPSetAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The IP address of the Candidate-RP."
+    ::= { orionPimRPSetEntry 3 }
+
+orionPimRPSetHoldTime OBJECT-TYPE
+    SYNTAX     Integer32 (0..255)
+    UNITS      "seconds"
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The holdtime of a Candidate-RP."
+    ::= { orionPimRPSetEntry 4 }
+
+orionPimRPSetExpiryTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The minimum time remaining before the Candidate-RP will be
+         declared down."
+    ::= { orionPimRPSetEntry 5 }
+    
+orionPimRPSetComponent OBJECT-TYPE
+    SYNTAX     Integer32 (1..255)
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        " A number uniquely identifying the component.  Each
+          protocol instance connected to a separate domain should have
+          a different index value."
+    ::= { orionPimRPSetEntry 6 }
+
+orionPimRPSetUpTime  OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        " Length of time that this rp has been up."
+    ::= { orionPimRPSetEntry 7 }
+
+
+--
+-- The PIM Component Table
+--
+orionPimComponentTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimComponentEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table containing objects specific to a PIM
+         domain.  One row exists for each domain to which the router
+         is connected.  A PIM-SM domain is defined as an area of the
+         network over which Bootstrap messages are forwarded.
+         Typically, a PIM-SM router will be a member of exactly one
+         domain.  This table also supports, however, routers which
+         may form a border between two PIM-SM domains and do not
+         forward Bootstrap messages between them."
+    ::= { orionPim 7 }
+
+orionPimComponentEntry OBJECT-TYPE
+    SYNTAX     OrionPimComponentEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the starPimComponentTable."
+    INDEX      { orionPimComponentIndex }
+    ::= { orionPimComponentTable 1 }
+
+OrionPimComponentEntry ::= SEQUENCE {
+    orionPimComponentIndex                  Integer32,
+    orionPimComponentBSRAddress             IpAddress,
+    orionPimComponentBSRExpiryTime          TimeTicks,
+    orionPimComponentCRPHoldTime            Integer32,
+    orionPimComponentBSRUptime              TimeTicks,
+    orionPimComponentBSRPriority            Integer32,
+    orionPimComponentBSRHashMaskLength      Integer32,
+    orionPimComponentBSRNextBsrMessage      TimeTicks,
+    orionPimComponentNextCandRPAdv          TimeTicks
+    }
+
+orionPimComponentIndex OBJECT-TYPE
+    SYNTAX     Integer32 (1..255)
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "A number uniquely identifying the component.  Each protocol
+         instance connected to a separate domain should have a
+         different index value.  Routers that only support membership
+         in a single PIM-SM domain should use a pimComponentIndex
+         value of 1."
+    ::= { orionPimComponentEntry 1 }
+
+orionPimComponentBSRAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The IP address of the bootstrap router (BSR) for the local
+         PIM region."
+    ::= { orionPimComponentEntry 2 }
+
+orionPimComponentBSRExpiryTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The minimum time remaining before the bootstrap router in
+         the local domain will be declared down.  For candidate BSRs,
+         this is the time until the component sends an RP-Set
+         message.  For other routers, this is the time until it may
+         accept an RP-Set message from a lower candidate BSR."
+    ::= { orionPimComponentEntry 3 }
+
+orionPimComponentCRPHoldTime OBJECT-TYPE
+    SYNTAX     Integer32 (0..255)
+    UNITS      "seconds"
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+        "The holdtime of the component when it is a candidate RP in
+         the local domain."
+    ::= { orionPimComponentEntry 4 }
+
+orionPimComponentBSRUptime   OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Length of time that this router has been up."
+    ::= { orionPimComponentEntry 5 }
+
+orionPimComponentBSRPriority  OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The Priority of Bsr."
+    ::= { orionPimComponentEntry 6 }
+
+orionPimComponentBSRHashMaskLength    OBJECT-TYPE
+    SYNTAX     Integer32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Length of a mask (32 bits maximum) that is to be ANDed with
+         the group address before the hash function is called."
+    ::= { orionPimComponentEntry 7 }
+
+orionPimComponentBSRNextBsrMessage    OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Time (in hours, minutes, and seconds) in which the next
+         bootstrap message is due from this BSR."
+    ::= { orionPimComponentEntry 8 }
+
+orionPimComponentNextCandRPAdv    OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Time (in hours, minutes, and seconds) in which the next
+         candidate RP advertisement will be sent."
+    ::= { orionPimComponentEntry 9}
+
+--
+-- PIM State Refresh Objects
+--
+orionPimSourceLifetime OBJECT-TYPE 
+    SYNTAX Integer32 
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The maximum time this router will continue to
+         originate State Refresh messages in the absence of
+         traffic from the source itself."
+    DEFVAL { 2100 }
+    ::= { orionPim 8 }
+    
+orionPimStateRefreshInterval OBJECT-TYPE 
+    SYNTAX Integer32 (1..255) 
+    UNITS "seconds"
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The interval between successive State Refresh
+         messages originated by this router."
+    DEFVAL { 60 }
+    ::= { orionPim 9 } 
+
+orionPimStateRefreshLimitInterval OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "This router will not forward successive State Refresh
+         messages received at less than this interval."
+    DEFVAL { 0 } 
+    ::= { orionPim 10 } 
+
+orionPimStateRefreshTimeToLive OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The TTL to be used by this router's originated State
+         Refresh messages if the data packet's TTL is not
+         recorded."
+    DEFVAL { 16 } 
+::= { orionPim 11 }
+
+orionPimBsrCandidateGroup  OBJECT IDENTIFIER    ::= { orionPim 12 }
+
+orionPimBsrCandidateIfindex     OBJECT-TYPE 
+    SYNTAX Integer32
+    MAX-ACCESS read-write  
+    STATUS current
+    DESCRIPTION 
+        "Interface type and number on this router from which the bootstrap router
+         address is derived, to make it a candidate. This interface must be enabled
+         with Protocol Independent Multicast (PIM)."
+::= { orionPimBsrCandidateGroup 1 }
+
+orionPimBsrCandidateHashMaskLength     OBJECT-TYPE 
+    SYNTAX Integer32(0..32)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "Length of a mask (32 bits maximum) that is to be ANDed with
+         the group address before the hash function is called. All 
+         groups with the same seed hash (correspond) to the same RP.
+         if orionPimBsrCandidateIfindex is 0,then set this value is 
+         not valid."
+    DEFVAL { 0 }
+::= { orionPimBsrCandidateGroup 2 }
+
+orionPimBsrCandidatePriority     OBJECT-TYPE 
+    SYNTAX Integer32(0..255)
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION 
+        "The BSR with the larger priority is preferred. If the priority 
+         values are the same, the router with the larger IP address is 
+         the BSR.if orionPimBsrCandidateIfindex is 0,then set this value 
+         is not valid"
+    DEFVAL { 0 }
+::= { orionPimBsrCandidateGroup 3 }
+
+orionPimRPTable   OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimRPEntry
+    MAX-ACCESS not-accessible
+    STATUS     current 
+    DESCRIPTION 
+        "The (conceptual) table listing PIM version 2 information
+         for the Rendezvous Points (RPs) for IP multicast groups."
+    ::= { orionPim 13 }
+
+
+orionPimRPEntry OBJECT-TYPE
+    SYNTAX     OrionPimRPEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimRPTable."
+    INDEX      { orionPimRPGroupAddress }
+    ::= { orionPimRPTable 1 }
+
+OrionPimRPEntry ::= SEQUENCE {
+   orionPimRPGroupAddress           IpAddress, 
+   orionPimRPAddress                IpAddress,
+   orionPimRPExpiryTime             TimeTicks, 
+   orionPimRPNextRPReachableIn      TimeTicks  
+}
+
+orionPimRPGroupAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The IP multicast group address which, when combined with
+         pimRPSetGroupMask, gives the group prefix for which this
+         entry contains information about the Candidate-RP."
+    ::= { orionPimRPEntry 1 }
+
+orionPimRPAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The IP address of the RP."
+    ::= { orionPimRPEntry 2 }
+
+orionPimRPExpiryTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The minimum time remaining before the RP will be
+         declared down.  If the local router is not the BSR, this
+         value is 0."
+    ::= { orionPimRPEntry 3 }
+
+orionPimRPNextRPReachableIn   OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "Indicates the time the next RP-reachable message will be sent.
+         Time is expressed in hours:minutes:seconds."
+    ::= { orionPimRPEntry 4 }
+
+
+--
+--static RP Table
+--
+orionPimStaticRPTable   OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimStaticRPEntry
+    MAX-ACCESS not-accessible
+    STATUS     current 
+    DESCRIPTION 
+        "The (conceptual) table listing PIM version 2 information
+         for the Rendezvous Points (RPs) for IP multicast groups."
+    ::= { orionPim 14 }
+
+orionPimStaticRPEntry OBJECT-TYPE
+    SYNTAX     OrionPimStaticRPEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimStaticRPTable."
+    INDEX      { orionPimStaticRPAddress }
+    ::= { orionPimStaticRPTable 1 }
+
+OrionPimStaticRPEntry ::= SEQUENCE {   
+   orionPimStaticRPAddress                IpAddress, 
+   orionPimStaticRPAddressIsOverride      EnabledStatus, 
+   orionPimStaticRPAclName                DisplayString,
+   orionPimStaticRPStatus                 RowStatus
+    }
+
+orionPimStaticRPAddress OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+            "The IP address of the RP."
+    ::= { orionPimStaticRPEntry 1 }
+
+orionPimStaticRPAddressIsOverride   OBJECT-TYPE
+    SYNTAX   EnabledStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION 
+        "Indicates that if there is a conflict, the RP configured with
+         this command prevails over the RP learned by Bsr-RP."
+    DEFVAL { disabled }
+::= { orionPimStaticRPEntry  2 }
+
+orionPimStaticRPAclName    OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-create
+    STATUS current
+    DESCRIPTION 
+        "Name of an access list that defines for which
+         multicast groups the RP should be used,the 
+         default value means all groups should be 
+         used."
+    DEFVAL { "" }
+::= { orionPimStaticRPEntry  3 }
+
+orionPimStaticRPStatus   OBJECT-TYPE
+    SYNTAX     RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION 
+        "The status of this entry.  Creating the entry enables PIM
+         on the interface; destroying the entry disables PIM on the
+         interface."
+    ::= {orionPimStaticRPEntry  4}
+
+orionPimRpCandidateTable   OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionPimRpCandidateEntry
+    MAX-ACCESS not-accessible
+    STATUS     current 
+    DESCRIPTION 
+        "The (conceptual) table listing the IP multicast groups for
+         which the local router is to advertise itself as a
+         Candidate-RP when the value of pimComponentCRPHoldTime is
+         non-zero.  If this table is empty, then the local router
+         will advertise itself as a Candidate-RP for all groups
+         (providing the value of pimComponentCRPHoldTime is non-
+         zero)."
+    ::= { orionPim 15 } 
+
+orionPimRpCandidateEntry OBJECT-TYPE
+    SYNTAX     OrionPimRpCandidateEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) in the pimRpCandidateTable."
+    INDEX      {  orionPimRpCandidateIfindex }
+    ::= { orionPimRpCandidateTable 1 }
+
+OrionPimRpCandidateEntry ::= SEQUENCE {   
+    orionPimRpCandidateIfindex         InterfaceIndex,
+    orionPimRpCandidateAclName         DisplayString,
+    orionPimRpCandidateStatus          RowStatus
+    }
+
+orionPimRpCandidateIfindex  OBJECT-TYPE
+    SYNTAX InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION 
+        "IP address associated with this interface type and number 
+         is advertised as a candidate RP address."
+    ::= { orionPimRpCandidateEntry 1 }
+    
+orionPimRpCandidateAclName    OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-create
+    STATUS current
+    DESCRIPTION 
+        "The name of Acl list,that defines the group
+         prefixes that are advertised in association 
+         with the RP address,the default value means
+         all groups will be advertised in association
+         with the RP address."
+    DEFVAL { "" }
+    ::= { orionPimRpCandidateEntry 2 }
+
+orionPimRpCandidateStatus   OBJECT-TYPE
+    SYNTAX     RowStatus
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION 
+        "The status of this entry.  Creating the entry enables PIM
+         on the interface; destroying the entry disables PIM on the
+         interface."
+    ::= {orionPimRpCandidateEntry 3}
+    
+-- PIM Traps
+orionPimNeighborLoss NOTIFICATION-TYPE
+    OBJECTS {
+       orionPimNeighborIfIndex
+    }
+    STATUS             current
+    DESCRIPTION
+        "A pimNeighborLoss trap signifies the loss of an adjacency
+         with a neighbor.  This trap should be generated when the
+         neighbor timer expires, and the router has no other
+         neighbors on the same interface with a lower IP address than
+         itself."
+    ::= { orionPimTraps 1 }
+
+ 
+-- compliance statements
+orionPimMIBConformance OBJECT IDENTIFIER ::= { orionPimMIB 2 }
+orionPimMIBCompliances OBJECT IDENTIFIER ::= { orionPimMIBConformance 1 }
+orionPimMIBGroups      OBJECT IDENTIFIER ::= { orionPimMIBConformance 2 }
+
+orionPimMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Pim MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionPimMIBGroup
+                 }
+                       
+        ::= { orionPimMIBCompliances 1 }
+
+        
+-- units of conformance
+
+orionPimMIBGroup OBJECT-GROUP
+        OBJECTS {
+        orionPimJoinPruneInterval,
+        orionPimInterfaceAddress,
+        orionPimInterfaceNetMask,
+        orionPimInterfaceMode,
+        orionPimInterfaceDR,
+        orionPimInterfaceHelloInterval,
+        orionPimInterfaceJoinPruneInterval,
+        orionPimInterfaceCBSRPreference,
+        orionPimInterfaceTrigHelloInterval,
+        orionPimInterfaceHelloHoldtime,
+        orionPimInterfaceLanPruneDelay,
+        orionPimInterfacePropagationDelay,
+        orionPimInterfaceOverrideInterval,
+        orionPimInterfaceGenerationID,
+        orionPimInterfaceJoinPruneHoldtime,
+        orionPimInterfaceGraftRetryInterval,
+        orionPimInterfaceMaxGraftRetries,
+        orionPimInterfaceSRTTLThreshold,
+        orionPimInterfaceLanDelayEnabled,
+        orionPimInterfaceSRCapable,
+        orionPimInterfaceDRPriority,
+        orionPimInterfaceNbrCounter,     
+        orionPimInterfaceBsrBorderEnabled,     
+        orionPimInterfaceCountIn,
+        orionPimInterfaceCountOut,
+        orionPimInterfaceEnabled, 
+        orionPimNeighborFilterAcl, 
+        orionPimDrSupportAddressBound,
+        orionPimNeighborIfIndex,
+        orionPimNeighborUpTime,
+        orionPimNeighborExpiryTime,
+        orionPimNeighborMode,
+        orionPimNeighborLanPruneDelay,
+        orionPimNeighborOverrideInterval,
+        orionPimNeighborTBit,
+        orionPimNeighborSRCapable,
+        orionPimNeighborDRPresent,
+        orionPimIpMRouteUpstreamAssertTimer,
+        orionPimIpMRouteAssertMetric,
+        orionPimIpMRouteAssertMetricPref,
+        orionPimIpMRouteAssertRPTBit,
+        orionPimIpMRouteFlags,
+        orionPimIpMRouteRPFNeighbor,
+        orionPimIpMRouteSourceTimer,
+        orionPimIpMRouteOriginatorSRTTL,
+        orionPimIpMRouteNextHopPruneReason,
+        orionPimIpMRouteNextHopAssertWinner,
+        orionPimIpMRouteNextHopAssertTimer,
+        orionPimIpMRouteNextHopAssertMetric,
+        orionPimIpMRouteNextHopAssertMetricPref,
+        orionPimIpMRouteNextHopJoinPruneTimer,
+        orionPimRPSetHoldTime,
+        orionPimRPSetExpiryTime,
+        orionPimRPSetUpTime,
+        orionPimComponentBSRAddress,
+        orionPimComponentBSRExpiryTime,
+        orionPimComponentCRPHoldTime,
+        orionPimComponentBSRUptime,
+        orionPimComponentBSRPriority,
+        orionPimComponentBSRHashMaskLength,
+        orionPimComponentBSRNextBsrMessage,
+        orionPimComponentNextCandRPAdv,
+        orionPimSourceLifetime,
+        orionPimStateRefreshInterval, 
+        orionPimStateRefreshLimitInterval,
+        orionPimStateRefreshTimeToLive,
+        orionPimBsrCandidateIfindex,
+        orionPimBsrCandidateHashMaskLength,
+        orionPimBsrCandidatePriority,
+        orionPimRPAddress,
+        orionPimRPExpiryTime,  
+        orionPimRPNextRPReachableIn,
+        orionPimStaticRPAddressIsOverride, 
+        orionPimStaticRPAclName,
+        orionPimStaticRPStatus,
+        orionPimRpCandidateAclName,
+        orionPimRpCandidateStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing pim management and
+                opertion to a Orion agent."
+        ::= { orionPimMIBGroups 1 } 
+        
+orionPimNotifyGroup NOTIFICATION-GROUP
+       NOTIFICATIONS { orionPimNeighborLoss }
+       STATUS     current
+       DESCRIPTION
+              "The collection of objects which are used to specify 
+               notifications for pim."
+       ::= { orionPimMIBGroups 2 } 
+
+END
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

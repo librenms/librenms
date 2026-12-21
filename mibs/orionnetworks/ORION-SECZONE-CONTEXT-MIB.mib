@@ -1,0 +1,382 @@
+-- *****************************************************************
+-- ORION-SECZONE-CONTEXT-MIB.mib:  Orion security zone MIB file for multiple context
+--
+-- December 2009, rendh
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+ORION-SECZONE-CONTEXT-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY,
+    OBJECT-TYPE,
+    IpAddress
+            FROM SNMPv2-SMI
+    DisplayString,
+    RowStatus
+            FROM SNMPv2-TC
+    MODULE-COMPLIANCE,
+    OBJECT-GROUP
+            FROM SNMPv2-CONF
+    ConfigStatus
+            FROM ORION-TC
+    orionMgmt
+            FROM ORION-SMI;
+
+orionSecZoneVCMIB MODULE-IDENTITY
+    LAST-UPDATED "200912060000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+            " 
+            Tel: +7 (343) 379-98-38 
+
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "This module defines my Security Zone mibs for multiple context."
+    REVISION      "200912060000Z"
+    DESCRIPTION
+            "Initial version of this MIB module."
+    ::= { orionMgmt 68 }
+    
+orionSecZoneVCMIBObjects OBJECT IDENTIFIER ::= { orionSecZoneVCMIB 1 }
+
+
+-- *****************************************************************************************
+--     define Security  Zone chain
+-- *****************************************************************************************
+orionSecZoneChainVCTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionSecZoneChainVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of Security Zone Chain entries."
+        ::= { orionSecZoneVCMIBObjects 1 }
+    
+orionSecZoneChainVCEntry OBJECT-TYPE
+        SYNTAX OrionSecZoneChainVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains chain name and level."  
+        INDEX {orionSecZoneContextNameVC,orionSecZoneChainNameVC }
+        ::= { orionSecZoneChainVCTable 1 }
+        
+OrionSecZoneChainVCEntry ::= 
+        SEQUENCE {
+                orionSecZoneContextNameVC            DisplayString,
+                orionSecZoneChainNameVC              DisplayString,
+                orionSecZoneLevelVC                  INTEGER,
+                orionSecZoneAclNameVC                DisplayString,
+                orionSecZoneViolationNotifyThreshVC  INTEGER,
+                orionSecZoneViolationNotifyActionVC  INTEGER,
+                orionSecZoneViolationBlockThreshVC   INTEGER,
+                orionSecZoneViolationBlockActionVC   INTEGER,
+                orionSecZoneViolationBlockTimeoutVC  INTEGER,
+                orionSecZoneChainEntryStatusVC       RowStatus
+        } 
+        
+
+orionSecZoneContextNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionSecZoneChainVCEntry  1 }        
+
+orionSecZoneChainNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "security zone chain name of this entry."
+        ::= { orionSecZoneChainVCEntry  2 }
+
+orionSecZoneLevelVC OBJECT-TYPE
+       SYNTAX  INTEGER(0..100)
+       MAX-ACCESS read-create
+       STATUS current
+        DESCRIPTION
+               "Config level of this Seczone. value 0 means level is not defined so cannot use for comparing two zones's level "
+       DEFVAL{ 0 }        
+        ::= { orionSecZoneChainVCEntry 3 } 
+        
+orionSecZoneAclNameVC   OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Access list name of security zone belong to. "
+        ::= { orionSecZoneChainVCEntry  4 }
+        
+orionSecZoneViolationNotifyThreshVC   OBJECT-TYPE
+      SYNTAX  INTEGER(0..65535)
+      MAX-ACCESS read-create
+      STATUS current
+      DESCRIPTION 
+        "Threshold of security zone access violation . value 0 means no notify."
+      DEFVAL{ 0 }     
+      ::= {orionSecZoneChainVCEntry  5  }  
+
+orionSecZoneViolationNotifyActionVC   OBJECT-TYPE
+      SYNTAX  INTEGER{
+               nologtrap(0),
+               log(1),
+               trap(2), 
+               logtrap(3)
+      }         
+      MAX-ACCESS read-create
+      STATUS current
+      DESCRIPTION 
+        "Action of security zone access violation Notify:nologtrap(0),log (1), trap (2) , log and trap(3)."
+      DEFVAL{ 0 }       
+      ::= {orionSecZoneChainVCEntry  6  }  
+
+orionSecZoneViolationBlockThreshVC   OBJECT-TYPE
+      SYNTAX  INTEGER(0..65535)
+      MAX-ACCESS read-create
+      STATUS current
+      DESCRIPTION 
+        "Threshold of security zone access violation Blocking. value 0 means no block."
+      DEFVAL{ 0 }         
+      ::= {orionSecZoneChainVCEntry  7  }               
+      
+orionSecZoneViolationBlockActionVC   OBJECT-TYPE
+      SYNTAX  INTEGER{              
+              globalblock (1),
+              zoneblock(2) 
+      }         
+      MAX-ACCESS read-create
+      STATUS current
+      DESCRIPTION 
+        "Action of security zone access violation Blocking:globalblock(1),zoneblock(2) ."
+      DEFVAL{ 1 }           
+      ::= {orionSecZoneChainVCEntry  8  }             
+
+orionSecZoneViolationBlockTimeoutVC    OBJECT-TYPE
+      SYNTAX  INTEGER (0..3600)
+      MAX-ACCESS read-create
+      STATUS current
+      DESCRIPTION 
+        "Timeout(minutes)of security zone access violation Blocking . value 0 means block permanently"
+      DEFVAL{ 1 }         
+      ::= {orionSecZoneChainVCEntry  9  }   
+        
+orionSecZoneChainEntryStatusVC  OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set its value to invalid will delete this entry.
+            set its value to valid has no effect."
+        ::= { orionSecZoneChainVCEntry 10 }
+
+-- *****************************************************************************************
+-- define zone to zone policy for multi context
+-- *****************************************************************************************
+
+
+orionSecZone2ZoneVCTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionSecZone2ZoneVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+               "A table of Two Security Zone entries."
+        ::= { orionSecZoneVCMIBObjects 2 }
+
+orionSecZone2ZoneVCEntry OBJECT-TYPE
+        SYNTAX OrionSecZone2ZoneVCEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+                "Entry contains policy from one Zone to another Zone ."  
+        INDEX { orionZone2ZoneContextNameVC, orionZoneFirstNameVC ,orionZoneSecondNameVC,orionZone2ZoneAclNameVC }
+        ::= { orionSecZone2ZoneVCTable 1 }        
+        
+OrionSecZone2ZoneVCEntry ::= 
+        SEQUENCE {
+                orionZone2ZoneContextNameVC DisplayString,
+                orionZoneFirstNameVC        DisplayString,
+                orionZoneSecondNameVC       DisplayString,
+                orionZone2ZoneAclNameVC     DisplayString,
+                orionZone2ZoneEntryStautsVC RowStatus
+        }         
+
+orionZone2ZoneContextNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionSecZone2ZoneVCEntry  1 }                
+
+orionZoneFirstNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "First zone name of this entry."
+        ::= { orionSecZone2ZoneVCEntry  2 }                
+
+orionZoneSecondNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Second zone name  of this entry."
+        ::= { orionSecZone2ZoneVCEntry  3 }                       
+
+orionZone2ZoneAclNameVC OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Key chain name of this entry."
+        ::= { orionSecZone2ZoneVCEntry  4 }                              
+        
+orionZone2ZoneEntryStautsVC OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status for this list."      
+       ::= { orionSecZone2ZoneVCEntry  5 }   
+
+-- *****************************************************************************************       
+-- blocking ip table for multi context
+-- *****************************************************************************************       
+
+orionSecZoneBlockingVCTable OBJECT-TYPE
+      SYNTAX SEQUENCE OF OrionSecZoneBlockingVCEntry
+      MAX-ACCESS not-accessible
+      STATUS current
+      DESCRIPTION
+               "A table of IP blocking entries."
+      ::= { orionSecZoneVCMIBObjects 3 }
+      
+orionSecZoneBlockingVCEntry OBJECT-TYPE      
+      SYNTAX OrionSecZoneBlockingVCEntry
+      MAX-ACCESS not-accessible
+      STATUS current
+      DESCRIPTION
+                "Entry contains blocking IPs ."  
+      INDEX { orionBockingContextNameVC , orionBockingIPVC }
+      ::= { orionSecZoneBlockingVCTable 1 } 
+      
+                     
+      
+OrionSecZoneBlockingVCEntry ::= 
+      SEQUENCE {orionBockingContextNameVC       DisplayString,
+                orionBockingIPVC                IpAddress,
+                orionBockingCurrentStatusVC     INTEGER,
+                orionBockingTryAccessZoneNameVC DisplayString,
+                orionBockingEntryStatusVC       ConfigStatus
+      }    
+
+orionBockingContextNameVC   OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..31))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "context name of this entry."
+        ::= { orionSecZoneBlockingVCEntry  1 }                               
+      
+orionBockingIPVC    OBJECT-TYPE
+   SYNTAX IpAddress
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+            "ip address of Blocking table.To clear all blocking IP use 0.0.0.0 "
+        ::= { orionSecZoneBlockingVCEntry 2 }
+
+orionBockingCurrentStatusVC  OBJECT-TYPE
+  SYNTAX INTEGER{
+              globalblock (1),
+              zoneblock(2) 
+      }         
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+            "status of security zone access violation Blocking:globalblock(1),zoneblock(2)."
+        ::= { orionSecZoneBlockingVCEntry 3 }   
+        
+orionBockingTryAccessZoneNameVC  OBJECT-TYPE
+   SYNTAX   DisplayString(SIZE (0..32))     
+   MAX-ACCESS read-only
+   STATUS current
+   DESCRIPTION
+         "Try access Zone name of blocking IP.It indicate that 
+         this  doesn't match any Zone if this string is null"
+        ::= { orionSecZoneBlockingVCEntry 4 }   
+        
+orionBockingEntryStatusVC  OBJECT-TYPE
+   SYNTAX ConfigStatus
+   MAX-ACCESS read-write
+   STATUS current
+   DESCRIPTION
+            "Status of this entry, set its value to invalid (2)will delete this entry.
+            set its value to valid(1)has no effect."
+   ::= { orionSecZoneBlockingVCEntry 5 }        
+   
+
+
+    
+
+-- compliance statements
+         
+orionSecZoneVCMIBConformance OBJECT IDENTIFIER ::= { orionSecZoneVCMIB 3 }
+orionSecZoneVCMIBCompliances OBJECT IDENTIFIER ::= { orionSecZoneVCMIBConformance 1 }
+orionSecZoneVCMIBGroups      OBJECT IDENTIFIER ::= { orionSecZoneVCMIBConformance 2 }
+
+orionSecZoneVCMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+            "The compliance statement for entities which implement
+            the  security zone MIB for multiple context"
+    MODULE  -- this module
+            MANDATORY-GROUPS { orionSecZoneVCMIBGroup
+             }
+                   
+    ::= { orionSecZoneVCMIBCompliances 1 }
+            
+-- units of conformance
+
+orionSecZoneVCMIBGroup OBJECT-GROUP
+    OBJECTS {
+                orionSecZoneContextNameVC,
+                orionSecZoneChainNameVC,
+                orionSecZoneLevelVC,
+                orionSecZoneAclNameVC,
+                orionSecZoneViolationNotifyThreshVC,
+                orionSecZoneViolationNotifyActionVC,
+                orionSecZoneViolationBlockThreshVC,
+                orionSecZoneViolationBlockActionVC,
+                orionSecZoneViolationBlockTimeoutVC,
+                orionSecZoneChainEntryStatusVC,
+                
+                orionZone2ZoneContextNameVC,
+                orionZoneFirstNameVC,
+                orionZoneSecondNameVC,
+                orionZone2ZoneAclNameVC,
+                orionZone2ZoneEntryStautsVC,
+                
+                orionBockingContextNameVC  ,
+                orionBockingIPVC,
+                orionBockingCurrentStatusVC,
+                orionBockingTryAccessZoneNameVC,
+                orionBockingEntryStatusVC
+            
+    }
+    STATUS  current
+    DESCRIPTION
+            "A collection of objects providing Security Zone management and
+            opertion to a My agent."
+    ::= { orionSecZoneVCMIBGroups 1 } 
+
+-- 
+                   
+
+END    

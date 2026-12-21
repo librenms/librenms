@@ -1,0 +1,472 @@
+--*****************************************************************
+-- ORION-IGMP-MIB.mib: This mib was extracted from rfc2933
+--
+-- January 2003 
+--
+-- Copyright (c) 2003 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+
+ORION-IGMP-MIB DEFINITIONS ::= BEGIN
+IMPORTS
+    MODULE-IDENTITY,
+    NOTIFICATION-TYPE,
+    OBJECT-TYPE, 
+    Counter32, 
+    Gauge32,
+    Integer32,
+    Unsigned32, 
+    IpAddress, 
+    TimeTicks  
+        FROM SNMPv2-SMI
+    RowStatus, 
+    DisplayString          
+        FROM SNMPv2-TC
+    EnabledStatus            
+         FROM P-BRIDGE-MIB 
+    orionMgmt                
+        FROM ORION-SMI
+    InterfaceIndexOrZero,    
+    InterfaceIndex        
+        FROM IF-MIB
+    MODULE-COMPLIANCE, 
+    OBJECT-GROUP  
+        FROM SNMPv2-CONF;
+ 
+orionIgmpMIB MODULE-IDENTITY
+    LAST-UPDATED "200301200000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+        "
+        Tel: +7 (343) 379‒98‒38 
+        
+        E-mail: support@nag.ru"
+    DESCRIPTION
+        "This module defines orion igmp mibs."
+    REVISION      "200301200000Z"
+    DESCRIPTION
+        "Initial version of this MIB module."
+    ::= { orionMgmt 26}
+
+orionIgmpMIBObjects OBJECT IDENTIFIER ::= { orionIgmpMIB 1 }  
+orionIgmpTraps      OBJECT IDENTIFIER ::= { orionIgmpMIBObjects 3 }
+--
+--  The ORION-IGMP Interface Table
+--
+orionIgmpInterfaceTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIgmpInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the interfaces on
+         which IGMP is enabled."
+    ::= {  orionIgmpMIBObjects 1 }
+
+orionIgmpInterfaceEntry OBJECT-TYPE
+    SYNTAX     OrionIgmpInterfaceEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) representing an
+         interface on which IGMP is enabled."
+    INDEX      { orionIgmpInterfaceIfIndex }
+    ::= { orionIgmpInterfaceTable 1 }
+              
+OrionIgmpInterfaceEntry ::= SEQUENCE {
+    orionIgmpInterfaceIfIndex		               InterfaceIndex ,
+    orionIgmpInterfaceQueryInterval	            Unsigned32,
+	 orionIgmpInterfaceVersion		               Unsigned32,
+	 orionIgmpInterfaceQuerier		               IpAddress,
+	 orionIgmpInterfaceQueryMaxResponseTime      Unsigned32,
+	 orionIgmpInterfaceQuerierUpTime             TimeTicks,
+    orionIgmpInterfaceQuerierExpiryTime         TimeTicks,
+    orionIgmpInterfaceVersion1QuerierTimer      TimeTicks,
+    orionIgmpInterfaceWrongVersionQueries       Counter32,
+    orionIgmpInterfaceJoins		               Counter32,
+    orionIgmpInterfaceProxyIfIndex              InterfaceIndexOrZero,
+    orionIgmpInterfaceGroups                    Gauge32,            
+    orionIgmpInterfaceRobustness                Unsigned32,
+	 orionIgmpInterfaceLastMembQueryIntvl        Unsigned32,
+	 orionIgmpInterfaceQuerierPresentTimeout     Integer32,           	
+	 orionIgmpInterfaceLeaves		               Counter32,		   
+	 orionIgmpInterfaceAccessGroupAclName        DisplayString,
+	 orionIgmpInterfaceEnabled                   EnabledStatus,
+	 orionIgmpInterfaceHostVersion               Unsigned32	                          
+    }
+ 
+orionIgmpInterfaceIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The ifIndex value of the interface for which IGMP is
+         enabled."
+    ::= { orionIgmpInterfaceEntry 1 }
+
+orionIgmpInterfaceQueryInterval OBJECT-TYPE
+    SYNTAX     Unsigned32(1..65535)
+    UNITS      "seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The frequency at which IGMP Host-Query packets are
+         transmitted on this interface."
+    DEFVAL     { 125 }  
+    ::= { orionIgmpInterfaceEntry 2 }
+    
+orionIgmpInterfaceVersion OBJECT-TYPE
+    SYNTAX     Unsigned32
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The version of IGMP which is running on this interface.
+         This object can be used to configure a router capable of
+         running either value.  For IGMP to function correctly, all
+         routers on a LAN must be configured to run the same version
+         of IGMP on that LAN."
+    DEFVAL     { 2 }
+    ::= { orionIgmpInterfaceEntry 3 }  
+    
+orionIgmpInterfaceQuerier OBJECT-TYPE
+    SYNTAX     IpAddress
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The address of the IGMP Querier on the IP subnet to which           
+         this interface is attached."
+    ::= { orionIgmpInterfaceEntry 4 }
+        
+orionIgmpInterfaceQueryMaxResponseTime OBJECT-TYPE
+    SYNTAX     Unsigned32 (10..250)
+    UNITS      "tenths of seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The maximum query response time advertised in IGMPv2
+         queries on this interface."
+    DEFVAL     { 100 }
+    ::= { orionIgmpInterfaceEntry 5 }   
+
+orionIgmpInterfaceQuerierUpTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The time since starIgmpInterfaceQuerier was last changed."
+    ::= { orionIgmpInterfaceEntry 6 }
+
+orionIgmpInterfaceQuerierExpiryTime OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The amount of time remaining before the Other Querier
+         Present Timer expires.  If the local system is the querier,
+         the value of this object is zero."
+    ::= { orionIgmpInterfaceEntry 7 }
+    
+orionIgmpInterfaceVersion1QuerierTimer OBJECT-TYPE
+    SYNTAX     TimeTicks
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The time remaining until the host assumes that there are no
+         IGMPv1 routers present on the interface.  While this is non-
+         zero, the host will reply to all queries with version 1
+         membership reports."
+    ::= { orionIgmpInterfaceEntry 8} 
+ 
+orionIgmpInterfaceWrongVersionQueries OBJECT-TYPE
+    SYNTAX     Counter32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION 
+        "The number of queries received whose IGMP version does not
+         match igmpInterfaceVersion, over the lifetime of the row
+         entry.  IGMP requires that all routers on a LAN be
+         configured to run the same version of IGMP.  Thus, if any
+         queries are received with the wrong version, this indicates
+         a configuration error."
+    ::= { orionIgmpInterfaceEntry 9 }
+
+orionIgmpInterfaceJoins OBJECT-TYPE
+    SYNTAX     Counter32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The number of times a group membership has been added on
+         this interface; that is, the number of times an entry for
+         this interface has been added to the Cache Table.  This
+         object gives an indication of the amount of IGMP activity
+         over the lifetime of the row entry."
+    ::= { orionIgmpInterfaceEntry 10 } 
+
+orionIgmpInterfaceProxyIfIndex OBJECT-TYPE
+    SYNTAX     InterfaceIndexOrZero
+    MAX-ACCESS read-only
+    STATUS     obsolete
+    DESCRIPTION
+        "Some devices implement a form of IGMP proxying whereby
+         memberships learned on the interface represented by this
+         row, cause IGMP Host Membership Reports to be sent on the
+         interface whose ifIndex value is given by this object.  Such
+         a device would implement the igmpV2RouterMIBGroup only on
+         its router interfaces (those interfaces with non-zero
+         igmpInterfaceProxyIfIndex).  Typically, the value of this
+         object is 0, indicating that no proxying is being done."
+    DEFVAL     { 0 }
+    ::= { orionIgmpInterfaceEntry 11 } 
+
+orionIgmpInterfaceGroups OBJECT-TYPE
+    SYNTAX     Gauge32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The current number of entries for this interface in the
+         Cache Table."
+    ::= { orionIgmpInterfaceEntry 12 }
+     
+orionIgmpInterfaceRobustness OBJECT-TYPE
+    SYNTAX     Unsigned32 (1..255)
+    MAX-ACCESS read-write     
+    STATUS     current
+    DESCRIPTION
+        "The Robustness Variable allows tuning for the expected
+         packet loss on a subnet.  If a subnet is expected to be
+         lossy, the Robustness Variable may be increased.  IGMP is
+         robust to (Robustness Variable-1) packet losses."
+    DEFVAL     { 2 }
+    ::= { orionIgmpInterfaceEntry 13 }
+  
+orionIgmpInterfaceLastMembQueryIntvl OBJECT-TYPE
+    SYNTAX     Unsigned32 (1..655)
+    UNITS      "tenths of seconds"
+    MAX-ACCESS read-write
+    STATUS     current
+    DESCRIPTION
+        "The Last Member Query Interval is the Max Response Time
+         inserted into Group-Specific Queries sent in response to
+         Leave Group messages, and is also the amount of time between
+         Group-Specific Query messages.  This value may be tuned to
+         modify the leave latency of the network.  A reduced value
+         results in reduced time to detect the loss of the last
+         member of a group.  The value of this object is irrelevant
+         if igmpInterfaceVersion is 1."
+    DEFVAL     { 10 }
+    ::= { orionIgmpInterfaceEntry 14 }    
+ 
+orionIgmpInterfaceQuerierPresentTimeout OBJECT-TYPE
+      SYNTAX     Integer32(60..300)
+      UNITS      "seconds"
+      MAX-ACCESS read-write
+      STATUS     current
+      DESCRIPTION
+          "A timeout interval.  If no IGMPv2 queries are heard on this
+	        interface within this timeout interval, the local router
+	        will take over the Querier on the IP subnet to which this
+	        interface is attached."
+      DEFVAL     { 265 }
+      ::= { orionIgmpInterfaceEntry 15 }
+
+orionIgmpInterfaceLeaves OBJECT-TYPE
+      SYNTAX     Counter32
+      MAX-ACCESS read-only
+      STATUS     current
+      DESCRIPTION
+          "The number of times a group membership has been removed
+	        from this interface; that is, the number of times an entry
+	        for this interface has been deleted from the Cache Table."
+      ::= { orionIgmpInterfaceEntry 16 }
+
+orionIgmpInterfaceAccessGroupAclName   OBJECT-TYPE    
+      SYNTAX     DisplayString
+      MAX-ACCESS read-write
+      STATUS     current
+      DESCRIPTION
+          "To control the multicast groups that hosts on the subnet 
+           serviced by an interface can join,Defalut value means 
+           allow all multicast groups can join."
+      DEFVAL {""}
+      ::= { orionIgmpInterfaceEntry 17 }
+
+orionIgmpInterfaceEnabled    OBJECT-TYPE
+    SYNTAX    EnabledStatus
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Evaluates to Enable if  this interface are
+         running IGMP."    
+    ::= { orionIgmpInterfaceEntry 18 }
+
+orionIgmpInterfaceHostVersion OBJECT-TYPE
+    SYNTAX     Unsigned32
+    MAX-ACCESS read-only
+    STATUS     current
+    DESCRIPTION
+        "The version of Host which is running on this interface."   
+    ::= { orionIgmpInterfaceEntry 19 }  
+
+--
+--orion igmp interface static Table
+--
+orionIgmpInterfaceStaticTable OBJECT-TYPE
+    SYNTAX     SEQUENCE OF OrionIgmpInterfaceStaticEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The (conceptual) table listing the interfaces on
+         which IGMP is enabled."
+    ::= {  orionIgmpMIBObjects 2 }
+
+orionIgmpInterfaceStaticEntry OBJECT-TYPE
+    SYNTAX     OrionIgmpInterfaceStaticEntry
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "An entry (conceptual row) representing an
+         interface on which IGMP is enabled."
+    INDEX      { orionIgmpInterfaceStaticInterface,
+                 orionIgmpInterfaceStaticGroupAddress }
+    ::= { orionIgmpInterfaceStaticTable 1 }
+
+OrionIgmpInterfaceStaticEntry  ::= SEQUENCE {
+    orionIgmpInterfaceStaticInterface       InterfaceIndex,
+    orionIgmpInterfaceStaticGroupAddress    IpAddress,       
+    orionIgmpInterfaceStaticStatus          RowStatus
+    }
+
+orionIgmpInterfaceStaticInterface   OBJECT-TYPE    
+    SYNTAX     InterfaceIndex
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "The index of interface."    
+    ::= { orionIgmpInterfaceStaticEntry 1 }
+
+orionIgmpInterfaceStaticGroupAddress   OBJECT-TYPE    
+    SYNTAX     IpAddress
+    MAX-ACCESS not-accessible
+    STATUS     current
+    DESCRIPTION
+        "configed the static group address, the multilayer switch 
+         does not accept the packets itself, but only forwards them."    
+    ::= { orionIgmpInterfaceStaticEntry 2 }
+
+orionIgmpInterfaceStaticStatus OBJECT-TYPE
+    SYNTAX     RowStatus
+    MAX-ACCESS read-create
+    STATUS     current
+    DESCRIPTION
+        "The status of this entry.  Creating the entry enables Igmp static table; 
+         destroying the entry disables Igmp static table."
+    ::= { orionIgmpInterfaceStaticEntry 3}
+
+--
+-- Notification 
+--
+orionIgmpVersionConflicted    NOTIFICATION-TYPE
+    OBJECTS {
+       orionIgmpInterfaceIfIndex,
+       orionIgmpInterfaceVersion,
+       orionIgmpInterfaceHostVersion
+    }
+    STATUS             current
+    DESCRIPTION
+        "A orionIgmpVersionErr trap signifies version is 
+         different in the interface with host.This trap 
+         should be generated when interface run  version 
+         IGMPV1 and reported by host which run version IGMPV2.
+         also when interface run version IGMPV2 and reported 
+         by host which run version IGMPV1."
+    ::= { orionIgmpTraps 1 }
+
+-- units of conformance
+
+orionIgmpMIBConformance OBJECT IDENTIFIER ::= { orionIgmpMIB 2 }
+orionIgmpMIBCompliances OBJECT IDENTIFIER ::= { orionIgmpMIBConformance 1 }
+orionIgmpMIBGroups      OBJECT IDENTIFIER ::= { orionIgmpMIBConformance 2 }
+
+-- compliance statements
+orionIgmpMIBCompliance MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION
+        "The compliance statement for entities which implement
+         the Orion IGMP MIB"
+    MODULE  -- this module
+    MANDATORY-GROUPS {
+        orionIgmpInterfaceMIBGroup,    
+        orionIgmpInterfaceStaticMIBGroup
+        }
+    ::= { orionIgmpMIBCompliances 1 }
+
+-- conformance information
+
+orionIgmpInterfaceMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionIgmpInterfaceQueryInterval,
+	 orionIgmpInterfaceVersion,
+	 orionIgmpInterfaceQuerier,
+	 orionIgmpInterfaceQueryMaxResponseTime,
+	 orionIgmpInterfaceQuerierUpTime,
+    orionIgmpInterfaceQuerierExpiryTime,
+    orionIgmpInterfaceVersion1QuerierTimer,
+    orionIgmpInterfaceWrongVersionQueries,
+    orionIgmpInterfaceJoins,
+    orionIgmpInterfaceProxyIfIndex,
+    orionIgmpInterfaceGroups,            
+    orionIgmpInterfaceRobustness,
+	 orionIgmpInterfaceLastMembQueryIntvl,
+	 orionIgmpInterfaceQuerierPresentTimeout,           	
+	 orionIgmpInterfaceLeaves,		   
+	 orionIgmpInterfaceAccessGroupAclName,
+	 orionIgmpInterfaceEnabled,
+	 orionIgmpInterfaceHostVersion	 
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of IGMP interface managment."
+    ::= { orionIgmpMIBGroups 1 }
+
+orionIgmpInterfaceStaticMIBGroup OBJECT-GROUP
+    OBJECTS {
+    orionIgmpInterfaceStaticStatus
+    }
+    STATUS  current
+    DESCRIPTION
+        "A collection of IGMP interface static managment."
+    ::= { orionIgmpMIBGroups 2 }
+    
+-- -------------------------------------------------------------
+-- Compliance statements
+-- -------------------------------------------------------------
+igmpExternCompliance MODULE-COMPLIANCE
+    STATUS      current
+    DESCRIPTION
+        "The compliance statement for device support of IGMP
+         services."
+         
+    MODULE
+        OBJECT           orionIgmpInterfaceQueryInterval
+        SYNTAX           Unsigned32(1..65535)
+        DESCRIPTION     "The Scope is 1-65535."
+         
+        OBJECT           orionIgmpInterfaceQueryMaxResponseTime
+        SYNTAX           Unsigned32(10..250)
+        DESCRIPTION     "The Scope is 10-250."         
+        
+        OBJECT           orionIgmpInterfaceLastMembQueryIntvl
+        SYNTAX           Unsigned32(1..655)
+        DESCRIPTION     "The Scope is 1-655." 
+        
+        OBJECT           orionIgmpInterfaceQuerierPresentTimeout
+        SYNTAX           Unsigned32(60..300)
+        DESCRIPTION      "The Scope is 60-300."                 
+                             
+    ::= { orionIgmpMIBCompliances 2 }
+
+
+END
+     
+     
+     

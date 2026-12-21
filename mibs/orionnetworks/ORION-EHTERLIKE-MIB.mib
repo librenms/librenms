@@ -1,0 +1,116 @@
+-- *****************************************************************
+-- ORION-ETHERLIKE-MIB.mib:  Orion etherlike MIB file
+--
+-- September 2009
+--
+-- Copyright (c) 2009 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-ETHERLIKE-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        Counter64
+                FROM SNMPv2-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC
+        orionMgmt
+                FROM ORION-SMI;
+
+orionEtherlikeMIB MODULE-IDENTITY
+        LAST-UPDATED "200909170000Z"
+        ORGANIZATION "NAG LLC"
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion etherlike mibs."
+        REVISION      "200909170000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 55}
+
+orionEtherlikeMIBObjects OBJECT IDENTIFIER ::= { orionEtherlikeMIB 1 }
+
+
+orionEtherlikeTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionEtherlikeEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of frames collision counter on interface." 
+        ::= { orionEtherlikeMIBObjects 1 }
+    
+orionEtherlikeEntry OBJECT-TYPE
+        SYNTAX OrionEtherlikeEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac frames collision counter access." 
+        INDEX { orionEtherlikeIfIndex }
+        ::= { orionEtherlikeTable 1 }
+
+OrionEtherlikeEntry ::=
+        SEQUENCE {
+            orionEtherlikeIfIndex IfIndex,
+      	    orionLocIfCollisions Counter64
+        }
+
+orionEtherlikeIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface number"
+        ::= { orionEtherlikeEntry 1 }
+
+orionLocIfCollisions OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interfac frames collision counter."
+        ::= { orionEtherlikeEntry 2 }
+
+     
+                                     
+orionEtherlikeMIBConformance OBJECT IDENTIFIER ::= { orionEtherlikeMIB 3 }
+orionEtherlikeMIBCompliances OBJECT IDENTIFIER ::= { orionEtherlikeMIBConformance 1 }
+orionEtherlikeMIBGroups      OBJECT IDENTIFIER ::= { orionEtherlikeMIBConformance 2 }
+
+-- compliance statements
+
+orionEtherlikeMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Interface MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orioncollisionMIBGroups
+                 }
+        ::= { orionEtherlikeMIBCompliances 1 }
+                
+-- units of conformance
+
+
+orioncollisionMIBGroups OBJECT-GROUP
+        OBJECTS {
+            orionEtherlikeIfIndex,
+      	    orionLocIfCollisions
+        }
+        STATUS  current
+        DESCRIPTION
+                "Interfac frames collision counter collection." 
+        ::= { orionEtherlikeMIBGroups 1 }         
+                        
+                
+END

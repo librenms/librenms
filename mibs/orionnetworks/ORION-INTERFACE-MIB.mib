@@ -1,0 +1,2968 @@
+-- *****************************************************************
+-- ORION-INTERFACE-MIB.mib:  Orion interface MIB file
+--
+-- March 2002
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-INTERFACE-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32,
+        OBJECT-TYPE,
+        Counter32,
+        Counter64,
+        Unsigned32,
+        IpAddress
+                FROM SNMPv2-SMI
+        RowStatus, 
+        DisplayString,
+        PhysAddress,
+        MacAddress
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        ConfigStatus,
+        IfIndex
+                FROM ORION-TC
+        EnabledStatus 
+                FROM P-BRIDGE-MIB
+        ifIndex
+                FROM RFC1213-MIB
+        Gauge,
+        TimeTicks
+                FROM RFC1155-SMI
+        orionMgmt
+                FROM ORION-SMI
+        IANAifType
+                FROM IANAifType-MIB
+        VlanId
+                FROM Q-BRIDGE-MIB
+        InterfaceIndex
+                FROM IF-MIB
+       SnmpAdminString
+                FROM SNMP-FRAMEWORK-MIB          -- RFC3411
+       InetAddressType, InetAddress
+                FROM INET-ADDRESS-MIB;           -- RFC4001
+
+                
+orionInterfaceMIB MODULE-IDENTITY
+        LAST-UPDATED "201002010000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion interface mibs."
+        REVISION      "201002010000Z"
+        DESCRIPTION
+                "Add a table about vlan."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 10}
+
+orionIfConfigMIBObjects OBJECT IDENTIFIER ::= { orionInterfaceMIB 1 }
+
+
+orionIfTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of interface basic configuration objects."
+        ::= { orionIfConfigMIBObjects 1 }
+    
+orionIfEntry OBJECT-TYPE
+        SYNTAX OrionIfEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry contains interface basic configurations."
+        INDEX { orionIfIndex }
+        ::= { orionIfTable 1 }
+
+OrionIfEntry ::=
+        SEQUENCE {
+            orionIfIndex IfIndex,
+            orionIfPortType INTEGER,
+            orionIfFlowControlAdminStatus INTEGER,
+            orionIfFlowControlOperStatus EnabledStatus,
+            orionIfAdminSpeed INTEGER,
+            orionIfAdminDuplex INTEGER,
+            orionIfOperSpeed INTEGER,
+            orionIfOperDuplex INTEGER,
+            orionIfManageStatus EnabledStatus,
+            orionIfIpBroadcast  IpAddress,            
+            orionIfLayer INTEGER,
+            orionIfMode  INTEGER,
+            orionIfCounterClear Integer32,
+            orionIfEntryStatus ConfigStatus,
+            orionIfMediumType INTEGER,          
+	    orionIfDownCounter Counter32,
+            orionIfInOctets Counter64,
+            orionIfOutOctets Counter64,
+	    orionIfBcastInhibit INTEGER,
+            orionIfNegotiation INTEGER,
+            orionIfPhysAddress MacAddress,
+            orionIfAdminSpeedRW INTEGER,
+            orionIfAdminDuplexRW INTEGER,
+            orionIfModeRW  INTEGER,
+            orionIfSpeed Gauge,
+            orionifAdminStatus INTEGER,
+            orionifOperStatus INTEGER,
+            orionIfInNUcastPkts Counter64,
+            orionIfOutNUcastPkts Counter64,
+            orionIfUpDownTimes Counter32,
+            orionifAdminStatus_w INTEGER,
+            orionifOperStatus_w INTEGER,
+            orionifSpeed_w Integer32,
+            orionifMacAddress MacAddress,
+            orionifLastChange TimeTicks,
+            orionIfInPkts Counter64,
+            orionIfDiscard Counter64,
+            orionIfBandwidthUsage DisplayString,
+            orionIfInBitsRate Counter64,
+            orionIfInPktRate Counter64,
+            orionIfOutBitsRate Counter64,
+            orionIfOutPktRate Counter64
+        }
+
+orionIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionIfEntry 1 }
+
+orionIfPortType OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            port10M100MBASETX(2),
+            port100MBASEFXL(3),        
+            port100MBASEFXS(4),
+            port1000MBASESX(5),   
+            port1000MBASELX(6),
+            port1000MBASETX(7),
+            portGBIC(8),
+            port100MBASEFX(9),
+            port1000MBASEFX(10),
+            portSFP(11),
+            port10GBASESR(12),
+            port10GBASELR(13),
+            port10GBASEER(14),
+            port10GBASELX4(15),
+            port10GBASESW(16),
+            port10GBASELW(17),
+            port10GBASEEW(18),
+            port10GBASE(19),
+            port40GBASEKR(20),
+            port40GBASECR(21),
+            port40GBASELR(22),
+            port40GBASESR(23),
+            port40GBASE(24),
+            port100GBASECR(25),
+            port100GBASESR(26),
+            port100GBASELR(27),
+            port100GBASEER(28),
+            port100GBASE(29),
+            port155MCPOS(50),
+            port622MCPOS(51),
+            port2G5CPOS(52),
+            port10GCPOS(53),
+            port155MPOS(54),
+            port622MPOS(55),
+            port2G5POS(56),
+            port10GPOS(57),
+            port155MATM(58),
+            port622MATM(59),
+            port2G5ATM(60),
+            port10GATM(61),
+            portE1ELC(62)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Port type of this port, list as above.
+             port100MBASEFX indicates that port is port100MBASEFXL or port100MBASEFXS,
+             and system doesn't distinguish.
+             port1000MBASEFX indicates that port is port1000MBASEFLX or port1000MBASEFSX,
+             and system doesn't distinguish.
+             
+             This attribute apply physical port"
+        ::= { orionIfEntry 2 }
+           
+orionIfFlowControlAdminStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            enabled(1),
+            disabled(2),
+            autonego(3),
+            unknown(4)
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Flow control of a port management status.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 3 }
+    
+orionIfFlowControlOperStatus OBJECT-TYPE
+        SYNTAX EnabledStatus
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Oper status: after the negotiation between two ports connetted 
+            the flow contrl status.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 4 }
+                     
+orionIfAdminSpeed OBJECT-TYPE
+        SYNTAX INTEGER {
+            speed10Mb(1),
+            speed100Mb(2),
+            speed1000Mb(3),
+            autonego(4),
+            speed10Gb(5),
+            unknown(6),
+            speed40Gb(7),   
+            speed100Gb(8)
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "port speed settings.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 5 }
+        
+orionIfAdminDuplex OBJECT-TYPE
+        SYNTAX INTEGER {
+            full(1),
+            half(2),
+            autonego(3),
+            unknown(4)
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "port duplex settings.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 6 }        
+    
+orionIfOperSpeed OBJECT-TYPE
+        SYNTAX INTEGER {
+            speed10Mb(1),
+            speed100Mb(2),
+            speed1000Mb(3),
+            unknown(4),
+            speed10Gb(5),
+            speed40Gb(6),
+            speed100Gb(7)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "After two port have negotiated the speed status,and this object 
+            is the working speed status. while the port link status is down ,
+            then the speed status is unknown(4).
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 7 }
+
+orionIfOperDuplex OBJECT-TYPE
+        SYNTAX INTEGER {
+            full(1),
+            half(2),
+            unknown(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "After two port have negotiated the duplex status, and this object 
+            is the working duplex status. while the port link status is down ,
+            then the speed status is unknown(3).
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 8 }
+
+orionIfManageStatus OBJECT-TYPE
+        SYNTAX EnabledStatus 
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION 
+                "Management status of the interface."
+        DEFVAL { enabled }
+        ::={orionIfEntry 9}
+
+orionIfIpBroadcast OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-create
+    STATUS current
+    DESCRIPTION
+        "Broadcast address of the interface. if broadcast address not configured on interface, return 0.0.0.0"
+       ::= { orionIfEntry 10 }
+                      
+
+orionIfLayer OBJECT-TYPE
+        SYNTAX  INTEGER {
+                  layer-2(1), -- the interface is a interface of L2
+                  layer-3(2)  -- the interface is a interface of L3
+              }
+        MAX-ACCESS  read-create
+        STATUS  current
+        DESCRIPTION
+              ""
+        ::= { orionIfEntry 11 }
+        
+orionIfMode OBJECT-TYPE
+        SYNTAX  INTEGER {
+            access(1), -- the mode of interface is access port
+            trunk(2),  -- the mode of interface is trunk port
+            dot1q-tunnel(3),   -- the mode of interface is 802.1q tunnel port
+            hybrid(4), -- the mode of interface is hybrid port
+            other(5), -- other mode 
+            uplink(6), -- the mode of interface is uplink port
+            host(7), -- the mode of interface is private-vlan host port
+            promiscuous(8) -- the mode of interface is private-vlan promiscuous port
+              }
+        MAX-ACCESS  read-create
+        STATUS  current
+        DESCRIPTION
+              "This value is meaning for only physical port and aggreate port"
+        ::= { orionIfEntry 12 }
+
+orionIfCounterClear OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Setting its to any value but 0, will clear counters of this interface. 
+             Setting its value to 0 will cause no action of the agent. and when
+             query will always return 0.            "
+        ::= { orionIfEntry 13 } 
+        
+orionIfEntryStatus OBJECT-TYPE
+        SYNTAX ConfigStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Status of this entry, set this object to valid will create a interface, 
+             and set its value to invalid will delete the interface of this entry."
+        ::= { orionIfEntry 14 }
+                       
+orionIfMediumType OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(0),
+            copper(1),
+            fiber(2)
+         }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Port medium type of this port,fiber or copper."
+        ::= { orionIfEntry 15 }
+
+orionIfDownCounter OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The counters of linkdown times of the interface."
+        ::= { orionIfEntry 16 }
+
+orionIfInOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets received on the interface,
+            including framing characters.
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of ifCounterDiscontinuityTime."
+    ::= { orionIfEntry 17 }
+ 
+orionIfOutOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets transmitted out of the
+            interface, including framing characters.
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of ifCounterDiscontinuityTime."
+    ::= { orionIfEntry 18 } 
+
+orionIfBcastInhibit OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "The percentage of the broadcast storm restraint on the
+            interface."
+    ::= { orionIfEntry 19 } 
+
+orionIfNegotiation OBJECT-TYPE
+    SYNTAX INTEGER {
+        disable(0),
+        enable(1)
+     }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "The negotiation status of the interface."
+    ::= { orionIfEntry 20 } 
+
+orionIfPhysAddress OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The interface's address at its protocol sub-layer.  For
+            example, for an 802.x interface, this object normally
+            contains a MAC address.  The interface's media-specific MIB
+            must define the bit and byte ordering and the format of the
+            value of this object.  For interfaces which do not have such
+            an address (e.g., a serial line), this object should contain
+            an octet string of zero length."
+    ::= { orionIfEntry 21 }
+
+orionIfAdminSpeedRW OBJECT-TYPE
+        SYNTAX INTEGER {
+            speed10Mb(1),
+            speed100Mb(2),
+            speed1000Mb(3),
+            autonego(4),
+            speed10Gb(5),
+            unknown(6),
+            speed40Gb(7),   
+            speed100Gb(8)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "port speed settings.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 22 }
+        
+orionIfAdminDuplexRW OBJECT-TYPE
+        SYNTAX INTEGER {
+            full(1),
+            half(2),
+            autonego(3),
+            unknown(4)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "port duplex settings.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfEntry 23 }        
+
+orionIfModeRW OBJECT-TYPE
+        SYNTAX  INTEGER {
+            access(1), -- the mode of interface is access port
+            trunk(2),  -- the mode of interface is trunk port
+            dot1q-tunnel(3),   -- the mode of interface is 802.1q tunnel port
+            hybrid(4), -- the mode of interface is hybrid port
+            other(5), -- other mode 
+            uplink(6), -- the mode of interface is uplink port
+            host(7), -- the mode of interface is private-vlan host port
+            promiscuous(8) -- the mode of interface is private-vlan promiscuous port
+              }
+        MAX-ACCESS  read-write
+        STATUS  current
+        DESCRIPTION
+              "This value is meaning for only physical port and aggreate port"
+        ::= { orionIfEntry 24 }
+
+  orionIfSpeed OBJECT-TYPE
+    SYNTAX      Gauge
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "An estimate of the interface's current bandwidth in units of 
+        Mbits per second."
+    ::= { orionIfEntry 25 }  
+    
+ orionifAdminStatus OBJECT-TYPE
+    SYNTAX INTEGER {
+        adminup(1),
+        admindown(2),
+        admintest(3)
+        }
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+            "the interface  keeps the admin state ."
+    ::= { orionIfEntry 26 }  
+      
+ orionifOperStatus OBJECT-TYPE
+   SYNTAX INTEGER {
+        up(1),
+        down(2),
+        test(3),
+        unknow(4),
+        dormant(5)      
+        }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "the interface  keeps the oper state ."
+    ::= { orionIfEntry 27}  
+      
+  orionIfInNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The counter of receiving  packets contain BROADCAST and PACKET_MULTICAST ."
+    ::= { orionIfEntry 28 }    
+         
+  orionIfOutNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The counter of sending  packets contain BROADCAST and PACKET_MULTICAST ."
+    ::= { orionIfEntry 29 }   
+    
+  orionIfUpDownTimes OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The counters of linkup and linkdown times of the interface."
+        ::= { orionIfEntry 30 }     
+        
+  orionifAdminStatusw OBJECT-TYPE
+        SYNTAX INTEGER {
+        up(0),
+        admindown(1)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The desired state of the interface.  When a managed system initializes, all
+        interfaces start with ifAdminStatus in the admindown(1)
+        state.  As a result of either explicit management
+        action or per configuration information retained by
+        the managed system, ifAdminStatus is then changed to
+        either the up(0)  states (or remains in
+        the admindown(1) state)."
+        ::= { orionIfEntry 31 }  
+        
+  orionifOperStatusw OBJECT-TYPE
+        SYNTAX INTEGER {
+        up(0),
+        down(1),
+        admindown(2)
+          }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The current operational state of the interface.  
+        If orionApIfAdminStatus is admindown(2) then
+        orionApIfOperStatus should be admindown(2).  If orionApIfAdminStatus is
+        changed to up(0) then orionApIfOperStatus should change to
+        up(0) . it should remain in the down(1) state if
+        and only if there is a fault that prevents it from
+        going to the up(0) state; "
+        ::= { orionIfEntry 32 }  
+        
+  orionifSpeedw OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "An estimate of the interface's current bandwidth in units of
+        Mbits per second."
+        ::= { orionIfEntry 33 }
+
+   orionifMacAddress OBJECT-TYPE
+        SYNTAX MacAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The interface's address at its protocol sub-layer.
+        For example, for an 802.x interface, this object
+        normally contains a MAC address.  The interface's
+        media-specific MIB must define the bit and byte
+        ordering and the format of the value of this object.
+        For interfaces which do not have such an address
+        (e.g., a serial line), this object should contain an
+        octet string of zero length."
+        ::= { orionIfEntry 34 }   
+        
+     orionifLastChange OBJECT-TYPE
+        SYNTAX TimeTicks
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The length of the time that comes current state ."
+        ::= { orionIfEntry 35 }
+
+     orionIfInPkts OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+          "The number of packets received on this interface,
+           including framing characters.
+
+          Discontinuities in the value of this counter can occur at
+          re-initialization of the management system, and at other
+          times as indicated by the value of
+           ifCounterDiscontinuityTime."
+         ::= { orionIfEntry 36 }   
+
+     orionIfDiscard OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "The number of bound packets which were chosen to be
+         discarded even though no errors. One possible reason for
+         discarding such a packet could be to free up buffer space.
+        
+         Discontinuities in the value of this counter can occur
+         at re-initialization of the management system, and at
+         other times as indicated by the value of
+         ifCounterDiscontinuityTime."
+         ::= { orionIfEntry 37 }   
+
+     orionIfBandwidthUsage OBJECT-TYPE
+        SYNTAX      DisplayString
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "Current bandwidth utilization of interface."
+         ::= { orionIfEntry 38 }   
+
+     orionIfInBitsRate OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "The average input packet-rate over a period of time(configuration by interface command 'load-interval') 
+          in bits per second on this interface."
+         ::= { orionIfEntry 39 }   
+
+     orionIfInPktRate OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "The average input packet-rate over a period of time(configuration by interface command 'load-interval') 
+          in packets per second on this interface."
+         ::= { orionIfEntry 40 }   
+
+     orionIfOutBitsRate OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "The average output packet-rate over a period of time(configuration by interface command 'load-interval') 
+          in bits per second on this interface."
+         ::= { orionIfEntry 41 }   
+
+     orionIfOutPktRate OBJECT-TYPE
+        SYNTAX      Counter64
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+         "The average output packet-rate over a period of time(configuration by interface command 'load-interval') 
+          in packets per second on this interface."
+         ::= { orionIfEntry 42 }   
+
+orionIfIpTable OBJECT-TYPE
+       SYNTAX      SEQUENCE OF OrionIfIpEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+               "A list of interface ip configuration entries."
+       ::= { orionIfConfigMIBObjects 2}
+
+orionIfIpEntry OBJECT-TYPE
+       SYNTAX      OrionIfIpEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+               "An entry containing configuration information applicable
+               to a Layer3 interface."
+       INDEX   { orionIfIpIfIndex, orionIfIpId, orionIfIp}
+       ::= { orionIfIpTable 1 }
+
+OrionIfIpEntry ::=
+       SEQUENCE {
+          orionIfIpIfIndex         IfIndex,
+          orionIfIpId              INTEGER,
+          orionIfIp                IpAddress,
+          orionIfIpMask            IpAddress,
+          orionIfIpEntryStatus     RowStatus
+        }
+orionIfIpIfIndex OBJECT-TYPE
+       SYNTAX      IfIndex
+       MAX-ACCESS  read-only
+       STATUS      current
+       DESCRIPTION
+               "A unique value, for each Layer3 interface."
+       ::= { orionIfIpEntry 1 }       
+       
+orionIfIpId OBJECT-TYPE
+       SYNTAX      INTEGER{
+                       primary(1),    -- primary ip address of Layer3 interface
+                       secondary(2)   -- secondary ip address of Layer3 interface
+                   }
+       MAX-ACCESS  read-only
+       STATUS      current
+       DESCRIPTION
+               "Type of interface ip address."
+       ::= { orionIfIpEntry 2 }              
+
+orionIfIp OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Ip address of the interface orionIfIndex refer to."
+        ::= { orionIfIpEntry 3 }       
+        
+orionIfIpMask OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "Ip mask of the interface ip address."
+        ::= { orionIfIpEntry 4 }       
+            
+orionIfIpEntryStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status of this entry. and the means in this enviraments can
+            reffer to the text-convention definition of the RowStatus."
+        ::= { orionIfIpEntry 5 } 
+
+
+orionIfStatusTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfStatusEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of interface status. Status information include some error state and
+             result of examining to the interface,etc."
+        ::= { orionIfConfigMIBObjects 3 }
+    
+orionIfStatusEntry OBJECT-TYPE
+        SYNTAX OrionIfStatusEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry contains interface status information."
+        INDEX { orionIfStatusIndex }
+        ::= { orionIfStatusTable 1 }
+
+OrionIfStatusEntry ::=
+        SEQUENCE {
+            orionIfStatusIndex IfIndex,
+            orionIfStatusLoopBackExamine Integer32,
+            orionIfErrorStatus           INTEGER,
+            orionIfLineDetect            Integer32
+        }
+
+orionIfStatusIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " "
+        ::= { orionIfStatusEntry 1 }
+
+orionIfStatusLoopBackExamine OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Setting its to any value but 0, will Checking whether this port or aggreate can
+              receive and send packets normally, It indicates that port or aggreate is normal
+              if opertion is success. 
+                  Setting its value to 0 will cause no action of the agent. and when
+             query will always return 0.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfStatusEntry  2 } 
+        
+orionIfErrorStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            no-error(1),               -- port is enabled normal
+            err-disable-bpduguard(2),  -- port is disabled by port receive BPDU packet when port
+                                       -- enable BPDU guard             
+            err-disable-ptsecurity(3)  -- port is disabled by port security is violatd
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Port's error status information"
+        ::= { orionIfStatusEntry 3 }
+           
+           
+orionIfLineDetect OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "When reading this object, system detects the quality of line connecting the port.
+             Detect whether the line is broken or short circuit or not. 
+             
+             The meaning of the obtained value:
+             Return value=N*10000000+M
+             N stands for the line state (0: perfect; 1: break; 2: short circuit)
+             M stands for the location of the break or short circuit in the line(distance from the switch port, in metre)
+             If the line is perfect, the value is zero."
+        ::= { orionIfStatusEntry  4 }
+           
+orionGlobalIfDisableRecovery OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Setting its to any value but 0, the interfaces  which is shutted down by
+             some error happened will recovery from disabled status . 
+                  Setting its value to 0 will cause no action of the agent. and when
+             query will always return 0.
+            
+            This attribute apply physical port and aggreate port"
+        ::= { orionIfConfigMIBObjects  4 } 
+                               
+--
+-- portType Choose
+--
+orionPortTypeChooseTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionPortTypeChooseEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Table of entrance to choose port type." 
+        ::= { orionIfConfigMIBObjects 5 }
+    
+orionPortTypeChooseEntry OBJECT-TYPE
+        SYNTAX OrionPortTypeChooseEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entrance to choose port type."  
+        INDEX { orionPortTypeChooseIndex }
+        ::= { orionPortTypeChooseTable 1 }
+
+OrionPortTypeChooseEntry ::=
+        SEQUENCE {
+            orionPortTypeChooseIndex IfIndex,
+            orionPortTypeChooseType INTEGER
+        }
+
+orionPortTypeChooseIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The logic port number." 
+        ::= { orionPortTypeChooseEntry 1 }
+
+orionPortTypeChooseType OBJECT-TYPE
+        SYNTAX INTEGER {
+    fiber(1),       --priority of fiber port
+          copper(2)       --priority of copper port
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The chosen port type. This object is used to choose one of the multiple physical ports of different types,
+            when the same logical port is correspondent with them.
+            Apply this attribute to the physical port only." 
+        ::= { orionPortTypeChooseEntry 2 }
+
+--
+-- mtu
+--
+orionIfMTUTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfMTUEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of MTU on interface." 
+        ::= { orionIfConfigMIBObjects 6 }
+    
+orionIfMTUEntry OBJECT-TYPE
+        SYNTAX OrionIfMTUEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac MTU access." 
+        INDEX { orionIfMTUIndex }
+        ::= { orionIfMTUTable 1 }
+
+OrionIfMTUEntry ::=
+        SEQUENCE {
+            orionIfMTUIndex IfIndex,
+            orionIfMTU Integer32
+        }
+
+orionIfMTUIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface number"
+        ::= { orionIfMTUEntry 1 }
+
+orionIfMTU OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Interface MTU."
+        ::= { orionIfMTUEntry 2 }
+--
+-- Available Bandwidth
+--
+orionIfAvailableBWTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfAvailableBWEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of Available Bandwidth on interface." 
+        ::= { orionIfConfigMIBObjects 7 }
+    
+orionIfAvailableBWEntry OBJECT-TYPE
+        SYNTAX OrionIfAvailableBWEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac available bandwidth access." 
+        INDEX { orionIfAvailableBWIfIndex }
+        ::= { orionIfAvailableBWTable 1 }
+
+OrionIfAvailableBWEntry ::=
+        SEQUENCE {
+            orionIfAvailableBWIfIndex IfIndex,
+            orionIfAvailableBWIfBW Gauge
+        }
+
+orionIfAvailableBWIfIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface number"
+        ::= { orionIfAvailableBWEntry 1 }
+
+orionIfAvailableBWIfBW OBJECT-TYPE
+        SYNTAX Gauge
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface available bandwidth(bit)."
+        ::= { orionIfAvailableBWEntry 2 }
+        
+--
+-- Creat Interface Vlan
+--
+orionIfSVICreatTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfSVICreatEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of Available Bandwidth on interface." 
+        ::= { orionIfConfigMIBObjects 8 }
+    
+orionIfSVICreatEntry OBJECT-TYPE
+        SYNTAX OrionIfSVICreatEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac available bandwidth access." 
+        INDEX { orionIfSVICreatVlanNum }
+        ::= { orionIfSVICreatTable 1 }
+
+OrionIfSVICreatEntry ::=
+        SEQUENCE {
+            orionIfSVICreatVlanNum Integer32,
+            orionIfHandleSVI       INTEGER
+        }
+
+orionIfSVICreatVlanNum OBJECT-TYPE
+        SYNTAX Integer32(1..4094)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface Vlan number"
+        ::= { orionIfSVICreatEntry 1 }
+
+orionIfHandleSVI OBJECT-TYPE
+        SYNTAX INTEGER{create(0), delete(1)}
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "0 creat,1 delete."
+        ::= { orionIfSVICreatEntry 2 }
+
+--
+-- Get Physical Interface Number
+--
+orionIfPhyIntNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of physical interfaces (regardless of their
+            current state) present on this system."
+    ::= { orionIfConfigMIBObjects 9 }        
+
+
+--
+-- Get Interface LinkUP Times
+--
+orionIfLinkUPTimesTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfLinkUPTimesEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of Available Bandwidth on interface." 
+        ::= { orionIfConfigMIBObjects 10 }
+    
+orionIfLinkUPTimesEntry OBJECT-TYPE
+        SYNTAX OrionIfLinkUPTimesEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac available bandwidth access." 
+        INDEX { orionInterfaceIndex }
+        ::= { orionIfLinkUPTimesTable 1 }
+
+OrionIfLinkUPTimesEntry ::=
+        SEQUENCE {
+            orionInterfaceIndex   Integer32,
+            orionIfLinkUPTimes    INTEGER
+        }
+
+orionInterfaceIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Interface Index"
+        ::= { orionIfLinkUPTimesEntry 1 }
+
+orionIfLinkUPTimes OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Vlaues Of Linkup Times."
+        ::= { orionIfLinkUPTimesEntry 2 }
+        
+--
+-- Interface encapsulation dot1q VLAN
+--
+orionIfEncapsulationTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionIfEncapsulationEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of Encapsulation dot1q VLAN on interface." 
+        ::= { orionIfConfigMIBObjects 11 }
+    
+orionIfEncapsulationEntry OBJECT-TYPE
+        SYNTAX OrionIfEncapsulationEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac encapsulation dot1q VLAN access." 
+        INDEX { orionIfEncapsulationIndex }
+        ::= { orionIfEncapsulationTable 1 }
+
+OrionIfEncapsulationEntry ::=
+        SEQUENCE {
+            orionIfEncapsulationIndex  IfIndex,
+            orionIfEncapsulationVlan   VlanId
+        }
+
+orionIfEncapsulationIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A unique value for each interface.  Its value
+             ranges between 1 and the value of ifNumber.  The
+             value for each interface must remain constant at
+             least from one re-initialization of the entity's
+             network management system to the next re-
+             initialization."
+        ::= { orionIfEncapsulationEntry 1 }
+
+orionIfEncapsulationVlan OBJECT-TYPE
+        SYNTAX VlanId
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The value indicate the VID of the dot1q vlan encapsulation. 
+             The value 0 means de-encapsulation."
+        ::= { orionIfEncapsulationEntry 2 }
+
+--
+-- Get ap interface number
+--
+orionApIfNumberTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionApIfNumberEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Access table of ap interface number." 
+        ::= { orionIfConfigMIBObjects 12 }
+    
+orionApIfNumberEntry OBJECT-TYPE
+        SYNTAX OrionApIfNumberEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Interfac number of ap." 
+        INDEX { orionApPhyAddress }
+        ::= { orionApIfNumberTable 1 }
+
+OrionApIfNumberEntry ::=
+        SEQUENCE {
+            orionApPhyAddress   PhysAddress,
+            orionApIfNumber     INTEGER,
+            orionApIfPhyIntNum  INTEGER
+        }
+
+orionApPhyAddress OBJECT-TYPE
+    SYNTAX PhysAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The ap's address at its protocol sub-layer.
+        The ap's media-specific MIB must define the bit and byte
+        ordering and the format of the value of this object.
+        For interfaces which do not have such an address
+        (e.g., a serial line), this object should contain an
+        octet string of zero length."
+    ::= { orionApIfNumberEntry 1 }
+
+orionApIfNumber OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Vlaues Of interface number."
+    ::= { orionApIfNumberEntry 2 }
+        
+orionApIfPhyIntNum OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Vlaues Of physical interface number."
+    ::= { orionApIfNumberEntry 3 }
+
+--
+--orionApIfTable
+--
+orionApIfTable OBJECT-TYPE
+    SYNTAX SEQUENCE OF OrionApIfEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "A list of orionAp interface entries.  The number of entries
+        is given by the value of orionApIfNumber."
+    ::= { orionIfConfigMIBObjects 13 }
+
+orionApIfEntry OBJECT-TYPE
+    SYNTAX OrionApIfEntry
+    MAX-ACCESS not-accessible
+    STATUS current
+    DESCRIPTION
+        "An entry containing management information orionApplicable
+        to a particular interface."
+    INDEX { 
+           orionApPhysAddress, 
+           orionApIfIndex 
+    }
+    ::= { orionApIfTable 1 }
+
+OrionApIfEntry ::= SEQUENCE {
+    orionApPhysAddress  PhysAddress,
+    orionApIfIndex IfIndex,
+    orionApIfDescr DisplayString,
+    orionApIfType IANAifType,
+    orionApIfMtu INTEGER,
+    orionApIfSpeed Gauge,
+    orionApIfPhysAddress PhysAddress,
+    orionApIfAdminStatus INTEGER,
+    orionApIfOperStatus INTEGER,
+    orionApIfLastChange TimeTicks,
+    orionApIfInOctets Counter64,
+    orionApIfInUcastPkts Counter64,
+    orionApIfInNUcastPkts Counter64,
+    orionApIfInDiscards Counter32,
+    orionApIfInErrors Counter32,
+    orionApIfInUnknownProtos Counter32,
+    orionApIfOutOctets Counter64,
+    orionApIfOutUcastPkts Counter64,
+    orionApIfOutNUcastPkts Counter64,
+    orionApIfOutDiscards Counter32,
+    orionApIfOutErrors Counter32,
+    orionApIfOutQLen Gauge,
+    orionApIfLinkUPTimes INTEGER,
+    orionApIfInDataOctets Counter64,
+    orionApIfOutDataOctets Counter64,
+    orionApIfMgmtUploadOctets Counter32,
+    orionApIfMgmtDownloadOctets Counter32,  
+    orionApIfSpeed_w Integer32,
+    orionApIfMtu_w Integer32,
+    orionApIfPhysAddress_w MacAddress,     
+    orionApIfInUcastPkts_w Counter32,
+    orionApIfInNUcastPkts_w Counter32,
+    orionApIfOutUcastPkts_w Counter32,
+    orionApIfOutNUcastPkts_w Counter32,
+    orionApIfLinkUPTimes_w Counter32,
+    orionApIfInPkts Counter64
+    }
+
+orionApPhysAddress OBJECT-TYPE
+    SYNTAX PhysAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The ap's address at its protocol sub-layer.
+        The ap's media-specific MIB must define the bit and byte
+        ordering and the format of the value of this object.
+        For interfaces which do not have such an address
+        (e.g., a serial line), this object should contain an
+        octet string of zero length."
+    ::= { orionApIfEntry 1 }
+
+orionApIfIndex OBJECT-TYPE
+    SYNTAX IfIndex
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "A unique value, greater than zero, for each
+        interface.  It is recommended that values are assigned
+        contiguously starting from 1.  The value for each
+        interface sub-layer must remain constant at least from
+        one re-initialization of the entity's network
+        management system to the next re-initialization."
+    ::= { orionApIfEntry 2 }
+
+orionApIfDescr OBJECT-TYPE
+    SYNTAX DisplayString(SIZE(0..255))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "A textual string containing information about the
+        interface.  This string should include the name of the
+        manufacturer, the product name and the version of the
+        interface hardware/software."
+    ::= { orionApIfEntry 3 }
+
+orionApIfType OBJECT-TYPE
+    SYNTAX IANAifType
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The type of interface.  Additional values for ifType
+        are assigned by the Internet Assigned Numbers
+        Authority (IANA), through updating the syntax of the
+        IANAifType textual convention."
+    ::= { orionApIfEntry 4 }
+
+orionApIfMtu OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The size of the largest packet which can be
+        sent/received on the interface, specified in octets.
+        For interfaces that are used for transmitting network
+        datagrams, this is the size of the largest network
+        datagram that can be sent on the interface."
+    ::= { orionApIfEntry 5 }
+
+orionApIfSpeed OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "An estimate of the interface's current bandwidth in units of
+        Mbits per second.  For interfaces which do not vary in
+        bandwidth or for those where no accurate estimation
+        can be made, this object should contain the nominal
+        bandwidth.For a sub-layer which
+        has no concept of bandwidth, this object should be
+        zero."
+    ::= { orionApIfEntry 6 }
+
+orionApIfPhysAddress OBJECT-TYPE
+    SYNTAX PhysAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The interface's address at its protocol sub-layer.
+        For example, for an 802.x interface, this object
+        normally contains a MAC address.  The interface's
+        media-specific MIB must define the bit and byte
+        ordering and the format of the value of this object.
+        For interfaces which do not have such an address
+        (e.g., a serial line), this object should contain an
+        octet string of zero length."
+    ::= { orionApIfEntry 7 }
+
+orionApIfAdminStatus OBJECT-TYPE
+    SYNTAX INTEGER {
+        up(1),
+        admindown(2),
+        testing(3)
+        }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "The desired state of the interface.  The testing(3)
+        state indicates that no operational packets can be
+        passed.  When a managed system initializes, all
+        interfaces start with ifAdminStatus in the admindown(2)
+        state.  As a result of either explicit management
+        action or per configuration information retained by
+        the managed system, ifAdminStatus is then changed to
+        either the up(1) or testing(3) states (or remains in
+        the admindown(2) state)."
+    ::= { orionApIfEntry 8 }
+
+orionApIfOperStatus OBJECT-TYPE
+    SYNTAX INTEGER {
+        up(1),
+        down(2),
+        admindown(3),
+        unknown(4),
+        dormant(5),
+        notPresent(6),
+        lowerLayerDown(7)
+        }
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The current operational state of the interface.  
+        If orionApIfAdminStatus is admindown(2) then
+        orionApIfOperStatus should be admindown(3).  If orionApIfAdminStatus is
+        changed to up(1) then orionApIfOperStatus should change to
+        up(1) if the interface is ready to transmit and
+        receive network traffic; it should change to
+        dormant(5) if the interface is waiting for external
+        actions (such as a serial line waiting for an incoming
+        connection); it should remain in the down(2) state if
+        and only if there is a fault that prevents it from
+        going to the up(1) state; it should remain in the
+        notPresent(6) state if the interface has missing
+        (typically, hardware) components."
+    ::= { orionApIfEntry 9 }
+
+orionApIfLastChange OBJECT-TYPE
+    SYNTAX TimeTicks
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The value of sysUpTime at the time the interface
+        entered its current operational state.  If the current
+        state was entered prior to the last re-initialization
+        of the local network management subsystem, then this
+        object contains a zero value."
+    ::= { orionApIfEntry 10 }
+
+orionApIfInOctets OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The total number of octets received on the interface,
+        including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 11 }
+
+orionApIfInUcastPkts OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The number of packets, delivered by this sub-layer to
+        a higher (sub-)layer, which were not addressed to a
+        multicast or broadcast address at this sub-layer.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 12 }
+
+orionApIfInNUcastPkts OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS deprecated
+    DESCRIPTION
+        "The number of packets, delivered by this sub-layer to
+        a higher (sub-)layer, which were addressed to a
+        multicast or broadcast address at this sub-layer.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime.
+        
+        This object is deprecated in favour of
+        orionApIfInMulticastPkts and orionApIfInBroadcastPkts."
+    ::= { orionApIfEntry 13 }
+
+orionApIfInDiscards OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The number of inbound packets which were chosen to be
+        discarded even though no errors had been detected to
+        prevent their being deliverable to a higher-layer
+        protocol.  One possible reason for discarding such a
+        packet could be to free up buffer space.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 14 }
+
+orionApIfInErrors OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "For packet-oriented interfaces, the number of inbound
+        packets that contained errors preventing them from
+        being deliverable to a higher-layer protocol.  For
+        character-oriented or fixed-length interfaces, the
+        number of inbound transmission units that contained
+        errors preventing them from being deliverable to a
+        higher-layer protocol.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 15 }
+
+orionApIfInUnknownProtos OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "For packet-oriented interfaces, the number of packets
+        received via the interface which were discarded
+        because of an unknown or unsupported protocol.  For
+        character-oriented or fixed-length interfaces that
+        support protocol multiplexing the number of
+        transmission units received via the interface which
+        were discarded because of an unknown or unsupported
+        protocol.  For any interface that does not support
+        protocol multiplexing, this counter will always be 0.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 16 }
+
+orionApIfOutOctets OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The total number of octets transmitted out of the
+        interface, including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 17 }
+
+orionApIfOutUcastPkts OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The total number of packets that higher-level
+        protocols requested be transmitted, and which were not
+        addressed to a multicast or broadcast address at this
+        sub-layer, including those that were discarded or not
+        sent.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 18 }
+
+orionApIfOutNUcastPkts OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS deprecated
+    DESCRIPTION
+        "The total number of packets that higher-level
+        protocols requested be transmitted, and which were
+        addressed to a multicast or broadcast address at this
+        sub-layer, including those that were discarded or not
+        sent.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime.   
+        This object is deprecated in favour of
+        ifOutMulticastPkts and orionApIfOutBroadcastPkts."
+    ::= { orionApIfEntry 19 }
+    
+orionApIfOutDiscards OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The number of outbound packets which were chosen to
+        be discarded even though no errors had been detected
+        to prevent their being transmitted.  One possible
+        reason for discarding such a packet could be to free
+        up buffer space.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 20 }
+    
+orionApIfOutErrors OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "For packet-oriented interfaces, the number of
+        outbound packets that could not be transmitted because
+        of errors.  For character-oriented or fixed-length
+        interfaces, the number of outbound transmission units
+        that could not be transmitted because of errors.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 21 }
+
+orionApIfOutQLen OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS deprecated
+    DESCRIPTION
+        "The length of the output packet queue (in packets)."
+    ::= { orionApIfEntry 22 }
+
+    
+orionApIfLinkUPTimes OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Vlaues Of Linkup Times."
+    ::= { orionApIfEntry 23 }
+       
+orionApIfInDataOctets OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The data octets received on the interface,
+        including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 24 }
+
+orionApIfOutDataOctets OBJECT-TYPE
+    SYNTAX Counter64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The data octets transmitted out of the
+        interface, including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 25 }
+    
+orionApIfMgmtUploadOctets OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The upload octets received on the mgmt interface,
+        including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 26 }
+
+orionApIfMgmtDownloadOctets OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The download octets transmitted out of the
+        mgmt interface, including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 27 }
+
+orionApIfSpeedw OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "An estimate of the interface's current bandwidth in units of
+        Mbits per second.  For interfaces which do not vary in
+        bandwidth or for those where no accurate estimation
+        can be made, this object should contain the nominal
+        bandwidth. For a sub-layer which
+        has no concept of bandwidth, this object should be
+        zero."
+    ::= { orionApIfEntry 28 }
+
+orionApIfMtuw OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The size of the largest packet which can be
+        sent/received on the interface, specified in octets.
+        For interfaces that are used for transmitting network
+        datagrams, this is the size of the largest network
+        datagram that can be sent on the interface."
+    ::= { orionApIfEntry 29 }
+        
+orionApIfPhysAddressw OBJECT-TYPE
+    SYNTAX MacAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The interface's address at its protocol sub-layer.
+        For example, for an 802.x interface, this object
+        normally contains a MAC address.  The interface's
+        media-specific MIB must define the bit and byte
+        ordering and the format of the value of this object.
+        For interfaces which do not have such an address
+        (e.g., a serial line), this object should contain an
+        octet string of zero length."
+    ::= { orionApIfEntry 30 }
+
+orionApIfInUcastPktsw OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The number of packets, delivered by this sub-layer to
+        a higher (sub-)layer, which were not addressed to a
+        multicast or broadcast address at this sub-layer.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 31 }
+
+orionApIfInNUcastPktsw OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS deprecated
+    DESCRIPTION
+        "The number of packets, delivered by this sub-layer to
+        a higher (sub-)layer, which were addressed to a
+        multicast or broadcast address at this sub-layer.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime.
+        
+        This object is deprecated in favour of
+        orionApIfInMulticastPkts and orionApIfInBroadcastPkts."
+    ::= { orionApIfEntry 32 }
+
+orionApIfOutUcastPktsw OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "The total number of packets that higher-level
+        protocols requested be transmitted, and which were not
+        addressed to a multicast or broadcast address at this
+        sub-layer, including those that were discarded or not
+        sent.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 33 }
+
+orionApIfOutNUcastPktsw OBJECT-TYPE
+    SYNTAX Counter32
+    MAX-ACCESS read-only
+    STATUS deprecated
+    DESCRIPTION
+        "The total number of packets that higher-level
+        protocols requested be transmitted, and which were
+        addressed to a multicast or broadcast address at this
+        sub-layer, including those that were discarded or not
+        sent.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime.   
+        This object is deprecated in favour of
+        ifOutMulticastPkts and orionApIfOutBroadcastPkts."
+    ::= { orionApIfEntry 34 }
+
+orionApIfLinkUPTimesw OBJECT-TYPE
+        SYNTAX Counter32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The counters of linkup and linkdown times of the interface."
+    ::= { orionApIfEntry 35 }
+        
+orionApIfInPkts OBJECT-TYPE
+        SYNTAX Counter64
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+        "The total number of packets received on the interface,
+         including framing characters.
+        
+        Discontinuities in the value of this counter can occur
+        at re-initialization of the management system, and at
+        other times as indicated by the value of
+        ifCounterDiscontinuityTime."
+    ::= { orionApIfEntry 36 }
+        
+orionIfLinkTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionIfLinkEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "A list of interface entries.  The number of entries is
+            given by the value of ifNumber."
+    ::= { orionIfConfigMIBObjects 14 }
+
+orionIfLinkEntry OBJECT-TYPE
+    SYNTAX      OrionIfLinkEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+            "An entry containing management information applicable to a
+            particular interface."
+    INDEX   { orionIfLinkIndex }
+    ::= { orionIfLinkTable 1 }
+
+OrionIfLinkEntry ::=
+    SEQUENCE {
+        orionIfLinkIndex                   IfIndex,
+        orionIfUplinkInOctets              Counter32,
+        orionIfUplinkInUcastPkts           Counter32,
+        orionIfUplinkInNUcastPkts          Counter32,
+        orionIfUplinkInDiscards            Counter32,
+        orionIfUplinkInErrors              Counter32,
+        orionIfUplinkOutOctets             Counter32,
+        orionIfUplinkOutUcastPkts          Counter32,
+        orionIfUplinkOutNUcastPkts         Counter32,
+        orionIfUplinkOutDiscards           Counter32,
+        orionIfUplinkOutErrors             Counter32,
+        orionIfDownlinkInOctets            Counter32,
+        orionIfDownlinkInUcastPkts         Counter32,
+        orionIfDownlinkInNUcastPkts        Counter32,
+        orionIfDownlinkInDiscards          Counter32,
+        orionIfDownlinkInErrors            Counter32,
+        orionIfDownlinkOutOctets           Counter32,
+        orionIfDownlinkOutUcastPkts        Counter32,
+        orionIfDownlinkOutNUcastPkts       Counter32,
+        orionIfDownlinkOutDiscards         Counter32,
+        orionIfDownlinkOutErrors           Counter32,
+        orionIfUplinkInBcastPkts           Counter64,
+        orionIfUplinkOutBcastPkts          Counter64,
+        orionIfDownlinkInBcastPkts         Counter64,
+        orionIfDownlinkOutBcastPkts        Counter64
+    }
+
+orionIfLinkIndex OBJECT-TYPE
+    SYNTAX      IfIndex
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "A unique value, greater than zero, for each interface.  It
+            is recommended that values are assigned contiguously
+            starting from 1.  The value for each interface sub-layer
+            must remain constant at least from one re-initialization of
+            the entity's network management system to the next re-
+            initialization."
+    ::= { orionIfLinkEntry 1 }
+
+orionIfUplinkInOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets received on the interface,
+            including framing characters.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 2 }
+
+orionIfUplinkInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, which were not addressed to a multicast
+            or broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 3 }
+
+orionIfUplinkInNUcastPkts OBJECT-TYPE
+    SYNTAX  Counter32
+    MAX-ACCESS  read-only
+    STATUS      deprecated
+    DESCRIPTION
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, which were addressed to a multicast or
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime.
+
+            This object is deprecated in favour of ifInMulticastPkts and
+            ifInBroadcastPkts."
+    ::= { orionIfLinkEntry 4 }
+
+orionIfUplinkInDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of inbound packets which were chosen to be
+            discarded even though no errors had been detected to prevent
+            their being deliverable to a higher-layer protocol.  One
+            possible reason for discarding such a packet could be to
+            free up buffer space.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 5 }
+
+orionIfUplinkInErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "For packet-oriented interfaces, the number of inbound
+            packets that contained errors preventing them from being
+            deliverable to a higher-layer protocol.  For character-
+            oriented or fixed-length interfaces, the number of inbound
+            transmission units that contained errors preventing them
+            from being deliverable to a higher-layer protocol.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 6 }
+
+orionIfUplinkOutOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets transmitted out of the
+            interface, including framing characters.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 7 }
+
+orionIfUplinkOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of packets that higher-level protocols
+            requested be transmitted, and which were not addressed to a
+            multicast or broadcast address at this sub-layer, including
+            those that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 8 }
+
+orionIfUplinkOutNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      deprecated
+    DESCRIPTION
+            "The total number of packets that higher-level protocols
+            requested be transmitted, and which were addressed to a
+            multicast or broadcast address at this sub-layer, including
+            those that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime.
+
+            This object is deprecated in favour of ifOutMulticastPkts
+            and ifOutBroadcastPkts."
+    ::= { orionIfLinkEntry 9 }
+
+orionIfUplinkOutDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of outbound packets which were chosen to be
+            discarded even though no errors had been detected to prevent
+            their being transmitted.  One possible reason for discarding
+            such a packet could be to free up buffer space.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 10 }
+
+orionIfUplinkOutErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "For packet-oriented interfaces, the number of outbound
+            packets that could not be transmitted because of errors.
+            For character-oriented or fixed-length interfaces, the
+            number of outbound transmission units that could not be
+            transmitted because of errors.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 11 }
+
+orionIfDownlinkInOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets received on the interface,
+            including framing characters.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 12 }
+
+orionIfDownlinkInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, which were not addressed to a multicast
+            or broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 13 }
+
+orionIfDownlinkInNUcastPkts OBJECT-TYPE
+    SYNTAX  Counter32
+    MAX-ACCESS  read-only
+    STATUS      deprecated
+    DESCRIPTION
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, which were addressed to a multicast or
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime.
+
+            This object is deprecated in favour of ifInMulticastPkts and
+            ifInBroadcastPkts."
+    ::= { orionIfLinkEntry 14 }
+
+orionIfDownlinkInDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of inbound packets which were chosen to be
+            discarded even though no errors had been detected to prevent
+            their being deliverable to a higher-layer protocol.  One
+            possible reason for discarding such a packet could be to
+            free up buffer space.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 15 }
+
+orionIfDownlinkInErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "For packet-oriented interfaces, the number of inbound
+            packets that contained errors preventing them from being
+            deliverable to a higher-layer protocol.  For character-
+            oriented or fixed-length interfaces, the number of inbound
+            transmission units that contained errors preventing them
+            from being deliverable to a higher-layer protocol.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 16 }
+
+orionIfDownlinkOutOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of octets transmitted out of the
+            interface, including framing characters.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 17 }
+
+orionIfDownlinkOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The total number of packets that higher-level protocols
+            requested be transmitted, and which were not addressed to a
+            multicast or broadcast address at this sub-layer, including
+            those that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 18 }
+
+orionIfDownlinkOutNUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      deprecated
+    DESCRIPTION
+            "The total number of packets that higher-level protocols
+            requested be transmitted, and which were addressed to a
+            multicast or broadcast address at this sub-layer, including
+            those that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime.
+
+            This object is deprecated in favour of ifOutMulticastPkts
+            and ifOutBroadcastPkts."
+    ::= { orionIfLinkEntry 19 }
+
+orionIfDownlinkOutDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of outbound packets which were chosen to be
+            discarded even though no errors had been detected to prevent
+            their being transmitted.  One possible reason for discarding
+            such a packet could be to free up buffer space.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 20 }
+
+orionIfDownlinkOutErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "For packet-oriented interfaces, the number of outbound
+            packets that could not be transmitted because of errors.
+            For character-oriented or fixed-length interfaces, the
+            number of outbound transmission units that could not be
+            transmitted because of errors.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 21 }
+
+orionIfUplinkInBcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+              "The number of upbound and inbound packets, delivered by this 
+            sub-layer to a higher (sub-)layer, which were addressed to a 
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 22 }
+
+orionIfUplinkOutBcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of upbound and outbound packets, delivered by this 
+            sub-layer to a higher (sub-)layer, which were addressed to a 
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 23 }
+	
+orionIfDownlinkInBcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of downbound and inbound packets, delivered by this 
+            sub-layer to a higher (sub-)layer, which were addressed to a 
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 24 }
+	
+orionIfDownlinkOutBcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+            "The number of downbound and outbound packets, delivered by this 
+            sub-layer to a higher (sub-)layer, which were addressed to a 
+            broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur at
+            re-initialization of the management system, and at other
+            times as indicated by the value of
+            ifCounterDiscontinuityTime."
+    ::= { orionIfLinkEntry 25 }
+
+-- interface traffic statistics, added by Yin Xiaojie, March 2013
+
+orionIfTrafficStatisticsObjects     OBJECT IDENTIFIER ::= { orionIfConfigMIBObjects 15 }
+orionIfLinkTrafficStatistics        OBJECT IDENTIFIER ::= { orionIfTrafficStatisticsObjects 1 }
+orionIfLinkQosStatistics            OBJECT IDENTIFIER ::= { orionIfTrafficStatisticsObjects 2 }
+orionIfDeviceTrafficStatistics      OBJECT IDENTIFIER ::= { orionIfTrafficStatisticsObjects 3 }
+	
+-- units of LinkTrafficStatistics
+       orionIfLinkTrafficTable OBJECT-TYPE
+       SYNTAX      SEQUENCE OF OrionIfLinkTrafficEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+           "A table of link traffic statistics, including interface rate and bandwidth utilization."
+       ::= { orionIfLinkTrafficStatistics 1 }
+
+       orionIfLinkTrafficEntry OBJECT-TYPE
+       SYNTAX      OrionIfLinkTrafficEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+           "The link traffic statistics entry."
+       INDEX { orionIfLinkTrafficIndex }
+       ::= { orionIfLinkTrafficTable 1 }
+
+       OrionIfLinkTrafficEntry ::=
+       SEQUENCE {
+           orionIfLinkTrafficIndex         Unsigned32,
+           orionIfLinkAvgRate              Counter32,
+           orionIfLinkPeakRate             Counter32,
+           orionIfLinkAvgBWUtilization     INTEGER,
+           orionIfLinkPeakBWUtilization    INTEGER
+       }
+       
+       orionIfLinkTrafficIndex OBJECT-TYPE
+       SYNTAX        Unsigned32 
+       MAX-ACCESS    read-only
+       STATUS        current
+       DESCRIPTION
+           "The link traffic interface index."
+       ::= { orionIfLinkTrafficEntry 1 }
+       
+       orionIfLinkAvgRate OBJECT-TYPE
+       SYNTAX        Counter32 
+       MAX-ACCESS    read-only
+       STATUS        current
+       DESCRIPTION
+           "An estimate of the interface's average bandwidth in units of bits per second." 
+       DEFVAL { 0 }
+       ::= { orionIfLinkTrafficEntry 2 }
+		
+       orionIfLinkPeakRate OBJECT-TYPE
+       SYNTAX        Counter32
+       MAX-ACCESS    read-only
+       STATUS        current
+       DESCRIPTION
+           "An estimate of the interface's current peak bandwidth in units of bits per second."
+       DEFVAL { 0 }
+       ::= { orionIfLinkTrafficEntry 3 }
+
+       orionIfLinkAvgBWUtilization OBJECT-TYPE
+       SYNTAX       INTEGER 
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION
+           "An estimate of the interface's average bandwidth Utilization." 
+       DEFVAL { 0 }
+       ::= { orionIfLinkTrafficEntry 4 }
+        
+       orionIfLinkPeakBWUtilization OBJECT-TYPE
+       SYNTAX       INTEGER 
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION
+           "An estimate of the interface's current peak bandwidth Utilization." 
+       DEFVAL { 0 }
+       ::= { orionIfLinkTrafficEntry 5 }
+        
+-- units of LinkQosStatistics
+
+        orionLinkQosCtlTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionLinkQosCtlEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The results of these operations are stored in the orionLinkQosResultsTable"
+        ::= { orionIfLinkQosStatistics 1 }
+
+        orionLinkQosCtlEntry OBJECT-TYPE
+        SYNTAX      OrionLinkQosCtlEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "Defines an entry in the orionLinkQosCtlTable.  The first index
+           element, orionLinkQosCtlOwnerIndex, is of type SnmpAdminString,
+           a textual convention that allows for use of the SNMPv3
+           View-Based Access Control Model (RFC 3415, VACM)
+           and that allows a management application to identify its
+           entries.  The second index, orionLinkQosCtlTestName (also an
+           SnmpAdminString), enables the same management
+           application to have multiple outstanding requests."
+        INDEX {
+                 orionLinkQosCtlOwnerIndex,
+                 orionLinkQosCtlTestName
+              }
+        ::= { orionLinkQosCtlTable 1 }
+
+        OrionLinkQosCtlEntry ::=
+        SEQUENCE {
+            orionLinkQosCtlOwnerIndex             SnmpAdminString,
+            orionLinkQosCtlTestName               SnmpAdminString,
+            orionLinkQosCtlTargetAddressType      InetAddressType,
+            orionLinkQosCtlTargetAddress          InetAddress, 
+            orionLinkQosCtlAdminStatus            INTEGER,
+            orionLinkQosCtlRowStatus              RowStatus
+        }
+
+        orionLinkQosCtlOwnerIndex OBJECT-TYPE
+        SYNTAX      SnmpAdminString (SIZE(0..32))
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+           "To facilitate the provisioning of access control by a
+          security administrator using the View-Based Access
+          Control Model (RFC 2575, VACM) for tables in which
+          multiple users may need to create or
+          modify entries independently, the initial index is used
+          as an 'owner index'.  Such an initial index has a syntax
+          of SnmpAdminString and can thus be trivially mapped to a
+          securityName or groupName defined in VACM, in
+          accordance with a security policy."
+        ::= { orionLinkQosCtlEntry 1 }
+       
+        orionLinkQosCtlTestName OBJECT-TYPE
+        SYNTAX      SnmpAdminString (SIZE(0..32))
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The name of the ping-based test.  This is locally unique, 
+            within the scope of a orionLinkQosCtlOwnerIndex."
+        ::= { orionLinkQosCtlEntry 2 }
+
+        orionLinkQosCtlTargetAddressType OBJECT-TYPE
+        SYNTAX      InetAddressType
+        MAX-ACCESS  read-create
+        STATUS      current
+        DESCRIPTION
+            "Specifies the type of host address to be used at a remote
+            host for performing a ping-based operation."
+        DEFVAL { unknown }
+        ::= { orionLinkQosCtlEntry 3 }
+
+        orionLinkQosCtlTargetAddress OBJECT-TYPE
+        SYNTAX      InetAddress
+        MAX-ACCESS  read-create
+        STATUS      current
+        DESCRIPTION
+            "Specifies the host address to be used at a remote host for
+            performing a ping-based operation.  The host address type is
+            determined by the value of the corresponding
+            orionLinkQosCtlTargetAddressType."
+        DEFVAL { ''H }
+        ::= { orionLinkQosCtlEntry 4 }
+
+        orionLinkQosCtlAdminStatus OBJECT-TYPE
+        SYNTAX      INTEGER {
+                             enabled(1), -- test should be started
+                             disabled(2) -- test should be stopped
+                           }
+        MAX-ACCESS  read-create
+        STATUS      current
+        DESCRIPTION
+           "Reflects the desired state that a orionLinkQosCtlEntry should be
+           in:
+              enabled(1)  - Attempt to activate the test as defined by
+                            this orionLinkQosCtlEntry.
+              disabled(2) - Deactivate the test as defined by this
+                            orionLinkQosCtlEntry.
+
+           Refer to the corresponding orionLinkQosResultsOperStatus to
+           determine the operational state of the test defined by
+           this entry."
+        DEFVAL { disabled }
+        ::= { orionLinkQosCtlEntry 5 }
+
+        orionLinkQosCtlRowStatus OBJECT-TYPE
+        SYNTAX      RowStatus
+        MAX-ACCESS  read-create
+        STATUS      current
+        DESCRIPTION
+            "This variable is used to create, modify, and/or
+             delete a row in this table."
+        REFERENCE
+            "See definition of RowStatus in RFC 2579, 'Textual
+            Conventions for SMIv2.'"
+        ::= { orionLinkQosCtlEntry 6 }
+
+   -- Results Table
+        orionLinkQosResultsTable OBJECT-TYPE
+        SYNTAX      SEQUENCE OF OrionLinkQosResultsEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "The results of these operations are stored in the orionLinkQosResultsTable."
+        ::= { orionIfLinkQosStatistics 2 }
+
+        orionLinkQosResultsEntry OBJECT-TYPE
+        SYNTAX      OrionLinkQosResultsEntry
+        MAX-ACCESS  not-accessible
+        STATUS      current
+        DESCRIPTION
+            "Defines an entry in the orionLinkQosResultsTable.  The
+            orionLinkQosResultsTable has the same indexing as the
+            orionLinkQosCtlTable so that a orionLinkQosResultsEntry
+            corresponds to the orionLinkQosCtlEntry that caused it to
+            be created."
+        INDEX {
+                 orionLinkQosCtlOwnerIndex,
+                 orionLinkQosCtlTestName
+              }
+        ::= { orionLinkQosResultsTable 1 }
+
+        OrionLinkQosResultsEntry ::=
+        SEQUENCE {
+           orionLinkQosResultsOperStatus          INTEGER,
+           orionLinkQosResultsIpTargetAddressType InetAddressType,
+           orionLinkQosResultsIpTargetAddress     InetAddress,
+           orionLinkQosResultsMaxRtt              Unsigned32,
+           orionLinkQosResultsMinRtt              Unsigned32,
+           orionLinkQosResultsAverageRtt          Unsigned32,
+           orionLinkQosResultsDelayJitter         Unsigned32,
+           orionLinkQosResultsPktsLossRate        Unsigned32,
+           orionLinkQosResultsNetworkAF           Unsigned32
+        }
+
+        orionLinkQosResultsOperStatus OBJECT-TYPE
+        SYNTAX      INTEGER {
+                             enabled(1),   -- test is in progress
+                             disabled(2),  -- test has stopped
+                             completed(3)  -- test is completed
+                           }
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "Reflects the operational state of a orionLinkQosCtlEntry:
+              enabled(1)    - Test is active.
+              disabled(2)   - Test has stopped.
+              completed(3)  - Test is completed."
+        ::= { orionLinkQosResultsEntry 1 }
+
+        orionLinkQosResultsIpTargetAddressType OBJECT-TYPE
+        SYNTAX      InetAddressType
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "This object indicates the type of address stored in the 
+            corresponding orionLinkQosResultsIpTargetAddress object."
+        DEFVAL { unknown }
+        ::= { orionLinkQosResultsEntry 2 }
+
+        orionLinkQosResultsIpTargetAddress OBJECT-TYPE
+        SYNTAX      InetAddress
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "This object reports the IP address associated with a 
+            orionLinkQosCtlTargetAddress value when the destination
+            address is specified as a DNS name.  The value of this 
+            object should be a zero-length octet string when a DNS 
+            name is not specified or when a specified DNS name fails
+            to resolve.
+
+            The address type (InetAddressType) that relates to
+            this object is specified by the corresponding value
+            of orionLinkQosResultsIpTargetAddressType."
+        DEFVAL { ''H }
+        ::= { orionLinkQosResultsEntry 3 }
+
+        orionLinkQosResultsMaxRtt OBJECT-TYPE
+        SYNTAX      Unsigned32
+        UNITS       "milliseconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The maximum packet round-trip-time (RTT) that received. A value
+            of 0 for this object implies that no RTT has been received."
+        ::= { orionLinkQosResultsEntry 4 }
+
+        orionLinkQosResultsMinRtt OBJECT-TYPE
+        SYNTAX      Unsigned32
+        UNITS       "milliseconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The minimum packet round-trip-time (RTT) that received. A value
+            of 0 for this object implies that no RTT has been received."
+        ::= { orionLinkQosResultsEntry 5 }
+
+        orionLinkQosResultsAverageRtt OBJECT-TYPE
+        SYNTAX      Unsigned32
+        UNITS       "milliseconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The current average packet round-trip-time (RTT)."
+        ::= { orionLinkQosResultsEntry 6 }
+
+        orionLinkQosResultsDelayJitter OBJECT-TYPE
+        SYNTAX      Unsigned32
+        UNITS       "milliseconds"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "This object contains the sum of the squares for all ping
+            responses received.  Its purpose is to enable standard
+            deviation calculation. The estimate value of the delay jitter."
+        ::= { orionLinkQosResultsEntry 7 } 
+       
+        orionLinkQosResultsPktsLossRate OBJECT-TYPE
+        SYNTAX      Unsigned32     
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "The packets loss rate of the link."
+        ::= { orionLinkQosResultsEntry 8 }
+
+        orionLinkQosResultsNetworkAF  OBJECT-TYPE
+        SYNTAX       Unsigned32 
+        MAX-ACCESS   read-only
+        STATUS       current
+        DESCRIPTION
+            "The network availability factor." 
+        ::= { orionLinkQosResultsEntry 9 }
+        
+-- units of DeviceTrafficStatistics
+       orionIfDeviceTrafficTable OBJECT-TYPE
+       SYNTAX      SEQUENCE OF OrionIfDeviceTrafficEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+           "A table of device traffic statistics."
+       ::= { orionIfDeviceTrafficStatistics 1 }
+
+       orionIfDeviceTrafficEntry OBJECT-TYPE
+       SYNTAX      OrionIfDeviceTrafficEntry
+       MAX-ACCESS  not-accessible
+       STATUS      current
+       DESCRIPTION
+           "Device traffic statistics entry"
+       INDEX { orionIfDeviceTrafficIndex }
+       ::= { orionIfDeviceTrafficTable 1 }
+
+       OrionIfDeviceTrafficEntry ::=
+       SEQUENCE {
+           orionIfDeviceTrafficIndex       Unsigned32,
+           orionIfFC                       INTEGER,
+           orionIfFCTransRate              Counter32,
+           orionIfFCTransPktsNum           Counter64,
+           orionIfFCDiscardRate            Counter32,
+           orionIfFCDiscardPktsNum         Counter64,
+           orionIfFCPktsLossRate           INTEGER,
+           orionIfFCBandwidthRate          Counter32,
+           orionIfFCBandwidthPercentage    INTEGER,
+           orionIfDeviceFCGathers          INTEGER,
+           orionIfFullMeshFCGathers        INTEGER,
+           orionIfClassBasedGathers        INTEGER,
+           orionIfNodeBasedGathers         INTEGER,
+           orionIfNodeClassBasedGathers    INTEGER,
+           orionIfNodeFCBasedGathers       INTEGER,
+           orionIfNodeDeviceFCBasedGathers INTEGER
+       }
+       
+       orionIfDeviceTrafficIndex OBJECT-TYPE
+       SYNTAX        Unsigned32 
+       MAX-ACCESS    read-only
+       STATUS        current
+       DESCRIPTION
+           "The device traffic interface index."
+       ::= { orionIfDeviceTrafficEntry 1 }
+
+       orionIfFC OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   
+           "The FC type. 
+            2--BASE_X_10
+            4--BASE_X_100
+            6--BASE_X_1000
+            8--BASE_X_10000
+            9--BASE_ERROR"
+       ::= { orionIfDeviceTrafficEntry 2 }
+        
+       orionIfFCTransRate OBJECT-TYPE
+       SYNTAX       Counter32
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The transmission rate of the FC."
+       ::= { orionIfDeviceTrafficEntry 3 }
+        
+       orionIfFCTransPktsNum OBJECT-TYPE
+       SYNTAX       Counter64
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The transmission packets number of the FC."
+       ::= { orionIfDeviceTrafficEntry 4 } 
+        
+       orionIfFCDiscardRate OBJECT-TYPE
+       SYNTAX       Counter32
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The discard rate of the FC."
+       ::= { orionIfDeviceTrafficEntry 5 }
+        
+       orionIfFCDiscardPktsNum OBJECT-TYPE
+       SYNTAX       Counter64
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The discard packets number of the FC."
+       ::= { orionIfDeviceTrafficEntry 6 }
+        
+       orionIfFCPktsLossRate OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The packets loss rate of the FC."
+       ::= { orionIfDeviceTrafficEntry 7 } 
+        
+       orionIfFCBandwidthRate OBJECT-TYPE
+       SYNTAX       Counter32
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The bandwidth rate of the FC."
+       ::= { orionIfDeviceTrafficEntry 8 }
+        
+       orionIfFCBandwidthPercentage OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "The bandwidth percentage of the FC."
+       ::= { orionIfDeviceTrafficEntry 9 }        
+        
+       orionIfDeviceFCGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Gathers of the device FC."
+       ::= { orionIfDeviceTrafficEntry 10 }
+        
+       orionIfFullMeshFCGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Gathers of the whole network FC."
+       ::= { orionIfDeviceTrafficEntry 11 }
+        
+       orionIfClassBasedGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Class-based Gathers."
+       ::= { orionIfDeviceTrafficEntry 12 } 
+        
+       orionIfNodeBasedGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Node-based Gathers."
+       ::= { orionIfDeviceTrafficEntry 13 }
+        
+       orionIfNodeClassBasedGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Node&class-based Gathers."
+       ::= { orionIfDeviceTrafficEntry 14 }
+        
+       orionIfNodeFCBasedGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Node&FC-based Gathers."
+       ::= { orionIfDeviceTrafficEntry 15 }
+        
+       orionIfNodeDeviceFCBasedGathers OBJECT-TYPE
+       SYNTAX       INTEGER
+       MAX-ACCESS   read-only
+       STATUS       current
+       DESCRIPTION   "Node&device&FC-based Gathers."
+       ::= { orionIfDeviceTrafficEntry 16 }
+
+
+-- Notification
+orionInterfaceTraps      OBJECT IDENTIFIER ::= { orionInterfaceMIB 2 }
+                                 
+lineDetectStatus OBJECT-TYPE
+        SYNTAX INTEGER{
+            ok(1),       --line has restored to normal state 
+            open(2),     --a break in the line 
+            short(3)     --short circuit in the line             
+        }
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The type of storm of interface"
+        ::= { orionInterfaceTraps 1 }
+        
+lineDetectPosition OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "Location where the break or short circuit in the line happens
+           (Distance from the switch port, in metre.)" 
+        ::= { orionInterfaceTraps 2 }        
+        
+lineQualityDetect NOTIFICATION-TYPE
+    OBJECTS {ifIndex, lineDetectStatus,lineDetectPosition}
+    STATUS  current
+    DESCRIPTION
+            "The notification of discovering a break or short circuit in the line,
+             or restoring the line to the normal state." 
+    ::= { orionInterfaceTraps 3 }        
+                                     
+orionInterfaceMIBConformance OBJECT IDENTIFIER ::= { orionInterfaceMIB 3 }
+orionInterfaceMIBCompliances OBJECT IDENTIFIER ::= { orionInterfaceMIBConformance 1 }
+orionInterfaceMIBGroups      OBJECT IDENTIFIER ::= { orionInterfaceMIBConformance 2 }
+
+
+-- compliance statements
+
+orionInterfaceMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Interface MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionInterfaceMIBGroup
+                 }
+
+    GROUP orionPortTypeChooseMibGroup
+    DESCRIPTION  
+                     "This group is mandatory when system supports optional port type."  
+
+                GROUP orionIfMTUMibGroup
+    DESCRIPTION  
+                     "This group is mandatory when system supports MTU setting."  
+
+        GROUP orionIfLineDetectGroup
+    DESCRIPTION  
+                     "This group is mandatory when system supports line quality detection."                  
+                     
+        GROUP orionIfAvailableBWMibGroup
+        DESCRIPTION  
+                     "This group is mandatory when system supports available bandwidth getting."                   
+        ::= { orionInterfaceMIBCompliances 1 }
+                
+-- units of conformance
+
+orionInterfaceMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionIfIndex,
+            orionIfPortType,
+            orionIfFlowControlAdminStatus,
+            orionIfFlowControlOperStatus,
+            orionIfAdminSpeed,
+            orionIfAdminDuplex,
+            orionIfOperSpeed,
+            orionIfOperDuplex,
+            orionIfManageStatus,
+            orionIfIpBroadcast,
+            orionIfLayer,
+            orionIfMode,
+            orionIfCounterClear,
+            orionIfEntryStatus,
+            orionIfMediumType,
+            orionIfDownCounter,
+            orionIfInOctets,
+            orionIfOutOctets,
+            orionIfBcastInhibit,
+            orionIfNegotiation,
+            orionIfPhysAddress,
+            orionIfAdminSpeedRW,
+            orionIfAdminDuplexRW,
+            orionIfModeRW,
+            orionIfSpeed,
+            orionifAdminStatus,
+            orionifOperStatus,
+            orionIfInNUcastPkts,
+            orionIfOutNUcastPkts,
+            orionIfUpDownTimes,
+            orionifAdminStatusw,
+            orionifOperStatusw, 
+            orionifSpeedw,    
+            orionifMacAddress, 
+            orionifLastChange,
+            orionIfInPkts,
+            orionIfDiscard,
+            orionIfBandwidthUsage,
+            orionIfInBitsRate,
+            orionIfInPktRate,
+            orionIfOutBitsRate,
+            orionIfOutPktRate,
+            orionIfIpIfIndex,
+            orionIfIpId,
+            orionIfIp,
+            orionIfIpMask,
+            orionIfIpEntryStatus,
+            orionIfStatusIndex,
+            orionIfStatusLoopBackExamine,
+            orionIfErrorStatus,
+            orionGlobalIfDisableRecovery,
+            orionIfSVICreatVlanNum,
+            orionIfHandleSVI,
+            orionIfEncapsulationIndex,
+            orionIfEncapsulationVlan,
+            orionApPhyAddress,
+            orionApIfNumber,
+            orionApIfPhyIntNum,
+            orionApPhysAddress,
+            orionApIfIndex,
+            orionApIfDescr,
+            orionApIfType,
+            orionApIfMtu,
+            orionApIfSpeed,
+            orionApIfPhysAddress,
+            orionApIfAdminStatus,
+            orionApIfOperStatus,
+            orionApIfLastChange,
+            orionApIfInOctets,
+            orionApIfInUcastPkts,
+            orionApIfInNUcastPkts,
+            orionApIfInDiscards,
+            orionApIfInErrors,
+            orionApIfInUnknownProtos,
+            orionApIfOutOctets,
+            orionApIfOutUcastPkts,
+            orionApIfOutNUcastPkts,
+            orionApIfOutDiscards,
+            orionApIfOutErrors,
+            orionApIfOutQLen,
+            orionApIfLinkUPTimes,
+            orionApIfInDataOctets,
+            orionApIfOutDataOctets,
+            orionApIfMgmtUploadOctets,
+            orionApIfMgmtDownloadOctets,
+            orionApIfSpeedw,
+            orionApIfMtuw,
+            orionApIfPhysAddressw,     
+            orionApIfInUcastPktsw,
+   	    orionApIfInNUcastPktsw,
+   	    orionApIfOutUcastPktsw,
+            orionApIfOutNUcastPktsw,
+            orionApIfLinkUPTimesw,
+            orionApIfInPkts,
+            orionIfLinkIndex,
+            orionIfUplinkInOctets,
+            orionIfUplinkInUcastPkts,
+            orionIfUplinkInNUcastPkts,
+            orionIfUplinkInDiscards,
+            orionIfUplinkInErrors,
+            orionIfUplinkOutOctets,
+            orionIfUplinkOutUcastPkts,
+            orionIfUplinkOutNUcastPkts,
+            orionIfUplinkOutDiscards,
+            orionIfUplinkOutErrors,
+            orionIfDownlinkInOctets,
+            orionIfDownlinkInUcastPkts,
+            orionIfDownlinkInNUcastPkts,
+            orionIfDownlinkInDiscards,
+            orionIfDownlinkInErrors,
+            orionIfDownlinkOutOctets,
+            orionIfDownlinkOutUcastPkts,
+            orionIfDownlinkOutNUcastPkts,
+            orionIfDownlinkOutDiscards,
+            orionIfDownlinkOutErrors,
+            orionIfUplinkInBcastPkts,
+            orionIfUplinkOutBcastPkts,
+            orionIfDownlinkInBcastPkts,
+            orionIfDownlinkOutBcastPkts
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing interface basic configure ."
+        ::= { orionInterfaceMIBGroups 1 }         
+                
+orionPortTypeChooseMibGroup OBJECT-GROUP
+        OBJECTS {
+            orionPortTypeChooseIndex,
+            orionPortTypeChooseType
+        }
+        STATUS  current
+        DESCRIPTION
+                "Information collection of choosing port type." 
+        ::= { orionInterfaceMIBGroups 2 }         
+                
+
+orionIfMTUMibGroup OBJECT-GROUP
+        OBJECTS {
+            orionIfMTUIndex,
+            orionIfMTU
+        }
+        STATUS  current
+        DESCRIPTION
+                "Interface MTU information collection." 
+        ::= { orionInterfaceMIBGroups 3 }         
+                
+orionIfLineDetectGroup OBJECT-GROUP
+        OBJECTS {
+            orionIfLineDetect
+        }
+        STATUS  current
+        DESCRIPTION
+                "Information collection of line quality detection." 
+        ::= { orionInterfaceMIBGroups 4 }           
+                
+orionIfAvailableBWMibGroup OBJECT-GROUP
+        OBJECTS {
+            orionIfAvailableBWIfIndex,
+            orionIfAvailableBWIfBW
+        }
+        STATUS  current
+        DESCRIPTION
+                "Interface available bandwidth information collection." 
+        ::= { orionInterfaceMIBGroups 5 }     
+
+END

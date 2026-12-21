@@ -1,0 +1,495 @@
+-- *****************************************************************
+-- ORION-WLAN-WLOG-MIB.mib:  Orion WLAN WLOG MIB file
+--
+-- October 2012, jiangweifeng
+-- 
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- *****************************************************************
+
+
+ORION-WLAN-WLOG-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY, 
+    OBJECT-TYPE,
+    Integer32,
+    IpAddress
+        FROM SNMPv2-SMI
+    MacAddress,
+    DisplayString
+        FROM SNMPv2-TC
+    InetAddress,
+    InetAddressType
+        FROM INET-ADDRESS-MIB
+    orionMgmt
+        FROM ORION-SMI;
+
+orionWlanWlogMIB MODULE-IDENTITY
+    LAST-UPDATED "201210100000Z"
+    ORGANIZATION "NAG LLC."
+    CONTACT-INFO
+            " 
+            Tel: +7 (343) 379-98-38 
+                
+            E-mail: support@nag.ru"
+    DESCRIPTION
+            "This module defines wlan wlog mibs."
+    REVISION  "201210100000Z"
+    DESCRIPTION
+            "Initial version of this mib."
+    ::= { orionMgmt 118 }
+
+-- ******** define the notify nodes ***************
+orionWlanWlogNotificationsMIBObjects OBJECT IDENTIFIER      ::= { orionWlanWlogMIB 1 }
+orionWlanWlogNtfObjects       OBJECT IDENTIFIER ::= { orionWlanWlogNotificationsMIBObjects 1 }
+orionWlanWlogNotifications     OBJECT IDENTIFIER ::= { orionWlanWlogNotificationsMIBObjects 2 }
+
+-- ****************************************
+--
+--               Notifications Objects
+--
+-- ****************************************
+orionWlogNotifyApName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the name of a WTP."
+    ::= { orionWlanWlogNtfObjects 1 }
+
+orionWlogNotifyApMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a WTP."
+    ::= { orionWlanWlogNtfObjects 2 }
+
+orionWlogNotifyApIp OBJECT-TYPE
+    SYNTAX      InetAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Ip address of a WTP."
+    ::= { orionWlanWlogNtfObjects 3 }
+
+orionWlogNotifyApCwDownId OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the identification for a WTP's capwap down incident."
+    ::= { orionWlanWlogNtfObjects 4 }
+
+orionWlogNotifyApCwDownReason OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the reason for a WTP's capwap down."
+    ::= { orionWlanWlogNtfObjects 5 }
+
+-- **** define AP ethernet interface statistics table ****
+orionWlogNotifyApIntfStatTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionWlogNotifyApIntfStatEntry
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the ethernet interface statistics table of a WTP."
+    ::= { orionWlanWlogNtfObjects 6 }
+
+orionWlogNotifyApIntfStatEntry OBJECT-TYPE
+    SYNTAX      OrionWlogNotifyApIntfStatEntry
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the WTP ethernet interface statistics table Entry."
+    INDEX   { orionWlogNotifyApIntfName}
+    ::= { orionWlogNotifyApIntfStatTable 1 }
+
+OrionWlogNotifyApIntfStatEntry ::=
+    SEQUENCE {
+        orionWlogNotifyApIntfName                    DisplayString,
+        orionWlogNotifyApIntfInputRate               INTEGER,
+        orionWlogNotifyApIntfOutputRate              INTEGER,
+        orionWlogNotifyApIntfUnicastInputPkts        INTEGER,
+        orionWlogNotifyApIntfUnicastOutputPkts       INTEGER,
+        orionWlogNotifyApIntfMulticastInputPkts      INTEGER,
+        orionWlogNotifyApIntfMulticastOutputPkts     INTEGER,
+        orionWlogNotifyApIntfBroadcastInputPkts      INTEGER,
+        orionWlogNotifyApIntfBroadcastOutputPkts     INTEGER,
+        orionWlogNotifyApIntfErrorInputPkts          INTEGER,
+        orionWlogNotifyApIntfErrorOutputPkts         INTEGER
+     }
+
+orionWlogNotifyApIntfName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the name of a interface of a WTP."
+    ::= { orionWlogNotifyApIntfStatEntry 1 }
+
+orionWlogNotifyApIntfInputRate OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's input rate(Kbps) in 5 mins."
+    ::= { orionWlogNotifyApIntfStatEntry 2 }
+
+orionWlogNotifyApIntfOutputRate OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's output rate(Kbps) in 5 mins."
+    ::= { orionWlogNotifyApIntfStatEntry 3 }
+
+orionWlogNotifyApIntfUnicastInputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's unicast input packets."
+    ::= { orionWlogNotifyApIntfStatEntry 4 }
+
+orionWlogNotifyApIntfUnicastOutputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's unicast output packets."
+    ::= { orionWlogNotifyApIntfStatEntry 5 }
+
+orionWlogNotifyApIntfMulticastInputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's multicast input packets."
+    ::= { orionWlogNotifyApIntfStatEntry 6 }
+
+orionWlogNotifyApIntfMulticastOutputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's multicast output packets."
+    ::= { orionWlogNotifyApIntfStatEntry 7 }
+
+orionWlogNotifyApIntfBroadcastInputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's broadcast input packets."
+    ::= { orionWlogNotifyApIntfStatEntry 8 }
+
+orionWlogNotifyApIntfBroadcastOutputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's broadcast output packets."
+    ::= { orionWlogNotifyApIntfStatEntry 9 }
+
+orionWlogNotifyApIntfErrorInputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's error input packets."
+    ::= { orionWlogNotifyApIntfStatEntry 10 }
+
+orionWlogNotifyApIntfErrorOutputPkts OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's ethernet interface's error output packets."
+    ::= { orionWlogNotifyApIntfStatEntry 11 }
+
+-- **** define AP's radio statistics table ****
+orionWlogNotifyApRadioStatTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF OrionWlogNotifyApRadioStatEntry
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the radio statistics table of a WTP."
+    ::= { orionWlanWlogNtfObjects 7 }
+
+orionWlogNotifyApRadioStatEntry OBJECT-TYPE
+    SYNTAX      OrionWlogNotifyApRadioStatEntry
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the WTP radio statistics table Entry."
+    INDEX   { orionWlogNotifyApRadioId}
+    ::= { orionWlogNotifyApRadioStatTable 1 }
+
+OrionWlogNotifyApRadioStatEntry ::=
+    SEQUENCE {
+        orionWlogNotifyApRadioId             INTEGER,
+        orionWlogNotifyApRadioWorkChnl       INTEGER,
+        orionWlogNotifyApRadioPower          INTEGER,
+        orionWlogNotifyApRadioRssi           INTEGER,
+        orionWlogNotifyApRadioErrFrame       INTEGER,
+        orionWlogNotifyApRadioRetrsmit       INTEGER,
+        orionWlogNotifyApRadioTotalStaNum    INTEGER,
+        orionWlogNotifyApRadioWebStaNum      INTEGER,
+        orionWlogNotifyApRadioD1xStaNum      INTEGER
+     }
+
+orionWlogNotifyApRadioId OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio id."
+    ::= { orionWlogNotifyApRadioStatEntry 1 }
+
+orionWlogNotifyApRadioWorkChnl OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio work channel."
+    ::= { orionWlogNotifyApRadioStatEntry 2 }
+
+orionWlogNotifyApRadioPower OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio work power."
+    ::= { orionWlogNotifyApRadioStatEntry 3 }
+
+orionWlogNotifyApRadioRssi OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio 's RSSI(received signal strength indicator)."
+    ::= { orionWlogNotifyApRadioStatEntry 4 }
+
+orionWlogNotifyApRadioErrFrame OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio's total error frame number."
+    ::= { orionWlogNotifyApRadioStatEntry 5 }
+
+orionWlogNotifyApRadioRetrsmit OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio's total Retransmitted frame number."
+    ::= { orionWlogNotifyApRadioStatEntry 6 }
+
+orionWlogNotifyApRadioTotalStaNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio's total online sta number."
+    ::= { orionWlogNotifyApRadioStatEntry 7 }
+
+orionWlogNotifyApRadioWebStaNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio's web authenticated sta number."
+    ::= { orionWlogNotifyApRadioStatEntry 8 }
+
+orionWlogNotifyApRadioD1xStaNum OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "AP's radio's dot1x authenticated sta number."
+    ::= { orionWlogNotifyApRadioStatEntry 9 }
+
+-- **** define STA Operation notification objects ****
+orionWlogNotifyStaMac OBJECT-TYPE
+    SYNTAX      MacAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the unique identifier of a STA."
+    ::= { orionWlanWlogNtfObjects 8 }
+
+orionWlogNotifyStaIp OBJECT-TYPE
+    SYNTAX      IpAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents Ipv4 address of a STA."
+    ::= { orionWlanWlogNtfObjects 9 }
+
+orionWlogNotifyStaIpv6 OBJECT-TYPE
+    SYNTAX      InetAddress
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents Ipv6 address of a STA."
+    ::= { orionWlanWlogNtfObjects 10 }
+
+orionWlogNotifySsid OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the Wlan Ssid."
+    ::= { orionWlanWlogNtfObjects 11 }
+
+orionWlogNotifyStaRssi OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents STA's RSSI(received signal strength indicator)."
+    ::= { orionWlanWlogNtfObjects 12 }
+
+orionWlogNotifyStaLinkrate OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents STA's link rate(Kbps)."
+    ::= { orionWlanWlogNtfObjects 13 }
+
+orionWlogNotifyStaOperType OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the STA's normal operation, 
+        1-associate,
+        2-disassociate,
+        3-roam in,
+        4-roam out,
+        5-ip update,
+        6-ipv6 update."
+    ::= { orionWlanWlogNtfObjects 14 }
+
+orionWlogNotifyStaAbnormalOperType OBJECT-TYPE
+    SYNTAX      INTEGER
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the STA's abnormal operation, 
+        1-associate fail,
+        2-offline,
+        3-roam fail,
+        4-dot1x authenticate fail,
+        5-web authenticate fail."
+    ::= { orionWlanWlogNtfObjects 15 }
+
+orionWlogNotifyStaOperReason OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "Represents the reason of STA's abnormal operation"
+    ::= { orionWlanWlogNtfObjects 16 }
+
+-- ****************************************
+--
+--               Notify nodes
+--
+-- ****************************************
+orionNotifyApCapwapDownReason NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionWlogNotifyApName,
+                  orionWlogNotifyApMac,
+                  orionWlogNotifyApIp,
+                  orionWlogNotifyApCwDownId,
+                  orionWlogNotifyApCwDownReason
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an AP's capwap down."
+    ::= { orionWlanWlogNotifications 1 }
+
+orionNotifyApCapwapDownIntf NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionWlogNotifyApName,
+                  orionWlogNotifyApMac,
+                  orionWlogNotifyApIp,
+                  orionWlogNotifyApCwDownId,
+                  orionWlogNotifyApIntfName,
+                  orionWlogNotifyApIntfInputRate,
+                  orionWlogNotifyApIntfOutputRate,
+                  orionWlogNotifyApIntfUnicastInputPkts,
+                  orionWlogNotifyApIntfUnicastOutputPkts,
+                  orionWlogNotifyApIntfMulticastInputPkts,
+                  orionWlogNotifyApIntfMulticastOutputPkts,
+                  orionWlogNotifyApIntfBroadcastInputPkts,
+                  orionWlogNotifyApIntfBroadcastOutputPkts,
+                  orionWlogNotifyApIntfErrorInputPkts,
+                  orionWlogNotifyApIntfErrorOutputPkts
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an AP's capwap down."
+    ::= { orionWlanWlogNotifications 2 }
+
+orionNotifyApCapwapDownRadio NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionWlogNotifyApName,
+                  orionWlogNotifyApMac,
+                  orionWlogNotifyApIp,
+                  orionWlogNotifyApCwDownId,
+                  orionWlogNotifyApRadioId,
+                  orionWlogNotifyApRadioWorkChnl,
+                  orionWlogNotifyApRadioPower,
+                  orionWlogNotifyApRadioRssi,
+                  orionWlogNotifyApRadioErrFrame,
+                  orionWlogNotifyApRadioRetrsmit,
+                  orionWlogNotifyApRadioTotalStaNum,
+                  orionWlogNotifyApRadioWebStaNum,
+                  orionWlogNotifyApRadioD1xStaNum
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an AP's capwap down."
+    ::= { orionWlanWlogNotifications 3 }
+
+orionNotifyStaOper NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionWlogNotifyStaMac,
+                  orionWlogNotifyStaIp,
+                  orionWlogNotifyStaIpv6,
+                  orionWlogNotifyStaRssi,
+                  orionWlogNotifyStaLinkrate,
+                  orionWlogNotifyApName,
+                  orionWlogNotifySsid,
+                  orionWlogNotifyStaOperType
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an STA 
+        associate/disassociate or roam in/out or ip address update."
+    ::= { orionWlanWlogNotifications 4 }
+
+orionNotifyStaAbnormalOper NOTIFICATION-TYPE
+    OBJECTS     {
+                  orionWlogNotifyStaMac,
+                  orionWlogNotifyStaIp,
+                  orionWlogNotifyStaIpv6,
+                  orionWlogNotifyStaAbnormalOperType,
+                  orionWlogNotifyStaOperReason
+                }
+    STATUS      current
+    DESCRIPTION
+        "This notification is sent by the AC when an STA 
+        associate fail or abnormal offline or roam fail 
+        or dot1x/web authenticate failed."
+    ::= { orionWlanWlogNotifications 5 }
+
+END
