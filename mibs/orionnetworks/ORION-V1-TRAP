@@ -20,7 +20,7 @@ IMPORTS
         FROM ORION-TRAFFIC-CTRL-MIB
     orionSystemHwPower,
     orionSystemHwFan                
-	FROM ORION-SYSTEM-MIB
+    FROM ORION-SYSTEM-MIB
     orionIgmpInterfaceIfIndex,
     orionIgmpInterfaceVersion,
     orionIgmpInterfaceHostVersion

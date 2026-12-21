@@ -9,7 +9,7 @@
 -- *****************************************************************
 --
 
-ORION-MIB-MIB DEFINITIONS ::= BEGIN
+ORION-VSD-MIB DEFINITIONS ::= BEGIN
 
 IMPORTS
         MODULE-IDENTITY,

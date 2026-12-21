@@ -9,7 +9,7 @@
 -- *****************************************************************
 --
 
-ORION-VM-MIB DEFINITIONS ::= BEGIN
+ORION-VMSUP-MIB DEFINITIONS ::= BEGIN
 
 IMPORTS
         MODULE-IDENTITY,
@@ -55,9 +55,9 @@ orionVMMIB MODULE-IDENTITY
 
 orionVMMIBObjects OBJECT IDENTIFIER ::= { orionVMMIB 1 }
 
--- -----------------------------------------------------------------------
+-- 
 -- Scalar of configuring VM support.
--- -----------------------------------------------------------------------
+-- 
 orionVMFuncVMSupport OBJECT-TYPE
         SYNTAX ConfigStatus
         MAX-ACCESS read-write
@@ -122,9 +122,9 @@ orionVMBurstMax OBJECT-TYPE
                 Burst Size: The maximum number of byte to allow in a burst."
         ::= { orionVMMIBObjects 15 }
         
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM information.
--- -----------------------------------------------------------------------
+-- 
 orionVMInfoTable OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMInfoEntry
         MAX-ACCESS not-accessible
@@ -176,9 +176,9 @@ orionVMInfoRowStatus OBJECT-TYPE
                 Set this object to ROW_ACTIVE, add VM to VM Group."
         ::= { orionVMInfoEntry 3 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM Group.
--- -----------------------------------------------------------------------
+-- 
 orionVMGroupInfoTable  OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMGroupInfoEntry
         MAX-ACCESS not-accessible
@@ -245,9 +245,9 @@ orionVMGroupInfoRowStatus OBJECT-TYPE
                 associate with this profile"
         ::= { orionVMGroupInfoEntry 4 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM Profile.
--- -----------------------------------------------------------------------
+-- 
 orionVMProfileTable OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMProfileEntry
         MAX-ACCESS not-accessible
@@ -393,9 +393,9 @@ orionVMProfileQosRxPolicyMap OBJECT-TYPE
                "Police map name of ServerPort ingress match about VM."
         ::= { orionVMProfileEntry  11 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM location.
--- -----------------------------------------------------------------------
+-- 
 orionVMLocInfoTable OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMLocInfoEntry
         MAX-ACCESS not-accessible
@@ -456,9 +456,9 @@ orionVMLocInfoRowStatus OBJECT-TYPE
                  Set this object to ROW_ACTIVE, add the location of VM."
         ::= { orionVMLocInfoEntry 4 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM support ServerPort and ReflectPort.
--- -----------------------------------------------------------------------
+-- 
 orionVMPortInfoTable  OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMPortInfoEntry
         MAX-ACCESS not-accessible
@@ -511,9 +511,9 @@ orionVMPortInfoReflectStatus OBJECT-TYPE
                 set its value to valid(1) and this port reflectrelay function enable."
         ::= { orionVMPortInfoEntry 3 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for VM support SNMP trap interface configuration.
--- -----------------------------------------------------------------------
+-- 
 orionVMPortTrapCfgTable  OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMPortTrapCfgEntry
         MAX-ACCESS not-accessible
@@ -555,9 +555,9 @@ orionVMPortTrapCfgNotifyStatus OBJECT-TYPE
             set its value to valid(1) and VM notification will be enabled on this port."
         ::= { orionVMPortTrapCfgEntry 2 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for VM support trap information.
--- -----------------------------------------------------------------------
+-- 
 orionVMInfoChgTable OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMInfoChgEntry
         MAX-ACCESS not-accessible
@@ -626,9 +626,9 @@ orionVMInfoChgDate OBJECT-TYPE
                 "The date and time when this VM is discovered or deleted."
         ::= { orionVMInfoChgEntry 5 }
 
--- -----------------------------------------------------------------------
+-- 
 -- A table for configuring VM OUI.
--- -----------------------------------------------------------------------
+-- 
 orionVMOuiInfoTable OBJECT-TYPE
         SYNTAX SEQUENCE OF OrionVMOuiInfoEntry
         MAX-ACCESS not-accessible
@@ -671,9 +671,9 @@ orionVMOuiInfoRowStatus OBJECT-TYPE
                  Set this object to ROW_DESTORY, delete the VM OUI.
                  Set this object to ROW_ACTIVE, add the VM OUI"
         ::= { orionVMOuiInfoEntry 2 }
--- -----------------------------------------------------------------------
+-- 
 -- Notification of VM support.
--- -----------------------------------------------------------------------
+-- 
 orionVMMIBTraps OBJECT IDENTIFIER ::= { orionVMMIB 2 }
 
 orionVMsupMIBTrap NOTIFICATION-TYPE

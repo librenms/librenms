@@ -10,7 +10,7 @@
 -- *****************************************************************
 --
 
-ORION-PRODUCT DEFINITIONS ::= BEGIN
+ORION-PRODUCT-MIB DEFINITIONS ::= BEGIN
 
 IMPORTS
 		MODULE-IDENTITY,

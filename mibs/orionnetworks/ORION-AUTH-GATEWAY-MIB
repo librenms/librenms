@@ -1416,7 +1416,7 @@ orionWebAuthMIBGroup OBJECT-GROUP
          authSDGUserSecZonePermissionList,
          authSDGUserOtherPermissionType,
          authSDGUserTerminateCause,
-         authSDGUserStatus
+         authSDGUserStatus,
          orionWebAuthDirectSiteAddress,
          orionWebAuthDirectSiteNetMask,
          orionWebAuthDirectSiteStatus,

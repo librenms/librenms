@@ -1509,7 +1509,7 @@ ORION-3G-MIB DEFINITIONS ::= BEGIN
 			::= { orion3GDeviceManagementEntry 43 }
 			
 		-- 1.3.6.1.4.1.41970.1.1.10.2.95.1.6.1.44
-		orion3GEncrypt_type OBJECT-TYPE
+		orion3GEncrypt type OBJECT-TYPE
 			SYNTAX INTEGER
 				{
 				ENCRYPT_NONE(0),
