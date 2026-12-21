@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DeviceConfigTabTest.php
  *
@@ -32,7 +34,7 @@ use Illuminate\Support\Facades\Http;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class DeviceConfigTabTest extends TestCase
+final class DeviceConfigTabTest extends TestCase
 {
     use RefreshDatabase;
 

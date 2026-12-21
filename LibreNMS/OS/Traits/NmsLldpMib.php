@@ -50,7 +50,7 @@ trait NmsLldpMib
 
         $addresses = SnmpQuery::hideMib()->walk('NMS-LLDP-MIB::lldpRemManAddr')->pluck();
 
-        return $remTable->mapTable(function (array $entry, ...$index) use ($addresses) {
+        return $remTable->mapTable(function (array $entry, ...$index) use ($addresses): Neighbor {
             $address = $addresses[implode('.', $index)] ?? null;
 
             return NeighborParser::fromLldpRemEntry(

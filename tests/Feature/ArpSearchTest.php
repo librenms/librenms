@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Device;
@@ -10,7 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class ArpSearchTest extends TestCase
+final class ArpSearchTest extends TestCase
 {
     use RefreshDatabase;
 

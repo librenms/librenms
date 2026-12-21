@@ -63,6 +63,8 @@ class GraphsPageController extends Controller
             }
         }
 
+        $splitAxisDefault = (bool) LibrenmsConfig::get('graphs.split_axis', true);
+
         return view('graphs.show', [
             'device' => $device,
             'port' => $port,
@@ -78,7 +80,7 @@ class GraphsPageController extends Controller
             'graphPage' => [
                 'interactive' => $drawInBrowser,
                 'range' => $params->ends_now ? ['last' => $params->period] : ['from' => $params->from, 'to' => $params->to],
-                'options' => GraphViewOptions::fromPreference(UserPref::getPref($request->user(), self::OPTIONS_PREFERENCE))->withAddress($request->query()),
+                'options' => GraphViewOptions::fromPreference(UserPref::getPref($request->user(), self::OPTIONS_PREFERENCE))->withAddress($request->query(), $splitAxisDefault),
                 'view' => [
                     'compare' => self::COMPARE[$request->input('previous')] ?? null,
                     'trend' => $request->boolean('trend'),
@@ -89,7 +91,7 @@ class GraphsPageController extends Controller
                 'preferencesUrl' => route('preferences.store'),
                 'rendererPreference' => self::RENDERER_PREFERENCE,
                 'optionsPreference' => self::OPTIONS_PREFERENCE,
-                'viewDefaults' => [...GraphViewOptions::addressDefaults(), 'compare' => null, 'trend' => false, 'percentile_lines' => true],
+                'viewDefaults' => [...GraphViewOptions::addressDefaults($splitAxisDefault), 'compare' => null, 'trend' => false, 'percentile_lines' => true],
                 'preferenceDefaults' => GraphViewOptions::preferenceDefaults(),
                 'lang' => ['copied' => __('graph.link_copied'), 'failed' => __('graph.link_not_copied')],
             ],
@@ -139,7 +141,7 @@ class GraphsPageController extends Controller
         }
 
         return [
-            array_map(fn ($availType) => [
+            array_map(fn ($availType): array => [
                 'value' => $this->graphUrl($request, ['type' => "{$type}_{$availType}"]),
                 'text' => $this->subtypeLabel($type, $availType),
             ], $graphSubtypes),
@@ -252,7 +254,7 @@ class GraphsPageController extends Controller
      */
     private function entityTitle(?Device $device, ?Port $port): string
     {
-        if ($port !== null) {
+        if ($port instanceof Port) {
             return $device?->display . ' :: Port ' . $port->getFullLabel();
         }
 
@@ -302,8 +304,8 @@ class GraphsPageController extends Controller
     {
         try {
             return app(GraphFactory::class)->graphFor(new GraphParameters($graphVars))->getDebugCommand();
-        } catch (\Throwable $e) {
-            Log::error('RRDTool Command Error: ' . $e->getMessage(), ['exception' => $e]);
+        } catch (\Throwable $throwable) {
+            Log::error('RRDTool Command Error: ' . $throwable->getMessage(), ['exception' => $throwable]);
 
             return null;
         }
@@ -321,6 +323,6 @@ class GraphsPageController extends Controller
             $changes
         );
 
-        return route('graphs', array_filter($params, fn ($v) => $v !== null));
+        return route('graphs', array_filter($params, fn ($v): bool => $v !== null));
     }
 }

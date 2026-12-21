@@ -61,7 +61,7 @@ class GraphAnnotationsController extends Controller
             }
         }
 
-        usort($annotations, fn (array $a, array $b) => $b['time'] <=> $a['time']);
+        usort($annotations, fn (array $a, array $b): int => $b['time'] <=> $a['time']);
 
         return response()->json(['annotations' => $annotations, 'limited' => $limited]);
     }

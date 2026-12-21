@@ -50,9 +50,8 @@ class StringHelpers
      * Convert a camel or studly case string to Title case (with spaces)
      *
      * @param  string  $string
-     * @return string
      */
-    public static function camelToTitle($string)
+    public static function camelToTitle($string): string
     {
         return ucwords(implode(' ', preg_split('/(?=[A-Z])/', $string)));
     }
@@ -61,7 +60,6 @@ class StringHelpers
      * Sometimes devices store strings as non-unicode strings and return them directly.
      * NetSnmp parses those as UTF-8, try to convert the string if it contains non-printable ascii characters.
      *
-     * @param  string|null  $string
      * @return string
      */
     public static function inferEncoding(?string $string): ?string
@@ -79,7 +77,7 @@ class StringHelpers
         $charset = config('app.charset');
 
         if (($converted = @iconv((string) $charset, 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         // Detect GB multi-byte pattern: strict GB2312 range (0xA1-0xF7, 0xA1-0xFE)
@@ -92,17 +90,17 @@ class StringHelpers
             // GB pattern detected, prioritize GB family encodings
             foreach (['GB18030', 'GBK', 'GB2312'] as $encoding) {
                 if (($converted = @iconv($encoding, 'UTF-8', $string)) !== false) {
-                    return (string) $converted;
+                    return $converted;
                 }
             }
         }
 
         if ($charset !== 'Windows-1252' && ($converted = @iconv('Windows-1252', 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         if ($charset !== 'CP850' && ($converted = @iconv('CP850', 'UTF-8', $string)) !== false) {
-            return (string) $converted;
+            return $converted;
         }
 
         \Log::debug('Failed to convert string: ' . $string);
@@ -122,7 +120,7 @@ class StringHelpers
     {
         $pre_format = str_replace(['-', '_'], ' ', $name);
         $class = str_replace(' ', '', ucwords(strtolower($pre_format)));
-        $class = preg_replace_callback('/^(\d)(.)/', function ($matches) {
+        $class = preg_replace_callback('/^(\d)(.)/', function ($matches): string {
             $numbers = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
             return $numbers[$matches[1]] . strtoupper($matches[2]);
@@ -225,7 +223,7 @@ class StringHelpers
      *
      * @return int[]
      */
-    public static function bitsToIndices(string $hex_data): array
+    public static function bitsToIndices(string $hex_data, int $offset = 0): array
     {
         $hex_data = str_replace([' ', "\n"], '', $hex_data);
 
@@ -234,10 +232,10 @@ class StringHelpers
             $hex_data = '0' . $hex_data;
         }
 
-        if (! StringHelpers::isHex($hex_data)) {
+        if (! self::isHex($hex_data)) {
             // could be malformed
             if (preg_match('/^(\d+)(,\d+)*$/', ltrim($hex_data, '0'), $matches)) {
-                return array_map(intval(...), explode(',', $matches[0]));
+                return array_map(fn (string $index): int => (int) $index + $offset, explode(',', $matches[0]));
             }
 
             return [];
@@ -250,7 +248,7 @@ class StringHelpers
             $byte = ord($value[$i]);
             for ($j = 7; $j >= 0; $j--) {
                 if ($byte & (1 << $j)) {
-                    $indices[] = 8 * $i + 8 - $j;
+                    $indices[] = 8 * $i + 8 - $j + $offset;
                 }
             }
         }

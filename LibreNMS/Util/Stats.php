@@ -45,7 +45,7 @@ class Stats
         if ($stats->isEnabled()) {
             Http::client()
                 ->asForm()
-                ->post(\App\Facades\LibrenmsConfig::get('callback_post'), [
+                ->post(LibrenmsConfig::get('callback_post'), [
                     'data' => json_encode($stats->collectData()),
                 ]);
         }
@@ -67,7 +67,7 @@ class Stats
 
         $response = Http::client()
             ->asForm()
-            ->post(\App\Facades\LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
+            ->post(LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
 
         if ($response->successful()) {
             Callback::where('name', 'uuid')->delete();
@@ -75,6 +75,9 @@ class Stats
         }
     }
 
+    /**
+     * @return array{uuid: string, data: array<string, Collection|array<int, array<string, mixed>>>, info: Collection}
+     */
     private function collectData(): array
     {
         return [
@@ -96,6 +99,9 @@ class Stats
         return $uuid;
     }
 
+    /**
+     * @return array<string, Collection|array<int, array<string, mixed>>>
+     */
     private function collectStats(): array
     {
         $version = Version::get();
@@ -165,14 +171,14 @@ class Stats
         // sanitize sysDescr
         return $device_info->map(function ($entry) {
             // remove hostnames from linux, macosx, and SunOS
-            $entry->sysDescr = preg_replace_callback('/^(Linux |Darwin |FreeBSD |SunOS )[A-Za-z0-9._\-]+ ([0-9.]{3,9})/', fn ($matches) => $matches[1] . 'hostname ' . $matches[2], (string) $entry->sysDescr);
+            $entry->sysDescr = preg_replace_callback('/^(Linux |Darwin |FreeBSD |SunOS )[A-Za-z0-9._\-]+ ([0-9.]{3,9})/', fn ($matches): string => $matches[1] . 'hostname ' . $matches[2], (string) $entry->sysDescr);
 
             // wipe serial numbers, preserve the format
             $sn_patterns = ['/[A-Z]/', '/[a-z]/', '/[0-9]/'];
             $sn_replacements = ['A', 'a', '0'];
             $entry->sysDescr = preg_replace_callback(
                 '/((s\/?n|serial num(ber)?)[:=]? ?)([a-z0-9.\-]{4,16})/i',
-                fn ($matches) => $matches[1] . preg_replace($sn_patterns, $sn_replacements, $matches[4]),
+                fn ($matches): string => $matches[1] . preg_replace($sn_patterns, $sn_replacements, $matches[4]),
                 (string) $entry->sysDescr
             );
 
@@ -192,8 +198,8 @@ class Stats
             ->select(['secrets.secret_type', 'device_polling_methods.settings->version as version'])
             ->selectRaw('COUNT(*) AS total')
             ->get()
-            ->groupBy(fn ($row) => SnmpConfig::version(SecretType::tryFrom((string) $row->secret_type), $row->version))
-            ->map(fn (Collection $rows, string $version) => (object) ['total' => (int) $rows->sum('total'), 'snmpver' => $version])
+            ->groupBy(fn ($row): string => SnmpConfig::version(SecretType::tryFrom((string) $row->secret_type), $row->version))
+            ->map(fn (Collection $rows, string $version): object => (object) ['total' => (int) $rows->sum('total'), 'snmpver' => $version])
             ->values();
     }
 
@@ -208,15 +214,15 @@ class Stats
         return DB::table('device_polling_methods')
             ->where('method_type', 'snmp')
             ->pluck('settings')
-            ->map(fn ($settings) => PortAssociationMode::getId(json_decode((string) $settings, true)['port_association_mode'] ?? $default))
+            ->map(fn ($settings): ?int => PortAssociationMode::getId(json_decode((string) $settings, true)['port_association_mode'] ?? $default))
             ->countBy()
-            ->map(fn (int $total, $mode) => (object) ['total' => $total, 'port_association_mode' => $mode])
+            ->map(fn (int $total, $mode): object => (object) ['total' => $total, 'port_association_mode' => $mode])
             ->values();
     }
 
     /**
      * @param  Builder|string  $table
-     * @param  array  $groups
+     * @param  string[]  $groups
      */
     private function selectTotal($table, array $groups = []): Collection
     {
@@ -233,8 +239,7 @@ class Stats
 
     /**
      * @param  string|int|float  $value
-     * @param  string  $name
-     * @return array[]
+     * @return array<int, array<string, mixed>>
      */
     private function selectStatic($value, string $name = 'version'): array
     {

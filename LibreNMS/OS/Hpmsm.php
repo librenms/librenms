@@ -36,9 +36,9 @@ class Hpmsm extends OS implements WirelessClientsDiscovery
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         return [
             new WirelessSensor(

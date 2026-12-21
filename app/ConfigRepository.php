@@ -64,7 +64,7 @@ class ConfigRepository
 
         // load config settings that can be cached
         $cache_ttl = config('librenms.config_cache_ttl');
-        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function () {
+        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function (): array {
             $this->config = [];
             // merge all config sources together config_definitions.json & os defs > db config > config.php
             $this->loadPreUserConfigDefaults();
@@ -95,7 +95,7 @@ class ConfigRepository
      *
      * @param  array<string, mixed>  $config  (this should be $this->config)
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(array &$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
@@ -241,20 +241,20 @@ class ConfigRepository
             $this->invalidateCache(); // config has been changed, it will need to be reloaded
 
             return true;
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             if (class_exists(Log::class)) {
-                Log::error($e);
+                Log::error($exception);
             }
             if (Debug::isEnabled()) {
-                echo $e;
+                echo $exception;
             }
 
-            if ($e instanceof QueryException && $e->getCode() !== '42S02' && ! str_contains($e->getMessage(), 'no such table')) {
+            if ($exception instanceof QueryException && $exception->getCode() !== '42S02' && ! str_contains($exception->getMessage(), 'no such table')) {
                 // re-throw, else Config service provider get stuck in a loop
                 // if there is an error (database not connected)
                 // unless it is table not found (migrations have not been run yet)
 
-                throw $e;
+                throw $exception;
             }
 
             return false;
@@ -453,6 +453,7 @@ class ConfigRepository
         $this->deprecatedVariable('poller_modules.cisco-mac-accounting', 'poller_modules.mac-accounting');
         $this->deprecatedVariable('poller_modules.ipSystemStats', 'poller_modules.ip-system-stats');
         $this->deprecatedVariable('oxidized.group', 'oxidized.maps.group');
+        $this->deprecatedVariable('webui.graph_stacked', 'graphs.split_axis', invert: true);
 
         // migrate device display
         if (! $this->has('device_display_default')) {
@@ -489,19 +490,14 @@ class ConfigRepository
     /**
      * Set default values for defaults that depend on other settings, if they are not already loaded
      *
-     * @param  string  $key
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault($key, $value, $format_values = []): void
+    private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
     }
 
@@ -518,17 +514,15 @@ class ConfigRepository
 
     /**
      * Copy data from old variables to new ones.
-     *
-     * @param  string  $old
-     * @param  string  $new
      */
-    private function deprecatedVariable($old, $new): void
+    private function deprecatedVariable(string $old, string $new, bool $invert = false): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {
                 echo "Copied deprecated config $old to $new\n";
             }
-            $this->set($new, $this->get($old));
+            $value = $this->get($old);
+            $this->set($new, $invert ? ! $value : $value);
         }
     }
 

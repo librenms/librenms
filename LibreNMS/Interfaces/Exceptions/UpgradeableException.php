@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UpgradeableException.php
  *
@@ -36,8 +38,6 @@ interface UpgradeableException
     /**
      * Try to convert the given Exception to this exception
      * It should return null if the Exception cannot be upgraded.
-     *
-     * @param  Throwable  $exception
      */
     public static function upgrade(Throwable $exception): ?static;
 

@@ -56,7 +56,7 @@ class Trap
         $this->ip = $matches[1] ?? '';
 
         // parse the oid data
-        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line) {
+        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line): array {
             [$oid, $data] = explode(' ', $line, 2);
 
             return [$oid => trim($data, '"')];
@@ -104,8 +104,6 @@ class Trap
 
     /**
      * Render the Trap for debugging purpose
-     *
-     * @param  bool  $detailed
      */
     public function toString(bool $detailed = false): string
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP-instansinformation',
     'stp_ports' => 'STP-portar',

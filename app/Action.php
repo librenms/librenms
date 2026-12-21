@@ -33,7 +33,6 @@ class Action
     /**
      * Execute an action and return the results
      *
-     * @param  string  $action
      * @param  mixed  ...$parameters
      */
     public static function execute(string $action, ...$parameters): mixed

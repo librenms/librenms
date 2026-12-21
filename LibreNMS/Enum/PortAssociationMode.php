@@ -50,8 +50,6 @@ class PortAssociationMode
 
     /**
      * Translate a named port association mode to an integer for storage
-     *
-     * @param  string  $name
      */
     public static function getId(string $name): ?int
     {
@@ -62,8 +60,6 @@ class PortAssociationMode
 
     /**
      * Get name of given port association mode id
-     *
-     * @param  int  $id
      */
     public static function getName(int $id): ?string
     {

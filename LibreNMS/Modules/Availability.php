@@ -26,7 +26,6 @@
 
 namespace LibreNMS\Modules;
 
-use App\Actions\Device\DeviceMtuTest;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use LibreNMS\Enum\PollingMethodType;
@@ -48,6 +47,8 @@ class Availability implements Module
 
     /**
      * The methods of the device that affect availability, only they are checked for it.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -82,10 +83,6 @@ class Availability implements Module
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
-        if ($os->getMethodResults()->isAvailable(PollingMethodType::Icmp)) {
-            $os->getDevice()->mtu_status = app(DeviceMtuTest::class)->execute($os->getDevice());
-        }
-
         $os->enableGraph('availability');
 
         $device = $os->getDevice();
@@ -139,7 +136,7 @@ class Availability implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery') {
+        if ($type === 'discovery') {
             return null;
         }
 

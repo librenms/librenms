@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // The 'load' and 'active' states only have
 // two layers of depth in the systemd data returned
 // by the snmp script.  The 'sub' state has three

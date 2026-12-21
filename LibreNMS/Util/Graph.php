@@ -67,12 +67,12 @@ class Graph
 
         try {
             return app(GraphAccess::class)->trusted(fn () => app(GraphFactory::class)->graphFor($params)->render());
-        } catch (GraphException $e) {
+        } catch (GraphException $graphException) {
             if (Debug::isEnabled()) {
-                throw $e;
+                throw $graphException;
             }
 
-            return self::errorImage($params, $e);
+            return self::errorImage($params, $graphException);
         }
     }
 
@@ -88,6 +88,9 @@ class Graph
         return new GraphImage($params->imageFormat, $title ?? 'Error', self::error($e->getMessage(), $e->shortText, $params->width, $params->height, $color, $params->imageFormat, $title, $foreground));
     }
 
+    /**
+     * @return array<int, string>
+     */
     public static function getTypes(): array
     {
         return ['device', 'port', 'application', 'munin', 'service'];
@@ -95,9 +98,6 @@ class Graph
 
     /**
      * Get an array of all graph subtypes for the given type
-     *
-     * @param  string  $type
-     * @param  ?Device  $device
      */
     public static function getSubtypes(string $type, ?Device $device = null): array
     {

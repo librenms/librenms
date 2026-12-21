@@ -68,7 +68,6 @@ class AlertNotification extends Notification
 
     /**
      * @param  mixed  $notifiable
-     * @param  Notification  $notification
      */
     public function toWebPush($notifiable, Notification $notification): WebPushMessage
     {

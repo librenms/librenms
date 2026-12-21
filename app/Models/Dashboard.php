@@ -23,7 +23,7 @@ class Dashboard extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -31,7 +31,7 @@ class Dashboard extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\UserWidget, $this>
+     * @return HasMany<UserWidget, $this>
      */
     public function widgets(): HasMany
     {

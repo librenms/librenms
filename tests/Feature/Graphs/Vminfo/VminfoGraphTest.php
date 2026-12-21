@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Vminfo;
 
 use App\Data\Graphing\GraphParameters;
@@ -62,7 +64,7 @@ final class VminfoGraphTest extends TestCase
     {
         $graph = new CpuGraph(new GraphParameters(['type' => 'vminfo_cpu', 'id' => 999999]));
 
-        $this->assertFalse(app(GraphAccess::class)->trusted(fn () => $graph->authorize()));
+        $this->assertFalse(app(GraphAccess::class)->trusted(fn (): bool => $graph->authorize()));
 
         $this->expectException(NoGraphData::class);
         $graph->getSeries();
@@ -76,7 +78,7 @@ final class VminfoGraphTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Gate::shouldReceive('allows')
-            ->with('view', Mockery::on(fn ($model) => $model instanceof Vminfo && $model->id === $vm->id))
+            ->with('view', Mockery::on(fn ($model): bool => $model instanceof Vminfo && $model->id === $vm->id))
             ->once()
             ->andReturn(false);
 

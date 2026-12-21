@@ -13,8 +13,6 @@ class SchemaDumpCommand extends DumpCommand
 {
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {

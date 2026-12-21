@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * PortSecurityStatus.php
  *
@@ -37,8 +39,6 @@ class PortSecurityStatus
 
     /**
      * Get the icon class for a given port security status
-     *
-     * @param  string  $status
      */
     public static function getIconClass(string $status): string
     {

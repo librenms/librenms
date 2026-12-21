@@ -15,8 +15,6 @@ class PollerClusterPolicy
 
     /**
      * Determine whether the user can view any poller clusters.
-     *
-     * @param  User  $user
      */
     public function viewAny(User $user): bool
     {

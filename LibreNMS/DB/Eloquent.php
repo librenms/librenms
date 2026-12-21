@@ -36,8 +36,6 @@ class Eloquent
 {
     /**
      * Set the strict mode for the current connection (will not persist)
-     *
-     * @param  bool  $strict
      */
     public static function setStrictMode(bool $strict = true): void
     {
@@ -54,7 +52,7 @@ class Eloquent
     {
         try {
             $conn = self::DB($name);
-            if ($conn) {
+            if ($conn instanceof Connection) {
                 $conn->getPdo();
 
                 return true;
@@ -68,8 +66,6 @@ class Eloquent
 
     /**
      * Access the Database Manager for Fluent style queries. Like the Laravel DB facade.
-     *
-     * @param  string|null  $name
      */
     public static function DB(?string $name = null): ?Connection
     {

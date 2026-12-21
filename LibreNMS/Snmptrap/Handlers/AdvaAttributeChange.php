@@ -39,9 +39,6 @@ class AdvaAttributeChange implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
      */
     public function handle(Device $device, Trap $trap): void
     {

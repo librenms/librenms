@@ -55,12 +55,10 @@ class AlertController extends Controller
         ]);
     }
 
-    public function ack(Request $request, AlertFault $fault): \Illuminate\Http\JsonResponse
+    public function ack(Request $request, AlertFault $fault): JsonResponse
     {
-        $alert = Alert::query()->where('rule_id', $fault->rule_id)->where('device_id', $fault->device_id)->first();
-        if ($alert) {
-            $this->authorize('update', $alert);
-        }
+        // the rule-level alert may be gone (stale rule), so authorize against the fault's device regardless
+        $this->authorize('update', Alert::query()->firstOrNew(['rule_id' => $fault->rule_id, 'device_id' => $fault->device_id]));
 
         $this->validate($request, [
             'state' => 'required|int',

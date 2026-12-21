@@ -34,12 +34,9 @@ class ValidationResult
     public const WARNING = 1;
     public const SUCCESS = 2;
     public const INFO = 3;
-    /** @var string */
-    private $list_description = '';
-    /** @var array */
-    private $list;
-    /** @var string|null */
-    private $fixer;
+    private string $list_description = '';
+    private ?array $list = null;
+    private ?string $fixer = null;
 
     /**
      * ValidationResult constructor.
@@ -58,7 +55,7 @@ class ValidationResult
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
      */
-    public static function ok(string $message, ?string $fix = null): ValidationResult
+    public static function ok(string $message, ?string $fix = null): self
     {
         return new self($message, self::SUCCESS, $fix);
     }
@@ -69,7 +66,7 @@ class ValidationResult
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
      */
-    public static function warn(string $message, ?string $fix = null): ValidationResult
+    public static function warn(string $message, ?string $fix = null): self
     {
         return new self($message, self::WARNING, $fix);
     }
@@ -79,7 +76,7 @@ class ValidationResult
      *
      * @param  string  $message  The message to describe this result
      */
-    public static function info(string $message): ValidationResult
+    public static function info(string $message): self
     {
         return new self($message, self::INFO);
     }
@@ -90,7 +87,7 @@ class ValidationResult
      * @param  string  $message  The message to describe this result
      * @param  string|null  $fix  a suggested fix to highlight for the user
      */
-    public static function fail(string $message, ?string $fix = null): ValidationResult
+    public static function fail(string $message, ?string $fix = null): self
     {
         return new self($message, self::FAILURE, $fix);
     }
@@ -119,10 +116,10 @@ class ValidationResult
         return $this->list;
     }
 
-    public function setList(string $description, array $list): ValidationResult
+    public function setList(string $description, array $list): self
     {
         if (is_array(current($list))) {
-            $list = array_map(fn ($item) => implode(' ', $item), $list);
+            $list = array_map(fn ($item): string => implode(' ', $item), $list);
         }
 
         $this->list_description = $description;
@@ -136,10 +133,7 @@ class ValidationResult
         return ! empty($this->fix);
     }
 
-    /**
-     * @return string|array|null
-     */
-    public function getFix()
+    public function getFix(): string|array|null
     {
         return $this->fix;
     }
@@ -151,7 +145,7 @@ class ValidationResult
      * @param  string|array  $fix
      * @return ValidationResult $this
      */
-    public function setFix($fix): ValidationResult
+    public function setFix(string|array|null $fix): self
     {
         $this->fix = $fix;
 
@@ -198,6 +192,9 @@ class ValidationResult
         return $this->list_description;
     }
 
+    /**
+     * @return array<string, mixed[]|int|string|null>
+     */
     public function toArray(): array
     {
         $resultStatus = $this->getStatus();
@@ -253,7 +250,7 @@ class ValidationResult
     /**
      * Set fixer, optionally denote if this is fixable
      */
-    public function setFixer(string $fixer, bool $fixable = true): ValidationResult
+    public function setFixer(string $fixer, bool $fixable = true): self
     {
         $this->fixer = $fixable ? $fixer : null;
 

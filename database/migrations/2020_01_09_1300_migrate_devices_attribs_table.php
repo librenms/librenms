@@ -26,7 +26,7 @@ return new class extends Migration
     public function down(): void
     {
         // revert migrate disable_notify data into devices table
-        $attribs = DB::table('devices')->where('disable_notify', 1)->pluck('device_id')->map(fn ($device_id) => [
+        $attribs = DB::table('devices')->where('disable_notify', 1)->pluck('device_id')->map(fn ($device_id): array => [
             'device_id' => $device_id,
             'attrib_type' => 'disable_notify',
             'attrib_value' => 1,

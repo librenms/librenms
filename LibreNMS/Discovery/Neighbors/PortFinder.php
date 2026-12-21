@@ -35,13 +35,13 @@ use Illuminate\Support\Collection;
 use LibreNMS\Enum\LldpPortIdSubtype;
 use LibreNMS\Util\IP;
 
-class PortFinder
+readonly class PortFinder
 {
     /**
      * @param  Collection<int, Port>  $ports  ports of a single device
      */
     public function __construct(
-        private readonly Collection $ports,
+        private Collection $ports,
     ) {
     }
 
@@ -166,7 +166,7 @@ class PortFinder
         }
 
         // use raw attributes to skip accessors (ifPhysAddress)
-        $matches = $this->ports->filter(fn (Port $port) => strcasecmp(trim((string) ($port->getAttributes()[$field] ?? '')), $value) === 0);
+        $matches = $this->ports->filter(fn (Port $port): bool => strcasecmp(trim((string) ($port->getAttributes()[$field] ?? '')), $value) === 0);
 
         return $matches->count() === 1 ? $matches->first() : null;
     }
