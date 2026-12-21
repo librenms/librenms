@@ -341,7 +341,7 @@ orionClusterIpPool OBJECT-TYPE
     STATUS      current
     DESCRIPTION
             "As the management ip-pool configured by Cluster is altered, the cluster will be deleted. 
-             A new cluster will be created according to the newly ip-pool. the management ip-pool must be private address of enterprises£¨10.0.0.0-10.255.255.255£»172.16.0.0-172.37.255.255£»192.168.0.0-192.168.255.255£©"
+             A new cluster will be created according to the newly ip-pool. the management ip-pool must be private address of enterprisesï¿½ï¿½10.0.0.0-10.255.255.255ï¿½ï¿½172.16.0.0-172.37.255.255ï¿½ï¿½192.168.0.0-192.168.255.255ï¿½ï¿½"
     ::= { orionClusterIpPoolEntry 1 }  
     
 orionClusterIpMask OBJECT-TYPE
@@ -935,7 +935,7 @@ orionClusterCompliance MODULE-COMPLIANCE
                         orionClusterMemberAddGroup,
                         orionClusterBlackListGroup,
                         orionClusterPasswordAuthPoolGroup,
-                        orionDeviceAuthPasswordGroup,
+                        orionClusterDeviceAuthPasswordGroup,
                         orionClusterCandidateStatusGroup
                        }
     ::= { orionClusterMIBCompliances 1 }
@@ -949,7 +949,6 @@ orionClusterStatusGroup  OBJECT-GROUP
              orionClusterIpPool,
              orionClusterIpMask,
              orionClusterVlan,
-             orionClusterHopsLimit,
              orionClusterHopsLimit,
              orionClusterTimerTopo,
              orionClusterTimerHello,
@@ -1074,7 +1073,7 @@ orionClusterPasswordAuthPoolGroup    OBJECT-GROUP
              on the manager device only."
     ::= { orionClusterMIBGroups 8 }
 
-orionClsuterDeviceAuthPasswordGroup    OBJECT-GROUP
+orionClusterDeviceAuthPasswordGroup    OBJECT-GROUP
     OBJECTS {
              orionClusterDeviceMacAddress,
              orionClusterDevicePassword

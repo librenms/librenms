@@ -28,7 +28,7 @@ IMPORTS
     orionEntityStateChgDesc,
     orionTemperatureWarningDesc
         FROM ORION-ENTITY-MIB
-    scMemberOperStatus
+    orionClusterMemberState
         FROM ORION-CLUSTER-MIB
     orionSMPSwitchIP,
     orionSMPSwitchInterfaceID,
@@ -49,7 +49,7 @@ IMPORTS
     lineDetectStatus,
     lineDetectPosition
         FROM ORION-INTERFACE-MIB
-    userIpaddr
+    authUserIpAddr
         FROM ORION-AUTH-GATEWAY-MIB
     orionUrpfIfDropRate
         FROM ORION-URPF-MIB
@@ -161,7 +161,7 @@ pimNeighborLoss TRAP-TYPE
      
  clusterMemberStateChange TRAP-TYPE
      ENTERPRISE switch
-     VARIABLES  {scMemberOperStatus}
+     VARIABLES  {orionClusterMemberState}
      DESCRIPTION
          "while the state of member switch changed, then this trap will be sent.
           either state of member switch change from active to inactive or from
@@ -208,7 +208,7 @@ pimNeighborLoss TRAP-TYPE
      
  authGatewayUserLeave TRAP-TYPE
      ENTERPRISE switch
-     VARIABLES  {userIpaddr}
+     VARIABLES  {authUserIpAddr}
      DESCRIPTION
          "Sending Trap when the user is offline."  
      ::= 16

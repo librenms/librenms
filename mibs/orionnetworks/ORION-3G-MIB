@@ -981,7 +981,7 @@ ORION-3G-MIB DEFINITIONS ::= BEGIN
                         Integer32, 
                     orion3GTrapFilterMode 
                         INTEGER,
-                    orion3GEncrypt_type 
+                    orion3GEncryptType 
                         Integer32,
                     orion3GPassword 
                         DisplayString 
@@ -1509,11 +1509,11 @@ ORION-3G-MIB DEFINITIONS ::= BEGIN
 			::= { orion3GDeviceManagementEntry 43 }
 			
 		-- 1.3.6.1.4.1.41970.1.1.10.2.95.1.6.1.44
-		orion3GEncrypt type OBJECT-TYPE
+		orion3GEncryptType OBJECT-TYPE
 			SYNTAX INTEGER
 				{
-				ENCRYPT_NONE(0),
-				ENCRYPT_TEMP(7)
+				encrypt-none(0),
+				encrypt-temp(7)
 				}
 			MAX-ACCESS read-write
 			STATUS current

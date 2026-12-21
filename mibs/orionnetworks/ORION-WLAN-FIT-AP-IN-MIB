@@ -587,8 +587,8 @@ orionRESUtilization   OBJECT-TYPE
     DESCRIPTION
         "ap Resource Utilization."
     ::= { orionAirIfInfoStatisticsTableEntry 9 }
----------------------------------------------------------
----------------------------------------------------------    
+-- ======================================================
+-- ======================================================
 --**************************************************
 --* apAirIfInfoStatisticsTable starts * 
 --************************************************** 
@@ -1096,8 +1096,8 @@ orionStaSignalNoise  OBJECT-TYPE
     ::= { orionTermServiceStationWithStationTableEntry 11}                    
 --*************************************************
 
----------------------------------------------------
----------------------------------------------------
+-- ================================================
+-- ================================================
 orionTermServiceStaticWithAPTable  OBJECT-TYPE
     SYNTAX SEQUENCE OF OrionTermServiceStaticWithAPTableEntry
     MAX-ACCESS not-accessible

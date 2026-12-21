@@ -228,7 +228,6 @@ ORION-VPLS-BGP-MIB DEFINITIONS ::= BEGIN
       MODULE -- this module
 
           MANDATORY-GROUPS {
-               orionvplsBgpConfigGroup,
                orionvplsBgpVEGroup,
                orionvplsBgpPwBindGroup
            }
@@ -246,25 +245,9 @@ ORION-VPLS-BGP-MIB DEFINITIONS ::= BEGIN
       MODULE -- this module
 
           MANDATORY-GROUPS {
-               orionvplsBgpConfigGroup,
                orionvplsBgpVEGroup,
                orionvplsBgpPwBindGroup
            }
-
-           OBJECT          orionvplsBgpConfigRouteDistinguisher
-           MIN-ACCESS      read-only
-           DESCRIPTION
-               "Write access is not required."
-
-           OBJECT          orionvplsBgpConfigRouteTarget
-           MIN-ACCESS      read-only
-           DESCRIPTION
-               "Write access is not required."
-
-           OBJECT          orionvplsBgpVEName
-           MIN-ACCESS      read-only
-           DESCRIPTION
-               "Write access is not required."
 
       ::= { orionvplsBgpCompliances 2 }
 

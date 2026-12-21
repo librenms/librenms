@@ -188,7 +188,7 @@ orionIPPrivateMIBCompliance MODULE-COMPLIANCE
                 "The compliance statement for entities which implement
                 the Orion Ac Manager Ac"
         MODULE  -- this module
-                MANDATORY-GROUPS { orionAcIPPrivateMIBGroup, orionAcIPPrivateTrapGroup }
+                MANDATORY-GROUPS { orionIPPrivateMIBGroup, orionIPPrivateTrapGroup }
         ::= { orionIPPrivateMIBCompliances 1 }
         
 

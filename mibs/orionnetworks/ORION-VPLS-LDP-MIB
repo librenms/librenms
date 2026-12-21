@@ -196,8 +196,7 @@ ORION-VPLS-LDP-MIB DEFINITIONS ::= BEGIN
       MODULE -- this module
 
           MANDATORY-GROUPS {
-               orionvplsLdpGroup,
-               orionvplsLdpNotificationGroup
+               orionvplsLdpGroup
            }
 
       ::= { orionvplsLdpCompliances 1 }
@@ -214,19 +213,8 @@ ORION-VPLS-LDP-MIB DEFINITIONS ::= BEGIN
       MODULE -- this module
 
           MANDATORY-GROUPS {
-               orionvplsLdpGroup,
-               orionvplsLdpNotificationGroup
+               orionvplsLdpGroup
            }
-
-           OBJECT          orionvplsLdpConfigMacAddrWithdraw
-           MIN-ACCESS      read-only
-           DESCRIPTION
-               "Write access is not required."
-
-           OBJECT          orionvplsLdpPwBindMacAddressLimit
-           MIN-ACCESS      read-only
-           DESCRIPTION
-               "Write access is not required."
 
         ::= { orionvplsLdpCompliances 2 }
 
@@ -234,5 +222,19 @@ ORION-VPLS-LDP-MIB DEFINITIONS ::= BEGIN
 
       orionvplsLdpGroups
         OBJECT IDENTIFIER ::= { orionvplsLdpConformance 2 }
+
+      orionvplsLdpGroup OBJECT-GROUP
+          OBJECTS {
+              orionvplsLdpPeerAddr,
+              orionvplsLdpPwId,
+              orionvplsPwType,
+              orionvplsPwEncapType,
+              orionvplsLdpNeighborRowStatus
+          }
+          STATUS          current
+          DESCRIPTION
+              "The group of objects supporting management of LDP
+               signalled VPLS services."
+          ::= { orionvplsLdpGroups 1 }
 
 END
