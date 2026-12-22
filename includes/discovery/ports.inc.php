@@ -99,6 +99,11 @@ if ($device['os'] == 'wavence') {
     require base_path('includes/discovery/ports/wavence.inc.php');
 }
 
+// Get Sonus SBC ports
+if ($device['os'] == 'sonus-sbc') {
+    require base_path('includes/discovery/ports/sonus-sbc.inc.php');
+}
+
 // End Building SNMP Cache Array
 d_echo($port_stats);
 
