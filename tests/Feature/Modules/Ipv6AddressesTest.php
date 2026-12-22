@@ -44,7 +44,6 @@ final class Ipv6AddressesTest extends TestCase
         $method->setRelation('secret', $secret);
         $device->setRelation('pollingMethods', collect([$method]));
 
-        // Emulate Net-SNMP's formatted and numeric index output for the same row.
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')->andReturnUsing(
             fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse([

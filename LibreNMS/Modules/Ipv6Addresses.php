@@ -181,6 +181,12 @@ class Ipv6Addresses implements Module
         return $ips->filter();
     }
 
+    /**
+     * Discover addresses from the legacy IPv6-MIB.
+     *
+     * Some agents add a length subidentifier to the fixed-length IPv6 address index.
+     * Some FS switches return an ASCII IPv6 address with its CIDR prefix.
+     */
     public function discoverIpv6Mib(Device $device): Collection
     {
         $ips = new Collection;
@@ -190,7 +196,6 @@ class Ipv6Addresses implements Module
                 'IPV6-MIB::ipv6AddrType',
             ])->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($context_name, $device): ?Ipv6Address {
                 try {
-                    // Some agents add a length subidentifier to the fixed-length IPv6 address index.
                     if (count($ipv6AddrIndex) === 17 && $ipv6AddrIndex[0] === '16') {
                         array_shift($ipv6AddrIndex);
                     }
@@ -202,7 +207,6 @@ class Ipv6Addresses implements Module
                     if (count($ipv6AddrIndex) === 16) {
                         $ip = IPv6::fromSnmpString(implode('.', $ipv6AddrIndex));
                     } else {
-                        // Some FS switches return an ASCII IPv6 address with its CIDR prefix.
                         $textAddress = implode('', array_map(fn (string $octet): string => chr((int) $octet), $ipv6AddrIndex));
                         if (! preg_match('/\A[0-9a-fA-F:.]+\/[0-9]{1,3}\z/', $textAddress)) {
                             throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
