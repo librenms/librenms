@@ -26,6 +26,7 @@ namespace LibreNMS\OS;
 
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessNoiseFloorDiscovery;
@@ -228,8 +229,11 @@ class Openwrt extends OS implements
     /**
      * One cached request returns the scalars and both tables, so discovering the sensor types does not
      * add queries. Row 0 holds the scalars, every other row is an interface keyed by ifIndex.
+     * A device that did not answer throws, so its sensors are kept instead of being removed as gone.
      *
      * @return array<int|string, array<string, mixed>>
+     *
+     * @throws SnmpConnectionException
      */
     private function wirelessData(): array
     {
@@ -237,7 +241,7 @@ class Openwrt extends OS implements
             'OPENWRT-WIRELESS-MIB::openwrtWirelessClientCount',
             'OPENWRT-WIRELESS-MIB::openwrtWirelessInterfaceTable',
             'OPENWRT-WIRELESS-MIB::openwrtWirelessLinkTable',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
     }
 
     /**
