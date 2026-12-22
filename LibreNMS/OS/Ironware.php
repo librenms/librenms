@@ -29,16 +29,18 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\PortPoe;
+use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;
+use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS\Shared\Foundry;
 use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class Ironware extends Foundry implements PoeDiscovery, PoePolling
+class Ironware extends Foundry implements PoeDiscovery, PoePolling, TransceiverDiscovery
 {
     /**
      * @return Collection<int, Neighbor>
@@ -718,5 +720,20 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
                 default => null,
             },
         ]));
+    }
+
+    public function discoverTransceivers(): Collection
+    {
+         return SnmpQuery::walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaInfoTable')->mapTable(function ($entry, $ifIndex) {
+             return new Transceiver([
+                 'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+                 'entity_physical_index' => $ifIndex,
+                 'index' => $ifIndex,
+                 'type' => ltrim($entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaType'] ?? null, 'Type  : '), // remove `Type` prefix
+                 'serial' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaSerialNumber'] ?? null,
+                 'model' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaPartNumber'] ?? null,
+                 'revision' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaVersion'] ?? null,
+             ]);
+         });
     }
 }
