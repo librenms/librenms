@@ -41,9 +41,6 @@ class Validator
     /** @var array<string, ValidationResult[]> */
     private array $results = [];
 
-    /**
-     * Validator constructor.
-     */
     public function __construct()
     {
         // load all validations

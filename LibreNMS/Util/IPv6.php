@@ -33,8 +33,6 @@ use LibreNMS\Exceptions\InvalidIpException;
 class IPv6 extends IP
 {
     /**
-     * IPv6 constructor.
-     *
      * @param  string  $ipv6
      *
      * @throws InvalidIpException
