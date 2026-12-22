@@ -190,7 +190,8 @@ final class BitsGraphTest extends TestCase
         $command = $this->command(['port_speed_zoom' => false, 'nototal' => true]);
 
         $this->assertStringContainsString('CDEF:ds1drawn=ds1,-1,*', $command);
-        $this->assertStringNotContainsString('Port Speed', $command);
+        $this->assertStringContainsString('COMMENT:Port Speed 1 Gbps\\l', $command);
+        $this->assertStringNotContainsString('LINE1.5:1000000000', $command);
         $this->assertStringNotContainsString('GPRINT:trafficbytes:', $command);
     }
 
