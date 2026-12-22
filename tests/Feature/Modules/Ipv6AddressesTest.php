@@ -75,6 +75,16 @@ final class Ipv6AddressesTest extends TestCase
      */
     public static function legacyAddressIndexes(): array
     {
+        $asciiIndex = static function (string $address, ?string $expected): array {
+            $octets = array_map(ord(...), str_split($address));
+
+            return [
+                '.9.' . implode('.', $octets),
+                '[9][' . implode(':', str_split(bin2hex(substr($address, 0, 16)), 4)) . '].' . implode('.', array_slice($octets, 16)),
+                $expected,
+            ];
+        };
+
         return [
             'fixed-length index' => [
                 '.9.32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.1',
@@ -106,6 +116,13 @@ final class Ipv6AddressesTest extends TestCase
                 '[9][1000:0:0:0:0:0:0:0].1',
                 '::1',
             ],
+            'ASCII CIDR index FS S3900-24F4S' => $asciiIndex('2a00:e60:afff:2738::2c85:1/64', '2a00:e60:afff:2738::2c85:1'),
+            'ASCII CIDR index FS S3900-24T4S' => $asciiIndex('2a00:e60:afff:2741::2c8f:1/64', '2a00:e60:afff:2741::2c8f:1'),
+            'ASCII index without prefix' => $asciiIndex('2a00:e60:afff:2738::2c85:1', null),
+            'ASCII index with invalid prefix' => $asciiIndex('2a00:e60:afff:2738::2c85:1/129', null),
+            'ASCII index with mismatched prefix' => $asciiIndex('2a00:e60:afff:2738::2c85:1/48', null),
+            'ASCII index with invalid IPv6 address' => $asciiIndex('2a00:e60:afff:2738:::2c85:1/64', null),
+            'ASCII index with extra characters' => $asciiIndex('2a00:e60:afff:2738::2c85:1/64 ', null),
             'short index' => [
                 '.9.32.1.13.184.0.0.0.0.0.0.0.0.0.0.1',
                 '[9]',
