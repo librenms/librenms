@@ -50,7 +50,7 @@ final class SlackTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $slack->deliverAlert(AlertData::testData($mock_device));
+        $slack->deliver(AlertData::testData($mock_device));
 
         Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&
@@ -87,7 +87,7 @@ final class SlackTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $slack->deliverAlert(AlertData::testData($mock_device));
+        $slack->deliver(AlertData::testData($mock_device));
 
         Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&
@@ -127,7 +127,7 @@ final class SlackTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $slack->deliverAlert(AlertData::testData($mock_device));
+        $slack->deliver(AlertData::testData($mock_device));
 
         Http::assertSent(fn (Request $request): bool => $request->url() == 'https://slack.com/some/webhook' &&
         $request->method() == 'POST' &&

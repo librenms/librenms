@@ -139,6 +139,11 @@ return [
                 'list' => 'Transports',
                 'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
             ],
+            'CheckLegacyTransports' => [
+                'warn' => 'Local alert transports use the legacy deliverAlert() array interface. Support for it will be removed in a future release.',
+                'list' => 'Transports',
+                'fix' => 'Implement LibreNMS\Interfaces\Alert\AlertTransport and replace deliverAlert(array $alert_data) with deliver(AlertData $alert_data). See https://docs.librenms.org/Alerting/Creating-Transport/',
+            ],
             'CheckDeprecatedSettings' => [
                 'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
                 'list' => 'Settings',
