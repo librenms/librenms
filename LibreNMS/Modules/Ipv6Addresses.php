@@ -185,12 +185,21 @@ class Ipv6Addresses implements Module
     {
         $ips = new Collection;
         foreach ($device->getVrfContexts() as $context_name) {
-            $ips = $ips->merge(SnmpQuery::walk([
+            $ips = $ips->merge(SnmpQuery::numericIndex()->walk([
                 'IPV6-MIB::ipv6AddrPfxLength',
                 'IPV6-MIB::ipv6AddrType',
-            ])->mapTable(function ($data, $ipv6IfIndex = 0, $ipv6AddrAddress = '') use ($context_name, $device): ?Ipv6Address {
+            ])->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($context_name, $device): ?Ipv6Address {
                 try {
-                    $ip = IPv6::parse($ipv6AddrAddress);
+                    // Windows adds a length subidentifier to the fixed-length IPv6 address index.
+                    if (count($ipv6AddrIndex) === 17 && $ipv6AddrIndex[0] === '16') {
+                        array_shift($ipv6AddrIndex);
+                    }
+
+                    if (count($ipv6AddrIndex) !== 16 || ! array_all($ipv6AddrIndex, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
+                        throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
+                    }
+
+                    $ip = IPv6::fromSnmpString(implode('.', $ipv6AddrIndex));
                     $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
                         'stateless' => 'linklayer',
                         'stateful' => 'manual',
