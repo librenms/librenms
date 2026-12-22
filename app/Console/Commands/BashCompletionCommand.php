@@ -149,8 +149,6 @@ class BashCompletionCommand extends Command
     }
 
     /**
-     * Complete a command
-     *
      * @param  string  $partial
      * @return Collection<int, string>
      */
