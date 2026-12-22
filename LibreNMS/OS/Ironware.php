@@ -724,12 +724,12 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling, TransceiverD
 
     public function discoverTransceivers(): Collection
     {
-         return SnmpQuery::walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaInfoTable')->mapTable(function ($entry, $ifIndex) {
+         return SnmpQuery::walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaInfoTable')->throwIfConnectionError()->mapTable(function ($entry, $ifIndex): Transceiver {
              return new Transceiver([
                  'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
                  'entity_physical_index' => $ifIndex,
                  'index' => $ifIndex,
-                 'type' => ltrim($entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaType'] ?? null, 'Type  : '), // remove `Type` prefix
+                 'type' => preg_replace('/^Type\s*:\s*/', '', $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaType'] ?? ''), // remove `Type` prefix
                  'serial' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaSerialNumber'] ?? null,
                  'model' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaPartNumber'] ?? null,
                  'revision' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaVersion'] ?? null,
