@@ -33,7 +33,7 @@ use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
 
 class PluginManager extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         return PluginManagerInterface::class;
     }

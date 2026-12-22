@@ -108,7 +108,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
             )
         );
 
-        return IP::fromHexString($hex, $ignore_errors);
+        return self::fromHexString($hex, $ignore_errors);
     }
 
     /**
@@ -243,7 +243,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
     /**
      * Check if this network yields every address the other network yields.
      */
-    public function includes(IP $network): bool
+    public function includes(self $network): bool
     {
         [$first, $last] = $this->range();
         [$otherFirst, $otherLast] = $network->range();

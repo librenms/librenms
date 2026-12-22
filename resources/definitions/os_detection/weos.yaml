@@ -3,7 +3,9 @@ text: 'Westermo WeOS'
 type: network
 icon: westermo
 group: westermo
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: westermo
 over:
     - { graph: device_bits, text: 'Device Traffic' }

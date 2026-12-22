@@ -26,7 +26,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class NetstatGraphsTest extends TestCase
+final class NetstatGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

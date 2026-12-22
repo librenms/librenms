@@ -123,7 +123,7 @@ class Device extends BaseModel
 
     // ---- Helper Functions ----
 
-    public static function findByHostname(string $hostname): ?Device
+    public static function findByHostname(string $hostname): ?self
     {
         return static::where('hostname', $hostname)->first();
     }
@@ -144,7 +144,7 @@ class Device extends BaseModel
     /**
      * Find the device with this address, preferring a device that owns it over one that has it on a port.
      */
-    public static function findByIp(?string $ip): ?Device
+    public static function findByIp(?string $ip): ?self
     {
         if ($ip === null) {
             return null;
@@ -436,7 +436,7 @@ class Device extends BaseModel
 
     public function getAttrib($name, $default = null): mixed
     {
-        return $this->attribs->pluck('attrib_value', 'attrib_type')->get($name, $default);
+        return $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name)->attrib_value ?? $default;
     }
 
     public function setAttrib($name, $value): bool
@@ -482,8 +482,8 @@ class Device extends BaseModel
         $deviceSetting = $this->getAttrib('selected_ports');
 
         return new ModuleStatus(
-            (bool) LibrenmsConfig::get('polling.selected_ports', false),
-            LibrenmsConfig::has("os.$this->os.polling.selected_ports") ? (bool) LibrenmsConfig::get("os.$this->os.polling.selected_ports") : null,
+            (bool) LibrenmsConfig::get('ports.selected_polling', false),
+            LibrenmsConfig::has("os.$this->os.ports.selected_polling") ? (bool) LibrenmsConfig::get("os.$this->os.ports.selected_polling") : null,
             $deviceSetting === null ? null : $deviceSetting === 'true',
         );
     }

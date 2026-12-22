@@ -85,7 +85,7 @@ trait EntityMib
             }
         }
 
-        if (empty($map) && $this->useEntLogicalIndexAsIfIndex()) {
+        if ($map === [] && $this->useEntLogicalIndexAsIfIndex()) {
             $mapping = \SnmpQuery::cache()->walk('ENTITY-MIB::entLPPhysicalIndex')->table();
             foreach ($mapping['ENTITY-MIB::entLPPhysicalIndex'] ?? [] as $logicalIndex => $physicalEntries) {
                 foreach (array_keys($physicalEntries) as $entityPhysicalIndex) {

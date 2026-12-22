@@ -97,7 +97,7 @@ class FileCategorizer extends Categorizer
             }
         }
 
-        if (empty($mibs)) {
+        if ($mibs === []) {
             return;
         }
 

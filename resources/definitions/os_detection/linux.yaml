@@ -2,8 +2,9 @@ os: linux
 type: server
 group: unix
 text: Linux
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 sensors:
     sources:
         lm-sensors: true

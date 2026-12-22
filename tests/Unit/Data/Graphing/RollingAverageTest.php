@@ -11,7 +11,7 @@ use App\Graphs\Rrd\GraphTheme;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class RollingAverageTest extends TestCase
+final class RollingAverageTest extends TestCase
 {
     protected function setUp(): void
     {

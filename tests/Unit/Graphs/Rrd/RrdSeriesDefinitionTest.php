@@ -21,7 +21,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesDefinitionTest extends TestCase
+final class RrdSeriesDefinitionTest extends TestCase
 {
     private MetricIdentity $metric;
     private RrdFileResolver&Mockery\MockInterface $rrdFiles;
@@ -32,7 +32,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
         $this->rrdFiles = Mockery::mock(RrdFileResolver::class);
         $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn('host/test.rrd')->byDefault();
-        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
+        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturnUsing(fn ($key, $default = null) => $default);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()->andReturn(['FF0000']);
     }
@@ -263,6 +263,26 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertSame(array_unique($definition), $definition);
     }
 
+    public function test_hidden_series_are_only_read_for_sums_and_averages(): void
+    {
+        $hidden = new SeriesStyle(hidden: true, invert: true);
+
+        $definition = $this->build([
+            'a' => new DataSeries($this->metric, 'a', 'A hidden series with a long label', 'seconds', style: $hidden),
+            'b' => new DataSeries($this->metric, 'b', 'B hidden', style: $hidden),
+            'total' => new SeriesSum(['a', 'b'], 'Total', style: new SeriesStyle(stacked: true)),
+            'average' => new SeriesSum(['a', 'b'], 'Average', average: true),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        $this->assertContains('DEF:ds0=host/test.rrd:a:AVERAGE', $definition);
+        $this->assertContains('CDEF:ds2=ds0,ds1,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3=ds0,ds1,2,AVG', $definition);
+        $this->assertContains('CDEF:ds2prev=ds0prev,ds1prev,ADDNAN', $definition);
+        $this->assertSame(['AREA:ds2#FF0000:Total            ', 'LINE1.25:ds3#FF0000:Average          '],
+            array_values(preg_grep('/^(AREA|LINE1.25|HRULE):(?!previous)/', $definition)), 'hidden series are not drawn, widen the legend or add an axis');
+        $this->assertEmpty(preg_grep('/hidden|^GPRINT:ds[01]/', $definition));
+    }
+
     public function test_traffic_summarizes_the_selected_series_and_the_previous_period_of_sums(): void
     {
         $definition = $this->build([
@@ -324,7 +344,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE1.5:-20#000000::dashes', $definition, 'the mirrored line is in the legend once');
         $this->assertContains('LINE:-22#00000000', $definition);
 
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $stacked = $this->build($series, $options);
         $this->assertContains('LINE1.5:10#000000:out:dashes', $stacked, 'drawn above the axis with the series');
         $this->assertEmpty(preg_grep('/^LINE1.5:-/', $stacked));
@@ -382,7 +402,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_overlapping_areas_and_fills_are_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
 
         $definition = $this->build([
             'in' => new DataSeries($this->metric, 'a', 'In', style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true)),
@@ -399,7 +419,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_a_drawn_inverted_sum_makes_areas_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.greens')->andReturn(['00AA00']);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.purples')->andReturn(['AA00AA']);
 
@@ -410,12 +430,38 @@ class RrdSeriesDefinitionTest extends TestCase
         ]);
 
         $this->assertContains('AREA:ds0#00AA0088:In               ', $definition);
-        $this->assertContains('AREA:ds2#AA00AA88:Total            :STACK', $definition);
+        $this->assertContains('AREA:ds2#AA00AA88:Total            ', $definition);
+    }
+
+    public function test_overlaid_inverted_stacked_series_start_their_own_stack(): void
+    {
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
+
+        $definition = $this->build([
+            'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
+            'out_a' => new DataSeries($this->metric, 'c', 'C', style: new SeriesStyle(stacked: true, invert: true)),
+            'in_b' => new DataSeries($this->metric, 'b', 'B', style: new SeriesStyle(stacked: true)),
+            'out_b' => new DataSeries($this->metric, 'd', 'D', style: new SeriesStyle(stacked: true, invert: true)),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        // drawn above the axis, out still does not stack on in
+        $this->assertContains('CDEF:ds2base=0,ds0,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3base=0,ds1,ADDNAN', $definition);
+        $this->assertSame([
+            'AREA:ds0#FF000088:A                ',
+            'AREA:ds1#FF000088:C                ',
+            'LINE:ds2base#00000000',
+            'AREA:ds2#FF000088:B                :STACK',
+            'LINE:ds3base#00000000',
+            'AREA:ds3#FF000088:D                :STACK',
+        ], array_values(preg_grep('/^(AREA:ds|LINE:)/', $definition)));
+        $this->assertContains('CDEF:previous=ds0prev,UN,0,ds0prev,IF,ds2prev,UN,0,ds2prev,IF,+', $definition);
+        $this->assertContains('CDEF:previousupoverlaid=ds1prev,UN,0,ds1prev,IF,ds3prev,UN,0,ds3prev,IF,+', $definition);
     }
 
     public function test_areas_without_overlapping_series_are_opaque(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
         $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
         $legendOnly = new SeriesStyle(invert: true, legendOnly: true);

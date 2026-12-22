@@ -87,7 +87,6 @@ trait BridgeMib
             'protocolSpecification' => $stp['BRIDGE-MIB::dot1dStpProtocolSpecification.0'] ?? 'unknown',
             'priority' => $stp['BRIDGE-MIB::dot1dStpPriority.0'] ?? 0,
             'timeSinceTopologyChange' => substr($stp['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0,
-            'topChanges' => $stp['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0,
             'designatedRoot' => $drBridge->hex(),
             'rootCost' => $stp['BRIDGE-MIB::dot1dStpRootCost.0'] ?? 0,
             'rootPort' => $stp['BRIDGE-MIB::dot1dStpRootPort.0'] ?? 0,
@@ -99,6 +98,10 @@ trait BridgeMib
             'bridgeHelloTime' => ($stp['BRIDGE-MIB::dot1dStpBridgeHelloTime.0'] ?? 0) * $timeFactor,
             'bridgeForwardDelay' => ($stp['BRIDGE-MIB::dot1dStpBridgeForwardDelay.0'] ?? 0) * $timeFactor,
         ]);
+
+        if (isset($stp['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+            $instance->topChanges = $stp['BRIDGE-MIB::dot1dStpTopChanges.0'];
+        }
 
         return new Collection()->push($instance);
     }
@@ -168,7 +171,9 @@ trait BridgeMib
             ])->values();
 
             $instance->timeSinceTopologyChange = substr($data['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0;
-            $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0;
+            if (isset($data['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+                $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'];
+            }
             $instance->designatedRoot = Mac::parseBridge($data['BRIDGE-MIB::dot1dStpDesignatedRoot.0'] ?? '')->hex();
             $instance->rootBridge = $instance->bridgeAddress == $instance->designatedRoot; // dr might have changed
         });

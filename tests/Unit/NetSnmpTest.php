@@ -23,7 +23,7 @@ use LibreNMS\Polling\Secrets\Data\SnmpCommunitySecretData;
 use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
 use LibreNMS\Tests\TestCase;
 
-class NetSnmpTest extends TestCase
+final class NetSnmpTest extends TestCase
 {
     private NetSnmp $backend;
     private NetSnmpOptions $optionsParser;

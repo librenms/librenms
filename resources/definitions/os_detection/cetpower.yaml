@@ -3,6 +3,7 @@ text: 'CET TSI Controller'
 type: power
 icon: cet
 snmp_bulk: false
+snmp_max_oid: 1
 over:
     - { graph: device_current, text: Load }
     - { graph: device_voltage, text: Voltage }

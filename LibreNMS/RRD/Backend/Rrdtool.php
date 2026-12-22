@@ -195,9 +195,9 @@ class Rrdtool implements RrdBackendInterface
         try {
             $process = app(RrdProcess::class, ['timeout' => 300, 'timezone' => $timezone]);
 
-            return $process->run('"' . implode('" "', ['graph', '-', ...$options]) . '"');
+            return $process->run($this->quote(['graph', '-', ...$options]));
         } catch (RrdException $rrdException) {
-            throw new RrdGraphException($rrdException->getMessage(), 'Error');
+            throw new RrdGraphException($rrdException->getMessage(), 'Error', $rrdException);
         }
     }
 
@@ -210,7 +210,7 @@ class Rrdtool implements RrdBackendInterface
     public function xport(array $options): array
     {
         $process = app(RrdProcess::class, ['timeout' => 300]);
-        $export = json_decode($process->run('"' . implode('" "', ['xport', '--json', ...$options]) . '"'), true);
+        $export = json_decode($process->run($this->quote(['xport', '--json', ...$options])), true);
         $meta = $export['meta'] ?? null;
 
         if (! is_int($meta['start'] ?? null) || ! is_int($meta['step'] ?? null)) {
@@ -229,6 +229,17 @@ class Rrdtool implements RrdBackendInterface
         }
 
         return $columns;
+    }
+
+    /**
+     * Quote each argument for rrdtool's pipe mode.
+     * rrdtool reads one command per line and splits arguments on quotes, so strip both to keep an argument from adding commands.
+     *
+     * @param  array<int|float|string>  $arguments
+     */
+    private function quote(array $arguments): string
+    {
+        return '"' . implode('" "', str_replace(["\r", "\n", '"'], '', $arguments)) . '"';
     }
 
     /**

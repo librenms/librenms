@@ -36,7 +36,7 @@ use Symfony\Component\Process\Process;
 class Version
 {
     /** @var string Update this on release */
-    public const VERSION = '26.11.0';
+    public const VERSION = '26.12.0';
 
     /** @var Git convenience instance */
     public $git;
@@ -46,7 +46,7 @@ class Version
         $this->git = Git::make();
     }
 
-    public static function get(): Version
+    public static function get(): self
     {
         return new static(app('librenms-config'), resolve(Binaries::class));
     }

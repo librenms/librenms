@@ -11,7 +11,7 @@ use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class NotificationControllerTest extends TestCase
+final class NotificationControllerTest extends TestCase
 {
     use RefreshDatabase;
 
