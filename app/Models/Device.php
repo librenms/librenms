@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use LibreNMS\Cache\DeviceMaintenanceCache;
 use LibreNMS\Enum\DeviceStatus;
@@ -584,6 +585,10 @@ class Device extends BaseModel
      */
     public function filterCvesCveId(Builder $query, mixed $value, array $config): void
     {
+        if (Gate::denies('vulnerability.view')) {
+            return;
+        }
+
         $not = $config['not'] ?? false;
 
         // "is empty" / "is not empty" constrain the relationship's existence, not a
