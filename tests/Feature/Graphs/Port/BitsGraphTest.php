@@ -110,7 +110,8 @@ final class BitsGraphTest extends TestCase
         $this->assertStringContainsString('VDEF:ds0total=ds0bytes,TOTAL', $command);
         $this->assertStringContainsString('GPRINT:trafficbytes:Total %6.2lf%sB', $command);
         $this->assertStringContainsString('VDEF:trafficpct=traffichigh,99,PERCENTNAN', $command);
-        $this->assertStringNotContainsString('Port Speed', $command, 'shown when zoomed to it');
+        $this->assertStringContainsString('COMMENT:Port Speed 1 Gbps\\l', $command);
+        $this->assertStringNotContainsString('LINE1.5:1000000000', $command, 'drawn when zoomed to it');
     }
 
     public function test_previous_period_is_shifted_scaled_and_summarized(): void
