@@ -85,7 +85,7 @@ final class AtmvpGraphsTest extends TestCase
     {
         $metric = $this->vp->load('port.device')->metricIdentity('atm_vp');
 
-        $this->assertContains('erx.example.com/vp-42-7.rrd', array_map(fn ($path) => $path->relativePath(), RrdNaming::metricNames($metric)));
+        $this->assertContains('erx.example.com/vp-42-7.rrd', array_map(fn (\LibreNMS\RRD\RrdPath $path): string => $path->relativePath(), RrdNaming::metricNames($metric)));
     }
 
     public function test_the_command_draws_traffic_from_the_vp_file(): void

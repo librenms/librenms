@@ -32,7 +32,7 @@ function get_sensor_rrd_name($device, $sensor): array
     return ['sensor', $sensor['sensor_class'], $sensor['sensor_type'], $sensor['sensor_index']];
 }
 
-function get_port_rrdfile_path($hostname, $port_id, $suffix = '')
+function get_port_rrdfile_path($hostname, $port_id, $suffix = ''): LibreNMS\RRD\RrdPath
 {
     return RrdNaming::name($hostname, RrdNaming::portName($port_id, $suffix));
 }

@@ -53,7 +53,7 @@ final readonly class RrdFileManager
         $prefix = RrdNaming::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
         $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
 
-        return array_map(fn (string $file) => RrdPath::make($hostname, basename($file)), $files);
+        return array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
     }
 
     /**

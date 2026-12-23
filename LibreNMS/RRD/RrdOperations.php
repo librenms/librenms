@@ -170,7 +170,7 @@ class RrdOperations
             $paths = RrdFileManager::getRrdFiles($hostname, $prefix);
         }
 
-        $files = array_map(fn (RrdPath $path) => $path->relativePath(), $paths);
+        $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
         sort($files);
 
         return $files;
@@ -226,7 +226,7 @@ class RrdOperations
         } catch (RrdNotFoundException) {
             return false;
         } catch (ProcessException $e) {
-            throw new RrdUnknownException('RRD existence probe failed: ' . $e->getMessage(), previous: $e);
+            throw new RrdUnknownException('RRD existence probe failed: ' . $e->getMessage(), 0, previous: $e);
         } finally {
             $this->stats->record($stat->end());
         }

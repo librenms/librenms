@@ -60,7 +60,7 @@ final class PoeGraphTest extends TestCase
     {
         $metric = $this->port->load('device')->metricIdentity('port_poe');
 
-        $this->assertContains('switch.example.com/' . RrdNaming::portName($this->port->port_id, 'poe') . '.rrd', array_map(fn ($path) => $path->relativePath(), RrdNaming::metricNames($metric)));
+        $this->assertContains('switch.example.com/' . RrdNaming::portName($this->port->port_id, 'poe') . '.rrd', array_map(fn (\LibreNMS\RRD\RrdPath $path): string => $path->relativePath(), RrdNaming::metricNames($metric)));
     }
 
     public function test_the_command_scales_milliwatts_to_watts(): void

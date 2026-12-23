@@ -259,7 +259,7 @@ class PortController extends Controller implements DeviceTab
         $exists = [];
 
         return collect($graphs)
-            ->filter(function ($graph) use ($device, $port, &$exists) {
+            ->filter(function ($graph) use ($device, $port, &$exists): bool {
                 $suffix = $graph[1];
 
                 return $exists[$suffix] ??= Rrd::checkRrdExists(RrdNaming::name($device->hostname, RrdNaming::portName($port->port_id, $suffix)));
