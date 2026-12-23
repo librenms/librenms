@@ -53,6 +53,9 @@ final class StringHelperTest extends TestCase
         $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
         $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));
         $this->assertSame('教科网IPv4', StringHelpers::inferEncoding(base64_decode('vcy/xs34SVB2NA==')));
+        $this->assertSame('Informação e Comunicação', StringHelpers::inferEncoding("Informa\xE7\xE3o e Comunica\xE7\xE3o"));
+        $this->assertSame('Größe und Größe', StringHelpers::inferEncoding("Gr\xF6\xDFe und Gr\xF6\xDFe"));
+        $this->assertSame('It’s col·legi Madrid–Barcelona', StringHelpers::inferEncoding("It\x92s col\xB7legi Madrid\x96Barcelona"));
 
         // Huawei SmartAX MA5608T returns GBK-encoded "风机盒" (fan box) in
         // ENTITY-MIB::entPhysicalDescr, which crashed discovery. See #20361
