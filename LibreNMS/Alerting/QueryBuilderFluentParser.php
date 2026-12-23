@@ -29,6 +29,8 @@ namespace LibreNMS\Alerting;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Util\IP;
 use Log;
 
 class QueryBuilderFluentParser extends QueryBuilderParser
@@ -49,6 +51,68 @@ class QueryBuilderFluentParser extends QueryBuilderParser
         $this->parseGroupToQuery($query, $this->builder);
 
         return $query;
+    }
+
+    /**
+     * Find the first problem with the CIDR rules, recursing into nested rule groups
+     *
+     * @return string|null a description of the problem, or null when every CIDR rule is valid
+     */
+    public static function findInvalidCidrRule(mixed $rules): ?string
+    {
+        if (! is_array($rules)) {
+            return null;
+        }
+
+        foreach ($rules['rules'] ?? [] as $rule) {
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            if (array_key_exists('condition', $rule)) {
+                $invalid = self::findInvalidCidrRule($rule);
+                if ($invalid !== null) {
+                    return $invalid;
+                }
+
+                continue;
+            }
+
+            if (! in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)) {
+                continue;
+            }
+
+            $field = is_string($rule['field'] ?? null) ? $rule['field'] : '';
+
+            if (! in_array($field, QueryBuilderFilter::CIDR_FIELDS, true)) {
+                return "Field '$field' does not support CIDR matching";
+            }
+
+            $value = $rule['value'] ?? null;
+
+            if (! self::isValidCidrValue($value)) {
+                return is_string($value)
+                    ? "'$value' is not a valid CIDR network or range"
+                    : 'CIDR rule value must be a string';
+            }
+        }
+
+        return null;
+    }
+
+    private static function isValidCidrValue(mixed $value): bool
+    {
+        if (! is_string($value)) {
+            return false;
+        }
+
+        try {
+            IP::parseRange($value);
+        } catch (InvalidIpException) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -112,6 +176,32 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
                 Log::error('Could not parse in values, use comma or space delimiters');
                 break;
+            case 'in_cidr':
+            case 'not_in_cidr':
+                if (! in_array($field, QueryBuilderFilter::CIDR_FIELDS, true)) {
+                    Log::error('Invalid field for CIDR operation: ' . (is_string($field) ? $field : gettype($field)));
+
+                    break;
+                }
+
+                try {
+                    [$first, $last] = IP::parseRange((string) $value);
+                } catch (InvalidIpException) {
+                    Log::error('Invalid IP value in rule: ' . $value);
+
+                    return $query->whereRaw('1 = 0', [], $condition);
+                }
+
+                return $query->whereNested(
+                    function (Builder $q) use ($field, $first, $last): void {
+                        // devices.ip is varbinary holding packed addresses. OCTET_LENGTH
+                        // separates IPv4 (4 bytes) from IPv6 (16 bytes) and has no fluent
+                        // equivalent, so the fixed column is inlined here; values are bound.
+                        $q->whereRaw('OCTET_LENGTH(devices.ip) = ?', [strlen($first)])
+                            ->whereBetween($field, [$first, $last]);
+                    },
+                    $condition . ($op === 'not_in_cidr' ? ' not' : ''),
+                );
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }

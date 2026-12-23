@@ -32,6 +32,13 @@ use LibreNMS\DB\Schema;
 
 class QueryBuilderFilter implements \JsonSerializable
 {
+    /**
+     * Fields that support the CIDR operators (in_cidr, not_in_cidr)
+     *
+     * @var list<string>
+     */
+    public const CIDR_FIELDS = ['devices.ip'];
+
     private static array $table_blacklist = [
         'alert_device_map',
         'alert_faults',
@@ -57,15 +64,17 @@ class QueryBuilderFilter implements \JsonSerializable
     private readonly Schema $schema;
 
     /**
-     * @param  string  $type  alert|group
+     * QueryBuilderFilter constructor.
+     *
+     * @param  string  $context  alert|group
      */
-    public function __construct($type = 'alert')
+    public function __construct(private readonly string $context = 'alert', private readonly bool $withCidrFields = false)
     {
         $this->schema = new Schema();
 
-        if ($type == 'alert') {
+        if ($this->context === 'alert') {
             $this->generateMacroFilter('alert.macros.rule');
-        } elseif ($type == 'group') {
+        } elseif ($this->context === 'group') {
             $this->generateMacroFilter('alert.macros.group');
         }
 
@@ -151,6 +160,16 @@ class QueryBuilderFilter implements \JsonSerializable
                         'type' => $type,
                     ];
                 }
+            }
+        }
+
+        if ($this->context === 'group' && $this->withCidrFields) {
+            foreach (self::CIDR_FIELDS as $cidr_field) {
+                $this->filter[$cidr_field] = [
+                    'id' => $cidr_field,
+                    'type' => 'string',
+                    'operators' => ['in_cidr', 'not_in_cidr', 'is_null', 'is_not_null'],
+                ];
             }
         }
     }
