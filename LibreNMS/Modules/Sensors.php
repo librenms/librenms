@@ -154,7 +154,13 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
             }
 
             try {
-                $values += $source->pollSensors($methodSensors);
+                $custom = $methodSensors->where('sensor_source', CustomSensors::SOURCE);
+                if ($custom->isNotEmpty()) {
+                    $values += $os->pollCustomSensors($custom);
+                }
+                if ($custom->count() < $methodSensors->count()) {
+                    $values += $source->pollSensors($methodSensors->diff($custom));
+                }
             } catch (DataSourceUnavailable $e) {
                 Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
 

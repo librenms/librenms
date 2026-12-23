@@ -8,6 +8,7 @@ use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Store\Rrd as RrdStore;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Role;
@@ -60,6 +61,24 @@ final class CustomoidControllerTest extends TestCase
         $this->assertSame(0, $this->device->sensors()->count());
     }
 
+    public function testChangingTheTypeKeepsTheSensorAndItsHistory(): void
+    {
+        $this->postJson(route('customoid.store'), ['device_id' => $this->device->device_id] + self::FORM)->assertJson(['status' => 'ok']);
+        $sensor = $this->device->sensors()->sole();
+        $customoid = $this->device->customoids()->sole();
+
+        $rrd = $this->partialMock(RrdStore::class);
+        $rrd->shouldReceive('renameFile')->once()->withArgs(fn (Device $device, array $old, array $new): bool => $old === ['sensor', 'count', 'custom', (string) $customoid->customoid_id]
+            && $new === ['sensor', 'load', 'custom', (string) $customoid->customoid_id])->andReturnTrue();
+
+        $this->putJson(route('customoid.update', $customoid), ['class' => 'load'] + self::FORM)->assertJson(['status' => 'ok']);
+
+        $updated = $this->device->sensors()->sole();
+        $this->assertSame($sensor->sensor_id, $updated->sensor_id);
+        $this->assertSame('load', $updated->sensor_class);
+    }
+
+    #[TestWith(['oid', 'NO-SUCH-MIB::value.0'])]
     #[TestWith(['user_func', 'phpinfo'])]
     #[TestWith(['class', 'state'])]
     #[TestWith(['class', 'string'])]

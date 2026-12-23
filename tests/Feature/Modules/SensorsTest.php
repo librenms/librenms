@@ -500,6 +500,23 @@ EOT;
         $this->assertSame((string) $customoid->customoid_id, (string) $sensor->sensor_index);
     }
 
+    public function testCustomOidIsNotAdjustedByTheOs(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $device = $os->getDevice();
+        $device->update(['os' => 'geist-watchdog']); // converts its own temperatures from fahrenheit
+        $common = ['device_id' => $device->device_id, 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_divisor' => 10];
+        $own = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.21239.5.2.3.1.1.6.1']);
+        $custom = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.9999.1.0', 'sensor_source' => 'custom', 'user_func' => 'fahrenheit_to_celsius']);
+        $this->fakeSnmp(fn (array $oids): RawSnmpResponse => new RawSnmpResponse(implode("\n", array_map(
+            fn (string $oid): string => "$oid = " . (str_contains($oid, 'temperatureUnits') ? 0 : 770), $oids)), '', 0));
+
+        $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
+        (new Sensors)->poll(OS::make($deviceArray), Mockery::mock(WriteInterface::class)->shouldIgnoreMissing());
+
+        $this->assertEquals([25, 25], [$own->refresh()->sensor_current, $custom->refresh()->sensor_current]);
+    }
+
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
     #[TestWith([false, true, true, 'Receive Power', '1085', 'Receive_Power'], 'legacy description key')]
     #[TestWith([false, true, false, null, '1085', '1085'], 'missing description')]

@@ -5,6 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use LibreNMS\Alerting\QueryBuilderParser;
+use LibreNMS\Util\Oid;
 
 return new class extends Migration
 {
@@ -12,6 +13,7 @@ return new class extends Migration
     private const array MOVED = [
         'customoid_current' => 'sensor_current',
         'customoid_prev' => 'sensor_prev',
+        'customoid_deleted' => 'sensor_deleted',
         'lastupdate' => 'lastupdate',
     ];
 
@@ -46,6 +48,7 @@ return new class extends Migration
             $this->migrateWidgets($this->createSensors());
             $this->migrateAlertRules();
             $this->migrateAlertTemplates();
+            $this->warnAboutDisabledSensors();
 
             DB::table('config')->whereIn('config_name', ['poller_modules.customoid', 'graph_types.device.customoid'])->delete();
             DB::table('devices_attribs')->where('attrib_type', 'poll_customoid')->delete();
@@ -95,11 +98,18 @@ return new class extends Migration
                 continue;
             }
 
+            $oid = $this->numericOid($customoid->device_id, (string) $customoid->customoid_oid);
+            if ($oid === null) {
+                echo "Custom OID $customoid->customoid_descr of device $customoid->device_id is no longer polled, unable to translate $customoid->customoid_oid" . PHP_EOL;
+
+                continue;
+            }
+
             $sensors[$customoid->customoid_id] = DB::table('sensors')->insertGetId([
                 'poller_type' => 'snmp',
                 'sensor_class' => $class,
                 'device_id' => $customoid->device_id,
-                'sensor_oid' => $this->numericOid((string) $customoid->customoid_oid),
+                'sensor_oid' => $oid,
                 'sensor_index' => (string) $customoid->customoid_id,
                 'sensor_type' => 'custom',
                 'sensor_source' => 'custom',
@@ -132,12 +142,24 @@ return new class extends Migration
         return 'count';
     }
 
-    private function numericOid(string $oid): string
+    private function numericOid(int $deviceId, string $oid): ?string
     {
-        try {
-            return SnmpQuery::numeric()->translate($oid) ?: $oid;
-        } catch (Throwable) {
-            return $oid; // discovery translates it
+        // the MIB may be one of the OS
+        $numeric = SnmpQuery::device(DeviceCache::get($deviceId))->numeric()->translate($oid);
+
+        return Oid::of($numeric)->isNumeric() ? $numeric : null;
+    }
+
+    private function warnAboutDisabledSensors(): void
+    {
+        $disabled = DB::table('devices_attribs')->where('attrib_type', 'poll_sensors')->where('attrib_value', '0')
+            ->whereIn('device_id', DB::table('customoids')->select('device_id'))->pluck('device_id');
+
+        if (DB::table('config')->where('config_name', 'poller_modules.sensors')->value('config_value') === 'false') {
+            echo 'Custom OIDs are now polled by the sensors module, which is disabled' . PHP_EOL;
+        }
+        if ($disabled->isNotEmpty()) {
+            echo 'Custom OIDs are now polled by the sensors module, which is disabled for devices: ' . $disabled->implode(', ') . PHP_EOL;
         }
     }
 
@@ -168,10 +190,14 @@ return new class extends Migration
      */
     private function migrateAlertRules(): void
     {
-        foreach (DB::table('alert_rules')->where('builder', 'like', '%customoids.%')->get() as $rule) {
+        foreach (DB::table('alert_rules')->where('builder', 'like', '%customoid%')->orWhere('query', 'like', '%customoid%')->get() as $rule) {
             $override = json_decode((string) $rule->extra, true)['options']['override_query'] ?? false;
             $builder = json_decode((string) $rule->builder, true);
             if ($override === true || $override === 'on' || ! isset($builder['condition'], $builder['rules'])) {
+                if (preg_match('/customoid_(current|prev|deleted)|customoids\.lastupdate/', (string) $rule->query)) {
+                    echo "Alert rule $rule->name must be changed by hand, it uses columns that moved from customoids to sensors" . PHP_EOL;
+                }
+
                 continue;
             }
 
@@ -185,7 +211,7 @@ return new class extends Migration
                 'rules' => [
                     ...($converted['condition'] === 'AND' ? $converted['rules'] : [['condition' => $converted['condition'], 'rules' => $converted['rules']]]),
                     $this->equalRule('sensors.sensor_type', 'custom'),
-                    $this->equalRule('sensors.sensor_index', '`customoids.customoid_id`'),
+                    $this->equalRule('customoids.customoid_id', '`sensors.sensor_index`'),
                 ],
                 'valid' => true,
             ];

@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests;
 
+use App\Discovery\CustomSensors;
 use App\Models\Customoid;
+use App\Models\Device;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 use LibreNMS\Enum\SensorType;
 
 class CustomoidRequest extends FormRequest
@@ -52,5 +55,23 @@ class CustomoidRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $customoid = $this->route('customoid');
+            $device = $customoid instanceof Customoid ? $customoid->device : Device::find($this->input('device_id'));
+            if (new CustomSensors($device)->numericOid($this->string('oid')->value()) === null) {
+                $validator->errors()->add('oid', __('Unable to translate the OID, check its name or use the numeric OID'));
+            }
+        }];
     }
 }

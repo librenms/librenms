@@ -52,13 +52,40 @@ final class MigrateCustomoidsToSensorsTest extends InMemoryDbTestCase
             ['id' => 'customoids.customoid_descr', 'field' => 'customoids.customoid_descr', 'type' => 'string', 'input' => 'text', 'operator' => 'equal', 'value' => 'Other'],
         ], 'valid' => true];
         $rule = AlertRule::factory()->create(['builder' => $builder, 'query' => 'old']);
-        $override = AlertRule::factory()->create(['builder' => $builder, 'query' => 'by hand', 'extra' => ['options' => ['override_query' => true]]]);
+        $override = AlertRule::factory()->create(['builder' => $builder, 'name' => 'Handmade', 'query' => 'SELECT customoid_current', 'extra' => ['options' => ['override_query' => true]]]);
 
+        $this->expectOutputRegex('/Handmade/');
         $this->migration->up();
 
         $matches = DB::select($rule->refresh()->query, [$this->device->device_id]);
         $this->assertSame(['Hot'], array_column($matches, 'sensor_descr'));
-        $this->assertSame('by hand', $override->refresh()->query);
+        $this->assertSame('SELECT customoid_current', $override->refresh()->query);
+    }
+
+    public function testAlertRuleOnlyUsingMovedColumnsFires(): void
+    {
+        $this->customoid('Hot', ['customoid_current' => 90]);
+        $this->customoid('Cool', ['customoid_current' => 20]);
+        $rule = AlertRule::factory()->create(['query' => 'old', 'builder' => ['condition' => 'AND', 'rules' => [
+            ['id' => 'customoids.customoid_current', 'field' => 'customoids.customoid_current', 'type' => 'string', 'input' => 'text', 'operator' => 'greater', 'value' => '80'],
+            ['id' => 'customoids.customoid_deleted', 'field' => 'customoids.customoid_deleted', 'type' => 'string', 'input' => 'text', 'operator' => 'equal', 'value' => '0'],
+        ], 'valid' => true]]);
+
+        $this->migration->up();
+
+        $this->assertSame(['Hot'], array_column(DB::select($rule->refresh()->query, [$this->device->device_id]), 'sensor_descr'));
+    }
+
+    public function testNamesAreTranslatedWithTheMibsOfTheOs(): void
+    {
+        $this->device->update(['os' => 'geist-watchdog']);
+        $this->customoid('Units', ['customoid_oid' => 'GEIST-V4-MIB::temperatureUnits.0']);
+        $this->customoid('Broken', ['customoid_oid' => 'NO-SUCH-MIB::value.0']);
+
+        $this->expectOutputRegex('/Broken/');
+        $this->migration->up();
+
+        $this->assertSame(['.1.3.6.1.4.1.21239.5.1.1.7.0'], $this->device->sensors()->pluck('sensor_oid')->all());
     }
 
     public function testWidgetShowsTheSensor(): void
