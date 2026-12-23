@@ -84,7 +84,9 @@ readonly class CustomSensors
 
     private function toSensor(Customoid $customoid): ?SensorModel
     {
-        $oid = $this->numericOid($customoid->customoid_oid);
+        // a MIB that is no longer available must not remove a working sensor
+        $oid = $this->numericOid($customoid->customoid_oid)
+            ?? $this->device->sensors()->where('sensor_source', self::SOURCE)->where('sensor_index', (string) $customoid->customoid_id)->value('sensor_oid');
         if ($oid === null) {
             Log::error("Unable to translate custom OID $customoid->customoid_descr: $customoid->customoid_oid");
 

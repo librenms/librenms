@@ -40,9 +40,11 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::table('customoids', function (Blueprint $table): void {
-            $table->string('customoid_class', 64)->default('count')->after('customoid_oid');
-        });
+        if (! Schema::hasColumn('customoids', 'customoid_class')) { // exists when an earlier attempt failed
+            Schema::table('customoids', function (Blueprint $table): void {
+                $table->string('customoid_class', 64)->default('count')->after('customoid_oid');
+            });
+        }
 
         DB::transaction(function (): void {
             $this->migrateWidgets($this->createSensors());
@@ -62,7 +64,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::table('sensors')->where('sensor_source', 'custom')->delete();
+        if (DB::table('sensors')->where('sensor_source', 'custom')->delete() > 0) {
+            echo 'Alert rules, alert templates and dashboard widgets of custom OIDs are not converted back, change them by hand or restore a backup' . PHP_EOL;
+        }
 
         Schema::table('customoids', function (Blueprint $table): void {
             $table->dropColumn('customoid_class');
@@ -186,40 +190,35 @@ return new class extends Migration
 
     /**
      * Rules get the moved values from the sensor of the custom OID, the other columns are still in customoids.
-     * Rules with an SQL query written by hand can not be converted.
+     * Queries written by hand and macros can not be converted.
      */
     private function migrateAlertRules(): void
     {
         foreach (DB::table('alert_rules')->where('builder', 'like', '%customoid%')->orWhere('query', 'like', '%customoid%')->get() as $rule) {
             $override = json_decode((string) $rule->extra, true)['options']['override_query'] ?? false;
             $builder = json_decode((string) $rule->builder, true);
-            if ($override === true || $override === 'on' || ! isset($builder['condition'], $builder['rules'])) {
-                if (preg_match('/customoid_(current|prev|deleted)|customoids\.lastupdate/', (string) $rule->query)) {
-                    echo "Alert rule $rule->name must be changed by hand, it uses columns that moved from customoids to sensors" . PHP_EOL;
-                }
+            $convertible = $override !== true && $override !== 'on' && isset($builder['condition'], $builder['rules']);
+            $converted = $convertible ? $this->convertRules($builder) : $builder;
+            $query = (string) $rule->query;
 
-                continue;
+            if ($converted !== $builder) {
+                $converted = [
+                    'condition' => 'AND',
+                    'rules' => [
+                        ...($converted['condition'] === 'AND' ? $converted['rules'] : [['condition' => $converted['condition'], 'rules' => $converted['rules']]]),
+                        $this->equalRule('sensors.sensor_type', 'custom'),
+                        $this->equalRule('customoids.customoid_id', '`sensors.sensor_index`'),
+                    ],
+                    'valid' => true,
+                ];
+                $query = (string) QueryBuilderParser::fromJson($converted)->toSql();
+
+                DB::table('alert_rules')->where('id', $rule->id)->update(['builder' => json_encode($converted), 'query' => $query]);
             }
 
-            $converted = $this->convertRules($builder);
-            if ($converted === $builder) {
-                continue;
+            if (preg_match('/customoid_(current|prev|deleted)|customoids\.lastupdate/', $query)) {
+                echo "Alert rule $rule->name must be changed by hand, it uses columns that moved from customoids to sensors" . PHP_EOL;
             }
-
-            $converted = [
-                'condition' => 'AND',
-                'rules' => [
-                    ...($converted['condition'] === 'AND' ? $converted['rules'] : [['condition' => $converted['condition'], 'rules' => $converted['rules']]]),
-                    $this->equalRule('sensors.sensor_type', 'custom'),
-                    $this->equalRule('customoids.customoid_id', '`sensors.sensor_index`'),
-                ],
-                'valid' => true,
-            ];
-
-            DB::table('alert_rules')->where('id', $rule->id)->update([
-                'builder' => json_encode($converted),
-                'query' => QueryBuilderParser::fromJson($converted)->toSql(),
-            ]);
         }
     }
 

@@ -34,15 +34,16 @@
                         </thead>
                         <tbody>
                         @forelse($customoids as $oid)
+                            @php($sensor = $sensors->get($oid->customoid_id))
                             <tr>
                                 <td>{{ $oid->customoid_descr }}</td>
                                 <td>{{ $oid->customoid_oid }}</td>
-                                <td>{{ $sensors->get($oid->customoid_id)?->formatValue() }}</td>
+                                <td>{{ $sensor?->formatValue() }}</td>
                                 <td>{{ \LibreNMS\Enum\SensorType::tryFrom($oid->customoid_class)?->label() }}</td>
-                                <td>{{ $oid->customoid_limit }}</td>
-                                <td>{{ $oid->customoid_limit_low }}</td>
-                                <td>{{ $oid->customoid_limit_warn }}</td>
-                                <td>{{ $oid->customoid_limit_low_warn }}</td>
+                                <td>{{ $sensor ? $sensor->formatValue('sensor_limit') : $oid->customoid_limit }}</td>
+                                <td>{{ $sensor ? $sensor->formatValue('sensor_limit_low') : $oid->customoid_limit_low }}</td>
+                                <td>{{ $sensor ? $sensor->formatValue('sensor_limit_warn') : $oid->customoid_limit_warn }}</td>
+                                <td>{{ $sensor ? $sensor->formatValue('sensor_limit_low_warn') : $oid->customoid_limit_low_warn }}</td>
                                 <td><input type="checkbox" @checked($oid->customoid_alert) disabled></td>
                                 <td><input type="checkbox" @checked($oid->customoid_passed) disabled></td>
                                 <td class="tw:whitespace-nowrap">

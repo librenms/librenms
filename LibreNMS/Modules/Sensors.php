@@ -153,23 +153,30 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
                 continue;
             }
 
-            try {
-                $custom = $methodSensors->where('sensor_source', CustomSensors::SOURCE);
-                if ($custom->isNotEmpty()) {
-                    $values += $os->pollCustomSensors($custom);
-                }
-                if ($custom->count() < $methodSensors->count()) {
-                    $values += $source->pollSensors($methodSensors->diff($custom));
-                }
-            } catch (DataSourceUnavailable $e) {
-                Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
+            $custom = $methodSensors->where('sensor_source', CustomSensors::SOURCE);
+            $polls = [
+                [$methodSensors->diff($custom), $source->pollSensors(...)],
+                [$custom, $os->pollCustomSensors(...)],
+            ];
 
-                continue;
-            }
+            // a custom OID the device does not answer must not stop the other sensors
+            foreach ($polls as [$polled, $poll]) {
+                if ($polled->isEmpty()) {
+                    continue;
+                }
 
-            if ($method === PollingMethodType::Snmp) {
-                // SNMP sensors that are not read are recorded as 0
-                $unread += array_diff_key(array_flip($methodSensors->modelKeys()), $values);
+                try {
+                    $values += $poll($polled);
+                } catch (DataSourceUnavailable $e) {
+                    Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
+
+                    continue;
+                }
+
+                if ($method === PollingMethodType::Snmp) {
+                    // SNMP sensors that are not read are recorded as 0
+                    $unread += array_diff_key(array_flip($polled->modelKeys()), $values);
+                }
             }
         }
 

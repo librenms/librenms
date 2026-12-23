@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\AlertRule;
 use App\Models\Device;
 use Illuminate\Support\Facades\DB;
+use LibreNMS\Alerting\QueryBuilderParser;
 use LibreNMS\Tests\InMemoryDbTestCase;
 
 final class MigrateCustomoidsToSensorsTest extends InMemoryDbTestCase
@@ -39,7 +41,7 @@ final class MigrateCustomoidsToSensorsTest extends InMemoryDbTestCase
         $this->assertSame(['temperature', 'count', 'count'], $sensors->pluck('sensor_class')->all());
         $this->assertSame([null, 'celsius_to_fahrenheit', null], $sensors->pluck('user_func')->all());
         $this->assertSame(['GAUGE', 'GAUGE', 'COUNTER'], $sensors->pluck('rrd_type')->all());
-        $this->assertSame([21.5, 30, 1], [$sensors[0]->sensor_current, $sensors[0]->sensor_limit, $sensors[0]->sensor_alert]);
+        $this->assertSame([21.5, 30.0, 1], [$sensors[0]->sensor_current, $sensors[0]->sensor_limit, $sensors[0]->sensor_alert]);
         $this->assertEquals(0, $sensors[1]->sensor_alert);
     }
 
@@ -74,6 +76,20 @@ final class MigrateCustomoidsToSensorsTest extends InMemoryDbTestCase
         $this->migration->up();
 
         $this->assertSame(['Hot'], array_column(DB::select($rule->refresh()->query, [$this->device->device_id]), 'sensor_descr'));
+    }
+
+    public function testAlertRuleWithMacroOnMovedColumnIsReported(): void
+    {
+        LibrenmsConfig::set('alert.macros.rule.oid_high', '%customoids.customoid_current > 80');
+        $macro = ['id' => 'macros.oid_high', 'field' => 'macros.oid_high', 'type' => 'integer', 'input' => 'radio', 'operator' => 'equal', 'value' => '1'];
+        $moved = ['id' => 'customoids.customoid_prev', 'field' => 'customoids.customoid_prev', 'type' => 'string', 'input' => 'text', 'operator' => 'greater', 'value' => '80'];
+        foreach (['Only macro' => [$macro], 'Mixed' => [$macro, $moved]] as $name => $rules) {
+            $builder = ['condition' => 'AND', 'rules' => $rules, 'valid' => true];
+            AlertRule::factory()->create(['name' => $name, 'builder' => $builder, 'query' => QueryBuilderParser::fromJson($builder)->toSql()]);
+        }
+
+        $this->expectOutputRegex('/Only macro.*Mixed/s');
+        $this->migration->up();
     }
 
     public function testNamesAreTranslatedWithTheMibsOfTheOs(): void
