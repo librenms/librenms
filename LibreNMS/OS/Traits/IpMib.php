@@ -31,8 +31,8 @@ trait IpMib
                 }
 
                 Log::warning("SNMP context $context_name did not answer, its IPv4 addresses were not updated: " . $dataSourceUnavailable->getMessage());
-                $ips = $ips->merge($device->ipv4()->where('ipv4_addresses.context_name', $context_name)->get()
-                    ->map(fn (Ipv4Address $ip) => new Ipv4Address($ip->only(['port_id', 'ipv4_address', 'ipv4_prefixlen', 'context_name']))));
+                $ips = $ips->merge($device->ipv4->whereStrict('context_name', $context_name)
+                    ->map(fn (Ipv4Address $ip): Ipv4Address => new Ipv4Address($ip->only(['port_id', 'ipv4_address', 'ipv4_prefixlen', 'context_name']))));
                 continue;
             }
 
@@ -65,8 +65,8 @@ trait IpMib
             $ips = $this->discoverIpv6MibAddresses();
         }
 
-        return $ips->merge($this->getDevice()->ipv6()->whereIn('ipv6_addresses.context_name', $silentContexts)->get()
-            ->map(fn (Ipv6Address $ip) => new Ipv6Address($ip->only(['port_id', 'ipv6_address', 'ipv6_compressed', 'ipv6_prefixlen', 'ipv6_origin', 'context_name']))));
+        return $ips->merge($this->getDevice()->ipv6->whereInStrict('context_name', $silentContexts)
+            ->map(fn (Ipv6Address $ip): Ipv6Address => new Ipv6Address($ip->only(['port_id', 'ipv6_address', 'ipv6_compressed', 'ipv6_prefixlen', 'ipv6_origin', 'context_name']))));
     }
 
     /**

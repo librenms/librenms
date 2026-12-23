@@ -174,7 +174,7 @@ final class Ipv6AddressesTest extends DBTestCase
         $this->discover(['' => $vendorWalks]);
         $this->assertSame(['2001:db8::5/64'], $this->addresses());
 
-        $this->discover(['' => array_map(fn () => null, $vendorWalks)]);
+        $this->discover(['' => array_map(fn (): null => null, $vendorWalks)]);
 
         $this->assertSame(['2001:db8::5/64'], $this->addresses());
     }
@@ -209,6 +209,32 @@ final class Ipv6AddressesTest extends DBTestCase
         $this->discover(['' => self::CHANGED_WALKS, 'red' => null]);
 
         $this->assertSame(['2001:db8::2/64', '2001:db8:1::1/64 red'], $this->addresses());
+    }
+
+    public function testVrfContextThatDoesNotAnswerDoesNotCopyTheAddressesOfAContextThatDiffersInCase(): void
+    {
+        $this->createVrf();
+        $upperCase = $this->createVrf('RED');
+
+        $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS, 'RED' => self::VRF_WALKS]);
+        $upperCase->update(['context_enabled' => false]);
+        $this->discover(['' => self::WALKS, 'red' => null]);
+
+        $this->assertEqualsCanonicalizing(['2001:db8::1/64', '2001:db8:1::1/64 RED', '2001:db8:1::1/64 red'], $this->addresses());
+    }
+
+    public function testVrfContextThatDoesNotAnswerDoesNotCopyAddressesSavedAfterTheDeviceWasLoaded(): void
+    {
+        $this->createVrf();
+        $os = $this->makeOs($this->backend(['' => self::WALKS, 'red' => null]));
+        $os->getDevice()->load('ipv6');
+
+        $this->discover(['' => [], 'red' => self::VRF_WALKS]);
+        DeviceCache::fake($os->getDevice());
+        $this->app->instance(SnmpBackendInterface::class, $this->backend(['' => self::WALKS, 'red' => null]));
+        (new Ipv6Addresses)->discover($os);
+
+        $this->assertSame(['2001:db8::1/64', '2001:db8:1::1/64 red'], $this->addresses());
     }
 
     #[DataProvider('legacyAddressIndexes')]
@@ -308,10 +334,11 @@ final class Ipv6AddressesTest extends DBTestCase
         ];
     }
 
-    private function createVrf(): void
+    private function createVrf(string $context = 'red'): Vrf
     {
         Port::factory()->for($this->device)->create(['ifIndex' => 4]);
-        Vrf::factory()->for($this->device)->create(['vrf_name' => 'red', 'context_name' => 'red', 'context_verified' => true, 'context_enabled' => true]);
+
+        return Vrf::factory()->for($this->device)->create(['vrf_name' => $context, 'context_name' => $context, 'context_verified' => true, 'context_enabled' => true]);
     }
 
     /**
@@ -319,8 +346,16 @@ final class Ipv6AddressesTest extends DBTestCase
      */
     private function discover(array $contexts = ['' => self::WALKS]): void
     {
+        (new Ipv6Addresses)->discover($this->makeOs($this->backend($contexts)));
+    }
+
+    /**
+     * @param  array<string, array<string, string|null>|null>  $contexts  walk output by context and OID, null when it does not answer
+     */
+    private function backend(array $contexts): SnmpBackendInterface
+    {
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid, mixed $config, SnmpQueryOptions $options) use ($contexts) {
+        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid, mixed $config, SnmpQueryOptions $options) use ($contexts): RawSnmpResponse {
             $walks = array_key_exists($options->context, $contexts) ? $contexts[$options->context] : [];
             if ($walks === null || (array_key_exists($oid, $walks) && $walks[$oid] === null)) {
                 return new RawSnmpResponse('', self::TIMEOUT, 1);
@@ -334,7 +369,7 @@ final class Ipv6AddressesTest extends DBTestCase
             return new RawSnmpResponse($output);
         });
 
-        (new Ipv6Addresses)->discover($this->makeOs($backend));
+        return $backend;
     }
 
     private function makeOs(SnmpBackendInterface $backend): OS
@@ -353,6 +388,6 @@ final class Ipv6AddressesTest extends DBTestCase
     private function addresses(): array
     {
         return $this->device->ipv6()->orderBy('ipv6_address')->get()
-            ->map(fn ($ip) => trim("$ip->ipv6_compressed/$ip->ipv6_prefixlen $ip->context_name"))->all();
+            ->map(fn ($ip): string => trim("$ip->ipv6_compressed/$ip->ipv6_prefixlen $ip->context_name"))->all();
     }
 }

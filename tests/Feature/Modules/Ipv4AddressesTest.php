@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
@@ -74,8 +76,7 @@ final class Ipv4AddressesTest extends DBTestCase
 
     public function testVrfContextThatDoesNotAnswerKeepsItsAddresses(): void
     {
-        Port::factory()->for($this->device)->create(['ifIndex' => 4]);
-        Vrf::factory()->for($this->device)->create(['vrf_name' => 'red', 'context_name' => 'red', 'context_verified' => true, 'context_enabled' => true]);
+        $this->createVrf();
 
         $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS]);
         $this->discover(['' => self::CHANGED_WALKS, 'red' => null]);
@@ -83,24 +84,72 @@ final class Ipv4AddressesTest extends DBTestCase
         $this->assertSame(['192.0.2.2/24', '198.51.100.1/24 red'], $this->addresses());
     }
 
+    public function testVrfContextThatDoesNotAnswerDoesNotCopyTheAddressesOfAContextThatDiffersInCase(): void
+    {
+        $this->createVrf();
+        $upperCase = $this->createVrf('RED');
+
+        $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS, 'RED' => self::VRF_WALKS]);
+        $upperCase->update(['context_enabled' => false]);
+        $this->discover(['' => self::WALKS, 'red' => null]);
+
+        $this->assertEqualsCanonicalizing(['192.0.2.1/24', '198.51.100.1/24 RED', '198.51.100.1/24 red'], $this->addresses());
+    }
+
+    public function testVrfContextThatDoesNotAnswerDoesNotCopyAddressesSavedAfterTheDeviceWasLoaded(): void
+    {
+        $this->createVrf();
+        $os = $this->makeOs($this->backend(['' => self::WALKS, 'red' => null]));
+        $os->getDevice()->load('ipv4');
+
+        $this->discover(['' => [], 'red' => self::VRF_WALKS]);
+        DeviceCache::fake($os->getDevice());
+        $this->app->instance(SnmpBackendInterface::class, $this->backend(['' => self::WALKS, 'red' => null]));
+        (new Ipv4Addresses)->discover($os);
+
+        $this->assertSame(['192.0.2.1/24', '198.51.100.1/24 red'], $this->addresses());
+    }
+
     /**
      * @param  array<string, array<string, string>|null>  $contexts  walk output by context, null when the context does not answer
      */
     private function discover(array $contexts = ['' => self::WALKS]): void
     {
+        (new Ipv4Addresses)->discover($this->makeOs($this->backend($contexts)));
+    }
+
+    /**
+     * @param  array<string, array<string, string>|null>  $contexts  walk output by context, null when the context does not answer
+     */
+    private function backend(array $contexts): SnmpBackendInterface
+    {
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid, mixed $config, SnmpQueryOptions $options) use ($contexts) {
+        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid, mixed $config, SnmpQueryOptions $options) use ($contexts): RawSnmpResponse {
             if (array_key_exists($options->context, $contexts) && $contexts[$options->context] === null) {
                 return new RawSnmpResponse('', self::TIMEOUT, 1);
             }
 
             return new RawSnmpResponse($contexts[$options->context][$oid] ?? '');
         });
+
+        return $backend;
+    }
+
+    private function makeOs(SnmpBackendInterface $backend): OS
+    {
         $this->app->instance(SnmpBackendInterface::class, $backend);
 
         DeviceCache::setPrimary($this->device->device_id);
         $deviceArray = DeviceCache::refresh($this->device->device_id)->toArray();
-        (new Ipv4Addresses)->discover(OS::make($deviceArray));
+
+        return OS::make($deviceArray);
+    }
+
+    private function createVrf(string $context = 'red'): Vrf
+    {
+        Port::factory()->for($this->device)->create(['ifIndex' => 4]);
+
+        return Vrf::factory()->for($this->device)->create(['vrf_name' => $context, 'context_name' => $context, 'context_verified' => true, 'context_enabled' => true]);
     }
 
     /**
@@ -109,6 +158,6 @@ final class Ipv4AddressesTest extends DBTestCase
     private function addresses(): array
     {
         return $this->device->ipv4()->orderBy('ipv4_address')->get()
-            ->map(fn ($ip) => trim("$ip->ipv4_address/$ip->ipv4_prefixlen $ip->context_name"))->all();
+            ->map(fn ($ip): string => trim("$ip->ipv4_address/$ip->ipv4_prefixlen $ip->context_name"))->all();
     }
 }
