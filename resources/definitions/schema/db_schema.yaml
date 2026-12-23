@@ -503,10 +503,8 @@ customoids:
     - { Field: customoid_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
     - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '', Default: '0' }
     - { Field: customoid_descr, Type: varchar(255), 'Null': true, Extra: '', Default: '' }
-    - { Field: customoid_deleted, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
-    - { Field: customoid_current, Type: double, 'Null': true, Extra: '' }
-    - { Field: customoid_prev, Type: double, 'Null': true, Extra: '' }
     - { Field: customoid_oid, Type: varchar(255), 'Null': true, Extra: '' }
+    - { Field: customoid_class, Type: varchar(64), 'Null': false, Extra: '', Default: count }
     - { Field: customoid_datatype, Type: varchar(20), 'Null': false, Extra: '', Default: GAUGE }
     - { Field: customoid_unit, Type: varchar(20), 'Null': true, Extra: '' }
     - { Field: customoid_divisor, Type: 'int unsigned', 'Null': false, Extra: '', Default: '1' }
@@ -517,7 +515,6 @@ customoids:
     - { Field: customoid_limit_low_warn, Type: double, 'Null': true, Extra: '' }
     - { Field: customoid_alert, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
     - { Field: customoid_passed, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
-    - { Field: lastupdate, Type: timestamp, 'Null': false, Extra: 'on update CURRENT_TIMESTAMP', Default: CURRENT_TIMESTAMP }
     - { Field: user_func, Type: varchar(100), 'Null': true, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [customoid_id], Unique: true, Type: BTREE }

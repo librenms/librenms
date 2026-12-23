@@ -26,6 +26,7 @@
 
 namespace LibreNMS;
 
+use App\Discovery\CustomSensors;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGraph;
@@ -577,7 +578,7 @@ class OS implements
 
     /**
      * Sensors from the methods that have the DiscoversSensors attribute and one of the given classes, those of parent classes first,
-     * then the legacy includes and the yaml sensors. A sensor replaces earlier sensors of the same class, type and index.
+     * then the legacy includes, the yaml sensors and the custom OIDs of the device. A sensor replaces earlier sensors of the same class, type and index.
      * Each sensor is tagged with its source, a source that fails returns its existing sensors so they are kept.
      *
      * @param  list<SensorType>  $types
@@ -604,7 +605,16 @@ class OS implements
 
         return $sensors
             ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
-            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)))
+            ->merge($this->discoverSensorSource(CustomSensors::SOURCE, $types, $this->discoverCustomSensors(...)));
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    protected function discoverCustomSensors(): Collection
+    {
+        return new CustomSensors($this->getDevice())->discover();
     }
 
     /**
@@ -668,18 +678,42 @@ class OS implements
     }
 
     /**
-     * Get the oids of the sensors, some devices answer for the oid with .0 appended.
-     *
      * @throws SnmpConnectionException when the device did not answer
      */
     public function pollSensors(EloquentCollection $sensors): array
     {
+        $data = $this->getSensorOids($sensors);
+
+        return $this->pollLegacySensors($sensors, $this->sensorValues($sensors, $data), $data);
+    }
+
+    /**
+     * Custom OIDs are recorded as the user defined them, without the adjustments an OS makes to its own sensors
+     *
+     * @param  EloquentCollection<int, Sensor>  $sensors
+     * @return array<int, string> raw values by sensor_id
+     *
+     * @throws SnmpConnectionException when the device did not answer
+     */
+    public function pollCustomSensors(EloquentCollection $sensors): array
+    {
+        return $this->sensorValues($sensors, $this->getSensorOids($sensors));
+    }
+
+    /**
+     * @param  EloquentCollection<int, Sensor>  $sensors
+     * @return array<string, mixed> values by oid
+     *
+     * @throws SnmpConnectionException when the device did not answer
+     */
+    private function getSensorOids(EloquentCollection $sensors): array
+    {
         $oids = $sensors->pluck('sensor_oid')->filter()->unique()->values()->all();
         if (empty($oids)) {
-            return $this->pollLegacySensors($sensors, [], []);
+            return [];
         }
 
-        $data = \SnmpQuery::options(new SnmpQueryOptions(
+        return \SnmpQuery::options(new SnmpQueryOptions(
             oidFormat: SnmpOidOutput::Numeric,
             numericEnums: true,
             numericTimeticks: true,
@@ -687,6 +721,17 @@ class OS implements
             stringFormat: SnmpStringOutput::Ascii, // strings as ascii, some devices end numbers with a null byte
             quickPrint: SnmpQuickPrint::Equals,
         ))->get($oids)->throwIfConnectionError()->values();
+    }
+
+    /**
+     * Some devices answer for the oid with .0 appended
+     *
+     * @param  EloquentCollection<int, Sensor>  $sensors
+     * @param  array<string, mixed>  $data
+     * @return array<int, string> raw values by sensor_id
+     */
+    private function sensorValues(EloquentCollection $sensors, array $data): array
+    {
         $values = [];
 
         foreach ($sensors as $sensor) {
@@ -696,7 +741,7 @@ class OS implements
             }
         }
 
-        return $this->pollLegacySensors($sensors, $values, $data);
+        return $values;
     }
 
     public function getDiscovery($module = null)

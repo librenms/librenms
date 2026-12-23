@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Availability;
-use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -49,20 +48,6 @@ final class DeviceGraphsTabTest extends TestCase
             ->assertSee('99.123%')
             ->assertSee('type=device_availability&legend=yes')
             ->assertSee('duration=86400', false);
-    }
-
-    public function testCustomOidGroup(): void
-    {
-        $device = Device::factory()->create();
-        $device->graphs()->create(['graph' => 'customoid']);
-        Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => 'temp', 'customoid_oid' => '.1.3.6', 'customoid_unit' => 'C']);
-
-        $this->actingAs($this->admin())
-            ->get(route('device.graphs', ['device' => $device, 'group' => 'customoid']))
-            ->assertOk()
-            ->assertSee('Custom OID: temp')
-            ->assertSee('type=customoid_temp&legend=yes')
-            ->assertSee('unit=C', false);
     }
 
     public function testUnknownGroupFallsBackToFirst(): void

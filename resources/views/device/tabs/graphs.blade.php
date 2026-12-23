@@ -14,12 +14,6 @@
                 <x-graph-row type="device_availability" :device="$device" :vars="['duration' => $availability->duration]" columns="responsive" legend="yes" />
             </x-panel>
         @endforeach
-    @elseif($group == 'customoid')
-        @foreach($customoids as $customoid)
-            <x-panel :title="__('Custom OID') . ': ' . $customoid->customoid_descr">
-                <x-graph-row :type="'customoid_' . $customoid->customoid_descr" :device="$device" :vars="['unit' => $customoid->customoid_unit ?: 'value']" columns="responsive" legend="yes" />
-            </x-panel>
-        @endforeach
     @else
         @foreach($graphs as $type => $title)
             <x-panel :title="$title">

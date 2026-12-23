@@ -26,8 +26,10 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Modules;
 
+use App\Discovery\CustomSensors;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
+use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -464,6 +466,83 @@ EOT;
         (new Sensors)->poll($os, $datastore);
 
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+    }
+
+    public function testCustomOidIsDiscoveredAndSeededFromTheCustomoidModuleFile(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $oid = '.1.3.6.1.4.1.9999.1.0';
+        $customoid = Customoid::create([
+            'device_id' => $os->getDeviceId(),
+            'customoid_descr' => 'Queue depth',
+            'customoid_oid' => ltrim($oid, '.'),
+            'customoid_class' => 'count',
+            'customoid_unit' => 'msgs',
+            'customoid_datatype' => 'GAUGE',
+            'customoid_divisor' => 10,
+            'customoid_passed' => 1,
+        ]);
+        Customoid::create(['device_id' => $os->getDeviceId(), 'customoid_descr' => 'Untested', 'customoid_oid' => '.1.3.6.1.4.1.9999.2.0', 'customoid_passed' => 0]);
+        $this->fakeSnmp(fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = 45 msgs", '', 0) : null);
+
+        (new Sensors)->discover($os);
+
+        $sensor = Sensor::where('device_id', $os->getDeviceId())->where('sensor_source', 'custom')->sole();
+        $this->assertSame($oid, $sensor->sensor_oid);
+        $this->assertSame('Queue depth (msgs)', $sensor->sensor_descr);
+
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once()->with('sensor', ['sensor' => 4.5], Mockery::any(), Mockery::capture($meta));
+        (new Sensors)->poll($os, $datastore);
+
+        $arguments = $meta['rrd_def']->getArguments();
+        $this->assertStringEndsWith('customoid-Queue_depth.rrd', $arguments[1]);
+        $this->assertSame('DS:sensor=oid_value[1]:GAUGE:600:U:U', $arguments[2]);
+        $this->assertSame((string) $customoid->customoid_id, (string) $sensor->sensor_index);
+    }
+
+    public function testUnansweredCustomOidDoesNotStopOtherSensors(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $common = ['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_current' => 37];
+        $own = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.2021.13.16.2.1.3.1']);
+        $custom = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.9999.1.0', 'sensor_source' => 'custom']);
+        $this->fakeSnmp(fn (array $oids): RawSnmpResponse => in_array($custom->sensor_oid, $oids)
+            ? new RawSnmpResponse('', 'Timeout: No Response from 192.0.2.1', 1)
+            : new RawSnmpResponse("$own->sensor_oid = 25", '', 0));
+
+        (new Sensors)->poll($os, Mockery::mock(WriteInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([25.0, 37.0], [$own->refresh()->sensor_current, $custom->refresh()->sensor_current]);
+    }
+
+    public function testCustomOidWithMissingMibKeepsItsSensor(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $customoid = Customoid::create(['device_id' => $os->getDeviceId(), 'customoid_descr' => 'Load', 'customoid_oid' => 'NO-SUCH-MIB::load.0', 'customoid_class' => 'count', 'customoid_datatype' => 'GAUGE', 'customoid_passed' => 1]);
+        $sensor = Sensor::factory()->create(['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'count', 'sensor_type' => 'custom', 'sensor_source' => 'custom', 'sensor_index' => $customoid->customoid_id, 'sensor_oid' => '.1.3.6.1.4.1.9999.1.0']);
+
+        new CustomSensors($os->getDevice())->sync();
+
+        $this->assertSame([$sensor->sensor_id], Sensor::where('device_id', $os->getDeviceId())->pluck('sensor_id')->all());
+        $this->assertSame('.1.3.6.1.4.1.9999.1.0', $sensor->refresh()->sensor_oid);
+    }
+
+    public function testCustomOidIsNotAdjustedByTheOs(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $device = $os->getDevice();
+        $device->update(['os' => 'geist-watchdog']); // converts its own temperatures from fahrenheit
+        $common = ['device_id' => $device->device_id, 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_divisor' => 10];
+        $own = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.21239.5.2.3.1.1.6.1']);
+        $custom = Sensor::factory()->create($common + ['sensor_oid' => '.1.3.6.1.4.1.9999.1.0', 'sensor_source' => 'custom', 'user_func' => 'fahrenheit_to_celsius']);
+        $this->fakeSnmp(fn (array $oids): RawSnmpResponse => new RawSnmpResponse(implode("\n", array_map(
+            fn (string $oid): string => "$oid = " . (str_contains($oid, 'temperatureUnits') ? 0 : 770), $oids)), '', 0));
+
+        $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
+        (new Sensors)->poll(OS::make($deviceArray), Mockery::mock(WriteInterface::class)->shouldIgnoreMissing());
+
+        $this->assertSame([25.0, 25.0], [$own->refresh()->sensor_current, $custom->refresh()->sensor_current]);
     }
 
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]

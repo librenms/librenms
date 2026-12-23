@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Modules;
 
+use App\Discovery\CustomSensors;
 use App\Discovery\Sensor as SensorCollector;
 use App\Models\Device;
 use App\Models\Eventlog;
@@ -51,6 +52,7 @@ use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\ProgressList;
 use LibreNMS\Util\UserFuncHelper;
+use Rrd;
 
 /**
  * Sensors of SNMP and the polling methods with a sensors data source, each method has its own sensors (poller_type).
@@ -151,17 +153,30 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
                 continue;
             }
 
-            try {
-                $values += $source->pollSensors($methodSensors);
-            } catch (DataSourceUnavailable $e) {
-                Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
+            $custom = $methodSensors->where('sensor_source', CustomSensors::SOURCE);
+            $polls = [
+                [$methodSensors->diff($custom), $source->pollSensors(...)],
+                [$custom, $os->pollCustomSensors(...)],
+            ];
 
-                continue;
-            }
+            // a custom OID the device does not answer must not stop the other sensors
+            foreach ($polls as [$polled, $poll]) {
+                if ($polled->isEmpty()) {
+                    continue;
+                }
 
-            if ($method === PollingMethodType::Snmp) {
-                // SNMP sensors that are not read are recorded as 0
-                $unread += array_diff_key(array_flip($methodSensors->modelKeys()), $values);
+                try {
+                    $values += $poll($polled);
+                } catch (DataSourceUnavailable $e) {
+                    Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
+
+                    continue;
+                }
+
+                if ($method === PollingMethodType::Snmp) {
+                    // SNMP sensors that are not read are recorded as 0
+                    $unread += array_diff_key(array_flip($polled->modelKeys()), $values);
+                }
             }
         }
 
@@ -253,7 +268,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
         $metric = $sensor->metricIdentity('sensor');
         $datastore->write($metric->measurement, ['sensor' => $value], $metric->tags, [
             'metric' => $metric,
-            'rrd_def' => RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type),
+            'rrd_def' => $this->rrdDefinition($sensor),
         ]);
 
         $this->logThresholds($sensor, $value, $previous);
@@ -271,6 +286,21 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
         if ($sensor->isDirty()) {
             $sensor->save();
         }
+    }
+
+    /**
+     * New files of custom OIDs are seeded from the file the customoid module wrote
+     */
+    private function rrdDefinition(Sensor $sensor): RrdDefinition
+    {
+        $customoid = $sensor->sensor_source === CustomSensors::SOURCE ? $sensor->device->customoids->find($sensor->sensor_index) : null;
+        if ($customoid === null) {
+            return RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type);
+        }
+
+        return RrdDefinition::make()->addDataset('sensor', $sensor->rrd_type,
+            source_ds: 'oid_value',
+            source_file: Rrd::name($sensor->device->hostname, ['customoid', $customoid->customoid_descr]));
     }
 
     /**
