@@ -119,6 +119,50 @@ final class DevCollectSnmprecTest extends TestCase
         ])));
     }
 
+    public function testStringsPrintedInHex(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
+        $hex = fn (string $text) => strtoupper(bin2hex($text));
+
+        // with -Ox every string is a Hex-STRING: plain text is saved as text, anything else stays hex
+        $this->assertSame([
+            '1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1|4x|' . $hex("IN TRAY [2 TABLES]\r\n"),
+            '1.3.6.1.2.1.1.1.0|4x|' . $hex("first\n.1.3.6.1.2.1.1.9.0 = INTEGER: 7\nlast"),
+            '1.3.6.1.2.1.1.4.0|4|say "hi" \\ there',
+            '1.3.6.1.2.1.1.5.0|4|  printer',
+            '1.3.6.1.2.1.1.6.0|4x|' . $hex('trailing '),
+            '1.3.6.1.2.1.1.7.0|4x|' . $hex("tab\there"),
+            '1.3.6.1.2.1.1.8.0|4x|' . $hex('Tóner'),
+            '1.3.6.1.2.1.1.9.0|4|',
+        ], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.4.1.2435.2.4.3.99.3.1.2.1.2.1' => "Hex-STRING: 49 4E 20 54 52 41 59 20 5B 32 20 54 41 42 4C 45 \n53 5D 0D 0A ",
+            '.1.3.6.1.2.1.1.1.0' => "Hex-STRING: 66 69 72 73 74 0A 2E 31 2E 33 2E 36 2E 31 2E 32 \n2E 31 2E 31 2E 39 2E 30 20 3D 20 49 4E 54 45 47 \n45 52 3A 20 37 0A 6C 61 73 74 ",
+            '.1.3.6.1.2.1.1.4.0' => 'Hex-STRING: 73 61 79 20 22 68 69 22 20 5C 20 74 68 65 72 65 ',
+            '.1.3.6.1.2.1.1.5.0' => 'Hex-STRING: 20 20 70 72 69 6E 74 65 72 ',
+            '.1.3.6.1.2.1.1.6.0' => 'Hex-STRING: 74 72 61 69 6C 69 6E 67 20 ',
+            '.1.3.6.1.2.1.1.7.0' => 'Hex-STRING: 74 61 62 09 68 65 72 65 ',
+            '.1.3.6.1.2.1.1.8.0' => 'Hex-STRING: 54 C3 B3 6E 65 72 ',
+            '.1.3.6.1.2.1.1.9.0' => '""',
+        ])));
+
+        // a string printed as text over several lines gives nothing, so the response is re-queried in hex
+        $this->assertSame([], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.1.0' => "STRING: \"first\nsecond\"",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: "printer"',
+        ])));
+
+        // with a display hint there are no quotes: a line break at the end of the string leaves an empty line
+        $this->assertSame([], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.1.0' => "STRING: IN TRAY [2 TABLES]\r\n",
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: printer',
+        ])));
+        $this->assertSame([], $convert->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.5.0' => 'STRING: printer',
+            '.1.3.6.1.2.1.1.1.0' => "STRING: IN TRAY [2 TABLES]\r\n",
+        ])));
+    }
+
     public function testCompletion(): void
     {
         $device = Device::factory()->create([
