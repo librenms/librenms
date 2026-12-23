@@ -327,7 +327,8 @@ final class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE:8#00000000', $definition);
         $this->assertContains('LINE:52#00000000', $definition);
         $this->assertContains('LINE1.5:50#FF0000:high\\l:dashes', $definition, 'the last shown threshold ends the legend line');
-        $this->assertEmpty(preg_grep('/far|500/', $definition));
+        $this->assertContains('COMMENT:far\\l', $definition, 'a hidden threshold is only in the legend');
+        $this->assertEmpty(preg_grep('/500/', $definition));
     }
 
     public function test_inverted_and_mirrored_thresholds_are_drawn_below_the_axis_with_inverted_series(): void

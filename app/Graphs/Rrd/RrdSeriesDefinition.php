@@ -210,6 +210,13 @@ class RrdSeriesDefinition
             }
         }
 
+        // thresholds that are not drawn keep their value in the legend
+        foreach ($this->options->thresholds as $threshold) {
+            if (! $threshold->shown) {
+                $drawing[] = 'COMMENT:' . str_replace(':', '\\:', $threshold->label) . '\\l';
+            }
+        }
+
         // a value used by several series is defined once
         $defs = array_values(array_unique([...$defs, ...($traffic?->definitions() ?? []), ...$this->percentileDefs]));
 
