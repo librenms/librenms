@@ -2465,7 +2465,11 @@ return [
             ],
             'group_level_map' => [
                 'description' => 'Group Level Map',
-                'help' => 'Group to role mapping.',
+                'help' => 'Legacy group to level mapping. Use Group Role Map instead.',
+            ],
+            'group_role_map' => [
+                'description' => 'Group Role Map',
+                'help' => 'Group to role mapping, if using the map group strategy. Users get the roles of all their groups. Replaces Group Level Map.',
             ],
             'group_strategy' => [
                 'description' => 'Group Strategy',
@@ -2473,7 +2477,7 @@ return [
             ],
             'level_attr' => [
                 'description' => 'Level Attribute',
-                'help' => 'The attribute to use if using the attribute group strategy.',
+                'help' => 'Legacy attribute that contains a level number. Use Roles Attribute instead.',
             ],
             'mode' => [
                 'description' => 'Mode',
@@ -2483,9 +2487,17 @@ return [
                 'description' => 'Realname Attribute',
                 'help' => 'The attribute containing the realname of the user.',
             ],
+            'roles_attr' => [
+                'description' => 'Roles Attribute',
+                'help' => 'The attribute that contains role names, separated by the group delimiter, if using the attribute group strategy. Replaces Level Attribute.',
+            ],
             'static_level' => [
                 'description' => 'Static Level',
-                'help' => 'If static is in use, the role level value for everyone with access.',
+                'help' => 'Legacy level number for everyone with access. Use Static Roles instead.',
+            ],
+            'static_roles' => [
+                'description' => 'Static Roles',
+                'help' => 'Roles for everyone with access, if using the static group strategy or Group Role Map. Replaces Static Level.',
             ],
             'trusted_proxies' => [
                 'description' => 'Trusted Proxies',

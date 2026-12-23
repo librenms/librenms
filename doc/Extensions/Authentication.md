@@ -537,10 +537,10 @@ try and guess.
 To get up and running, all you need to do is configure the following values:
 
 ```bash
-lnms config:set auth_mechanism mysql
+lnms config:set auth_mechanism sso
 lnms config:set sso.mode env
 lnms config:set sso.group_strategy static
-lnms config:set sso.static_level 10
+lnms config:set sso.static_roles '["admin"]'
 ```
 
 This, along with the defaults, sets up a basic Single Sign-on setup that:
@@ -548,7 +548,7 @@ This, along with the defaults, sets up a basic Single Sign-on setup that:
 - Reads values from environment variables
 - It creates a user at their first login
 - Automatically updates users with new values
-- Gives everyone privilege level 10
+- Gives everyone the admin role
 
 This happens to mimic the behaviour of [http-auth](#http-auth), so if
 you want this type of setup, it is usually better to
@@ -624,28 +624,30 @@ lnms config:set sso.descr_attr unscoped-affiliation
 
 #### Group Strategies
 
-SSO currently uses legacy levels instead of roles. Here is a map:
-1. user
-5. global-read
-10. admin
-11. demo
+The group strategy sets how users get their [roles](#user-roles).
+
+The older ___sso\_static\_level___, ___sso\_level\_attr___ and
+___sso\_group\_level\_map___ settings use numbers instead of roles
+(1 = user, 5 = global-read, 10 = admin). They still work, but the settings
+below have priority over them.
 
 ##### Static
 
-As used above, ___static___ gives every single user the same privilege
-level. With a small team, or without an access
+As used above, ___static___ gives every single user the same roles. With a small team, or without an access
 control, this is probably suitable.
 
 ##### Attribute
 
 ```bash
 lnms config:set sso.group_strategy attribute
-lnms config:set sso.level_attr entitlement
+lnms config:set sso.roles_attr entitlement
 ```
 
 If your Relying Party is capable of calculating the necessary
-privilege level, you can configure the module to read the privilege
-number from an attribute. ___sso\_level\_attr___ holds
+roles, you can configure the module to read the role names from an
+attribute, for example `admin`. Separate multiple roles with the
+___sso\_group\_delimiter___ (`;` by default). LibreNMS ignores values that
+are not the name of a role. ___sso\_roles\_attr___ holds
 the name of the attribute that the Relying Party exposes to LibreNMS -
 With a correct ___sso\_mode___, the mechanism finds
 the value.
@@ -657,22 +659,17 @@ This is the most flexible (and complex) way of assigning privileges.
 ```bash
 lnms config:set sso.group_strategy map
 lnms config:set sso.group_attr member
-lnms config:set sso.group_level_map '{"librenms-admins": 10, "librenms-readers": 1, "librenms-billingcontacts": 5}'
+lnms config:set sso.group_role_map '{"librenms-admins": {"roles": ["admin"]}, "librenms-readers": {"roles": ["global-read"]}, "librenms-users": {"roles": ["user"]}}'
 lnms config:set sso.group_delimiter ';'
 ```
 
 This mechanism expects to find a delimited list of groups within the
-attribute of ___sso\_group\_attr___. This attribute is an
-associative array of group name keys, with privilege levels as
-values. The mechanism reads the list and finds the ___highest___
-privilege level that the user is entitled to, and assign that value to
-the user.
+attribute of ___sso\_group\_attr___. ___sso\_group\_role\_map___ sets the
+roles for each group name. The user gets the roles of ___all___ their groups.
 
-If there are no matches between the user's groups and the
-___sso\_group\_level\_map___. The user then gets the privilege level
-specified in the ___sso\_static\_level___ variable, with a default of 0 (no access).
-This feature can be used to provide a default access level (such as read-only)
-to all authenticated users.
+All authenticated users also get the roles in ___sso\_static\_roles___, which
+is empty by default (no access). This feature can be used to provide default
+access (such as global-read).
 
 This format can be specific to Shibboleth. Other relying party software
 needs a change to the mechanism. For example,
@@ -722,5 +719,5 @@ lnms config:set sso.group_strategy map
 lnms config:set sso.group_attr member
 lnms config:set sso.group_filter '/(librenms-.*)/i'
 lnms config:set sso.group_delimiter ';'
-lnms config:set sso.group_level_map '{"librenms-admins": 10, "librenms-readers": 1, "librenms-billingcontacts": 5}'
+lnms config:set sso.group_role_map '{"librenms-admins": {"roles": ["admin"]}, "librenms-readers": {"roles": ["global-read"]}, "librenms-users": {"roles": ["user"]}}'
 ```
