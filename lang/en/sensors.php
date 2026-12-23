@@ -46,7 +46,7 @@ return [
     ],
     'cooling' => [
         'short' => 'Cooling',
-        'long' => '',
+        'long' => 'Cooling',
         'unit' => 'W',
         'unit_long' => 'Watts',
     ],
