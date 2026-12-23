@@ -9,10 +9,6 @@ applications:
         order_by: metric
 loadbalancers:
     component: true
-cipsec-tunnels:
-    ipsec_tunnels:
-        excluded_fields: [local_addr, tunnel_id, device_id]
-        order_by: peer_addr
 cisco-pw:
     pseudowires:
         excluded_fields: [pseudowire_id, device_id, port_id, peer_device_id]

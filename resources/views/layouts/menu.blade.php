@@ -182,6 +182,10 @@
                             <li><a href="{{ route('vminfo.index') }}"><i
                                         class="fa fa-cog fa-fw fa-lg"></i> {{ __('Virtual Machines') }}</a></li>
                         @endif
+                        @if($show_vpn_tunnels)
+                            <li><a href="{{ route('vpn.tunnels') }}"><i
+                                        class="fa fa-lock fa-fw fa-lg"></i> {{ __('VPN Tunnels') }}</a></li>
+                        @endif
                         @if($show_vulnerabilities)
                             <li><a href="{{ route('vulnerabilities.index') }}"><i
                                         class="fa fa-shield fa-fw fa-lg"></i> {{ __('Vulnerabilities') }}</a></li>

@@ -26,14 +26,19 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\BgpPeer;
+use App\Models\VpnTunnel;
 use App\Models\Vrf;
 use Illuminate\Support\Collection;
+use LibreNMS\Enum\VpnTunnelStatus;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\Util\Bgp;
 use SnmpQuery;
 
-class Firebrick extends OS
+class Firebrick extends OS implements VpnTunnelDiscovery, VpnTunnelPolling
 {
     /**
      * Sessions of every routing table are listed in the default context, with the table id as VRF
@@ -83,5 +88,55 @@ class Firebrick extends OS
     public function discoverVrfPorts(Collection $vrfs): Collection
     {
         return new Collection;
+    }
+
+    /**
+     * @return Collection<int, VpnTunnel>
+     */
+    public function discoverVpnTunnels(): Collection
+    {
+        return $this->ipsecConnections()->map(fn (array $connection, string $name): VpnTunnel => new VpnTunnel([
+            'tunnel_index' => $name,
+            'tunnel_name' => $name,
+            'tunnel_status' => $this->ipsecConnectionStatus($connection),
+            'peer_addr' => $connection['fbIPsecConnectionPeerAddress'] ?? null,
+        ]))->values();
+    }
+
+    /**
+     * @param  Collection<string, VpnTunnel>  $tunnels
+     * @param  MetricCollector<VpnTunnel>  $metrics
+     * @return Collection<string, VpnTunnelStatus>
+     */
+    public function pollVpnTunnels(Collection $tunnels, MetricCollector $metrics): Collection
+    {
+        return $this->ipsecConnections()->map($this->ipsecConnectionStatus(...));
+    }
+
+    /**
+     * @return Collection<string, array<string, string>>
+     */
+    private function ipsecConnections(): Collection
+    {
+        return collect(SnmpQuery::hideMib()->walk([
+            'FIREBRICK-IPSEC-MIB::fbIPsecConnectionName',
+            'FIREBRICK-IPSEC-MIB::fbIPsecConnectionState',
+            'FIREBRICK-IPSEC-MIB::fbIPsecConnectionPeerAddress',
+        ])->throwIfConnectionError()->valuesByIndex())->keyBy('fbIPsecConnectionName')->forget('');
+    }
+
+    /**
+     * @param  array<string, string>  $connection
+     */
+    private function ipsecConnectionStatus(array $connection): VpnTunnelStatus
+    {
+        return match ($connection['fbIPsecConnectionState'] ?? null) {
+            '1' => VpnTunnelStatus::Disabled, // profileOff
+            '2', '3' => VpnTunnelStatus::Idle, // awaitPeer, awaitDemand
+            '0', '4', '5', '6', '10' => VpnTunnelStatus::Down, // badConfig, lingering, awaitRecon, down, closing
+            '7', '8', '9', '11' => VpnTunnelStatus::Negotiating, // initEAP, initAuth, initNeg, childless
+            '12' => VpnTunnelStatus::Active, // connected
+            default => VpnTunnelStatus::Unknown,
+        };
     }
 }

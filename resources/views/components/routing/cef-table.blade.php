@@ -40,7 +40,7 @@
             @if($graphs)
                 <tr>
                     <td colspan="{{ $showDevice ? 7 : 6 }}">
-                        <x-graph-row type="cefswitching_graph" :vars="['id' => $row['cef']->cef_switching_id]" legend="yes" />
+                        <x-graph-row type="cefswitching_graph" :vars="['id' => $row['cef']->cef_switching_id]" columns="responsive" legend="yes" />
                     </td>
                 </tr>
             @endif

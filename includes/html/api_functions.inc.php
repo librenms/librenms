@@ -58,6 +58,7 @@ use App\Models\Service;
 use App\Models\Syslog;
 use App\Models\UserPref;
 use App\Models\Vlan;
+use App\Models\VpnTunnel;
 use App\Models\Vrf;
 use App\Models\WirelessSensor;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -3222,9 +3223,15 @@ function list_ipsec(Request $request)
     }
 
     return check_device_permission($device->device_id, function ($device_id): JsonResponse {
-        $ipsec = dbFetchRows('SELECT `D`.`hostname`, `I`.* FROM `ipsec_tunnels` AS `I`, `devices` AS `D` WHERE `I`.`device_id`=? AND `D`.`device_id` = `I`.`device_id`', [$device_id]);
+        $device = DeviceCache::get($device_id);
+        $ipsec = $device->vpnTunnels->map(fn (VpnTunnel $tunnel): array => [
+            'hostname' => $device->hostname,
+            ...$tunnel->toArray(),
+            'peer_port' => (int) $tunnel->peer_port,
+            'local_port' => (int) $tunnel->local_port,
+        ]);
 
-        return api_success($ipsec, 'ipsec');
+        return api_success($ipsec, 'ipsec', count: $ipsec->count());
     });
 }
 

@@ -160,7 +160,6 @@ class DeviceObserver
         $device->eventlogs()->delete();
         $device->hostResources()->delete();
         $device->hostResourceValues()->delete();
-        $device->ipsecTunnels()->delete();
         $device->ipv4()->delete();
         $device->ipv6()->delete();
         $device->isisAdjacencies()->delete();
@@ -210,6 +209,7 @@ class DeviceObserver
         $device->tnmsNeInfo()->delete();
         $device->vlans()->delete();
         $device->vminfo()->delete();
+        $device->vpnTunnels()->delete();
         $device->vrfs()->delete();
         $device->vServers()->delete();
         $device->wirelessSensors()->delete();

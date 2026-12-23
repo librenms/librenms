@@ -59,7 +59,7 @@ final class DeviceDataPolicyTest extends TestCase
             'Availability' => [\App\Models\Availability::class, 'device'],
             'CefSwitching' => [\App\Models\CefSwitching::class, 'device'],
             'DiskIo' => [\App\Models\DiskIo::class, 'diskio'],
-            'IpsecTunnel' => [\App\Models\IpsecTunnel::class, 'device'],
+            'VpnTunnel' => [\App\Models\VpnTunnel::class, 'device'],
             'Sla' => [Sla::class, 'device'],
             'Stp' => [\App\Models\Stp::class, 'device'],
             'MplsLsp' => [\App\Models\MplsLsp::class, 'routing'],

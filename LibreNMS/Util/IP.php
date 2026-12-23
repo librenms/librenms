@@ -49,7 +49,8 @@ abstract class IP implements \IteratorAggregate, \Stringable
      */
     public static function fromHexString($hex, $ignore_errors = false)
     {
-        $hex = str_replace([' ', '"'], '', $hex);
+        $raw = (string) $hex;
+        $hex = str_replace([' ', '"'], '', $raw);
 
         try {
             return self::parse($hex);
@@ -59,10 +60,13 @@ abstract class IP implements \IteratorAggregate, \Stringable
 
         $hex = str_replace([':', '.'], '', $hex);
 
-        // check if hex was incorrectly converted to ascii
-        $len = strlen($hex);
-        if (($len === 4 || $len === 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
-            $hex = StringHelpers::asciiToHex($hex);
+        // check if hex was incorrectly converted to ascii, spaces and quotes may be part of the address
+        foreach ([$raw, $hex] as $ascii) {
+            $len = strlen($ascii);
+            if (($len === 4 || $len === 16) && preg_match('/[^0-9a-fA-F]/', $ascii)) {
+                $hex = StringHelpers::asciiToHex($ascii);
+                break;
+            }
         }
 
         try {

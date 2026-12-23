@@ -949,19 +949,6 @@ hrSystem:
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [hrSystem_id], Unique: true, Type: BTREE }
     hrsystem_device_id_index: { Name: hrsystem_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
-ipsec_tunnels:
-  Columns:
-    - { Field: tunnel_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
-    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: peer_port, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: peer_addr, Type: varchar(64), 'Null': false, Extra: '' }
-    - { Field: local_addr, Type: varchar(64), 'Null': false, Extra: '' }
-    - { Field: local_port, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: tunnel_name, Type: varchar(96), 'Null': false, Extra: '' }
-    - { Field: tunnel_status, Type: varchar(11), 'Null': false, Extra: '' }
-  Indexes:
-    PRIMARY: { Name: PRIMARY, Columns: [tunnel_id], Unique: true, Type: BTREE }
-    ipsec_tunnels_device_id_peer_addr_unique: { Name: ipsec_tunnels_device_id_peer_addr_unique, Columns: [device_id, peer_addr], Unique: true, Type: BTREE }
 ipv4_addresses:
   Columns:
     - { Field: ipv4_address_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
@@ -2690,6 +2677,20 @@ vminfo:
     vminfo_cluster_id_vm_type_vmwvmvmid_unique: { Name: vminfo_cluster_id_vm_type_vmwvmvmid_unique, Columns: [cluster_id, vm_type, vmwVmVMID], Unique: true, Type: BTREE }
     vminfo_device_id_index: { Name: vminfo_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
     vminfo_vmwvmvmid_index: { Name: vminfo_vmwvmvmid_index, Columns: [vmwVmVMID], Unique: false, Type: BTREE }
+vpn_tunnels:
+  Columns:
+    - { Field: tunnel_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
+    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: tunnel_index, Type: varchar(255), 'Null': false, Extra: '' }
+    - { Field: peer_port, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: peer_addr, Type: varchar(64), 'Null': true, Extra: '' }
+    - { Field: local_addr, Type: varchar(64), 'Null': true, Extra: '' }
+    - { Field: local_port, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: tunnel_name, Type: varchar(255), 'Null': true, Extra: '' }
+    - { Field: tunnel_status, Type: varchar(32), 'Null': false, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [tunnel_id], Unique: true, Type: BTREE }
+    vpn_tunnels_device_id_index: { Name: vpn_tunnels_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
 vrfs:
   Columns:
     - { Field: vrf_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }

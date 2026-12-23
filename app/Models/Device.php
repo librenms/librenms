@@ -1018,14 +1018,6 @@ class Device extends BaseModel
     }
 
     /**
-     * @return HasMany<IpsecTunnel, $this>
-     */
-    public function ipsecTunnels(): HasMany
-    {
-        return $this->hasMany(IpsecTunnel::class, 'device_id');
-    }
-
-    /**
      * @return HasManyThrough<Ipv4Address, Port, $this>
      */
     public function ipv4(): HasManyThrough
@@ -1577,6 +1569,14 @@ class Device extends BaseModel
     public function vlans(): HasMany
     {
         return $this->hasMany(Vlan::class, 'device_id');
+    }
+
+    /**
+     * @return HasMany<VpnTunnel, $this>
+     */
+    public function vpnTunnels(): HasMany
+    {
+        return $this->hasMany(VpnTunnel::class, 'device_id');
     }
 
     /**

@@ -1802,6 +1802,13 @@
             "default": false,
             "type": "boolean"
         },
+        "discovery_modules.vpn-tunnels": {
+            "order": 355,
+            "group": "discovery",
+            "section": "discovery_modules",
+            "default": true,
+            "type": "boolean"
+        },
         "discovery_modules.vrf": {
             "order": 360,
             "group": "discovery",
@@ -6198,6 +6205,13 @@
             "default": false,
             "type": "boolean"
         },
+        "poller_modules.vpn-tunnels": {
+            "order": 415,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": true,
+            "type": "boolean"
+        },
         "poller_modules.vrf": {
             "order": 420,
             "group": "poller",
@@ -6273,13 +6287,6 @@
             "group": "poller",
             "section": "poller_modules",
             "default": true,
-            "type": "boolean"
-        },
-        "poller_modules.cipsec-tunnels": {
-            "order": 30,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
             "type": "boolean"
         },
         "poller_modules.cisco-ace-loadbalancer": {

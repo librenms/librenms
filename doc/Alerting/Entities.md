@@ -52,13 +52,14 @@ Entity | Description
 `bgpPeers.bgpPeerAdminStatus` | The administrative state of the BGP session
 `bgpPeers.bgpLocalAddr` | The local address of the BGP session.
 
-## IPSec Tunnels
+## VPN Tunnels
 
 Entity | Description
 ---|---
-`ipsec_tunnels.peer_addr` | The remote VPN peer address
-`ipsec_tunnels.local_addr` | The local VPN address
-`ipsec_tunnels.tunnel_status` | The VPN tunnels operational status.
+`vpn_tunnels.tunnel_name` | The name of the tunnel
+`vpn_tunnels.peer_addr` | The remote VPN peer address
+`vpn_tunnels.local_addr` | The local VPN address
+`vpn_tunnels.tunnel_status` | The operational status of the tunnel: active, idle, negotiating, down, disabled or unknown.
 
 ## Memory pools
 

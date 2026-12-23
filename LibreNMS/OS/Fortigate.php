@@ -26,18 +26,24 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Device;
 use App\Models\Location;
+use App\Models\VpnTunnel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\VpnTunnelStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessApCountPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessClientsPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
@@ -46,6 +52,8 @@ use SnmpQuery;
 
 class Fortigate extends OS implements
     OSPolling,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling,
     WirelessApCountDiscovery,
     WirelessApCountPolling,
     WirelessClientsDiscovery,
@@ -264,5 +272,96 @@ class Fortigate extends OS implements
         }
 
         return $values;
+    }
+
+    /**
+     * @return Collection<int, VpnTunnel>
+     */
+    public function discoverVpnTunnels(): Collection
+    {
+        return collect($this->ipsecTunnels())->map(fn (array $rows, string $index): VpnTunnel => new VpnTunnel([
+            'tunnel_index' => $index,
+            'tunnel_name' => implode(' / ', array_unique(array_filter([$rows[0]['Phase1Name'], $rows[0]['Phase2Name'] ?? '']))),
+            'tunnel_status' => $this->ipsecTunnelStatus($rows),
+            'local_addr' => IP::fromHexString($rows[0]['LocGwyIp'] ?? '', true)?->compressed(),
+            'local_port' => ($rows[0]['LocGwyPort'] ?? null) ?: null,
+            'peer_addr' => IP::fromHexString($rows[0]['RemGwyIp'] ?? '', true)?->compressed(),
+            'peer_port' => ($rows[0]['RemGwyPort'] ?? null) ?: null,
+        ]))->values();
+    }
+
+    /**
+     * @param  Collection<string, VpnTunnel>  $tunnels
+     * @param  MetricCollector<VpnTunnel>  $metrics
+     * @return Collection<string, VpnTunnelStatus>
+     */
+    public function pollVpnTunnels(Collection $tunnels, MetricCollector $metrics): Collection
+    {
+        $polled = collect($this->ipsecTunnels());
+
+        foreach ($polled->intersectByKeys($tunnels) as $index => $rows) {
+            $metrics->record($tunnels[$index], 'vpn_tunnel', [
+                'TunInOctets' => (int) array_sum(array_column($rows, 'InOctets')),
+                'TunOutOctets' => (int) array_sum(array_column($rows, 'OutOctets')),
+            ]);
+        }
+
+        return $polled->map($this->ipsecTunnelStatus(...));
+    }
+
+    /**
+     * Phase 2 tunnels by vdom and names, their snmp indexes change with the configuration.
+     * Rows with the same names are one tunnel. Older firmware only has the IPv4 table.
+     *
+     * @return array<string, list<array<string, string>>>
+     */
+    private function ipsecTunnels(): array
+    {
+        foreach (['fgVpn2Tun', 'fgVpnTunEnt'] as $prefix) {
+            $rows = SnmpQuery::hideMib()->walk(array_map(fn (string $column): string => "FORTINET-FORTIGATE-MIB::$prefix$column", [
+                'Phase1Name',
+                'Phase2Name',
+                'RemGwyIp',
+                'RemGwyPort',
+                'LocGwyIp',
+                'LocGwyPort',
+                'InOctets',
+                'OutOctets',
+                'Status',
+                'Vdom',
+            ]))->throwIfConnectionError()->valuesByIndex();
+
+            $tunnels = [];
+            foreach ($rows as $row) {
+                $tunnel = [];
+                foreach ($row as $column => $value) {
+                    $tunnel[substr((string) $column, strlen($prefix))] = $value;
+                }
+
+                if (isset($tunnel['Phase1Name'])) {
+                    $tunnels[implode('.', [$tunnel['Vdom'] ?? '', $tunnel['Phase1Name'], $tunnel['Phase2Name'] ?? ''])][] = $tunnel;
+                }
+            }
+
+            if ($tunnels) {
+                return $tunnels;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  list<array<string, string>>  $rows
+     */
+    private function ipsecTunnelStatus(array $rows): VpnTunnelStatus
+    {
+        $states = array_column($rows, 'Status');
+
+        if (in_array('2', $states, true)) {
+            return VpnTunnelStatus::Active;
+        }
+
+        return in_array('1', $states, true) ? VpnTunnelStatus::Down : VpnTunnelStatus::Unknown;
     }
 }

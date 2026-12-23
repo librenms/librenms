@@ -60,6 +60,7 @@ class MetricNames
             'poller' => new LegacyMetric('poller-perf'),
             'poller_module' => new LegacyMetric('poller-perf', ['module' => 'module'], ['poller-perf', '{module}']),
             'ucd_diskio' => new LegacyMetric('ucd_diskio', ['descr' => 'descr'], ['ucd_diskio', '{descr}']),
+            'vpn_tunnel' => new LegacyMetric('ipsectunnel', ['index' => 'address'], ['ipsectunnel', '{index}']),
             default => null,
         };
     }

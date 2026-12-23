@@ -3824,5 +3824,30 @@
                 }
             ]
         }
+    },
+    "vpn-tunnels": {
+        "discovery": {
+            "vpn_tunnels": [
+                {
+                    "tunnel_index": ".ESMAO-Lomtec.",
+                    "peer_port": null,
+                    "peer_addr": "109.71.67.231",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "ESMAO-Lomtec",
+                    "tunnel_status": "active"
+                },
+                {
+                    "tunnel_index": ".ESMAO.",
+                    "peer_port": null,
+                    "peer_addr": "109.71.67.37",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "ESMAO",
+                    "tunnel_status": "active"
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }

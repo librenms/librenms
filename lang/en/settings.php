@@ -870,6 +870,9 @@ return [
             'vminfo' => [
                 'description' => 'Hypervisor VM Info',
             ],
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
+            ],
             'vrf' => [
                 'description' => 'VRF',
             ],
@@ -1838,9 +1841,6 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec Tunnels',
-            ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',
             ],
@@ -1885,6 +1885,10 @@ return [
             ],
             'vminfo' => [
                 'description' => 'Hypervisor VM Info',
+            ],
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
+                'help' => 'Status and traffic of VPN tunnels',
             ],
             'vrf' => [
                 'description' => 'VRF',

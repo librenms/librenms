@@ -52,6 +52,7 @@ use App\Models\Storage;
 use App\Models\UserPref;
 use App\Models\Vlan;
 use App\Models\Vminfo;
+use App\Models\VpnTunnel;
 use App\Models\WirelessSensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -107,8 +108,10 @@ class MenuComposer
             Location::hasAccess($user)->where('location', '!=', '')->orderBy('location')->get(['location', 'id']) :
             new Collection();
         $vars['show_vmwinfo'] = $user->can('viewAny', Vminfo::class) && Vminfo::hasAccess($user)->exists();
+        $vars['show_vpn_tunnels'] = $user->can('viewAny', VpnTunnel::class) && VpnTunnel::hasAccess($user)->exists();
         $vars['show_vulnerabilities'] = LibrenmsConfig::get('nvd.enabled') && $user->can('vulnerability.view');
         $vars['show_device_extra_divider'] = $vars['show_vmwinfo']
+            || $vars['show_vpn_tunnels']
             || $user->can('viewAny', DeviceGroup::class)
             || $user->can('device.update');
 
