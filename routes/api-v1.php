@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1;
+use App\Http\Resources\Api\V1\AlertRuleResource;
+use App\Http\Resources\Api\V1\AlertTemplateResource;
 use App\Http\Resources\Api\V1\ArpEntryResource;
 use App\Http\Resources\Api\V1\DeviceGroupResource;
 use App\Http\Resources\Api\V1\DeviceResource;
@@ -36,6 +38,8 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::jsonApiResource('ports', V1\PortController::class, PortResource::class);
     Route::jsonApiResource('fdb-entries', V1\FdbEntryController::class, FdbEntryResource::class);
     Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ArpEntryResource::class);
+    Route::jsonApiResource('alert-rules', V1\AlertRuleController::class, AlertRuleResource::class);
+    Route::jsonApiResource('alert-templates', V1\AlertTemplateController::class, AlertTemplateResource::class);
 
     Route::prefix('routing')->group(function (): void {
         Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, IsisAdjacencyResource::class);
