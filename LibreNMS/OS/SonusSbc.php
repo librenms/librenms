@@ -50,7 +50,8 @@ class SonusSbc extends OS implements ProcessorDiscovery
     public function discoverMempools(): Collection
     {
         $deviceModel = DeviceCache::get($this->getDeviceId());
-        $mempools = new Collection();
+        /** @var Collection<int, Mempool> $mempools */
+        $mempools = new Collection;
         $mempools_array = SnmpQuery::device($deviceModel)->walk('SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage')->table(1);
         $perc_base = SnmpQuery::device($deviceModel)->numeric()->translate('SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage');
         $size = 100;
@@ -75,13 +76,14 @@ class SonusSbc extends OS implements ProcessorDiscovery
     }
 
     /**
-     * @return Collection<Processor>
+     * @return Collection<int, Processor>
      */
     public function discoverProcessors(): Collection
     {
         $deviceModel = DeviceCache::get($this->getDeviceId());
         $data = SnmpQuery::device($deviceModel)->walk('SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage')->table(2);
         $proc_base = SnmpQuery::device($deviceModel)->numeric()->translate('SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage');
+        /** @var Collection<int, Processor> $processors */
         $processors = new Collection;
 
         foreach ($data as $device_text => $cpus) {
