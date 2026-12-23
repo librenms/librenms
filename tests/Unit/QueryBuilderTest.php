@@ -221,6 +221,26 @@ final class QueryBuilderTest extends TestCase
         $this->assertStringNotContainsString('OCTET_LENGTH', $query->toSql());
     }
 
+    public function testFindInvalidCidrRuleRejectsUnsupportedField(): void
+    {
+        $problem = QueryBuilderFluentParser::findInvalidCidrRule(['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.hostname', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+        ]]);
+
+        $this->assertIsString($problem);
+        $this->assertStringContainsString('devices.hostname', (string) $problem);
+    }
+
+    public function testFindInvalidCidrRuleAcceptsValidRules(): void
+    {
+        $problem = QueryBuilderFluentParser::findInvalidCidrRule(['condition' => 'AND', 'rules' => [
+            ['field' => 'devices.ip', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+            ['field' => 'devices.hostname', 'operator' => 'equal', 'value' => 'router1'],
+        ]]);
+
+        $this->assertNull($problem);
+    }
+
     /**
      * @return array<string, mixed>
      */

@@ -249,4 +249,20 @@ final class DeviceGroupControllerTest extends TestCase
 
         $this->assertDatabaseMissing('device_groups', ['name' => 'bad-range']);
     }
+
+    public function testCidrRuleValidationRejectsUnsupportedField(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('device-groups.store'), [
+                'name' => 'cidr-wrong-field',
+                'type' => 'dynamic',
+                'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                    ['field' => 'devices.hostname', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+                ]]),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('rules');
+
+        $this->assertDatabaseMissing('device_groups', ['name' => 'cidr-wrong-field']);
+    }
 }

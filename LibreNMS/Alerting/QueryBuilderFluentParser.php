@@ -54,9 +54,9 @@ class QueryBuilderFluentParser extends QueryBuilderParser
     }
 
     /**
-     * Find the first invalid CIDR rule value, recursing into nested rule groups
+     * Find the first problem with the CIDR rules, recursing into nested rule groups
      *
-     * @return string|null the invalid value, or null when every CIDR rule is valid
+     * @return string|null a description of the problem, or null when every CIDR rule is valid
      */
     public static function findInvalidCidrRule(mixed $rules): ?string
     {
@@ -74,10 +74,26 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 if ($invalid !== null) {
                     return $invalid;
                 }
-            } elseif (in_array($rule['field'] ?? '', QueryBuilderFilter::CIDR_FIELDS, true)
-                && in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)
-                && ! self::isValidCidrValue($rule['value'] ?? null)) {
-                return is_string($rule['value'] ?? null) ? $rule['value'] : '';
+
+                continue;
+            }
+
+            if (! in_array($rule['operator'] ?? '', ['in_cidr', 'not_in_cidr'], true)) {
+                continue;
+            }
+
+            $field = is_string($rule['field'] ?? null) ? $rule['field'] : '';
+
+            if (! in_array($field, QueryBuilderFilter::CIDR_FIELDS, true)) {
+                return "Field '$field' does not support CIDR matching";
+            }
+
+            $value = $rule['value'] ?? null;
+
+            if (! self::isValidCidrValue($value)) {
+                return is_string($value)
+                    ? "'$value' is not a valid CIDR network or range"
+                    : 'CIDR rule value must be a string';
             }
         }
 
@@ -178,9 +194,10 @@ class QueryBuilderFluentParser extends QueryBuilderParser
 
                 return $query->whereNested(
                     function (Builder $q) use ($field, $first, $last): void {
-                        // OCTET_LENGTH separates packed IPv4/IPv6 ranges; no
-                        // builder equivalent — field is whitelisted, values bound.
-                        $q->whereRaw('OCTET_LENGTH(' . $field . ') = ?', [strlen($first)])
+                        // devices.ip is varbinary holding packed addresses. OCTET_LENGTH
+                        // separates IPv4 (4 bytes) from IPv6 (16 bytes) and has no fluent
+                        // equivalent, so the fixed column is inlined here; values are bound.
+                        $q->whereRaw('OCTET_LENGTH(devices.ip) = ?', [strlen($first)])
                             ->whereBetween($field, [$first, $last]);
                     },
                     $condition . ($op === 'not_in_cidr' ? ' not' : ''),

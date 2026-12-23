@@ -966,6 +966,25 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame($saved, $group->fresh()->rules);
     }
 
+    public function testDeviceGroupApiRejectsCidrOnUnsupportedField(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $res = $this->json('POST', '/api/v0/devicegroups', [
+            'name' => 'api-cidr-wrong-field',
+            'desc' => 'cidr on hostname',
+            'type' => 'dynamic',
+            'rules' => json_encode(['condition' => 'AND', 'rules' => [
+                ['field' => 'devices.hostname', 'operator' => 'in_cidr', 'value' => '10.0.0.0/8'],
+            ]]),
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+
+        $res->assertStatus(422);
+        $this->assertDatabaseMissing('device_groups', ['name' => 'api-cidr-wrong-field']);
+    }
+
     public function testRenameDeviceReportsSuccess(): void
     {
         /** @var User $user */

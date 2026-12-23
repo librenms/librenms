@@ -2848,7 +2848,7 @@ function add_device_group(Request $request): JsonResponse
 
         $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
         if ($invalid !== null) {
-            return api_error(422, "Rules resulted in invalid CIDR: $invalid");
+            return api_error(422, $invalid);
         }
 
         // Only use the rules if they are able to be parsed by the QueryBuilder
@@ -2908,7 +2908,7 @@ function update_device_group(Request $request): JsonResponse
 
         $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
         if ($invalid !== null) {
-            return api_error(422, "Rules resulted in invalid CIDR: $invalid");
+            return api_error(422, $invalid);
         }
 
         // Only use the rules if they are able to be parsed by the QueryBuilder

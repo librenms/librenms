@@ -223,7 +223,7 @@ class DeviceGroupController extends Controller
         $invalid = QueryBuilderFluentParser::findInvalidCidrRule($rules);
 
         if ($invalid !== null) {
-            throw ValidationException::withMessages(['rules' => __('Rules resulted in invalid CIDR: ') . $invalid]);
+            throw ValidationException::withMessages(['rules' => $invalid]);
         }
     }
 
