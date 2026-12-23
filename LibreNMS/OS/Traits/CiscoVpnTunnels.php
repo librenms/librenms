@@ -64,7 +64,8 @@ trait CiscoVpnTunnels
 
     /**
      * The device lists every phase 2 tunnel under an index that changes when it is negotiated again,
-     * so the tunnels to one peer are reported together.
+     * so the tunnels to one peer are reported together. Peers are known by their phase 1 identity, tunnels that
+     * outlive their phase 1 tunnel are matched by address.
      *
      * @return array<string, list<array<string, string>>>
      */
@@ -80,12 +81,18 @@ trait CiscoVpnTunnels
             'CISCO-IPSEC-FLOW-MONITOR-MIB::cikeTunRemoteName',
         ])->throwIfConnectionError()->valuesByIndex();
 
+        $tunnels = collect($tunnels)
+            ->map(fn (array $tunnel): array => $tunnel + ($ike[$tunnel['cipSecTunIkeTunnelIndex'] ?? ''] ?? []))
+            ->sortBy(fn (array $tunnel): bool => empty($tunnel['cikeTunRemoteValue']));
+        $known = $this->getDevice()->vpnTunnels()->whereNotNull('peer_addr')->pluck('tunnel_index', 'peer_addr')->all();
+
         $peers = [];
         foreach ($tunnels as $tunnel) {
-            $tunnel += $ike[$tunnel['cipSecTunIkeTunnelIndex'] ?? ''] ?? [];
-            $peer = ($tunnel['cikeTunRemoteValue'] ?? '') ?: (string) IP::fromHexString($tunnel['cipSecTunRemoteAddr'] ?? '', true);
+            $address = (string) IP::fromHexString($tunnel['cipSecTunRemoteAddr'] ?? '', true);
+            $peer = ($tunnel['cikeTunRemoteValue'] ?? '') ?: $known[$address] ?? $address;
 
             if ($peer !== '') {
+                $known[$address] ??= $peer;
                 $peers[$peer][] = $tunnel;
             }
         }

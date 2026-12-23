@@ -24,7 +24,7 @@
         "discovery": {
             "vpn_tunnels": [
                 {
-                    "tunnel_index": "1.4.198.51.100.1.131073",
+                    "tunnel_index": "198.51.100.1.V-IKEV2",
                     "peer_port": null,
                     "peer_addr": "198.51.100.1",
                     "local_addr": "192.0.2.11",
@@ -33,16 +33,7 @@
                     "tunnel_status": "active"
                 },
                 {
-                    "tunnel_index": "1.4.198.51.100.3.67108865",
-                    "peer_port": null,
-                    "peer_addr": "198.51.100.3",
-                    "local_addr": "192.0.2.13",
-                    "local_port": null,
-                    "tunnel_name": "V-MULTITS / TS-B",
-                    "tunnel_status": "active"
-                },
-                {
-                    "tunnel_index": "1.4.198.51.100.3.67108866",
+                    "tunnel_index": "198.51.100.3.V-MULTITS.TS-A",
                     "peer_port": null,
                     "peer_addr": "198.51.100.3",
                     "local_addr": "192.0.2.13",
@@ -51,7 +42,16 @@
                     "tunnel_status": "active"
                 },
                 {
-                    "tunnel_index": "1.4.198.51.100.4.2",
+                    "tunnel_index": "198.51.100.3.V-MULTITS.TS-B",
+                    "peer_port": null,
+                    "peer_addr": "198.51.100.3",
+                    "local_addr": "192.0.2.13",
+                    "local_port": null,
+                    "tunnel_name": "V-MULTITS / TS-B",
+                    "tunnel_status": "active"
+                },
+                {
+                    "tunnel_index": "198.51.100.4.V-POLICY",
                     "peer_port": null,
                     "peer_addr": "198.51.100.4",
                     "local_addr": "192.0.2.14",

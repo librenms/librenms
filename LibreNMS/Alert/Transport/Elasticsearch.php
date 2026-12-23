@@ -111,7 +111,7 @@ class Elasticsearch extends Transport
                     break;
                 case array_key_exists('tunnel_id', $v):
                     $data['entity_type'] = 'ipsec_tunnel';
-                    $data['entity_tab'] = 'routing';
+                    $data['entity_tab'] = 'vpn';
                     $data['entity_id'] = $v['tunnel_id'];
                     $data['entity_name'] = $v['tunnel_name'];
                     $data['entity_descr'] = 'local: ' . $v['local_addr'] . ':' . $v['local_port'] . ', remote: ' . $v['peer_addr'] . ':' . $v['peer_port'];

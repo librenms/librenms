@@ -61,10 +61,55 @@ final class VpnTunnelsTest extends DBTestCase
         $this->assertSame(300, $writes['192.0.2.3']['TunInOctets']);
     }
 
+    public function testCiscoTunnelsThatOutliveTheirPhase1TunnelKeepTheirIdentity(): void
+    {
+        $os = $this->os('asa', 'asa');
+        $ike = ['cikeTunRemoteValue.7' => 'branch.example.com'];
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('hideMib')->andReturnSelf();
+        $query->shouldReceive('walk')->with('CISCO-IPSEC-FLOW-MONITOR-MIB::cipSecTunnelTable')->andReturn(new SnmpResponse([
+            'cipSecTunIkeTunnelIndex.1' => '6', 'cipSecTunRemoteAddr.1' => 'C0 00 02 01', 'cipSecTunStatus.1' => '1', 'cipSecTunInOctets.1' => '5',
+            'cipSecTunIkeTunnelIndex.2' => '7', 'cipSecTunRemoteAddr.2' => 'C0 00 02 01', 'cipSecTunStatus.2' => '1', 'cipSecTunInOctets.2' => '6',
+        ]));
+        $query->shouldReceive('walk')->andReturnUsing(function () use (&$ike): SnmpResponse {
+            return new SnmpResponse($ike);
+        });
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $this->assertSame(11, $this->pollDevice($os)['branch.example.com']['TunInOctets']);
+
+        $ike = [];
+        $this->assertSame(['branch.example.com'], array_keys($this->pollDevice($os)));
+        $this->assertSame(['branch.example.com' => VpnTunnelStatus::Active], $this->statuses($os));
+    }
+
+    public function testFortigateRowsWithTheSameNamesAreOneTunnel(): void
+    {
+        $os = $this->os('fortigate', 'fortigate_vm01');
+        $rows = [];
+        // names that only differ by case are different tunnels
+        foreach ([['Branch', '5', '2'], ['Branch', '6', '1'], ['branch', '7', '1']] as $i => [$name, $octets, $status]) {
+            $rows += [
+                "fgVpnTunEntPhase1Name.$i.1" => $name, "fgVpnTunEntPhase2Name.$i.1" => 'lan', "fgVpnTunEntVdom.$i.1" => '1',
+                "fgVpnTunEntInOctets.$i.1" => $octets, "fgVpnTunEntOutOctets.$i.1" => '1', "fgVpnTunEntStatus.$i.1" => $status,
+            ];
+        }
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('hideMib')->andReturnSelf();
+        $query->shouldReceive('walk')->andReturnUsing(fn (array $oids): SnmpResponse => new SnmpResponse(str_contains($oids[0], 'fgVpnTunEnt') ? $rows : []));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $writes = $this->pollDevice($os);
+
+        $this->assertSame(['1.Branch.lan' => VpnTunnelStatus::Active, '1.branch.lan' => VpnTunnelStatus::Down], $this->statuses($os));
+        $this->assertSame(11, $writes['1.Branch.lan']['TunInOctets']);
+        $this->assertSame(7, $writes['1.branch.lan']['TunInOctets']);
+    }
+
     public function testJunosTunnelsKeepTrafficCountersAndAreDownWithoutASecurityAssociation(): void
     {
         $os = $this->os('junos', 'junos_srx345');
-        $placeholder = VpnTunnel::factory()->for($os->getDevice())->create(['tunnel_index' => '1.4.198.51.100.2.131074', 'tunnel_status' => VpnTunnelStatus::Active]);
+        $placeholder = VpnTunnel::factory()->for($os->getDevice())->create(['tunnel_index' => '198.51.100.2.V-IKEV1', 'tunnel_status' => VpnTunnelStatus::Active]);
 
         $writes = [];
         $module = new VpnTunnels;
@@ -73,13 +118,17 @@ final class VpnTunnelsTest extends DBTestCase
         $this->assertSame(VpnTunnelStatus::Down, $placeholder->refresh()->tunnel_status);
         $this->assertSame(
             ['TunInOctets' => 1260, 'TunOutOctets' => 330252, 'TunInPkts' => 15, 'TunOutPkts' => 2117],
-            $writes['1.4.198.51.100.2.131074'],
+            $writes['198.51.100.2.V-IKEV1'],
         );
 
         $module->discover($os);
-        $this->assertSame(VpnTunnelStatus::Down, $placeholder->refresh()->tunnel_status);
-        $this->assertSame('V-IKEV1', $placeholder->tunnel_name);
-        $this->assertFalse($os->getDevice()->vpnTunnels()->where('tunnel_index', '1.4.198.51.100.3.4')->exists());
+        $this->assertSame([
+            '198.51.100.1.V-IKEV2' => VpnTunnelStatus::Active,
+            '198.51.100.2.V-IKEV1' => VpnTunnelStatus::Down,
+            '198.51.100.3.V-MULTITS.TS-A' => VpnTunnelStatus::Active,
+            '198.51.100.3.V-MULTITS.TS-B' => VpnTunnelStatus::Active,
+            '198.51.100.4.V-POLICY' => VpnTunnelStatus::Active,
+        ], $this->statuses($os));
     }
 
     public function testPacketsAreUnknownWhenTheDeviceOnlyCountsOctets(): void
@@ -132,8 +181,7 @@ final class VpnTunnelsTest extends DBTestCase
         $datastore = Mockery::mock(WriteInterface::class);
         $datastore->shouldNotReceive('write');
         $module = new VpnTunnels;
-        $stored = fn (): array => $os->getDevice()->vpnTunnels()->orderBy('tunnel_index')->get()
-            ->mapWithKeys(fn (VpnTunnel $tunnel): array => [$tunnel->tunnel_index => $tunnel->tunnel_status])->all();
+        $stored = fn (): array => $this->statuses($os);
 
         $this->assertTrue($module->shouldDiscover($os));
         $module->discover($os);
@@ -161,6 +209,14 @@ final class VpnTunnelsTest extends DBTestCase
 
         $this->assertSame(2, $module->cleanup($os->getDevice()));
         $this->assertModelExists($otherDeviceTunnel);
+    }
+
+    /**
+     * @return array<string, VpnTunnelStatus> by tunnel_index
+     */
+    private function statuses(OS $os): array
+    {
+        return $os->getDevice()->vpnTunnels()->pluck('tunnel_status', 'tunnel_index')->sortKeys()->all();
     }
 
     /**

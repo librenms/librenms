@@ -24,13 +24,18 @@ return new class extends Migration
 
         // tunnels and their graphs were identified by peer address, the other states are updated by the next poll
         DB::table('vpn_tunnels')->update(['tunnel_index' => DB::raw('peer_addr')]);
+        // except on Firebrick, which used the name and stored its own hostname as the local address
+        DB::table('vpn_tunnels')
+            ->whereIn('device_id', DB::table('devices')->where('os', 'firebrick')->select('device_id'))
+            ->update(['tunnel_index' => DB::raw('tunnel_name'), 'local_addr' => null]);
         DB::table('vpn_tunnels')->where('tunnel_status', '!=', 'active')->update(['tunnel_status' => 'unknown']);
         DB::table('vpn_tunnels')->where('peer_port', 0)->update(['peer_port' => null]);
         DB::table('vpn_tunnels')->where('local_port', 0)->update(['local_port' => null]);
 
         Schema::table('vpn_tunnels', function (Blueprint $table): void {
             $table->string('tunnel_index')->default(null)->change();
-            $table->unique(['device_id', 'tunnel_index']);
+            // not unique with tunnel_index, names that only differ by case are the same to the database
+            $table->index('device_id');
         });
     }
 
@@ -40,7 +45,7 @@ return new class extends Migration
         DB::table('vpn_tunnels')->delete();
 
         Schema::table('vpn_tunnels', function (Blueprint $table): void {
-            $table->dropUnique(['device_id', 'tunnel_index']);
+            $table->dropIndex(['device_id']);
             $table->dropColumn('tunnel_index');
             $table->unsignedInteger('peer_port')->nullable(false)->change();
             $table->string('peer_addr', 64)->nullable(false)->change();

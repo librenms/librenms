@@ -18,7 +18,7 @@ final class MigrateCipsecTunnelsSettingsTest extends DBTestCase
     {
         $device = Device::factory()->create();
         DB::table('config')->insert([
-            ['config_name' => 'poller_modules.cipsec-tunnels', 'config_value' => 'true'],
+            ['config_name' => 'poller_modules.cipsec-tunnels', 'config_value' => 'false'], // supported OSes were on anyway
             ['config_name' => 'os.asa.poller_modules.cipsec-tunnels', 'config_value' => 'false'],
         ]);
         DB::table('devices_attribs')->insert(['device_id' => $device->device_id, 'attrib_type' => 'poll_cipsec-tunnels', 'attrib_value' => '0']);

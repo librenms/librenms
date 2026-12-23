@@ -41,6 +41,7 @@ use App\Models\Vlan;
 use App\Models\VpnTunnel;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\VpnTunnelStatus;
@@ -753,33 +754,18 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      */
     public function discoverVpnTunnels(): Collection
     {
-        $tunnels = SnmpQuery::hideMib()->numericIndex()->walk([
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonLocalGwAddr',
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonVpnName',
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonTsName',
-        ])->throwIfConnectionError()->valuesByIndex();
-
-        if (empty($tunnels)) {
-            return new Collection;
-        }
-
-        $statuses = $this->ipsecTunnelStatuses();
         $known = $this->getDevice()->vpnTunnels()->pluck('tunnel_index', 'tunnel_index');
 
         // tunnels that were never up have placeholder rows without a security association
-        return collect($tunnels)
-            ->filter(fn (array $tunnel, string $index): bool => isset($statuses[$index]) || $known->has($index))
-            ->map(function (array $tunnel, string $index) use ($statuses): VpnTunnel {
-                $indexParts = explode('.', $index);
-
-                return new VpnTunnel([
-                    'tunnel_index' => $index,
-                    'tunnel_name' => implode(' / ', array_filter([$tunnel['jnxIpSecTunMonVpnName'] ?? '', $tunnel['jnxIpSecTunMonTsName'] ?? ''])) ?: null,
-                    'tunnel_status' => $statuses[$index] ?? VpnTunnelStatus::Down,
-                    'local_addr' => IP::fromHexString($tunnel['jnxIpSecTunMonLocalGwAddr'] ?? '', true)?->compressed(),
-                    'peer_addr' => Bgp::shiftInetAddress($indexParts, 1)?->compressed(),
-                ]);
-            })->values();
+        return collect($this->ipsecTunnels(['jnxIpSecTunMonLocalGwAddr']))
+            ->filter(fn (array $rows, string $index): bool => $known->has($index) || $this->ipsecTunnelStatus($rows) === VpnTunnelStatus::Active)
+            ->map(fn (array $rows, string $index): VpnTunnel => new VpnTunnel([
+                'tunnel_index' => $index,
+                'tunnel_name' => implode(' / ', array_filter([$rows[0]['jnxIpSecTunMonVpnName'] ?? '', $rows[0]['jnxIpSecTunMonTsName'] ?? ''])) ?: null,
+                'tunnel_status' => $this->ipsecTunnelStatus($rows),
+                'local_addr' => IP::fromHexString($rows[0]['jnxIpSecTunMonLocalGwAddr'] ?? '', true)?->compressed(),
+                'peer_addr' => $rows[0]['peer'],
+            ]))->values();
     }
 
     /**
@@ -789,41 +775,63 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
      */
     public function pollVpnTunnels(Collection $tunnels, MetricCollector $metrics): Collection
     {
-        $statuses = $this->ipsecTunnelStatuses();
-        $counters = SnmpQuery::hideMib()->numericIndex()->walk([
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonOutEncryptedBytes',
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonOutEncryptedPkts',
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonInDecryptedBytes',
-            'JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecTunMonInDecryptedPkts',
-        ])->throwIfConnectionError()->valuesByIndex();
+        $polled = collect($this->ipsecTunnels([
+            'jnxIpSecTunMonOutEncryptedBytes',
+            'jnxIpSecTunMonOutEncryptedPkts',
+            'jnxIpSecTunMonInDecryptedBytes',
+            'jnxIpSecTunMonInDecryptedPkts',
+        ]));
 
-        foreach ($tunnels->intersectByKeys($counters) as $index => $tunnel) {
-            $metrics->record($tunnel, 'vpn_tunnel', [
-                'TunInOctets' => (int) ($counters[$index]['jnxIpSecTunMonInDecryptedBytes'] ?? 0),
-                'TunOutOctets' => (int) ($counters[$index]['jnxIpSecTunMonOutEncryptedBytes'] ?? 0),
-                'TunInPkts' => (int) ($counters[$index]['jnxIpSecTunMonInDecryptedPkts'] ?? 0),
-                'TunOutPkts' => (int) ($counters[$index]['jnxIpSecTunMonOutEncryptedPkts'] ?? 0),
+        foreach ($polled->intersectByKeys($tunnels) as $index => $rows) {
+            $metrics->record($tunnels[$index], 'vpn_tunnel', [
+                'TunInOctets' => (int) array_sum(array_column($rows, 'jnxIpSecTunMonInDecryptedBytes')),
+                'TunOutOctets' => (int) array_sum(array_column($rows, 'jnxIpSecTunMonOutEncryptedBytes')),
+                'TunInPkts' => (int) array_sum(array_column($rows, 'jnxIpSecTunMonInDecryptedPkts')),
+                'TunOutPkts' => (int) array_sum(array_column($rows, 'jnxIpSecTunMonOutEncryptedPkts')),
             ]);
         }
 
-        return collect($statuses);
+        return $polled->map($this->ipsecTunnelStatus(...));
     }
 
     /**
-     * Tunnels that have a security association, the only ones that are up
+     * Phase 2 tunnels by peer, vpn and traffic selector. The device numbers them again when they are recreated.
      *
-     * @return array<string, VpnTunnelStatus>
+     * @param  string[]  $columns
+     * @return array<string, non-empty-list<array{peer: string|null, up: bool, ...<string, string>}>>
      */
-    private function ipsecTunnelStatuses(): array
+    private function ipsecTunnels(array $columns): array
     {
-        $states = SnmpQuery::hideMib()->numericIndex()->walk('JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecSaMonState')->throwIfConnectionError()->pluck('jnxIpSecSaMonState');
+        $rows = SnmpQuery::hideMib()->numericIndex()->walk(array_map(fn (string $column): string => "JUNIPER-IPSEC-FLOW-MON-MIB::$column", [
+            'jnxIpSecTunMonVpnName',
+            'jnxIpSecTunMonTsName',
+            ...$columns,
+        ]))->throwIfConnectionError()->valuesByIndex();
 
-        $statuses = [];
-        foreach (array_keys($states) as $index) {
-            // the index is the tunnel index followed by the security association
-            $statuses[substr((string) $index, 0, (int) strrpos((string) $index, '.'))] = VpnTunnelStatus::Active;
+        if (empty($rows)) {
+            return [];
         }
 
-        return $statuses;
+        // the index is the tunnel index followed by the security association
+        $associations = SnmpQuery::hideMib()->numericIndex()->walk('JUNIPER-IPSEC-FLOW-MON-MIB::jnxIpSecSaMonState')->throwIfConnectionError()->pluck('jnxIpSecSaMonState');
+        $up = array_flip(array_map(fn (string $index): string => Str::beforeLast($index, '.'), array_keys($associations)));
+
+        $tunnels = [];
+        foreach ($rows as $index => $row) {
+            $indexParts = explode('.', (string) $index);
+            $peer = Bgp::shiftInetAddress($indexParts, 1)?->compressed();
+            $key = implode('.', array_filter([$peer, $row['jnxIpSecTunMonVpnName'] ?? '', $row['jnxIpSecTunMonTsName'] ?? '']));
+            $tunnels[$key][] = ['peer' => $peer, 'up' => isset($up[$index])] + $row;
+        }
+
+        return $tunnels;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function ipsecTunnelStatus(array $rows): VpnTunnelStatus
+    {
+        return in_array(true, array_column($rows, 'up'), true) ? VpnTunnelStatus::Active : VpnTunnelStatus::Down;
     }
 }

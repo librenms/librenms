@@ -14,15 +14,16 @@ return new class extends Migration
     }
 
     /**
-     * The module was only discovered while polling and is now enabled by default
+     * The module was only discovered while polling and is now enabled by default.
+     * It used to be off globally and on for the supported OSes, so the global setting did not turn it off for them.
      */
     private function migrateModuleSettings(): void
     {
         $settings = DB::table('config')->where('config_name', 'like', '%poller_modules.cipsec-tunnels');
 
         foreach ($settings->pluck('config_value', 'config_name') as $name => $value) {
-            if (json_decode((string) $value) === false) {
-                $scope = substr((string) $name, 0, -strlen('poller_modules.cipsec-tunnels'));
+            $scope = substr((string) $name, 0, -strlen('poller_modules.cipsec-tunnels'));
+            if ($scope !== '' && json_decode((string) $value) === false) {
                 DB::table('config')->updateOrInsert(['config_name' => $scope . 'poller_modules.vpn-tunnels'], ['config_value' => 'false']);
                 DB::table('config')->updateOrInsert(['config_name' => $scope . 'discovery_modules.vpn-tunnels'], ['config_value' => 'false']);
             }

@@ -279,14 +279,14 @@ class Fortigate extends OS implements
      */
     public function discoverVpnTunnels(): Collection
     {
-        return collect($this->ipsecTunnels())->map(fn (array $tunnel, string $index): VpnTunnel => new VpnTunnel([
+        return collect($this->ipsecTunnels())->map(fn (array $rows, string $index): VpnTunnel => new VpnTunnel([
             'tunnel_index' => $index,
-            'tunnel_name' => implode(' / ', array_unique(array_filter([$tunnel['Phase1Name'], $tunnel['Phase2Name'] ?? '']))),
-            'tunnel_status' => $this->ipsecTunnelStatus($tunnel),
-            'local_addr' => IP::fromHexString($tunnel['LocGwyIp'] ?? '', true)?->compressed(),
-            'local_port' => ($tunnel['LocGwyPort'] ?? null) ?: null,
-            'peer_addr' => IP::fromHexString($tunnel['RemGwyIp'] ?? '', true)?->compressed(),
-            'peer_port' => ($tunnel['RemGwyPort'] ?? null) ?: null,
+            'tunnel_name' => implode(' / ', array_unique(array_filter([$rows[0]['Phase1Name'], $rows[0]['Phase2Name'] ?? '']))),
+            'tunnel_status' => $this->ipsecTunnelStatus($rows),
+            'local_addr' => IP::fromHexString($rows[0]['LocGwyIp'] ?? '', true)?->compressed(),
+            'local_port' => ($rows[0]['LocGwyPort'] ?? null) ?: null,
+            'peer_addr' => IP::fromHexString($rows[0]['RemGwyIp'] ?? '', true)?->compressed(),
+            'peer_port' => ($rows[0]['RemGwyPort'] ?? null) ?: null,
         ]))->values();
     }
 
@@ -299,10 +299,10 @@ class Fortigate extends OS implements
     {
         $polled = collect($this->ipsecTunnels());
 
-        foreach ($polled->intersectByKeys($tunnels) as $index => $tunnel) {
+        foreach ($polled->intersectByKeys($tunnels) as $index => $rows) {
             $metrics->record($tunnels[$index], 'vpn_tunnel', [
-                'TunInOctets' => (int) ($tunnel['InOctets'] ?? 0),
-                'TunOutOctets' => (int) ($tunnel['OutOctets'] ?? 0),
+                'TunInOctets' => (int) array_sum(array_column($rows, 'InOctets')),
+                'TunOutOctets' => (int) array_sum(array_column($rows, 'OutOctets')),
             ]);
         }
 
@@ -311,9 +311,9 @@ class Fortigate extends OS implements
 
     /**
      * Phase 2 tunnels by vdom and names, their snmp indexes change with the configuration.
-     * Older firmware only has the IPv4 table.
+     * Rows with the same names are one tunnel. Older firmware only has the IPv4 table.
      *
-     * @return array<string, array<string, string>>
+     * @return array<string, list<array<string, string>>>
      */
     private function ipsecTunnels(): array
     {
@@ -339,7 +339,7 @@ class Fortigate extends OS implements
                 }
 
                 if (isset($tunnel['Phase1Name'])) {
-                    $tunnels[implode('.', [$tunnel['Vdom'] ?? '', $tunnel['Phase1Name'], $tunnel['Phase2Name'] ?? ''])] = $tunnel;
+                    $tunnels[implode('.', [$tunnel['Vdom'] ?? '', $tunnel['Phase1Name'], $tunnel['Phase2Name'] ?? ''])][] = $tunnel;
                 }
             }
 
@@ -352,14 +352,16 @@ class Fortigate extends OS implements
     }
 
     /**
-     * @param  array<string, string>  $tunnel
+     * @param  list<array<string, string>>  $rows
      */
-    private function ipsecTunnelStatus(array $tunnel): VpnTunnelStatus
+    private function ipsecTunnelStatus(array $rows): VpnTunnelStatus
     {
-        return match ($tunnel['Status'] ?? null) {
-            '1' => VpnTunnelStatus::Down,
-            '2' => VpnTunnelStatus::Active,
-            default => VpnTunnelStatus::Unknown,
-        };
+        $states = array_column($rows, 'Status');
+
+        if (in_array('2', $states, true)) {
+            return VpnTunnelStatus::Active;
+        }
+
+        return in_array('1', $states, true) ? VpnTunnelStatus::Down : VpnTunnelStatus::Unknown;
     }
 }
