@@ -27,7 +27,7 @@ modules:
                 -
                     oid: ORION-SYSTEM-MIB::orionSystemElectricalInformationTable
                     value: ORION-SYSTEM-MIB::orionSystemElectricalInformationStatus
-                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.42.1.3.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.41.1.3.{{ $index }}'
                     descr: 'PSU {{ ORION-SYSTEM-MIB::orionSystemElectricalInformationIndex }} {{ ORION-SYSTEM-MIB::orionSystemElectricalInformationType }} {{ ORION-SYSTEM-MIB::orionSystemElectricalInformationSerial }}'
                     index: 'orionSystemElectricalInformationStatus.{{ $index }}'
                     state_name: orionSystemElectricalInformationStatus
