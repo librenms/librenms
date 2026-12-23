@@ -1,0 +1,71 @@
+modules:
+    sensors:
+        state:
+            additional_oids:
+                data:
+                    -
+                        oid:
+                            - EQLMEMBER-MIB::eqlMemberName
+            data:
+                -
+                    oid: EQLCONTROLLER-MIB::eqlControllerTable
+                    value: EQLCONTROLLER-MIB::eqlControllerBatteryStatus
+                    num_oid: '.1.3.6.1.4.1.12740.4.1.1.1.5.{{ $index }}'
+                    descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} - Controller {{ $subindex2 }} Battery'
+                    index: 'eqlControllerBatteryStatus.{{ $index }}'
+                    snmp_flags: '-OQUbe'
+                    state_name: eqlControllerBatteryStatus
+                    states:
+                        - { value: 1, generic: 0, descr: ok }
+                        - { value: 2, generic: 2, descr: failed }
+                        - { value: 3, generic: 0, descr: good-battery-is-charging }
+                        - { value: 4, generic: 2, descr: low-voltage-status }
+                        - { value: 5, generic: 1, descr: low-voltage-is-charging }
+                        - { value: 6, generic: 2, descr: missing-battery }
+                        - { value: 7, generic: 2, descr: high-temp }
+                        - { value: 8, generic: 2, descr: low-temp }
+                        - { value: 9, generic: 2, descr: end-of-life }
+                        - { value: 10, generic: 1, descr: end-of-life-warning }
+                -
+                    oid: EQLCONTROLLER-MIB::eqlControllerTable
+                    value: EQLCONTROLLER-MIB::eqlControllerNVRAMBattery
+                    num_oid: '.1.3.6.1.4.1.12740.4.1.1.1.32.{{ $index }}'
+                    descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} - Controller {{ $subindex2 }} NVRAM Battery'
+                    index: 'eqlControllerNVRAMBattery.{{ $index }}'
+                    snmp_flags: '-OQUbe'
+                    skip_value_lt: 1
+                    state_name: eqlControllerNVRAMBattery
+                    states:
+                        - { value: 0, generic: 3, descr: not-present }
+                        - { value: 1, generic: 0, descr: good }
+                        - { value: 2, generic: 2, descr: bad }
+                        - { value: 3, generic: 3, descr: unknown }
+                -
+                    oid: EQLMEMBER-MIB::eqlMemberChassisTable
+                    value: EQLMEMBER-MIB::eqlMemberCacheMode
+                    num_oid: '.1.3.6.1.4.1.12740.2.1.11.1.6.{{ $index }}'
+                    descr: '{{ EQLMEMBER-MIB::eqlMemberName }} - Cache Mode'
+                    index: 'eqlMemberCacheMode.{{ $index }}'
+                    snmp_flags: '-OQUbe'
+                    state_name: eqlMemberCacheMode
+                    states:
+                        - { value: 0, generic: 3, descr: unknown }
+                        - { value: 1, generic: 1, descr: write-thru }
+                        - { value: 2, generic: 0, descr: write-back }
+                -
+                    oid: EQLMEMBER-MIB::eqlMemberRAIDTable
+                    value: EQLMEMBER-MIB::eqlMemberRaidStatus
+                    num_oid: '.1.3.6.1.4.1.12740.2.1.13.1.1.{{ $index }}'
+                    descr: '{{ EQLMEMBER-MIB::eqlMemberName }} - RAID Status'
+                    index: 'eqlMemberRaidStatus.{{ $index }}'
+                    snmp_flags: '-OQUbe'
+                    state_name: eqlMemberRaidStatus
+                    states:
+                        - { value: 1, generic: 0, descr: ok }
+                        - { value: 2, generic: 1, descr: degraded }
+                        - { value: 3, generic: 0, descr: verifying }
+                        - { value: 4, generic: 1, descr: reconstructing }
+                        - { value: 5, generic: 2, descr: failed }
+                        - { value: 6, generic: 2, descr: catastrophicLoss }
+                        - { value: 7, generic: 0, descr: expanding }
+                        - { value: 8, generic: 1, descr: mirroring }

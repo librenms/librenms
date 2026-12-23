@@ -13,37 +13,26 @@
  */
 
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Util\Number;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Util\Number;
+
+$member_names = [];
+$oids_names = snmp_walk($device, 'eqlMemberName', '-OQn', 'EQLMEMBER-MIB', 'equallogic');
+foreach (explode("\n", (string) $oids_names) as $name_line) {
+    $name_line = trim($name_line);
+    if (! empty($name_line) && str_contains($name_line, ' = ')) {
+        [$name_oid, $member_name] = explode(' = ', $name_line, 2);
+        $name_parts = explode('.', $name_oid);
+        $member_names[$name_parts[count($name_parts) - 1]] = trim($member_name, '" ');
+    }
+}
 
 $oids = snmp_walk($device, 'eqlMemberHealthStatus', '-OQne', 'EQLMEMBER-MIB', 'equallogic');
 
 Log::debug('Health oids:');
 Log::debug($oids . "\n");
 
-/*
-eqlMemberHealthStatus
-    INTEGER     {
-                unknown  (0),
-                normal   (1),
-                warning  (2),
-                critical (3)
-                }
-    DESCRIPTION     The value of this object is determinted by the severity of the
-                    health condition state variables. The most severe state will
-                    be reflected.
-
-The LibreNMS generic states is derived from Nagios:
-    0 = OK
-    1 = Warning
-    2 = Critical
-    3 = Unknown
-
-*/
-
 if (! empty($oids)) {
-    $descr = 'Health';
-
     $state_name = 'eqlMemberHealthStatus';
     $states = [
         ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
@@ -56,13 +45,14 @@ if (! empty($oids)) {
     foreach (explode("\n", (string) $oids) as $data) {
         $data = trim($data);
         if (! empty($data)) {
-            [$oid,$current] = explode(' = ', $data, 2);
+            [$oid, $current] = explode(' = ', $data, 2);
             $split_oid = explode('.', $oid);
             $num_index = $split_oid[count($split_oid) - 1];
             $index = (int) Number::cast($num_index);
+            $descr = isset($member_names[$num_index]) ? $member_names[$num_index] . ' - Health' : 'Health';
             $low_limit = 0.5;
             $high_limit = 2.5;
-            discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, $descr, 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $current, 'snmp', $index);
+            discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, $descr, 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $current);
         }
     }
 }
@@ -72,22 +62,9 @@ $oids1 = snmp_walk($device, 'eqlMemberHealthDetailsPowerSupplyName', '-OQn', 'EQ
 Log::debug('PowerSupplyName oids:');
 Log::debug($oids1 . "\n");
 
-/*
-    .1.3.6.1.4.1.12740.2.1.8.1.2.1.329840783.1 = Power Cooling Module 0
-    .1.3.6.1.4.1.12740.2.1.8.1.2.1.329840783.2 = Power Cooling Module 1
-**/
-
 $base_oid = '.1.3.6.1.4.1.12740.2.1.8.1.3.1.'; // eqlMemberHealthDetailsPowerSupplyCurrentState
 
 if (! empty($oids1)) {
-    /*
-    eqlMemberHealthDetailsPowerSupplyCurrentState
-        INTEGER {
-                on-and-operating    (1),
-                no-ac-power         (2),
-                failed-or-no-data   (3) -- has ac but no dc out or we have no data
-        }
-    */
     $state_name = 'eqlMemberPowerSupplyCurrentState';
     $states = [
         ['value' => 1, 'generic' => 0, 'descr' => 'on-and-operating'],
@@ -99,27 +76,28 @@ if (! empty($oids1)) {
     foreach (explode("\n", (string) $oids1) as $data) {
         $data = trim($data);
         if (! empty($data)) {
-            [$oid,$descr] = explode(' = ', $data, 2);
+            [$oid, $descr] = explode(' = ', $data, 2);
             $split_oid = explode('.', $oid);
-            $num_index = $split_oid[count($split_oid) - 1];
-            $index = (int) Number::cast($num_index);
+            $psu_index = (int) Number::cast($split_oid[count($split_oid) - 1]);
             $member_id = $split_oid[count($split_oid) - 2];
-            $num_index = $member_id . '.' . $num_index;
+            $num_index = $member_id . '.' . $psu_index;
             $oid = $base_oid . $num_index;
             $extra = snmp_get($device, $oid, '-OQne', 'EQLMEMBER-MIB', 'equallogic');
 
             Log::debug($extra);
 
             if (! empty($extra)) {
-                [$foid,$pstatus] = [$extra[0], $extra[1]];
-                $index = (100 + $index);
+                [, $pstatus] = explode(' = ', trim($extra), 2) + [null, $extra];
+                $pstatus = (int) trim((string) $pstatus);
+                $index = $member_id . '.' . (100 + $psu_index);
+                $psu_descr = isset($member_names[$member_id]) ? $member_names[$member_id] . ' - ' . $descr : $descr;
                 $low_limit = 0.5;
                 $high_limit = 1.5;
-                discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, $descr, 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $pstatus, 'snmp', $index);
+                discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, $psu_descr, 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $pstatus);
             }
-        }//end if
-    }//end foreach
-}//end if empty oids
+        }
+    }
+}
 
 $oids_disks = snmp_walk($device, 'eqlDiskSerialNumber', '-OQn', 'EQLDISK-MIB', 'equallogic');
 
@@ -145,7 +123,7 @@ if (! empty($oids_disks)) {
     foreach (explode("\n", (string) $oids_disks) as $data) {
         $data = trim($data);
         if (! empty($data)) {
-            [$oid,$descr] = explode(' = ', $data, 2);
+            [$oid, $descr] = explode(' = ', $data, 2);
             $split_oid = explode('.', $oid);
             $disk_index = $split_oid[count($split_oid) - 1];
             $member_id = $split_oid[count($split_oid) - 2];
@@ -154,38 +132,17 @@ if (! empty($oids_disks)) {
             $extra = snmp_get($device, $oid, '-OQne', 'EQLDISK-MIB', 'equallogic');
             Log::debug($extra);
             if (! empty($extra)) {
-                [$foid,$pstatus] = explode(' = ', $extra, 2);
-                $index = 'eqlDiskStatus.' . $disk_index;
+                [, $pstatus] = explode(' = ', trim($extra), 2) + [null, $extra];
+                $pstatus = (int) trim((string) $pstatus);
+                $index = 'eqlDiskStatus.' . $num_index;
+                $disk_descr = "Disk $disk_index - " . trim($descr, '" ');
+                if (isset($member_names[$member_id])) {
+                    $disk_descr = $member_names[$member_id] . ' - ' . $disk_descr;
+                }
                 $low_limit = 0.5;
                 $high_limit = 1.5;
-                discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, "Disk $disk_index - $descr", 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $pstatus, 'snmp', $index);
-                unset(
-                    $index,
-                    $low_limit,
-                    $high_limit
-                );
+                discover_sensor(null, SensorType::State, $device, $oid, $index, $state_name, $disk_descr, 1, 1, $low_limit, $low_limit, $high_limit, $high_limit, $pstatus);
             }
-            unset(
-                $split_oid,
-                $disk_index,
-                $index,
-                $member_id,
-                $num_index,
-                $oid,
-                $extra
-            );
-        }//end if
-        unset(
-            $data
-        );
-    }//end foreach
-}//end if empty oids
-
-unset(
-    $oid_disks,
-    $disks_base_oid,
-    $disks_state_name,
-    $disks_state_index_id,
-    $disk_states,
-    $insert
-);
+        }
+    }
+}
