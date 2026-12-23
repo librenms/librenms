@@ -214,18 +214,6 @@
                         <li><a href="{{ route('maps.devicedependency') }}"><i class="fa fa-chain fa-fw fa-lg"
                                                                             aria-hidden="true"></i> {{ __('Device Dependency') }}</a></li>
                         @endif
-                        @if($device_group_dependencies)
-                            <li class="dropdown-submenu"><a><i class="fa fa-chain fa-fw fa-lg"
-                                                               aria-hidden="true"></i> {{ __('Device Groups Dependencies') }}
-                                </a>
-                                <ul class="dropdown-menu scrollable-menu">
-                                    @foreach($device_groups as $group)
-                                        <li><a href="{{ route('maps.devicedependency', ['group' => $group->id]) }}" title="{{ $group->desc }}"><i class="fa fa-chain fa-fw fa-lg" aria-hidden="true"></i>
-                                                {{ ucfirst($group->name) }}
-                                            </a></li>
-                                    @endforeach
-                                </ul></li>
-                        @endif
                         @if($links)
                         <li><a href="{{ route('maps.network') }}"><i class="fa fa-sitemap fa-fw fa-lg"
                                                           aria-hidden="true"></i> {{ __('Network') }}</a></li>
