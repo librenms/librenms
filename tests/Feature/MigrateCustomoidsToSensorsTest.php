@@ -39,7 +39,7 @@ final class MigrateCustomoidsToSensorsTest extends InMemoryDbTestCase
         $this->assertSame(['temperature', 'count', 'count'], $sensors->pluck('sensor_class')->all());
         $this->assertSame([null, 'celsius_to_fahrenheit', null], $sensors->pluck('user_func')->all());
         $this->assertSame(['GAUGE', 'GAUGE', 'COUNTER'], $sensors->pluck('rrd_type')->all());
-        $this->assertEquals([21.5, 30, 1], [$sensors[0]->sensor_current, $sensors[0]->sensor_limit, $sensors[0]->sensor_alert]);
+        $this->assertSame([21.5, 30, 1], [$sensors[0]->sensor_current, $sensors[0]->sensor_limit, $sensors[0]->sensor_alert]);
         $this->assertEquals(0, $sensors[1]->sensor_alert);
     }
 

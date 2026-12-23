@@ -514,7 +514,7 @@ EOT;
         $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
         (new Sensors)->poll(OS::make($deviceArray), Mockery::mock(WriteInterface::class)->shouldIgnoreMissing());
 
-        $this->assertEquals([25, 25], [$own->refresh()->sensor_current, $custom->refresh()->sensor_current]);
+        $this->assertSame([25, 25], [$own->refresh()->sensor_current, $custom->refresh()->sensor_current]);
     }
 
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
