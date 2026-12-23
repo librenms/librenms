@@ -154,6 +154,9 @@ Input (JSON):
   Without this field, LibreNMS uses the location name
 - `behavior`: *optional* - id of maintenance behavior desired
   Defaults to alert.scheduled_maintenance_default_behavior if omitted
+- `rules`: *optional* - list of alert rule ids to limit the maintenance to,
+  eg: `[12, 15]`. Other alert rules are not affected. Without this field
+  the maintenance applies to all alert rules
 - `notes`: *optional* -  Some description for the Maintenance
   LibreNMS also adds it to the location notes when the user preference
   "Add schedule notes to locations notes" is on

@@ -44,7 +44,7 @@ class AlertScheduleController extends TableController
     {
         $this->authorize('viewAny', AlertSchedule::class);
 
-        return AlertSchedule::query();
+        return AlertSchedule::query()->with('alertRules:id,name');
     }
 
     protected function searchFields(Request $request): array
@@ -77,7 +77,7 @@ class AlertScheduleController extends TableController
         return [
             'title' => htmlentities((string) $model->title),
             'notes' => htmlentities((string) $model->notes),
-            'behavior' => $model->behavior->descr(),
+            'behavior' => $this->behaviorLabel($model),
             'id' => $model->schedule_id,
             'start' => $model->recurring ? '' : $model->start->toDateTimeString('minutes'),
             'end' => $model->recurring ? '' : $model->end->toDateTimeString('minutes'),
@@ -89,5 +89,23 @@ class AlertScheduleController extends TableController
             'recurring_day' => $model->recurring ? htmlentities(implode(',', $model->recurring_day)) : '',
             'status' => $model->status,
         ];
+    }
+
+    /**
+     * Behavior, with a count of rules and their names on hover when the schedule is limited to rules
+     */
+    private function behaviorLabel(AlertSchedule $schedule): string
+    {
+        $behavior = $schedule->behavior->descr();
+        $count = $schedule->alertRules->count();
+
+        if ($count === 0) {
+            return $behavior;
+        }
+
+        $names = htmlentities($schedule->alertRules->pluck('name')->sort()->implode(', '));
+        $label = trans_choice('(:count rule)|(:count rules)', $count, ['count' => $count]);
+
+        return "$behavior <span title=\"$names\">$label</span>";
     }
 }
