@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Models\Customoid;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use LibreNMS\Enum\SensorType;
 
 class CustomoidRequest extends FormRequest
 {
@@ -30,11 +32,12 @@ class CustomoidRequest extends FormRequest
         $rules = [
             'name' => 'required|string|max:200',
             'oid' => 'required|string|max:255',
+            'class' => ['required', Rule::enum(SensorType::class)->except(SensorType::State)], // a custom OID has no states
             'datatype' => 'required|string|in:COUNTER,GAUGE',
             'unit' => 'nullable|string|max:10',
             'divisor' => 'nullable|numeric',
             'multiplier' => 'nullable|numeric',
-            'user_func' => 'nullable|string|max:50',
+            'user_func' => 'nullable|in:celsius_to_fahrenheit,fahrenheit_to_celsius,kelvin_to_celsius,uw_to_dbm',
             'limit' => 'nullable|numeric',
             'limit_warn' => 'nullable|numeric',
             'limit_low' => 'nullable|numeric',

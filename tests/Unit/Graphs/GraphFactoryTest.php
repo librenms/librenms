@@ -47,11 +47,6 @@ final class GraphFactoryTest extends TestCase
         (new GraphFactory)->graphFor(new GraphParameters(['type' => 'bill_bill']));
     }
 
-    public function test_subtypes_may_contain_spaces(): void
-    {
-        $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'customoid_Test OID'])));
-    }
-
     public function test_only_plain_subtypes_resolve_to_classes(): void
     {
         $factory = new GraphFactory;
@@ -67,7 +62,7 @@ final class GraphFactoryTest extends TestCase
 
     public function test_auth_files_and_paths_are_not_graphs(): void
     {
-        foreach (['device_auth', 'device_..', 'device_../port/bits', 'customoid_..'] as $type) {
+        foreach (['device_auth', 'device_..', 'device_../port/bits'] as $type) {
             try {
                 (new GraphFactory)->graphFor(new GraphParameters(['type' => $type]));
                 $this->fail("$type should not be a graph");

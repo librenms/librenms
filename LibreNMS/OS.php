@@ -26,6 +26,7 @@
 
 namespace LibreNMS;
 
+use App\Discovery\CustomSensors;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGraph;
@@ -577,7 +578,7 @@ class OS implements
 
     /**
      * Sensors from the methods that have the DiscoversSensors attribute and one of the given classes, those of parent classes first,
-     * then the legacy includes and the yaml sensors. A sensor replaces earlier sensors of the same class, type and index.
+     * then the legacy includes, the yaml sensors and the custom OIDs of the device. A sensor replaces earlier sensors of the same class, type and index.
      * Each sensor is tagged with its source, a source that fails returns its existing sensors so they are kept.
      *
      * @param  list<SensorType>  $types
@@ -604,7 +605,16 @@ class OS implements
 
         return $sensors
             ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
-            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)))
+            ->merge($this->discoverSensorSource(CustomSensors::SOURCE, $types, $this->discoverCustomSensors(...)));
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    protected function discoverCustomSensors(): Collection
+    {
+        return new CustomSensors($this->getDevice())->discover();
     }
 
     /**

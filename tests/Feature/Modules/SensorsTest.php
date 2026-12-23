@@ -28,6 +28,7 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
+use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Sensor;
@@ -464,6 +465,39 @@ EOT;
         (new Sensors)->poll($os, $datastore);
 
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+    }
+
+    public function testCustomOidIsDiscoveredAndSeededFromTheCustomoidModuleFile(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $oid = '.1.3.6.1.4.1.9999.1.0';
+        $customoid = Customoid::create([
+            'device_id' => $os->getDeviceId(),
+            'customoid_descr' => 'Queue depth',
+            'customoid_oid' => ltrim($oid, '.'),
+            'customoid_class' => 'count',
+            'customoid_unit' => 'msgs',
+            'customoid_datatype' => 'GAUGE',
+            'customoid_divisor' => 10,
+            'customoid_passed' => 1,
+        ]);
+        Customoid::create(['device_id' => $os->getDeviceId(), 'customoid_descr' => 'Untested', 'customoid_oid' => '.1.3.6.1.4.1.9999.2.0', 'customoid_passed' => 0]);
+        $this->fakeSnmp(fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = 45 msgs", '', 0) : null);
+
+        (new Sensors)->discover($os);
+
+        $sensor = Sensor::where('device_id', $os->getDeviceId())->where('sensor_source', 'custom')->sole();
+        $this->assertSame($oid, $sensor->sensor_oid);
+        $this->assertSame('Queue depth (msgs)', $sensor->sensor_descr);
+
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once()->with('sensor', ['sensor' => 4.5], Mockery::any(), Mockery::capture($meta));
+        (new Sensors)->poll($os, $datastore);
+
+        $arguments = $meta['rrd_def']->getArguments();
+        $this->assertStringEndsWith('customoid-Queue_depth.rrd', $arguments[1]);
+        $this->assertSame('DS:sensor=oid_value[1]:GAUGE:600:U:U', $arguments[2]);
+        $this->assertSame((string) $customoid->customoid_id, (string) $sensor->sensor_index);
     }
 
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]

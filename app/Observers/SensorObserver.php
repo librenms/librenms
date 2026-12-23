@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Discovery\CustomSensors;
 use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use App\Models\Sensor;
@@ -53,7 +54,7 @@ readonly class SensorObserver
             // custom limits were removed by a user, use the limits from discovery
             self::calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
-        } elseif ($sensor->sensor_custom === 'No') {
+        } elseif ($sensor->sensor_custom === 'No' && $sensor->sensor_source !== CustomSensors::SOURCE) {
             // keep existing limits when discovery does not provide them
             $sensor->sensor_limit ??= $sensor->getOriginal('sensor_limit');
             $sensor->sensor_limit_warn ??= $sensor->getOriginal('sensor_limit_warn');

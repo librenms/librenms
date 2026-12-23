@@ -25,6 +25,7 @@
 
 namespace App\Http\Controllers\Device;
 
+use App\Discovery\CustomSensors;
 use App\Models\Device;
 use App\Models\Sensor;
 use Illuminate\Contracts\View\View;
@@ -44,6 +45,7 @@ class EditHealthController
 
         $sensors = $device->sensors()
             ->where('sensor_deleted', 0)
+            ->where(fn ($query) => $query->whereNull('sensor_source')->orWhere('sensor_source', '!=', CustomSensors::SOURCE)) // edited with their custom OID
             ->orderBy('sensor_class')
             ->orderBy('sensor_type')
             ->orderBy('sensor_descr')

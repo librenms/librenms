@@ -396,24 +396,6 @@
     "builder": {"condition":"AND","rules":[{"id":"applications.app_type","field":"applications.app_type","type":"string","input":"text","operator":"equal","value":"'portactivity'"},{"id":"applications_metrics.imaps_total_from","field":"applications_metrics.imaps_total_from","type":null,"input":"text","operator":"greater","value":"'0'"}],"valid":true}
   },
   {
-    "name": "CustomOID over limit",
-    "builder": {"condition":"AND","rules":[{"id":"customoids.customoid_current","field":"customoids.customoid_current","type":"string","input":"text","operator":"greater_or_equal","value":"`customoids.customoid_limit`"},{"id":"customoids.customoid_alert","field":"customoids.customoid_alert","type":"string","input":"text","operator":"equal","value":"1"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
-  },
-  {
-    "name": "CustomOID under limit",
-    "builder": {"condition":"AND","rules":[{"id":"customoids.customoid_current","field":"customoids.customoid_current","type":"string","input":"text","operator":"less_or_equal","value":"`customoids.customoid_limit_low`"},{"id":"customoids.customoid_alert","field":"customoids.customoid_alert","type":"string","input":"text","operator":"equal","value":"1"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
-  },
-  {
-    "name": "CustomOID over warning limit",
-    "severity": "warning",
-    "builder": {"condition":"AND","rules":[{"id":"customoids.customoid_current","field":"customoids.customoid_current","type":"string","input":"text","operator":"greater_or_equal","value":"`customoids.customoid_limit_warn`"},{"id":"customoids.customoid_alert","field":"customoids.customoid_alert","type":"string","input":"text","operator":"equal","value":"1"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
-  },
-  {
-    "name": "CustomOID under warning limit",
-    "severity": "warning",
-    "builder": {"condition":"AND","rules":[{"id":"customoids.customoid_current","field":"customoids.customoid_current","type":"string","input":"text","operator":"less_or_equal","value":"`customoids.customoid_limit_low_warn`"},{"id":"customoids.customoid_alert","field":"customoids.customoid_alert","type":"string","input":"text","operator":"equal","value":"1"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
-  },
-  {
     "name": "UPS-NUT on battery",
     "builder": {"condition":"AND","rules":[{"id":"applications.app_type","field":"applications.app_type","type":"string","input":"text","operator":"equal","value":"ups-nut"},{"id":"state_indexes.state_name","field":"state_indexes.state_name","type":"string","input":"text","operator":"equal","value":"UPSOnBattery"},{"id":"macros.state_sensor_warning","field":"macros.state_sensor_warning","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   },

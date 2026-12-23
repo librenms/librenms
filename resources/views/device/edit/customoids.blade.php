@@ -18,7 +18,7 @@
                             <th rowspan="2">{{ __('Name') }}</th>
                             <th rowspan="2">{{ __('OID') }}</th>
                             <th rowspan="2">{{ __('Value') }}</th>
-                            <th rowspan="2">{{ __('Unit') }}</th>
+                            <th rowspan="2">{{ __('Type') }}</th>
                             <th colspan="2">{{ __('Alert Threshold') }}</th>
                             <th colspan="2">{{ __('Warning Threshold') }}</th>
                             <th rowspan="2">{{ __('Alerts') }}</th>
@@ -37,8 +37,8 @@
                             <tr>
                                 <td>{{ $oid->customoid_descr }}</td>
                                 <td>{{ $oid->customoid_oid }}</td>
-                                <td>{{ $oid->customoid_current }}</td>
-                                <td>{{ $oid->customoid_unit }}</td>
+                                <td>{{ $sensors->get($oid->customoid_id)?->formatValue() }}</td>
+                                <td>{{ \LibreNMS\Enum\SensorType::tryFrom($oid->customoid_class)?->label() }}</td>
                                 <td>{{ $oid->customoid_limit }}</td>
                                 <td>{{ $oid->customoid_limit_low }}</td>
                                 <td>{{ $oid->customoid_limit_warn }}</td>
@@ -80,6 +80,16 @@
                         <div class="col-sm-9"><input type="text" id="customoid-oid" class="form-control" maxlength="255" required x-model="form.oid" x-on:input="form.passed = false"></div>
                     </div>
                     <div class="form-group">
+                        <label for="customoid-class" class="col-sm-3 control-label">{{ __('Type') }}</label>
+                        <div class="col-sm-9">
+                            <select id="customoid-class" class="form-control" x-model="form.class">
+                                @foreach($classes as $class)
+                                    <option value="{{ $class->value }}">{{ $class->label() }}@if($class->unit() !== '') ({{ __("sensors.$class->value.unit") }})@endif</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
                         <label for="customoid-datatype" class="col-sm-3 control-label">{{ __('Data Type') }}</label>
                         <div class="col-sm-9">
                             <select id="customoid-datatype" class="form-control" x-model="form.datatype" x-bind:disabled="id">
@@ -90,7 +100,9 @@
                     </div>
                     <div class="form-group">
                         <label for="customoid-unit" class="col-sm-3 control-label">{{ __('Unit') }}</label>
-                        <div class="col-sm-9"><input type="text" id="customoid-unit" class="form-control" maxlength="10" x-model="form.unit"></div>
+                        <div class="col-sm-9"><input type="text" id="customoid-unit" class="form-control" maxlength="10" x-model="form.unit">
+                            <p class="help-block">{{ __('Shown in the name of types without a unit, such as Count.') }}</p>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="customoid-divisor" class="col-sm-3 control-label">{{ __('Divisor') }}</label>
@@ -162,7 +174,7 @@
 
                 create() {
                     this.id = null;
-                    this.form = {datatype: 'GAUGE', user_func: '', alerts: false, passed: false};
+                    this.form = {class: 'count', datatype: 'GAUGE', user_func: '', alerts: false, passed: false};
                     this.formOpen = true;
                 },
 
