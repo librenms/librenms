@@ -2256,5 +2256,93 @@
             ]
         },
         "poller": "matches discovery"
+    },
+    "vpn-tunnels": {
+        "discovery": {
+            "vpn_tunnels": [
+                {
+                    "tunnel_index": "192.123.222.30.0",
+                    "peer_port": null,
+                    "peer_addr": "192.123.222.30",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE7",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.166.122.53.0",
+                    "peer_port": null,
+                    "peer_addr": "192.166.122.53",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE3",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.167.122.52.0",
+                    "peer_port": null,
+                    "peer_addr": "192.167.122.52",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE2",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.168.122.50.0",
+                    "peer_port": null,
+                    "peer_addr": "192.168.122.50",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_FGTVM",
+                    "tunnel_status": "active"
+                },
+                {
+                    "tunnel_index": "192.168.122.51.0",
+                    "peer_port": null,
+                    "peer_addr": "192.168.122.51",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.169.122.54.0",
+                    "peer_port": null,
+                    "peer_addr": "192.169.122.54",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE4",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.170.122.49.0",
+                    "peer_port": null,
+                    "peer_addr": "192.170.122.49",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE5",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "192.171.122.56.0",
+                    "peer_port": null,
+                    "peer_addr": "192.171.122.56",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE6",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "199.91.119.91.0",
+                    "peer_port": null,
+                    "peer_addr": "199.91.119.91",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "GW_TESTE8",
+                    "tunnel_status": "down"
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }

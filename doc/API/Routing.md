@@ -309,7 +309,7 @@ Output:
 
 ### `list_ipsec`
 
-List the current IPSec tunnels which are active.
+List the VPN tunnels of a device.
 
 Route: `/api/v0/routing/ipsec/data/:hostname`
 
@@ -331,22 +331,25 @@ Output:
 {
     "status": "ok",
     "message": "",
-    "count": 0,
+    "count": 1,
     "ipsec": [
-        "tunnel_id": "1",
-        "device_id": "1",
-        "peer_port": "0",
-        "peer_addr": "127.0.0.1",
-        "local_addr": "127.0.0.2",
-        "local_port": "0",
-        "tunnel_name": "",
-        "tunnel_status": "active"
+        {
+            "hostname": "localhost",
+            "tunnel_id": 1,
+            "device_id": 1,
+            "tunnel_index": "127.0.0.1",
+            "peer_port": 0,
+            "peer_addr": "127.0.0.1",
+            "local_addr": "127.0.0.2",
+            "local_port": 0,
+            "tunnel_name": "site-to-site",
+            "tunnel_status": "active"
+        }
     ]
 }
 ```
 
-> Note: this call shows only the active VPN sessions, not all the
-> configured sessions.
+`tunnel_status` is one of active, idle, negotiating, down, disabled or unknown.
 
 ### `list_ospf`
 

@@ -1,0 +1,56 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::rename('ipsec_tunnels', 'vpn_tunnels');
+
+        Schema::table('vpn_tunnels', function (Blueprint $table): void {
+            $table->dropUnique('ipsec_tunnels_device_id_peer_addr_unique');
+            $table->string('tunnel_index')->default('')->after('device_id');
+            $table->unsignedInteger('peer_port')->nullable()->change();
+            $table->string('peer_addr', 64)->nullable()->change();
+            $table->string('local_addr', 64)->nullable()->change();
+            $table->unsignedInteger('local_port')->nullable()->change();
+            $table->string('tunnel_name')->nullable()->change();
+            $table->string('tunnel_status', 32)->change();
+        });
+
+        // tunnels and their graphs were identified by peer address, the other states are updated by the next poll
+        DB::table('vpn_tunnels')->update(['tunnel_index' => DB::raw('peer_addr')]);
+        DB::table('vpn_tunnels')->where('tunnel_status', '!=', 'active')->update(['tunnel_status' => 'unknown']);
+        DB::table('vpn_tunnels')->where('peer_port', 0)->update(['peer_port' => null]);
+        DB::table('vpn_tunnels')->where('local_port', 0)->update(['local_port' => null]);
+
+        Schema::table('vpn_tunnels', function (Blueprint $table): void {
+            $table->string('tunnel_index')->default(null)->change();
+            $table->unique(['device_id', 'tunnel_index']);
+        });
+    }
+
+    public function down(): void
+    {
+        // several tunnels may have the same peer, they are discovered again
+        DB::table('vpn_tunnels')->delete();
+
+        Schema::table('vpn_tunnels', function (Blueprint $table): void {
+            $table->dropUnique(['device_id', 'tunnel_index']);
+            $table->dropColumn('tunnel_index');
+            $table->unsignedInteger('peer_port')->nullable(false)->change();
+            $table->string('peer_addr', 64)->nullable(false)->change();
+            $table->string('local_addr', 64)->nullable(false)->change();
+            $table->unsignedInteger('local_port')->nullable(false)->change();
+            $table->string('tunnel_name', 96)->nullable(false)->change();
+            $table->string('tunnel_status', 11)->change();
+            $table->unique(['device_id', 'peer_addr'], 'ipsec_tunnels_device_id_peer_addr_unique');
+        });
+
+        Schema::rename('vpn_tunnels', 'ipsec_tunnels');
+    }
+};

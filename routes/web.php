@@ -169,6 +169,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::put('port/{port}/notes', [PortController::class, 'notes'])->name('port.notes.update');
     Route::get('port/{port}/popup', App\Http\Controllers\PortPopupController::class)->name('port.popup');
     Route::get('vlans', [App\Http\Controllers\VlansController::class, 'index'])->name('vlans.index');
+    Route::get('vpn/tunnels', App\Http\Controllers\Vpn\TunnelsController::class)->middleware('can:viewAny,App\Models\VpnTunnel')->name('vpn.tunnels');
     Route::prefix('routing')->name('routing.')->middleware('can:viewAny,App\Models\Route')->group(function (): void {
         Route::get('bgp', Routing\BgpController::class)->name('bgp');
         Route::get('cef', Routing\CefController::class)->name('cef');
@@ -373,13 +374,14 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('slas', [Device\Tabs\SlasController::class, 'index'])->name('slas')->whereNumber('device');
         Route::get('slas/{sla}', [Device\Tabs\SlasController::class, 'show'])->name('slas.show')->scopeBindings()->whereNumber(['device', 'sla']);
         Route::get('stp', [Device\Tabs\StpController::class, 'index'])->name('stp')->whereNumber('device');
+        Route::get('vpn', [Device\Tabs\VpnController::class, 'index'])->name('vpn')->whereNumber('device');
         Route::get('wireless', [Device\Tabs\WirelessController::class, 'index'])->name('wireless')->whereNumber('device');
         Route::get('routing', [Device\Tabs\RoutingController::class, 'index'])->name('routing')->whereNumber('device');
         Route::prefix('routing')->name('routing.')->group(function (): void {
             Route::get('bgp', Device\Tabs\Routing\BgpController::class)->name('bgp');
             Route::get('cef', Device\Tabs\Routing\CefController::class)->name('cef');
             Route::get('cisco-otv', Device\Tabs\Routing\CiscoOtvController::class)->name('cisco-otv');
-            Route::get('ipsec-tunnels', Device\Tabs\Routing\IpsecTunnelsController::class)->name('ipsec-tunnels');
+            Route::redirect('ipsec-tunnels', '../vpn')->name('ipsec-tunnels');
             Route::get('isis', Device\Tabs\Routing\IsisController::class)->name('isis');
             Route::get('mpls', Device\Tabs\Routing\MplsController::class)->name('mpls');
             Route::get('ospf', Device\Tabs\Routing\OspfController::class)->name('ospf');

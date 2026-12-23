@@ -17,7 +17,6 @@ poller_modules:
     cisco-remote-access-monitor: false
     slas: false
     cisco-ipsec-flow-monitor: false
-    cipsec-tunnels: false
     cisco-otv: false
     ospf: false
     wireless: false
@@ -28,6 +27,7 @@ discovery_modules:
     cisco-otv: false
     cisco-pw: false
     vrf: false
+    vpn-tunnels: false
 mib_dir: cisco
 discovery:
     -

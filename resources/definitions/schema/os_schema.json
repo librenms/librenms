@@ -121,9 +121,6 @@
                 "bgp-peers": {
                     "type": "boolean"
                 },
-                "cipsec-tunnels": {
-                    "type": "boolean"
-                },
                 "cisco-ace-loadbalancer": {
                     "type": "boolean"
                 },
@@ -278,6 +275,9 @@
                     "type": "boolean"
                 },
                 "vminfo": {
+                    "type": "boolean"
+                },
+                "vpn-tunnels": {
                     "type": "boolean"
                 },
                 "wireless": {
@@ -515,6 +515,9 @@
                     "type": "boolean"
                 },
                 "vminfo": {
+                    "type": "boolean"
+                },
+                "vpn-tunnels": {
                     "type": "boolean"
                 },
                 "vrf": {

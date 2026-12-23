@@ -116,8 +116,8 @@
     "builder": {"condition":"AND","rules":[{"id":"macros.bill_cdr_over_quota","field":"macros.bill_cdr_over_quota","type":"integer","input":"radio","operator":"greater_or_equal","value":"75"}],"valid":true}
   },
   {
-    "name": "IPSec tunnels down",
-    "builder": {"condition":"AND","rules":[{"id":"ipsec_tunnels.tunnel_status","field":"ipsec_tunnels.tunnel_status","type":"string","input":"text","operator":"not_equal","value":"active"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+    "name": "VPN tunnels down",
+    "builder": {"condition":"AND","rules":[{"id":"vpn_tunnels.tunnel_status","field":"vpn_tunnels.tunnel_status","type":"string","input":"text","operator":"not_equal","value":"active"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   },
   {
     "name": "Device took too long to poll",

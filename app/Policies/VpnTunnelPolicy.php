@@ -3,10 +3,10 @@
 namespace App\Policies;
 
 use App\Facades\Permissions;
-use App\Models\IpsecTunnel;
+use App\Models\VpnTunnel;
 use App\Models\User;
 
-class IpsecTunnelPolicy
+class VpnTunnelPolicy
 {
     use ChecksGlobalPermissions;
 
@@ -34,14 +34,16 @@ class IpsecTunnelPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, IpsecTunnel $ipsecTunnel): bool
+    public function view(User $user, ?VpnTunnel $vpnTunnel = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($ipsecTunnel->device_id, $user);
+            && (! $vpnTunnel instanceof VpnTunnel || Permissions::canAccessDevice($vpnTunnel->device_id, $user));
     }
 }

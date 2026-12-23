@@ -1985,8 +1985,8 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC-redovisning',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'CIPSec-tunnlar',
+            'vpn-tunnels' => [
+                'description' => 'VPN-tunnlar',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',
