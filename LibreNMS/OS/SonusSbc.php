@@ -70,7 +70,8 @@ class SonusSbc extends OS implements ProcessorDiscovery
             }
         }
 
-        return $mempools;
+        // Models without the Sonus memory table still report their memory through HOST-RESOURCES-MIB
+        return $mempools->isNotEmpty() ? $mempools : parent::discoverMempools();
     }
 
     /**
@@ -99,6 +100,7 @@ class SonusSbc extends OS implements ProcessorDiscovery
             }
         }
 
-        return $processors;
+        // Models without the Sonus CPU table still report their CPU through HOST-RESOURCES-MIB
+        return $processors->isNotEmpty() ? $processors : parent::discoverProcessors();
     }
 }
