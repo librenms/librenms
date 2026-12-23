@@ -8123,34 +8123,6 @@
         },
         "poller": "matches discovery"
     },
-    "discovery-protocols": {
-        "discovery": {
-            "links": [
-                {
-                    "active": 1,
-                    "protocol": "lldp",
-                    "remote_hostname": "msk-xxxx-csw08",
-                    "remote_port": "Te0/19",
-                    "remote_platform": null,
-                    "remote_version": "Orion Beta B26Q Device, Running on Software Orion_OS 12.4(1)B0101P1S5, Release(09180914) (M14445106092022)",
-                    "ifAlias": "### 202307061900 CSW5_Tgi0/19 trunk ###",
-                    "ifDescr": "TenGigabitEthernet 0/19",
-                    "ifName": "Te0/19"
-                },
-                {
-                    "active": 1,
-                    "protocol": "lldp",
-                    "remote_hostname": "msk.mx204.lab1",
-                    "remote_port": "xe-0/1/1",
-                    "remote_platform": null,
-                    "remote_version": "",
-                    "ifAlias": "Rezerv_for_MX204-1",
-                    "ifDescr": "TenGigabitEthernet 0/10",
-                    "ifName": "Te0/10"
-                }
-            ]
-        }
-    },
     "vlans": {
         "discovery": {
             "vlans": [

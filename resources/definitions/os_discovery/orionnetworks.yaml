@@ -59,3 +59,8 @@ modules:
                     index: 'orionSystemMultipleTemperatureCurrent.{{ $index }}'
                     warn_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureWarning
                     high_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureCritical
+                    skip_values:
+                        -
+                            oid: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureCurrent
+                            op: '=='
+                            value: '-255'
