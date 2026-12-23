@@ -43,7 +43,11 @@ trait BridgeMib
 
     public function discoverStpInstances(?string $vlan = null): Collection
     {
-        $protocol = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0')->value();
+        $response = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0');
+        if ($vlan === null) {
+            $response->throwIfConnectionError(); // a single VLAN context may not answer when the device does
+        }
+        $protocol = $response->value();
         // 1 = unknown (mstp?), 3 = ieee8021d
 
         if ($protocol != 1 && $protocol != 3) {
@@ -117,10 +121,15 @@ trait BridgeMib
             $baseIfIndex = $this->bridgePortIfIndexes($vlanContext);
             $basePortIdMap = array_map(fn ($ifIndex) => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()), $baseIfIndex);
 
-            $vlan_ports = SnmpQuery::context($vlanContext, 'vlan-')
+            $response = SnmpQuery::context($vlanContext, 'vlan-')
                 ->enumStrings()
                 ->cache()
-                ->walk('BRIDGE-MIB::dot1dStpPortTable')
+                ->walk('BRIDGE-MIB::dot1dStpPortTable');
+            if ($vlanContext === '') {
+                $response->throwIfConnectionError();
+            }
+
+            $vlan_ports = $response
                 ->mapTable(fn ($data, $port): PortStp => new PortStp([
                     'vlan' => $instance->vlan,
                     'port_id' => $basePortIdMap[$port] ?? 0,
@@ -164,11 +173,15 @@ trait BridgeMib
     public function pollStpInstances(Collection $stpInstances): Collection
     {
         return $stpInstances->each(function (Stp $instance): void {
-            $data = SnmpQuery::context("$instance->vlan", 'vlan-')->enumStrings()->get([
+            $response = SnmpQuery::context("$instance->vlan", 'vlan-')->enumStrings()->get([
                 'BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0',
                 'BRIDGE-MIB::dot1dStpTopChanges.0',
                 'BRIDGE-MIB::dot1dStpDesignatedRoot.0',
-            ])->values();
+            ]);
+            if ($response->hasConnectionError()) {
+                return; // keep the last known values
+            }
+            $data = $response->values();
 
             $instance->timeSinceTopologyChange = substr($data['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0;
             if (isset($data['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
