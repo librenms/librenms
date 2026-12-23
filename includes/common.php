@@ -136,6 +136,8 @@ function get_ports_mapped($device_id, $with_statistics = false): array
         'ifIndex' => [],
         'ifName' => [],
         'ifDescr' => [],
+        'ifAlias' => [],
+        'ifAliasFallback' => [],
     ];
 
     if ($with_statistics) {
@@ -152,10 +154,20 @@ function get_ports_mapped($device_id, $with_statistics = false): array
         // Store port information by ports port_id from DB
         $ports[$port['port_id']] = $port;
 
-        // Build maps from ifIndex, ifName, ifDescr to port_id
+        // Build maps from ifIndex, ifName, ifDescr, ifAlias to port_id
         $maps['ifIndex'][$port['ifIndex']] = $port['port_id'];
         $maps['ifName'][$port['ifName']] = $port['port_id'];
         $maps['ifDescr'][$port['ifDescr']] = $port['port_id'];
+        // A port without an alias of its own stores its ifDescr as ifAlias (see port_fill_missing_and_trim()).
+        // Keep those in a separate map so they cannot collide with another port's real alias.
+        // Keys are trimmed like the lookup key in get_port_id() (values set through the API are stored as given).
+        $alias = trim((string) $port['ifAlias']);
+        $descr = trim((string) $port['ifDescr']);
+        if ($alias === '' || $alias === $descr) {
+            $maps['ifAliasFallback'][$descr] = $port['port_id'];
+        } else {
+            $maps['ifAlias'][$alias] = $port['port_id'];
+        }
     }
 
     return [
@@ -187,6 +199,29 @@ function get_port_id($ports_mapped, $port, $port_association_mode)
      * $ports = $ports_mapped['ports'];
     */
     $maps = $ports_mapped['maps'];
+
+    if ($port_association_mode == 'ifAlias') {
+        // Same fallbacks as port_fill_missing_and_trim(), which runs after this lookup:
+        // ifDescr defaults to ifName, ifAlias defaults to ifDescr.
+        $descr = trim((string) ($port['ifDescr'] ?? ''));
+        if ($descr === '') {
+            $descr = trim((string) ($port['ifName'] ?? ''));
+        }
+        $alias = trim((string) ($port['ifAlias'] ?? ''));
+
+        if ($alias === '') {
+            return $maps['ifAliasFallback'][$descr] ?? null;
+        }
+
+        if ($alias !== $descr) {
+            return $maps['ifAlias'][$alias] ?? null;
+        }
+
+        // The alias equals ifDescr: it may be a stored fallback restored by an OS hook or a device that copies
+        // ifDescr into ifAlias. The port stored under that ifDescr wins; otherwise an explicit alias with the
+        // same value (e.g. the port's ifDescr was renamed to its alias).
+        return $maps['ifAliasFallback'][$descr] ?? $maps['ifAlias'][$alias] ?? null;
+    }
 
     // get the port association key
     $key = null;
