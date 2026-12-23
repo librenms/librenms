@@ -37,8 +37,8 @@ $snmp = [
  */
 $lastAsciiDigit = static fn (string $text): int => ord(substr($text, -1)) % 10;
 
-foreach ($snmp['speed_group'] as $device_text => $ports) {
-    foreach (array_keys($ports) as $port_text) {
+foreach ($snmp['speed_group'] as $device_text => $device_ports) {
+    foreach (array_keys($device_ports) as $port_text) {
         $index = $lastAsciiDigit($device_text) * 100 + $lastAsciiDigit($device_text) * 10 + $lastAsciiDigit($port_text);
 
         $port_stats[$index]['ifDescr'] = $device_text . '/' . $port_text;
@@ -52,8 +52,8 @@ foreach (array_keys($snmp['ports_group']) as $port_text) {
     $port_stats[$index]['ifAlias'] = $port_text;
 }
 
-foreach ($snmp['mgmt_group'] as $device_text => $ports) {
-    foreach (array_keys($ports) as $port_text) {
+foreach ($snmp['mgmt_group'] as $device_text => $device_ports) {
+    foreach (array_keys($device_ports) as $port_text) {
         $index = $lastAsciiDigit($device_text) * 10 + $lastAsciiDigit($port_text);
 
         $port_stats[$index]['ifDescr'] = $device_text . '/' . $port_text;

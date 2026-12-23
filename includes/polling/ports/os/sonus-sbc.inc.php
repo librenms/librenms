@@ -60,8 +60,8 @@ $lastAsciiDigit = static fn (string $text): int => ord(substr($text, -1)) % 10;
  */
 $stringIndex = static fn (string ...$names): string => '"' . implode('"."', $names) . '"';
 
-foreach ($snmp['speed_group'] as $device_text => $ports) {
-    foreach ($ports as $port_text => $data) {
+foreach ($snmp['speed_group'] as $device_text => $device_ports) {
+    foreach ($device_ports as $port_text => $data) {
         $index = $lastAsciiDigit($device_text) * 100 + $lastAsciiDigit($device_text) * 10 + $lastAsciiDigit($port_text);
         $suffix = $stringIndex($device_text, $port_text);
         $prg_suffix = $stringIndex($device_text, 'prg_' . $port_text);
@@ -96,10 +96,11 @@ foreach ($snmp['ports_group'] as $port_text => $data) {
     $port_stats[$index]['ifOutDiscards'] = SnmpQuery::device($deviceModel)->get('SONUS-PORT::sonusEthernetPortPacketStatisticsTxDropped.' . $suffix)->value();
     $port_stats[$index]['ifInDiscards'] = SnmpQuery::device($deviceModel)->get('SONUS-PORT::sonusEthernetPortPacketStatisticsRxDropped.' . $suffix)->value();
 
-    $up = true;
+    // A logical port is up when at least one member of its redundancy group (active CE) is up.
+    $up = false;
     foreach ($port_stats as $stats) {
-        if (str_ends_with((string) ($stats['ifDescr'] ?? ''), '/' . $port_text) && ($stats['ifOperStatus'] ?? null) != 'up') {
-            $up = false;
+        if (str_ends_with((string) ($stats['ifDescr'] ?? ''), '/' . $port_text) && ($stats['ifOperStatus'] ?? null) === 'up') {
+            $up = true;
             break;
         }
     }
@@ -108,8 +109,8 @@ foreach ($snmp['ports_group'] as $port_text => $data) {
     $port_stats[$index]['ifOperStatus'] = $port_stats[$index]['ifAdminStatus'];
 }
 
-foreach ($snmp['mgmt_group'] as $device_text => $ports) {
-    foreach ($ports as $port_text => $data) {
+foreach ($snmp['mgmt_group'] as $device_text => $device_ports) {
+    foreach ($device_ports as $port_text => $data) {
         $index = $lastAsciiDigit($device_text) * 10 + $lastAsciiDigit($port_text);
         $suffix = $stringIndex($device_text, $port_text);
         $prg_suffix = $stringIndex($device_text, 'prg_' . $port_text);
