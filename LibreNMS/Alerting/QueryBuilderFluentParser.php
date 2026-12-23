@@ -133,6 +133,11 @@ class QueryBuilderFluentParser extends QueryBuilderParser
     }
 
     /**
+     * The CIDR operators match the packed devices.ip varbinary column:
+     * OCTET_LENGTH separates IPv4 (4 bytes) from IPv6 (16 bytes) and has no
+     * fluent equivalent, so the fixed column is inlined in raw SQL; values
+     * are bound.
+     *
      * @param  array{field: string, operator: string, value: mixed}  $rule
      * @param  string  $condition  AND or OR
      */
@@ -194,9 +199,6 @@ class QueryBuilderFluentParser extends QueryBuilderParser
 
                 return $query->whereNested(
                     function (Builder $q) use ($field, $first, $last): void {
-                        // devices.ip is varbinary holding packed addresses. OCTET_LENGTH
-                        // separates IPv4 (4 bytes) from IPv6 (16 bytes) and has no fluent
-                        // equivalent, so the fixed column is inlined here; values are bound.
                         $q->whereRaw('OCTET_LENGTH(devices.ip) = ?', [strlen($first)])
                             ->whereBetween($field, [$first, $last]);
                     },

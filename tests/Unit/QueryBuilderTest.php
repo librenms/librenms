@@ -228,7 +228,7 @@ final class QueryBuilderTest extends TestCase
         ]]);
 
         $this->assertIsString($problem);
-        $this->assertStringContainsString('devices.hostname', (string) $problem);
+        $this->assertStringContainsString('devices.hostname', $problem);
     }
 
     public function testFindInvalidCidrRuleAcceptsValidRules(): void
