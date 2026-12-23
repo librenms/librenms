@@ -59,8 +59,6 @@ class HostUnreachableException extends \Exception
     }
 
     /**
-     * Get the reasons
-     *
      * @return array
      */
     public function getReasons()
