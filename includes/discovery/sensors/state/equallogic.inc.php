@@ -17,14 +17,9 @@ use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
 
 $member_names = [];
-$oids_names = snmp_walk($device, 'eqlMemberName', '-OQn', 'EQLMEMBER-MIB', 'equallogic');
-foreach (explode("\n", (string) $oids_names) as $name_line) {
-    $name_line = trim($name_line);
-    if (! empty($name_line) && str_contains($name_line, ' = ')) {
-        [$name_oid, $member_name] = explode(' = ', $name_line, 2);
-        $name_parts = explode('.', $name_oid);
-        $member_names[$name_parts[count($name_parts) - 1]] = trim($member_name, '" ');
-    }
+foreach (SnmpQuery::numeric()->walk('EQLMEMBER-MIB::eqlMemberName')->values() as $name_oid => $member_name) {
+    $name_parts = explode('.', $name_oid);
+    $member_names[$name_parts[count($name_parts) - 1]] = trim($member_name, '" ');
 }
 
 $oids = snmp_walk($device, 'eqlMemberHealthStatus', '-OQne', 'EQLMEMBER-MIB', 'equallogic');
@@ -88,7 +83,7 @@ if (! empty($oids1)) {
 
             if (! empty($extra)) {
                 [, $pstatus] = explode(' = ', trim($extra), 2) + [null, $extra];
-                $pstatus = (int) trim((string) $pstatus);
+                $pstatus = (int) trim($pstatus);
                 $index = $member_id . '.' . (100 + $psu_index);
                 $psu_descr = isset($member_names[$member_id]) ? $member_names[$member_id] . ' - ' . $descr : $descr;
                 $low_limit = 0.5;
@@ -133,7 +128,7 @@ if (! empty($oids_disks)) {
             Log::debug($extra);
             if (! empty($extra)) {
                 [, $pstatus] = explode(' = ', trim($extra), 2) + [null, $extra];
-                $pstatus = (int) trim((string) $pstatus);
+                $pstatus = (int) trim($pstatus);
                 $index = 'eqlDiskStatus.' . $num_index;
                 $disk_descr = "Disk $disk_index - " . trim($descr, '" ');
                 if (isset($member_names[$member_id])) {

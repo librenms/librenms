@@ -3,14 +3,9 @@
 use LibreNMS\Enum\SensorType;
 
 $member_names = [];
-$oids_names = snmp_walk($device, 'eqlMemberName', '-OQn', 'EQLMEMBER-MIB', 'equallogic');
-foreach (explode("\n", (string) $oids_names) as $name_line) {
-    $name_line = trim($name_line);
-    if (! empty($name_line) && str_contains($name_line, ' = ')) {
-        [$name_oid, $member_name] = explode(' = ', $name_line, 2);
-        $name_parts = explode('.', $name_oid);
-        $member_names[$name_parts[count($name_parts) - 1]] = trim($member_name, '" ');
-    }
+foreach (SnmpQuery::numeric()->walk('EQLMEMBER-MIB::eqlMemberName')->values() as $name_oid => $member_name) {
+    $name_parts = explode('.', $name_oid);
+    $member_names[$name_parts[count($name_parts) - 1]] = trim($member_name, '" ');
 }
 
 $oids = snmp_walk($device, 'eqlMemberHealthDetailsTemperatureName', '-OQn', 'EQLMEMBER-MIB', 'equallogic');
