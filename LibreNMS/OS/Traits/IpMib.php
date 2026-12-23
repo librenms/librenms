@@ -22,9 +22,7 @@ trait IpMib
         $ips = new Collection;
         foreach ($device->getVrfContexts() as $context_name) {
             try {
-                $response = SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
-                    ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
-                    ->throwIfConnectionError();
+                $ips = $ips->merge($this->discoverIpMibIpv4ContextAddresses($context_name));
             } catch (DataSourceUnavailable $dataSourceUnavailable) {
                 if ($context_name === '') {
                     throw $dataSourceUnavailable;
@@ -33,10 +31,25 @@ trait IpMib
                 Log::warning("SNMP context $context_name did not answer, its IPv4 addresses were not updated: " . $dataSourceUnavailable->getMessage());
                 $ips = $ips->merge($device->ipv4->whereStrict('context_name', $context_name)
                     ->map(fn (Ipv4Address $ip): Ipv4Address => new Ipv4Address($ip->only(['port_id', 'ipv4_address', 'ipv4_prefixlen', 'context_name']))));
-                continue;
             }
+        }
 
-            $ips = $ips->merge($response->mapTable(function ($data, $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
+        return $ips->filter();
+    }
+
+    /**
+     * @return Collection<int, Ipv4Address|null>
+     *
+     * @throws DataSourceUnavailable when the context did not answer
+     */
+    protected function discoverIpMibIpv4ContextAddresses(string $context_name): Collection
+    {
+        $device = $this->getDevice();
+
+        return SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
+            ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
+            ->throwIfConnectionError()
+            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
                 //on some devices, ipAddr is broken, so use ipAdEntAddr as primary
                 $entAddr = $data['ipAdEntAddr'] ?? '';
                 $addr = (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $entAddr, $tmp)) ? $entAddr : $ipAddr;
@@ -51,10 +64,7 @@ trait IpMib
                     'ipv4_prefixlen' => $data['ipAdEntNetMask'] ?? '',
                     'context_name' => $context_name,
                 ]);
-            }));
-        }
-
-        return $ips->filter();
+            });
     }
 
     public function discoverIpv6Addresses(): Collection

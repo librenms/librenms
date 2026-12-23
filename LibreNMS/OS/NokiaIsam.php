@@ -26,13 +26,12 @@
 
 namespace LibreNMS\OS;
 
-use App\Facades\PortCache;
 use App\Models\Ipv4Address;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
-use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
@@ -112,37 +111,19 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
      */
     public function discoverIpv4Addresses(): Collection
     {
-        $device = $this->getDevice();
-        $ips = new Collection;
+        $ips = parent::discoverIpv4Addresses();
 
-        foreach (array_unique([...$device->getVrfContexts(), 'ihub']) as $context) {
-            $response = SnmpQuery::context($context)->walk([
-                'IP-MIB::ipAdEntAddr',
-                'IP-MIB::ipAdEntIfIndex',
-                'IP-MIB::ipAdEntNetMask',
-            ]);
-            if ($context === '') {
-                $response->throwIfConnectionError();
+        if (! in_array('ihub', $this->getDevice()->getVrfContexts(), true)) {
+            try {
+                $ips = $ips->merge($this->discoverIpMibIpv4ContextAddresses('ihub')->filter());
+            } catch (DataSourceUnavailable $dataSourceUnavailable) {
+                // not every NT has the ihub context
+                Log::debug('SNMP context ihub did not answer: ' . $dataSourceUnavailable->getMessage());
             }
-
-            $ips = $ips->merge($response->mapTable(function (array $data, int|string $ipAddr = '') use ($context, $device): ?Ipv4Address {
-                $addr = (string) ($data['IP-MIB::ipAdEntAddr'] ?? '');
-                if (! IPv4::isValid($addr)) {
-                    $addr = (string) $ipAddr;
-                }
-                if (! IPv4::isValid($addr)) {
-                    return null;
-                }
-
-                return new Ipv4Address([
-                    'port_id' => PortCache::getIdFromIfIndex($data['IP-MIB::ipAdEntIfIndex'] ?? 0, $device),
-                    'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['IP-MIB::ipAdEntNetMask'] ?? '',
-                    'context_name' => $context === 'ihub' ? '' : $context,
-                ]);
-            }));
         }
 
-        return $ips->filter();
+        $ips->where('context_name', 'ihub')->each(fn (Ipv4Address $ip): string => $ip->context_name = '');
+
+        return $ips;
     }
 }

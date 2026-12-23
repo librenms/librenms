@@ -130,6 +130,38 @@ final class Ipv4AddressesTest extends DBTestCase
         $this->assertSame(['192.0.2.1/24', '198.51.100.1/24 red'], $this->addresses());
     }
 
+    public function testNokiaIsamVrfContextThatDoesNotAnswerKeepsItsAddresses(): void
+    {
+        $this->device->update(['os' => 'nokia-isam']);
+        $this->createVrf();
+
+        $this->discover(['' => [], 'ihub' => self::WALKS, 'red' => self::VRF_WALKS]);
+        $this->assertSame(['192.0.2.1/24', '198.51.100.1/24 red'], $this->addresses());
+
+        $this->discover(['' => [], 'ihub' => self::CHANGED_WALKS, 'red' => null]);
+
+        $this->assertSame(['192.0.2.2/24', '198.51.100.1/24 red'], $this->addresses());
+    }
+
+    public function testNokiaIsamStoresTheAddressesOfAnIhubVrfOnceInTheDefaultContext(): void
+    {
+        $this->device->update(['os' => 'nokia-isam']);
+        $this->createVrf('ihub');
+
+        $this->discover(['' => [], 'ihub' => self::WALKS]);
+
+        $this->assertSame(['192.0.2.1/24'], $this->addresses());
+    }
+
+    public function testNokiaIsamWithoutIhubContextKeepsItsOtherAddresses(): void
+    {
+        $this->device->update(['os' => 'nokia-isam']);
+
+        $this->discover(['' => self::WALKS, 'ihub' => null]);
+
+        $this->assertSame(['192.0.2.1/24'], $this->addresses());
+    }
+
     /**
      * @param  array<string, array<string, string>|null>  $contexts  walk output by context, null when the context does not answer
      */
