@@ -29,9 +29,11 @@ namespace LibreNMS\Data\Source\Snmp;
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\SnmpOidOutput;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Oid;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
 readonly class NetSnmp implements SnmpBackendInterface, SnmpTranslatorInterface
@@ -92,12 +94,20 @@ readonly class NetSnmp implements SnmpBackendInterface, SnmpTranslatorInterface
 
     /**
      * @param  string[]  $cliCommand
+     *
+     * @throws SnmpConnectionException when the command exceeds snmp.exec_timeout
      */
     private function runCommand(array $cliCommand): RawSnmpResponse
     {
         $proc = new Process($cliCommand);
-        $proc->setTimeout((int) LibrenmsConfig::get('snmp.exec_timeout', 1200));
-        $proc->run();
+        $timeout = (int) LibrenmsConfig::get('snmp.exec_timeout', 1200);
+        $proc->setTimeout($timeout);
+        try {
+            $proc->run();
+        } catch (ProcessTimedOutException) {
+            // the message of the original exception has the command with the credentials
+            throw new SnmpConnectionException("SNMP command exceeded the exec timeout of $timeout seconds");
+        }
 
         return new RawSnmpResponse(
             $proc->getOutput(),

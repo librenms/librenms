@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\Vrf;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\NetSnmp;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Modules\Ipv4Addresses;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Util\Binaries;
 use Mockery;
 
 final class Ipv4AddressesTest extends DBTestCase
@@ -80,6 +83,23 @@ final class Ipv4AddressesTest extends DBTestCase
 
         $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS]);
         $this->discover(['' => self::CHANGED_WALKS, 'red' => null]);
+
+        $this->assertSame(['192.0.2.2/24', '198.51.100.1/24 red'], $this->addresses());
+    }
+
+    public function testVrfContextWhoseWalkExceedsTheExecTimeoutKeepsItsAddresses(): void
+    {
+        $this->createVrf();
+        $this->discover(['' => self::WALKS, 'red' => self::VRF_WALKS]);
+
+        $snmpwalk = $this->fakeSnmpwalk(self::CHANGED_WALKS);
+        try {
+            config(['librenms.binaries.snmpwalk' => $snmpwalk, 'librenms.binaries.snmpbulkwalk' => $snmpwalk]);
+            LibrenmsConfig::set('snmp.exec_timeout', 1);
+            (new Ipv4Addresses)->discover($this->makeOs(new NetSnmp(binaries: new Binaries)));
+        } finally {
+            unlink($snmpwalk);
+        }
 
         $this->assertSame(['192.0.2.2/24', '198.51.100.1/24 red'], $this->addresses());
     }
@@ -150,6 +170,25 @@ final class Ipv4AddressesTest extends DBTestCase
         Port::factory()->for($this->device)->create(['ifIndex' => 4]);
 
         return Vrf::factory()->for($this->device)->create(['vrf_name' => $context, 'context_name' => $context, 'context_verified' => true, 'context_enabled' => true]);
+    }
+
+    /**
+     * A snmpwalk that prints the walks, but hangs in the red context
+     *
+     * @param  array<string, string>  $walks
+     */
+    private function fakeSnmpwalk(array $walks): string
+    {
+        $script = "#!/bin/sh\ncase \"\$*\" in\n*@red*) exec sleep 10 ;;\n";
+        foreach ($walks as $oid => $output) {
+            $script .= "*$oid*) echo '$output' ;;\n";
+        }
+
+        $file = tempnam(sys_get_temp_dir(), 'snmpwalk');
+        file_put_contents($file, $script . "esac\n");
+        chmod($file, 0755);
+
+        return $file;
     }
 
     /**
