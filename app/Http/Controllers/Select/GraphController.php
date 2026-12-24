@@ -37,6 +37,9 @@ use LibreNMS\Util\StringHelpers;
 
 class GraphController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
     private array $rules = [
         'limit' => 'int',
         'page' => 'int',
@@ -59,7 +62,7 @@ class GraphController extends Controller
             if ($graphs->isNotEmpty()) {
                 $data[] = [
                     'text' => StringHelpers::niceCase($type),
-                    'children' => $graphs->map(fn ($graph) => $this->formatGraph($type, $graph))->values(),
+                    'children' => $graphs->map(fn ($graph): array => $this->formatGraph($type, $graph))->values(),
                 ];
             }
         }
@@ -75,7 +78,7 @@ class GraphController extends Controller
         if ($aggregators->isNotEmpty()) {
             $data[] = [
                 'text' => 'Aggregators',
-                'children' => $aggregators->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $aggregators->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 
@@ -85,7 +88,7 @@ class GraphController extends Controller
         if ($billing->isNotEmpty()) {
             $data[] = [
                 'text' => 'Bill',
-                'children' => $billing->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $billing->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 
@@ -95,7 +98,7 @@ class GraphController extends Controller
         if ($customoid->isNotEmpty()) {
             $data[] = [
                 'text' => 'CustomOID',
-                'children' => $customoid->map(fn ($text, $id) => ['id' => $id, 'text' => $text])->values(),
+                'children' => $customoid->map(fn ($text, $id): array => ['id' => $id, 'text' => $text])->values(),
             ];
         }
 
@@ -118,8 +121,6 @@ class GraphController extends Controller
 
     /**
      * @param  Collection<string, string>  $graphs
-     * @param  string  $type
-     * @param  string  $search
      * @return Collection<string, string>
      */
     private function filterTypeGraphs(Collection $graphs, string $type, string $search): Collection

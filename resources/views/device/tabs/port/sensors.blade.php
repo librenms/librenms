@@ -11,6 +11,6 @@
                 @endforeach
             </span>
         </x-slot:heading>
-        <x-graph-row :type="$sensor->getGraphType()" :vars="['id' => $sensor->sensor_id]" columns="responsive" />
+        <x-graph-row :type="$sensor->getGraphType()" :vars="['id' => $sensor->sensor_id]" columns="responsive" legend="yes" />
     </x-panel>
 @endforeach

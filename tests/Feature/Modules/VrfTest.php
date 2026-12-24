@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * VrfTest.php
  *
@@ -31,7 +33,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\UnsupportedSnmpOption;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\VrfPolling;
 use LibreNMS\Modules\Vrf;
@@ -159,6 +162,16 @@ final class VrfTest extends DBTestCase
         $this->assertSame(['red' => ['ctx-red', true]], $this->contexts());
         $this->assertSame($vrfId, $this->device->vrfs()->value('vrf_id'));
         $this->assertSame($vrfId, $port->fresh()->ifVrf);
+    }
+
+    public function testDiscoveryPropagatesUnsupportedSnmpOptions(): void
+    {
+        $os = Mockery::mock(OS::class);
+        $os->shouldReceive('getDevice')->andReturn($this->device);
+        $os->shouldReceive('discoverVrfs')->andThrow(new UnsupportedSnmpOption('Unknown option'));
+
+        $this->expectException(UnsupportedSnmpOption::class);
+        (new Vrf)->discover($os);
     }
 
     public function testContextsAreWalkedUntilRepeatedFailures(): void
@@ -291,7 +304,7 @@ final class VrfTest extends DBTestCase
         // VrfPolling gets the saved VRFs, including the ones only known through their context
         $os = Mockery::mock(OS::class, VrfPolling::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('pollVrfs')->andReturnUsing(fn (Collection $vrfs) => $vrfs);
+        $os->shouldReceive('pollVrfs')->andReturnUsing(fn (Collection $vrfs): Collection => $vrfs);
         $os->shouldReceive('discoverVrfPorts')->andReturn(new Collection);
         /** @var OS $os */
         new TestVrfModule([])->poll($os, Mockery::mock(DataStorageInterface::class));
@@ -386,7 +399,7 @@ final class VrfTest extends DBTestCase
     private function manualFlags(): array
     {
         return $this->device->vrfs()->get()->sortBy('vrf_name', SORT_STRING)
-            ->mapWithKeys(fn (VrfModel $vrf) => [$vrf->vrf_name => [$vrf->context_manual, $vrf->vrf_manual]])->all();
+            ->mapWithKeys(fn (VrfModel $vrf): array => [$vrf->vrf_name => [$vrf->context_manual, $vrf->vrf_manual]])->all();
     }
 
     /**
@@ -395,7 +408,7 @@ final class VrfTest extends DBTestCase
     private function contexts(): array
     {
         return $this->device->vrfs()->get()->sortBy('vrf_name', SORT_STRING)
-            ->mapWithKeys(fn (VrfModel $vrf) => [$vrf->vrf_name => [$vrf->context_name, $vrf->context_verified]])->all();
+            ->mapWithKeys(fn (VrfModel $vrf): array => [$vrf->vrf_name => [$vrf->context_name, $vrf->context_verified]])->all();
     }
 
     /**
@@ -409,10 +422,10 @@ final class VrfTest extends DBTestCase
         $os->shouldReceive('getDevice')->andReturn($this->device);
         $os->shouldReceive('discoverVrfs')->andReturnUsing(function () use ($vrfs, $timeout) {
             if ($timeout) {
-                throw new SnmpException('Timeout: No Response from udp:192.0.2.1:161');
+                throw new SnmpConnectionException('Timeout: No Response from udp:192.0.2.1:161');
             }
 
-            return collect($vrfs)->map(fn (array $vrf) => new VrfModel([
+            return collect($vrfs)->map(fn (array $vrf): VrfModel => new VrfModel([
                 'vrf_oid' => $vrf['vrf_oid'],
                 'vrf_name' => $vrf['name'],
                 'context_name' => $vrf['context'],
@@ -420,7 +433,7 @@ final class VrfTest extends DBTestCase
                 'mplsVpnVrfDescription' => $vrf['description'],
             ]));
         });
-        $os->shouldReceive('discoverVrfPorts')->andReturnUsing(function (Collection $saved) use ($vrfs) {
+        $os->shouldReceive('discoverVrfPorts')->andReturnUsing(function (Collection $saved) use ($vrfs): Collection {
             $ports = new Collection;
             foreach ($vrfs as $vrf) {
                 foreach ($vrf['ifIndexes'] as $ifIndex) {

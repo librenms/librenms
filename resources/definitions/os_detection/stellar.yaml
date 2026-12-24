@@ -2,8 +2,9 @@ os: stellar
 group: nokia
 text: 'Alcatel-Lucent Enterprise Stellar Wireless OS (AWOS)'
 type: network
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 snmp_bulk: false
 ignore_mount_string:
     - firmware

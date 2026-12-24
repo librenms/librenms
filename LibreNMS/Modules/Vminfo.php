@@ -200,9 +200,9 @@ class Vminfo implements \LibreNMS\Interfaces\Module, RemovesMethodData
     {
         try {
             $work();
-        } catch (Throwable $e) {
-            Eventlog::log('Error reading VMs from ' . class_basename($source) . ': ' . class_basename($e) . '. Check log file for more details.', $device, 'vminfo', Severity::Error);
-            report($e);
+        } catch (Throwable $throwable) {
+            Eventlog::log('Error reading VMs from ' . class_basename($source) . ': ' . class_basename($throwable) . '. Check log file for more details.', $device, 'vminfo', Severity::Error);
+            report($throwable);
         }
     }
 

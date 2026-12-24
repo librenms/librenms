@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Validations;
 
 use LibreNMS\Tests\TestCase;
@@ -15,7 +17,7 @@ final class FpingVersionTest extends TestCase
     {
         $validator = Mockery::mock(Validator::class);
         if ($warns) {
-            $validator->shouldReceive('warn')->once()->withArgs(fn (string $message, string $fix) => str_starts_with($message, "fping $version is older than 4.0 ")
+            $validator->shouldReceive('warn')->once()->withArgs(fn (string $message, string $fix): bool => str_starts_with($message, "fping $version is older than 4.0 ")
                 && $fix === 'Update fping to version 4.0 or newer.');
         } else {
             $validator->shouldNotReceive('warn');

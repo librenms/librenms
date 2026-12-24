@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class PackagesTabTest extends TestCase
+final class PackagesTabTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -42,7 +44,7 @@ class PackagesTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'packages']))
+            ->get(route('device.packages', ['device' => $device]))
             ->assertOk()
             ->assertSee('nginx-core')
             ->assertSee('1.24.0-1ubuntu1')
@@ -60,7 +62,7 @@ class PackagesTabTest extends TestCase
         $user->assignRole('user');
 
         $this->actingAs($user)
-            ->get(route('device', ['device' => $device, 'tab' => 'packages']))
+            ->get(route('device.packages', ['device' => $device]))
             ->assertForbidden();
     }
 }
