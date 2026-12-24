@@ -100,6 +100,7 @@ class Supervisors
             return;
         }
         $this->nextCheck = $now + self::HEARTBEAT; // set first, a failure is not retried every loop
+        LibrenmsConfig::reload(); // the node's settings default to the global settings
         $node = WorkerNode::settings();
 
         // supervisors are only configured at start, the service starts Horizon again with the new settings

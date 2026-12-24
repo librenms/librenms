@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Facades\LibrenmsConfig;
 use App\Queue\JobPayload;
 use App\Queue\RetryTracker;
 use App\Queue\WorkedQueues;
@@ -13,12 +14,18 @@ use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
+use LibreNMS\RRD\Backend\RrdBackendInterface;
 
 /**
  * Queue status recorded by any queue worker (Horizon, queue:work) with any queue driver
  */
 class QueueServiceProvider extends ServiceProvider
 {
+    /** seconds a worker process keeps using the settings it loaded */
+    private const int SETTINGS_SECONDS = 60;
+
+    private int $reloadSettingsAt = 0;
+
     public function register(): void
     {
         // state of this worker process
@@ -32,6 +39,7 @@ class QueueServiceProvider extends ServiceProvider
         // a failure to record status is logged, it does not fail the job
         Event::listen(Looping::class, function (Looping $event): void {
             rescue(fn () => $this->app->make(WorkedQueues::class)->looping((string) $event->queue));
+            rescue(fn () => $this->reloadSettings());
         });
         Event::listen(JobProcessing::class, function (JobProcessing $event): void {
             $this->worker($event->job, function (Job $job): void {
@@ -42,6 +50,23 @@ class QueueServiceProvider extends ServiceProvider
         Event::listen(JobReleasedAfterException::class, function (JobReleasedAfterException $event): void {
             $this->worker($event->job, fn (Job $job) => $this->app->make(RetryTracker::class)->jobReleased($job, (int) $event->backoff));
         });
+    }
+
+    /**
+     * Workers run for days, without this they only see changed settings after a restart.
+     * The datastores are created from the settings, releasing them also writes the points they still hold.
+     */
+    private function reloadSettings(): void
+    {
+        $now = now()->getTimestamp();
+        if ($now < $this->reloadSettingsAt) {
+            return;
+        }
+        $this->reloadSettingsAt = $now + self::SETTINGS_SECONDS;
+
+        LibrenmsConfig::reload();
+        DatastoreServiceProvider::reset($this->app);
+        $this->app->forgetInstance(RrdBackendInterface::class);
     }
 
     /**
