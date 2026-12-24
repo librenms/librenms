@@ -236,8 +236,6 @@ class PhpSnmp implements SnmpBackendInterface
     }
 
     /**
-     * Run the command
-     *
      * @param  string[]  $oids
      */
     private function runCommand(string $cmd, \SNMP $snmp, SnmpConfig $config, array $oids): SnmpResponse

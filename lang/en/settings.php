@@ -2010,6 +2010,11 @@ return [
                 'description' => 'Selected Port Polling',
                 'help' => 'Poll only the ports that are up and enabled',
             ],
+            'version' => [
+                'description' => 'Ports module version',
+                'help' => 'Choose the implementation used for port discovery and polling.',
+                'options' => ['1' => 'Original (default)', '2' => 'Version 2 (experimental)'],
+            ],
         ],
         'ports_fdb_purge' => [
             'description' => 'Port FDB entries older than',

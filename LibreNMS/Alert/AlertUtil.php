@@ -352,8 +352,6 @@ class AlertUtil
     }
 
     /**
-     * Map the alert state to the operation phase
-     *
      * @param  int  $state  The alert state
      * @return string The operation phase
      */

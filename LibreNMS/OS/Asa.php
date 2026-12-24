@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Asa.php
  *
@@ -27,6 +29,8 @@
 namespace LibreNMS\OS;
 
 use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
 
 class Asa extends Shared\Cisco
 {
@@ -57,5 +61,10 @@ class Asa extends Shared\Cisco
     public function pollTcpNetstats(array $oids): array
     {
         return [];
+    }
+
+    protected function discoverPortData(): array
+    {
+        return IfMibParser::fromResponse(SnmpQuery::enumStrings()->walk(['IF-MIB::ifTable', 'IF-MIB::ifXTable'])->throwIfFailed()->valuesByIndex());
     }
 }

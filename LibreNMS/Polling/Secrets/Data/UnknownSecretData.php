@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Polling\Secrets\Data;
 
 readonly class UnknownSecretData implements SecretData

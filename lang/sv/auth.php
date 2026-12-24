@@ -3,6 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Auth',
-    'disabled' => 'Ditt konto är inaktiverat, kontakta administratören.',
+    'title' => 'Autentisering',
+    'disabled' => 'Ditt konto är inaktiverat. Kontakta din administratör.',
 ];
