@@ -179,8 +179,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
         foreach (($walked['SFP-MIB::sfpDiagRxPower'] ?? []) + ($walked['SFP-MIB::sfpDiagTxPower'] ?? []) as $index => $row) {
             $cage = (int) Str::after((string) $index, '.');
             $name = $this->cageName($cage);
-            // the sensor index of an SFP has the plain cage number
-            $walked['nokiaIsamCageIndex'][$cage] = str_starts_with($name, 'xfp:') ? $name : $cage;
+            // existing sensor indexes only name the first four xfp cages
+            $walked['nokiaIsamCageIndex'][$cage] = $cage >= 257 && $cage <= 260 ? $name : $cage;
             $walked['nokiaIsamCage'][$cage] = $positionBased ? $name : $walked['nokiaIsamCageIndex'][$cage];
         }
 
