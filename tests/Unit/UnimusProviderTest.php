@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UnimusProviderTest.php
  *
@@ -114,7 +116,7 @@ final class UnimusProviderTest extends TestCase
 
         $this->assertTrue($this->makeProvider()->refresh($this->makeDevice(), 'admin'));
 
-        Http::assertSent(fn ($request) => str_contains((string) $request->url(), '/jobs/backup?id=7')
+        Http::assertSent(fn ($request): bool => str_contains((string) $request->url(), '/jobs/backup?id=7')
             && $request->method() === 'PATCH');
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use Illuminate\Support\Carbon;
@@ -46,26 +48,26 @@ final class TimeUtilityTest extends TestCase
 
     public function testParseAtTime(): void
     {
-        $this->assertEquals(time(), Time::parseAt('now'), 'now did not match');
-        $this->assertEquals(time() + 180, Time::parseAt('+3m'), '+3m did not match');
-        $this->assertEquals(time() + 7200, Time::parseAt('+2h'), '+2h did not match');
-        $this->assertEquals(time() + 172800, Time::parseAt('+2d'), '+2d did not match');
-        $this->assertEquals(time() + 63115200, Time::parseAt('+2y'), '+2y did not match');
-        $this->assertEquals(time() - 180, Time::parseAt('-3m'), '-3m did not match');
-        $this->assertEquals(time() - 7200, Time::parseAt('-2h'), '-2h did not match');
-        $this->assertEquals(time() - 172800, Time::parseAt('-2d'), '-2d did not match');
-        $this->assertEquals(time() - 604800, Time::parseAt('-1w'), '-1w did not match');
-        $this->assertEquals(time() - 1209600, Time::parseAt('-2w'), '-2w did not match');
-        $this->assertEquals(time() - 2592000, Time::parseAt('-1mo'), '-1mo did not match');
-        $this->assertEquals(time() - 5184000, Time::parseAt('-2mo'), '-2mo did not match');
-        $this->assertEquals(time() - 90, Time::parseAt('-90s'), '-90s did not match');
-        $this->assertEquals(time() - 63115200, Time::parseAt('-2y'), '-2y did not match');
-        $this->assertEquals(429929439, Time::parseAt('429929439'));
-        $this->assertEquals(212334234, Time::parseAt(212334234));
-        $this->assertEquals(time() - 43, Time::parseAt('-43'), '-43 did not match');
-        $this->assertEquals(0, Time::parseAt('invalid'));
-        $this->assertEquals(606614400, Time::parseAt('March 23 1989 UTC'));
-        $this->assertEquals(time() + 86400, Time::parseAt('+1 day'));
+        $this->assertSame(time(), Time::parseAt('now'), 'now did not match');
+        $this->assertSame(time() + 180, Time::parseAt('+3m'), '+3m did not match');
+        $this->assertSame(time() + 7200, Time::parseAt('+2h'), '+2h did not match');
+        $this->assertSame(time() + 172800, Time::parseAt('+2d'), '+2d did not match');
+        $this->assertSame(time() + 63115200, Time::parseAt('+2y'), '+2y did not match');
+        $this->assertSame(time() - 180, Time::parseAt('-3m'), '-3m did not match');
+        $this->assertSame(time() - 7200, Time::parseAt('-2h'), '-2h did not match');
+        $this->assertSame(time() - 172800, Time::parseAt('-2d'), '-2d did not match');
+        $this->assertSame(time() - 604800, Time::parseAt('-1w'), '-1w did not match');
+        $this->assertSame(time() - 1209600, Time::parseAt('-2w'), '-2w did not match');
+        $this->assertSame(time() - 2592000, Time::parseAt('-1mo'), '-1mo did not match');
+        $this->assertSame(time() - 5184000, Time::parseAt('-2mo'), '-2mo did not match');
+        $this->assertSame(time() - 90, Time::parseAt('-90s'), '-90s did not match');
+        $this->assertSame(time() - 63115200, Time::parseAt('-2y'), '-2y did not match');
+        $this->assertSame(429929439, Time::parseAt('429929439'));
+        $this->assertSame(212334234, Time::parseAt(212334234));
+        $this->assertSame(time() - 43, Time::parseAt('-43'), '-43 did not match');
+        $this->assertSame(0, Time::parseAt('invalid'));
+        $this->assertSame(606614400, Time::parseAt('March 23 1989 UTC'));
+        $this->assertSame(time() + 86400, Time::parseAt('+1 day'));
     }
 
     public function testParseInput(): void
@@ -121,7 +123,7 @@ final class TimeUtilityTest extends TestCase
         $this->assertGreaterThanOrEqual($start, $randomTime);
         $this->assertLessThanOrEqual($end, $randomTime);
 
-        $this->assertEquals(
+        $this->assertSame(
             Time::pseudoRandomBetween($start, $end),
             Time::pseudoRandomBetween($start, $end),
         );

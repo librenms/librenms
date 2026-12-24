@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP 執行個體資訊',
-    'stp_ports' => 'STP 通訊埠',
+    'stp_ports' => 'STP 連接埠',
     'vlan' => 'VLAN',
     'root_bridge' => '根橋接器',
     'bridge_address' => '橋接器位址 (MAC)',
@@ -12,7 +14,7 @@ return [
     'topology_changes' => '拓撲變更次數',
     'designated_root' => '指定根 (MAC)',
     'root_cost' => '根成本',
-    'root_port' => '根通訊埠',
+    'root_port' => '根連接埠',
     'max_age' => '最大存留時間 (秒)',
     'hello_time' => 'Hello 間隔 (秒)',
     'hold_time' => '保持時間 (秒)',
@@ -25,13 +27,13 @@ return [
     'yes' => '是',
     'no' => '否',
 
-    'port' => '通訊埠',
+    'port' => '連接埠',
     'state' => '狀態',
     'enable' => '啟用',
     'path_cost' => '路徑成本',
     'designated_root_short' => '指定根',
     'designated_cost' => '指定成本',
     'designated_bridge' => '指定橋接器',
-    'designated_port' => '指定通訊埠',
+    'designated_port' => '指定連接埠',
     'forward_transitions' => '轉送狀態轉換次數',
 ];

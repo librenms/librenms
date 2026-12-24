@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Polling;
 
 use App\Models\Mempool;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Polling\Method\DataSources\UnixAgentDataSource;
 use LibreNMS\Polling\Method\ProbeResult;
 use LibreNMS\Tests\TestCase;
@@ -53,6 +56,25 @@ final class UnixAgentDataSourceTest extends TestCase
 
         $this->assertEquals(4000000 * 1024, $mempool->mempool_free);
         $this->assertEquals(75, $mempool->mempool_perc);
+    }
+
+    public function testDiscoversPackagesFromTheAgentOutput(): void
+    {
+        $packages = $this->source("<<<rpm>>>\nbash 5.2.0 3 x86_64 12345\n")->discoverPackages();
+
+        $this->assertCount(1, $packages);
+        $this->assertSame('bash', $packages->first()->name);
+    }
+
+    public function testRejectsPackagesWhenTheFetchTimedOut(): void
+    {
+        $source = new UnixAgentDataSource(ProbeResult::success([
+            'output' => "<<<rpm>>>\nbash 5.2.0 3 x86_64 12345\n",
+            'timed_out' => true,
+        ]));
+
+        $this->expectException(DataSourceUnavailable::class);
+        $source->discoverPackages();
     }
 
     private function source(string $output): UnixAgentDataSource

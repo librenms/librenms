@@ -127,13 +127,15 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
     {
         if (Str::contains($this->vmwVmGuestOS, 'tools not installed')) {
             return 'Unknown (VMware Tools not installed)';
-        } elseif (Str::contains($this->vmwVmGuestOS, 'tools not running')) {
-            return 'Unknown (VMware Tools not running)';
-        } elseif (empty($this->vmwVmGuestOS)) {
-            return '(Unknown)';
-        } else {
-            return Rewrite::vmwareGuest($this->vmwVmGuestOS);
         }
+        if (Str::contains($this->vmwVmGuestOS, 'tools not running')) {
+            return 'Unknown (VMware Tools not running)';
+        }
+        if (empty($this->vmwVmGuestOS)) {
+            return '(Unknown)';
+        }
+
+        return Rewrite::vmwareGuest($this->vmwVmGuestOS);
     }
 
     protected function scopeGuessFromDevice(Builder $query, Device $device): Builder
@@ -148,12 +150,12 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
     }
 
     /**
-     * VMs whose source records the graphed metrics, other VMs have no graphs.
+     * VMs whose source records metrics, optionally limited to a specific metric.
      *
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
-    protected function scopeRecordsMetrics(Builder $query): Builder
+    protected function scopeRecordsMetrics(Builder $query, ?string $metric = null): Builder
     {
         $registry = app(PollingMethodRegistry::class);
         $types = collect($registry->providing(VminfoMetricSource::class))
@@ -164,11 +166,15 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
                 return $source::vmTypes();
             })->unique()->values()->all();
 
+        if ($metric === 'vm.diskops') {
+            $types = array_diff($types, ['proxmox-lxc']);
+        }
+
         return $query->whereIn('vm_type', $types);
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Device, $this>
+     * @return HasOne<Device, $this>
      */
     public function parentDevice(): HasOne
     {
@@ -183,10 +189,8 @@ class Vminfo extends DeviceRelatedModel implements HasMetrics, Keyable
     public function metricIdentity(string $measurement): MetricIdentity
     {
         // a VM in a cluster keeps its metrics when it migrates to another device
-        return new MetricIdentity(
-            $this->cluster_id ?? (string) $this->device?->hostname,
-            $measurement,
-            ['type' => $this->vm_type, 'id' => $this->vmwVmVMID],
-        );
+        $group = $this->cluster_id === null ? ['hostname' => (string) $this->device?->hostname] : ['cluster' => $this->cluster_id];
+
+        return new MetricIdentity($measurement, [...$group, 'type' => $this->vm_type, 'id' => $this->vmwVmVMID]);
     }
 }

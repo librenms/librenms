@@ -34,7 +34,7 @@ class WorkerNode
      */
     public static function inUse(?string $task = null): bool
     {
-        return array_any($task === null ? ['poller', 'discovery'] : [$task], fn ($type) => LibrenmsConfig::get("schedule_type.$type") == self::SCHEDULE_TYPE);
+        return array_any($task === null ? ['poller', 'discovery'] : [$task], fn ($type): bool => LibrenmsConfig::get("schedule_type.$type") == self::SCHEDULE_TYPE);
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ConfigBackupDesignContractTest.php
  *
@@ -36,7 +38,7 @@ use Illuminate\Support\Facades\Http;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class ConfigBackupDesignContractTest extends TestCase
+final class ConfigBackupDesignContractTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -229,7 +231,7 @@ class ConfigBackupDesignContractTest extends TestCase
         $groups = $response->json('groups');
         $this->assertCount(1, $groups);
         $this->assertSame('COMMON', $groups[0]['type']);
-        $this->assertEmpty(array_filter($groups, fn ($g) => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
+        $this->assertEmpty(array_filter($groups, fn (array $g): bool => in_array($g['type'], ['INSERTED', 'DELETED', 'CHANGED'])));
     }
 
     /**
@@ -283,7 +285,7 @@ class ConfigBackupDesignContractTest extends TestCase
         ]);
 
         $view = $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'config']))
+            ->get(route('device.config', ['device' => $device]))
             ->assertOk();
 
         // Alpine & Viewer Components

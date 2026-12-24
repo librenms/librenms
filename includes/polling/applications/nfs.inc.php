@@ -8,10 +8,10 @@ $name = 'nfs';
 
 try {
     $returned = json_app_get($device, $name, 1);
-} catch (JsonAppException $e) {
-    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
 
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }

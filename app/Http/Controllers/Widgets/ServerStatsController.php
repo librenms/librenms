@@ -61,7 +61,7 @@ class ServerStatsController extends WidgetController
         return parent::getTitle();
     }
 
-    public function getView(Request $request): \Illuminate\View\View|string
+    public function getView(Request $request): View|string
     {
         $data = $this->getSettings();
 
@@ -78,13 +78,13 @@ class ServerStatsController extends WidgetController
 
             $data['mempools'] = $device->mempools()
                 ->get(['mempool_descr', 'mempool_used', 'mempool_total'])
-                ->filter(fn (Mempool $m) => ! in_array("mempool:$m->mempool_descr", $hiddenGauges))
-                ->map(fn (Mempool $m) => $this->formatUsage($m->mempool_descr ?: 'Memory', (float) $m->mempool_used, (float) $m->mempool_total));
+                ->filter(fn (Mempool $m): bool => ! in_array("mempool:$m->mempool_descr", $hiddenGauges))
+                ->map(fn (Mempool $m): array => $this->formatUsage($m->mempool_descr ?: 'Memory', (float) $m->mempool_used, (float) $m->mempool_total));
 
             $data['disks'] = $device->storage()
                 ->get(['storage_descr', 'storage_used', 'storage_size'])
-                ->filter(fn (Storage $d) => ! in_array("storage:$d->storage_descr", $hiddenGauges))
-                ->map(fn (Storage $d) => $this->formatUsage($d->storage_descr ?: 'Storage', (float) $d->storage_used, (float) $d->storage_size));
+                ->filter(fn (Storage $d): bool => ! in_array("storage:$d->storage_descr", $hiddenGauges))
+                ->map(fn (Storage $d): array => $this->formatUsage($d->storage_descr ?: 'Storage', (float) $d->storage_used, (float) $d->storage_size));
 
             $numCols = (int) ($data['columnsize'] ?? 3);
             $totalGauges = (int) $data['showCpu'] + count($data['mempools']) + count($data['disks']);

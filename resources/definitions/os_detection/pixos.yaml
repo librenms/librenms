@@ -1,7 +1,9 @@
 os: pixos
 group: cisco
 text: 'Cisco PIX-OS'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: firewall
 icon: cisco
 over:
