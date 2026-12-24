@@ -21,7 +21,6 @@ use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
 use LibreNMS\Util\Http;
-use LibreNMS\Util\Url;
 
 class Grafana extends Transport
 {
@@ -40,15 +39,11 @@ class Grafana extends Transport
             'title' => 'yes',
         ];
 
-        //$graph_url = url('graph.php') . '?' . http_build_query($graph_args);
-        // FIXME - workaround for https://github.com/grafana/oncall/issues/3031
-        $graph_url = url('graph.php') . '/' . str_replace('&', '/', http_build_query($graph_args));
-
         $data = [
             'alert_uid' => $alert_data['id'],
             'title' => $alert_data['title'] ?? null,
-            'image_url' => $graph_url,
-            'link_to_upstream_details' => Url::deviceUrl($device),
+            'image_url' => route('graph', $graph_args),
+            'link_to_upstream_details' => route('device.overview', ['device' => $device]),
             'state' => ($alert_data['state'] == AlertState::ACTIVE) ? 'alerting' : 'ok',
             'raw_state' => $alert_data['state'],
             'device_id' => $alert_data['device_id'],

@@ -21,16 +21,26 @@ class StoragePolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view all models.
      */
-    public function view(User $user, Storage $storage): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?Storage $storage = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
-        return $this->hasGlobalPermission($user, 'view')
-            && Permissions::canAccessDevice($storage->device_id, $user);
+        return $this->hasGlobalPermission($user, 'view', true)
+            && (! $storage instanceof Storage || Permissions::canAccessDevice($storage->device_id, $user));
     }
 
     /**
@@ -39,6 +49,6 @@ class StoragePolicy
     public function update(User $user, Storage $storage): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessDevice($storage->device_id, $user);
+            && $this->view($user, $storage);
     }
 }

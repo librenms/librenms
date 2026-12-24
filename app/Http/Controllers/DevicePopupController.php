@@ -35,7 +35,7 @@ use LibreNMS\Util\Graph;
 
 class DevicePopupController
 {
-    public function __invoke(Request $request, Device $device)
+    public function __invoke(Request $request, Device $device): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         if (! LibrenmsConfig::get('web_mouseover', true)) {
             return response('Disabled');
@@ -47,7 +47,7 @@ class DevicePopupController
         return view('device.popup', [
             'device' => $device,
             'osText' => LibrenmsConfig::getOsSetting($device->os ?? '', 'text'),
-            'href' => route('device', ['device' => $device->device_id]),
+            'href' => route('device.overview', ['device' => $device->device_id]),
             'graphs' => $this->buildGraphs($request, $device),
         ]);
     }
@@ -62,25 +62,41 @@ class DevicePopupController
             return [
                 [
                     'device' => $device,
-                    'type' => $type,
-                    'title' => Str::title($type),
-                    'graphs' => [['from' => '-1d'], ['from' => '-7d'], ['from' => '-14d'], ['from' => '-30d']],
+                    'type' => $type->value(),
+                    'title' => $request->string('title', Str::title(str_replace('_', ' ', $type->value())))->value(),
+                    'graphs' => $this->parseGraphRanges($request, [['from' => '-1d'], ['from' => '-7d'], ['from' => '-14d'], ['from' => '-30d']]),
                 ],
             ];
         }
 
+        $overview = Graph::getOverviewGraphsForDevice($device);
+        $defaultRanges = $this->parseGraphRanges($request, [['from' => '-1d'], ['from' => '-7d']]);
+
         $graphs = [];
-        foreach (Graph::getOverviewGraphsForDevice($device) as $graph) {
+        foreach ($overview as $graph) {
             if (isset($graph['text'], $graph['graph'])) {
                 $graphs[] = [
                     'device' => $device,
                     'type' => $graph['graph'],
                     'title' => $graph['text'],
-                    'graphs' => [['from' => '-1d'], ['from' => '-7d']],
+                    'graphs' => $defaultRanges,
                 ];
             }
         }
 
         return $graphs;
+    }
+
+    /**
+     * @param  array<int, array<string, string>>  $default
+     * @return array<int, array<string, string>>
+     */
+    private function parseGraphRanges(Request $request, array $default): array
+    {
+        if (! $request->has('from')) {
+            return $default;
+        }
+
+        return array_map(fn ($f): array => ['from' => (string) $f], (array) $request->input('from'));
     }
 }

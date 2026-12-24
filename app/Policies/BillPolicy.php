@@ -37,15 +37,17 @@ class BillPolicy
 
     /**
      * Determine whether the user can view the bill.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Bill $bill): bool
+    public function view(User $user, ?Bill $bill = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessBill($bill, $user);
+            && (! $bill instanceof Bill || Permissions::canAccessBill($bill, $user));
     }
 
     /**
@@ -59,16 +61,18 @@ class BillPolicy
     /**
      * Determine whether the user can update the bill.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?Bill $bill = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $bill);
     }
 
     /**
      * Determine whether the user can delete the bill.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?Bill $bill = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $bill);
     }
 }

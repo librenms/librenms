@@ -4,10 +4,13 @@ group: unix
 text: pfSense
 processor_stacked: true
 config_highlighting: xml
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_processor, text: 'Processor Usage' }
     - { graph: device_mempool, text: 'Memory Usage' }
 discovery:
     -
-        sysDescr:
-            - pfSense
+        sysDescr_regex:
+            - '/pfsense/i'

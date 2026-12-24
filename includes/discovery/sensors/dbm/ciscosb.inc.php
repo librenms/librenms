@@ -22,7 +22,7 @@ foreach ($oids as $index => $ciscosb_data) {
             $port = PortCache::getByIfIndex(preg_replace('/^\d+\./', '', (string) $index), $device['device_id']);
             $descr = trim($port?->ifDescr . ' Transmit Power');
             $dbm = $value['rlPhyTestTableTxOutput'] / $divisor;
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'dbm',
                 'sensor_oid' => $oid,
@@ -48,7 +48,7 @@ foreach ($oids as $index => $ciscosb_data) {
             $port = PortCache::getByIfIndex(preg_replace('/^\d+\./', '', (string) $index), $device['device_id']);
             $descr = trim($port?->ifDescr . ' Receive Power');
             $dbm = $value['rlPhyTestTableRxOpticalPower'] / $divisor;
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'dbm',
                 'sensor_oid' => $oid,

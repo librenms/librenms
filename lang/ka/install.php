@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'checks' => [
         'comment' => 'კომენტარი',
@@ -27,14 +29,12 @@ return [
         'config_not_required' => 'ეს ფაილი აუცილებელი არაა. ეს ნაგულისხმევია.',
         'config_not_written' => 'config.php-ში ვერ ჩავწერე',
         'config_written' => 'ფაილი config.php ჩაწერილია',
-        'copied' => 'დაკოპირდა ბუფერში',
         'dashboard' => 'სამუშაო მაგიდა',
         'env_manual' => 'ხელით განაახლეთ ფაილი :file შემდეგი შემცველობით',
         'env_not_written' => 'ვერ ჩავწერე ფაილი .env',
         'env_written' => 'ფაილი .env ჩაიწერა',
         'failed' => '.env-ში ჩაწერა ჩავარდა',
         'finish' => 'დაყენების დასრულება',
-        'manual_copy' => 'Ctrl-C დასაკოპირებლად',
         'retry' => 'თავიდან ცდა',
         'settings' => 'დამატებითი პარამეტრები',
         'success' => 'დაყენება დასრულდა',

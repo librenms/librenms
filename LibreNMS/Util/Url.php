@@ -29,8 +29,10 @@ namespace LibreNMS\Util;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\Sensor;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL as LaravelUrl;
 use Illuminate\Support\Str;
@@ -46,7 +48,7 @@ class Url
      */
     public static function modernDeviceLink(?Device $device, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($device === null) {
+        if (! $device instanceof Device) {
             return e($text);
         }
 
@@ -57,7 +59,7 @@ class Url
         };
 
         return sprintf('<a href="%s" class="%s" x-data="deviceLink({device_id: %d})">%s</a>%s',
-            self::deviceUrl($device),
+            route('device.overview', ['device' => $device->device_id]),
             $class,
             $device->device_id,
             e($text ?: $device->display),
@@ -65,12 +67,9 @@ class Url
         );
     }
 
-    /**
-     * Provisional port link generation
-     */
     public static function modernPortLink(?Port $port, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -78,7 +77,7 @@ class Url
         $text = $text ?: $label;
 
         return sprintf('<a href="%s" class="%s" x-data="portLink({port_id: %d})">%s</a>%s',
-            self::portUrl($port),
+            route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]),
             self::portLinkDisplayClass($port),
             $port->port_id,
             e($text),
@@ -88,14 +87,9 @@ class Url
 
     /**
      * @param  Device|null  $device
-     * @param  string|null  $text
-     * @param  array  $vars
-     * @param  int  $start
-     * @param  int  $end
-     * @param  int  $overlib
-     * @return string
+     * @param  string|null  $url  link target, defaults to the device overview
      */
-    public static function deviceLink(mixed $device, Htmlable|string|null $text = '', array $vars = [], int $start = 0, int $end = 0, bool|int $overlib = 1): string
+    public static function deviceLink(mixed $device, Htmlable|string|null $text = '', ?string $url = null, int $start = 0, int $end = 0, bool|int $overlib = 1): string
     {
         if (! $device instanceof Device || ! $device->hostname) {
             return e($text);
@@ -121,7 +115,7 @@ class Url
 
         $class = self::deviceLinkDisplayClass($device);
         $graphs = Graph::getOverviewGraphsForDevice($device);
-        $url = Url::deviceUrl($device, $vars);
+        $url ??= route('device.overview', ['device' => $device->device_id]);
 
         // beginning of overlib box contains large hostname followed by hardware & OS details
         // because we are injecting this into javascript htmlentities alone won't work, so strip_tags too
@@ -153,29 +147,27 @@ class Url
 
         $contents .= '</div><br />';
 
-        foreach ((array) $graphs as $entry) {
+        foreach ($graphs as $entry) {
             $graph = $entry['graph'] ?? 'unknown';
             $graphhead = $entry['text'] ?? 'unknown';
             $contents .= '<div class="overlib-box">';
             $contents .= '<span class="overlib-title">' . $graphhead . '</span><br />';
-            $contents .= Url::minigraphImage($device, $start, $end, $graph);
-            $contents .= Url::minigraphImage($device, Carbon::now()->subWeek()->timestamp, $end, $graph);
+            $contents .= self::minigraphImage($device, $start, $end, $graph);
+            $contents .= self::minigraphImage($device, Carbon::now()->subWeek()->timestamp, $end, $graph);
             $contents .= '</div>';
         }
 
         if ($overlib == 0) {
-            $link = $contents;
-        } else {
-            $contents = self::escapeBothQuotes($contents);
-            $link = Url::overlibLink($url, $text, $contents, $class);
+            return $contents;
         }
+        $contents = self::escapeBothQuotes($contents);
 
-        return $link;
+        return self::overlibLink($url, $text, $contents, $class);
     }
 
     public static function portLink(?Port $port, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false, ?string $url = null): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -217,22 +209,15 @@ class Url
 
         if (! $overlib) {
             return $content;
-        } elseif (Gate::allows('view', $port)) {
-            return self::overlibLink($url ?? self::portUrl($port), $text, $content, self::portLinkDisplayClass($port));
+        }
+        if (Gate::allows('view', $port)) {
+            return self::overlibLink($url ?? route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]), $text, $content, self::portLinkDisplayClass($port));
         }
 
         return Rewrite::normalizeIfName($text);
     }
 
-    /**
-     * @param  \App\Models\Sensor  $sensor
-     * @param  string  $text
-     * @param  string  $type
-     * @param  bool  $overlib
-     * @param  bool  $single_graph
-     * @return string
-     */
-    public static function sensorLink(mixed $sensor, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false): string
+    public static function sensorLink(Sensor $sensor, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false): string
     {
         $label = $sensor->sensor_descr;
         if (! $text) {
@@ -245,7 +230,7 @@ class Url
 
         $content .= "<div style=\'width: 850px\'>";
         $graph_array = [
-            'type' => $type ?: 'sensor_' . $sensor->sensor_class,
+            'type' => $type ?: $sensor->getGraphType(),
             'legend' => 'yes',
             'height' => 100,
             'width' => 340,
@@ -270,108 +255,7 @@ class Url
             return $content;
         }
 
-        return self::overlibLink(self::sensorUrl($sensor), $text, $content, self::sensorLinkDisplayClass($sensor));
-    }
-
-    /**
-     * @param  int|Device  $device
-     * @param  array  $vars
-     * @return string
-     */
-    public static function deviceUrl($device, $vars = [])
-    {
-        $routeParams = [($device instanceof Device) ? $device->device_id : (int) $device];
-        if (isset($vars['tab'])) {
-            $routeParams[] = $vars['tab'];
-            unset($vars['tab']);
-        }
-
-        return route('device', $routeParams) . self::urlParams($vars);
-    }
-
-    public static function portUrl($port, $vars = [])
-    {
-        return self::generate(['page' => 'device', 'device' => $port->device_id, 'tab' => 'port', 'port' => $port->port_id], $vars);
-    }
-
-    public static function sensorUrl($sensor, $vars = [])
-    {
-        return self::generate(['page' => 'device', 'device' => $sensor->device_id, 'tab' => 'health', 'metric' => $sensor->sensor_class], $vars);
-    }
-
-    /**
-     * @param  Port  $port
-     * @return string
-     */
-    public static function portThumbnail($port)
-    {
-        $graph_array = [
-            'port_id' => $port->port_id,
-            'graph_type' => 'port_bits',
-            'from' => Carbon::now()->subDay()->timestamp,
-            'to' => Carbon::now()->timestamp,
-            'width' => 150,
-            'height' => 21,
-        ];
-
-        return self::portImage($graph_array);
-    }
-
-    /**
-     * @param  Port  $port
-     * @return string
-     */
-    public static function portErrorsThumbnail($port)
-    {
-        $graph_array = [
-            'port_id' => $port->port_id,
-            'graph_type' => 'port_errors',
-            'from' => Carbon::now()->subDay()->timestamp,
-            'to' => Carbon::now()->timestamp,
-            'width' => 150,
-            'height' => 21,
-        ];
-
-        return self::portImage($graph_array);
-    }
-
-    public static function portImage($args)
-    {
-        if (empty($args['bg'])) {
-            $args['bg'] = 'FFFFFF00';
-        }
-
-        return '<img src="graph-image ' . url('graph.php') . '?type=' . $args['graph_type'] . '&amp;id=' . $args['port_id'] . '&amp;from=' . $args['from'] . '&amp;to=' . $args['to'] . '&amp;width=' . $args['width'] . '&amp;height=' . $args['height'] . '&amp;bg=' . $args['bg'] . '">';
-    }
-
-    public static function generate($vars, $new_vars = [])
-    {
-        $vars = array_merge($vars, $new_vars);
-
-        $url = url(LibrenmsConfig::get('base_url', true) . $vars['page'] . '');
-        unset($vars['page']);
-
-        return $url . self::urlParams($vars);
-    }
-
-    /**
-     * Generate url parameters to append to url
-     * $prefix will only be prepended if there are parameters
-     *
-     * @param  array  $vars
-     * @param  string  $prefix
-     * @return string
-     */
-    private static function urlParams($vars, $prefix = '/')
-    {
-        $url = empty($vars) ? '' : $prefix;
-        foreach ($vars as $var => $value) {
-            if ($value == '0' || $value != '' && ! Str::contains($var, 'opt') && ! is_numeric($var)) {
-                $url .= urlencode((string) $var) . '=' . urlencode((string) $value) . '/';
-            }
-        }
-
-        return $url;
+        return self::overlibLink(route('device.health', ['device' => $sensor->device_id, 'metric' => $sensor->sensor_class]), $text, $content, self::sensorLinkDisplayClass($sensor));
     }
 
     /**
@@ -388,23 +272,12 @@ class Url
         return LaravelUrl::signedRoute('graph', $args);
     }
 
-    public static function graphPageUrl(string $type, array $args = []): string
-    {
-        return url()->query('graphs', ['type' => $type, ...$args]);
-    }
-
     /**
-     * @param  array  $args
-     * @return string
+     * @param  array<string, mixed>  $args
      */
-    public static function graphTag($args)
+    public static function graphTag($args): string
     {
-        $urlargs = [];
-        foreach ($args as $key => $arg) {
-            $urlargs[] = $key . '=' . ($arg === null ? '' : urlencode($arg));
-        }
-
-        return '<img class="graph-image" src="' . url('graph.php') . '?' . implode('&amp;', $urlargs) . '" style="border:0;" />';
+        return '<img class="graph-image" src="' . route('graph', $args) . '" style="border:0;" />';
     }
 
     public static function graphPopup($args, $content = null, $link = null, array $graph_periods = ['-1d', '-1w', '-1mo', '-1y']): string
@@ -430,20 +303,14 @@ class Url
 
         $args['from'] = $original_from;
 
-        $args['link'] = $link ?: self::generate($args, ['page' => 'graphs', 'height' => null, 'width' => null, 'bg' => null]);
+        $link = $link ?: route('graphs', Arr::except($args, ['height', 'width', 'bg', 'popup_title', 'page']));
 
-        return self::overlibLink($args['link'], $graph, $popup);
+        return self::overlibLink($link, $graph, $popup);
     }
 
     public static function lazyGraphTag($args, string $class = 'img-responsive'): string
     {
-        $urlargs = [];
-
-        foreach ($args as $key => $arg) {
-            $urlargs[] = $key . '=' . ($arg === null ? '' : urlencode($arg));
-        }
-
-        $tag = '<img class="graph-image ' . $class . '" src="' . url('graph.php') . '?' . implode('&amp;', $urlargs) . '" style="border:0;"';
+        $tag = '<img class="graph-image ' . $class . '" src="' . route('graph', $args) . '" style="border:0;"';
 
         if (LibrenmsConfig::get('enable_lazy_load', true)) {
             return $tag . ' loading="lazy" />';
@@ -464,7 +331,8 @@ class Url
 
         if (LibrenmsConfig::get('web_mouseover', true)) {
             $defaults = LibrenmsConfig::get('overlib_defaults', ",FGCOLOR,'#ffffff', BGCOLOR, '#e5e5e5', BORDER, 5, CELLPAD, 4, CAPCOLOR, '#555555', TEXTCOLOR, '#3e3e3e'");
-            $output .= " onmouseover=\"return overlib('$contents'$defaults,WRAP,HAUTO,VAUTO); \" onmouseout=\"return nd();\">";
+            // encode for the html attribute so entities in $contents are not decoded into markup before reaching javascript
+            $output .= ' onmouseover="' . htmlspecialchars("return overlib('$contents'$defaults,WRAP,HAUTO,VAUTO); ", ENT_QUOTES) . '" onmouseout="return nd();">';
         } else {
             $output .= '>';
         }
@@ -474,9 +342,9 @@ class Url
         return $output;
     }
 
-    public static function overlibContent($graph_array, $text)
+    public static function overlibContent($graph_array, $text): string
     {
-        $overlib_content = '<div class=overlib><span class=overlib-text>' . $text . '</span><br />';
+        $overlib_content = '<div class=overlib><span class=overlib-text>' . addslashes(e($text)) . '</span><br />';
 
         $now = Carbon::now();
 
@@ -500,23 +368,26 @@ class Url
      * @param  string  $legend
      * @param  int  $width
      * @param  int  $height
-     * @param  string  $sep
      * @param  string  $class
      * @param  int  $absolute_size
-     * @return string
      */
-    public static function minigraphImage($device, $start, $end, $type, $legend = 'no', $width = 275, $height = 100, $sep = '&amp;', $class = 'minigraph-image', $absolute_size = 0)
+    public static function minigraphImage($device, $start, $end, $type, $legend = 'no', $width = 275, $height = 100, $class = 'minigraph-image', $absolute_size = 0): string
     {
-        $vars = ['device=' . $device->device_id, "from=$start", "to=$end", "width=$width", "height=$height", "type=$type", "legend=$legend", "absolute=$absolute_size"];
+        $vars = [
+            'device' => $device->device_id,
+            'from' => $start,
+            'to' => $end,
+            'width' => $width,
+            'height' => $height,
+            'type' => $type,
+            'legend' => $legend,
+            'absolute' => $absolute_size,
+        ];
 
-        return '<img class="graph-image ' . $class . '" width="' . $width . '" height="' . $height . '" src="' . url('graph.php') . '?' . implode($sep, $vars) . '">';
+        return '<img class="graph-image ' . $class . '" width="' . $width . '" height="' . $height . '" src="' . route('graph', $vars) . '">';
     }
 
-    /**
-     * @param  Device  $device
-     * @return string
-     */
-    private static function deviceLinkDisplayClass($device)
+    private static function deviceLinkDisplayClass(Device $device): string
     {
         return match ($device->getDeviceStatus()) {
             DeviceStatus::Disabled => 'list-device-disabled',
@@ -531,9 +402,8 @@ class Url
      * Get html class for a port using ifAdminStatus and ifOperStatus
      *
      * @param  Port  $port
-     * @return string
      */
-    public static function portLinkDisplayClass($port)
+    public static function portLinkDisplayClass($port): string
     {
         if ($port->ifAdminStatus == IfOperStatus::Down) {
             return 'interface-admindown';
@@ -549,10 +419,9 @@ class Url
     /**
      * Get html class for a sensor
      *
-     * @param  \App\Models\Sensor  $sensor
-     * @return string
+     * @param  Sensor  $sensor
      */
-    public static function sensorLinkDisplayClass($sensor)
+    public static function sensorLinkDisplayClass($sensor): string
     {
         if ($sensor->sensor_current > $sensor->sensor_limit) {
             return 'sensor-high';
@@ -610,11 +479,10 @@ class Url
      * parse a legacy path (one without ? or &)
      *
      * @param  string  $path
-     * @return ParameterBag
      */
-    public static function parseLegacyPath($path)
+    public static function parseLegacyPath($path): ParameterBag
     {
-        $parts = array_filter(explode('/', $path), fn ($part) => Str::contains($part, '='));
+        $parts = array_filter(explode('/', $path), fn (string $part) => Str::contains($part, '='));
 
         $vars = [];
         foreach ($parts as $part) {
@@ -657,6 +525,7 @@ class Url
         $parsed_get_vars = [];
         if (empty($path)) {
             $path = Request::path();
+            $parsed_get_vars = Request::query();
         } elseif (Str::startsWith($path, 'http') || str_contains($path, '?')) {
             $parsed_url = parse_url($path);
             $path = $parsed_url['path'] ?? '';
@@ -679,10 +548,7 @@ class Url
             } else {
                 [$name, $value] = array_pad(explode('=', $segment), 2, null);
                 if ($value === null) {
-                    if ($vars['page'] == 'device' && $pos < 3) {
-                        // translate laravel device routes properly
-                        $vars[$pos === 1 ? 'device' : 'tab'] = $name;
-                    } elseif ($name) {
+                    if ($name) {
                         $vars[$name] = 'yes';
                     }
                 } else {
@@ -699,7 +565,7 @@ class Url
         return $vars;
     }
 
-    private static function escapeBothQuotes($string)
+    private static function escapeBothQuotes(string $string): string
     {
         return str_replace(["'", '"'], "\'", $string);
     }

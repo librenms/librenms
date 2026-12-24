@@ -25,8 +25,9 @@ $options['f'] = isset($options['f']) ? $options['f'] : '';
 if ($options['f'] === 'composer_get_plugins') {
     $output = [];
 
-    $plugins = is_file('composer.plugins.json') ?
-        json_decode(file_get_contents('composer.plugins.json')) : [];
+    $plugins_file = getenv('LIBRENMS_COMPOSER_PLUGINS') ?: 'composer.plugins.json';
+    $plugins = is_file($plugins_file) ?
+        json_decode(file_get_contents($plugins_file)) : [];
 
     foreach ($plugins->require ?? [] as $package => $version) {
         $output[] = "$package:$version";
@@ -40,7 +41,6 @@ if ($options['f'] === 'composer_get_plugins') {
 /**
  * Scripts with dependencies
  */
-$init_modules = ['alerts'];
 require __DIR__ . '/includes/init.php';
 
 if (isset($options['d'])) {
@@ -114,10 +114,6 @@ if ($options['f'] === 'authlog') {
     exit($ret);
 }
 
-if ($options['f'] === 'callback') {
-    \LibreNMS\Util\Stats::submit();
-}
-
 if ($options['f'] === 'ports_purge') {
     if (LibrenmsConfig::get('ports_purge')) {
         $lock = Cache::lock('ports_purge', 86000);
@@ -180,13 +176,6 @@ if ($options['f'] === 'handle_notifiable') {
             if ($options['r'] === 'python3-missing') {
                 Notifications::create($error_title,
                     'Python 3 is required to run LibreNMS as of May, 2020. You need to install Python 3 to continue to receive updates.  If you do not install Python 3 and required packages, LibreNMS will continue to function but stop receiving bug fixes and updates.',
-                    'daily.sh',
-                    2
-                );
-                exit(1);
-            } elseif ($options['r'] === 'python3-deps') {
-                Notifications::create($error_title,
-                    'Python 3 dependencies are missing. You need to install them via pip3 install -r requirements.txt or system packages to continue to receive updates.  If you do not install Python 3 and required packages, LibreNMS will continue to function but stop receiving bug fixes and updates.',
                     'daily.sh',
                     2
                 );
@@ -260,7 +249,7 @@ if ($options['f'] === 'purgeusers') {
         if ($purge > 0) {
             $users = \App\Models\AuthLog::where('datetime', '>=', \Carbon\Carbon::now()->subDays($purge))
                 ->distinct()->pluck('user')
-                ->merge(\App\Models\User::has('apiTokens')->pluck('username')) // don't purge users with api tokens
+                ->merge(\App\Models\User::has('tokens')->pluck('username')) // don't purge users with api tokens
                 ->unique();
 
             if (\App\Models\User::thisAuth()->whereNotIn('username', $users)->delete()) {
@@ -308,14 +297,6 @@ if ($options['f'] === 'notify') {
         } catch (Exception $e) {
             echo 'Failed to send update failed email. ' . $e->getMessage();
         }
-    }
-}
-
-if ($options['f'] === 'peeringdb') {
-    $lock = Cache::lock('peeringdb', 86000);
-    if ($lock->get()) {
-        cache_peeringdb();
-        $lock->release();
     }
 }
 

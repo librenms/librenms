@@ -6,6 +6,7 @@
 <div class="container-fluid">
 @include('alerts.modals.ack')
 @include('alerts.modals.notes')
+@include('alerts.modals.details')
 @if (!$bare)
 <div class="row collapse @if(!$hide_dashboard_editor)in @endif" id="dashboard-editor">
     <div class="col-md-12 tw:pl-0!">
@@ -95,13 +96,12 @@
                             </div>
                         </form>
                     </div>
-                    @can('copy', \App\Models\Dashboard::class)
-                    @if (count($user_list))
+                    @if (count($copy_targets))
                     <div class="btn-group btn-lg" style="margin-top:5px;position:absolute;right:0px;">
                         <div class="btn-group">
                         <select class="form-control" id="dashboard_copy_target" name="dashboard_copy_target" onchange="dashboard_copy_user_select()">
                             <option value="-1" selected> {{ trans('dashboard.buttons.copy_to') }} </option>
-                        @foreach ($user_list as $user_id => $username)
+                        @foreach ($copy_targets as $user_id => $username)
                             <option value="{{ $user_id }}">{{ $username }}</option>
                         @endforeach
                         </select>
@@ -109,7 +109,6 @@
                         <button disabled id="do_copy_dashboard" class="btn btn-primary" onclick="dashboard_copy(this)" data-toggle="tooltip" data-container="body" data-placement="top" title="{{ trans('dashboard.buttons.copy') }}"><i class="fa fa-copy fa-fw"></i></button>
                     </div>
                     @endif
-                    @endcan
                 </div>
             </div>
             <!-- End Dashboard-Settings -->
@@ -178,6 +177,13 @@
     var gridstack_state = 0;
     var grid;
 
+    function dashboard_request_error(xhr) {
+        const message = xhr.responseJSON?.message;
+        toastr.error(document.createTextNode(
+            typeof message === 'string' && message.trim() ? message : @js(__('Request failed'))
+        ));
+    }
+
     @if ($dashboard->dashboard_id > 0)
         var dashboard_id = {{ $dashboard->dashboard_id }};
     @else
@@ -245,7 +251,7 @@
         if (dashboard_id > 0) {
             $.ajax({
                 type: 'DELETE',
-                url: '{{ route('dashboard.widget.clear', '?') }}'.replace('?', dashboard_id),
+                url: route('dashboard.widget.clear', dashboard_id),
                 dataType: "json",
                 success: function (data) {
                     if (data.status == 'ok') {
@@ -256,9 +262,7 @@
                         toastr.error(data.message);
                     }
                 },
-                error: function (data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
         }
     });
@@ -269,13 +273,14 @@
         if (dashboard_id > 0) {
             $.ajax({
                 type: 'POST',
-                url: '{{ route('dashboard.widget.add', '?') }}'.replace('?', dashboard_id),
+                url: route('dashboard.widget.add', dashboard_id),
                 data: {
                     widget_type: widget_type
                 },
                 dataType: "json",
                 success: function (data) {
                     if (data.status === 'ok') {
+                        remove_placeholder();
                         widget_dom(data.extra);
                         updatePos(grid);
                         toastr.success(data.message);
@@ -284,18 +289,20 @@
                         toastr.error(data.message);
                     }
                 },
-                error: function (data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
         }
     });
 
     $(document).on( "click", "[data-widget-action='close']", function() {
         var widget_id = $(this).data('widget-id');
+        if (widget_id == 0) {
+            remove_placeholder();
+            return;
+        }
         $.ajax({
             type: 'DELETE',
-            url: '{{ route('dashboard.widget.remove', '?') }}'.replace('?', widget_id),
+            url: route('dashboard.widget.remove', widget_id),
             dataType: "json",
             success: function (data) {
                 if (data.status == 'ok') {
@@ -310,9 +317,7 @@
                     toastr.error(data.message);
                 }
             },
-            error: function (data) {
-                toastr.error(data.message);
-            }
+            error: dashboard_request_error
         });
     });
 
@@ -328,6 +333,16 @@
 
 
 
+
+    /**
+     * The "Add a widget" placeholder (id 0) only exists client side, so remove it without a server request.
+     */
+    function remove_placeholder() {
+        var el = document.getElementById('0');
+        if (el) {
+            grid.removeWidget(el);
+        }
+    }
 
     function updatePos(grid) {
         @if ($dashboard->dashboard_id > 0)
@@ -349,7 +364,7 @@
             });
             $.ajax({
                 type: 'PUT',
-                url: '{{ route('dashboard.widget.update', '?') }}'.replace('?', dashboard_id),
+                url: route('dashboard.widget.update', dashboard_id),
                 data: {data: JSON.stringify(serialized)},
                 dataType: "json",
                 success: function (data) {
@@ -357,9 +372,7 @@
                         toastr.error(data.message);
                     }
                 },
-                error: function (data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
         }
     }
@@ -384,7 +397,7 @@
     function dashboard_delete(data) {
         $.ajax({
             type: 'DELETE',
-            url: '{{ route('dashboard.destroy', '?') }}'.replace('?', $(data).data('dashboard')),
+            url: route('dashboard.destroy', $(data).data('dashboard')),
             dataType: "json",
             success: function (data) {
                 if( data.status == "ok" ) {
@@ -397,9 +410,7 @@
                     toastr.error(data.message);
                 }
             },
-            error: function (data) {
-                toastr.error(data.message);
-            }
+            error: dashboard_request_error
         });
     }
 
@@ -417,7 +428,7 @@
         if (dashboard_id > 0) {
             $.ajax({
                 type: 'PUT',
-                url: '{{ route('dashboard.update', '?') }}'.replace('?', dashboard_id),
+                url: route('dashboard.update', dashboard_id),
                 data: {
                     dashboard_name: data['dashboard_name'],
                     access: data['access']
@@ -427,16 +438,14 @@
                     if (data.status == "ok") {
                         toastr.success(data.message);
                         setTimeout(function (){
-                            window.location.href = '{{ route('dashboard.show', '?') }}'.replace('?', dashboard_id);
+                            window.location.href = route('dashboard.show', dashboard_id);
                         }, 500);
                     }
                     else {
                         toastr.error(data.message);
                     }
                 },
-                error: function(data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
         }
     }
@@ -456,16 +465,14 @@
                 if( data.status == "ok" ) {
                     toastr.success(data.message);
                     setTimeout(function (){
-                        window.location.href = '{{ route('dashboard.show', '?') }}'.replace('?', data.dashboard_id);
+                        window.location.href = route('dashboard.show', data.dashboard_id);
                     }, 500);
                 }
                 else {
                     toastr.error(data.message);
                 }
             },
-            error: function(data) {
-                toastr.error(data.message);
-            }
+            error: dashboard_request_error
         });
     }
 
@@ -491,7 +498,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: '{{ route('dashboard.copy', '?') }}'.replace('?', dashboard_id),
+                url: route('dashboard.copy', dashboard_id),
                 data: {target_user_id: target_user_id},
                 dataType: "json",
                 success: function (data) {
@@ -501,9 +508,7 @@
                         toastr.error(data.message);
                     }
                 },
-                error: function(data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
             $("#dashboard_copy_target option:eq(-1)").prop('selected', true);
             dashboard_copy_user_select();
@@ -513,7 +518,7 @@
     function widget_dom(data) {
         dom = '<div id="'+data.user_widget_id+'" class="grid-stack-item" data-type="'+data.widget+'" data-settings="0" gs-id="'+data.user_widget_id+'">'+
               '<div class="grid-stack-item-content tw:ring tw:ring-gray-200 tw:dark:ring-dark-gray-200 tw:left-0! tw:bottom-0!">'+
-              '<header class="tw:bg-gray-200 tw:dark:bg-dark-gray-200 tw:text-gray-800 tw:dark:text-dark-white-100 tw:p-4 tw:text-center"><span id="widget_title_'+data.user_widget_id+'" class="dashboard-widget-title">'+data.title+
+              '<header class="tw:bg-gray-200 tw:dark:bg-dark-gray-200 tw:text-gray-800 tw:dark:text-dark-white-100 tw:p-3 tw:text-center"><span id="widget_title_'+data.user_widget_id+'" class="dashboard-widget-title">'+data.title+
               '</span><span id="widget_title_counter_'+data.user_widget_id+'"></span>'+
               '<span class="fade-edit tw:float-right">'+
 
@@ -526,7 +531,7 @@
               '<i class="fa fa-lg fa-times tw:text-[#a94442] tw:dark:text-[#ee5f5b] tw:cursor-pointer tw:me-2" data-widget-action="close" data-widget-id="'+data.user_widget_id+'" data-toggle="tooltip" data-placement="top">&nbsp;</i>&nbsp;'+
               '</span>'+
               '</header>'+
-              '<div class="tw:left-1! tw:right-1! tw:p-[0.8em] tw:overflow-y-auto tw:overflow-x-hidden tw:w-full tw:h-[calc(100%-2.6em)] tw:cursor-auto" id="widget_body_'+data.user_widget_id+'">'+data.widget+'</div>'+
+              '<div class="tw:left-1! tw:right-1! tw:p-2 tw:overflow-y-auto tw:overflow-x-hidden tw:w-full tw:h-[calc(100%-2.6em)] tw:cursor-auto" id="widget_body_'+data.user_widget_id+'">'+data.widget+'</div>'+
               '</div></div>';
 
         // GridStack v11+ doesn't accept HTML strings in addWidget(), so build an element.
@@ -584,7 +589,7 @@
         if(widget_id > 0 && widget_settings != {}) {
             $.ajax({
                 type: 'PUT',
-                url: '{{ route('dashboard.widget.settings', '?') }}/'.replace('?', widget_id),
+                url: route('dashboard.widget.settings', widget_id),
                 data: { settings: widget_settings },
                 dataType: "json",
                 success: function (data) {
@@ -596,9 +601,7 @@
                         toastr.error(data.message);
                     }
                 },
-                error: function (data) {
-                    toastr.error(data.message);
-                }
+                error: dashboard_request_error
             });
         }
     return false;
@@ -616,10 +619,10 @@
 
         $.ajax({
             type: 'POST',
-            url: ajax_url + '/dash/' + data_type,
+            url: route('widget.' + data_type),
             data: {
                 id: id,
-                dimensions: {x: $widget_body.width(), y: $widget_body.height()},
+                dimensions: {x: Math.floor($widget_body.width()), y: Math.floor($widget_body.height())},
                 settings: $widget_body.closest('.grid-stack-item').data('settings') == 1 ? 1 : 0
             },
             dataType: 'json',
@@ -635,8 +638,9 @@
                     $widget_body.html('<div class="alert alert-info">' + data.message + '</div>');
                 }
             },
-            error: function (data) {
-                $widget_body.html('<div class="alert alert-info">' + (data.responseJSON.error || '{{ __('Problem with backend') }}') + '</div>');
+            error: function (xhr) {
+                const message = xhr.responseJSON?.message || xhr.responseJSON?.error || @js(__('Problem with backend'));
+                $widget_body.empty().append($('<div class="alert alert-info">').text(message));
             }
         });
     }

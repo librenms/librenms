@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alpha_space' => 'El campo :attribute solo puede contener letras, números, guiones bajos y espacios.',
     'ip_or_hostname' => 'El campo :attribute debe ser una dirección IP/red válida o un nombre de host.',
@@ -38,7 +40,6 @@ return [
             'programs' => 'Programas',
             'python' => 'Python',
             'rrd' => 'RRD',
-            'rrdcheck' => 'Verificación RRD',
             'scheduler' => 'Programador',
             'system' => 'Sistema',
             'updates' => 'Actualizaciones',

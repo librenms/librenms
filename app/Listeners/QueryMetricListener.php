@@ -10,8 +10,6 @@ class QueryMetricListener
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -20,13 +18,10 @@ class QueryMetricListener
 
     /**
      * Handle the event.
-     *
-     * @param  QueryExecuted  $event
-     * @return void
      */
     public function handle(QueryExecuted $event): void
     {
         $type = strtolower(substr($event->sql, 0, strpos($event->sql, ' ')));
-        app(MeasurementManager::class)->recordDb(Measurement::make($type, $event->time ? $event->time / 100 : 0));
+        app(MeasurementManager::class)->recordDb(Measurement::make($type, $event->time ? $event->time / 1000 : 0));
     }
 }
