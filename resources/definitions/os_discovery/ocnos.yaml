@@ -140,7 +140,7 @@ modules:
                 skip_values:
                     - -100002
                 states:
-                    - { value: 1, generic: 2, descr: notpresent }
+                    - { value: 1, generic: 3, descr: notpresent }
                     - { value: 2, generic: 0, descr: running }
                     - { value: 3, generic: 2, descr: faulty }
                     - { value: 4, generic: 2, descr: stalled }
@@ -154,7 +154,7 @@ modules:
                 skip_values:
                     - -100002
                 states:
-                    - { value: 1, generic: 2, descr: notpresent }
+                    - { value: 1, generic: 3, descr: notpresent }
                     - { value: 2, generic: 0, descr: running }
                     - { value: 3, generic: 2, descr: faulty }
             -
@@ -164,7 +164,7 @@ modules:
                 index: 'cmmSysPsu1Status.{{ $index }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.1.{{ $index }}'
                 state_name: cmmSysComponentStatus
-                states:
+                states: &cmmSysComponentStatus
                     - { value: 1, generic: 0, descr: normal }
                     - { value: 2, generic: 1, descr: minor-fault }
                     - { value: 3, generic: 2, descr: major-fault }
@@ -176,11 +176,7 @@ modules:
                 index: 'cmmSysPsu2Status.{{ $index }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.3.{{ $index }}'
                 state_name: cmmSysComponentStatus
-                states:
-                    - { value: 1, generic: 0, descr: normal }
-                    - { value: 2, generic: 1, descr: minor-fault }
-                    - { value: 3, generic: 2, descr: major-fault }
-                    - { value: 4, generic: 3, descr: unknown }
+                states: *cmmSysComponentStatus
             -
                 oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysFanStatus
@@ -188,11 +184,7 @@ modules:
                 index: 'cmmSysFanStatus.{{ $index }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.9.{{ $index }}'
                 state_name: cmmSysComponentStatus
-                states:
-                    - { value: 1, generic: 0, descr: normal }
-                    - { value: 2, generic: 1, descr: minor-fault }
-                    - { value: 3, generic: 2, descr: major-fault }
-                    - { value: 4, generic: 3, descr: unknown }
+                states: *cmmSysComponentStatus
             -
                 oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureStatus
@@ -200,8 +192,4 @@ modules:
                 index: 'cmmSysTemperatureStatus.{{ $index }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.11.1.14.{{ $index }}'
                 state_name: cmmSysComponentStatus
-                states:
-                    - { value: 1, generic: 0, descr: normal }
-                    - { value: 2, generic: 1, descr: minor-fault }
-                    - { value: 3, generic: 2, descr: major-fault }
-                    - { value: 4, generic: 3, descr: unknown }
+                states: *cmmSysComponentStatus

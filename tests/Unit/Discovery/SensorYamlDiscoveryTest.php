@@ -23,6 +23,27 @@ final class SensorYamlDiscoveryTest extends TestCase
         $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
     }
 
+    public function testUnavailableLimitsAreNotUsed(): void
+    {
+        $sensor = $this->discover(SensorType::Temperature, [[
+            'oid' => 'TEST-MIB::temp',
+            'num_oid' => '.1.2.3.{{ $index }}',
+            'descr' => 'Temp',
+            'divisor' => 100,
+            'warn_limit' => 'TEST-MIB::warn',
+            'high_limit' => 'TEST-MIB::high',
+            'skip_limit_values' => [-100001],
+        ]], [
+            'TEST-MIB::temp' => [1 => ['TEST-MIB::temp' => 3000]],
+            'TEST-MIB::warn' => [1 => ['TEST-MIB::warn' => '6000']],
+            'TEST-MIB::high' => [1 => ['TEST-MIB::high' => '-100001']],
+        ])->sole();
+
+        $this->assertEquals(60, $sensor->sensor_limit_warn);
+        $this->assertFalse($sensor->getAttribute('sensor_limit'));
+        $this->assertNull($sensor->sensor_limit_low);
+    }
+
     public function testApcUpsPhaseSensorsOfAThreePhaseUps(): void
     {
         $walked = [

@@ -104,13 +104,10 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $sensor->sensor_index ??= $index;
         $sensor->user_func = $this->valueField->userFunc ?? $sensor->user_func;
 
-        // limits read from data that equal one of skip_limit_values mean the device has no limit
-        $skipLimits = array_map(floatval(...), (array) ($yaml['skip_limit_values'] ?? []));
         foreach (self::LIMITS as $key => $column) {
-            $fromData = ! is_numeric($yaml[$key] ?? null);
-            $sensor->$column = $fromData && is_numeric($sensor->$column) && in_array((float) $sensor->$column, $skipLimits, true)
-                ? null
-                : $this->limit($sensor, $sensor->$column, $fromData, empty($yaml['skip_limits_calc']));
+            $sensor->$column = is_numeric($sensor->$column) && in_array($sensor->$column, $yaml['skip_limit_values'] ?? [])
+                ? false // the device has no limit
+                : $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
         }
 
         $value = $sensor->sensor_current;
