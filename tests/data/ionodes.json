@@ -12,7 +12,7 @@
                     "features": null,
                     "location": "<private>",
                     "os": "ionodes",
-                    "type": "encoder",
+                    "type": "surveillance",
                     "serial": null,
                     "icon": "ionodes.png"
                 }
@@ -234,7 +234,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.40748.2.1.0",
                     "processor_index": "ionSysCpuUsage.0",
@@ -285,6 +284,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.40748.3.2.1.3.1",
                     "sensor_index": "ionVInAnalogSignalLock.1",
                     "sensor_type": "videoInputStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "videoinput_1",
                     "group": null,
                     "category": null,
@@ -311,6 +311,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.40748.2.3.0",
                     "sensor_index": "ionSysTemperature.0",
                     "sensor_type": "ionodes",
+                    "sensor_source": "yaml",
                     "sensor_descr": "System Temperature",
                     "group": null,
                     "category": null,

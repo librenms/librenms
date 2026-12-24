@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * YamlSchemaTest.php
  *
@@ -41,6 +43,9 @@ use Symfony\Component\Yaml\Yaml;
 #[Group('yaml')]
 final class YamlSchemaTest extends TestCase
 {
+    /**
+     * @var string[]
+     */
     private array $excluded = [
         '/os_detection/default.yaml',
         '/os_detection/generic.yaml',
@@ -94,7 +99,7 @@ final class YamlSchemaTest extends TestCase
         $this->assertEmpty($errors, implode("\n", $errors) . "\nFiles with errors: $count\n\n");
     }
 
-    private function listFiles($pattern): array
+    private function listFiles(string $pattern): array
     {
         return collect(glob($pattern))
             ->reduce(function ($array, $file) {
@@ -110,7 +115,6 @@ final class YamlSchemaTest extends TestCase
     }
 
     /**
-     * @param  string  $filePath
      * @param  string  $schema_file  full path
      * @param  Validator  $validator  reuse a validator to avoid reloading the schema
      */
@@ -123,8 +127,8 @@ final class YamlSchemaTest extends TestCase
             $data = str_ends_with($filePath, '.json')
             ? json_decode(file_get_contents($filePath))
             : Yaml::parse(file_get_contents($filePath));
-        } catch (ParseException $e) {
-            throw new ExpectationFailedException("$filePath Could not be parsed", null, $e);
+        } catch (ParseException $parseException) {
+            throw new ExpectationFailedException("$filePath Could not be parsed", null, $parseException);
         }
 
         try {
@@ -133,9 +137,9 @@ final class YamlSchemaTest extends TestCase
                 $schema,
                 Constraint::CHECK_MODE_TYPE_CAST | Constraint::CHECK_MODE_VALIDATE_SCHEMA | Constraint::CHECK_MODE_EXCEPTIONS
             );
-        } catch (JsonDecodingException|ValidationException $e) {
+        } catch (JsonDecodingException|ValidationException $parseException) {
             // Output the filename so we know what file failed
-            $error = $e->getMessage();
+            $error = $parseException->getMessage();
             if (str_contains($error, 'Error validating /discovery/')) {
                 $error = 'Discovery must contain an identifier sysObjectID or sysDescr';
             }
@@ -145,7 +149,7 @@ final class YamlSchemaTest extends TestCase
 
         if (! $validator->isValid()) {
             $errors = collect($validator->getErrors())
-                ->reduce(fn ($out, $error) => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
+                ->reduce(fn ($out, $error): string => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
 
             return "$filename failed to validate against $schema_file\n\n$errors";
         }

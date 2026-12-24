@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class MefTabTest extends TestCase
+final class MefTabTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -41,7 +43,7 @@ class MefTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'mef']))
+            ->get(route('device.mef', ['device' => $device]))
             ->assertOk()
             ->assertSee('EPL-Cust-101')
             ->assertSee('epl')
@@ -59,7 +61,7 @@ class MefTabTest extends TestCase
         $user->assignRole('user');
 
         $this->actingAs($user)
-            ->get(route('device', ['device' => $device, 'tab' => 'mef']))
+            ->get(route('device.mef', ['device' => $device]))
             ->assertForbidden();
     }
 }

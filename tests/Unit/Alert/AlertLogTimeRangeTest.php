@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Alert;
 
 use App\Http\Controllers\Table\AlertLogController;
@@ -29,7 +31,7 @@ final class AlertLogTimeRangeTest extends TestCase
     public function testRelativeRangeRemainsRolling(): void
     {
         $query = AlertLog::query();
-        $filters = (new TestableAlertLogController(new AlertLogDetailParser))->rangeFilters();
+        $filters = new TestableAlertLogController(new AlertLogDetailParser)->rangeFilters();
         $filters['from']($query, '-1d');
 
         $this->assertEqualsWithDelta(time() - 86400, $query->getBindings()[0], 2);

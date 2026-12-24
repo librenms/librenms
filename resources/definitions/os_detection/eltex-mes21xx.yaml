@@ -1,6 +1,5 @@
 os: eltex-mes21xx
 text: Eltex
-ifname: true
 type: network
 icon: eltex
 over:
@@ -20,7 +19,11 @@ discovery:
 mib_dir: eltexmes21xx
 group: radlan
 
-bad_iftype:
-    - tunnel
-    - softwareLoopback
-    - propPointToPointSerial
+ports:
+    label:
+        source: ifName
+    exclude:
+        ifType:
+            - tunnel
+            - softwareLoopback
+            - propPointToPointSerial

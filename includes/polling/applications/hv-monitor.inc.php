@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
@@ -7,9 +8,9 @@ use LibreNMS\RRD\RrdDefinition;
 $name = 'hv-monitor';
 try {
     $return_data = json_app_get($device, 'hv-monitor')['data'];
-} catch (JsonAppException $e) {
-    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }
@@ -259,4 +260,8 @@ foreach ($VMs as $vm) {
 //
 $app->data = $app_data;
 unset($return_data['hv']);
-update_application($app, 'OK', data_flatten($return_data));
+$metrics = collect(Arr::dot($return_data))
+    ->reject(fn ($value): bool => is_array($value))
+    ->mapWithKeys(fn ($value, $key): array => [str_replace('.', '_', $key) => $value])
+    ->all();
+update_application($app, 'OK', $metrics);

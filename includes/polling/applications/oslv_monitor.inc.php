@@ -10,15 +10,14 @@ $name = 'oslv_monitor';
 
 try {
     $returned = json_app_get($device, $name, 1);
-} catch (JsonAppException $e) {
-    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }
 
 $stat_vars = [
-    'active_anon',
     'active_file',
     'burst-time',
     'copy-on-write-faults',
@@ -30,7 +29,6 @@ $stat_vars = [
     'elapsed-times',
     'inactive_file',
     'involuntary-context-switches',
-    'kernel_stack',
     'major-faults',
     'minor-faults',
     'nr_bursts',
@@ -48,7 +46,6 @@ $stat_vars = [
     'signals-taken',
     'sock',
     'stack-size',
-    'swapcached',
     'swaps',
     'system-time',
     'text-size',

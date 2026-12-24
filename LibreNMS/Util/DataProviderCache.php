@@ -13,7 +13,6 @@ class DataProviderCache
      * @param  string  $key  Unique cache identifier key
      * @param  string  $watchPath  File or directory path to monitor for mtime changes
      * @param  callable(): mixed  $callback
-     * @return mixed
      */
     public static function remember(string $key, string $watchPath, callable $callback): mixed
     {

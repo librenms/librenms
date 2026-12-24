@@ -434,7 +434,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.30140.3.6.0",
                     "processor_index": "0",
@@ -485,6 +484,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30140.2.3.1.0",
                     "sensor_index": "0",
                     "sensor_type": "CONEL-IO-MIB::ioBin0",
+                    "sensor_source": "yaml",
                     "sensor_descr": "IO BIN0 status",
                     "group": null,
                     "category": null,
@@ -511,6 +511,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30140.2.3.2.0",
                     "sensor_index": "0",
                     "sensor_type": "CONEL-IO-MIB::ioOut0",
+                    "sensor_source": "yaml",
                     "sensor_descr": "IO OUT0 status",
                     "group": null,
                     "category": null,
@@ -537,6 +538,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30140.3.5.0",
                     "sensor_index": "0",
                     "sensor_type": "CONEL-STATUS-MIB::statusRTCBattery",
+                    "sensor_source": "yaml",
                     "sensor_descr": "RTC battery status",
                     "group": null,
                     "category": null,
@@ -563,6 +565,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30140.3.3.0",
                     "sensor_index": "CONEL-STATUS-MIB::status.Temperature.{{ $ index }}",
                     "sensor_type": "icr-os",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Temperature",
                     "group": null,
                     "category": null,
@@ -589,6 +592,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.30140.3.4.0",
                     "sensor_index": "CONEL-STATUS-MIB::statusVoltage.{{ $ index }}",
                     "sensor_type": "icr-os",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Voltage",
                     "group": null,
                     "category": null,

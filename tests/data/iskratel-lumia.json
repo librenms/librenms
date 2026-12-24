@@ -6121,7 +6121,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196608,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196608",
                     "processor_index": "196608",
@@ -6132,7 +6131,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196609,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196609",
                     "processor_index": "196609",
@@ -6143,7 +6141,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196610,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196610",
                     "processor_index": "196610",
@@ -6154,7 +6151,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196611,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196611",
                     "processor_index": "196611",
@@ -6165,7 +6161,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196612,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196612",
                     "processor_index": "196612",
@@ -6176,7 +6171,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196613,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196613",
                     "processor_index": "196613",
@@ -6187,7 +6181,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196614,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196614",
                     "processor_index": "196614",
@@ -6198,7 +6191,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196615,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196615",
                     "processor_index": "196615",
@@ -6209,7 +6201,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196616,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196616",
                     "processor_index": "196616",
@@ -6220,7 +6211,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196617,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196617",
                     "processor_index": "196617",
@@ -6231,7 +6221,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196618,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196618",
                     "processor_index": "196618",
@@ -6242,7 +6231,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196619,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196619",
                     "processor_index": "196619",
@@ -6253,7 +6241,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196620,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196620",
                     "processor_index": "196620",
@@ -6264,7 +6251,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196621,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196621",
                     "processor_index": "196621",
@@ -6275,7 +6261,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196622,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196622",
                     "processor_index": "196622",
@@ -6286,7 +6271,6 @@
                     "processor_perc_warn": 75
                 },
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 196623,
                     "processor_oid": ".1.3.6.1.2.1.25.3.3.1.2.196623",
                     "processor_index": "196623",
@@ -6437,6 +6421,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.9.1",
                     "sensor_index": "msanSfpDiagnosticsTxBiasCrrCurrent.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "gp/1 Tx Bias",
                     "group": null,
                     "category": null,
@@ -6463,6 +6448,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.9.9",
                     "sensor_index": "msanSfpDiagnosticsTxBiasCrrCurrent.9",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1 Tx Bias",
                     "group": null,
                     "category": null,
@@ -6489,6 +6475,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.9.9235",
                     "sensor_index": "msanSfpDiagnosticsTxBiasCrrCurrent.9235",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "eth/3 Tx Bias",
                     "group": null,
                     "category": null,
@@ -6515,6 +6502,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.25.9235",
                     "sensor_index": "msanSfpDiagnosticsRxPowerCurrentDBm.9235",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "eth/3 Rx",
                     "group": null,
                     "category": null,
@@ -6541,6 +6529,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.24.1",
                     "sensor_index": "msanSfpDiagnosticsTxPowerCurrentDBm.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "gp/1 Tx",
                     "group": null,
                     "category": null,
@@ -6567,6 +6556,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.24.9",
                     "sensor_index": "msanSfpDiagnosticsTxPowerCurrentDBm.9",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1 Tx",
                     "group": null,
                     "category": null,
@@ -6593,6 +6583,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.24.9235",
                     "sensor_index": "msanSfpDiagnosticsTxPowerCurrentDBm.9235",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "eth/3 Tx",
                     "group": null,
                     "category": null,
@@ -6619,6 +6610,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.8.1.2.1",
                     "sensor_index": "msanDiagnosticsFanCurrentRpm.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan 1",
                     "group": null,
                     "category": null,
@@ -6645,6 +6637,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.8.1.2.2",
                     "sensor_index": "msanDiagnosticsFanCurrentRpm.2",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan 2",
                     "group": null,
                     "category": null,
@@ -6671,6 +6664,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.8.1.2.3",
                     "sensor_index": "msanDiagnosticsFanCurrentRpm.3",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan 3",
                     "group": null,
                     "category": null,
@@ -6697,6 +6691,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.8.1.2.4",
                     "sensor_index": "msanDiagnosticsFanCurrentRpm.4",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Fan 4",
                     "group": null,
                     "category": null,
@@ -6723,6 +6718,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.39.2.1.18.1",
                     "sensor_index": "msanBoardConfPowerConsumption.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "ISKRATEL Switching",
                     "group": null,
                     "category": null,
@@ -6749,6 +6745,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.9.1041",
                     "sensor_index": "msanOnuInfoOperState.1041",
                     "sensor_type": "msanOnuInfoOperState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/1 Oper",
                     "group": "ONU",
                     "category": null,
@@ -6775,6 +6772,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.9.1042",
                     "sensor_index": "msanOnuInfoOperState.1042",
                     "sensor_type": "msanOnuInfoOperState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/2 Oper",
                     "group": "ONU",
                     "category": null,
@@ -6801,6 +6799,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.9.1043",
                     "sensor_index": "msanOnuInfoOperState.1043",
                     "sensor_type": "msanOnuInfoOperState",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/3 Oper",
                     "group": "ONU",
                     "category": null,
@@ -6827,6 +6826,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.2.1041",
                     "sensor_index": "msanOnuInfoPrimaryStatus.1041",
                     "sensor_type": "msanOnuInfoPrimaryStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/1",
                     "group": "ONU",
                     "category": null,
@@ -6853,6 +6853,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.2.1042",
                     "sensor_index": "msanOnuInfoPrimaryStatus.1042",
                     "sensor_type": "msanOnuInfoPrimaryStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/2",
                     "group": "ONU",
                     "category": null,
@@ -6879,6 +6880,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.111.3.1.2.1043",
                     "sensor_index": "msanOnuInfoPrimaryStatus.1043",
                     "sensor_type": "msanOnuInfoPrimaryStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1/3",
                     "group": "ONU",
                     "category": null,
@@ -6905,6 +6907,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.1.1",
                     "sensor_index": "msanSfpDiagnosticsSignal.1",
                     "sensor_type": "msanSfpDiagnosticsSignal",
+                    "sensor_source": "yaml",
                     "sensor_descr": "gp/1 Signal",
                     "group": null,
                     "category": null,
@@ -6931,6 +6934,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.1.9",
                     "sensor_index": "msanSfpDiagnosticsSignal.9",
                     "sensor_type": "msanSfpDiagnosticsSignal",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1 Signal",
                     "group": null,
                     "category": null,
@@ -6957,6 +6961,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.1.9235",
                     "sensor_index": "msanSfpDiagnosticsSignal.9235",
                     "sensor_type": "msanSfpDiagnosticsSignal",
+                    "sensor_source": "yaml",
                     "sensor_descr": "eth/3 Signal",
                     "group": null,
                     "category": null,
@@ -6983,6 +6988,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.0",
                     "sensor_index": "msanDiagnosticsTempCurrent.0",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_AMB",
                     "group": null,
                     "category": null,
@@ -7009,6 +7015,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.1",
                     "sensor_index": "msanDiagnosticsTempCurrent.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_RT",
                     "group": null,
                     "category": null,
@@ -7035,6 +7042,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.2",
                     "sensor_index": "msanDiagnosticsTempCurrent.2",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_ASP_DDR",
                     "group": null,
                     "category": null,
@@ -7061,6 +7069,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.3",
                     "sensor_index": "msanDiagnosticsTempCurrent.3",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_DC_3V3",
                     "group": null,
                     "category": null,
@@ -7087,6 +7096,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.4",
                     "sensor_index": "msanDiagnosticsTempCurrent.4",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "temp",
                     "group": null,
                     "category": null,
@@ -7113,6 +7123,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.5",
                     "sensor_index": "msanDiagnosticsTempCurrent.5",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_CPU_CORE1",
                     "group": null,
                     "category": null,
@@ -7139,6 +7150,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.6",
                     "sensor_index": "msanDiagnosticsTempCurrent.6",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_CPU_CORE2",
                     "group": null,
                     "category": null,
@@ -7165,6 +7177,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.14.4.1.3.7",
                     "sensor_index": "msanDiagnosticsTempCurrent.7",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "T_USR",
                     "group": null,
                     "category": null,
@@ -7191,6 +7204,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.2.1",
                     "sensor_index": "msanSfpDiagnosticsTempCurrent.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "gp/1",
                     "group": null,
                     "category": null,
@@ -7217,6 +7231,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.2.9",
                     "sensor_index": "msanSfpDiagnosticsTempCurrent.9",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1",
                     "group": null,
                     "category": null,
@@ -7243,6 +7258,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.6.1",
                     "sensor_index": "msanSfpDiagnosticsVoltageCurrent.1",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "gp/1",
                     "group": null,
                     "category": null,
@@ -7269,6 +7285,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.6.9",
                     "sensor_index": "msanSfpDiagnosticsVoltageCurrent.9",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "xgs/1",
                     "group": null,
                     "category": null,
@@ -7295,6 +7312,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.1332.1.1.5.3.32.3.1.6.9235",
                     "sensor_index": "msanSfpDiagnosticsVoltageCurrent.9235",
                     "sensor_type": "iskratel-lumia",
+                    "sensor_source": "yaml",
                     "sensor_descr": "eth/3",
                     "group": null,
                     "category": null,

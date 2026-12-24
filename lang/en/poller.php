@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'affects_availability' => 'Affects availability',
     'methods' => [
         'snmp' => 'SNMP',
         'icmp' => 'ICMP',
         'ipmi' => 'IPMI',
+        'proxmox-api' => 'Proxmox API',
         'unix-agent' => 'Unix Agent',
         'unknown' => 'Unknown',
     ],
@@ -20,6 +23,12 @@ return [
             'timeout' => 'Timeout',
             'type' => 'Interface',
         ],
+        'proxmox-api' => [
+            'hostname' => 'Hostname',
+            'port' => 'Port',
+            'timeout' => 'Timeout',
+            'verify_ssl' => 'Verify TLS Certificate',
+        ],
         'snmp' => [
             'version' => 'SNMP version',
             'transport' => 'SNMP transport',
@@ -33,6 +42,7 @@ return [
             'port_association_mode' => 'Port Association Mode',
         ],
         'unix-agent' => [
+            'use_localhost' => 'Use localhost',
             'port' => 'Unix Agent Port',
             'timeout' => 'Unix Agent Timeout',
         ],
@@ -41,6 +51,7 @@ return [
         'snmp-community' => 'SNMP v1/v2c Community',
         'snmp-v3' => 'SNMP v3',
         'ipmi' => 'IPMI',
+        'proxmox-api' => 'Proxmox API',
         'unknown' => 'Unknown',
     ],
     'unknown_type' => 'Unknown (:type)',
@@ -53,6 +64,7 @@ return [
     'method_exists' => 'This polling method is already configured for this device.',
     'select_credential' => 'Select an existing credential',
     'credential_type_mismatch' => 'This type of secret can not be used with this polling method and settings, for example a community with SNMP v3.',
+    'snmp_version_secret_mismatch' => 'SNMP :version requires a secret of type :type.',
     'reachability_failed' => 'Could not connect to :hostname using :method.',
     'reachability_check_failed' => 'Reachability Check Failed',
     'validation_failed' => 'Validation Failed',

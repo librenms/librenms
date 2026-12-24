@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 use LibreNMS\Enum\SensorType;
 
 // Adapated from Bluecoat sgos discovery
 echo 'Benu Sensors ';
-$sensor_index = 0;
 
 $data = snmp_get_multi($device, ['benuSensorName.1.10', 'benuSensorName.1.11', 'benuSensorValue.1.10', 'benuSensorValue.1.11'], '-OQUs', 'BENU-CHASSIS-MIB');
 

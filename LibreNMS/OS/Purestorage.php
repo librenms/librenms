@@ -60,8 +60,10 @@ class Purestorage extends \LibreNMS\OS implements OSPolling
     /**
      * Store bandwidth metrics in RRD
      * Bandwidth is in bytes/second and will be converted to bits/second by the YAML RPN
+     *
+     * @param  array<string, mixed>  $data
      */
-    private function storeBandwidth(DataStorageInterface $datastore, $data): void
+    private function storeBandwidth(DataStorageInterface $datastore, array $data): void
     {
         $rrd_name = 'purestorage_bandwidth';
 
@@ -87,8 +89,10 @@ class Purestorage extends \LibreNMS\OS implements OSPolling
     /**
      * Store IOPS metrics in RRD
      * Operations per second (no conversion needed)
+     *
+     * @param  array<string, mixed>  $data
      */
-    private function storeIOPS(DataStorageInterface $datastore, $data): void
+    private function storeIOPS(DataStorageInterface $datastore, array $data): void
     {
         $rrd_name = 'purestorage_iops';
 
@@ -114,8 +118,10 @@ class Purestorage extends \LibreNMS\OS implements OSPolling
     /**
      * Store latency metrics in RRD
      * Latency is in microseconds and will be converted to milliseconds by the YAML RPN
+     *
+     * @param  array<string, mixed>  $data
      */
-    private function storeLatency(DataStorageInterface $datastore, $data): void
+    private function storeLatency(DataStorageInterface $datastore, array $data): void
     {
         $rrd_name = 'purestorage_latency';
 
