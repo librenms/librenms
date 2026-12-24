@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\SensorType;
 

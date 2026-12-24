@@ -368,7 +368,7 @@ class OS implements
      *
      * @param-out  array  $device
      */
-    public static function make(array &$device): OS
+    public static function make(array &$device): self
     {
         if (isset($device['os'])) {
             // Populate os_group
@@ -501,7 +501,6 @@ class OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<int, \App\Models\Processor>
