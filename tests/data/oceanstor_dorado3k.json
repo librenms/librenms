@@ -29,7 +29,7 @@
                     "processor_index": "2.48.65",
                     "processor_type": "oceanstor",
                     "processor_usage": 22,
-                    "processor_descr": "Kunpeng920 24 Cores 2.6GHz",
+                    "processor_descr": "CTE0.A Kunpeng920 24 Cores 2.6GHz",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
                 },
@@ -39,7 +39,7 @@
                     "processor_index": "2.48.66",
                     "processor_type": "oceanstor",
                     "processor_usage": 17,
-                    "processor_descr": "Kunpeng920 24 Cores 2.6GHz",
+                    "processor_descr": "CTE0.B Kunpeng920 24 Cores 2.6GHz",
                     "processor_precision": 1,
                     "processor_perc_warn": 75
                 }
@@ -1447,7 +1447,7 @@
                 },
                 {
                     "type": "oceanstor",
-                    "storage_index": "1.49",
+                    "storage_index": "pool.1.49",
                     "storage_type": "pool",
                     "storage_descr": "Pool Pool-1",
                     "storage_size": 30965807185920,

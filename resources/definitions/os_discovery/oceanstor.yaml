@@ -2,16 +2,16 @@ modules:
     os:
         version: ISM-STORAGE-SVC-MIB::version.0
         serial: ISM-STORAGE-SVC-MIB::deviceId.0
-        # hardware is resolved from ISM-STORAGE-SVC-MIB::deviceType.0 in LibreNMS/OS/Oceanstor.php
     processors:
         additional_oids:
             oids:
+                - HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation
                 - HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPU
         data:
             -
                 oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPUUsage
                 num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.2.1.8.{{ $index }}'
-                descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPU }}'
+                descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPU }}'
                 skip_values: 4294967295
     mempools:
         additional_oids:
@@ -21,10 +21,8 @@ modules:
             -
                 percent_used: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerMemoryUsage
                 descr: 'Controller {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }} memory'
-                # not 'system': one pool per controller, must not be stacked in the device memory graph
                 class: controller
-                # The controller OS keeps most of its RAM allocated (cache), 95%+ is normal
-                warn_percent: 99
+                warn_percent: 99 # most memory is used as cache, 95% is normal
                 skip_values: 4294967295
     storage:
         data:
@@ -39,6 +37,7 @@ modules:
                 oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolTable
                 descr: 'Pool {{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }}'
                 type: pool
+                index: 'pool.{{ $index }}'
                 size: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolTotalCapacity
                 size_num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.7.{{ $index }}'
                 free: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolFreeCapacity
@@ -50,6 +49,7 @@ modules:
                 oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainTable
                 descr: 'Disk domain {{ HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainName }}'
                 type: diskdomain
+                index: 'diskdomain.{{ $index }}'
                 size: HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainTotalCapacity
                 size_num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.1.1.5.{{ $index }}'
                 free: HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainFreeCapacity
@@ -119,30 +119,18 @@ modules:
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} data reduction ratio (x:1)'
                     index: 'pool-reduction.{{ $index }}'
                     group: 'Data Reduction'
-                    low_limit: 0
-                    low_warn_limit: 0
-                    warn_limit: 1000
-                    high_limit: 1000
                 -
                     oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolDeduplicationRatio
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.25.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} deduplication ratio (x:1)'
                     index: 'pool-dedup.{{ $index }}'
                     group: 'Data Reduction'
-                    low_limit: 0
-                    low_warn_limit: 0
-                    warn_limit: 1000
-                    high_limit: 1000
                 -
                     oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolCompressionRatio
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.26.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} compression ratio (x:1)'
                     index: 'pool-compression.{{ $index }}'
                     group: 'Data Reduction'
-                    low_limit: 0
-                    low_warn_limit: 0
-                    warn_limit: 1000
-                    high_limit: 1000
                 -
                     oid: ISM-PERFORMANCE-MIB::hwPerfNodeTotalIOPS
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.5.{{ $index }}'
@@ -171,8 +159,7 @@ modules:
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.4.{{ $index }}'
                     descr: 'Node {{ $index }} I/O latency'
                     index: 'node-delay.{{ $index }}'
-                    # value is in ms, LibreNMS delay sensors are in seconds
-                    divisor: 1000
+                    divisor: 1000 # ms
                     group: 'Performance'
                     skip_values: 4294967295
         bitrate:
@@ -182,8 +169,7 @@ modules:
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.9.{{ $index }}'
                     descr: 'Node {{ $index }} read bandwidth'
                     index: 'node-rbw.{{ $index }}'
-                    # MB/s -> bit/s
-                    multiplier: 8388608
+                    multiplier: 8388608 # MB/s
                     group: 'Performance'
                     skip_values: 4294967295
                 -
