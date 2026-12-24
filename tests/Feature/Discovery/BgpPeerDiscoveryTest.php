@@ -200,10 +200,6 @@ final class BgpPeerDiscoveryTest extends DBTestCase
         );
     }
 
-    /**
-     * Juniper reports every routing instance from the default context and only numbers them,
-     * the interface of a local address tells which VRF an instance is
-     */
     public function testJuniperInstanceVrfIsFoundByLocalAddress(): void
     {
         $vrf = Vrf::factory()->for($this->device)->create(['vrf_name' => 'PUBLIC']);
@@ -211,12 +207,13 @@ final class BgpPeerDiscoveryTest extends DBTestCase
         $uplink = Port::factory()->for($this->device)->create(['ifIndex' => 538, 'ifName' => 'ge-0/0/0.0', 'ifVrf' => $vrf->vrf_id]);
         Ipv4Address::factory()->create(['ipv4_address' => '192.0.2.254', 'port_id' => $loopback->port_id, 'context_name' => '']);
         Ipv4Address::factory()->create(['ipv4_address' => '198.51.100.2', 'port_id' => $uplink->port_id, 'context_name' => '']);
-        Ipv4Address::factory()->create(['ipv4_address' => '198.51.100.2', 'port_id' => $uplink->port_id, 'context_name' => 'PUBLIC']); // one interface
-        // instances may reuse an address, it does not tell them apart
+        Ipv4Address::factory()->create(['ipv4_address' => '198.51.100.2', 'port_id' => $uplink->port_id, 'context_name' => 'PUBLIC']);
+
+        // instances may reuse an address
         $other = Vrf::factory()->for($this->device)->create(['vrf_name' => 'OTHER']);
-        foreach ([$uplink->port_id, Port::factory()->for($this->device)->create(['ifIndex' => 539, 'ifVrf' => $other->vrf_id])->port_id] as $portId) {
-            Ipv4Address::factory()->create(['ipv4_address' => '10.0.0.1', 'port_id' => $portId, 'context_name' => '']);
-        }
+        $reused = Port::factory()->for($this->device)->create(['ifIndex' => 539, 'ifVrf' => $other->vrf_id]);
+        Ipv4Address::factory()->create(['ipv4_address' => '10.0.0.1', 'port_id' => $uplink->port_id, 'context_name' => '']);
+        Ipv4Address::factory()->create(['ipv4_address' => '10.0.0.1', 'port_id' => $reused->port_id, 'context_name' => '']);
 
         $os = FakeBgpJunos::fake($this->device, ['' => [
             'jnxBgpM2PeerRemoteAs' => [
@@ -241,7 +238,7 @@ final class BgpPeerDiscoveryTest extends DBTestCase
             ['203.0.113.1', $vrf->vrf_id], // local address is not known, another session of the instance is
             ['203.0.113.5', null], // no session of the instance has a known local address
             ['10.0.0.2', null], // local address is on interfaces of two VRFs
-        ], $os->discoverBgpPeers()->map(fn (BgpPeer $peer) => [$peer->bgpPeerIdentifier, $peer->vrf_id])->all());
+        ], $os->discoverBgpPeers()->map(fn (BgpPeer $peer): array => [$peer->bgpPeerIdentifier, $peer->vrf_id])->all());
     }
 
     public function testTimosPrefixCountsArePerIpVersion(): void
