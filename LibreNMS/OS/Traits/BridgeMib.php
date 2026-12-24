@@ -57,7 +57,7 @@ trait BridgeMib
         $timeFactor = $this->stpTimeFactor ?? 0.01;
 
         // fetch STP config and store it
-        $stp = SnmpQuery::context("$vlan", 'vlan-')->enumStrings()->get([
+        $response = SnmpQuery::context("$vlan", 'vlan-')->enumStrings()->get([
             'BRIDGE-MIB::dot1dBaseBridgeAddress.0',
             'BRIDGE-MIB::dot1dStpProtocolSpecification.0',
             'BRIDGE-MIB::dot1dStpPriority.0',
@@ -73,7 +73,11 @@ trait BridgeMib
             'BRIDGE-MIB::dot1dStpBridgeMaxAge.0',
             'BRIDGE-MIB::dot1dStpBridgeHelloTime.0',
             'BRIDGE-MIB::dot1dStpBridgeForwardDelay.0',
-        ])->values();
+        ]);
+        if ($vlan === null) {
+            $response->throwIfConnectionError();
+        }
+        $stp = $response->values();
 
         if (empty($stp)) {
             return new Collection;
@@ -116,6 +120,10 @@ trait BridgeMib
 
         foreach ($stpInstances as $instance) {
             $vlanContext = $instance->vlan == 1 ? '' : (string) $instance->vlan;
+
+            if ($vlanContext === '') {
+                SnmpQuery::context($vlanContext, 'vlan-')->cache()->walk('BRIDGE-MIB::dot1dBasePortIfIndex')->throwIfConnectionError();
+            }
 
             // prep base port to port_id map for this specific VLAN context
             $baseIfIndex = $this->bridgePortIfIndexes($vlanContext);
@@ -179,7 +187,7 @@ trait BridgeMib
                 'BRIDGE-MIB::dot1dStpDesignatedRoot.0',
             ]);
             if ($response->hasConnectionError()) {
-                return; // keep the last known values
+                return;
             }
             $data = $response->values();
 

@@ -20,6 +20,7 @@ use LibreNMS\Modules\Stp;
 use LibreNMS\OS;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\DBTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class StpTest extends DBTestCase
 {
@@ -47,6 +48,39 @@ final class StpTest extends DBTestCase
 
         $this->assertSame(1, $this->device->stpInstances()->count());
         $this->assertSame(1, $this->device->stpPorts()->count());
+    }
+
+    #[DataProvider('laterDiscoveryQueries')]
+    public function testDiscoveryTimeoutOfALaterQueryKeepsInstancesAndPorts(string $silentOid): void
+    {
+        $this->createInstance(null);
+        $port = Port::factory()->for($this->device)->create(['ifIndex' => 1]);
+        PortStp::factory()->for($this->device)->create(['port_id' => $port->port_id, 'port_index' => 1]);
+        $answer = fn (string $target, array|string $oids): SnmpResponse => in_array($silentOid, (array) $oids, true) ? $this->timeout() : new SnmpResponse([
+            'BRIDGE-MIB::dot1dStpProtocolSpecification.0' => '3',
+            'BRIDGE-MIB::dot1dBaseBridgeAddress.0' => '00:11:22:33:44:55',
+        ]);
+        $backend = $this->createStub(SnmpBackendInterface::class);
+        $backend->method('get')->willReturnCallback($answer);
+        $backend->method('walk')->willReturnCallback($answer);
+        $this->app->instance(SnmpBackendInterface::class, $backend);
+
+        new Stp()->discover($this->os());
+
+        $this->assertSame(1, $this->device->stpInstances()->count());
+        $this->assertSame(1, $this->device->stpPorts()->count());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function laterDiscoveryQueries(): array
+    {
+        return [
+            'instance' => ['BRIDGE-MIB::dot1dBaseBridgeAddress.0'],
+            'bridge ports' => ['BRIDGE-MIB::dot1dBasePortIfIndex'],
+            'port table' => ['BRIDGE-MIB::dot1dStpPortTable'],
+        ];
     }
 
     public function testDiscoveryRemovesInstancesWhenStpIsGone(): void
