@@ -13,8 +13,7 @@ discovery:
             - .0.0
         sysDescr_regex:
             - '/^RTCS /'
-        # Voltronic Power UPS and ATS cards share sysDescr and sysObjectID; only UPS cards answer
-        # upsIdProtocol in the ups branch of the Voltronic Power MIB (companyMIB in mibs/orvaldi)
+        # upsIdProtocol, ATS cards share sysDescr and sysObjectID but do not have it
         snmpget:
             oid: .1.3.6.1.4.1.21111.1.1.1.2.0
             op: exists
