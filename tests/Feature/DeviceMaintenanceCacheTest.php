@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\AlertSchedule;
@@ -22,8 +24,8 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $device = Device::factory()->create();
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::None, $cache->statusFor($device->device_id));
-        $this->assertEquals(MaintenanceStatus::None, $device->getMaintenanceStatus());
+        $this->assertSame(MaintenanceStatus::None, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::None, $device->getMaintenanceStatus());
     }
 
     public function testDirectDeviceMaintenanceSchedule(): void
@@ -37,8 +39,8 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->devices()->attach($device);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id));
-        $this->assertEquals(MaintenanceStatus::MuteAlerts, $device->getMaintenanceStatus());
+        $this->assertSame(MaintenanceStatus::MuteAlerts, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::MuteAlerts, $device->getMaintenanceStatus());
     }
 
     public function testLocationMaintenanceSchedule(): void
@@ -53,8 +55,8 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->locations()->attach($location);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id));
-        $this->assertEquals(MaintenanceStatus::SkipAlerts, $device->getMaintenanceStatus());
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::SkipAlerts, $device->getMaintenanceStatus());
     }
 
     public function testDeviceGroupMaintenanceSchedule(): void
@@ -71,7 +73,7 @@ final class DeviceMaintenanceCacheTest extends DBTestCase
         $schedule->deviceGroups()->attach($group);
 
         $cache = new DeviceMaintenanceCache();
-        $this->assertEquals(MaintenanceStatus::RunAlerts, $cache->statusFor($device->device_id));
-        $this->assertEquals(MaintenanceStatus::RunAlerts, $device->getMaintenanceStatus());
+        $this->assertSame(MaintenanceStatus::RunAlerts, $cache->statusFor($device->device_id));
+        $this->assertSame(MaintenanceStatus::RunAlerts, $device->getMaintenanceStatus());
     }
 }

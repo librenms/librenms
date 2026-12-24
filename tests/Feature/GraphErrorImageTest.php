@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Data\Graphing\GraphPageContext;
@@ -13,7 +15,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 
-class GraphErrorImageTest extends TestCase
+final class GraphErrorImageTest extends TestCase
 {
     public function test_dark_graphs_use_white_for_the_no_data_message_and_title(): void
     {
@@ -68,8 +70,8 @@ class GraphErrorImageTest extends TestCase
         try {
             LegacyGraphScript::find($params->type, $params->subtype)->runGraph($auth, $params);
             $this->fail('Expected a graph exception');
-        } catch (GraphException $e) {
-            $this->assertSame('Router NTP', $e->graphTitle);
+        } catch (GraphException $graphException) {
+            $this->assertSame('Router NTP', $graphException->graphTitle);
         }
     }
 

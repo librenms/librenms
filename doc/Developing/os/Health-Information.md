@@ -360,6 +360,8 @@ The OS discovers, in this order:
      sensors, they replace the ENTITY-SENSOR-MIB sensors of the same
      entity.
    - UPS-MIB sensors when the OS has the `rfc1628_compat` setting.
+   - LM-SENSORS-MIB sensors of the Net-SNMP agent when the OS has the
+     `sensors.sources.lm-sensors` setting.
 
    OS that run on servers (Unix, Windows, VMware ESXi) use the
    `ServerHardware` trait, it adds the sensors of the Dell OpenManage,

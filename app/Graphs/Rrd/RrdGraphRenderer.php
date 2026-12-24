@@ -17,11 +17,11 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 /**
  * Draws rrdtool graph definitions: adds the common options, runs rrdtool graph and builds the debug command
  */
-class RrdGraphRenderer
+readonly class RrdGraphRenderer
 {
     public function __construct(
-        private readonly GraphParameters $params,
-        private readonly RrdFileResolver $rrdFiles,
+        private GraphParameters $params,
+        private RrdFileResolver $rrdFiles,
     ) {
     }
 
@@ -68,7 +68,7 @@ class RrdGraphRenderer
      */
     public function commandOptions(string $title, GraphOptions $options, array $definition): array
     {
-        if (empty($definition)) {
+        if ($definition === []) {
             throw new GraphException(__('graph.errors.definition'), __('graph.errors.definition_short'));
         }
 
@@ -107,12 +107,12 @@ class RrdGraphRenderer
             $image = app(RrdBackendInterface::class)->graph($commandOptions, session('preferences.timezone'));
 
             return new GraphImage($this->params->imageFormat, $title, $image);
-        } catch (RrdGraphException $e) {
-            if ($dataFilesMissing !== null && $dataFilesMissing()) {
-                throw new NoGraphData(__('graph.errors.no_data_files'), $e);
+        } catch (RrdGraphException $rrdGraphException) {
+            if ($dataFilesMissing instanceof Closure && $dataFilesMissing()) {
+                throw new NoGraphData(__('graph.errors.no_data_files'), $rrdGraphException);
             }
 
-            throw new RrdGraphException(__('graph.errors.draw', ['message' => $e->getMessage()]), __('graph.errors.draw_short'), $e);
+            throw new RrdGraphException(__('graph.errors.draw', ['message' => $rrdGraphException->getMessage()]), __('graph.errors.draw_short'), $rrdGraphException);
         }
     }
 }

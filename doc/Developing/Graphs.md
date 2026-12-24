@@ -204,12 +204,13 @@ Set these named arguments on `SeriesStyle` to control an individual series:
 | `role: SeriesRole::In` | Says what the series shows, which sets its colors. Otherwise, uses the graph palette. |
 | `fill: true` | Fills the area beneath a line. |
 | `stacked: true` | Draws an area above the preceding stacked series. |
-| `invert: true` | Draws below zero, unless `webui.graph_stacked` is enabled. |
+| `invert: true` | Draws below zero, unless `graphs.split_axis` is disabled. |
 | `drawScale: 0.5` | Scales only the drawing; legend values retain the series value. |
 | `stackAverage: true` | Divides the drawing by the number of drawn series with this set, so a stack of percentages shows their average. |
 | `maxFill: true` | Fills the area below the highest value of each interval, behind the other fills. |
 | `range: true` | Fills the area between the lowest and highest value of each interval, behind the other fills. |
 | `legendOnly: true` | Shows the series in the legend without drawing it. |
+| `hidden: true` | Only reads the series for the sums it is part of, such as the devices behind a global total. |
 
 Inverted stacked series stack separately below the axis. Stacked series may be
 listed in any order, such as the in and out series of each port together.
@@ -221,8 +222,8 @@ capacity, and the renderer picks colors that suit the light or dark site style.
 Drawn series that share a role get different shades, so stacked ports each get
 their own color. Stacked `In` and `Out` series take their shades from the
 `graph_colours.greens` and `graph_colours.purples` palettes, so a site that
-changes those palettes changes these graphs too. When `webui.graph_stacked`
-draws inverted series above the axis, the renderer makes areas and fills
+changes those palettes changes these graphs too. When `graphs.split_axis`
+is disabled and inverted series are drawn above the axis, the renderer makes areas and fills
 translucent so the series behind them stay visible.
 
 To convert the values themselves, use `scale` on `DataSeries`. For example,
@@ -255,6 +256,9 @@ zero, and series without stored data are left out:
 ```php
 $series['in'] = new SeriesSum(['in_1', 'in_2'], 'Total In', 'bps', new SeriesStyle(legendOnly: true));
 ```
+
+Set `average: true` to show the average of the series that have a value at a
+time instead of their sum.
 
 Like a formula, the lowest and highest values of a sum are those of its averages.
 
@@ -389,6 +393,10 @@ when the caller vouched for the request (a signed graph URL or an alert
 image). Graph-specific request rules belong in `validation()`, and typed input
 is available through `$this->params->input`. Override `getPageContext()` to
 choose the device, port or subtitle shown in the graph page heading.
+
+Graphs of all devices extend `App\Graphs\Global\GlobalGraph`, which requires
+permission to view all devices. `app/Graphs/Global/PollerPerfGraph.php` adds up
+a hidden series of each device.
 
 A series graph only declares its series and options; `RrdGraphRenderer`
 draws them with rrdtool. Override `renderer()` to draw them with another

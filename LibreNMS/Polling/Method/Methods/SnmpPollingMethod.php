@@ -65,7 +65,7 @@ final class SnmpPollingMethod extends PollingMethod
     public function config(Device $device, ?DevicePollingMethod $deviceMethod = null): SnmpConfig
     {
         $secret = $this->secretData($deviceMethod?->secret);
-        assert($secret === null || $secret instanceof SnmpCommunitySecretData || $secret instanceof SnmpV3SecretData);
+        assert(! $secret instanceof \LibreNMS\Polling\Secrets\Data\SecretData || $secret instanceof SnmpCommunitySecretData || $secret instanceof SnmpV3SecretData);
 
         return SnmpConfig::make(($deviceMethod->settings ?? []) + $this->defaults($device), $secret);
     }
@@ -114,10 +114,68 @@ final class SnmpPollingMethod extends PollingMethod
 
     /**
      * A community for v1 and v2c, or a v3 secret.
+     *
+     * @return SecretType[]
      */
     public function secretTypes(): array
     {
         return [SecretType::SnmpCommunity, SecretType::SnmpV3];
+    }
+
+    /**
+     * Its secret, or without one the default credentials, most preferred first. Empty when none of them exist.
+     * For a new device each community is then tried again as v1 unless the version is set, some devices only speak v1.
+     * The retries come after every other candidate, like the legacy default SNMP versions v2c, v3, v1.
+     *
+     * @return list<DevicePollingMethod>
+     */
+    public function candidates(Device $device, DevicePollingMethod $deviceMethod): array
+    {
+        $secrets = $deviceMethod->secret !== null ? [$deviceMethod->secret] : $this->defaultSecrets($deviceMethod);
+        $candidates = array_map(fn (Secret $secret): DevicePollingMethod => $this->withSecret($deviceMethod, $secret), $secrets);
+
+        if ($device->exists || ! empty($deviceMethod->settings['version'])) {
+            return $candidates;
+        }
+
+        foreach ($secrets as $secret) {
+            if ($secret->secret_type === SecretType::SnmpCommunity) {
+                $candidates[] = $this->withSecret($deviceMethod, $secret, [...$deviceMethod->settings ?? [], 'version' => 'v1']);
+            }
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * The default credentials in the configured order, of the secret type the device is added with or of any SNMP type.
+     *
+     * @return list<Secret>
+     */
+    private function defaultSecrets(DevicePollingMethod $deviceMethod): array
+    {
+        /** @var array<int, int> $ids */
+        $ids = (array) LibrenmsConfig::get('snmp.default_credentials', []);
+
+        return Secret::whereIn('secret_type', $deviceMethod->defaultSecretType instanceof SecretType ? [$deviceMethod->defaultSecretType] : $this->secretTypes())
+            ->whereIn('id', $ids)
+            ->get()
+            ->sortBy(fn (Secret $secret): int|false => array_search($secret->id, $ids))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $settings  null keeps the settings of the method
+     */
+    private function withSecret(DevicePollingMethod $deviceMethod, Secret $secret, ?array $settings = null): DevicePollingMethod
+    {
+        $candidate = $deviceMethod->replicate();
+        $candidate->settings = $settings ?? $candidate->settings;
+        $candidate->secret_id = $secret->id;
+        $candidate->setRelation('secret', $secret);
+
+        return $candidate;
     }
 
     /**

@@ -3,7 +3,9 @@ text: 'Siemens SCALANCE'
 type: network
 icon: siemens
 group: siemens
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

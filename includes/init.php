@@ -57,7 +57,7 @@ if (in_array('web', $init_modules ?? [])) {
 }
 Debug::set($debug ?? false); // override laravel configured settings (hides legacy errors too)
 
-\LibreNMS\DB\Eloquent::setStrictMode(false); // disable strict mode for legacy code...
+LibreNMS\DB\Eloquent::setStrictMode(false); // disable strict mode for legacy code...
 
 if (is_numeric(LibrenmsConfig::get('php_memory_limit')) && LibrenmsConfig::get('php_memory_limit') > 128) {
     ini_set('memory_limit', LibrenmsConfig::get('php_memory_limit') . 'M');

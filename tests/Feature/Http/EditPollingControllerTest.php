@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -184,7 +186,7 @@ final class EditPollingControllerTest extends DBTestCase
         $response->assertSee('SNMP Secret 123');
         $response->assertSee('Use localhost');
         $response->assertSee('name="settings[use_localhost]"', false);
-        $response->assertViewHas('allMethods', function ($allMethods) use ($secret) {
+        $response->assertViewHas('allMethods', function ($allMethods) use ($secret): bool {
             $snmp = $allMethods->firstWhere('type', 'snmp');
             $this->assertSame(['id' => $secret->id, 'description' => 'SNMP Secret 123', 'secret_type' => 'snmp-community'], $snmp['secret']);
 
@@ -941,8 +943,8 @@ final class EditPollingControllerTest extends DBTestCase
         $this->assertEquals([], $freshMethod->settings);
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
-        $this->assertEquals(6556, $config->port);
-        $this->assertEquals(10, $config->timeout);
+        $this->assertSame(6556, $config->port);
+        $this->assertSame(10, $config->timeout);
 
         // 2. Enable localhost and set a port
         $response2 = $this->actingAs($admin)->putJson(
@@ -966,7 +968,7 @@ final class EditPollingControllerTest extends DBTestCase
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
         $this->assertTrue($config->useLocalhost);
-        $this->assertEquals(6557, $config->port);
+        $this->assertSame(6557, $config->port);
 
         // 3. Clear both overrides
         $response3 = $this->actingAs($admin)->putJson(
@@ -990,7 +992,7 @@ final class EditPollingControllerTest extends DBTestCase
         $config = $device->fresh()->polling()->get(PollingMethodType::UnixAgent);
         $this->assertInstanceOf(UnixAgentConfig::class, $config);
         $this->assertFalse($config->useLocalhost);
-        $this->assertEquals(6556, $config->port);
+        $this->assertSame(6556, $config->port);
     }
 
     public function testUnixAgentRejectsInvalidLocalhostSetting(): void

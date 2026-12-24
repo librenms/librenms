@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '驗證',
     'disabled' => '您的帳號已被停用，請聯絡管理員。',

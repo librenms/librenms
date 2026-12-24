@@ -51,8 +51,7 @@ class NotesController extends WidgetController
             'HTML.SafeIframe' => true,
             'URI.SafeIframeRegexp' => '%^(https?:)?//%',
         ];
-        $output = \LibreNMS\Util\Clean::html(nl2br($settings['notes']), $purifier_config);
 
-        return $output;
+        return \LibreNMS\Util\Clean::html(nl2br($settings['notes']), $purifier_config);
     }
 }

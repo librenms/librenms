@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http\Search;
 
 use App\Models\Ipv4Mac;
@@ -7,7 +9,7 @@ use App\Models\User;
 use App\Models\UserPref;
 use Illuminate\Support\Facades\DB;
 
-class HostExportTest extends SearchTestCase
+final class HostExportTest extends SearchTestCase
 {
     /**
      * @param  array<string, mixed>  $params

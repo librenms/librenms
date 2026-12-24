@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Sensor;
 
 use App\Data\Graphing\GraphParameters;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class GenericGraphTest extends TestCase
+final class GenericGraphTest extends TestCase
 {
     use RefreshDatabase;
 

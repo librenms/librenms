@@ -39,7 +39,7 @@ class AlertTemplate extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertTemplateMap, $this>
+     * @return HasMany<AlertTemplateMap, $this>
      */
     public function map(): HasMany
     {
@@ -47,7 +47,7 @@ class AlertTemplate extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\AlertRule, \App\Models\AlertTemplateMap, $this>
+     * @return HasManyThrough<AlertRule, AlertTemplateMap, $this>
      */
     public function alert_rules(): HasManyThrough
     {
