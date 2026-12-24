@@ -1,5 +1,3 @@
-<?php
-
 /**
  * Apc.php
  *
@@ -27,6 +25,8 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use App\Models\EntPhysical;
+use Illuminate\Support\Collection;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
 use SnmpQuery;
@@ -62,17 +62,65 @@ class Apc extends OS implements OSDiscovery
             }
             $device->version = $version;
         }
+    }
 
-        $battery = SnmpQuery::get([
+    public function discoverEntityPhysical(): Collection
+    {
+        $inventory = parent::discoverEntityPhysical();
+
+        $ups = SnmpQuery::get([
+            'PowerNet-MIB::upsBasicIdentModel.0',
+            'PowerNet-MIB::upsAdvIdentSkuNumber.0',
+            'PowerNet-MIB::upsAdvIdentSerialNumber.0',
             'PowerNet-MIB::upsAdvBatteryInternalSKU.0',
             'PowerNet-MIB::upsAdvBatteryExternalSKU.0',
         ])->values();
 
-        $internal = $battery['PowerNet-MIB::upsAdvBatteryInternalSKU.0'] ?? '';
-        $external = $battery['PowerNet-MIB::upsAdvBatteryExternalSKU.0'] ?? '';
+        $internal = trim($ups['PowerNet-MIB::upsAdvBatteryInternalSKU.0'] ?? '');
+        $external = trim($ups['PowerNet-MIB::upsAdvBatteryExternalSKU.0'] ?? '');
 
-        if ($internal !== '') {
-            $device->features = 'Battery: ' . $internal . ($external !== '' ? ' / Ext: ' . $external : '');
+        // only UPSes report battery cartridge SKUs
+        if ($internal === '' && $external === '') {
+            return $inventory;
         }
+
+        $index = (int) $inventory->max('entPhysicalIndex');
+        $chassis = $inventory->firstWhere('entPhysicalClass', 'chassis')->entPhysicalIndex ?? null;
+
+        if ($chassis === null) {
+            $chassis = ++$index;
+            $inventory->push(new EntPhysical([
+                'entPhysicalIndex' => $chassis,
+                'entPhysicalContainedIn' => 0,
+                'entPhysicalClass' => 'chassis',
+                'entPhysicalName' => 'UPS',
+                'entPhysicalDescr' => trim($ups['PowerNet-MIB::upsBasicIdentModel.0'] ?? '') ?: 'UPS',
+                'entPhysicalModelName' => trim($ups['PowerNet-MIB::upsAdvIdentSkuNumber.0'] ?? '') ?: null,
+                'entPhysicalSerialNum' => trim($ups['PowerNet-MIB::upsAdvIdentSerialNumber.0'] ?? '') ?: null,
+                'entPhysicalMfgName' => 'APC',
+                'entPhysicalParentRelPos' => -1,
+                'entPhysicalIsFRU' => 'false',
+            ]));
+        }
+
+        foreach (['Internal' => $internal, 'External' => $external] as $position => $sku) {
+            if ($sku === '') {
+                continue;
+            }
+
+            $inventory->push(new EntPhysical([
+                'entPhysicalIndex' => ++$index,
+                'entPhysicalContainedIn' => $chassis,
+                'entPhysicalClass' => 'battery',
+                'entPhysicalName' => "$position Battery",
+                'entPhysicalDescr' => "$position replacement battery cartridge",
+                'entPhysicalModelName' => $sku,
+                'entPhysicalMfgName' => 'APC',
+                'entPhysicalParentRelPos' => -1,
+                'entPhysicalIsFRU' => 'true',
+            ]));
+        }
+
+        return $inventory;
     }
 }
