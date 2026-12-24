@@ -32,6 +32,7 @@ use App\Models\Transceiver;
 use Brick\Math\BigInteger;
 use DateTime;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
@@ -40,135 +41,6 @@ use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDiscovery
 {
-    /**
-     * CLI slot names by eqptSlotId for position based slot numbering, per shelf type (eqptHolderActualType).
-     * The MIB has no object for them. Tested on ISAM 7330/56/60/62
-     */
-    private const array POSITION_BASED_SLOTS = [
-        'NFXS-B' => [
-            4352 => 'ntio-1:',
-            4353 => 'nt-a:',
-            4354 => 'nt-b:',
-            4355 => 'lt:1/1/4:',
-            4356 => 'lt:1/1/5:',
-            4357 => 'lt:1/1/6:',
-            4358 => 'lt:1/1/7:',
-            4359 => 'lt:1/1/8:',
-            4360 => 'lt:1/1/9:',
-            4361 => 'lt:1/1/10:',
-            4362 => 'lt:1/1/11:',
-            4417 => 'vlt:1/1/63:',
-            4418 => 'vlt:1/1/64:',
-            12545 => 'ctrl:3/1:',
-            12547 => 'lt:3/1/1:',
-            12548 => 'lt:3/1/2:',
-            16641 => 'ctrl:4/1:',
-            16643 => 'lt:4/1/1:',
-            16644 => 'lt:4/1/2:',
-            20737 => 'ctrl:5/1:',
-            20739 => 'lt:5/1/1:',
-            20740 => 'lt:5/1/2:',
-            24833 => 'ctrl:6/1:',
-            24835 => 'lt:6/1/1:',
-            24836 => 'lt:6/1/2:',
-            28929 => 'ctrl:7/1:',
-            28931 => 'lt:7/1/1:',
-            28932 => 'lt:7/1/2:',
-        ],
-        'NFXR-A' => [
-            4353 => 'nt:',
-            4355 => 'lt:1/1/1:',
-            4356 => 'lt:1/1/2:',
-            12545 => 'ctrl:3/1:',
-            12547 => 'lt:3/1/1:',
-            12548 => 'lt:3/1/2:',
-            16641 => 'ctrl:4/1:',
-            16643 => 'lt:4/1/1:',
-            16644 => 'lt:4/1/2:',
-            20737 => 'ctrl:5/1:',
-            20739 => 'lt:5/1/1:',
-            20740 => 'lt:5/1/2:',
-            24833 => 'ctrl:6/1:',
-            24835 => 'lt:6/1/1:',
-            24836 => 'lt:6/1/2:',
-            28929 => 'ctrl:7/1:',
-            28931 => 'lt:7/1/1:',
-            28932 => 'lt:7/1/2:',
-        ],
-        'NFXS-F' => [
-            4352 => 'acu:1/1:',
-            4353 => 'nt-a:',
-            4354 => 'nt-b:',
-            4355 => 'lt:1/1/5:',
-            4356 => 'lt:1/1/6:',
-            4357 => 'lt:1/1/7:',
-            4358 => 'lt:1/1/8:',
-            4359 => 'lt:1/1/9:',
-            4360 => 'lt:1/1/10:',
-            4361 => 'lt:1/1/11:',
-            4362 => 'lt:1/1/12:',
-            4417 => 'vlt:1/1/63:',
-            4418 => 'vlt:1/1/64:',
-            4481 => 'eqptSlotId:4481', // unknown card type not listed by "show equipment slot"
-            12545 => 'ctrl:3/1:',
-            12547 => 'lt:3/1/1:',
-            12548 => 'lt:3/1/2:',
-            16641 => 'ctrl:4/1:',
-            16643 => 'lt:4/1/1:',
-            16644 => 'lt:4/1/2:',
-            20737 => 'ctrl:5/1:',
-            20739 => 'lt:5/1/1:',
-            20740 => 'lt:5/1/2:',
-            24833 => 'ctrl:6/1:',
-            24835 => 'lt:6/1/1:',
-            24836 => 'lt:6/1/2:',
-            28929 => 'ctrl:7/1:',
-            28931 => 'lt:7/1/1:',
-            28932 => 'lt:7/1/2:',
-        ],
-        'CFXR-A' => [
-            4353 => 'nt:',
-            4355 => 'lt:1/1/1:',
-        ],
-    ];
-
-    // number based slot numbering, the MIB has no object for the names
-    private const array NUMBER_BASED_SLOTS = [
-        4352 => 'acu:1/1/',
-        4353 => 'nt-a:',
-        4354 => 'nt-b:',
-        4355 => 'lt:1/1/1/',
-        4356 => 'lt:1/1/2/',
-        4357 => 'lt:1/1/3/',
-        4358 => 'lt:1/1/4/',
-        4359 => 'lt:1/1/5/',
-        4360 => 'lt:1/1/6/',
-        4361 => 'lt:1/1/7/',
-        4362 => 'lt:1/1/8/',
-        4481 => '4481',
-    ];
-
-    private const array PRODUCT_NAMES = [
-        'NFXS-B' => 'Shelf: ISAM 7330',
-        'NFXR-A' => 'Shelf: ISAM 7356',
-        'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
-        'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
-        'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
-        'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
-        'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
-    ];
-
-    private const array SFP_INVENTORY_COLUMNS = [
-        'sfpInvFiberType',
-        'sfpInvAluPartNumber',
-        'sfpInvTxWavelength',
-        'sfpInvMfgName',
-        'sfpInvMfgOUICode',
-        'sfpInvMfgSerialNumber',
-        'sfpInvMfgDate',
-        'sfpInvSpecificalType',
-    ];
-
     protected function discoverPortData(): array
     {
         $rows = parent::discoverPortData();
@@ -279,6 +151,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
     }
 
     /**
+     * Adds the CLI names of slots and SFP cages and the shelf of the boards for the yaml, by their id.
+     *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
      * @return array<string, array<int|string, mixed>>
      */
@@ -286,157 +160,214 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
     {
         $walked = parent::walkSensorYaml($yaml);
 
-        return $this->sensorLookups(array_keys(($walked['SFP-MIB::sfpDiagRxPower'] ?? []) + ($walked['SFP-MIB::sfpDiagTxPower'] ?? []))) + $walked;
-    }
-
-    /**
-     * Slot names, board groups and SFP cage names the sensor yaml looks up
-     *
-     * @param  array<int|string>  $sfpIndexes  slot.cage of the SFPs with diagnostics
-     * @return array{
-     *     nokiaIsamSlot: array<int, int|string>,
-     *     nokiaIsamBoardGroup: array<int, string>,
-     *     nokiaIsamCageIndex?: array<int, int|string>,
-     *     nokiaIsamCage?: array<int, int|string>,
-     *     nokiaIsamCageEntity?: array<int, string>,
-     * }
-     */
-    private function sensorLookups(array $sfpIndexes): array
-    {
-        $slots = $this->slotNames();
-        $product = self::PRODUCT_NAMES[$this->holderType()] ?? 'Shelf:';
-        $lookups = ['nokiaIsamSlot' => [], 'nokiaIsamBoardGroup' => []];
-
+        $slotNames = $this->slotNames();
+        $shelf = $this->shelfName();
         $boards = SnmpQuery::walk([
             'ASAM-EQUIP-MIB::eqptBoardContainerId',
             'ASAM-EQUIP-MIB::eqptBoardIfSlotId',
         ])->throwIfConnectionError()->table(1);
-        foreach ($boards as $slotId => $board) {
-            $lookups['nokiaIsamSlot'][$slotId] = $slots[$slotId] ?? $slotId;
+        foreach ($boards as $slot => $board) {
+            $walked['nokiaIsamSlot'][$slot] = $slotNames[$slot] ?? $slot;
+            $walked['nokiaIsamBoardGroup'][$slot] = '';
             if (isset($board['ASAM-EQUIP-MIB::eqptBoardContainerId'])) {
                 $rack = $board['ASAM-EQUIP-MIB::eqptBoardContainerId'] >> 4; // holder id: rack << 4 | shelf
-                $lookups['nokiaIsamBoardGroup'][$slotId] = $rack > 1 ? "Remote Shelf: $rack" : $product;
-            } else {
-                $lookups['nokiaIsamBoardGroup'][$slotId] = '';
+                $walked['nokiaIsamBoardGroup'][$slot] = $rack > 1 ? "Remote Shelf: $rack" : $shelf;
             }
         }
 
-        // the description has the CLI name, entPhysicalIndex is slot * 10000 + cage (yaml has no arithmetic)
         $positionBased = $this->isPositionBased();
-        foreach ($sfpIndexes as $index) {
-            $cage = (int) (explode('.', (string) $index)[1] ?? 0);
-            $lookups['nokiaIsamCageIndex'][$cage] = $cage > 0x100 && $cage <= 0x1FF ? 'xfp:' . ($cage & 0xFF) : $cage;
-            $lookups['nokiaIsamCage'][$cage] = $positionBased ? self::cageName($cage) : $lookups['nokiaIsamCageIndex'][$cage];
-            $lookups['nokiaIsamCageEntity'][$cage] = sprintf('%04d', $cage);
+        foreach (($walked['SFP-MIB::sfpDiagRxPower'] ?? []) + ($walked['SFP-MIB::sfpDiagTxPower'] ?? []) as $index => $row) {
+            $cage = (int) Str::after((string) $index, '.');
+            $name = $this->cageName($cage);
+            // the sensor index of an SFP has the plain cage number
+            $walked['nokiaIsamCageIndex'][$cage] = str_starts_with($name, 'xfp:') ? $name : $cage;
+            $walked['nokiaIsamCage'][$cage] = $positionBased ? $name : $walked['nokiaIsamCageIndex'][$cage];
         }
 
-        return $lookups;
+        return $walked;
     }
 
     /**
-     * SFP inventory, linked to the NT ports by their ifName (the ihub names them like the CLI, e.g. nt-a:xfp:1)
-     *
      * @return Collection<int, Transceiver>
      */
     public function discoverTransceivers(): Collection
     {
-        $inventory = SnmpQuery::enumStrings()->walk('SFP-MIB::sfpInvAvailable')->throwIfConnectionError()->table(2);
-        $oids = [];
-        foreach ($inventory as $slot => $cages) {
-            foreach ($cages as $cage => $row) {
-                if ($row['SFP-MIB::sfpInvAvailable'] !== 'cageEmpty') {
-                    array_push($oids, ...array_map(fn (string $column): string => "SFP-MIB::$column.$slot.$cage", self::SFP_INVENTORY_COLUMNS));
-                }
-            }
+        $inventory = array_filter(
+            SnmpQuery::enumStrings()->walk('SFP-MIB::sfpInvAvailable')->throwIfConnectionError()->valuesByIndex(),
+            fn (array $row): bool => $row['SFP-MIB::sfpInvAvailable'] !== 'cageEmpty',
+        );
+        if ($inventory === []) {
+            return new Collection;
         }
+
         // walking these columns times out on the ISAM, getting them works
-        if ($oids) {
-            SnmpQuery::enumStrings()->get($oids)->throwIfConnectionError()->table(2, $inventory);
+        $oids = [];
+        foreach (array_keys($inventory) as $index) {
+            array_push($oids,
+                "SFP-MIB::sfpInvFiberType.$index",
+                "SFP-MIB::sfpInvAluPartNumber.$index",
+                "SFP-MIB::sfpInvTxWavelength.$index",
+                "SFP-MIB::sfpInvMfgName.$index",
+                "SFP-MIB::sfpInvMfgOUICode.$index",
+                "SFP-MIB::sfpInvMfgSerialNumber.$index",
+                "SFP-MIB::sfpInvMfgDate.$index",
+                "SFP-MIB::sfpInvSpecificalType.$index",
+            );
         }
+        SnmpQuery::enumStrings()->get($oids)->throwIfConnectionError()->valuesByIndex($inventory);
 
-        $slots = $this->slotNames();
-        $transceivers = new Collection;
-        foreach ($inventory as $slot => $cages) {
-            foreach ($cages as $cage => $row) {
-                $available = $row['SFP-MIB::sfpInvAvailable'];
-                if ($available === 'cageEmpty') {
-                    continue;
-                }
+        $slotNames = $this->slotNames();
 
-                $date = DateTime::createFromFormat('!d/m/Y', self::inventoryValue($row, 'sfpInvMfgDate') ?? '');
-                $type = self::inventoryValue($row, 'sfpInvSpecificalType');
-                $ifName = isset($slots[$slot]) ? $slots[$slot] . self::cageName((int) $cage) : null;
+        return collect($inventory)->map(function (array $row, string $index) use ($slotNames): Transceiver {
+            [$slot, $cage] = explode('.', $index);
+            $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
+            $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
+            // the ihub names the NT ports like the CLI, e.g. nt-a:xfp:1
+            $ifName = isset($slotNames[$slot]) ? $slotNames[$slot] . $this->cageName((int) $cage) : null;
 
-                $transceivers->push(new Transceiver([
-                    'port_id' => (int) ($ifName ? PortCache::getIdFromIfName($ifName, $this->getDevice()) : 0),
-                    'index' => "$slot.$cage",
-                    'entity_physical_index' => $slot * 10000 + $cage, // entPhysicalIndex of the dbm sensors
-                    'type' => $type === 'sfpUnknown' ? null : $type,
-                    'vendor' => self::inventoryValue($row, 'sfpInvMfgName'),
-                    'oui' => self::inventoryValue($row, 'sfpInvMfgOUICode'),
-                    'model' => self::inventoryValue($row, 'sfpInvAluPartNumber'),
-                    'serial' => self::inventoryValue($row, 'sfpInvMfgSerialNumber'),
-                    'date' => $date ? $date->format('Y-m-d') : null,
-                    'ddm' => match ($available) {
-                        'noError' => true,
-                        'cageDoesNotSupportA2', 'sfpDoesNotSupportA2' => false,
-                        default => null,
-                    },
-                    'cable' => match (self::inventoryValue($row, 'sfpInvFiberType')) {
-                        'singleMode' => 'SM',
-                        'multiMode' => 'MM',
-                        default => null,
-                    },
-                    'wavelength' => ((int) self::inventoryValue($row, 'sfpInvTxWavelength')) ?: null,
-                ]));
-            }
-        }
-
-        return $transceivers;
+            return new Transceiver([
+                'port_id' => (int) PortCache::getIdFromIfName($ifName, $this->getDevice()),
+                'index' => $index,
+                'entity_physical_index' => (int) "$slot$cage", // entPhysicalIndex of the dbm sensors
+                'type' => $row['SFP-MIB::sfpInvSpecificalType'] ?? null,
+                'vendor' => $row['SFP-MIB::sfpInvMfgName'] ?? null,
+                'oui' => $row['SFP-MIB::sfpInvMfgOUICode'] ?? null,
+                'model' => $row['SFP-MIB::sfpInvAluPartNumber'] ?? null,
+                'serial' => $row['SFP-MIB::sfpInvMfgSerialNumber'] ?? null,
+                'date' => $date ? $date->format('Y-m-d') : null,
+                'ddm' => match ($row['SFP-MIB::sfpInvAvailable']) {
+                    'noError' => true,
+                    'cageDoesNotSupportA2', 'sfpDoesNotSupportA2' => false,
+                    default => null,
+                },
+                'cable' => match ($row['SFP-MIB::sfpInvFiberType'] ?? null) {
+                    'singleMode' => 'SM',
+                    'multiMode' => 'MM',
+                    default => null,
+                },
+                'wavelength' => ((int) ($row['SFP-MIB::sfpInvTxWavelength'] ?? 0)) ?: null, // "1490 nm"
+            ]);
+        })->values();
     }
 
     /**
-     * @param  array<string, mixed>  $row
-     */
-    private static function inventoryValue(array $row, string $column): ?string
-    {
-        $value = $row["SFP-MIB::$column"] ?? null;
-
-        return in_array($value, [null, '', 'not-available', 'not-applicable'], true) ? null : (string) $value;
-    }
-
-    /**
-     * CLI slot names by eqptSlotId, e.g. 4353 => 'nt-a:'
+     * CLI slot names by eqptSlotId, the MIB has no object for them. Tested on ISAM 7330/56/60/62
      *
      * @return array<int, string>
      */
     private function slotNames(): array
     {
         if (! $this->isPositionBased()) {
-            return self::NUMBER_BASED_SLOTS;
+            return [
+                4352 => 'acu:1/1/',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355 => 'lt:1/1/1/',
+                4356 => 'lt:1/1/2/',
+                4357 => 'lt:1/1/3/',
+                4358 => 'lt:1/1/4/',
+                4359 => 'lt:1/1/5/',
+                4360 => 'lt:1/1/6/',
+                4361 => 'lt:1/1/7/',
+                4362 => 'lt:1/1/8/',
+            ];
         }
 
-        return self::POSITION_BASED_SLOTS[$this->holderType()] ?? [];
+        $remoteShelves = [
+            12545 => 'ctrl:3/1:',
+            12547 => 'lt:3/1/1:',
+            12548 => 'lt:3/1/2:',
+            16641 => 'ctrl:4/1:',
+            16643 => 'lt:4/1/1:',
+            16644 => 'lt:4/1/2:',
+            20737 => 'ctrl:5/1:',
+            20739 => 'lt:5/1/1:',
+            20740 => 'lt:5/1/2:',
+            24833 => 'ctrl:6/1:',
+            24835 => 'lt:6/1/1:',
+            24836 => 'lt:6/1/2:',
+            28929 => 'ctrl:7/1:',
+            28931 => 'lt:7/1/1:',
+            28932 => 'lt:7/1/2:',
+        ];
+
+        return match ($this->shelfType()) {
+            'NFXS-B' => [
+                4352 => 'ntio-1:',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355 => 'lt:1/1/4:',
+                4356 => 'lt:1/1/5:',
+                4357 => 'lt:1/1/6:',
+                4358 => 'lt:1/1/7:',
+                4359 => 'lt:1/1/8:',
+                4360 => 'lt:1/1/9:',
+                4361 => 'lt:1/1/10:',
+                4362 => 'lt:1/1/11:',
+                4417 => 'vlt:1/1/63:',
+                4418 => 'vlt:1/1/64:',
+            ] + $remoteShelves,
+            'NFXR-A' => [
+                4353 => 'nt:',
+                4355 => 'lt:1/1/1:',
+                4356 => 'lt:1/1/2:',
+            ] + $remoteShelves,
+            'NFXS-F' => [
+                4352 => 'acu:1/1:',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355 => 'lt:1/1/5:',
+                4356 => 'lt:1/1/6:',
+                4357 => 'lt:1/1/7:',
+                4358 => 'lt:1/1/8:',
+                4359 => 'lt:1/1/9:',
+                4360 => 'lt:1/1/10:',
+                4361 => 'lt:1/1/11:',
+                4362 => 'lt:1/1/12:',
+                4417 => 'vlt:1/1/63:',
+                4418 => 'vlt:1/1/64:',
+                4481 => 'eqptSlotId:4481', // unknown card type not listed by "show equipment slot"
+            ] + $remoteShelves,
+            'CFXR-A' => [
+                4353 => 'nt:',
+                4355 => 'lt:1/1/1:',
+            ],
+            default => [],
+        };
     }
 
-    private function holderType(): string
+    private function shelfName(): string
     {
-        return (string) SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
+        return match ($this->shelfType()) {
+            'NFXS-B' => 'Shelf: ISAM 7330',
+            'NFXR-A' => 'Shelf: ISAM 7356',
+            'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
+            'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
+            'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
+            'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
+            'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
+            default => 'Shelf:',
+        };
+    }
+
+    private function shelfType(): string
+    {
+        return SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
     }
 
     private function isPositionBased(): bool
     {
-        return (int) SnmpQuery::cache()->get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->throwIfConnectionError()->value() === 2;
+        return SnmpQuery::cache()->get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->throwIfConnectionError()->value() === '2';
     }
 
     /**
      * CLI name of an SFP cage, SFP-MIB numbers them as cage type << 8 | faceplate number
      */
-    private static function cageName(int $cage): string
+    private function cageName(int $cage): string
     {
         $number = $cage & 0xFF;
 
-        return match ($number ? $cage >> 8 : -1) {
+        return match ($cage >> 8) {
             0 => "sfp:$number",
             1 => "xfp:$number",
             2 => "qsfp:$number",

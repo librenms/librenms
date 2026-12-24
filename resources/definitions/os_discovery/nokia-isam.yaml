@@ -49,7 +49,7 @@ modules:
                     index: '{{ nokiaIsamSlot:0 }}{{ nokiaIsamCageIndex:1 }}-rx'
                     descr: '{{ nokiaIsamSlot:0 }}{{ nokiaIsamCage:1 }} Rx Power'
                     group: transceiver
-                    entPhysicalIndex: '{{ $subindex0 }}{{ nokiaIsamCageEntity:1 }}'
+                    entPhysicalIndex: '{{ $subindex0 }}{{ $subindex1 }}'
                     low_limit: -22
                     low_warn_limit: -20
                     warn_limit: -5
@@ -65,7 +65,7 @@ modules:
                     index: '{{ nokiaIsamSlot:0 }}{{ nokiaIsamCageIndex:1 }}-tx'
                     descr: '{{ nokiaIsamSlot:0 }}{{ nokiaIsamCage:1 }} Tx Power'
                     group: transceiver
-                    entPhysicalIndex: '{{ $subindex0 }}{{ nokiaIsamCageEntity:1 }}'
+                    entPhysicalIndex: '{{ $subindex0 }}{{ $subindex1 }}'
                     low_limit: -9
                     low_warn_limit: -8
                     warn_limit: -4
