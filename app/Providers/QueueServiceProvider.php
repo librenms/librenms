@@ -54,7 +54,7 @@ class QueueServiceProvider extends ServiceProvider
 
     /**
      * Workers run for days, without this they only see changed settings after a restart.
-     * The datastores are created from the settings, releasing them also writes the points they still hold.
+     * The datastores are created from the settings, they are only released when a setting changed.
      */
     private function reloadSettings(): void
     {
@@ -64,9 +64,10 @@ class QueueServiceProvider extends ServiceProvider
         }
         $this->reloadSettingsAt = $now + self::SETTINGS_SECONDS;
 
-        LibrenmsConfig::reload();
-        DatastoreServiceProvider::reset($this->app);
-        $this->app->forgetInstance(RrdBackendInterface::class);
+        if (LibrenmsConfig::refresh()) {
+            DatastoreServiceProvider::reset($this->app);
+            $this->app->forgetInstance(RrdBackendInterface::class);
+        }
     }
 
     /**
