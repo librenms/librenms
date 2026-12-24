@@ -54,8 +54,6 @@ class ApcTrapUtil
     }
 
     /**
-     * Get the APC Trap String
-     *
      * @param  Trap  $trap
      */
     public static function getApcTrapString($trap): string

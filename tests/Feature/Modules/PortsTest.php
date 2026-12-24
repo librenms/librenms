@@ -260,7 +260,7 @@ final class PortsTest extends InMemoryDbTestCase
 
         $inventory = $os->discoverPorts();
         // Hex ifHCInOctets was decoded before column detection, so 32-bit ifInOctets is not recorded for polling.
-        $this->assertSame('ifHCInOctets', $device->getAttrib('ports_if_mib_ihub_columns'));
+        $this->assertSame('ifDescr,ifHCInOctets', $device->getAttrib('ports_if_mib_ihub_columns'));
         $this->assertSame('2', $device->getAttrib('ports_if_mib_ihub_interfaces'));
         $this->assertSame('0', $device->getAttrib('ports_if_mib_shub_interfaces'));
         // Polling stops at the ihub, also on a device discovered before the shub was checked.
@@ -461,6 +461,49 @@ final class PortsTest extends InMemoryDbTestCase
             'other hardware' => [['ifHCInOctets'], ['example 200'], ['ifHCInOctets']],
             'broken hardware and a column exclusion' => [['ifAlias'], ['example 100'], ['ifAlias', 'ifHighSpeed', 'ifHCInOctets']],
         ];
+    }
+
+    public function testPollingAirosOmitsNamesTheDeviceDoesNotReport(): void
+    {
+        $device = Device::factory()->create(['os' => 'airos']);
+        DeviceCache::setPrimary($device->device_id);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod([
+            'method_type' => PollingMethodType::Snmp, 'enabled' => true, 'settings' => ['version' => 'v1'],
+        ])]));
+        $os = Mockery::mock(OS::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $timeout = "Error in packet\nReason: (noSuchName) There is no such variable name in this MIB.\nTimeout: No Response from udp:127.0.0.1:161";
+        $this->fakeDevice([
+            'IF-MIB::ifTable' => ['IF-MIB::ifDescr.1' => 'lo', 'IF-MIB::ifOperStatus.1' => 'up', 'IF-MIB::ifInOctets.1' => '8771'],
+            'IF-MIB::ifXTable' => [],
+        ], ['IF-MIB::ifName' => $timeout, 'IF-MIB::ifAlias' => $timeout, 'IF-MIB::ifHighSpeed' => $timeout]);
+
+        $samples = $os->pollPorts($os->discoverPorts());
+
+        $this->assertSame('8771', $samples[1]->counters['ifInOctets']);
+    }
+
+    public function testSelectedPollingSetForTheDeviceOrOsNeverWalks(): void
+    {
+        $device = Device::factory()->create(['os' => 'exa']);
+        DeviceCache::setPrimary($device->device_id);
+        foreach (range(1, 20) as $index) {
+            $device->ports()->create(['ifIndex' => $index, 'ifName' => "Ethport 1/g$index"]);
+        }
+        $os = Mockery::mock(OS::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->shouldNotReceive('walk');
+        $backend->allows('get')->andReturnUsing(fn (string $target, array $oids): SnmpResponse => new SnmpResponse(array_fill_keys(
+            array_filter($oids, fn (string $oid): bool => str_starts_with($oid, 'IF-MIB::ifInOctets.')), '42',
+        )));
+
+        LibrenmsConfig::set('os.exa.ports.selected_polling', true);
+        $this->assertSame('42', $os->pollPorts($device->ports->keyBy('ifIndex'))[20]->counters['ifInOctets']);
+
+        LibrenmsConfig::set('os.exa.ports.selected_polling', false);
+        $device->setAttrib('selected_ports', 'true');
+        $this->assertSame('42', $os->pollPorts($device->ports->keyBy('ifIndex'))[20]->counters['ifInOctets']);
     }
 
     public function testFailedMetadataWalkDoesNotBlockDiscovery(): void
