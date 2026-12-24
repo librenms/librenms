@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 use LibreNMS\Util\IP;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class SubnetLookupTest extends SearchTestCase
+final class SubnetLookupTest extends SearchTestCase
 {
     private function subnetOf(string $ip): HostSubnet
     {

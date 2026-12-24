@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use LibreNMS\Enum\SensorType;
 
 // Adapated from Bluecoat sgos discovery

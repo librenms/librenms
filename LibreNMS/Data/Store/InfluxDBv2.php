@@ -133,7 +133,7 @@ class InfluxDBv2 extends BaseDatastore
         $tmp_fields = [];
         $tmp_tags = [];
         foreach ($this->seriesTags($tags, $meta) as $k => $v) {
-            if (empty($v)) {
+            if ($v === null || $v === '') {
                 $v = '_blank_';
             }
             $tmp_tags[$k] = $v;
@@ -148,7 +148,7 @@ class InfluxDBv2 extends BaseDatastore
             }
         }
 
-        if (empty($tmp_fields)) {
+        if ($tmp_fields === []) {
             Log::warning('All fields empty, skipping update', ['orig_fields' => $fields]);
 
             return;

@@ -19,7 +19,7 @@ use Mockery;
 /**
  * Percentiles of GraphOptions and rolling averages of SeriesStyle drawn by RrdSeriesDefinition
  */
-class RrdSeriesStatsTest extends TestCase
+final class RrdSeriesStatsTest extends TestCase
 {
     private const int EIGHT_DAYS = 691200;
 
@@ -29,7 +29,7 @@ class RrdSeriesStatsTest extends TestCase
     {
         parent::setUp();
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
-        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
+        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturnUsing(fn ($key, $default = null) => $default);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         // the fourth color of the palette is 000003, so the tests show which color each line takes
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()

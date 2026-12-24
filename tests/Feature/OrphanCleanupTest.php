@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Tests\TestCase;
 
-class OrphanCleanupTest extends TestCase
+final class OrphanCleanupTest extends TestCase
 {
     use RefreshDatabase;
 

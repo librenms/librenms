@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // merged over the framework config, connections here replace the framework ones entirely
 
 return [

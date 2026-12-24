@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use LibreNMS\Cache\DeviceMaintenanceCache;
 use LibreNMS\Enum\DeviceStatus;
@@ -98,6 +99,7 @@ class Device extends BaseModel
         'groups.id',
         'serviceTemplates.id',
         'secrets.secret_id',
+        'cves.cve_id',
         'search',
         'state',
     ];
@@ -123,7 +125,7 @@ class Device extends BaseModel
 
     // ---- Helper Functions ----
 
-    public static function findByHostname(string $hostname): ?Device
+    public static function findByHostname(string $hostname): ?self
     {
         return static::where('hostname', $hostname)->first();
     }
@@ -144,7 +146,7 @@ class Device extends BaseModel
     /**
      * Find the device with this address, preferring a device that owns it over one that has it on a port.
      */
-    public static function findByIp(?string $ip): ?Device
+    public static function findByIp(?string $ip): ?self
     {
         if ($ip === null) {
             return null;
@@ -436,7 +438,7 @@ class Device extends BaseModel
 
     public function getAttrib($name, $default = null): mixed
     {
-        return $this->attribs->pluck('attrib_value', 'attrib_type')->get($name, $default);
+        return $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name)->attrib_value ?? $default;
     }
 
     public function setAttrib($name, $value): bool
@@ -482,8 +484,8 @@ class Device extends BaseModel
         $deviceSetting = $this->getAttrib('selected_ports');
 
         return new ModuleStatus(
-            (bool) LibrenmsConfig::get('polling.selected_ports', false),
-            LibrenmsConfig::has("os.$this->os.polling.selected_ports") ? (bool) LibrenmsConfig::get("os.$this->os.polling.selected_ports") : null,
+            (bool) LibrenmsConfig::get('ports.selected_polling', false),
+            LibrenmsConfig::has("os.$this->os.ports.selected_polling") ? (bool) LibrenmsConfig::get("os.$this->os.ports.selected_polling") : null,
             $deviceSetting === null ? null : $deviceSetting === 'true',
         );
     }
@@ -571,6 +573,42 @@ class Device extends BaseModel
             'down' => $q->where('status', 0)->where('disabled', 0),
             default => $q,
         });
+    }
+
+    /**
+     * Filter devices by related CVE id. The cves table and the device_cve pivot
+     * both carry a cve_id column, so the generic relation filter's unqualified
+     * column is ambiguous; qualify it to the cves table here.
+     *
+     * @param  Builder<Device>  $query
+     * @param  array<string, mixed>  $config
+     */
+    public function filterCvesCveId(Builder $query, mixed $value, array $config): void
+    {
+        if (Gate::denies('vulnerability.view')) {
+            return;
+        }
+
+        $not = $config['not'] ?? false;
+
+        // "is empty" / "is not empty" constrain the relationship's existence, not a
+        // column: a device with no CVEs, or with any CVE, respectively.
+        if ($config['null'] ?? false) {
+            $not ? $query->whereHas('cves') : $query->whereDoesntHave('cves');
+
+            return;
+        }
+
+        // Apply the comparison inside the relationship with a positive operator,
+        // then negate (when required) at the relationship level so "not equals"
+        // means "has no such CVE", not "has some other CVE".
+        $callback = function (Builder $q) use ($value, $config): void {
+            $positive = $config;
+            $positive['not'] = false;
+            $this->applyQueryLogic($q, 'cves.cve_id', $value, $positive);
+        };
+
+        $not ? $query->whereDoesntHave('cves', $callback) : $query->whereHas('cves', $callback);
     }
 
     public function filterSearch(Builder $query, mixed $value, array $config): void
