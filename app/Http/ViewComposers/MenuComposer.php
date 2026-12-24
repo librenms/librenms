@@ -81,7 +81,7 @@ class MenuComposer
         // end global Settings
 
         //TODO: should be handled via CSS Themes
-        $vars['navbar'] = in_array($site_style, ['mono']) ? 'navbar-inverse' : '';
+        $vars['navbar'] = $site_style == 'mono' ? 'navbar-inverse' : '';
 
         $vars['project_name'] = LibrenmsConfig::get('project_name', 'LibreNMS');
 
@@ -107,6 +107,7 @@ class MenuComposer
             Location::hasAccess($user)->where('location', '!=', '')->orderBy('location')->get(['location', 'id']) :
             new Collection();
         $vars['show_vmwinfo'] = $user->can('viewAny', Vminfo::class) && Vminfo::hasAccess($user)->exists();
+        $vars['show_vulnerabilities'] = LibrenmsConfig::get('nvd.enabled') && $user->can('vulnerability.view');
         $vars['show_device_extra_divider'] = $vars['show_vmwinfo']
             || $user->can('viewAny', DeviceGroup::class)
             || $user->can('device.update');

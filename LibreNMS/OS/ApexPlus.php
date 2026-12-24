@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApexPlus.php
  * Trango Systems Apex Plus Wireless Sensors for LibreNMS

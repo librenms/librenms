@@ -167,6 +167,9 @@ return new class extends Migration
         //
     }
 
+    /**
+     * @param  string[]  $fields
+     */
     private function renameIndex(string $table, string $old, string $new, array $fields, bool $unique = false): void
     {
         // skip pre-existing new index

@@ -12,12 +12,13 @@
  * the source code distribution for details.
  */
 
+use App\Actions\Device\UpdateLegacySnmpFields;
 use App\Casts\CompressedJson;
 use App\Data\Graphing\GraphParameters;
 use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\GraphFactory;
-use App\Http\Resources\Api\V0\DeviceResource as DeviceResource;
+use App\Http\Resources\Api\V0\DeviceResource;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
@@ -59,14 +60,17 @@ use App\Models\UserPref;
 use App\Models\Vlan;
 use App\Models\Vrf;
 use App\Models\WirelessSensor;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
@@ -167,8 +171,8 @@ function api_get_graph(Request $request, array $additional = []): JsonResponse|I
         }
 
         return response($image->data, 200, ['Content-Type' => $image->mediaType()]);
-    } catch (GraphException $e) {
-        return api_error($e->httpStatus(), $e->getMessage());
+    } catch (GraphException $graphException) {
+        return api_error($graphException->httpStatus(), $graphException->getMessage());
     }
 }
 
@@ -513,7 +517,7 @@ function maintenance_device(Request $request): JsonResponse
         return api_error(400, 'Duration not provided');
     }
 
-    empty($data['notes']) ? $notes = '' : $notes = $data['notes'];
+    $notes = empty($data['notes']) ? '' : $data['notes'];
     $title = $data['title'] ?? $device->display;
     $behavior = MaintenanceBehavior::tryFrom((int) ($data['behavior'] ?? -1))
         ?? MaintenanceBehavior::fromConfig();
@@ -1073,7 +1077,7 @@ function list_available_wireless_graphs(Request $request)
 
         if (isset($type)) {
             if (isset($sensor_id)) {
-                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ?', [$sensor_id]);
+                $graphs = dbFetchRows('SELECT * FROM `wireless_sensors` WHERE `sensor_id` = ? AND `device_id` = ?', [$sensor_id, $device_id]);
             } else {
                 foreach (dbFetchRows('SELECT `sensor_id`, `sensor_descr` FROM `wireless_sensors` WHERE `device_id` = ? AND `sensor_class` = ? AND `sensor_deleted` = 0', [$device_id, $type]) as $graph) {
                     $graphs[] = [
@@ -1439,7 +1443,8 @@ function list_alert_rules(Request $request): JsonResponse
     $id = $request->route('id');
 
     $rules = App\Http\Resources\AlertRule::collection(
-        App\Models\AlertRule::when($id, fn ($query) => $query->where('id', $id))
+        App\Models\AlertRule::query()->hasAccess($request->user())
+        ->when($id, fn ($query) => $query->where('id', $id))
         ->with([
             'devices:device_id',
             'groups:id',
@@ -1492,9 +1497,9 @@ function add_edit_alert_template(Request $request)
         Blade::render($vars['template'], $test_data);
         Blade::render($vars['title'], $test_data);
         Blade::render($vars['title_rec'], $test_data);
-    } catch (Exception $e) {
+    } catch (Exception $exception) {
         $message = 'Template failed to be parsed, please check the syntax. ';
-        $message .= $e->getMessage();
+        $message .= $exception->getMessage();
 
         return api_error(400, $message);
     }
@@ -1751,7 +1756,7 @@ function add_edit_rule(Request $request): JsonResponse
     $tmp_devices = (array) ($data['devices'] ?? []);
     $groups = (array) ($data['groups'] ?? []);
     $locations = (array) ($data['locations'] ?? []);
-    if (empty($tmp_devices) && ! isset($rule_id)) {
+    if ($tmp_devices === [] && ! isset($rule_id)) {
         return api_error(400, 'Missing the devices or global device (-1)');
     }
 
@@ -2240,10 +2245,10 @@ function list_bills(Request $request): JsonResponse
     $param = [];
     $sql = '';
 
-    if (! empty($bill_custid)) {
+    if ($bill_custid !== null && $bill_custid !== '') {
         $sql .= '`bill_custid` = ?';
         $param[] = $bill_custid;
-    } elseif (! empty($bill_ref)) {
+    } elseif ($bill_ref !== null && $bill_ref !== '') {
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {
@@ -2635,56 +2640,49 @@ function update_device(Request $request): JsonResponse
     }
 
     $data = json_decode($request->getContent(), true);
-    $bad_fields = ['device_id', 'hostname'];
     if (empty($data['field'])) {
         return api_error(400, 'Device field to patch has not been supplied');
     }
 
-    if (is_string($data['field']) && in_array($data['field'], $bad_fields, true)) {
+    // a single field, or an array of fields with an array of data
+    if (is_array($data['field'])) {
+        $values = $data['data'] ?? null;
+        if (! is_array($values) || count($data['field']) !== count($values)) {
+            return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count((array) $values) . ')');
+        }
+
+        $update = array_combine($data['field'], $values);
+        $updatedMessage = 'Device fields have been updated';
+        $failedMessage = 'Device fields failed to be updated';
+    } else {
+        $update = [$data['field'] => $data['data'] ?? null];
+        $updatedMessage = "Device {$data['field']} field has been updated";
+        $failedMessage = "Device {$data['field']} field failed to be updated";
+    }
+
+    if (array_intersect(array_keys($update), ['device_id', 'hostname'])) {
         return api_error(500, 'Device field is not allowed to be updated');
     }
 
-    if (is_array($data['field']) && is_array($data['data'])) {
-        foreach ($data['field'] as $tmp_field) {
-            if (in_array($tmp_field, $bad_fields, true)) {
-                return api_error(500, 'Device field is not allowed to be updated');
-            }
-        }
-        if (count($data['field']) === count($data['data'])) {
-            $update = [];
-            for ($x = 0; $x < count($data['field']); $x++) {
-                $field = $data['field'][$x];
-                $field_data = $data['data'][$x];
-
-                if ($field === 'location') {
-                    $field = 'location_id';
-                    $field_data = Location::firstOrCreate(['location' => $field_data])->id;
-                }
-
-                $update[$field] = $field_data;
-            }
-            if ($device->fill($update)->save()) {
-                return api_success_noresult(200, 'Device fields have been updated');
-            }
-
-            return api_error(500, 'Device fields failed to be updated');
-        }
-
-        return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count($data['data']) . ')');
+    if (array_key_exists('location', $update)) {
+        $update['location_id'] = Location::firstOrCreate(['location' => $update['location']])->id;
+        unset($update['location']);
     }
 
-    $field = $data['field'];
-    $field_data = $data['data'] ?? null;
-    if ($field === 'location') {
-        $field = 'location_id';
-        $field_data = Location::firstOrCreate(['location' => $field_data])->id;
+    try {
+        // legacy SNMP fields are saved to the SNMP polling method and secret
+        $saved = DB::transaction(function () use ($request, $device, $update): bool {
+            app(UpdateLegacySnmpFields::class)->execute($device, $update, $request->user());
+
+            return $device->fill(Arr::except($update, UpdateLegacySnmpFields::FIELDS))->save();
+        });
+    } catch (ValidationException $e) {
+        return api_error(422, $e->validator->messages());
+    } catch (AuthorizationException) {
+        return api_error(403, 'Insufficient permissions to update SNMP credentials');
     }
 
-    if ($device->fill([$field => $field_data])->save()) {
-        return api_success_noresult(200, 'Device ' . $data['field'] . ' field has been updated');
-    }
-
-    return api_error(500, 'Device ' . $data['field'] . ' field failed to be updated');
+    return $saved ? api_success_noresult(200, $updatedMessage) : api_error(500, $failedMessage);
 }
 
 function rename_device(Request $request): JsonResponse
@@ -3427,7 +3425,7 @@ function list_sensors(): JsonResponse
     return api_success($sensors, 'sensors');
 }
 
-function list_ip_addresses(Request $request)
+function list_ip_addresses(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 
@@ -3459,9 +3457,11 @@ function list_ip_addresses(Request $request)
 
         return api_success(array_merge($ipv4_addresses, $ipv6_addresses), 'ip_addresses', null, 200, $ip_addresses_count);
     }
+
+    return null;
 }
 
-function list_ip_networks(Request $request)
+function list_ip_networks(Request $request): ?JsonResponse
 {
     $address_family = $request->route('address_family');
 
@@ -3491,6 +3491,8 @@ function list_ip_networks(Request $request)
 
         return api_success(array_merge($ipv4_networks, $ipv6_networks), 'ip_networks', null, 200, $ip_networks_count);
     }
+
+    return null;
 }
 
 function list_arp(Request $request): JsonResponse
@@ -3674,8 +3676,8 @@ function add_service_for_host(Request $request): JsonResponse
     $service_ip = $data['ip'];
     $service_desc = $data['desc'] ?: '';
     $service_param = $data['param'] ?: '';
-    $service_ignore = $data['ignore'] ? true : false; // Default false
-    $service_disable = $data['disable'] ? true : false; // Default false
+    $service_ignore = (bool) $data['ignore']; // Default false
+    $service_disable = (bool) $data['disable']; // Default false
     $service_name = $data['name'] ?? '';
     $service_id = LibreNMS\Services::addService($device_id, $service_type, $service_desc, $service_ip, $service_param, (int) $service_ignore, (int) $service_disable, 0, $service_name);
     if ($service_id != false) {

@@ -69,9 +69,9 @@ class VlanDevicesController extends TableController
             'device' => Url::deviceLink($model),
             'ports_count' => $model->ports_count,
             // left joined fields
-            'domain' => $model['vlan_domain'],
-            'name' => $model['vlan_name'],
-            'type' => $model['vlan_type'],
+            'domain' => e($model['vlan_domain']),
+            'name' => e($model['vlan_name']),
+            'type' => e($model['vlan_type']),
             'state' => $model['vlan_state'],
         ];
     }

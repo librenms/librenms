@@ -391,6 +391,7 @@ class CiHelper
      * @param  string  $name  name for status output
      * @param  bool  $silence  silence the status ouput (still shows error output)
      * @param  array  $env  environment to set
+     * @param  string[]  $command
      */
     private function execute(string $name, array $command, bool $silence = false, $env = null): int
     {
@@ -415,7 +416,7 @@ class CiHelper
         $space = strrpos($name, ' ');
         $type = substr($name, $space ? $space + 1 : 0);
         $quiet = ($this->flags['ci'] && isset($this->ciDefaults['quiet'][$type])) ? $this->ciDefaults['quiet'][$type] : $this->flags['quiet'];
-        $streamOutput = ! ($silence || $quiet);
+        $streamOutput = ! $silence && ! $quiet;
 
         $proc->setTimeout(7200)->setIdleTimeout(3600);
         if ($streamOutput) {

@@ -72,8 +72,8 @@ OLD-CISCO-INTERFACES-MIB::locIfReason.$port->ifIndex \"down\"\n",
         );
 
         $port = $port->fresh(); // refresh from database
-        $this->assertEquals(IfOperStatus::Down, $port->ifAdminStatus);
-        $this->assertEquals(IfOperStatus::Down, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Down, $port->ifAdminStatus);
+        $this->assertSame(IfOperStatus::Down, $port->ifOperStatus);
     }
 
     public function testLinkUp(): void
@@ -108,7 +108,7 @@ OLD-CISCO-INTERFACES-MIB::locIfReason.$port->ifIndex \"up\"\n",
         );
 
         $port = $port->fresh(); // refresh from database
-        $this->assertEquals(IfOperStatus::Up, $port->ifAdminStatus);
-        $this->assertEquals(IfOperStatus::Up, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifAdminStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifOperStatus);
     }
 }

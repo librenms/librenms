@@ -300,8 +300,6 @@ class Number
      * Supply a minimum of two of the four values and the others will be filled.
      *
      * @throws InsufficientDataException
-     *
-     * @return array<int, float>
      */
     public static function fillMissingRatio(mixed $total = null, mixed $used = null, mixed $available = null, mixed $used_percent = null, int $precision = 2, int|float $multiplier = 1): array
     {

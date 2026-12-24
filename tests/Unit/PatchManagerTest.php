@@ -218,8 +218,8 @@ final class PatchManagerTest extends TestCase
         try {
             $this->manager->apply($this->manager->fetch(1));
             $this->fail('Expected exception');
-        } catch (PatchException $exception) {
-            $this->assertStringContainsString('file.txt', $exception->getMessage());
+        } catch (PatchException $patchException) {
+            $this->assertStringContainsString('file.txt', $patchException->getMessage());
         }
 
         $this->assertFileDoesNotExist("$this->local/new.txt");

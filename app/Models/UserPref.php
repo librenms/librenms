@@ -54,7 +54,7 @@ class UserPref extends BaseModel
 
     public static function setPref(User $user, $pref, $value)
     {
-        $result = UserPref::updateOrCreate(['user_id' => $user->user_id, 'pref' => $pref], ['value' => $value]);
+        $result = self::updateOrCreate(['user_id' => $user->user_id, 'pref' => $pref], ['value' => $value]);
         $user->unsetRelation('preferences');
 
         return $result;

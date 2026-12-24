@@ -68,6 +68,7 @@ return [
             'mac_oui' => ['name' => 'Mac OUI Lookup Integration'],
             'peeringdb' => ['name' => 'PeeringDB Integration'],
             'nfsen' => ['name' => 'NfSen Integration'],
+            'nvd' => ['name' => 'NVD CVE Matching Integration'],
             'unix-agent' => ['name' => 'Unix-Agent Integration'],
             'smokeping' => ['name' => 'SmokePing Integration'],
             'snmptrapd' => ['name' => 'SNMP Traps Integration'],
@@ -181,23 +182,23 @@ return [
             ],
             'admins' => [
                 'description' => 'Issue alerts to admins (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Role" set to Admin instead.',
             ],
             'default_copy' => [
                 'description' => 'Copy all email alerts to default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_if_none' => [
                 'description' => 'cannot set in webui? (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_mail' => [
                 'description' => 'Default contact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'default_only' => [
                 'description' => 'Send alerts to default contact only (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. When enabled, the other contact settings are ignored. Use a Mail alert transport with Contact Type "Specified Email" instead.',
             ],
             'disable' => [
                 'description' => 'Disable alerting',
@@ -209,11 +210,11 @@ return [
             ],
             'fixed-contacts' => [
                 'description' => 'Disable contact changes for active alerts',
-                'help' => 'If enabled, changes to sysContact or user emails do not apply while an alert is active',
+                'help' => 'If enabled, changes to sysContact or user emails do not apply while an alert is active. Does not affect Mail alert transports, they always use the current contacts.',
             ],
             'globals' => [
                 'description' => 'Issue alerts to read only users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Also includes admins. Use Mail alert transports with Contact Type "Role" set to Global Read and Admin instead.',
             ],
             'scheduled_maintenance_default_behavior' => [
                 'description' => 'Default behavior for scheduled maintenance',
@@ -226,12 +227,12 @@ return [
             ],
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Device sysContact" instead.',
             ],
             'transports' => [
                 'mail' => [
-                    'description' => 'Enable email alerting',
-                    'help' => 'Mail alerting transport',
+                    'description' => 'Enable email alerting (deprecated)',
+                    'help' => 'Does not affect Mail alert transports. Sends an extra email to the deprecated contacts in General Alert Settings. Use Mail alert transports and choose the recipients with Contact Type instead.',
                 ],
             ],
             'tolerance_window' => [
@@ -240,7 +241,7 @@ return [
             ],
             'users' => [
                 'description' => 'Issue alerts to normal users (deprecated)',
-                'help' => 'Deprecated, use the mail alert transport instead.',
+                'help' => 'Does not affect Mail alert transports. Sends to users with access to the device, port or bill. Use a Mail alert transport with Contact Type "Owner(s)" instead.',
             ],
         ],
         'alert_log_purge' => [
@@ -925,7 +926,7 @@ return [
         ],
         'email_attach_graphs' => [
             'description' => 'Attach graph images',
-            'help' => 'Generates a graph when an alert occurs and embeds it in the email.',
+            'help' => 'Generates a graph when an alert occurs and embeds it in the email. The Include Graphs option of a Mail alert transport overrides this.',
         ],
         'email_backend' => [
             'description' => 'How to deliver mail',
@@ -1127,6 +1128,10 @@ return [
                 'description' => 'Zoom port graphs to port speed',
                 'help' => 'Zoom port graphs so that the maximum is always the port speed. When disabled, port graphs zoom to traffic.',
             ],
+            'split_axis' => [
+                'description' => 'Split opposing series across zero',
+                'help' => 'Draw opposing series (such as In/Out or Read/Write) above and below the zero axis instead of overlaying them above zero',
+            ],
         ],
         'graylog' => [
             'base_uri' => [
@@ -1262,6 +1267,15 @@ return [
             'port' => [
                 'description' => 'Port',
                 'help' => 'The port to use to connect to the InfluxDB server',
+            ],
+            'precision' => [
+                'description' => 'Timestamp precision',
+                'help' => 'Match the UDP listener precision or let InfluxDB timestamp each batch.',
+                'options' => [
+                    's' => 'Seconds',
+                    'n' => 'Nanoseconds',
+                    'server' => 'Server receipt time (legacy)',
+                ],
             ],
             'timeout' => [
                 'description' => 'Timeout',
@@ -1412,19 +1426,19 @@ return [
                 'ca' => [
                     'location' => [
                         'description' => 'SSL Certificate Authority Location',
-                        'help' => 'File or directory path to CA certificate(s) for verifying the broker\'s key.',
+                        'help' => "File or directory path to CA certificate(s) for verifying the broker's key.",
                     ],
                 ],
                 'certificate' => [
                     'location' => [
                         'description' => 'SSL Certificate Location',
-                        'help' => 'Path to client\'s public key (PEM) used for authentication.',
+                        'help' => "Path to client's public key (PEM) used for authentication.",
                     ],
                 ],
                 'key' => [
                     'location' => [
                         'description' => 'SSL Certificate Key Location',
-                        'help' => 'Path to client\'s private key (PEM) used for authentication.',
+                        'help' => "Path to client's private key (PEM) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Certificate Key Password',
@@ -1434,11 +1448,11 @@ return [
                 'keystore' => [
                     'location' => [
                         'description' => 'SSL Keystore Certificate Location',
-                        'help' => 'Path to client\'s keystore (PKCS#12) used for authentication.',
+                        'help' => "Path to client's keystore (PKCS#12) used for authentication.",
                     ],
                     'password' => [
                         'description' => 'SSL Keystore Key Password',
-                        'help' => 'Client\'s keystore (PKCS#12) password.',
+                        'help' => "Client's keystore (PKCS#12) password.",
                     ],
                 ],
             ],
@@ -1550,6 +1564,10 @@ return [
                 'description' => 'MTU test packet size',
                 'help' => 'Size of packets for MTU test in bytes (blank to disable MTU tests)',
             ],
+            'fragmentation' => [
+                'description' => 'MTU test fragmentation',
+                'help' => 'How the MTU test handles packets that need fragmentation. See the Configuration documentation.',
+            ],
         ],
         'mydomain' => [
             'description' => 'Primary Domain',
@@ -1619,6 +1637,20 @@ return [
         'no_proxy' => [
             'description' => 'Proxy Exceptions',
             'help' => 'Set this as a fallback if the no_proxy environment variable is not available. Comma separated list of IPs, hosts, or domains to ignore.',
+        ],
+        'nvd' => [
+            'enabled' => [
+                'description' => 'Enable CVE matching',
+                'help' => 'Scan devices daily for known vulnerabilities in the NIST National Vulnerability Database (NVD) and show the results. Only devices with a supported OS and a discovered version are matched.',
+            ],
+            'api_key' => [
+                'description' => 'NVD API key',
+                'help' => 'Optional but strongly recommended. Scans are much slower without a key. Request a free key at https://nvd.nist.gov/developers/request-an-api-key',
+            ],
+            'base_url' => [
+                'description' => 'NVD API base URL',
+                'help' => 'Only change this if you access the NVD API through a proxy or mirror.',
+            ],
         ],
         'opentsdb' => [
             'enable' => [
@@ -1716,34 +1748,6 @@ return [
                     'description' => 'Enable user access via dynamic Device Groups',
                 ],
             ],
-        ],
-        'bad_if' => [
-            'description' => 'Bad Interface ifDescr',
-            'help' => 'Network interface IF-MIB:!:ifDescr to ignore',
-        ],
-        'bad_if_regexp' => [
-            'description' => 'Bad Interface ifDescr Regex',
-            'help' => 'Network interface IF-MIB:!:ifDescr to ignore, as regular expressions',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => 'Bad Interface ifAlias Regex',
-            'help' => 'Network interface IF-MIB:!:ifAlias to ignore, as regular expressions',
-        ],
-        'good_if' => [
-            'description' => 'Good Interface ifDescr',
-            'help' => 'Network interface IF-MIB:!:ifDescr to never ignore, even when a bad interface setting matches it',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => 'Bad Interface ifName Regex',
-            'help' => 'Network interface IF-MIB:!:ifName to ignore, as regular expressions',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => 'Bad Interface ifOperStatus Status',
-            'help' => 'Network interface IF-MIB:!:ifOperStatus to ignore',
-        ],
-        'bad_iftype' => [
-            'description' => 'Bad Interface ifType',
-            'help' => 'Network interface IF-MIB:!:ifType to ignore',
         ],
         'ping' => [
             'description' => 'Path to ping',
@@ -1864,6 +1868,9 @@ return [
             'availability' => [
                 'description' => 'Availability',
             ],
+            'mtu' => [
+                'description' => 'MTU',
+            ],
             'entity-physical' => [
                 'description' => 'Entity Physical',
             ],
@@ -1924,10 +1931,89 @@ return [
                 'description' => 'Transceivers',
             ],
         ],
-        'polling' => [
-            'selected_ports' => [
+        'ports' => [
+            'default_group' => [
+                'description' => 'Default Port Group',
+                'help' => 'Newly discovered ports are assigned to this port group.',
+            ],
+            'description_parser' => [
+                'description' => 'Port Description Parser',
+                'help' => 'File in includes/ that parses port descriptions.',
+            ],
+            'exclude' => [
+                'empty_ifDescr' => [
+                    'description' => 'Exclude Empty ifDescr',
+                    'help' => 'Skip ports with an empty IF-MIB:!:ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.',
+                ],
+                'ifDescr' => [
+                    'description' => 'Exclude by ifDescr',
+                    'help' => 'Skip ports whose IF-MIB:!:ifDescr matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Exclude by ifName',
+                    'help' => 'Skip ports whose IF-MIB:!:ifName matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Exclude by ifAlias',
+                    'help' => 'Skip ports whose IF-MIB:!:ifAlias matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Exclude by ifType',
+                    'help' => 'Skip ports whose IF-MIB:!:ifType matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Exclude by ifOperStatus',
+                    'help' => 'Skip ports whose IF-MIB:!:ifOperStatus matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'unmappable' => [
+                    'description' => 'Exclude Unmappable Ports',
+                    'help' => 'Skip new ports without a value for the port association mode.',
+                ],
+            ],
+            'include' => [
+                'ifDescr' => [
+                    'description' => 'Include by ifDescr',
+                    'help' => 'Keep ports whose IF-MIB:!:ifDescr matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Include by ifName',
+                    'help' => 'Keep ports whose IF-MIB:!:ifName matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Include by ifAlias',
+                    'help' => 'Keep ports whose IF-MIB:!:ifAlias matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Include by ifType',
+                    'help' => 'Keep ports whose IF-MIB:!:ifType matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Include by ifOperStatus',
+                    'help' => 'Keep ports whose IF-MIB:!:ifOperStatus matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+            ],
+            'label' => [
+                'rewrite' => [
+                    'description' => 'Rewrite ifDescr',
+                    'help' => 'Rewrite ifDescr to remove the interface type and number. For example, GigabitEthernet0/1 becomes GigabitEthernet.',
+                ],
+                'rewrite_regexp' => [
+                    'description' => 'Rewrite ifDescr Regex',
+                    'help' => 'Replace the parts of ifDescr that match these regular expressions with the given text. The match ignores case.',
+                ],
+            ],
+            'rrd_tune' => [
+                'description' => 'Tune all rrd port files to use max values',
+                'help' => "Set the maximum of each port's RRD files to the port speed, which removes impossible spikes from graphs.",
+            ],
+            'selected_polling' => [
                 'description' => 'Selected Port Polling',
                 'help' => 'Poll only the ports that are up and enabled',
+            ],
+            'version' => [
+                'description' => 'Ports module version',
+                'help' => 'Choose the implementation used for port discovery and polling.',
+                'options' => ['1' => 'Original (default)', '2' => 'Version 2 (experimental)'],
             ],
         ],
         'ports_fdb_purge' => [
@@ -1997,10 +2083,6 @@ return [
         'routes_max_number' => [
             'description' => 'Max number of routes allowed for discovery',
             'help' => 'No routes are discovered if the routing table is larger than this number',
-        ],
-        'default_port_group' => [
-            'description' => 'Default Port Group',
-            'help' => 'Newly discovered ports are assigned to this port group.',
         ],
         'nets' => [
             'description' => 'Autodiscovery Networks',
@@ -2084,14 +2166,6 @@ return [
                 'help' => 'Maximum number of times the same exception type is logged per minute. Without this limit, an error in common code can flood the log. Set to 0 to disable the limit.',
             ],
         ],
-        'rewrite_if' => [
-            'description' => 'Rewrite ifDescr',
-            'help' => 'Rewrite ifDescr to remove the interface type and number. For example, GigabitEthernet0/1 becomes GigabitEthernet.',
-        ],
-        'rewrite_if_regexp' => [
-            'description' => 'Rewrite ifDescr Regex',
-            'help' => 'Replace the parts of ifDescr that match these regular expressions with the given text. The match ignores case.',
-        ],
         'route_purge' => [
             'description' => 'Route entries older than',
             'help' => 'Cleanup done by daily.sh',
@@ -2124,10 +2198,6 @@ return [
         'rrdcached' => [
             'description' => 'Enable rrdcached (socket)',
             'help' => 'Set the location of the rrdcached socket to enable rrdcached. This can be a unix or network socket (unix:/run/rrdcached.sock or localhost:42217).',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune all rrd port files to use max values',
-            'help' => 'Auto tune maximum value for rrd port files',
         ],
         'rrdtool_version' => [
             'description' => 'Sets the version of rrdtool on your server',
@@ -2582,10 +2652,6 @@ return [
                     'description' => 'Global search route peers',
                     'help' => 'Find matching routing peers in the global search results',
                 ],
-            ],
-            'graph_stacked' => [
-                'description' => 'Use stacked graphs',
-                'help' => 'Display stacked graphs instead of inverted graphs',
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

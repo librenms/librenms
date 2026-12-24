@@ -443,7 +443,7 @@ class RancidProvider implements ConfigBackupProvider
     {
         $configured = rtrim($configured, '/');
 
-        for ($dir = $configured; $dir !== '' && $dir !== '/' && $dir !== '.'; $dir = dirname($dir)) {
+        for ($dir = $configured; ! in_array($dir, ['', '/', '.'], true); $dir = dirname($dir)) {
             if (is_file("$dir/HEAD") && is_dir("$dir/objects") && is_dir("$dir/refs")) {
                 $prefix = ltrim(substr($configured, strlen($dir)), '/');
 
@@ -533,7 +533,8 @@ class RancidProvider implements ConfigBackupProvider
         foreach (explode("\n", $diff) as $line) {
             if (str_starts_with($line, '@@')) {
                 if ($skipComments) {
-                    $origLine = $revLine = 1;
+                    $origLine = 1;
+                    $revLine = 1;
                 } elseif (preg_match('/@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/', $line, $m)) {
                     $origLine = (int) $m[1];
                     $revLine = (int) $m[2];

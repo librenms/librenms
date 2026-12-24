@@ -223,9 +223,9 @@ class Rrd extends BaseDatastore
             $this->backend()->tune($rrd, $limits);
 
             return true;
-        } catch (RrdException $e) {
-            if (! $e instanceof RrdNotFoundException) {
-                Log::debug('RRD tune failed: ' . $e->getMessage());
+        } catch (RrdException $rrdException) {
+            if (! $rrdException instanceof RrdNotFoundException) {
+                Log::debug('RRD tune failed: ' . $rrdException->getMessage());
             }
 
             return false;
@@ -377,7 +377,7 @@ class Rrd extends BaseDatastore
                 $filename = basename((string) $rrd, '.rrd');
                 $entry = explode($separator, $filename, 4 + $offset)[3 + $offset];
                 if ($entry) {
-                    array_push($entries, $entry);
+                    $entries[] = $entry;
                 }
             }
         }

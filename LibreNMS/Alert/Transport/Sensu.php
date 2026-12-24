@@ -151,6 +151,9 @@ class Sensu extends Transport
         return self::$status[$severity] ?? self::UNKNOWN;
     }
 
+    /**
+     * @param  array<string, mixed>  $obj
+     */
     private function getEntityName(array $obj): string
     {
         $key = $this->config['sensu-source-key'] ?: 'display';

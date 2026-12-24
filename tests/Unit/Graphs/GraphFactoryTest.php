@@ -7,12 +7,15 @@ namespace LibreNMS\Tests\Unit\Graphs;
 use App\Data\Graphing\GraphParameters;
 use App\Graphs\Bill\HistoricbitsGraph;
 use App\Graphs\Device\NetstatIpGraph;
+use App\Graphs\Device\SlaJitterRttGraph;
+use App\Graphs\Device\SlaLossGraph;
+use App\Graphs\Device\SlaSpreadGraph;
 use App\Graphs\GraphFactory;
 use App\Graphs\Legacy\LegacyGraph;
 use LibreNMS\Exceptions\InvalidGraph;
 use LibreNMS\Tests\TestCase;
 
-class GraphFactoryTest extends TestCase
+final class GraphFactoryTest extends TestCase
 {
     public function test_it_resolves_graph_classes(): void
     {
@@ -20,11 +23,14 @@ class GraphFactoryTest extends TestCase
 
         $this->assertInstanceOf(NetstatIpGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_netstat_ip'])));
         $this->assertInstanceOf(HistoricbitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'bill_historicbits'])));
+        $this->assertInstanceOf(SlaLossGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_loss'])));
+        $this->assertInstanceOf(SlaSpreadGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_spread'])));
+        $this->assertInstanceOf(SlaJitterRttGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_sla_jitter_rtt'])));
     }
 
     public function test_it_falls_back_to_legacy_graphs(): void
     {
-        $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_poller_perf'])));
+        $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_ucd_load'])));
     }
 
     public function test_it_rejects_unknown_graphs(): void
@@ -78,7 +84,7 @@ class GraphFactoryTest extends TestCase
         $device = $factory->subtypes('device');
         $this->assertContains('processor', $device);
         $this->assertContains('netstat_ip', $device);
-        $this->assertContains('poller_perf', $device);
+        $this->assertContains('ucd_load', $device);
         $this->assertNotContains('auth', $device);
 
         $bill = $factory->subtypes('bill');

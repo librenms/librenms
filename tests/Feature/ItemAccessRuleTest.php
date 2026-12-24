@@ -178,7 +178,7 @@ final class ItemAccessRuleTest extends DBTestCase
                 if (in_array("$prefix.viewAll", $permissions, true) || $role === 'global-read') {
                     return true;
                 }
-                if (! in_array("$prefix.view", $permissions, true) && ! ($role === 'user' && $userRoleViews)) {
+                if (! in_array("$prefix.view", $permissions, true) && ($role !== 'user' || ! $userRoleViews)) {
                     return false;
                 }
 

@@ -3,7 +3,9 @@ text: 'Mcafee Web Gateway'
 type: firewall
 icon: mcafeewebgateway
 mib_dir: mcafee
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: Traffic }
     - { graph: device_processor, text: 'CPU Usage' }

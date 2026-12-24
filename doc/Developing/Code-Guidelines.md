@@ -9,7 +9,7 @@ pull request merged in fewer rounds. Device support has its own rules in
 Open an issue or ask on [Discord](https://discord.gg/librenms) before you
 write code for:
 
-- a new feature or module
+- a new feature, module or [polling method](Polling-Methods.md)
 - a new config setting
 - a new API endpoint
 - changes to permissions or authentication
@@ -66,6 +66,8 @@ A test must fail when the behaviour it covers breaks. Do not add tests that:
 - only exercise PHP, Laravel or a library, not LibreNMS code
 - check that a class, method, constant or setting exists, or that removed code
   stays removed
+- cover cases that do not happen in practice; they record what the code does,
+  not what it should do
 
 ## AI tools
 

@@ -1,9 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Packetlight.php
- *
- * Packetlight
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,7 +49,7 @@ class Packetlight extends OS
     /**
      * Convert Watts 10e-7 to Dbm
      */
-    public static function convertWattToDbm($value)
+    public static function convertWattToDbm($value): float
     {
         return 10 * log10($value / 10000000) + 30;
     }
