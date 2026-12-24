@@ -6579,6 +6579,17 @@
             "section": "ports",
             "order": 0
         },
+        "ports.version": {
+            "default": 1,
+            "group": "discovery",
+            "section": "ports",
+            "order": 0,
+            "type": "select",
+            "options": {
+                "1": "1",
+                "2": "2"
+            }
+        },
         "ports_fdb_purge": {
             "default": 10,
             "units": "days",
