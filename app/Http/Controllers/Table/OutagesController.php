@@ -30,13 +30,18 @@ use App\Models\DeviceOutage;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use LibreNMS\Util\Time;
 use LibreNMS\Util\Url;
 
+/**
+ * @extends TableController<DeviceOutage>
+ */
 class OutagesController extends TableController
 {
-    protected $model = DeviceOutage::class;
+    protected ?string $model = DeviceOutage::class;
+    protected bool $countTotal = false;
 
     public function rules(): array
     {
@@ -48,14 +53,14 @@ class OutagesController extends TableController
         ];
     }
 
-    protected function filterFields($request): array
+    protected function filterFields(Request $request): array
     {
         return [
             'device_id' => 'device',
         ];
     }
 
-    protected function sortFields($request): array
+    protected function sortFields(Request $request): array
     {
         return ['going_down', 'up_again', 'device_id'];
     }
@@ -65,6 +70,8 @@ class OutagesController extends TableController
      */
     public function baseQuery(Request $request): Builder
     {
+        $this->authorize('viewAny', DeviceOutage::class);
+
         $from_ts = Time::parseInput($request->from);
         $to_ts = Time::parseInput($request->to);
 
@@ -107,19 +114,20 @@ class OutagesController extends TableController
     }
 
     /**
-     * @param  DeviceOutage  $outage
+     * @param  DeviceOutage  $model
+     * @return array<string, scalar>
      */
-    public function formatItem($outage): array
+    public function formatItem(Model $model): array
     {
-        $start = $this->formatDatetime($outage->going_down);
-        $end = $outage->up_again ? $this->formatDatetime($outage->up_again) : '-';
+        $start = $this->formatDatetime($model->going_down);
+        $end = $model->up_again ? $this->formatDatetime($model->up_again) : '-';
 
         return [
-            'status' => $this->statusLabel($outage),
+            'status' => $this->statusLabel($model),
             'going_down' => $start,
             'up_again' => $end,
-            'device_id' => Url::modernDeviceLink($outage->device),
-            'duration' => $this->asDuration($outage)->forHumans(['parts' => 2]),
+            'device_id' => Url::modernDeviceLink($model->device),
+            'duration' => $this->asDuration($model)->forHumans(['parts' => 2]),
         ];
     }
 
@@ -149,15 +157,11 @@ class OutagesController extends TableController
             $label = 'label-success';
         }
 
-        $output = "<span class='alert-status " . $label . "'></span>";
-
-        return $output;
+        return "<span class='alert-status " . $label . "'></span>";
     }
 
     /**
      * Get headers for CSV export
-     *
-     * @return array
      */
     protected function getExportHeaders(): array
     {
@@ -173,12 +177,14 @@ class OutagesController extends TableController
      * Format a row for CSV export
      *
      * @param  DeviceOutage  $outage
-     * @return array
+     * @return array<scalar>
      */
-    protected function formatExportRow($outage): array
+    protected function formatExportRow(Model $outage): array
     {
+        $device = $outage->device;
+
         return [
-            $outage->device ? $outage->device->displayName() : '',
+            $outage->device ? $device->display : '',
             Carbon::createFromTimestamp($outage->going_down)->toIso8601ZuluString(),
             $outage->up_again ? Carbon::createFromTimestamp($outage->up_again)->toIso8601ZuluString() : '-',
             $this->asDuration($outage)->format('%H:%I:%S'),

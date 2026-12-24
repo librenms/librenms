@@ -6,14 +6,16 @@ use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Observers\ModuleModelObserver;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class EntityPhysical implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -24,19 +26,11 @@ class EntityPhysical implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
-    {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
+        return [PollingMethodType::Snmp];
     }
 
     /**

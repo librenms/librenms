@@ -29,7 +29,6 @@ use LibreNMS\Util\Laravel;
 /**
  * @param  array  $data
  * @param  string  $table
- * @return null|int
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent#inserting-and-updating-models
  * @see https://laravel.com/docs/eloquent#inserting-and-updating-models
@@ -48,8 +47,8 @@ function dbInsert($data, $table): ?int
                 return (int) $lastInsertId;
             }
         }
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return null;
@@ -76,8 +75,14 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     foreach ($data as $key => $value) {
         $sql .= '`' . $key . '`=';
         if (is_array($value)) {
-            $sql .= reset($value);
-            unset($data[$key]);
+            $raw = dbRawSqlExpression($value);
+            if ($raw !== null) {
+                $sql .= $raw;
+                unset($data[$key]);
+            } else {
+                $sql .= '?';
+                $data[$key] = null;
+            }
         } else {
             $sql .= '?';
         }
@@ -95,35 +100,13 @@ function dbUpdate($data, $table, $where = null, $parameters = [])
     }
 
     try {
-        $result = Eloquent::DB()->update($sql, (array) $data);
-
-        return $result;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoe));
+        return Eloquent::DB()->update($sql, $data);
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $data, $pdoException));
     }
 
     return false;
 }//end dbUpdate()
-
-/**
- * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent#deleting-models
- * @see https://laravel.com/docs/eloquent#deleting-models
- */
-function dbDelete($table, $where = null, $parameters = [])
-{
-    $sql = 'DELETE FROM `' . $table . '`';
-    if ($where) {
-        $sql .= ' WHERE ' . $where;
-    }
-
-    try {
-        $result = Eloquent::DB()->delete($sql, (array) $parameters);
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
-    }
-
-    return $result;
-}//end dbDelete()
 
 /**
  * Fetches all of the rows (associatively) from the last performed query.
@@ -146,8 +129,8 @@ function dbFetchRows($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $all;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -174,8 +157,8 @@ function dbFetchRow($sql = null, $parameters = []): ?array
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $row === false ? null : $row;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return [];
@@ -201,8 +184,8 @@ function dbFetchCell($sql, $parameters = [])
         Event::dispatch(new QueryExecuted($sql, $parameters, $executionTime, $connection));
 
         return $value === false ? null : $value;
-    } catch (PDOException $pdoe) {
-        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoe));
+    } catch (PDOException $pdoException) {
+        dbHandleException(new QueryException('dbFacile', $sql, $parameters, $pdoException));
     }
 
     return null;
@@ -212,7 +195,7 @@ function dbFetchCell($sql, $parameters = [])
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbHandleException(QueryException $exception)
+function dbHandleException(QueryException $exception): void
 {
     $message = $exception->getMessage();
 
@@ -245,20 +228,28 @@ function dbHandleException(QueryException $exception)
  * These may be question marks, or ":email" type
  *
  * @param  array  $values
- * @return array
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
+ *
+ * @return string[]
  */
-function dbPlaceHolders(&$values)
+function dbPlaceHolders(&$values): array
 {
     $data = [];
     foreach ($values as $key => $value) {
         if (is_array($value)) {
-            // array wrapped values are raw sql
-            $data[] = reset($value);
-            unset($values[$key]);
-        } elseif (is_numeric($key)) {
+            $raw = dbRawSqlExpression($value);
+            if ($raw !== null) {
+                $data[] = $raw;
+                unset($values[$key]);
+                continue;
+            }
+
+            $values[$key] = null; // never splice arbitrary array values into sql
+        }
+
+        if (is_numeric($key)) {
             $data[] = '?';
         } else {
             $data[] = ':' . $key;
@@ -269,52 +260,31 @@ function dbPlaceHolders(&$values)
 }//end dbPlaceHolders()
 
 /**
+ * Array wrapped values (ex: ['NOW()']) are treated as raw sql, but only for a fixed list of safe expressions.
+ * Returns the raw sql expression, or null if the value is not an allowed expression.
+ *
+ * @param  array<mixed>  $value
+ *
+ * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
+ * @see https://laravel.com/docs/eloquent
+ */
+function dbRawSqlExpression(array $value): ?string
+{
+    $expression = reset($value);
+
+    return count($value) === 1 && $expression === 'NOW()' ? $expression : null;
+}
+
+/**
  * Generate a string of placeholders to pass to fill in a list
  * result will look like this: (?, ?, ?, ?)
  *
- * @param  $count
  * @return string placholder list
  *
  * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
  * @see https://laravel.com/docs/eloquent
  */
-function dbGenPlaceholders($count)
+function dbGenPlaceholders($count): string
 {
     return '(' . implode(',', array_fill(0, $count, '?')) . ')';
-}
-
-/**
- * Synchronize a relationship to a list of related ids
- *
- * @param  string  $table
- * @param  string  $target_column  column name for the target
- * @param  int  $target  column target id
- * @param  string  $list_column  related column names
- * @param  array  $list  list of related ids
- * @return array [$inserted, $deleted]
- *
- * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
- * @see https://laravel.com/docs/eloquent
- */
-function dbSyncRelationship($table, $target_column = null, $target = null, $list_column = null, $list = null)
-{
-    $inserted = 0;
-
-    $delete_query = "`$target_column`=? AND `$list_column`";
-    $delete_params = [$target];
-    if (! empty($list)) {
-        $delete_query .= ' NOT IN ' . dbGenPlaceholders(count($list));
-        $delete_params = array_merge($delete_params, $list);
-    }
-    $deleted = (int) dbDelete($table, $delete_query, $delete_params);
-
-    $db_list = DB::table($table)->where($target_column, $target)->pluck($list_column)->all();
-    foreach ($list as $item) {
-        if (! in_array($item, $db_list)) {
-            dbInsert([$target_column => $target, $list_column => $item], $table);
-            $inserted++;
-        }
-    }
-
-    return [$inserted, $deleted];
 }

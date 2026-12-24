@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alerts' => [
         'title' => 'Alerts',
@@ -46,6 +48,9 @@ return [
     'graylog' => [
         'title' => 'Graylog',
     ],
+    'health-sensors' => [
+        'title' => 'Health Sensors',
+    ],
     'notes' => [
         'title' => 'Notes',
     ],
@@ -54,6 +59,10 @@ return [
     ],
     'server-stats' => [
         'title' => 'Server Stats',
+        'cpu_usage' => 'CPU Usage',
+        'hidden_gauges' => 'Hidden gauges',
+        'select_gauges' => 'Select one or more gauges',
+        'hidden_gauges_help' => 'The selected gauges are hidden. Leave empty to show all gauges.',
     ],
     'syslog' => [
         'title' => 'Syslog',

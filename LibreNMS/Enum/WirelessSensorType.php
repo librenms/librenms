@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Enum;
 
 use LibreNMS\Traits\EnumToArray;
@@ -15,6 +17,7 @@ enum WirelessSensorType: string
     case Capacity = 'capacity';
     case Utilization = 'utilization';
     case Rate = 'rate';
+    case Mcs = 'mcs';
     case Ccq = 'ccq';
     case Snr = 'snr';
     case Sinr = 'sinr';
@@ -61,6 +64,7 @@ enum WirelessSensorType: string
             self::Distance => 'space-shuttle',
             self::Cell => 'line-chart',
             self::Channel => 'line-chart',
+            self::Mcs => 'signal',
         };
     }
 }

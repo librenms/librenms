@@ -15,7 +15,8 @@ class ProcessorPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view')
+        return $this->hasGlobalPermission($user, 'view', true)
+            || $this->hasGlobalPermission($user, 'viewAll')
             || $this->hasGlobalPermission($user, 'update');
     }
 
@@ -29,22 +30,25 @@ class ProcessorPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Processor $processor): bool
+    public function view(User $user, ?Processor $processor = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
-        return $this->hasGlobalPermission($user, 'view')
-            && Permissions::canAccessDevice($processor->device_id, $user);
+        return $this->hasGlobalPermission($user, 'view', true)
+            && (! $processor instanceof Processor || Permissions::canAccessDevice($processor->device_id, $user));
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, Processor $processor): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $processor);
     }
 }

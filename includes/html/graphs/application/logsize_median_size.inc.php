@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Bytes';
 $descr = 'Median Size';
 $ds = 'median_size';

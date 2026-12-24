@@ -7,14 +7,14 @@
         <x-panel title="{{ __('Outages') }}">
             <div class="table-responsive">
                 <table id="outages" class="table table-hover table-condensed table-striped"
-                       data-url="{{ route('table.outages') }}">
+                       data-url="{{ route('table.outages') }}" data-export-url="{{ route('table.outages.export') }}">
                     <thead>
                     <tr>
                         <th data-column-id="status" data-sortable="false"></th>
-                        <th data-column-id="going_down" data-order="desc">Start</th>
-                        <th data-column-id="up_again">End</th>
-                        <th data-column-id="device_id">Hostname</th>
-                        <th data-column-id="duration" data-sortable="false">Duration</th>
+                        <th data-column-id="going_down" data-order="desc">{{ __('Start') }}</th>
+                        <th data-column-id="up_again">{{ __('End') }}</th>
+                        <th data-column-id="device_id">{{ __('device.attributes.hostname') }}</th>
+                        <th data-column-id="duration" data-sortable="false">{{ __('Duration') }}</th>
                     </tr>
                     </thead>
                 </table>
@@ -25,7 +25,7 @@
 
 @section('scripts')
 <script>
-    var outages_grid = $("#outages").bootgrid({
+    var outages_grid = bootgridWithExport($("#outages"), {
         ajax: true,
         rowCount: [50, 100, 250, -1],
         templates: {

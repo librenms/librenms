@@ -36,6 +36,9 @@ use LibreNMS\Util\Http;
 
 class Discord extends Transport
 {
+    /**
+     * @var array<string, string>
+     */
     private array $embedFieldTranslations = [
         'name' => 'Rule Name',
     ];
@@ -45,9 +48,6 @@ class Discord extends Transport
     /**
      * Composes a Discord JSON message and delivers it using HTTP POST
      * https://discord.com/developers/docs/resources/message#create-message
-     *
-     * @param  array  $alert_data
-     * @return bool
      */
     public function deliverAlert(array $alert_data): bool
     {
@@ -78,6 +78,9 @@ class Discord extends Transport
         throw new AlertTransportDeliveryException($alert_data, $res->status(), $res->body(), $alert_data['msg'], $this->discord_message);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getTitle(array $alert_data): string
     {
         return '#' . $alert_data['uid'] . ' ' . $alert_data['title'];
@@ -90,6 +93,9 @@ class Discord extends Transport
         return $this->discord_message;
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getColorOfAlertState(array $alert_data): int
     {
         $hexColor = self::getColorForState($alert_data['state']);
@@ -98,11 +104,17 @@ class Discord extends Transport
         return hexdec((string) $sanitized);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getDescription(array $alert_data): string
     {
         return $alert_data['msg'];
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     private function getFooter(array $alert_data): string
     {
         return $alert_data['elapsed'] ? 'alert took ' . $alert_data['elapsed'] : '';
@@ -110,7 +122,7 @@ class Discord extends Transport
 
     private function includeINIFields(): array
     {
-        $ini_fileds = $this->parseUserOptions($this->config['options']);
+        $ini_fileds = $this->parseUserOptions($this->config['options'] ?? '');
 
         if (! empty($ini_fileds)) {
             $this->discord_message = array_merge($this->discord_message, $ini_fileds);
@@ -122,15 +134,13 @@ class Discord extends Transport
     /**
      * Convert an html <img src=""> tag to a json Discord message Embed Image Structure
      * https://discord.com/developers/docs/resources/message#embed-object-embed-image-structure
-     *
-     * @return array
      */
     private function embedGraphs(): array
     {
         $regex = '#<img class="librenms-graph" src="(.*?)"\s*/>#';
         $count = 1;
 
-        $this->discord_message['embeds'][0]['description'] = preg_replace_callback($regex, function ($match) use (&$count) {
+        $this->discord_message['embeds'][0]['description'] = preg_replace_callback($regex, function ($match) use (&$count): string {
             $this->discord_message['embeds'][] = [
                 'image' => [
                     'url' => $match[1],
@@ -157,6 +167,8 @@ class Discord extends Transport
      *     ['name' => 'Hostname', 'value' => 'server1'],
      *     ['name' => 'SysDescr', 'value' => 'Linux server description'],
      * ]
+     *
+     * @param  array<string, mixed>  $alert_data
      */
     public function getEmbedFields(array $alert_data): array
     {

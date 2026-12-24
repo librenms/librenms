@@ -13,8 +13,6 @@ class UpdateUserRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -26,24 +24,23 @@ class UpdateUserRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array
      */
     public function rules(): array
     {
         $user = $this->route('user');
 
-        if ($this->user()->can('update', User::class) && (! $user || ! $user->is($this->user()))) {
+        if ($this->user()->can('update', $user) && (! $user || ! $user->is($this->user()))) {
             return [
                 'realname' => 'nullable|max:64|string',
                 'email' => 'nullable|email|max:64',
+                'phone' => 'nullable|string|max:15',
                 'descr' => 'nullable|max:30|string',
                 'new_password' => ['nullable', 'confirmed', Password::defaults()],
                 'new_password_confirmation' => 'nullable|same:new_password',
                 'dashboard' => 'int',
                 'roles' => [
                     'array',
-                    Rule::when($this->user()->cannot('update', Role::class), 'size:0'),
+                    Rule::when($this->user()->cannot('role.update'), 'size:0'),
                 ],
                 'roles.*' => Rule::in(Role::query()->pluck('name')),
                 'enabled' => 'boolean',
@@ -57,6 +54,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'realname' => 'nullable|max:64|string',
             'email' => 'nullable|email|max:64',
+            'phone' => 'nullable|string|max:15',
             'descr' => 'nullable|max:30|string',
             'old_password' => 'nullable|string',
             'new_password' => ['nullable', 'confirmed', Password::defaults()],
@@ -69,9 +67,8 @@ class UpdateUserRequest extends FormRequest
      * Configure the validator instance.
      *
      * @param  \Illuminate\Validation\Validator  $validator
-     * @return void
      */
-    public function withValidator($validator)
+    public function withValidator($validator): void
     {
         $validator->after(function ($validator): void {
             $user = $this->route('user');
@@ -91,15 +88,13 @@ class UpdateUserRequest extends FormRequest
 
     /**
      * Prepare the data for validation.
-     *
-     * @return void
      */
     protected function prepareForValidation(): void
     {
         $user = $this->route('user');
 
         // Only handle checkboxes for admins updating other users (where the checkboxes exist in the UI)
-        if ($this->user()->can('update', User::class) && (! $user || ! $user->is($this->user()))) {
+        if ($this->user()->can('update', $user) && (! $user || ! $user->is($this->user()))) {
             $this->merge([
                 'enabled' => $this->boolean('enabled'),
                 'can_modify_passwd' => $this->boolean('can_modify_passwd'),

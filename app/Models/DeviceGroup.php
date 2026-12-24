@@ -26,18 +26,22 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Illuminate\Support\Facades\Gate;
 use LibreNMS\Alerting\QueryBuilderFluentParser;
-use Permissions;
 
 class DeviceGroup extends BaseModel
 {
+    use Filterable;
+    use HasFactory;
+
     public $timestamps = false;
     protected $fillable = ['name', 'desc', 'type'];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -59,7 +63,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return array{rules: 'array'}
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -73,7 +77,7 @@ class DeviceGroup extends BaseModel
     /**
      * Update devices included in this group (dynamic only)
      */
-    public function updateDevices()
+    public function updateDevices(): void
     {
         if ($this->type == 'dynamic') {
             $this->devices()->sync(QueryBuilderFluentParser::fromJson($this->rules)->toQuery()
@@ -86,20 +90,33 @@ class DeviceGroup extends BaseModel
      *
      * @return QueryBuilderFluentParser
      */
-    public function getParser()
+    public function getParser(): \LibreNMS\Alerting\QueryBuilderParser
     {
         return QueryBuilderFluentParser::fromJson($this->rules ?: []);
     }
 
+    /**
+     * The v1 API search filter: name or description.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['name', 'desc'], $query, $value, $config);
+    }
+
     // ---- Query Scopes ----
 
-    public function scopeHasAccess($query, User $user)
+    /**
+     * Device groups with a device the user can reach, or without devices, see applyAccessRule().
+     *
+     * @param  Builder<DeviceGroup>  $query
+     * @return Builder<DeviceGroup>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', DeviceGroup::class)) {
-            return $query;
-        }
-
-        return $query->whereIntegerInRaw('id', Permissions::deviceGroupsForUser($user));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereHas('devices', fn (Builder $devices): Builder => static::whereDeviceReachable($devices, $user, 'devices.device_id'))
+                ->orWhereDoesntHave('devices')));
     }
 
     public function scopeInServiceTemplate($query, $serviceTemplate)
@@ -126,7 +143,7 @@ class DeviceGroup extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphToMany<\App\Models\AlertSchedule, $this>
+     * @return MorphToMany<AlertSchedule, $this>
      */
     public function alertSchedules(): MorphToMany
     {
@@ -134,7 +151,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     * @return BelongsToMany<Device, $this>
      */
     public function devices(): BelongsToMany
     {
@@ -142,7 +159,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Service, $this>
+     * @return BelongsToMany<Service, $this>
      */
     public function services(): BelongsToMany
     {
@@ -152,7 +169,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\User, $this>
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -160,7 +177,7 @@ class DeviceGroup extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\ServiceTemplate, $this>
+     * @return BelongsToMany<ServiceTemplate, $this>
      */
     public function serviceTemplates(): BelongsToMany
     {

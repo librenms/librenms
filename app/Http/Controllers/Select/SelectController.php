@@ -35,27 +35,30 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
+/**
+ * @template TModel of Model
+ *
+ * @extends PaginatedAjaxController<TModel>
+ */
 abstract class SelectController extends PaginatedAjaxController
 {
     protected ?string $idField = null;
     protected ?string $textField = null;
 
-    final protected function baseRules()
+    final protected function baseRules(): array
     {
         return [
             'limit' => 'int',
             'page' => 'int',
             'term' => 'nullable|string',
+            'id' => 'nullable|string',
         ];
     }
 
     /**
      * The default method called by the route handler
-     *
-     * @param  Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): JsonResponse
     {
         $this->validate($request, $this->rules());
 
@@ -65,7 +68,7 @@ abstract class SelectController extends PaginatedAjaxController
         return $this->formatResponse($paginator, $paginator->hasMorePages());
     }
 
-    protected function buildQuery(SelectController $controller, Request $request): EloquentBuilder|Builder
+    protected function buildQuery(self $controller, Request $request): EloquentBuilder|Builder
     {
         $query = $controller->baseQuery($request);
         if ($controller->idField && $controller->textField) {
@@ -82,12 +85,11 @@ abstract class SelectController extends PaginatedAjaxController
 
     /**
      * @param  Paginator|Collection<int, mixed>  $paginator
-     * @return \Illuminate\Http\JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
         $results = ($paginator instanceof Paginator ? collect($paginator->items()) : $paginator)
-            ->map(fn ($model) => $this->formatItem($model));
+            ->map(fn ($model): array => $this->formatItem($model));
 
         if ($this->canPrependFirstItem(request())) {
             $results->prepend($this->prependItem());
@@ -105,10 +107,10 @@ abstract class SelectController extends PaginatedAjaxController
      * Default implementation uses primary key and the first value in the model
      * If only one value is in the model attributes, that is the id and text.
      *
-     * @param  Model  $model
-     * @return array
+     * @param  TModel  $model
+     * @return array{id: int|string, text: string, icon?: string}
      */
-    public function formatItem($model)
+    public function formatItem(Model $model): array
     {
         if ($this->idField && $this->textField) {
             return [
@@ -121,11 +123,14 @@ abstract class SelectController extends PaginatedAjaxController
         $attributes = collect($model->getAttributes());
 
         return [
-            'id' => $attributes->count() == 1 ? $attributes->first() : $model->getKey(),
-            'text' => $attributes->forget($model->getKeyName())->first(),
+            'id' => $attributes->count() === 1 ? $attributes->first() : $model->getKey(),
+            'text' => $attributes->forget([$model->getKeyName()])->first(),
         ];
     }
 
+    /**
+     * @return array{id: int|string, text: string, icon?: string}|null
+     */
     protected function prependItem(): ?array
     {
         return null;
@@ -147,11 +152,7 @@ abstract class SelectController extends PaginatedAjaxController
             return false;
         }
 
-        if ($request->has('term') && ! str_contains(strtolower((string) $item['text']), strtolower($request->term))) {
-            return false;
-        }
-
-        return true;
+        return ! $request->has('term') || str_contains(strtolower((string) $item['text']), strtolower($request->term));
     }
 
     protected function filterById(EloquentBuilder|Builder $query, ?string $id): EloquentBuilder|Builder

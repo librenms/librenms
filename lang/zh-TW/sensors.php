@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sensors Language Lines
-    |--------------------------------------------------------------------------
-    |
-    | The following language lines are used to translate names and units of sensors
-    |
-    */
-
     'title' => '感測器',
+    'category' => [
+        'access-point' => '存取點|存取點',
+        'cluster' => '叢集|叢集',
+        'license' => '授權|授權',
+        'stack' => '堆疊|堆疊',
+    ],
     'airflow' => [
         'short' => '風量',
         'long' => '風量',
@@ -34,7 +32,7 @@ return [
         'short' => '色散',
         'long' => '色度色散',
         'unit' => 'ps/nm',
-        'unit_long' => '皮秒／奈米',
+        'unit_long' => '皮秒/奈米',
     ],
     'cooling' => [
         'short' => '冷卻功率',
@@ -172,12 +170,15 @@ return [
         'short' => '狀態',
         'long' => '狀態',
         'unit' => '',
+        'unit_long' => '',
     ],
     'temperature' => [
         'short' => '溫度',
         'long' => '溫度',
         'unit' => '°C',
         'unit_long' => '攝氏度',
+        'unit_f' => '°F',
+        'unit_long_f' => '° 華氏',
     ],
     'voltage' => [
         'short' => '電壓',

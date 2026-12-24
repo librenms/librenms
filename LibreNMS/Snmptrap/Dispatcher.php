@@ -39,7 +39,7 @@ class Dispatcher
      */
     public static function handle(Trap $trap): bool
     {
-        if (empty($trap->getDevice())) {
+        if (! $trap->getDevice() instanceof \App\Models\Device) {
             Log::warning('Could not find device for trap', ['trap_text' => $trap->raw]);
 
             return false;
@@ -67,8 +67,8 @@ class Dispatcher
             $trap->log($trap->toString($detailed));
         }
         if ($logging != 'none' || ! $fallback) {
-            $rules = new AlertRules;
-            $rules->runRules($trap->getDevice()->device_id);
+            $rules = new AlertRules($trap->getDevice());
+            $rules->run();
         }
 
         return ! $fallback;

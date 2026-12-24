@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -202,7 +204,8 @@ return [
     'validations' => [
         'rrd' => [
             'CheckRrdVersion' => [
-                'fail' => 'A versão do rrdtool especificada é mais recente do que a instalada. Config: :config_version Instalado: :installed_version',
+                'fail' => 'A versão do rrdtool :installed_version é muito antiga, o LibreNMS requer uma versão mínima de 1.5.5',
+                'fail_config' => 'A rrdtool_version :config_version que você especificou é muito antiga, o LibreNMS requer uma versão mínima de 1.5.5',
                 'fix' => 'Comente ou exclua $config[\'rrdtool_version\'] = \':version\'; do seu arquivo config.php',
                 'ok' => 'Versão do rrdtool ok',
             ],

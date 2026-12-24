@@ -26,11 +26,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PollerGroup extends Model
 {
+    use HasFactory;
     public $timestamps = false;
     protected $primaryKey = 'id';
     protected $fillable = ['group_name', 'descr'];
@@ -38,7 +40,7 @@ class PollerGroup extends Model
     /**
      * Initialize this class
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -55,7 +57,7 @@ class PollerGroup extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Device, $this>
+     * @return HasMany<Device, $this>
      */
     public function devices(): HasMany
     {

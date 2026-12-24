@@ -12,8 +12,6 @@ class CheckAlerts
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -21,9 +19,6 @@ class CheckAlerts
 
     /**
      * Handle the event.
-     *
-     * @param  DevicePolled  $event
-     * @return void
      */
     public function handle(DevicePolled $event): void
     {
@@ -36,7 +31,7 @@ class CheckAlerts
         Log::info('#### Start Alerts ####');
         $start = microtime(true);
 
-        Action::execute(RunAlertRulesAction::class, $event->device);
+        Action::execute(RunAlertRulesAction::class, device: $event->device);
 
         $end = round(microtime(true) - $start, 4);
         Log::info("#### End Alerts ({$end}s) ####\n");

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -118,6 +120,12 @@ return [
         'long' => 'Luftdruck',
         'unit' => 'kPa',
         'unit_long' => 'Kilopascal',
+    ],
+    'printer-supply' => [
+        'short' => 'Drucker',
+        'long' => 'Drucker Verbrauchsmaterial',
+        'unit' => '%',
+        'unit_long' => 'Prozent',
     ],
     'quality_factor' => [
         'short' => 'Qualitätsfaktor',

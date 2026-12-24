@@ -10,15 +10,10 @@ use Illuminate\Support\Facades\Auth;
 
 class SslCertificateController extends Controller
 {
-    public function __construct()
-    {
-        $this->authorizeResource(SslCertificate::class);
-    }
-
     /**
      * Display a listing of SSL certificates.
      */
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', SslCertificate::class);
 
@@ -28,7 +23,7 @@ class SslCertificateController extends Controller
     /**
      * Show the form for adding a new certificate.
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('create', SslCertificate::class);
 
@@ -57,36 +52,34 @@ class SslCertificateController extends Controller
                 ->withErrors(['device_id' => __('You may only assign certificates to devices you can access.')]);
         }
 
-        $host = $validated['host'];
-        $port = (int) ($validated['port'] ?? 443);
-        $deviceId = (int) $validated['device_id'];
+        $cert = new SslCertificate([
+            'device_id' => $request->integer('device_id'),
+            'host' => $request->string('host'),
+            'port' => $request->integer('port', 443),
+            'disabled' => false,
+        ]);
 
         try {
-            $cert = SslCertificate::fetchAndParse($host, $port);
-        } catch (\Throwable $e) {
+            $cert->updateFromHost();
+        } catch (\Throwable $throwable) {
             return redirect()->route('ssl-certificates.create')
                 ->withInput()
-                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $e->getMessage()])]);
+                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $throwable->getMessage()])]);
         }
 
-        $cert['device_id'] = $deviceId;
-        $cert['host'] = $host;
-        $cert['port'] = $port;
-        $cert['last_checked_at'] = now();
-        $cert['disabled'] = false;
-
-        SslCertificate::create($cert);
+        $cert->save();
 
         return redirect()->route('ssl-certificates.index')
-            ->with('success', __('SSL certificate added for :host.', ['host' => $host . ':' . $port]));
+            ->with('success', __('SSL certificate added for :host.', ['host' => $validated['host'] . ':' . ((int) ($validated['port'] ?? 443))]));
     }
 
     /**
      * Display the specified SSL certificate.
      */
-    public function show(SslCertificate $ssl_certificate)
+    public function show(SslCertificate $ssl_certificate): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
-        $this->authorize('viewAny', SslCertificate::class);
+        $this->authorize('view', $ssl_certificate);
+
         $ssl_certificate->load('device');
         $options = [
             'days_until_expiry_warning' => (int) LibrenmsConfig::get('ssl_certificates.days_until_expiry_warning', 30),
@@ -102,12 +95,13 @@ class SslCertificateController extends Controller
     public function update(Request $request, SslCertificate $ssl_certificate)
     {
         $this->authorize('update', $ssl_certificate);
+
         $request->validate([
             'disabled' => 'sometimes|boolean',
         ]);
 
         if ($request->has('disabled')) {
-            $ssl_certificate->disabled = (bool) $request->input('disabled');
+            $ssl_certificate->disabled = $request->boolean('disabled');
             $ssl_certificate->save();
         }
 
@@ -125,6 +119,7 @@ class SslCertificateController extends Controller
     public function destroy(Request $request, SslCertificate $ssl_certificate)
     {
         $this->authorize('delete', $ssl_certificate);
+
         $ssl_certificate->delete();
 
         if ($request->wantsJson()) {

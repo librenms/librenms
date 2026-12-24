@@ -5,14 +5,16 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Observers\ModuleModelObserver;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class HrDevice implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -23,17 +25,17 @@ class HrDevice implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
+        return [PollingMethodType::Snmp];
     }
 
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
+    public function shouldPoll(OS $os): bool
     {
         return false;
     }
@@ -49,7 +51,7 @@ class HrDevice implements Module
             ->walk([
                 'HOST-RESOURCES-MIB::hrProcessorLoad',
                 'HOST-RESOURCES-MIB::hrDeviceTable',
-            ])->mapTable(function (array $hrDevice, int $hrDeviceIndex) {
+            ])->mapTable(function (array $hrDevice, int $hrDeviceIndex): \App\Models\HrDevice {
                 $model = new \App\Models\HrDevice($hrDevice);
                 $model->hrDeviceIndex = $hrDeviceIndex;
 
@@ -89,7 +91,7 @@ class HrDevice implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

@@ -28,6 +28,7 @@ namespace LibreNMS\Modules;
 
 use App\Models\Device;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\Netstats\IcmpNetstatsPolling;
@@ -37,11 +38,13 @@ use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class Netstats implements Module
 {
+    use RequiresPollingMethod;
+
     /**
      * @inheritDoc
      */
@@ -51,9 +54,17 @@ class Netstats implements Module
     }
 
     /**
+     * @return PollingMethodType[]
+     */
+    public function pollingMethods(Device $device): array
+    {
+        return [PollingMethodType::Snmp];
+    }
+
+    /**
      * @var string[][]
      */
-    private $oids = [
+    private array $oids = [
         'icmp' => [
             'IP-MIB::icmpInMsgs.0',
             'IP-MIB::icmpOutMsgs.0',
@@ -157,7 +168,7 @@ class Netstats implements Module
     /**
      * @var string[][]
      */
-    private $graphs = [
+    private array $graphs = [
         'icmp' => ['netstat_icmp', 'netstat_icmp_info'],
         'ip' => ['netstat_ip', 'netstat_ip_frag'],
         'ip_forward' => ['netstat_ip_forward'],
@@ -169,7 +180,7 @@ class Netstats implements Module
     /**
      * @var string[]
      */
-    private $types = [
+    private array $types = [
         'icmp' => IcmpNetstatsPolling::class,
         'ip' => IpNetstatsPolling::class,
         'ip_forward' => IpForwardNetstatsPolling::class,
@@ -178,7 +189,7 @@ class Netstats implements Module
         'tcp' => TcpNetstatsPolling::class,
     ];
 
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    public function shouldDiscover(OS $os): bool
     {
         return false;
     }
@@ -191,11 +202,6 @@ class Netstats implements Module
         // no discovery
     }
 
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
-    {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
-    }
-
     /**
      * @inheritDoc
      */
@@ -204,7 +210,7 @@ class Netstats implements Module
         foreach ($this->types as $type => $interface) {
             if ($os instanceof $interface) {
                 Log::info("$type ");
-                $method = (new \ReflectionClass($interface))->getMethods()[0]->getName();
+                $method = new \ReflectionClass($interface)->getMethods()[0]->getName();
                 $data = $os->$method($this->oids[$type]);
 
                 // we have data, update it

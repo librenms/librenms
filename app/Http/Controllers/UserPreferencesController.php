@@ -26,11 +26,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
 use App\Models\Dashboard;
 use App\Models\Device;
 use App\Models\UserPref;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -39,22 +41,26 @@ use LibreNMS\Authentication\TwoFactor;
 use LibreNMS\Util\DynamicConfig;
 use Session;
 
-class UserPreferencesController extends Controller
+class UserPreferencesController extends Controller implements HasMiddleware
 {
-    private $cachedPreferences = ['locale', 'site_style', 'timezone'];
+    /**
+     * @var string[]
+     */
+    private array $cachedPreferences = ['locale', 'site_style', 'timezone'];
 
-    public function __construct()
+    public static function middleware(): array
     {
-        $this->middleware('deny-demo');
+        return [
+            'deny-demo',
+        ];
     }
 
     /**
      * Display a listing of the resource.
      *
-     * @param  Request  $request
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $user = $request->user();
 
@@ -66,7 +72,7 @@ class UserPreferencesController extends Controller
         $data = [
             'user' => $user,
             'can_change_password' => LegacyAuth::get()->canUpdatePasswords($user->username),
-            'dashboards' => Dashboard::allAvailable($user)->with('user')->get(),
+            'dashboards' => Dashboard::hasAccess($user)->with('user')->get(),
             'default_dashboard' => UserPref::getPref($user, 'dashboard'),
             'note_to_device' => UserPref::getPref($user, 'add_schedule_note_to_device'),
             'locale' => UserPref::getPref($user, 'locale'),
@@ -78,7 +84,6 @@ class UserPreferencesController extends Controller
             'timezone' => UserPref::getPref($user, 'timezone'),
             'temp_units' => UserPref::getPref($user, 'temp_units'),
             'hide_dashboard_editor' => UserPref::getPref($user, 'hide_dashboard_editor') ?? 0,
-            'global_search_ctrlf_focus' => UserPref::getPref($user, 'global_search_ctrlf_focus'),
         ];
 
         if (LibrenmsConfig::get('twofactor')) {
@@ -99,7 +104,6 @@ class UserPreferencesController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
@@ -121,12 +125,16 @@ class UserPreferencesController extends Controller
             ],
             'temp_units' => 'required|in:default,f',
             'hide_dashboard_editor' => 'required|integer',
-            'global_search_ctrlf_focus' => 'required|integer',
+            'network_search_mac_format' => 'required|in:default,colon,dash,dot,bare',
+            'graph_renderer' => 'required|in:default,js',
+            // default forgets them
+            'graph_options' => $request->value === 'default' ? 'required' : 'required|array:' . implode(',', GraphViewOptions::PREFERENCES),
         ];
 
         $this->validate($request, [
             'pref' => ['required', Rule::in(array_keys($valid_prefs))],
             'value' => $valid_prefs[$request->pref] ?? 'required|integer',
+            ...($request->pref === 'graph_options' && is_array($request->value) ? GraphViewOptions::rules('value') : []),
         ]);
 
         $this->updatePreference($request->pref, $request->value);
@@ -134,9 +142,23 @@ class UserPreferencesController extends Controller
         return response()->json(['status' => 'success']);
     }
 
-    private function getValidLocales()
+    public function update(Request $request, string $preference): void
     {
-        return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function ($locales, $locale) {
+        $request->validate([
+            'name' => ['required', 'string'],
+            'filters' => ['array'],
+        ]);
+
+        if ($preference === 'filters') {
+            $name = 'filters.' . $request->string('name');
+            $filters = $request->array('filters');
+            $this->updatePreference($name, $filters ? json_encode($filters) : 'default');
+        }
+    }
+
+    private function getValidLocales(): mixed
+    {
+        return array_reduce(glob(base_path('lang') . '/*', GLOB_ONLYDIR), function (array $locales, $locale): array {
             $locale = basename($locale);
             $lang = __('preferences.lang', [], $locale);
             $locales[$locale] = ($lang == 'preferences.lang' ? $locale : $lang);
@@ -152,7 +174,7 @@ class UserPreferencesController extends Controller
         return $definitions->get('site_style')->getOptions();
     }
 
-    private function updatePreference($preference, $value)
+    private function updatePreference($preference, $value): void
     {
         if ($value == 'default') {
             UserPref::forgetPref(Auth::user(), $preference);

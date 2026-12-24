@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('bill_data', function (Blueprint $table) {
+        Schema::create('bill_data', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('bill_id')->index();
             $table->dateTime('timestamp');
@@ -25,8 +23,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

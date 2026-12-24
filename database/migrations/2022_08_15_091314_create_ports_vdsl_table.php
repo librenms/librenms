@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ports_vdsl', function (Blueprint $table) {
+        Schema::create('ports_vdsl', function (Blueprint $table): void {
             $table->unsignedInteger('port_id')->unique();
             $table->timestamp('port_vdsl_updated')->useCurrent();
             $table->integer('xdsl2LineStatusAttainableRateDs')->default(0);
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

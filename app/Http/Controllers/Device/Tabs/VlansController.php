@@ -28,7 +28,9 @@ namespace App\Http\Controllers\Device\Tabs;
 
 use App\Models\Device;
 use App\Models\PortVlan;
+use App\Models\Vlan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use LibreNMS\Interfaces\UI\DeviceTab;
 
@@ -36,7 +38,7 @@ class VlansController implements DeviceTab
 {
     public function visible(Device $device): bool
     {
-        return $device->vlans()->exists();
+        return Gate::allows('viewAny', Vlan::class) && $device->vlans()->exists();
     }
 
     public function slug(): string
@@ -65,7 +67,10 @@ class VlansController implements DeviceTab
         $searchVlanNumber = $request->query->get('searchVlanNumber');
         $searchVlanName = $request->query->get('searchVlanName');
 
+        $view = $request->query('view', '');
+
         return [
+            'view' => in_array($view, ['bits', 'upkts', 'nupkts', 'errors'], true) ? $view : '',
             'vlans' => self::getVlans(
                 $device,
                 $searchVlanNumber,
@@ -90,8 +95,8 @@ class VlansController implements DeviceTab
 
     private static function getVlans(
         Device $device,
-        $searchVlanNumber = null,
-        $searchVlanName = null
+        string|int|float|bool|null $searchVlanNumber = null,
+        string|int|float|bool|null $searchVlanName = null
     ) {
         // port.device needed to prevent loading device multiple times
         $query = PortVlan::where('ports_vlans.device_id', $device->device_id)
@@ -132,8 +137,6 @@ class VlansController implements DeviceTab
             ->get()
             ->sortBy(['vlan', 'port']);
 
-        $data = $portVlan->groupBy('vlan');
-
-        return $data;
+        return $portVlan->groupBy('vlan');
     }
 }

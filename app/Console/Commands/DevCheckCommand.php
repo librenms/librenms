@@ -34,7 +34,7 @@ use Symfony\Component\Console\Input\InputOption;
 
 class DevCheckCommand extends LnmsCommand
 {
-    protected $developer = true;
+    protected bool $developer = true;
     protected $name = 'dev:check';
 
     /** @var CiHelper */
@@ -113,7 +113,6 @@ class DevCheckCommand extends LnmsCommand
         if ($check == 'ci') {
             $this->helper->setFlags([
                 'ci' => true,
-                'fail-fast' => true,
                 // checked in lint workflow
                 'lint_skip_phpstan' => true,
                 'lint_skip_python' => true,

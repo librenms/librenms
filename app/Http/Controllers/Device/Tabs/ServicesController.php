@@ -27,14 +27,16 @@
 namespace App\Http\Controllers\Device\Tabs;
 
 use App\Models\Device;
+use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use LibreNMS\Interfaces\UI\DeviceTab;
 
 class ServicesController implements DeviceTab
 {
     public function visible(Device $device): bool
     {
-        return (bool) \App\Facades\LibrenmsConfig::get('show_services') && $device->services()->exists();
+        return Gate::allows('viewAny', Service::class) && $device->services()->exists();
     }
 
     public function slug(): string
@@ -54,6 +56,34 @@ class ServicesController implements DeviceTab
 
     public function data(Device $device, Request $request): array
     {
-        return [];
+        Gate::authorize('view', $device);
+        abort_if(Gate::none(['service.view', 'service.viewAll']), 403);
+
+        $validated = $request->validate([
+            'view' => 'nullable|string|in:basic,details',
+        ]);
+        $view = $validated['view'] ?? 'basic';
+
+        $services = $device->services()
+            ->hasAccess($request->user())
+            ->ordered()
+            ->get();
+
+        $options = [
+            'basic' => [
+                'text' => __('Basic'),
+                'link' => route('device.services', ['device' => $device, 'view' => 'basic']),
+            ],
+            'details' => [
+                'text' => __('Details'),
+                'link' => route('device.services', ['device' => $device, 'view' => 'details']),
+            ],
+        ];
+
+        return [
+            'view' => $view,
+            'options' => $options,
+            'services' => $services,
+        ];
     }
 }

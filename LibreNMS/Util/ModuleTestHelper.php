@@ -31,23 +31,22 @@ use App\Facades\LibrenmsConfig;
 use App\Jobs\DiscoverDevice;
 use App\Jobs\PollDevice;
 use App\Models\Device;
+use App\Models\DevicePollingMethod;
+use App\Models\Secret;
 use DeviceCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
-use LibreNMS\Data\Source\SnmpResponse;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Exceptions\FileNotFoundException;
 use LibreNMS\Exceptions\InvalidModuleException;
 
 class ModuleTestHelper
 {
     private bool $quiet = false;
-    private readonly string $variant;
-    private string $snmprec_file;
-    private string $json_file;
-    private readonly string $snmprec_dir;
-    private readonly string $json_dir;
+    private readonly string $snmprec_file;
+    private readonly string $json_file;
     private readonly string $file_name;
     private array $discovery_module_output = [];
     private array $poller_module_output = [];
@@ -56,29 +55,17 @@ class ModuleTestHelper
 
     // Definitions
     // ignore these when dumping all modules
+    /**
+     * @var string[]
+     */
     private array $exclude_from_all = ['arp-table', 'availability', 'fdb-table'];
 
-    /**
-     * ModuleTester constructor.
-     *
-     * @param  ModuleList  $modules
-     * @param  string  $os
-     * @param  string  $variant
-     */
     public function __construct(private readonly ModuleList $modules, string $os, string $variant = '')
     {
-        $this->variant = strtolower($variant);
-
         // preset the file names
-        if ($variant) {
-            $variant = '_' . $this->variant;
-        }
-        $install_dir = LibrenmsConfig::get('install_dir');
-        $this->file_name = $os . $variant;
-        $this->snmprec_dir = "$install_dir/tests/snmpsim/";
-        $this->snmprec_file = $this->snmprec_dir . $this->file_name . '.snmprec';
-        $this->json_dir = "$install_dir/tests/data/";
-        $this->json_file = $this->json_dir . $this->file_name . '.json';
+        $this->file_name = self::fixtureName($os, $variant);
+        $this->snmprec_file = self::snmprecFilepath($this->file_name);
+        $this->json_file = base_path("tests/data/$this->file_name.json");
 
         // never store time series data
         LibrenmsConfig::set('rrd.enable', false);
@@ -90,146 +77,23 @@ class ModuleTestHelper
         LibrenmsConfig::set('kafka.enable', false);
     }
 
-    private static function compareOid(mixed $a, mixed $b): int
+    /**
+     * The fixture base name: <os> for the base fixture, <os>_<variant> for a variant
+     */
+    public static function fixtureName(string $os, string $variant = ''): string
     {
-        $a_oid = explode('.', (string) $a);
-        $b_oid = explode('.', (string) $b);
+        return $variant === '' ? $os : $os . '_' . strtolower($variant);
+    }
 
-        foreach ($a_oid as $index => $a_part) {
-            if (! isset($b_oid[$index])) {
-                return 1; // a is higher (b doesn't exist)
-            }
-
-            $b_part = $b_oid[$index];
-
-            if ($a_part > $b_part) {
-                return 1; // a is higher
-            } elseif ($a_part < $b_part) {
-                return -1; // b is higher
-            }
-        }
-
-        if (count($a_oid) < count($b_oid)) {
-            return -1; // same prefix, but b has more so it is higher
-        }
-
-        return 0;
+    public static function snmprecFilepath(string $fixture): string
+    {
+        // same directory Snmpsim serves
+        return base_path("tests/snmpsim/$fixture.snmprec");
     }
 
     public function setQuiet(bool $quiet = true): void
     {
         $this->quiet = $quiet;
-    }
-
-    public function setSnmprecSavePath(string $path): void
-    {
-        $this->snmprec_file = $path;
-    }
-
-    public function setJsonSavePath(string $path): void
-    {
-        $this->json_file = $path;
-    }
-
-    public function captureFromDevice(int $device_id, bool $prefer_new = false, bool $full = false): void
-    {
-        if ($full) {
-            $snmp_oids[][] = [
-                'oid' => '.',
-                'method' => 'walk',
-                'mib' => null,
-                'mibdir' => null,
-            ];
-        } else {
-            $snmp_oids = $this->collectOids($device_id);
-        }
-
-        DeviceCache::setPrimary($device_id);
-
-        foreach ($snmp_oids as $context => $context_oids) {
-            $snmprec_data = [];
-            foreach ($context_oids as $oid_data) {
-                $this->qPrint(' ' . $oid_data['oid']);
-
-                $snmp_options = ['-OUneb', '-Ih', '-m', '+' . $oid_data['mib']];
-                if ($oid_data['method'] == 'walk') {
-                    $data = \SnmpQuery::options($snmp_options)->context($context)->mibDir($oid_data['mibdir'] ?? null)->walk($oid_data['oid']);
-                } elseif ($oid_data['method'] == 'get') {
-                    $data = \SnmpQuery::options($snmp_options)->context($context)->mibDir($oid_data['mibdir'] ?? null)->get($oid_data['oid']);
-                } elseif ($oid_data['method'] == 'getnext') {
-                    $data = \SnmpQuery::options($snmp_options)->context($context)->mibDir($oid_data['mibdir'] ?? null)->next($oid_data['oid']);
-                }
-
-                if (isset($data) && $data->getExitCode() === 0) {
-                    $snmprec_data[] = $this->convertSnmpToSnmprec($data);
-                }
-            }
-
-            $this->saveSnmprec($snmprec_data, $context, true, $prefer_new);
-        }
-    }
-
-    private function collectOids(int $device_id): array
-    {
-        global $device;
-
-        $device = device_by_id_cache($device_id);
-        DeviceCache::setPrimary($device_id);
-
-        // Run discovery
-        ob_start();
-        $save_debug = Debug::isEnabled();
-        $save_vdebug = Debug::isVerbose();
-        Debug::set();
-        Debug::setVerbose();
-        (new DiscoverDevice($device_id, $this->modules))->handle();
-        (new PollDevice($device_id, $this->modules))->handle();
-        Debug::set($save_debug);
-        Debug::setVerbose($save_vdebug);
-        $collection_output = ob_get_contents();
-        ob_end_clean();
-
-        d_echo($collection_output);
-        d_echo(PHP_EOL);
-
-        // remove color
-        $collection_output = preg_replace('/\033\[[\d;]+m/', '', $collection_output);
-
-        // extract snmp queries
-        $snmp_query_regex = '/SNMP\[\'.*snmp(?:bulk)?(walk|get|getnext)\' .+\'(udp|tcp|tcp6|udp6):(?:\[[0-9a-f:]+\]|[^:]+):[0-9]+\' \'(.+)\'\]/m';
-        preg_match_all($snmp_query_regex, (string) $collection_output, $snmp_matches);
-
-        // extract mibs and group with oids
-        $snmp_oids = [
-            null => [
-                'sysDescr.0_get' => ['oid' => 'sysDescr.0', 'mib' => 'SNMPv2-MIB', 'method' => 'get'],
-                'sysObjectID.0_get' => ['oid' => 'sysObjectID.0', 'mib' => 'SNMPv2-MIB', 'method' => 'get'],
-            ],
-        ];
-        foreach ($snmp_matches[0] as $index => $line) {
-            preg_match("/'-m' '\+?([a-zA-Z0-9:\-]+)'/", $line, $mib_matches);
-            $mib = $mib_matches[1] ?? null;
-            preg_match("/'-M' '\+?([a-zA-Z0-9:\-\/]+)'/", $line, $mibdir_matches);
-            $mibdir = $mibdir_matches[1];
-            $method = $snmp_matches[1][$index];
-            $oids = explode("' '", trim($snmp_matches[3][$index]));
-            preg_match("/('-c' '.*@([^']+)'|'-n' '([^']+)')/", $line, $context_matches);
-            $context = $context_matches[2] ?? $context_matches[3] ?? null;
-
-            foreach ($oids as $oid) {
-                $snmp_oids[$context]["{$oid}_$method"] = [
-                    'oid' => $oid,
-                    'mib' => $mib,
-                    'mibdir' => $mibdir,
-                    'method' => $method,
-                ];
-            }
-        }
-
-        d_echo('OIDs to capture ');
-        d_echo($snmp_oids);
-
-        return $snmp_oids;
     }
 
     /**
@@ -246,49 +110,54 @@ class ModuleTestHelper
      */
     public static function findOsWithData(array $modules = [], ?string $os_filter = null, ?string $base_path = null): array
     {
-        $os_list = [];
-        $base_path ??= base_path();
+        $base_path ??= (function_exists('base_path') ? base_path() : realpath(__DIR__ . '/../..'));
+        $cacheKey = 'os_modules_' . md5(implode(',', $modules) . '|' . ($os_filter ?? '') . '|' . $base_path);
+        $dataPath = $base_path . '/tests/data';
 
-        foreach (glob($base_path . '/tests/data/*.json') as $file) {
-            $base_name = basename($file, '.json');
-            [$os, $variant] = self::extractVariant($file, $base_path);
+        return DataProviderCache::remember($cacheKey, $dataPath, function () use ($modules, $os_filter, $base_path): array {
+            $os_list = [];
 
-            if ($os_filter != '' && $os_filter != $os) {
-                continue;
+            foreach (glob($base_path . '/tests/data/*.json') as $file) {
+                $base_name = basename($file, '.json');
+                [$os, $variant] = self::extractVariant($file, $base_path);
+
+                if ($os_filter != '' && $os_filter != $os) {
+                    continue;
+                }
+
+                // calculate valid modules
+                $decoded = json_decode(file_get_contents($file), true);
+
+                if (json_last_error()) {
+                    echo "Invalid json data: $base_name\n";
+                    exit(1);
+                }
+
+                $data_modules = array_keys($decoded);
+
+                if (empty($modules)) {
+                    $valid_modules = $data_modules;
+                } else {
+                    $valid_modules = array_intersect($modules, $data_modules);
+                }
+
+                if (empty($valid_modules)) {
+                    continue;  // no test data for selected modules
+                }
+
+                try {
+                    $os_list[$base_name] = [
+                        $os,
+                        $variant,
+                        self::resolveModuleDependencies($valid_modules),
+                    ];
+                } catch (InvalidModuleException $e) {
+                    throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant", $e->getCode(), $e);
+                }
             }
 
-            // calculate valid modules
-            $decoded = json_decode(file_get_contents($file), true);
-
-            if (json_last_error()) {
-                echo "Invalid json data: $base_name\n";
-                exit(1);
-            }
-
-            $data_modules = array_keys($decoded);
-
-            if (empty($modules)) {
-                $valid_modules = $data_modules;
-            } else {
-                $valid_modules = array_intersect($modules, $data_modules);
-            }
-
-            if (empty($valid_modules)) {
-                continue;  // no test data for selected modules
-            }
-
-            try {
-                $os_list[$base_name] = [
-                    $os,
-                    $variant,
-                    self::resolveModuleDependencies($valid_modules),
-                ];
-            } catch (InvalidModuleException $e) {
-                throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant");
-            }
-        }
-
-        return $os_list;
+            return $os_list;
+        });
     }
 
     /**
@@ -304,20 +173,19 @@ class ModuleTestHelper
 
         if (! str_contains($full_name, '_')) {
             return [$full_name, ''];
-        } elseif (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
-            return [$full_name, ''];
-        } else {
-            [$rvar, $ros] = explode('_', strrev($full_name), 2);
-
-            return [strrev($ros), strrev($rvar)];
         }
+        if (is_file("$resource_path/definitions/os_detection/$full_name.yaml")) {
+            return [$full_name, ''];
+        }
+        [$rvar, $ros] = explode('_', strrev($full_name), 2);
+
+        return [strrev($ros), strrev($rvar)];
     }
 
     /**
      * Generate a module list.  Try to take dependencies into account.
      * Probably needs to be more robust
      *
-     * @param  array  $modules
      * @return array<string, bool|string[]>
      *
      * @throws InvalidModuleException
@@ -357,203 +225,33 @@ class ModuleTestHelper
         }
     }
 
-    private function convertSnmpToSnmprec(SnmpResponse $snmp_data): array
-    {
-        $result = [];
-        foreach (explode(PHP_EOL, $snmp_data->getRawWithoutBadLines()) as $line) {
-            if (empty($line)) {
-                continue;
-            }
-
-            if (preg_match('/^\.[.\d]+ =/', $line)) {
-                [$oid, $raw_data] = explode(' =', $line, 2);
-                $oid = ltrim($oid, '.');
-                $raw_data = trim($raw_data);
-
-                if (empty($raw_data) || $raw_data == '""') {
-                    $result[] = "$oid|4|"; // empty data, we don't know type, put string
-                } else {
-                    [$raw_type, $data] = array_pad(explode(':', $raw_data, 2), 2, '');
-                    if (Str::startsWith($raw_type, 'Wrong Type (should be ')) {
-                        // device returned the wrong type, save the wrong type to emulate the device behavior
-                        [$raw_type, $data] = explode(':', ltrim($data), 2);
-                    }
-
-                    $type = $this->getSnmprecType($raw_type);
-
-                    if ($type === null) {
-                        Log::debug('Skipped line, bad type: ' . $line);
-                        continue;
-                    }
-
-                    $data = ltrim($data, ' ');
-                    if (Str::startsWith($data, '"') && Str::endsWith($data, '"')) {
-                        // raw string surrounded by quotes, strip extra escapes
-                        $data = stripslashes(substr($data, 1, -1));
-                    }
-
-                    if ($type == '6') {
-                        // remove leading . from oid data
-                        $data = ltrim($data, '.');
-                    } elseif ($type == '4x') {
-                        // remove spaces from hex-strings
-                        $data = str_replace(' ', '', $data);
-                    } elseif ($type == '67') {
-                        // extract timeticks value (-Ot removes type info)
-                        preg_match('/\((\d+)\)/', $data, $match);
-                        $data = $match[1];
-                    }
-
-                    $result[] = "$oid|$type|$data";
-                }
-            } else {
-                // multi-line data, append to last
-                $last = end($result);
-
-                [$oid, $type, $data] = explode('|', $last, 3);
-                if ($type == '4x') {
-                    $result[key($result)] .= bin2hex(PHP_EOL . $line);
-                } else {
-                    $result[key($result)] = "$oid|4x|" . bin2hex($data . PHP_EOL . $line);
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    private function getSnmprecType(string $text): ?string
-    {
-        return match ($text) {
-            'STRING', 'OCTET STRING', 'BITS', 'Network Address' => '4',
-            'OID', 'OBJECT IDENTIFIER' => '6',
-            'Hex-STRING' => '4x',
-            'Timeticks' => '67',
-            'INTEGER', 'Integer32' => '2',
-            'NULL' => '5',
-            'IpAddress' => '64',
-            'Counter32' => '65',
-            'Gauge32' => '66',
-            'Opaque' => '68',
-            'Counter64' => '70',
-            default => null
-        };
-    }
-
-    private function saveSnmprec(array $data, ?string $context = null, bool $write = true, bool $prefer_new = false): void
-    {
-        $filename = $this->snmprec_file;
-
-        if ($context) {
-            $filename = str_replace('.snmprec', '', $filename) . "@$context.snmprec";
-        }
-
-        if (is_file($filename)) {
-            $existing_data = $this->indexSnmprec(explode(PHP_EOL, file_get_contents($filename)));
-        } else {
-            $existing_data = [];
-        }
-
-        $new_data = [];
-        foreach ($data as $part) {
-            $new_data = array_merge($new_data, $this->indexSnmprec($part));
-        }
-
-        $this->cleanSnmprecData($new_data);
-
-        // merge new and existing data
-        if ($prefer_new) {
-            $results = array_merge($existing_data, $new_data);
-        } else {
-            $results = array_merge($new_data, $existing_data);
-        }
-
-        // put data in the proper order for snmpsim
-        uksort($results, $this->compareOid(...));
-
-        $output = implode(PHP_EOL, $results) . PHP_EOL;
-
-        if ($write) {
-            if (empty($results)) {
-                $this->qPrint("No data for $filename\n");
-            } else {
-                $this->qPrint("\nSaved snmprec data $filename\n");
-                file_put_contents($filename, $output);
-            }
-        }
-    }
-
-    private function indexSnmprec(array $snmprec_data): array
-    {
-        $result = [];
-
-        foreach ($snmprec_data as $line) {
-            if (! empty($line)) {
-                [$oid] = explode('|', (string) $line, 2);
-                $result[$oid] = $line;
-            }
-        }
-
-        return $result;
-    }
-
-    private function cleanSnmprecData(array &$data): void
-    {
-        $private_oid = [
-            '1.3.6.1.2.1.1.6.0',
-            '1.3.6.1.2.1.1.4.0',
-            '1.3.6.1.2.1.1.5.0',
-        ];
-
-        foreach ($private_oid as $oid) {
-            if (isset($data[$oid])) {
-                $parts = explode('|', $data[$oid], 3);
-                $parts[2] = $parts[1] === '4' ? '<private>' : '3C707269766174653E';
-                $data[$oid] = implode('|', $parts);
-            }
-        }
-
-        // IF-MIB::ifPhysAddress, Make sure it is in hex format
-        foreach ($data as $oid => $oid_data) {
-            if (str_starts_with((string) $oid, '1.3.6.1.2.1.2.2.1.6.')) {
-                $parts = explode('|', (string) $oid_data, 3);
-                $mac = Mac::parse($parts[2])->hex();
-                if ($mac) {
-                    $parts[2] = $mac;
-                    $parts[1] = '4x';
-                    $data[$oid] = implode('|', $parts);
-                }
-            }
-        }
-    }
-
     /**
-     * Run discovery and polling against snmpsim data and create a database dump
-     * Save the dumped data to tests/data/<os>.json
+     * Run discovery and polling against snmpsim data and create a database dump.
      *
      * @throws FileNotFoundException
      */
-    public function generateTestData(string $snmpSimIp, int $snmpSimPort, bool $noSave = false): ?array
+    public function generateTestData(string $snmpSimIp, int $snmpSimPort): ?array
     {
-        global $device;
         LibrenmsConfig::set('rrd.enable', false); // disable rrd
         LibrenmsConfig::set('rrdtool_version', '1.7.2'); // don't detect rrdtool version, rrdtool is not install on ci
 
         // don't allow external DNS queries that could fail
-        try {
-            app()->bind(AutonomousSystem::class, function ($app, $parameters) {
-                $asn = $parameters['asn'] ?? '?';
-                $mock = \Mockery::mock(AutonomousSystem::class);
-                $mock->shouldReceive('name')->withAnyArgs()->zeroOrMoreTimes()->andReturnUsing(fn (
-                ) => "AS$asn-MOCK-TEXT");
+        app()->bind(AutonomousSystem::class, function ($app, $parameters): AutonomousSystem {
+            $asn = $parameters['asn'] ?? 0;
 
-                return $mock;
-            });
-        } catch (\ReflectionException) {
-            Log::error('Failed to mock AutonomousSystem');
+            return new class((int) $asn) extends AutonomousSystem
+            {
+                public function __construct(private readonly int $mockAsn)
+                {
+                    parent::__construct($mockAsn);
+                }
 
-            return null;
-        }
+                public function name(): string
+                {
+                    return "AS$this->mockAsn-MOCK-TEXT";
+                }
+            };
+        });
 
         if (! is_file($this->snmprec_file)) {
             throw new FileNotFoundException("$this->snmprec_file does not exist!");
@@ -569,18 +267,22 @@ class ModuleTestHelper
         try {
             $new_device = new Device([
                 'hostname' => $snmpSimIp,
-                'snmpver' => 'v2c',
-                'transport' => 'udp',
-                'community' => $this->file_name,
-                'port' => $snmpSimPort,
                 'disabled' => 1, // disable to block normal pollers
             ]);
-            (new ValidateDeviceAndCreate($new_device, true))->execute();
+            $method = new DevicePollingMethod([
+                'method_type' => PollingMethodType::Snmp,
+                'settings' => ['transport' => 'udp', 'port' => $snmpSimPort, 'max_repeaters' => 25],
+                'affects_availability' => true,
+                'last_check_successful' => true,
+            ]);
+            $method->setRelation('secret', $this->snmpSecret());
+
+            resolve(ValidateDeviceAndCreate::class)->execute($new_device, collect([$method]), force: true);
             $device_id = $new_device->device_id;
 
             $this->qPrint("Added device: $device_id\n");
-        } catch (\Exception $e) {
-            echo $this->file_name . ': ' . $e->getMessage() . PHP_EOL;
+        } catch (\Exception $exception) {
+            echo $this->file_name . ': ' . $exception->getMessage() . PHP_EOL;
 
             return null;
         }
@@ -604,7 +306,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new DiscoverDevice($device_id, $this->modules))->handle();
+        new DiscoverDevice($device_id, $this->modules)->handle();
 
         $this->discovery_output = ob_get_contents();
         if ($this->quiet) {
@@ -636,7 +338,7 @@ class ModuleTestHelper
         ob_start();
         Log::setDefaultDriver('stdout');
 
-        (new PollDevice($device_id, $this->modules))->handle();
+        new PollDevice($device_id, $this->modules)->handle();
 
         $this->poller_output = ob_get_contents();
         if ($this->quiet) {
@@ -660,44 +362,29 @@ class ModuleTestHelper
         if (! getenv('CI') && $device['hostname'] == $snmpSimIp) {
             // we don't need the debug from this
             Debug::set(false);
-            delete_device($device_id);
-        }
-
-        if (! $noSave) {
-            d_echo($data);
-
-            // Save the data to the default test data location (or elsewhere if specified)
-            $existing_data = is_readable($this->json_file)
-                ? json_decode(file_get_contents($this->json_file), true)
-                : [];
-
-            // insert new data, don't store duplicate data
-            foreach ($data as $module => $module_data) {
-                // skip saving modules with no data
-                if (empty($module_data['discovery']) && empty($module_data['poller'])) {
-                    continue;
-                }
-                if (isset($module_data['discovery']) && isset($module_data['poller']) && $module_data['discovery'] == $module_data['poller']) {
-                    $existing_data[$module] = [
-                        'discovery' => $module_data['discovery'],
-                        'poller' => 'matches discovery',
-                    ];
-                } else {
-                    $existing_data[$module] = $module_data;
-                }
-            }
-
-            file_put_contents($this->json_file, json_encode($existing_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL);
-            $this->qPrint("Saved to $this->json_file\nReady for testing!\n");
+            $device->delete();
         }
 
         return $data;
     }
 
     /**
+     * The test secret, its community selects the snmprec file served by snmpsim.
+     * Shared by all runs, so update it for the current file.
+     */
+    private function snmpSecret(): Secret
+    {
+        return Secret::updateOrCreate([
+            'description' => 'LibreNMS Test Secret',
+            'secret_type' => SecretType::SnmpCommunity,
+        ], [
+            'data' => ['community' => $this->file_name],
+        ]);
+    }
+
+    /**
      * @param  string  $output  poller or discovery output
      * @param  string  $type  poller|disco identified by "#### Load disco module" string
-     * @return array
      */
     private function extractModuleOutput(string $output, string $type): array
     {
@@ -788,16 +475,15 @@ class ModuleTestHelper
     public function getPollerOutput(?string $module = null): string
     {
         if ($module) {
-            if (isset($this->poller_module_output[$module])) {
-                return $this->poller_module_output[$module];
-            } else {
-                return "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
-            }
+            return $this->poller_module_output[$module] ?? "Module $module not run. Modules: " . implode(',', array_keys($this->poller_module_output));
         }
 
         return $this->poller_output;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTestData(): array
     {
         return json_decode(file_get_contents($this->json_file), true);
@@ -806,7 +492,7 @@ class ModuleTestHelper
     public function getJsonFilepath(bool $short = false): string
     {
         if ($short) {
-            return ltrim(str_replace(LibrenmsConfig::get('install_dir'), '', $this->json_file), '/');
+            return ltrim(str_replace(base_path(), '', $this->json_file), '/');
         }
 
         return $this->json_file;

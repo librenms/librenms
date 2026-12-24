@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '資訊看板',
     'deleted_user' => '已刪除的使用者',

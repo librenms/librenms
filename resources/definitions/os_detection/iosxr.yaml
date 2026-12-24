@@ -1,8 +1,11 @@
 os: iosxr
+nvd:
+    vendor: cisco
+    product: ios_xr
+    part: o
 group: cisco
 text: 'Cisco IOS-XR'
 type: network
-ifXmcbc: true
 icon: cisco
 mib_dir: cisco
 over:
@@ -25,9 +28,13 @@ discovery_modules:
     slas: true
     cisco-otv: true
     cisco-pw: true
-    vrf: true
-    cisco-vrf-lite: true
 discovery:
     -
         sysDescr:
             - 'IOS XR'
+ports:
+    exclude:
+        ifType:
+            - macSecControlledIF
+            - macSecUncontrolledIF
+            - opticalChannel

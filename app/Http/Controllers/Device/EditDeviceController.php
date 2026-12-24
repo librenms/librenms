@@ -27,39 +27,33 @@
 namespace App\Http\Controllers\Device;
 
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Http\Requests\UpdateDeviceRequest;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\PollerGroup;
 use Illuminate\Contracts\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
+use LibreNMS\Enum\DeviceType;
 use LibreNMS\Enum\MaintenanceBehavior;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Exceptions\HostRenameException;
-use LibreNMS\Util\Number;
-use SplFileInfo;
-use Throwable;
 
 class EditDeviceController
 {
+    use AuthorizesRequests;
+
     public function index(Device $device): View
     {
-        $types = collect(LibrenmsConfig::get('device_types'))->keyBy('type');
-        if (! $types->has($device->type)) {
-            $types->put($device->type, [
-                'icon' => null,
-                'text' => ucfirst($device->type),
-                'type' => $device->type,
-            ]);
-        }
+        $this->authorize('update', $device);
 
-        [$rrd_size, $rrd_num] = $this->getFolderSize(Rrd::dirFromHost($device->hostname));
+        $types = DeviceType::icons();
+        $types[$device->type] ??= null;
 
         $alertSchedules = $device->alertSchedules()->isActive()->get();
         $isUnderMaintenance = $alertSchedules->isNotEmpty();
-        $exclusiveSchedules = $alertSchedules->filter(function ($schedule) {
+        $exclusiveSchedules = $alertSchedules->filter(function ($schedule): bool {
             $totalMappings = DB::table('alert_schedulables')
                 ->where('schedule_id', $schedule->schedule_id)
                 ->count();
@@ -78,22 +72,24 @@ class EditDeviceController
             'static_groups' => $static_groups,
             'types' => $types,
             'default_type' => LibrenmsConfig::getOsSetting($device->os, 'type'),
-            'parents' => $device->parents()->pluck('hostname', 'device_id'),
+            'parents' => $device->parents()->select(['devices.device_id', 'hostname', 'sysName', 'ip', 'overwrite_ip', 'display'])->get()->mapWithKeys(fn ($parent): array => [$parent->device_id => $parent->display]),
             'poller_groups' => PollerGroup::orderBy('group_name')->pluck('group_name', 'id'),
             'default_poller_group' => LibrenmsConfig::get('distributed_poller_group'),
             'override_sysContact_bool' => $device->getAttrib('override_sysContact_bool'),
             'override_sysContact_string' => $device->getAttrib('override_sysContact_string'),
             'maintenance' => $isUnderMaintenance,
-            'default_maintenance_behavior' => MaintenanceBehavior::from((int) LibrenmsConfig::get('alert.scheduled_maintenance_default_behavior'))->value,
+            'default_maintenance_behavior' => MaintenanceBehavior::fromConfig()->value,
             'exclusive_maintenance_id' => $exclusive_schedule_id,
-            'rrd_size' => Number::formatBi($rrd_size),
-            'rrd_num' => $rrd_num,
+            'without_snmp' => ! $device->pollingMethod(PollingMethodType::Snmp) instanceof \App\Models\DevicePollingMethod,
         ]);
     }
 
     public function update(UpdateDeviceRequest $request, Device $device): RedirectResponse
     {
         $device->fill($request->validated());
+        if ($request->withoutSnmp()) {
+            $device->os = $device->os ?: 'ping';
+        }
 
         $device->parents()->sync($request->input('parent_id', [])); // TODO avoid loops!
 
@@ -133,37 +129,10 @@ class EditDeviceController
                     toast()->error(__('Device record update error'));
                 }
             }
-        } catch (HostRenameException $e) {
-            toast()->error($e->getMessage());
+        } catch (HostRenameException $hostRenameException) {
+            toast()->error($hostRenameException->getMessage());
         }
 
-        return response()->redirectToRoute('device', ['device' => $device->device_id, 'edit']);
-    }
-
-    /**
-     * @param  string  $directory
-     * @return array{int, int} [size, count]
-     */
-    private function getFolderSize(string $directory): array
-    {
-        if (! File::isDirectory($directory) || ! File::isReadable($directory)) {
-            return [0, 0];
-        }
-
-        try {
-            $files = collect(File::allFiles($directory));
-
-            $size = $files->sum(function (SplFileInfo $file): int {
-                try {
-                    return $file->getSize();
-                } catch (Throwable) {
-                    return 0;
-                }
-            });
-
-            return [$size, $files->count()];
-        } catch (Throwable) {
-            return [0, 0];
-        }
+        return response()->redirectToRoute('device.edit', $device->device_id);
     }
 }

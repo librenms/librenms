@@ -24,9 +24,8 @@ class MaintenanceRrdStep extends LnmsCommand
 
     public function handle(RrdProcess $rrdProcess): int
     {
-        $systemStep = (int) LibrenmsConfig::get('rrd.step', 300);
-        $icmpStep = (int) LibrenmsConfig::get('ping_rrd_step', $systemStep);
-        $systemHeartbeat = (int) LibrenmsConfig::get('rrd.heartbeat', $systemStep * 2);
+        $step = (int) LibrenmsConfig::get('rrd.step', 300);
+        $heartbeat = (int) LibrenmsConfig::get('rrd.heartbeat', $step * 2);
 
         $hostname = (string) $this->argument('device');
         if ($hostname !== 'all') {
@@ -47,10 +46,6 @@ class MaintenanceRrdStep extends LnmsCommand
 
         foreach ($this->listFiles($hostname, $rrdProcess) as $file) {
             $rrdFile = basename($file, '.rrd');
-
-            [$step, $heartbeat] = $rrdFile === 'icmp-perf'
-                ? [$icmpStep, $icmpStep * 2]
-                : [$systemStep, $systemHeartbeat];
 
             try {
                 $this->checkRrdFile($rrdProcess, $file, $step, $heartbeat);
@@ -115,14 +110,11 @@ class MaintenanceRrdStep extends LnmsCommand
     private function modifyXml(string $xmlContent, int $step, int $heartbeat): string
     {
         $xmlContent = (string) preg_replace('#<step>\d+</step>#', "<step>$step</step>", $xmlContent);
-        $xmlContent = (string) preg_replace('#<minimal_heartbeat>\d+</minimal_heartbeat>#', "<minimal_heartbeat>$heartbeat</minimal_heartbeat>", $xmlContent);
 
-        return $xmlContent;
+        return (string) preg_replace('#<minimal_heartbeat>\d+</minimal_heartbeat>#', "<minimal_heartbeat>$heartbeat</minimal_heartbeat>", $xmlContent);
     }
 
     /**
-     * @param  string  $hostname
-     * @param  RrdProcess  $rrdProcess
      * @return string[]
      *
      * @throws RrdException
@@ -146,6 +138,6 @@ class MaintenanceRrdStep extends LnmsCommand
             return $files;
         }
 
-        return array_map(fn ($file) => "$hostname/$file", $files);
+        return array_map(fn (string $file): string => "$hostname/$file", $files);
     }
 }

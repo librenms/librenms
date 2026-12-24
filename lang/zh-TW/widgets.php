@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alerts' => [
         'title' => '警報',
@@ -9,6 +11,9 @@ return [
     ],
     'alertlog-stats' => [
         'title' => '警報歷程統計',
+    ],
+    'alert-map' => [
+        'title' => '警報地圖',
     ],
     'availability-map' => [
         'title' => '可用性地圖',
@@ -29,7 +34,7 @@ return [
         'title' => '裝置類型',
     ],
     'eventlog' => [
-        'title' => 'Eventlog',
+        'title' => '事件記錄',
     ],
     'generic-graph' => [
         'title' => '圖表',
@@ -43,6 +48,9 @@ return [
     'graylog' => [
         'title' => 'Graylog',
     ],
+    'health-sensors' => [
+        'title' => '健康感測器',
+    ],
     'notes' => [
         'title' => '備註',
     ],
@@ -50,7 +58,11 @@ return [
         'title' => '提示文字',
     ],
     'server-stats' => [
-        'title' => '伺服器統計數據',
+        'title' => '伺服器統計資料',
+        'cpu_usage' => 'CPU 使用量',
+        'hidden_gauges' => '隱藏的量表',
+        'select_gauges' => '選擇一或多個量表',
+        'hidden_gauges_help' => '選取的量表會被隱藏。留空則顯示所有量表。',
     ],
     'syslog' => [
         'title' => 'Syslog',

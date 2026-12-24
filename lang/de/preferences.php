@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -11,7 +13,7 @@ return [
     | lang: is the display name for this language in the language select dialog
     |
     */
-
+    'title' => 'Voreinstellungen',
     'lang' => 'Deutsch',
 
 ];

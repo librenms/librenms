@@ -6,19 +6,19 @@ if (empty($os)) {
     $os = OS::make($device);
 }
 
-if ($os instanceof \LibreNMS\OS\Ocnos) {
-    $metric_data = \SnmpQuery::cache()->enumStrings()->walk(['IPI-CMM-CHASSIS-MIB::cmmTransDDMTable', 'IPI-CMM-CHASSIS-MIB::cmmTransType'])->table(3);
+if ($os instanceof OS\Ocnos) {
+    $metric_data = SnmpQuery::cache()->enumStrings()->walk(['IPI-CMM-CHASSIS-MIB::cmmTransDDMTable', 'IPI-CMM-CHASSIS-MIB::cmmTransType', 'IPI-CMM-CHASSIS-MIB::cmmTransEEPROMEntry.60'])->table(3);
     $divisor = 1000;
 
     foreach ($metric_data as $cmmStackUnitIndex => $chassis_data) {
         foreach ($chassis_data as $cmmTransIndex => $module_data) {
-            $ifName = $os->guessIfName($cmmTransIndex, $module_data['IPI-CMM-CHASSIS-MIB::cmmTransType'] ?? 'unknown');
+            $ifName = $os->guessIfName($cmmTransIndex, $module_data['IPI-CMM-CHASSIS-MIB::cmmTransType'] ?? 'unknown', $module_data['IPI-CMM-CHASSIS-MIB::cmmTransEEPROMEntry.60'] ?? '');
 
             foreach ($module_data as $cmmTransChannelIndex => $channel_data) {
                 if (isset($channel_data['IPI-CMM-CHASSIS-MIB::cmmTransLaserBiasCurrent']) && $channel_data['IPI-CMM-CHASSIS-MIB::cmmTransLaserBiasCurrent'] != '-100001') {
                     $channelDescr = count($module_data) > 2 ? " Channel $cmmTransChannelIndex" : '';
 
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
+                    app('sensor-discovery')->discover(new App\Models\Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => 'current',
                         'sensor_oid' => ".1.3.6.1.4.1.36673.100.1.2.3.1.12.$cmmStackUnitIndex.$cmmTransIndex.$cmmTransChannelIndex",

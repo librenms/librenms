@@ -27,37 +27,44 @@
 namespace App\Http\Controllers\Table;
 
 use App\Models\EntPhysical;
+use App\Models\Transceiver;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
+use LibreNMS\Util\StringHelpers;
 use LibreNMS\Util\Url;
 
+/**
+ * @extends TableController<EntPhysical>
+ */
 class InventoryController extends TableController
 {
-    protected $model = EntPhysical::class;
+    protected ?string $model = EntPhysical::class;
+    protected array $default_sort = ['device' => 'asc'];
 
-    public function rules()
+    public function rules(): array
     {
         return [
+            ...EntPhysical::filterValidationRules(),
             'device' => 'nullable|int',
             'descr' => 'nullable|string',
             'model' => 'nullable|string',
             'serial' => 'nullable|string',
+            'sort' => 'sometimes|array',
         ];
     }
 
-    protected function filterFields($request)
-    {
-        return [
-            'device_id' => 'device',
-        ];
-    }
-
-    protected function searchFields($request)
+    protected function searchFields(Request $request): array
     {
         return ['entPhysicalDescr', 'entPhysicalModelName', 'entPhysicalSerialNum'];
     }
 
-    protected function sortFields($request)
+    protected function sortFields(Request $request): array
     {
         return [
             'device' => 'device_id',
@@ -65,14 +72,34 @@ class InventoryController extends TableController
             'descr' => 'entPhysicalDescr',
             'model' => 'entPhysicalModelName',
             'serial' => 'entPhysicalSerialNum',
+            'type' => 'part_type',
         ];
     }
 
-    protected function baseQuery($request)
+    protected function sort(Request $request, Builder $query): Builder
     {
-        $query = EntPhysical::hasAccess($request->user())
+        return parent::sort($request, $query)->orderBy('inventory_source')->orderBy('entPhysical_id');
+    }
+
+    protected function prepareExportQuery(Request $request): Builder
+    {
+        $this->validate($request, $this->rules());
+
+        return parent::prepareExportQuery($request);
+    }
+
+    protected function baseQuery(Request $request): Builder
+    {
+        $this->authorize('viewAny', EntPhysical::class);
+
+        $filters = $request->array('filter');
+        $deviceFilters = Arr::only($filters, ['device_id']);
+        $legacyDeviceId = $request->input('device') === null ? null : $request->integer('device');
+
+        $query = EntPhysical::query()
+            ->fromSub($this->inventoryRows($request->user(), $deviceFilters, $legacyDeviceId), 'entPhysical')
             ->with('device')
-            ->select(['entPhysical_id', 'device_id', 'entPhysicalDescr', 'entPhysicalName', 'entPhysicalModelName', 'entPhysicalSerialNum']);
+            ->applyFilters(Arr::except($filters, ['device_id']));
 
         // apply specific field filters
         $this->search($request->input('descr'), $query, ['entPhysicalDescr']);
@@ -83,26 +110,99 @@ class InventoryController extends TableController
     }
 
     /**
-     * @param  EntPhysical  $entPhysical
-     * @return array|Model|Collection<string, mixed>
+     * Scope both sources before building match candidates so the windows only process the selected devices.
+     *
+     * @param  array<string, array<string, mixed>>  $deviceFilters
      */
-    public function formatItem($entPhysical)
+    private function inventoryRows(User $user, array $deviceFilters, ?int $legacyDeviceId): QueryBuilder
+    {
+        $physical = EntPhysical::hasAccess($user)
+            ->applyFilters($deviceFilters)
+            ->when($legacyDeviceId !== null, fn (Builder $query) => $query->where('entPhysical.device_id', $legacyDeviceId))
+            ->select([
+                'entPhysical.entPhysical_id',
+                'entPhysical.device_id',
+                'entPhysical.entPhysicalDescr',
+                'entPhysical.entPhysicalName',
+                'entPhysical.entPhysicalModelName',
+                'entPhysical.entPhysicalSerialNum',
+            ])->selectRaw('0 as inventory_source');
+
+        if (! Gate::forUser($user)->allows('viewAny', Transceiver::class)) {
+            return $physical->selectRaw("'physical' as part_type")->toBase();
+        }
+
+        $transceivers = Transceiver::hasAccess($user)
+            ->applyFilters($deviceFilters)
+            ->when($legacyDeviceId !== null, fn (Builder $query) => $query->where('transceivers.device_id', $legacyDeviceId));
+        $matches = $this->transceiverMatches($physical, $transceivers);
+
+        $physical->leftJoinSub((clone $matches)->select('entPhysical_id'), 'matched', 'matched.entPhysical_id', '=', 'entPhysical.entPhysical_id')
+            ->selectRaw("case when matched.entPhysical_id is null then 'physical' else 'transceiver' end as part_type");
+
+        $transceivers->leftJoin('ports', function (JoinClause $join): void {
+            $join->on('ports.port_id', '=', 'transceivers.port_id')->on('ports.device_id', '=', 'transceivers.device_id');
+        })->whereNotIn('transceivers.id', $matches->select('transceiver_id'))
+            ->select([
+                'transceivers.id as entPhysical_id',
+                'transceivers.device_id',
+                'transceivers.type as entPhysicalDescr',
+            ])
+            ->selectRaw("coalesce(nullif(ports.ifName, ''), nullif(ports.ifDescr, ''), transceivers.`index`) as entPhysicalName")
+            ->addSelect(['transceivers.model as entPhysicalModelName', 'transceivers.serial as entPhysicalSerialNum'])
+            ->selectRaw('1 as inventory_source')
+            ->selectRaw("'transceiver' as part_type");
+
+        return $physical->toBase()->unionAll($transceivers->toBase());
+    }
+
+    /**
+     * Some discoverers store an interface index in entity_physical_index.
+     * Require matching identity fields and exactly one candidate on each side.
+     *
+     * @param  Builder<EntPhysical>  $physical
+     * @param  Builder<Transceiver>  $transceivers
+     */
+    private function transceiverMatches(Builder $physical, Builder $transceivers): QueryBuilder
+    {
+        $candidates = (clone $transceivers)
+            ->joinSub((clone $physical)->addSelect('entPhysical.entPhysicalIndex'), 'physical', function (JoinClause $join): void {
+                $join->on('physical.device_id', '=', 'transceivers.device_id')
+                    ->on('physical.entPhysicalIndex', '=', 'transceivers.entity_physical_index')
+                    ->on('physical.entPhysicalModelName', '=', 'transceivers.model')
+                    ->on('physical.entPhysicalSerialNum', '=', 'transceivers.serial');
+            })
+            ->whereRaw("trim(transceivers.model) <> '' and trim(transceivers.serial) <> ''")
+            ->selectRaw('physical.entPhysical_id, transceivers.id as transceiver_id')
+            ->selectRaw('count(*) over (partition by physical.entPhysical_id) as physical_matches')
+            ->selectRaw('count(*) over (partition by transceivers.id) as transceiver_matches');
+
+        return $candidates->getQuery()->newQuery()
+            ->fromSub($candidates, 'candidates')
+            ->where('physical_matches', 1)
+            ->where('transceiver_matches', 1);
+    }
+
+    /**
+     * @param  EntPhysical  $model
+     * @return array<string, scalar>
+     */
+    public function formatItem(Model $model): array
     {
         return [
-            'device' => Url::modernDeviceLink($entPhysical->device),
-            'descr' => htmlspecialchars((string) $entPhysical->entPhysicalDescr),
-            'name' => htmlspecialchars((string) $entPhysical->entPhysicalName),
-            'model' => htmlspecialchars((string) $entPhysical->entPhysicalModelName),
-            'serial' => htmlspecialchars((string) $entPhysical->entPhysicalSerialNum),
+            'device' => Url::modernDeviceLink($model->device),
+            'descr' => htmlspecialchars((string) $model->entPhysicalDescr),
+            'name' => htmlspecialchars((string) $model->entPhysicalName),
+            'model' => htmlspecialchars((string) $model->entPhysicalModelName),
+            'serial' => htmlspecialchars((string) $model->entPhysicalSerialNum),
+            'type' => __('inventory.' . $model->getAttribute('part_type')),
         ];
     }
 
     /**
      * Get headers for CSV export
-     *
-     * @return array
      */
-    protected function getExportHeaders()
+    protected function getExportHeaders(): array
     {
         return [
             'Device',
@@ -110,6 +210,7 @@ class InventoryController extends TableController
             'Name',
             'Model',
             'Serial Number',
+            'Type',
         ];
     }
 
@@ -117,16 +218,18 @@ class InventoryController extends TableController
      * Format a row for CSV export
      *
      * @param  EntPhysical  $entPhysical
-     * @return array
      */
-    protected function formatExportRow($entPhysical)
+    protected function formatExportRow(Model $entPhysical): array
     {
         return [
-            $entPhysical->device ? $entPhysical->device->displayName() : '',
-            $entPhysical->entPhysicalDescr,
-            $entPhysical->entPhysicalName,
-            $entPhysical->entPhysicalModelName,
-            $entPhysical->entPhysicalSerialNum,
+            ...array_map(StringHelpers::neutralizeCsvFormula(...), [
+                $entPhysical->device->display ?? '',
+                $entPhysical->entPhysicalDescr,
+                $entPhysical->entPhysicalName,
+                $entPhysical->entPhysicalModelName,
+                $entPhysical->entPhysicalSerialNum,
+            ]),
+            __('inventory.' . $entPhysical->getAttribute('part_type')),
         ];
     }
 }

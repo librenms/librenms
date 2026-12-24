@@ -29,16 +29,18 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Observers\ModuleModelObserver;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\PortSecurityDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\PortSecurityPolling;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class PortSecurity implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -48,9 +50,17 @@ class PortSecurity implements Module
         return [];
     }
 
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    /**
+     * @return PollingMethodType[]
+     */
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabledAndDeviceUp($os->getDevice()) && $os instanceof PortSecurityDiscovery;
+        return [PollingMethodType::Snmp];
+    }
+
+    public function shouldDiscover(OS $os): bool
+    {
+        return $this->hasAvailableMethod($os) && $os instanceof PortSecurityDiscovery;
     }
 
     /**
@@ -61,21 +71,19 @@ class PortSecurity implements Module
         $this->poll($os, app('Datastore'));
     }
 
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
+    public function shouldPoll(OS $os): bool
     {
-        return $status->isEnabledAndDeviceUp($os->getDevice()) && $os instanceof PortSecurityPolling;
+        return $this->hasAvailableMethod($os) && $os instanceof PortSecurityPolling;
     }
 
     /**
      * Poll data for this module and update the DB
-     *
-     * @param  \LibreNMS\OS  $os
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         if ($os instanceof PortSecurityPolling) {
             $device = $os->getDevice();
-            $portsec = $os->pollPortSecurity($os, $device);
+            $portsec = $os->pollPortSecurity($os);
             ModuleModelObserver::observe(\App\Models\PortSecurity::class);
             $this->syncModels($device, 'portSecurity', $portsec);
         }

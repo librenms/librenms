@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\PollerCluster;
 use App\Models\User;
 
 class PollerClusterPolicy
@@ -16,8 +17,6 @@ class PollerClusterPolicy
 
     /**
      * Determine whether the user can view any poller clusters.
-     *
-     * @param  User  $user
      */
     public function viewAny(User $user): bool
     {
@@ -29,7 +28,7 @@ class PollerClusterPolicy
     /**
      * Determine whether the user can view the poller cluster.
      */
-    public function view(User $user, PollerCluster $pollerCluster): bool
+    public function view(User $user): bool
     {
         return $this->hasGlobalPermission($user, 'view');
     }

@@ -2,8 +2,9 @@ os: timos
 group: nokia
 text: 'Nokia SR OS (TiMOS)'
 type: network
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 icon: nokia
@@ -12,8 +13,7 @@ discovery:
         sysObjectID:
             - .1.3.6.1.4.1.6527.
 discovery_modules:
+    fdb-table: true
     bgp-peers: true
-    vrf: true
-    cisco-vrf-lite: false
 poller_modules:
     bgp-peers: true

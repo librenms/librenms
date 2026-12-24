@@ -7,11 +7,11 @@
     <div class="panel-heading">
         <div class="row" style="padding:0px 10px 0px 10px;">
             <div class="pull-left">
-                <x-option-bar border="none" name="Health" :options="$metrics" :selected="$metric"></x-option-bar>
+                <x-option-bar border="none" name="{{ __('Health') }}" :options="$metrics" :selected="$metric"></x-option-bar>
             </div>
 
             <div class="pull-left">
-                <x-option-bar border="none" name="Status" :options="$status_bar" :selected="$status"></x-option-bar>
+                <x-option-bar border="none" name="{{ __('Status') }}" :options="$status_bar" :selected="$status"></x-option-bar>
             </div>
 
             <div class="pull-right">
@@ -21,7 +21,7 @@
     </div>
     <div class="table-responsive">
         <table id="processor" class="table table-hover table-condensed"
-               data-url="{{ route('table.processors') }}">
+               data-url="{{ route('table.processors') }}" data-export-url="{{ route('table.processors.export') }}">
             <thead>
             <tr>
                 <th data-column-id="device_hostname">{{ __('Device') }}</th>
@@ -34,7 +34,7 @@
     </div>
 </div>
 <script>
-    var grid = $("#processor").bootgrid({
+    var grid = bootgridWithExport($("#processor"), {
         ajax: true,
         rowCount: [50,100,250,-1],
         post: function ()

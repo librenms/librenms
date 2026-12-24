@@ -26,16 +26,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class AlertTemplate extends BaseModel
 {
+    use HasFactory;
+
     public $timestamps = false;
+    protected $fillable = ['name', 'template', 'title', 'title_rec'];
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\AlertTemplateMap, $this>
+     * @return HasMany<AlertTemplateMap, $this>
      */
     public function map(): HasMany
     {
@@ -43,7 +47,7 @@ class AlertTemplate extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough<\App\Models\AlertRule, \App\Models\AlertTemplateMap, $this>
+     * @return HasManyThrough<AlertRule, AlertTemplateMap, $this>
      */
     public function alert_rules(): HasManyThrough
     {
