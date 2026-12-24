@@ -1,3 +1,4 @@
+-- LibreNMS: fix syntax error (missing import)
 -- *******************************************************************
 -- CISCO-LWAPP-AP-MIB.my
 -- January 2006, Devesh Pujari, Prasanna Viswakumar, Srinath Candadai
@@ -46,10 +47,8 @@ IMPORTS
     CLApDot11RadioSubband,
     CLApDot11RadioRole,
     CLApMode,
-    CLApNtpStatus
+    CLApNtpStatus, CLDot11Band
         FROM CISCO-LWAPP-TC-MIB
-    cldRegulatoryDomain
-        FROM CISCO-LWAPP-DOT11-MIB
     cLWlanIndex
         FROM CISCO-LWAPP-WLAN-MIB
     Unsigned64
@@ -9963,8 +9962,8 @@ ciscoLwappApIfRegulatoryDomainMismatchNotif NOTIFICATION-TYPE
     OBJECTS         {
                         cLApName,
                         cLApDot11IfType,
-                        cLApDot11IfRegDomain,
-                        cldRegulatoryDomain
+                        cLApDot11IfRegDomain
+                        -- cldRegulatoryDomain removed: circular import with CISCO-LWAPP-DOT11-MIB
                     }
     STATUS          current
     DESCRIPTION

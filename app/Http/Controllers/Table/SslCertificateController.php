@@ -54,7 +54,7 @@ class SslCertificateController extends TableController
         $daysDanger = (int) LibrenmsConfig::get('ssl_certificates.days_until_expiry_danger', 0);
         $deviceLink = null;
         if ($sslCertificate->device) {
-            $deviceLink = '<a href="' . url('device/' . $sslCertificate->device_id) . '">' . e($sslCertificate->device->hostname) . '</a>';
+            $deviceLink = '<a href="' . route('device.overview', ['device' => $sslCertificate->device_id]) . '">' . e($sslCertificate->device->hostname) . '</a>';
         }
 
         $validTo = $sslCertificate->valid_to?->format('Y-m-d H:i');
@@ -71,7 +71,7 @@ class SslCertificateController extends TableController
 
         $daysUntilExpiry = $sslCertificate->days_until_expiry;
         $daysDisplay = $daysUntilExpiry !== null
-            ? (string) e($daysUntilExpiry) . ' ' . __('days')
+            ? e($daysUntilExpiry) . ' ' . __('days')
             : '—';
         if ($daysUntilExpiry !== null && $daysUntilExpiry <= $daysDanger) {
             $daysDisplay = '<span class="text-danger">' . e($daysUntilExpiry) . ' ' . __('days') . '</span>';

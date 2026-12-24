@@ -19,8 +19,6 @@ class Linemessagingapi extends Transport
     protected string $name = 'LINE Messaging API';
 
     /**
-     * Deliver Alert
-     *
      * @param  array<string, string>  $alert_data  Alert data
      * @return bool True if message sent successfully
      */

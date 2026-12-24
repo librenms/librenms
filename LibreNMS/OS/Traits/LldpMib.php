@@ -65,7 +65,7 @@ trait LldpMib
 
         $addresses = $this->lldpManagementAddresses('.1.0.8802.1.1.2.1.4.2.1.3', 3);
 
-        return $remTable->mapTable(fn (array $entry, $timeMark, $lldpPortNum = null, $remIndex = null) => $remIndex === null ? null : NeighborParser::fromLldpRemEntry(
+        return $remTable->mapTable(fn (array $entry, $timeMark, $lldpPortNum = null, $remIndex = null): ?Neighbor => $remIndex === null ? null : NeighborParser::fromLldpRemEntry(
             $entry,
             $this->lldpLocalPortId((int) $lldpPortNum),
             $addresses["$lldpPortNum.$remIndex"] ?? null,
@@ -85,7 +85,7 @@ trait LldpMib
 
         $addresses = $this->lldpManagementAddresses('.1.3.111.2.802.1.1.13.1.4.2.1.3', 4);
 
-        return $remTable->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null) use ($addresses) {
+        return $remTable->mapTable(function (array $entry, $timeMark, $ifIndex = null, $destMacIndex = null, $remIndex = null) use ($addresses): ?Neighbor {
             if ($remIndex === null) {
                 return null; // invalid index
             }

@@ -34,15 +34,13 @@ class Scheduler extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
         try {
             $scheduler_working = Cache::has('scheduler_working');
-        } catch (Exception $e) {
-            $validator->fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $e->getMessage()]));
+        } catch (Exception $exception) {
+            $validator->fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $exception->getMessage()]));
 
             return;
         }
@@ -54,8 +52,7 @@ class Scheduler extends BaseValidation
     }
 
     /**
-     * @param  Validator  $validator
-     * @return array
+     * @return string[]
      */
     private function generateCommands(Validator $validator): array
     {

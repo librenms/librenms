@@ -94,6 +94,7 @@
                             :type="$row['graph_type']"
                             :height="120"
                             :vars="['id' => $row['graph_id']]"
+                            legend="yes"
                         />
                     </td>
                 </tr>
