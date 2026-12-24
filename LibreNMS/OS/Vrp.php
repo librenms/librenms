@@ -222,6 +222,25 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
+    /**
+     * Optical thresholds are -1 when the transceiver does not provide them
+     */
+    protected function walkSensorYaml(array $yaml): array
+    {
+        $walked = parent::walkSensorYaml($yaml);
+        $table = 'HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable';
+
+        foreach ($walked[$table] ?? [] as $index => $row) {
+            $walked[$table][$index] = array_filter(
+                (array) $row,
+                fn ($value, $column): bool => $value != -1 || ! str_ends_with((string) $column, 'Threshold'),
+                ARRAY_FILTER_USE_BOTH,
+            );
+        }
+
+        return $walked;
+    }
+
     public function discoverMempools(): Collection
     {
         $mempools = new Collection();
