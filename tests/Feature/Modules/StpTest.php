@@ -10,6 +10,7 @@ use App\Models\DevicePollingMethod;
 use App\Models\Port;
 use App\Models\PortStp;
 use App\Models\Stp as StpInstance;
+use App\Models\Vlan;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
@@ -37,21 +38,8 @@ final class StpTest extends DBTestCase
         DeviceCache::setPrimary($this->device->device_id);
     }
 
-    public function testDiscoveryTimeoutKeepsInstancesAndPorts(): void
-    {
-        $this->createInstance(null);
-        $port = Port::factory()->for($this->device)->create();
-        PortStp::factory()->for($this->device)->create(['port_id' => $port->port_id, 'port_index' => 1]);
-        $this->fakeSnmp(['' => $this->timeout()]);
-
-        new Stp()->discover($this->os());
-
-        $this->assertSame(1, $this->device->stpInstances()->count());
-        $this->assertSame(1, $this->device->stpPorts()->count());
-    }
-
-    #[DataProvider('laterDiscoveryQueries')]
-    public function testDiscoveryTimeoutOfALaterQueryKeepsInstancesAndPorts(string $silentOid): void
+    #[DataProvider('discoveryQueries')]
+    public function testDiscoveryTimeoutKeepsInstancesAndPorts(string $silentOid): void
     {
         $this->createInstance(null);
         $port = Port::factory()->for($this->device)->create(['ifIndex' => 1]);
@@ -74,13 +62,26 @@ final class StpTest extends DBTestCase
     /**
      * @return array<string, array{string}>
      */
-    public static function laterDiscoveryQueries(): array
+    public static function discoveryQueries(): array
     {
         return [
+            'protocol' => ['BRIDGE-MIB::dot1dStpProtocolSpecification.0'],
             'instance' => ['BRIDGE-MIB::dot1dBaseBridgeAddress.0'],
             'bridge ports' => ['BRIDGE-MIB::dot1dBasePortIfIndex'],
             'port table' => ['BRIDGE-MIB::dot1dStpPortTable'],
         ];
+    }
+
+    public function testCiscoDiscoveryTimeoutKeepsVlanInstances(): void
+    {
+        $this->device->update(['os' => 'ios']);
+        Vlan::factory()->for($this->device)->create(['vlan_vlan' => 10]);
+        $this->createInstance(10);
+        $this->fakeSnmp(['' => $this->timeout(), '10' => $this->timeout()]);
+
+        new Stp()->discover($this->os());
+
+        $this->assertSame(1, $this->device->stpInstances()->count());
     }
 
     public function testDiscoveryRemovesInstancesWhenStpIsGone(): void

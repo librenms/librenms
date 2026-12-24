@@ -43,11 +43,7 @@ trait BridgeMib
 
     public function discoverStpInstances(?string $vlan = null): Collection
     {
-        $response = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0');
-        if ($vlan === null) {
-            $response->throwIfConnectionError(); // a single VLAN context may not answer when the device does
-        }
-        $protocol = $response->value();
+        $protocol = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0')->throwIfConnectionError()->value();
         // 1 = unknown (mstp?), 3 = ieee8021d
 
         if ($protocol != 1 && $protocol != 3) {
@@ -57,7 +53,7 @@ trait BridgeMib
         $timeFactor = $this->stpTimeFactor ?? 0.01;
 
         // fetch STP config and store it
-        $response = SnmpQuery::context("$vlan", 'vlan-')->enumStrings()->get([
+        $stp = SnmpQuery::context("$vlan", 'vlan-')->enumStrings()->get([
             'BRIDGE-MIB::dot1dBaseBridgeAddress.0',
             'BRIDGE-MIB::dot1dStpProtocolSpecification.0',
             'BRIDGE-MIB::dot1dStpPriority.0',
@@ -73,11 +69,7 @@ trait BridgeMib
             'BRIDGE-MIB::dot1dStpBridgeMaxAge.0',
             'BRIDGE-MIB::dot1dStpBridgeHelloTime.0',
             'BRIDGE-MIB::dot1dStpBridgeForwardDelay.0',
-        ]);
-        if ($vlan === null) {
-            $response->throwIfConnectionError();
-        }
-        $stp = $response->values();
+        ])->throwIfConnectionError()->values();
 
         if (empty($stp)) {
             return new Collection;
@@ -121,23 +113,15 @@ trait BridgeMib
         foreach ($stpInstances as $instance) {
             $vlanContext = $instance->vlan == 1 ? '' : (string) $instance->vlan;
 
-            if ($vlanContext === '') {
-                SnmpQuery::context($vlanContext, 'vlan-')->cache()->walk('BRIDGE-MIB::dot1dBasePortIfIndex')->throwIfConnectionError();
-            }
-
             // prep base port to port_id map for this specific VLAN context
-            $baseIfIndex = $this->bridgePortIfIndexes($vlanContext);
+            $baseIfIndex = SnmpQuery::context($vlanContext, 'vlan-')->cache()->walk('BRIDGE-MIB::dot1dBasePortIfIndex')->throwIfConnectionError()->pluck();
             $basePortIdMap = array_map(fn ($ifIndex) => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()), $baseIfIndex);
 
-            $response = SnmpQuery::context($vlanContext, 'vlan-')
+            $vlan_ports = SnmpQuery::context($vlanContext, 'vlan-')
                 ->enumStrings()
                 ->cache()
-                ->walk('BRIDGE-MIB::dot1dStpPortTable');
-            if ($vlanContext === '') {
-                $response->throwIfConnectionError();
-            }
-
-            $vlan_ports = $response
+                ->walk('BRIDGE-MIB::dot1dStpPortTable')
+                ->throwIfConnectionError()
                 ->mapTable(fn ($data, $port): PortStp => new PortStp([
                     'vlan' => $instance->vlan,
                     'port_id' => $basePortIdMap[$port] ?? 0,

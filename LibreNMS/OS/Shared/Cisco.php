@@ -54,6 +54,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MacAccountingDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
@@ -696,12 +697,21 @@ class Cisco extends OS implements
         $instances = new Collection;
 
         //get Cisco stpxSpanningTreeType
-        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->value();
+        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->throwIfConnectionError()->value();
 
         // attempt to discover context based vlan instances
         foreach ($vlans->isEmpty() ? [null] : $vlans as $vlan) {
             $vlan = (empty($vlan->vlan_vlan) || $vlan->vlan_vlan == '1') ? null : (string) $vlan->vlan_vlan;
-            $instance = parent::discoverStpInstances($vlan);
+            try {
+                $instance = parent::discoverStpInstances($vlan);
+            } catch (SnmpConnectionException $snmpConnectionException) {
+                if ($vlan === null) {
+                    throw $snmpConnectionException;
+                }
+
+                continue; // some devices never answer for certain VLANs
+            }
+
             if (isset($instance[0]) && $instance[0]->protocolSpecification == 'unknown') {
                 $instance[0]->protocolSpecification = $stpxSpanningTreeType;
             }
