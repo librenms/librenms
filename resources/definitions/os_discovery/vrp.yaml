@@ -254,7 +254,8 @@ modules:
                 # Three definitions share the index of each direction, only one may match a port: the lane reading (0.01 dBm)
                 # when it has a number, or the total power in uW (positive) or 0.01 dBm.
                 # The thresholds are 0.01 dBm, uw_to_dbm would convert them too.
-                # BiasCurrent <= 0 means an empty cage or a laser that is off.
+                # BiasCurrent <= 0 means an empty cage or a laser that is off; Rx lane ignores it, received power
+                # does not depend on the local laser.
                 -
                     oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalLaneRxPower
@@ -270,10 +271,6 @@ modules:
                     warn_limit: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighWarnThreshold
                     high_limit: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighThreshold
                     skip_values:
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
-                            op: '<='
-                            value: 0
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
                             op: '='
