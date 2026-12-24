@@ -269,7 +269,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = $this->discoverBaseEntityPhysical();
         if ($entPhysical->isNotEmpty()) {
-            return self::repairPortParents($entPhysical, $this->getIfIndexEntPhysicalMap());
+            return self::repairPortParents($entPhysical);
         }
 
         $chassisName = null;
@@ -320,63 +320,30 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     }
 
     /**
+     * MX devices report optics of FPC 1 and up below a PIC that does not exist or is in another FPC.
+     * The optic belongs to the PIC with the same location (FPC/PIC) in its description.
+     *
      * @param  Collection<int, EntPhysical>  $entPhysical
-     * @param  array<int, int>  $ifIndexMap
      * @return Collection<int, EntPhysical>
      */
-    public static function repairPortParents(Collection $entPhysical, array $ifIndexMap): Collection
+    public static function repairPortParents(Collection $entPhysical): Collection
     {
-        $byIndex = $entPhysical->keyBy('entPhysicalIndex');
+        $entities = $entPhysical->keyBy('entPhysicalIndex');
+        $pics = $entPhysical->groupBy(fn (EntPhysical $entity): string => preg_match('#^PIC: .* @ (\d+/\d+)/\*$#', (string) $entity->entPhysicalDescr, $matches) ? $matches[1] : '');
 
-        $pics = [];
-        foreach ($entPhysical as $pic) {
-            $fpc = $byIndex->get((int) $pic->entPhysicalContainedIn);
-            if ($pic->entPhysicalClass === 'module'
-                && preg_match('#^PIC: .* @ (\d+)/(\d+)/\*$#', (string) $pic->entPhysicalDescr, $picLocation)
-                && $fpc?->entPhysicalClass === 'container'
-                && preg_match('#^FPC: .* @ (\d+)/\*/\*$#', (string) $fpc->entPhysicalDescr, $fpcLocation)
-                && $fpcLocation[1] === $picLocation[1]) {
-                $pics["$picLocation[1]/$picLocation[2]"][] = $pic;
-            }
-        }
-
-        foreach ($entPhysical as $port) {
-            if ($port->entPhysicalClass !== 'port' || (int) $port->entPhysicalContainedIn === 0
-                || ! preg_match('#@ (\d+)/(\d+)/(\d+)$#', (string) $port->entPhysicalDescr, $location)) {
+        foreach ($entPhysical->where('entPhysicalClass', 'port') as $port) {
+            if (! preg_match('#@ (\d+/\d+)/\d+$#', (string) $port->entPhysicalDescr, $matches)) {
                 continue;
             }
 
-            $candidates = $pics["$location[1]/$location[2]"] ?? [];
-            if (count($candidates) !== 1) {
-                continue;
+            $location = $matches[1];
+            $parent = $entities->get($port->entPhysicalContainedIn);
+            if ($pics->get($location)?->count() === 1 && ! str_contains((string) $parent?->entPhysicalDescr, "@ $location/")) {
+                $port->entPhysicalContainedIn = $pics->get($location)->first()->entPhysicalIndex;
             }
-
-            $pic = $candidates[0];
-            if (self::hasAncestor($byIndex, $port, (int) $pic->entPhysicalIndex) || self::hasAncestor($byIndex, $pic, (int) $port->entPhysicalIndex)) {
-                continue;
-            }
-
-            $port->entPhysicalContainedIn = (int) $pic->entPhysicalIndex;
-            $port->ifIndex = $ifIndexMap[(int) $port->entPhysicalIndex] ?? $ifIndexMap[(int) $pic->entPhysicalIndex] ?? null;
         }
 
         return $entPhysical;
-    }
-
-    /**
-     * @param  Collection<int|string, EntPhysical>  $byIndex
-     */
-    private static function hasAncestor(Collection $byIndex, EntPhysical $entity, int $ancestor): bool
-    {
-        $seen = [];
-        for ($index = (int) $entity->entPhysicalContainedIn; $index !== 0 && ! isset($seen[$index]); $index = (int) $byIndex->get($index)?->entPhysicalContainedIn) {
-            if ($index === $ancestor) {
-                return true;
-            }
-            $seen[$index] = true;
-        }
-
-        return false;
     }
 
     public function pollSlas($slas): void
