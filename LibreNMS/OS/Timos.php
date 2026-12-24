@@ -331,7 +331,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 'sapOperStatus' => $value['sapOperStatus'],
                 'sapLastMgmtChange' => round(($value['sapLastMgmtChange'] ?? 0) / 100),
                 'sapLastStatusChange' => round(($value['sapLastStatusChange'] ?? 0) / 100),
-                'sapIngressBytes' => self::sapIngressOctets($value, $this->isSas7210()),
+                'sapIngressBytes' => ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0),
                 'sapEgressBytes' => ($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0),
                 'sapIngressDroppedBytes' => ($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0),
                 'nsapEgressDroppedBytes' => ($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0),
@@ -340,13 +340,12 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
     }
 
     /**
-     * A 7210 SAS counts SAP ingress in the queue counters, other models in the offered counters.
-     *
      * @param  array<string, string>  $value  sapBaseStatsTable row
      */
-    public static function sapIngressOctets(array $value, bool $isSas7210): int|float
+    public static function sapIngressOctets(array $value, ?string $hardware): int|float
     {
-        if ($isSas7210) {
+        // The 7210 SAS returns 0 or a huge bogus value for the offered counters
+        if (str_starts_with((string) $hardware, '7210')) {
             return ($value['sapBaseStatsIngressQchipForwardedInProfOctets'] ?? 0)
                 + ($value['sapBaseStatsIngressQchipForwardedOutProfOctets'] ?? 0)
                 + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)
@@ -355,11 +354,6 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
 
         return ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)
             + ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0);
-    }
-
-    private function isSas7210(): bool
-    {
-        return str_starts_with((string) $this->getDevice()->hardware, '7210');
     }
 
     /**
@@ -665,7 +659,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
 
             $fields = [
-                'sapIngressBits' => self::sapIngressOctets($value, $this->isSas7210()) * 8,
+                'sapIngressBits' => self::sapIngressOctets($value, $this->getDevice()->hardware) * 8,
                 'sapEgressBits' => (($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0)) * 8,
                 'sapIngressDroppedBits' => (($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)) * 8,
                 'sapEgressDroppedBits' => (($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0)) * 8,
