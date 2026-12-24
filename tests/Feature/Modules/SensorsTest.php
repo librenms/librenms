@@ -466,6 +466,22 @@ EOT;
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
     }
 
+    #[TestWith(['4294916296', -51.0], 'negative')]
+    #[TestWith(['23500', 23.5], 'positive')]
+    public function testSignedGauge32SensorValues(string $raw, float $expected): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $oid = '.1.3.6.1.4.1.2021.13.16.2.1.3.1';
+        Sensor::factory()->create(['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_oid' => $oid, 'sensor_divisor' => 1000, 'sensor_multiplier' => 1, 'user_func' => 'signedGauge32', 'sensor_current' => 0]);
+        $this->fakeSnmp(fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = $raw", '', 0) : null);
+
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once();
+        (new Sensors)->poll($os, $datastore);
+
+        $this->assertEquals($expected, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+    }
+
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
     #[TestWith([false, true, true, 'Receive Power', '1085', 'Receive_Power'], 'legacy description key')]
     #[TestWith([false, true, false, null, '1085', '1085'], 'missing description')]

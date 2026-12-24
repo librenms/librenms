@@ -31,6 +31,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Util\UserFuncHelper;
 use SnmpQuery;
 
 trait LmSensorsMib
@@ -53,7 +54,7 @@ trait LmSensorsMib
                 $sensors = [];
 
                 if (isset($row['LM-SENSORS-MIB::lmTempSensorsDevice'], $row['LM-SENSORS-MIB::lmTempSensorsValue'])) {
-                    $sensors[] = new Sensor([
+                    $sensors[] = $this->lmGauge32Sensor(new Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => SensorType::Temperature->value,
                         'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.2.1.3.$index",
@@ -65,7 +66,8 @@ trait LmSensorsMib
                         'sensor_current' => $row['LM-SENSORS-MIB::lmTempSensorsValue'] / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
-                    ]);
+                        'user_func' => 'signedGauge32',
+                    ]));
                 }
 
                 if (isset($row['LM-SENSORS-MIB::lmFanSensorsDevice'], $row['LM-SENSORS-MIB::lmFanSensorsValue'])) {
@@ -85,7 +87,7 @@ trait LmSensorsMib
                 }
 
                 if (isset($row['LM-SENSORS-MIB::lmVoltSensorsDevice'], $row['LM-SENSORS-MIB::lmVoltSensorsValue'])) {
-                    $sensors[] = new Sensor([
+                    $sensors[] = $this->lmGauge32Sensor(new Sensor([
                         'poller_type' => 'snmp',
                         'sensor_class' => SensorType::Voltage->value,
                         'sensor_oid' => ".1.3.6.1.4.1.2021.13.16.4.1.3.$index",
@@ -97,10 +99,21 @@ trait LmSensorsMib
                         'sensor_current' => $row['LM-SENSORS-MIB::lmVoltSensorsValue'] / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
-                    ]);
+                        'user_func' => 'signedGauge32',
+                    ]));
                 }
 
                 return $sensors;
             })->collapse();
+    }
+
+    /**
+     * Temperature and voltage values can be negative, convert the current value the same way polling does
+     */
+    private function lmGauge32Sensor(Sensor $sensor): Sensor
+    {
+        $sensor->sensor_current = UserFuncHelper::apply($sensor->user_func, (float) $sensor->sensor_current, null, $sensor->getAttributes());
+
+        return $sensor;
     }
 }
