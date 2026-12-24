@@ -8,11 +8,8 @@ class QosObserver
 {
     /**
      * Handle the Qos "updating" event.
-     *
-     * @param  Qos  $qos
-     * @return void
      */
-    public function updating(Qos $qos)
+    public function updating(Qos $qos): void
     {
         if ($qos->isDirty('last_polled')) {
             $poll_interval = $qos->last_polled - $qos->getOriginal('last_polled');
@@ -56,7 +53,8 @@ class QosObserver
             return null;
         }
 
-        if (! $divisor) {
+        // Drops cannot exceed the total, some devices (Catalyst 3850) report no pre-policy counters
+        if (! $divisor || $dividend > $divisor) {
             return null;
         }
 

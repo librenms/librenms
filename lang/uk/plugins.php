@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'settings_page' => ':plugin: Налаштування',
     'admin_page' => 'Управління плагінами',

@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('pdb_ix', function (Blueprint $table) {
+        Schema::create('pdb_ix', function (Blueprint $table): void {
             $table->increments('pdb_ix_id');
             $table->unsignedInteger('ix_id')->unsigned();
             $table->string('name');
@@ -23,8 +21,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

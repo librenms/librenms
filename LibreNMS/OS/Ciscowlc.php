@@ -35,6 +35,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\OS\Shared\Cisco;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\Mac;
 use SnmpQuery;
 
 class Ciscowlc extends Cisco implements
@@ -87,7 +88,7 @@ class Ciscowlc extends Cisco implements
                     'name' => $apNames[$mac]['AIRESPACE-WIRELESS-MIB::bsnAPName'] ?? '',
                     'radio_number' => $slot,
                     'type' => $value['AIRESPACE-WIRELESS-MIB::bsnAPIfType'] ?? '',
-                    'mac_addr' => $mac,
+                    'mac_addr' => Mac::parse($mac)->readable(),
                     'channel' => $channel,
                     'txpow' => $value['AIRESPACE-WIRELESS-MIB::bsnAPIfPhyTxPowerLevel'] ?? 0,
                     'radioutil' => $value['AIRESPACE-WIRELESS-MIB::bsnAPIfLoadChannelUtilization'] ?? 0,
@@ -148,17 +149,17 @@ class Ciscowlc extends Cisco implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
-        $counts = $this->getCacheByIndex('bsnDot11EssNumberOfMobileStations', 'AIRESPACE-WIRELESS-MIB');
+        $counts = SnmpQuery::walk('AIRESPACE-WIRELESS-MIB::bsnDot11EssNumberOfMobileStations')->pluck();
         if (empty($counts)) {
             return []; // no counts to be had
         }
 
-        $ssids = $this->getCacheByIndex('bsnDot11EssSsid', 'AIRESPACE-WIRELESS-MIB');
+        $ssids = SnmpQuery::walk('AIRESPACE-WIRELESS-MIB::bsnDot11EssSsid')->pluck();
         if (empty($ssids)) {
             //  Try to check the LWAPP mib
-            $ssids = $this->getCacheByIndex('cLWlanSsid', 'CISCO-LWAPP-WLAN-MIB');
+            $ssids = SnmpQuery::walk('CISCO-LWAPP-WLAN-MIB::cLWlanSsid')->pluck();
         }
 
         $sensors = [];
@@ -175,7 +176,7 @@ class Ciscowlc extends Cisco implements
                 $oid,
                 'ciscowlc-ssid',
                 $index,
-                'SSID: ' . $ssids[$index],
+                'SSID: ' . ($ssids[$index] ?? ''),
                 $count
             );
         }

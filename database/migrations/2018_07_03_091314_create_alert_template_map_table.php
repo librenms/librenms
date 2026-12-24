@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('alert_template_map', function (Blueprint $table) {
+        Schema::create('alert_template_map', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('alert_templates_id');
             $table->unsignedInteger('alert_rule_id');
@@ -22,8 +20,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS Interface Modem Signal Strength dBm module for the CradlePoint WiPipe Platform
  *
@@ -11,6 +13,8 @@
  * option) any later version.  Please see LICENSE.txt at the top level of
  * the source code distribution for details.
  */
+
+use LibreNMS\Enum\SensorType;
 
 echo 'CradlePoint WiPipe';
 
@@ -29,7 +33,7 @@ foreach ($pre_cache['wipipe_oids'] as $index => $entry) {
         // Discover Sensor
         discover_sensor(
             null,
-            'dbm',
+            SensorType::Dbm,
             $device,
             $oid,
             'mdmSignalStrength.' . $index,

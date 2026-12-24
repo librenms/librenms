@@ -95,7 +95,7 @@ modules:
                         - { value: 3, generic: 0, descr: closed and locked }
                         - { value: 4, generic: 0, descr: closed and unlocked }
                         - { value: 5, generic: 2, descr: controller failed }
-                        - { value: 6, generic: 4, descr: not installed }
+                        - { value: 6, generic: 3, descr: not installed }
                         - { value: 7, generic: 3, descr: no data }
                     skip_values:
                         -
@@ -130,7 +130,7 @@ modules:
                     descr: '{{ ADIC-INTELLIGENT-STORAGE-MIB::powerSupplyLocation }}'
                     states:
                         - { value: 1, generic: 3, descr: unknown }
-                        - { value: 2, generic: 4, descr: not installed }
+                        - { value: 2, generic: 3, descr: not installed }
                         - { value: 3, generic: 0, descr: ok }
                         - { value: 4, generic: 1, descr: powered off }
                         - { value: 5, generic: 2, descr: failed}

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -54,6 +55,11 @@ class PortsController extends Controller
             $graph = substr($view, 6);
         }
 
+        // discard columns only with the discards filter, which also hides the error columns
+        $filterErrors = $request->boolean('filter.errors.eq');
+        $filterDiscards = $request->boolean('filter.discards.eq');
+        $showErrors = $filterErrors || ($view === 'detail' && ! $filterDiscards);
+
         $graphTemplate = [
             'height' => 100,
             'width' => session('widescreen') ? 357 : 315,
@@ -71,7 +77,8 @@ class PortsController extends Controller
             'view' => $view,
             'graph' => $graph,
             'show_detail' => $view === 'detail' ? 'true' : 'false',
-            'show_errors' => $view === 'detail' || $request->boolean('filter.errors.eq') ? 'true' : 'false',
+            'show_errors' => $showErrors ? 'true' : 'false',
+            'show_discards' => $filterDiscards ? 'true' : 'false',
             'ports' => $this->getPorts($view, $perPage, $sort),
             'group' => $request->array('filter')['groups.id']['eq'] ?? 0,
             'perPage' => $perPage,
@@ -104,11 +111,15 @@ class PortsController extends Controller
 
         $purge = $request->input('purge');
         if ($purge === 'all') {
+            Gate::authorize('delete', Port::class);
+
             Port::hasAccess($request->user())->with(['device' => function ($query): void {
                 $query->select('device_id', 'hostname');
             }])->isDeleted()->chunkById(100, function ($ports): void {
                 foreach ($ports as $port) {
-                    $port->delete();
+                    if (Gate::allows('delete', $port)) {
+                        $port->delete();
+                    }
                 }
             });
 
@@ -116,7 +127,9 @@ class PortsController extends Controller
         }
 
         try {
-            Port::hasAccess($request->user())->where('port_id', $purge)->firstOrFail()->delete();
+            $port = Port::hasAccess($request->user())->where('port_id', $purge)->firstOrFail();
+            Gate::authorize('delete', $port);
+            $port->delete();
         } catch (ModelNotFoundException) {
             return response()->json(['message' => 'Port ID ' . ((int) $purge) . ' not found! Could not purge port.'], 422);
         }
@@ -218,6 +231,11 @@ class PortsController extends Controller
                 'type' => 'boolean',
             ],
             [
+                'key' => 'discards',
+                'label' => __('port.discards'),
+                'type' => 'boolean',
+            ],
+            [
                 'key' => 'ignore',
                 'label' => __('Ignored'),
                 'type' => 'boolean',
@@ -236,9 +254,6 @@ class PortsController extends Controller
     }
 
     /**
-     * @param  string  $view
-     * @param  int  $perPage
-     * @param  string  $sort
      * @return LengthAwarePaginator<int, Port>|null
      */
     private function getPorts(string $view, int $perPage, string $sort): ?LengthAwarePaginator

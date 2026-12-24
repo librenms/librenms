@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $nfs_graph_name = 'client_rpc';
 $start_stat = 84;
 $end_stat = 95;

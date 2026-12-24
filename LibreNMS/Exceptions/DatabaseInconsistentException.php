@@ -39,10 +39,10 @@ use Throwable;
 class DatabaseInconsistentException extends \Exception implements UpgradeableException
 {
     /**
-     * @param  \LibreNMS\ValidationResult[]  $validationResults
+     * @param  ValidationResult[]  $validationResults
      */
     public function __construct(/**
-     * @var \LibreNMS\ValidationResult[]
+     * @var ValidationResult[]
      */
     private $validationResults, $message = '', $code = 0, ?Throwable $previous = null)
     {
@@ -54,10 +54,10 @@ class DatabaseInconsistentException extends \Exception implements UpgradeableExc
         if ($exception instanceof QueryException || $exception->getPrevious() instanceof QueryException) {
             try {
                 $validator = new Validator();
-                (new Database())->validate($validator);
+                new Database()->validate($validator);
 
                 // get only failed results
-                $results = array_filter($validator->getResults('database'), fn (ValidationResult $result) => $result->getStatus() === ValidationResult::FAILURE);
+                $results = array_filter($validator->getResults('database'), fn (ValidationResult $result): bool => $result->getStatus() === ValidationResult::FAILURE);
 
                 if ($results) {
                     return new static($results, $exception->getMessage(), 0, $exception);

@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ipsec_tunnels', function (Blueprint $table) {
+        Schema::create('ipsec_tunnels', function (Blueprint $table): void {
             $table->increments('tunnel_id');
             $table->unsignedInteger('device_id');
             $table->unsignedInteger('peer_port');
@@ -27,8 +25,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

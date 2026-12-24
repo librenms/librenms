@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('pseudowires', function (Blueprint $table) {
+        Schema::table('pseudowires', function (Blueprint $table): void {
             $table->unsignedInteger('cpwVcID')->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('pseudowires', function (Blueprint $table) {
+        Schema::table('pseudowires', function (Blueprint $table): void {
             $table->integer('cpwVcID')->change();
         });
     }

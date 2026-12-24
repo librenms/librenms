@@ -20,7 +20,7 @@ class Albentiaaos extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         return [
             new WirelessSensor(
@@ -47,7 +47,7 @@ class Albentiaaos extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         foreach (SnmpQuery::cache()->walk('ALBENTIA-AS-MIB::radioInfoTable')->table(1) as $idx => $row) {
@@ -73,7 +73,7 @@ class Albentiaaos extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         foreach (SnmpQuery::cache()->walk('ALBENTIA-AS-MIB::radioInfoTable')->table(1) as $idx => $row) {
             $dist = $row['ALBENTIA-AS-MIB::radioInfoDistance'] ?? null;
@@ -102,7 +102,7 @@ class Albentiaaos extends OS implements
     /**
      * @return array<int, WirelessSensor>
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         foreach (SnmpQuery::cache()->walk('ALBENTIA-AS-MIB::radioInfoTable')->table(1) as $idx => $row) {
             $tx = $row['ALBENTIA-AS-MIB::radioInfoTxPow'] ?? null;

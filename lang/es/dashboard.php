@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Paneles',
     'deleted_user' => 'Usuario eliminado',

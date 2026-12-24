@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -34,7 +36,6 @@ return [
         'env',
         'env:*',
         'event:*',
-        'flare:*',
         'help',
         'ide-helper:*',
         'install:*',
@@ -63,7 +64,6 @@ return [
         'up',
         'vendor:*',
         'view:*',
-        'vue-i18n:*',
         'webpush:*',
         'ziggy:*',
     ],
