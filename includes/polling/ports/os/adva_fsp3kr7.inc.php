@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * adva_fsp3kr7.inc.php
  *
@@ -24,35 +26,10 @@
  * @author     Michael Hobl <michael@hobl.com.au>
  */
 
-// The FSP 3000 R7 has no ifSpeed or ifHighSpeed in IF-MIB, so ports have no speed.
-// The facility type of an Ethernet client port gives its rate (in Mbps for ifHighSpeed).
-$adva_speeds = [
-    'ifType1GbE' => 1000,
-    'ifType1000BaseT' => 1000,
-    'ifType10GbE' => 10000,
-    'ifType10GbELan' => 10000,
-    'ifType25GbE' => 25000,
-    'ifType40GbE' => 40000,
-    'ifType100GbE' => 100000,
-];
-
-// Facilities are indexed by shelf.slot.port.ext.class, the matching ifIndex is entityFacilityOneIndex
-$adva_facilities = SnmpQuery::enumStrings()->walk([
-    'ADVA-FSPR7-MIB::entityFacilityType',
-    'ADVA-FSPR7-MIB::entityFacilityOneIndex',
-])->valuesByIndex();
-
-foreach ($adva_facilities as $adva_facility) {
-    $adva_ifindex = $adva_facility['ADVA-FSPR7-MIB::entityFacilityOneIndex'] ?? null;
-    $adva_speed = $adva_speeds[$adva_facility['ADVA-FSPR7-MIB::entityFacilityType'] ?? ''] ?? null;
-
-    if ($adva_ifindex === null || $adva_speed === null || ! isset($port_stats[$adva_ifindex])) {
-        continue;
-    }
-
-    if (empty($port_stats[$adva_ifindex]['ifHighSpeed'])) {
+/** @var LibreNMS\OS\AdvaFsp3kr7 $os */
+foreach ($os->facilitySpeeds() as $adva_ifindex => $adva_speed) {
+    if (isset($port_stats[$adva_ifindex]) && empty($port_stats[$adva_ifindex]['ifHighSpeed'])) {
         $port_stats[$adva_ifindex]['ifHighSpeed'] = $adva_speed;
     }
 }
-
-unset($adva_speeds, $adva_facilities, $adva_facility, $adva_ifindex, $adva_speed);
+unset($adva_ifindex, $adva_speed);
