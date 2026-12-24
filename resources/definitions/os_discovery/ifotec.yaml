@@ -52,6 +52,21 @@ modules:
                     skip_values:
                         - { oid: IFOTEC-SMI::ifoAnalogType, op: '!=', value: 5 }
                         - { oid: IFOTEC-SMI::ifoAnalogStatus, op: '=', value: 1 }
+        temperature:
+            data:
+                -
+                    oid: IFOTEC-SMI::ifoTemperatureTable
+                    value: IFOTEC-SMI::ifoTempValue
+                    num_oid: '.1.3.6.1.4.1.21362.101.2.1.1.5.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoTempDescr }}'
+                    index: '{{ IFOTEC-SMI::ifoTempName }}'
+                    sensor_type: ifotecSensor # matches legacy discovery
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoTempEntPhysicalIndex }}'
+                    divisor: 10
+                    low_limit: IFOTEC-SMI::ifoTempLowThldAlarm
+                    low_warn_limit: IFOTEC-SMI::ifoTempLowThldWarning
+                    warn_limit: IFOTEC-SMI::ifoTempHighThldWarning
+                    high_limit: IFOTEC-SMI::ifoTempHighThldAlarm
         voltage:
             data:
                 -
@@ -92,7 +107,7 @@ modules:
                     index: 'ifoDigitalInputAlarmStatus.{{ $index }}'
                     entPhysicalIndex: '{{ IFOTEC-SMI::ifoDigitalInputEntPhysicalIndex }}'
                     state_name: ifoDataStatus
-                    states:
+                    states: &ifoDataStatus
                         - { value: 1, generic: 3, descr: noData }
                         - { value: 2, generic: 0, descr: ok }
                         - { value: 3, generic: 1, descr: warning }
@@ -125,15 +140,61 @@ modules:
                     index: 'ifoDigitalOutputAlarmStatus.{{ $index }}'
                     entPhysicalIndex: '{{ IFOTEC-SMI::ifoDigitalOutputEntPhysicalIndex }}'
                     state_name: ifoDataStatus
-                    states:
-                        - { value: 1, generic: 3, descr: noData }
-                        - { value: 2, generic: 0, descr: ok }
-                        - { value: 3, generic: 1, descr: warning }
-                        - { value: 4, generic: 1, descr: warningLowThreshold }
-                        - { value: 5, generic: 1, descr: warningHighThreshold }
-                        - { value: 6, generic: 2, descr: error }
-                        - { value: 7, generic: 2, descr: errorLowThreshold }
-                        - { value: 8, generic: 2, descr: errorHighThreshold }
-                        - { value: 9, generic: 2, descr: errorWrongData }
-                        - { value: 10, generic: 2, descr: errorLowDataOverflow }
-                        - { value: 11, generic: 2, descr: errorHighDataOverflow }
+                    states: *ifoDataStatus
+                -
+                    oid: IFOTEC-SMI::ifoSFPTable
+                    value: IFOTEC-SMI::ifoSFPisPlugged
+                    num_oid: '.1.3.6.1.4.1.21362.101.5.1.1.4.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoSFPportName }} Transceiver Presence'
+                    group: transceiver
+                    index: 'ifoSFPisPlugged.{{ $index }}'
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoSFPportName }}'
+                    entPhysicalIndex_measured: ports
+                    state_name: ifoSFPisPlugged
+                    states: &yesNo
+                        - { value: 1, generic: 0, descr: 'yes' }
+                        - { value: 2, generic: 3, descr: 'no' }
+                -
+                    oid: IFOTEC-SMI::ifoSFPTable
+                    value: IFOTEC-SMI::ifoSFPrxSignalDetect
+                    num_oid: '.1.3.6.1.4.1.21362.101.5.1.1.7.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoSFPportName }} Transceiver Receive Signal'
+                    group: transceiver
+                    index: 'ifoSFPrxSignalDetect.{{ $index }}'
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoSFPportName }}'
+                    entPhysicalIndex_measured: ports
+                    state_name: ifoSFPrxSignalDetect
+                    states: *yesNo
+                -
+                    oid: IFOTEC-SMI::ifoSFPTable
+                    value: IFOTEC-SMI::ifoSFPAlarmeOptStatus
+                    num_oid: '.1.3.6.1.4.1.21362.101.5.1.1.9.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoSFPportName }} Transceiver Optical Alarm'
+                    group: transceiver
+                    index: 'ifoSFPAlarmeOptStatus.{{ $index }}'
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoSFPportName }}'
+                    entPhysicalIndex_measured: ports
+                    state_name: ifoDataStatus
+                    states: *ifoDataStatus
+                -
+                    oid: IFOTEC-SMI::ifoSFPTable
+                    value: IFOTEC-SMI::ifoSFPrxPowerStatus
+                    num_oid: '.1.3.6.1.4.1.21362.101.5.1.1.15.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoSFPportName }} Transceiver Receive Power Status'
+                    group: transceiver
+                    index: 'ifoSFPrxPowerStatus.{{ $index }}'
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoSFPportName }}'
+                    entPhysicalIndex_measured: ports
+                    state_name: ifoDataStatus
+                    states: *ifoDataStatus
+                -
+                    oid: IFOTEC-SMI::ifoSFPTable
+                    value: IFOTEC-SMI::ifoSFPtxPowerStatus
+                    num_oid: '.1.3.6.1.4.1.21362.101.5.1.1.21.{{ $index }}'
+                    descr: '{{ IFOTEC-SMI::ifoSFPportName }} Transceiver Transmit Power Status'
+                    group: transceiver
+                    index: 'ifoSFPtxPowerStatus.{{ $index }}'
+                    entPhysicalIndex: '{{ IFOTEC-SMI::ifoSFPportName }}'
+                    entPhysicalIndex_measured: ports
+                    state_name: ifoDataStatus
+                    states: *ifoDataStatus
