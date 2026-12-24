@@ -46,15 +46,16 @@ class Equallogic extends OS
             'EQLDISK-MIB::eqlDiskSerialNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
+        $memberCount = count(array_unique(array_map(fn ($oidIndex) => explode('.', (string) $oidIndex)[1], array_keys($components))));
+
         foreach ($components as $oidIndex => $row) {
             [$group, $member, $id] = explode('.', (string) $oidIndex);
-            $indexPrefix = count($memberNames) > 1 ? "$member." : '';
+            $indexPrefix = $memberCount > 1 ? "$member." : '';
             $descrPrefix = isset($memberNames["$group.$member"]) ? $memberNames["$group.$member"] . ' - ' : '';
 
             foreach (['Temperature' => [SensorType::Temperature, 6], 'Fan' => [SensorType::Fanspeed, 7]] as $kind => [$type, $table]) {
                 $column = "EQLMEMBER-MIB::eqlMemberHealthDetails$kind";
 
-                // state 0 is unknown, there is no reading
                 if (empty($row["{$column}CurrentState"])) {
                     continue;
                 }
@@ -105,6 +106,11 @@ class Equallogic extends OS
                     ['value' => 6, 'generic' => 2, 'descr' => 'too-small'],
                     ['value' => 7, 'generic' => 0, 'descr' => 'history-of-failures'],
                     ['value' => 8, 'generic' => 1, 'descr' => 'unsupported-version'],
+                    ['value' => 9, 'generic' => 1, 'descr' => 'unhealthy'],
+                    ['value' => 10, 'generic' => 1, 'descr' => 'replacement'],
+                    ['value' => 11, 'generic' => 0, 'descr' => 'encrypted'],
+                    ['value' => 12, 'generic' => 1, 'descr' => 'notApproved'],
+                    ['value' => 13, 'generic' => 2, 'descr' => 'preempt-failed'],
                 ]));
             }
         }
