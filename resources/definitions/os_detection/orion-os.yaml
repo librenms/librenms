@@ -1,9 +1,9 @@
-os: orionnetworks
+os: orion-os
 text: 'Orion_OS'
 type: network
-icon: orionnetworks
+icon: orion-os
 group: orion
-mib_dir: orionnetworks
+mib_dir: orion-os
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:
