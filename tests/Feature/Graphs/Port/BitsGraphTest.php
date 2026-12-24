@@ -20,7 +20,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +30,7 @@ class BitsGraphTest extends TestCase
     {
         parent::setUp();
         LibrenmsConfig::set('allow_unauth_graphs', true);
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
         LibrenmsConfig::set('graphs.port_speed_zoom', false);
         LibrenmsConfig::set('percentile_value', 95);
         LibrenmsConfig::set('rrdgraph_real_percentile', false);
@@ -110,7 +110,8 @@ class BitsGraphTest extends TestCase
         $this->assertStringContainsString('VDEF:ds0total=ds0bytes,TOTAL', $command);
         $this->assertStringContainsString('GPRINT:trafficbytes:Total %6.2lf%sB', $command);
         $this->assertStringContainsString('VDEF:trafficpct=traffichigh,99,PERCENTNAN', $command);
-        $this->assertStringNotContainsString('Port Speed', $command, 'shown when zoomed to it');
+        $this->assertStringContainsString('COMMENT:Port Speed 1 Gbps\\l', $command);
+        $this->assertStringNotContainsString('LINE1.5:1000000000', $command, 'drawn when zoomed to it');
     }
 
     public function test_previous_period_is_shifted_scaled_and_summarized(): void
@@ -126,11 +127,11 @@ class BitsGraphTest extends TestCase
 
     public function test_stacking_and_speed_zoom_draw_both_directions_above_zero(): void
     {
-        LibrenmsConfig::set('webui.graph_stacked', true);
+        LibrenmsConfig::set('graphs.split_axis', false);
         $stacked = $this->command();
         $this->assertStringNotContainsString('CDEF:ds1drawn=', $stacked);
         $this->assertStringContainsString('AREA:ds1#8080C088', $stacked);
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
 
         $command = $this->command(['port_speed_zoom' => true]);
 
@@ -189,7 +190,8 @@ class BitsGraphTest extends TestCase
         $command = $this->command(['port_speed_zoom' => false, 'nototal' => true]);
 
         $this->assertStringContainsString('CDEF:ds1drawn=ds1,-1,*', $command);
-        $this->assertStringNotContainsString('Port Speed', $command);
+        $this->assertStringContainsString('COMMENT:Port Speed 1 Gbps\\l', $command);
+        $this->assertStringNotContainsString('LINE1.5:1000000000', $command);
         $this->assertStringNotContainsString('GPRINT:trafficbytes:', $command);
     }
 

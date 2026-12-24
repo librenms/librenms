@@ -39,7 +39,10 @@ use Throwable;
 class PollDevice implements ShouldQueue, ShouldBeUnique
 {
     use DeviceJob;
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     private ?Device $device = null;
     public int $tries = 4; // 1 + backoff() steps

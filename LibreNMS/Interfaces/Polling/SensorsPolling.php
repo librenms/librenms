@@ -30,7 +30,7 @@ namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\Sensor;
 use Illuminate\Database\Eloquent\Collection;
-use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 
 interface SensorsPolling
 {
@@ -43,7 +43,7 @@ interface SensorsPolling
      * @param  Collection<int, Sensor>  $sensors
      * @return array<int, mixed> raw values by sensor_id
      *
-     * @throws SnmpConnectionException when the device did not answer, the sensors are not recorded
+     * @throws DataSourceUnavailable when the device did not answer, the sensors are not recorded
      */
     public function pollSensors(Collection $sensors): array;
 }

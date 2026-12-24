@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class LocationsPageTest extends TestCase
+final class LocationsPageTest extends TestCase
 {
     use RefreshDatabase;
 

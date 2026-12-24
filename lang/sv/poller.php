@@ -3,51 +3,116 @@
 declare(strict_types=1);
 
 return [
+    'affects_availability' => 'Påverkar tillgänglighet',
+    'methods' => [
+        'snmp' => 'SNMP',
+        'icmp' => 'ICMP',
+        'ipmi' => 'IPMI',
+        'proxmox-api' => 'Proxmox API',
+        'unix-agent' => 'Unix-agent',
+        'unknown' => 'Okänd',
+    ],
+    'method_settings' => [
+        'icmp' => [
+            'ip_version' => 'IP-version',
+        ],
+        'ipmi' => [
+            'hostname' => 'Värdnamn',
+            'port' => 'Port',
+            'ciphersuite' => 'Chiffersvit',
+            'timeout' => 'Tidsgräns',
+            'type' => 'Gränssnitt',
+        ],
+        'proxmox-api' => [
+            'hostname' => 'Värdnamn',
+            'port' => 'Port',
+            'timeout' => 'Tidsgräns',
+            'verify_ssl' => 'Verifiera TLS-certifikat',
+        ],
+        'snmp' => [
+            'version' => 'SNMP-version',
+            'transport' => 'SNMP-transport',
+            'port' => 'SNMP-portnummer',
+            'retries' => 'SNMP-återförsök',
+            'timeout' => 'SNMP-tidsgräns',
+            'max_repeaters' => 'SNMP max repeaters',
+            'max_oid' => 'SNMP max OID',
+            'bulk' => 'SNMP-bulkförfrågningar',
+            'context' => 'SNMP-kontext',
+            'port_association_mode' => 'Portkopplingsläge',
+        ],
+        'unix-agent' => [
+            'use_localhost' => 'Använd localhost',
+            'port' => 'Unix-agentport',
+            'timeout' => 'Tidsgräns för Unix-agent',
+        ],
+    ],
+    'secret_types' => [
+        'snmp-community' => 'SNMP v1/v2c Community',
+        'snmp-v3' => 'SNMP v3',
+        'ipmi' => 'IPMI',
+        'proxmox-api' => 'Proxmox API',
+        'unknown' => 'Okänd',
+    ],
+    'unknown_type' => 'Okänd (:type)',
+    'unknown_secret_type' => 'Den här versionen av LibreNMS känner inte till hemlighetstypen :type; endast beskrivningen kan redigeras.',
+    'unknown_methods' => 'Okända pollingsmetoder',
+    'unknown_methods_help' => 'Den här versionen av LibreNMS känner inte till dessa pollingsmetoder, så de används inte.',
+    'method_added' => 'Pollingsmetod tillagd.',
+    'method_updated' => 'Pollingsmetod uppdaterad.',
+    'method_removed' => 'Pollingsmetod borttagen.',
+    'method_exists' => 'Den här pollingsmetoden är redan konfigurerad för enheten.',
+    'select_credential' => 'Välj befintlig inloggningsuppgift',
+    'credential_type_mismatch' => 'Den här typen av hemlighet kan inte användas med vald pollingsmetod och dess inställningar, till exempel en community med SNMP v3.',
+    'snmp_version_secret_mismatch' => 'SNMP :version kräver en hemlighet av typen :type.',
+    'reachability_failed' => 'Kunde inte ansluta till :hostname med :method.',
+    'reachability_check_failed' => 'Nåbarhetskontroll misslyckades',
+    'validation_failed' => 'Validering misslyckades',
     'settings' => [
         'settings' => [
             'poller_groups' => [
                 'description' => 'Tilldelade grupper',
-                'help' => 'Den här noden kommer bara att vidta åtgärder på enheter i dessa pollargrupper.',
+                'help' => 'Den här noden behandlar endast enheter i dessa pollergrupper.',
             ],
             'poller_enabled' => [
                 'description' => 'Poller aktiverad',
-                'help' => 'Aktivera pollar-arbetare på den här noden.',
+                'help' => 'Aktivera pollerarbetare på den här noden.',
             ],
             'poller_workers' => [
                 'description' => 'Pollerarbetare',
-                'help' => 'Mängden pollararbetare som ska leka på denna nod.',
+                'help' => 'Antal pollerarbetare som ska startas på den här noden.',
             ],
             'poller_frequency' => [
                 'description' => 'Pollerfrekvens (varning!)',
-                'help' => 'Hur ofta ska man polla enheter på den här noden.  Varning! Att ändra detta utan att fixa rrd-filer kommer att bryta grafer. Se dokument för mer information.',
+                'help' => 'Hur ofta enheter ska pollas på den här noden. Varning! Om du ändrar detta utan att justera RRD-filerna slutar grafer att fungera. Se dokumentationen för mer information.',
             ],
             'poller_down_retry' => [
-                'description' => 'Enheten nere Försök igen',
-                'help' => 'Om en enhet är nere när polling görs på denna nod. Det här är hur lång tid det ska vänta innan du försöker igen.',
+                'description' => 'Återförsök vid nere-enhet',
+                'help' => 'Väntetid före nytt försök när en enhet är nere vid ett pollingsförsök på den här noden.',
             ],
             'discovery_enabled' => [
                 'description' => 'Upptäckt aktiverad',
                 'help' => 'Aktivera upptäcktsarbetare på den här noden.',
             ],
             'discovery_workers' => [
-                'description' => 'Upptäckararbetare',
-                'help' => 'Antalet upptäcktsarbetare som ska köras på den här noden.  För hög inställning kan orsaka överbelastning.',
+                'description' => 'Upptäcktsarbetare',
+                'help' => 'Antal upptäcktsarbetare som ska köras på den här noden. Ett för högt värde kan orsaka överbelastning.',
             ],
             'discovery_frequency' => [
                 'description' => 'Upptäcktsfrekvens',
-                'help' => 'Hur ofta du ska köra enhetsupptäckt på den här noden.  Standard är 4 gånger om dagen.',
+                'help' => 'Hur ofta enhetsupptäckt ska köras på den här noden. Standard är 4 gånger per dygn.',
             ],
             'services_enabled' => [
                 'description' => 'Tjänster aktiverade',
                 'help' => 'Aktivera tjänstearbetare på den här noden.',
             ],
             'services_workers' => [
-                'description' => 'Tjänster Arbetare',
-                'help' => 'Antalet tjänstearbetare på denna nod.',
+                'description' => 'Tjänstearbetare',
+                'help' => 'Antal tjänstearbetare på den här noden.',
             ],
             'services_frequency' => [
-                'description' => 'Tjänster Frekvens',
-                'help' => 'Hur ofta man kör tjänster på denna nod.  Detta bör matcha pollers frekvens.',
+                'description' => 'Tjänstefrekvens',
+                'help' => 'Hur ofta tjänster ska köras på den här noden. Detta måste matcha pollerfrekvensen.',
             ],
             'billing_enabled' => [
                 'description' => 'Fakturering aktiverad',
@@ -55,47 +120,47 @@ return [
             ],
             'billing_frequency' => [
                 'description' => 'Faktureringsfrekvens',
-                'help' => 'Hur ofta ska faktureringsdata samlas in på denna nod.',
+                'help' => 'Hur ofta faktureringsdata ska samlas in på den här noden.',
             ],
             'billing_calculate_frequency' => [
-                'description' => 'Fakturering Beräkna Frekvens',
-                'help' => 'Hur ofta ska man beräkna räkningsanvändning på denna nod.',
+                'description' => 'Beräkningsfrekvens för fakturering',
+                'help' => 'Hur ofta fakturaanvändning ska beräknas på den här noden.',
             ],
             'alerting_enabled' => [
-                'description' => 'Varning aktiverad',
-                'help' => 'Aktivera varningsarbetaren på den här noden.',
+                'description' => 'Larmhantering aktiverad',
+                'help' => 'Aktivera larmarbetaren på den här noden.',
             ],
             'alerting_frequency' => [
-                'description' => 'Varningsfrekvens',
-                'help' => 'Hur ofta kontrolleras varningsregler på denna nod.  Observera att data endast uppdateras baserat på pollers frekvens.',
+                'description' => 'Larmfrekvens',
+                'help' => 'Hur ofta larmregler ska kontrolleras på den här noden. Data uppdateras endast med pollerfrekvensen.',
             ],
             'ping_enabled' => [
                 'description' => 'Snabb ping aktiverad',
-                'help' => 'Fast Ping pingar bara enheter för att kontrollera om de är uppe eller nere',
+                'help' => 'Fast Ping pingar enheter för att kontrollera om de är uppe eller nere',
             ],
             'ping_frequency' => [
                 'description' => 'Pingfrekvens',
-                'help' => 'Hur ofta ska man kontrollera ping på denna nod.  Varning! Om du ändrar detta måste du göra ytterligare ändringar.  Kontrollera dokumenten för snabb ping.',
+                'help' => 'Hur ofta ping ska kontrolleras på den här noden. Varning! Om du ändrar detta måste du göra ytterligare ändringar. Se dokumentationen för Fast Ping.',
             ],
             'update_enabled' => [
                 'description' => 'Dagligt underhåll aktiverat',
-                'help' => 'Kör daily.sh underhållsskript och starta om dispatcher-tjänsten efteråt.',
+                'help' => 'Kör underhållsskriptet daily.sh och starta om dispatcher-tjänsten efteråt.',
             ],
             'update_frequency' => [
                 'description' => 'Underhållsfrekvens',
-                'help' => 'Hur ofta kör dagligt underhåll på denna nod. Standard är 1 dag. Det rekommenderas starkt att inte ändra detta.',
+                'help' => 'Hur ofta dagligt underhåll ska köras på den här noden. Standard är 1 dag. Ändra inte detta.',
             ],
             'loglevel' => [
                 'description' => 'Loggnivå',
-                'help' => 'Loggnivå för leveranstjänsten.',
+                'help' => 'Loggnivå för dispatcher-tjänsten.',
             ],
             'watchdog_enabled' => [
                 'description' => 'Watchdog aktiverad',
-                'help' => 'Watchdog övervakar loggfilen och startar om tjänsten om den inte har uppdaterats',
+                'help' => 'Watchdog övervakar loggfilen och startar om tjänsten om loggfilen inte uppdateras',
             ],
             'watchdog_log' => [
-                'description' => 'Loggfil att titta på',
-                'help' => 'Standard är LibreNMS-loggfilen.',
+                'description' => 'Loggfil att övervaka',
+                'help' => 'Standard är loggfilen för LibreNMS.',
             ],
         ],
         'units' => [

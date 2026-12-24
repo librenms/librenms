@@ -160,7 +160,7 @@ class Arubaos extends OS implements
         return $this->discoverInstantRadio(WirelessSensorType::Power, 'aiRadioTransmitPower', 'Radio %s: Tx Power');
     }
 
-    protected function decodeChannel($channel)
+    protected function decodeChannel($channel): int
     {
         return Number::cast($channel) & 255; // mask off the channel width information
     }
