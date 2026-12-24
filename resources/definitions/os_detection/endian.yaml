@@ -2,7 +2,12 @@ os: endian
 text: Endian
 type: firewall
 group: unix
-ifname: true
+ports:
+    label:
+        source: ifName
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

@@ -10,7 +10,7 @@ foreach ($tempTable as $ifIndex => $current) {
 
     if (! empty($current['FS-SWITCH-V2-MIB::temperCurrent']) && $current['FS-SWITCH-V2-MIB::temperCurrent'] !== '0.00') {
         foreach (explode(',', (string) $current['FS-SWITCH-V2-MIB::temperCurrent']) as $channel => $value) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'temperature',
                 'sensor_oid' => ".1.3.6.1.4.1.52642.1.37.1.10.2.1.5.$ifIndex",

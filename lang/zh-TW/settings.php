@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '設定',
     'readonly' => '在 config.php 裡被設定成唯讀，請由 config.php 移除它來啟用。',
@@ -36,6 +38,9 @@ return [
         'api' => [
             'cors' => [
                 'name' => 'CORS',
+            ],
+            'v1' => [
+                'name' => 'API v1（測試版）',
             ],
         ],
         'apps' => [
@@ -113,9 +118,6 @@ return [
             ],
         ],
         'external' => [
-            'binaries' => [
-                'name' => '執行檔位置',
-            ],
             'location' => [
                 'name' => '位置資訊設定',
             ],
@@ -148,6 +150,9 @@ return [
             ],
             'unimus' => [
                 'name' => 'Unimus 整合',
+            ],
+            'collectd' => [
+                'name' => 'Collectd 整合',
             ],
         ],
         'poller' => [
@@ -301,6 +306,10 @@ return [
                 'description' => '預設操作：抑制通知',
                 'help' => '新建操作列預設抑制通知',
             ],
+            'default_max_entities' => [
+                'description' => '預設最大實體數',
+                'help' => '新建警報規則的預設最大實體數',
+            ],
             'invert_rule_match' => [
                 'description' => '反轉比對規則',
                 'help' => '僅在規則不符合時才警報',
@@ -438,6 +447,12 @@ return [
                     'help' => '比對請求來源。可使用萬用字元，例如 *.mydomain.com',
                 ],
             ],
+            'v1' => [
+                'enabled' => [
+                    'description' => '啟用 v1 API（測試版）',
+                    'help' => '選擇啟用新的 v1 REST API。停用時，所有 /api/v1 端點都會回傳 404，Web 介面也會隱藏 v1 權杖管理。',
+                ],
+            ],
         ],
         'apps' => [
             'powerdns-recursor' => [
@@ -502,7 +517,7 @@ return [
             'socialite' => [
                 'redirect' => [
                     'description' => '重新導向登入頁面',
-                    'help' => '登入頁面應立即重新導向至第一個已定義的提供者。<br><br>提示：您可以在 URL 後附加 ?redirect=0 來避免此行為',
+                    'help' => '登入頁面會立即重新導向至第一個已定義的提供者。<br><br>提示：若要避免此行為，請在 URL 後附加 ?redirect=0。',
                 ],
                 'register' => [
                     'description' => '允許透過提供者註冊',
@@ -691,7 +706,7 @@ return [
         ],
         'auth_ldap_userdn' => [
             'description' => '使用全名 DN',
-            'help' => 'Uses a user\'s full DN as the value of the member attribute in a group instead of member: username using the prefix and suffix. (it’s member: uid=username,ou=groups,dc=domain,dc=com)',
+            'help' => '以使用者的完整 DN 作為群組中 member 屬性的值。另一種做法是由前置字串與後置字串組成的 member: username。（例如 member: uid=username,ou=groups,dc=domain,dc=com）',
         ],
         'auth_ldap_userlist_filter' => [
             'description' => '自訂 LDAP 使用者篩選器',
@@ -722,6 +737,10 @@ return [
                 'ldap-authorization' => '外部 LDAP 驗證',
                 'sso' => '單一簽入 SSO',
             ],
+        ],
+        'auth_fallback_local' => [
+            'description' => '設定的驗證方式找不到使用者時，允許本機使用者登入',
+            'help' => '在 LibreNMS 中建立的使用者（驗證類型 mysql），當設定的驗證方式（LDAP、Active Directory、RADIUS 等）找不到該使用者或無法連線時，可使用 LibreNMS 密碼登入。',
         ],
         'auth_remember' => [
             'description' => '記住我的期限',
@@ -798,6 +817,10 @@ return [
                     'help' => '背景地理地圖的初始縮放',
                 ],
             ],
+            'edge_font_align' => [
+                'description' => '連線文字對齊',
+                'help' => '連線標籤的預設文字對齊方式',
+            ],
             'edge_font_color' => [
                 'description' => '連線文字顏色',
                 'help' => '連線標籤的預設字型顏色',
@@ -865,7 +888,7 @@ return [
         ],
         'base_url' => [
             'description' => '指定 URL',
-            'help' => '此項*僅*在您想*強制*使用特定主機名稱／連接埠時才應設定。設定後將無法從其他任何主機名稱使用 Web 介面',
+            'help' => '此項*僅*在您想*強制*使用特定主機名稱/連接埠時才應設定。設定後將無法從其他任何主機名稱使用 Web 介面',
         ],
         'disabled_sensors' => [
             'description' => '已停用的感測器',
@@ -903,9 +926,6 @@ return [
             'cisco-pw' => [
                 'description' => 'Cisco PW',
             ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
-            ],
             'discovery-arp' => [
                 'description' => '探索 ARP',
             ],
@@ -923,6 +943,10 @@ return [
             ],
             'hr-device' => [
                 'description' => 'HR Device',
+            ],
+            'packages' => [
+                'description' => '套件',
+                'help' => '從 Unix agent 或透過 SNMP 從 HOST-RESOURCES-MIB（hrSWInstalledTable）收集已安裝的套件。啟用 Unix agent 時以其為優先。',
             ],
             'ipv4-addresses' => [
                 'description' => 'IPv4 位址',
@@ -958,7 +982,7 @@ return [
                 'description' => '連接埠',
             ],
             'ports-stack' => [
-                'description' => 'Ports Stack',
+                'description' => '連接埠堆疊',
             ],
             'processors' => [
                 'description' => '處理器',
@@ -1002,6 +1026,15 @@ return [
             'printer-supplies' => [
                 'description' => '印表機耗材',
             ],
+            'ospfv3' => [
+                'description' => 'OSPFv3',
+            ],
+            'transceivers' => [
+                'description' => '收發器',
+            ],
+            'ipv6-nd' => [
+                'description' => 'IPv6 鄰居探索',
+            ],
         ],
         'distributed_poller' => [
             'description' => '啟用分散式輪詢 (需要額外設定)',
@@ -1023,9 +1056,6 @@ return [
             'description' => 'Memcached 連接埠',
             'help' => 'memcached 伺服器的連接埠。預設為 11211',
         ],
-        'enable_ports_etherlike' => [
-            'description' => '為連接埠啟用 etherlike 圖表',
-        ],
         'email_auto_tls' => [
             'description' => '啟用 / 停用自動 TLS 支援',
             'help' => '在退回未加密連線前，先嘗試使用 TLS',
@@ -1040,7 +1070,7 @@ return [
         ],
         'email_attach_graphs' => [
             'description' => '附加圖表影像',
-            'help' => '這會在警報觸發時產生圖表，並附加及內嵌於電子郵件中。',
+            'help' => '這會在警報觸發時產生圖表，並內嵌於電子郵件中。',
         ],
         'email_backend' => [
             'description' => '寄送郵件方式',
@@ -1058,9 +1088,6 @@ return [
         'email_html' => [
             'description' => '使用 HTML 格式',
             'help' => '寄送 HTML 格式的郵件',
-        ],
-        'email_sendmail_path' => [
-            'description' => '若啟用此選項，sendmail 所在的位置',
         ],
         'email_smtp_auth' => [
             'description' => '啟用 / 停用 SMTP 驗證',
@@ -1110,10 +1137,6 @@ return [
             'description' => '啟用 Libvirt',
             'help' => '啟用 libvirt 頁面，顯示裝置的虛擬機器。',
         ],
-        'enable_proxmox' => [
-            'description' => '啟用 Proxmox',
-            'help' => '啟用 Proxmox 頁面，顯示裝置的虛擬機器。',
-        ],
         'enable_pseudowires' => [
             'description' => '啟用 Pseudowires',
             'help' => '啟用 pseudowires 頁面，顯示裝置的 pseudowires。',
@@ -1149,12 +1172,6 @@ return [
                     'help' => '首頁要顯示的前段連接埠數量',
                 ],
             ],
-        ],
-        'fping' => [
-            'description' => 'fping 路徑',
-        ],
-        'fping6' => [
-            'description' => 'fping6 路徑',
         ],
         'fping_options' => [
             'count' => [
@@ -1228,7 +1245,7 @@ return [
                 'help' => '計算所列期間的裝置可用性。（期間以秒定義）',
             ],
             'availability_consider_maintenance' => [
-                'description' => '定期維護不影響可用性',
+                'description' => '排程維護不影響可用性',
                 'help' => '停用為處於維護模式的裝置建立中斷記錄及降低可用性。',
             ],
         ],
@@ -1328,8 +1345,20 @@ return [
             'help' => 'Set this as a fallback if http_proxy or https_proxy environment variable is not available.',
         ],
         'https_proxy' => [
-            'description' => 'HTTPS Proxy',
+            'description' => 'HTTPS 代理',
             'help' => '若 https_proxy 環境變數無法使用，將此設為備援。',
+        ],
+        'icmp_check' => [
+            'description' => 'ICMP 檢查',
+            'help' => '為新裝置加入 ICMP 輪詢方式，透過 ping 檢查裝置是否上線。現有裝置不受影響；請至各裝置的「輪詢」頁面編輯 ICMP。停用此項可能導致輪詢無法準時完成。',
+        ],
+        'ignore_bsd_os_drives' => [
+            'description' => '要忽略的 FreeBSD 磁碟機',
+            'help' => '隱藏 FreeBSD 裝置上描述符合至少一個這些正規表示式的儲存空間',
+        ],
+        'ignore_junos_os_drives' => [
+            'description' => '要忽略的 JunOS 磁碟機',
+            'help' => '隱藏 JunOS 裝置上描述符合至少一個這些正規表示式的儲存空間',
         ],
         'ignore_mount' => [
             'description' => '忽略掛接點',
@@ -1354,6 +1383,10 @@ return [
         'ignore_mount_string' => [
             'description' => '以內含字串設定要忽略的掛接點',
             'help' => '不要監控包含至少一個這些字串的掛載點的磁碟使用量',
+        ],
+        'ignore_mount_type' => [
+            'description' => '要忽略的掛接點類型',
+            'help' => '不要監控屬於這些儲存類型之一的掛接點磁碟使用量，例如 hrStorageNetworkDisk',
         ],
         'influxdb' => [
             'db' => [
@@ -1382,7 +1415,7 @@ return [
             ],
             'transport' => [
                 'description' => '傳輸方式',
-                'help' => '用於連線 InfluxDB 伺服器的連接埠',
+                'help' => '用於連線 InfluxDB 伺服器的傳輸方式',
                 'options' => [
                     'http' => 'HTTP',
                     'https' => 'HTTPS',
@@ -1433,7 +1466,7 @@ return [
             ],
             'transport' => [
                 'description' => '傳輸方式',
-                'help' => '用於連線 InfluxDB 伺服器的連接埠',
+                'help' => '用於連線 InfluxDB 伺服器的傳輸方式',
                 'options' => [
                     'http' => 'HTTP',
                     'https' => 'HTTPS',
@@ -1507,7 +1540,7 @@ return [
             ],
             'idempotence' => [
                 'description' => '冪等性',
-                'help' => '設為 true 時，生產者會確保訊息恰好成功產生一次，並維持原始的產生順序',
+                'help' => '啟用時，生產者會確保每則訊息恰好產生一次，並維持原始的產生順序',
             ],
             'topic' => [
                 'description' => '主題',
@@ -1611,9 +1644,6 @@ return [
         'int_l2tp' => [
             'description' => '啟用 L2TP 連接埠選單',
             'help' => '在 Web 介面中啟用 L2TP ports 選單',
-        ],
-        'ipmitool' => [
-            'description' => 'ipmtool 路徑',
         ],
         'ipmi' => [
             'type' => [
@@ -1756,7 +1786,7 @@ return [
         ],
         'own_hostname' => [
             'description' => 'LibreNMS 主機名稱',
-            'help' => '應設為 LibreNMS 伺服器被新增時所用的主機名稱／IP',
+            'help' => '應設為 LibreNMS 伺服器被新增時所用的主機名稱/IP',
         ],
         'oxidized' => [
             'default_group' => [
@@ -1813,9 +1843,13 @@ return [
             ],
         ],
         'peeringdb' => [
+            'api_key' => [
+                'description' => 'PeeringDB API 金鑰',
+                'help' => '用於驗證 PeeringDB 請求。沒有金鑰時只會收集您自己的交換點，不含其中的對等端。請參閱 https://docs.peeringdb.com/howto/api_keys/',
+            ],
             'enabled' => [
                 'description' => '啟用 PeeringDB 反查',
-                'help' => '起用 PeeringDB lookup (資料將於由 daily.sh 進行下載)',
+                'help' => '啟用 PeeringDB 查詢（資料由 daily.sh 下載）',
             ],
         ],
         'percentile_value' => [
@@ -1831,27 +1865,31 @@ return [
         ],
         'bad_if' => [
             'description' => '不良介面 ifDescr',
-            'help' => '應忽略的網路介面 IF-MIB::ifDescr',
+            'help' => '應忽略的網路介面 IF-MIB:!:ifDescr',
         ],
         'bad_if_regexp' => [
             'description' => '不良介面 ifDescr Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB::ifDescr',
+            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifDescr',
         ],
         'bad_ifalias_regexp' => [
             'description' => '不良介面 ifAlias Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB::ifAlias',
+            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifAlias',
+        ],
+        'good_if' => [
+            'description' => '良好介面 ifDescr',
+            'help' => '永不忽略的網路介面 IF-MIB:!:ifDescr，即使符合不良介面設定也一樣',
         ],
         'bad_ifname_regexp' => [
             'description' => '不良介面 ifName Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB::ifName',
+            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifName',
         ],
         'bad_ifoperstatus' => [
             'description' => '不良介面 ifOperStatus 狀態',
-            'help' => '應忽略的網路介面 IF-MIB::ifOperStatus',
+            'help' => '應忽略的網路介面 IF-MIB:!:ifOperStatus',
         ],
         'bad_iftype' => [
             'description' => '捨棄介面',
-            'help' => '應該被忽略的網路介面類型',
+            'help' => '應忽略的網路介面 IF-MIB:!:ifType',
         ],
         'ping' => [
             'description' => 'ping 路徑',
@@ -1860,11 +1898,12 @@ return [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
+            'packages' => [
+                'description' => '套件',
+                'help' => '透過 SNMP 從 HOST-RESOURCES-MIB（hrSWInstalledTable）收集已安裝的套件。啟用 Unix agent 時以其為優先。',
+            ],
             'os' => [
                 'description' => '作業系統',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1883,6 +1922,9 @@ return [
             ],
             'netstats' => [
                 'description' => '網路統計',
+            ],
+            'fdb-table' => [
+                'description' => 'FDB 對照表',
             ],
             'hr-mib' => [
                 'description' => 'HR Mib',
@@ -1983,6 +2025,9 @@ return [
             'vminfo' => [
                 'description' => 'Hypervisor VM 資訊',
             ],
+            'vrf' => [
+                'description' => 'VRF',
+            ],
             'ntp' => [
                 'description' => 'NTP',
             ],
@@ -1998,11 +2043,34 @@ return [
             'xdsl' => [
                 'description' => 'xDSL',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => '每個連接埠的乙太網路供電（PoE）讀數與狀態',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => '乙太網路統計',
+                'help' => '每個連接埠的乙太網路統計（EtherLike-MIB），例如 FCS 錯誤與碰撞',
+            ],
             'printer-supplies' => [
                 'description' => '印表機耗材',
             ],
             'port-security' => [
                 'description' => '連接埠安全性',
+            ],
+            'arp-table' => [
+                'description' => 'ARP 對照表',
+            ],
+            'ipv6-nd' => [
+                'description' => 'IPv6 鄰居探索',
+            ],
+            'customoid' => [
+                'description' => '自訂 OID',
+            ],
+            'transceivers' => [
+                'description' => '收發器',
+            ],
+            'ipSystemStats' => [
+                'description' => 'ipSystemStats',
             ],
         ],
         'polling' => [
@@ -2031,6 +2099,10 @@ return [
             'description' => '清除已刪除的連接埠',
             'help' => '由 daily.sh 執行清除',
         ],
+        'networks_purge' => [
+            'description' => '清除未使用的網路',
+            'help' => '移除已沒有任何 IP 位址的網路',
+        ],
         'processor' => [
             'default_perc_warn' => [
                 'description' => '處理器預設百分比警告',
@@ -2040,7 +2112,7 @@ return [
         'prometheus' => [
             'enable' => [
                 'description' => '啟用',
-                'help' => '匯出指標數據至 Prometheus Push Gateway',
+                'help' => '匯出指標資料至 Prometheus Push Gateway',
             ],
             'url' => [
                 'description' => '網址',
@@ -2052,11 +2124,22 @@ return [
             ],
             'attach_sysname' => [
                 'description' => '附加 sysName',
-                'help' => '附加裝置的 sysName 資訊至 Prometheus Push Gateway。',
+                'help' => '將 sysName 資訊附加至傳送給 Prometheus 的資料。',
             ],
             'prefix' => [
                 'description' => '前置字串',
                 'help' => '選擇性附加到匯出指標名稱前的文字',
+            ],
+            'user' => [
+                'description' => '使用者名稱',
+                'help' => 'Prometheus Push Gateway 基本驗證的使用者名稱。僅在同時設定密碼時使用。',
+            ],
+            'password' => [
+                'description' => '密碼',
+                'help' => 'Prometheus Push Gateway 基本驗證的密碼。僅在同時設定使用者名稱時使用。',
+            ],
+            'Job' => [
+                'help' => '匯出指標的 Job 標籤',
             ],
         ],
         'public_status' => [
@@ -2088,7 +2171,7 @@ return [
             ],
             'nets-exclude' => [
                 'description' => '要忽略的網路或 IP',
-                'help' => '不會被自動探索的網路／IP。同時也會將這些 IP 從自動探索網路中排除',
+                'help' => '不會被自動探索的網路/IP。同時也會將這些 IP 從自動探索網路中排除',
             ],
             'ospf' => [
                 'description' => '啟用 OSPF 鄰居探索',
@@ -2136,6 +2219,10 @@ return [
             'help' => '比較 RANCID 組態時忽略註解，用於在裝置頁面顯示組態差異',
         ],
         'reporting' => [
+            'error' => [
+                'description' => '發送錯誤報告',
+                'help' => '將部分錯誤發送給 LibreNMS 以供分析與修正',
+            ],
             'usage' => [
                 'description' => '發送使用情況報告',
                 'help' => '向 LibreNMS 回報使用情況與版本。若要刪除匿名統計，請造訪 about 頁面。您可於 https://stats.librenms.org 檢視統計',
@@ -2144,21 +2231,34 @@ return [
                 'description' => '傾印除錯錯誤（將破壞您的安裝）',
                 'help' => '傾印通常隱藏的錯誤，讓您身為開發人員能找出並修正可能的問題。',
             ],
+            'throttle' => [
+                'description' => '例外記錄次數上限',
+                'help' => '每分鐘記錄同一例外類型的次數上限。若未限制，常用程式碼發生錯誤時可能產生大量記錄。設為 0 可停用此限制。',
+            ],
         ],
         'rewrite_if' => [
             'description' => '重寫 ifDescr',
             'help' => '重寫 ifDescr 以移除介面類型與編號，例如 GigabitEthernet0/1 變成 GigabitEthernet',
+        ],
+        'rewrite_if_regexp' => [
+            'description' => '重寫 ifDescr Regex',
+            'help' => '將 ifDescr 中符合這些正規表示式的部分替換為指定文字，比對時不分大小寫。',
         ],
         'route_purge' => [
             'description' => '路由記錄大於',
             'help' => '由 daily.sh 執行清除',
         ],
         'rrd' => [
+            'backend' => [
+                'description' => 'RRD 儲存後端',
+                'help' => 'rrdtool 會執行 rrdtool 指令。php-rrd 以 php-rrd 擴充功能寫入資料與繪製圖表，速度較快；設定 rrdcached 時，會使用 rrdtool 列出檔案及檢查檔案是否存在。兩者在設定 rrdcached 時都會將指令送往 rrdcached。',
+            ],
             'heartbeat' => [
                 'description' => '變更 rrd 活動訊號值 (預設 600)',
             ],
             'step' => [
-                'description' => '變更 rrd 間距值 (預設 300)',
+                'description' => '變更 rrd 間距值 (預設 300) (警告！)',
+                'help' => '警告！若未修正 rrd 檔案並調整輪詢排程就變更此值，將導致圖表損壞。詳情請參閱文件。',
             ],
         ],
         'rrd_dir' => [
@@ -2171,14 +2271,11 @@ return [
         ],
         'rrd_rra' => [
             'description' => 'RRD 格式設定',
-            'help' => '未刪除現有 RRD 檔案前無法變更這些設定。不過若您有效能問題，或擁有非常快速且無效能疑慮的 I/O 子系統，理論上可以增加或減少每個 RRA 的大小。',
+            'help' => '未刪除現有 RRD 檔案前無法變更這些設定。可基於效能考量增加或減少每個 RRA 的大小。',
         ],
         'rrdcached' => [
             'description' => '啟用 rrdcached (socket)',
             'help' => '透過設定 rrdcached socket 的位置來啟用 rrdcached。可為 unix 或網路 socket（unix:/run/rrdcached.sock 或 localhost:42217）',
-        ],
-        'rrdtool' => [
-            'description' => 'rrdtool 路徑',
         ],
         'rrdtool_tune' => [
             'description' => '調整所有 rrd 連接埠檔案使用最大值',
@@ -2214,10 +2311,11 @@ return [
                     'legacy' => 'Legacy（不限制）',
                     'cron' => 'Cron（lnms device:discover）',
                     'dispatcher' => 'Dispatcher Service',
+                    'worker' => '佇列工作程序（實驗性）',
                 ],
             ],
             'ping' => [
-                'description' => 'Fast Ping',
+                'description' => '快速 Ping',
                 'help' => 'Fast ping 任務排程方法。Legacy 會在 crontab 項目存在時使用 cron，並在 legacy 設定選項 service_ping_enabled 設為 true 時使用 dispatcher 服務。',
                 'options' => [
                     'legacy' => 'Legacy（不限制）',
@@ -2233,6 +2331,7 @@ return [
                     'legacy' => 'Legacy（不限制）',
                     'cron' => 'Cron（poller.php）',
                     'dispatcher' => 'Dispatcher Service',
+                    'worker' => '佇列工作程序（實驗性）',
                 ],
             ],
             'services' => [
@@ -2265,7 +2364,7 @@ return [
         ],
         'service_poller_frequency' => [
             'description' => '輪詢器頻率（警告！）',
-            'help' => '多久輪詢一次裝置。設定所有節點的預設值。警告！未修正 RRD 檔案就變更此項會破壞圖表。詳情請參閱文件。',
+            'help' => '多久輪詢一次裝置。設定所有節點的預設值。警告！此項通常應保留空白/null 以配合 rrd step 選項，否則可能破壞圖表。詳情請參閱文件。',
         ],
         'service_poller_down_retry' => [
             'description' => '裝置離線重試',
@@ -2343,24 +2442,24 @@ return [
             'description' => '設定站台 css 樣式',
             'options' => [
                 'device' => '裝置',
-                'blue' => 'Blue',
-                'dark' => 'Dark',
-                'light' => 'Light',
-                'mono' => 'Mono',
+                'blue' => '藍色',
+                'dark' => '深色',
+                'light' => '淺色',
+                'mono' => '單色',
             ],
         ],
         'snmp' => [
+            'backend' => [
+                'description' => 'SNMP 輪詢後端',
+                'help' => 'Net-Snmp 會執行外部 snmp* 指令。Php-Snmp 自 php 8.6 起使用 php-snmp 模組，以提升效能。',
+            ],
             'transports' => [
                 'description' => '傳輸 (優先順序)',
                 'help' => '選取已啟用的傳輸方式，並依您希望嘗試的順序排列。',
             ],
-            'version' => [
-                'description' => '版本 (優先順序)',
-                'help' => '選取已啟用的版本，並依您希望嘗試的順序排列。',
-            ],
-            'community' => [
-                'description' => '社群 (優先順序)',
-                'help' => '輸入 v1 與 v2c 的 community 字串，並依您希望嘗試的順序排列',
+            'default_credentials' => [
+                'description' => '預設認證資訊（優先順序）',
+                'help' => '選擇預設的 SNMP 認證資訊，並排列裝置探索與新增時嘗試的順序。',
             ],
             'max_oid' => [
                 'description' => '最大 OID 數',
@@ -2392,37 +2491,6 @@ return [
                 'description' => '重試次數',
                 'help' => '查詢的重試次數',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 驗證 (優先順序)',
-                'help' => '設定 v3 驗證變數，並依您希望嘗試的順序排列',
-                'auth' => '驗證',
-                'crypto' => '加密',
-                'fields' => [
-                    'authalgo' => '演算法',
-                    'authlevel' => '鄧級',
-                    'authname' => '使用者名稱',
-                    'authpass' => '密碼',
-                    'cryptoalgo' => '演算法',
-                    'cryptopass' => '演算法密碼',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => '無驗證、無加密',
-                    'authNoPriv' => '有驗證、無加密',
-                    'authPriv' => '有驗證與加密',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'snmpbulkwalk 路徑',
-        ],
-        'snmpget' => [
-            'description' => 'snmpget 路徑',
-        ],
-        'snmpgetnext' => [
-            'description' => 'snmpgetnext 路徑',
-        ],
-        'snmptranslate' => [
-            'description' => 'snmptranslate 路徑',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -2433,9 +2501,6 @@ return [
                 'description' => '啟用詳細記錄',
                 'help' => '將 trap 收到的所有 OID 加入事件記錄中',
             ],
-        ],
-        'snmpwalk' => [
-            'description' => 'snmpwalk 路徑',
         ],
         'ssl_certificates' => [
             'auto_discover' => [
@@ -2530,10 +2595,7 @@ return [
         ],
         'title_image' => [
             'description' => '標題圖片',
-            'help' => 'Overrides the default Title Image.',
-        ],
-        'traceroute' => [
-            'description' => 'traceroute 路徑',
+            'help' => '取代預設的標題圖片。同一伺服器上的 SVG 會直接內嵌，且 SVG 可使用 currentColor 以配合目前的樣式。',
         ],
         'twofactor' => [
             'description' => '雙因素驗證',
@@ -2578,7 +2640,7 @@ return [
         'update_channel' => [
             'description' => '設定更新頻道',
             'options' => [
-                'master' => 'Daily',
+                'master' => '每日',
                 'release' => '每月',
             ],
         ],
@@ -2588,10 +2650,7 @@ return [
         ],
         'uptime_warning' => [
             'description' => '如果運作時間低於設定(秒)將裝置顯示警告',
-            'help' => 'Shows Device as warning if Uptime is below this value. Default 24h',
-        ],
-        'virsh' => [
-            'description' => 'virsh 路徑',
+            'help' => '若運作時間低於此值，裝置會顯示為警告。自訂地圖的狀態也會套用此設定。0 表示停用警告。預設為 24h。',
         ],
         'web_mouseover' => [
             'description' => '啟用滑鼠停留',
@@ -2650,6 +2709,32 @@ return [
                 'description' => '設定搜尋結果筆數上限',
                 'help' => '全域搜尋結果限制',
             ],
+            'global_search' => [
+                'arp' => [
+                    'description' => '全域搜尋 ARP',
+                    'help' => '搜尋裝置的 ARP 快取，找出設備連接的位置',
+                ],
+                'fdb' => [
+                    'description' => '全域搜尋 FDB 項目',
+                    'help' => '搜尋裝置的橋接轉送表，找出設備連接的位置',
+                ],
+                'eventlogs' => [
+                    'description' => '全域搜尋事件記錄',
+                    'help' => '在全域搜尋結果中找出符合的事件記錄',
+                ],
+                'health' => [
+                    'description' => '全域搜尋健康情況',
+                    'help' => '在全域搜尋結果中找出符合的健康感測器',
+                ],
+                'ports' => [
+                    'description' => '全域搜尋連接埠',
+                    'help' => '在全域搜尋結果中找出符合的連接埠',
+                ],
+                'routing' => [
+                    'description' => '全域搜尋路由對等端',
+                    'help' => '在全域搜尋結果中找出符合的路由對等端',
+                ],
+            ],
             'graph_stacked' => [
                 'description' => '使用堆疊圖表',
                 'help' => '顯示堆疊圖表而非反轉圖表',
@@ -2666,12 +2751,16 @@ return [
                 'description' => '設定圖表最小高度',
                 'help' => '圖表最小高度 (預設: 300)',
             ],
+            'graph_stat_percentile_disable' => [
+                'description' => '全域停用統計圖表的百分位',
+                'help' => '停用顯示百分位值與線條（適用於會顯示這些內容的圖表）',
+            ],
         ],
         'device_display_default' => [
             'description' => '預設裝置顯示名稱範本',
             'help' => '設定所有裝置的預設顯示名稱（可逐一裝置覆寫）。Hostname/IP：僅顯示裝置被新增時所用的主機名稱或 IP。sysName：僅顯示來自 SNMP 的 sysName。Hostname 或 sysName：顯示主機名稱，但若為 IP，則顯示 sysName。',
             'options' => [
-                'hostname' => 'Hostname / IP',
+                'hostname' => '主機名稱 / IP 位址',
                 'sysName_fallback' => 'Hostname，IP 時改用 sysName',
                 'sysName' => 'sysName',
                 'ip' => 'IP（來自主機名稱 IP 或解析結果）',
@@ -2711,6 +2800,22 @@ return [
                 'help' => 'Smokeping GUI 的完整 URL',
             ],
         ],
+        'collectd_dir' => [
+            'description' => 'Collectd 目錄',
+            'help' => 'Collectd 儲存其 RRD 檔案的目錄。用於在 LibreNMS 中顯示來自 collectd 的資料。',
+        ],
+        'collectd_sock' => [
+            'description' => 'Collectd Socket',
+            'help' => 'Collectd 監聽的 socket。用於在 LibreNMS 中顯示來自 collectd 的資料。',
+        ],
+        'enable_proxmox' => [
+            'description' => '啟用 Proxmox',
+            'help' => '啟用 Proxmox 頁面，顯示裝置的虛擬機器。',
+        ],
+        'rancid_repo_url' => [
+            'description' => 'RANCID 儲存庫 URL',
+            'help' => 'RANCID 儲存庫 URL，用於指向視覺化 bare Git 儲存庫的 GitWeb',
+        ],
     ],
     'twofactor' => [
         'description' => '啟用雙因素驗證',
@@ -2732,7 +2837,7 @@ return [
         'select' => ':value 不是允許的值',
         'text' => ':value 不被允許',
         'array' => '格式無效',
-        'executable' => ':value 不是有效的可執行檔',
         'directory' => ':value 不是有效的目錄',
+        'password-array' => '格式無效',
     ],
 ];

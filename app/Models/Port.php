@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Data\TimeSeries\MetricIdentity;
+use App\Facades\LibrenmsConfig;
 use App\Models\Traits\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\IfOperStatus;
+use LibreNMS\Interfaces\Models\Keyable;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\Rewrite;
 
@@ -23,7 +26,7 @@ use LibreNMS\Util\Rewrite;
  * @property IfOperStatus|null $ifAdminStatus
  * @property IfOperStatus|null $ifAdminStatus_prev
  */
-class Port extends DeviceRelatedModel
+class Port extends DeviceRelatedModel implements Keyable
 {
     use HasFactory;
     use Filterable;
@@ -56,6 +59,14 @@ class Port extends DeviceRelatedModel
         'state',
         'search',
         'errors',
+        'poe',
+        'poe.status',
+        'poe.class',
+        'poe.consumption',
+        'poe.available',
+        'poe.allocated',
+        'poe.peak',
+        'discards',
         'groups.id',
         'device.groups.id',
         'device.location_id',
@@ -78,7 +89,7 @@ class Port extends DeviceRelatedModel
     /**
      * Initialize this class
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
@@ -117,36 +128,47 @@ class Port extends DeviceRelatedModel
     // ---- Helper Functions ----
 
     /**
+     * A port is identified by its ID. An unsaved port is identified by its ifIndex.
+     */
+    public function getCompositeKey(): string|int
+    {
+        return $this->port_id ?? 'ifIndex:' . $this->ifIndex;
+    }
+
+    public function metricIdentity(string $measurement): MetricIdentity
+    {
+        return new MetricIdentity($measurement, ['hostname' => (string) $this->device?->hostname, 'id' => $this->port_id]);
+    }
+
+    /**
      * Returns a human readable label for this port
-     *
-     * @return string
      */
     public function getLabel(): string
     {
-        $os = $this->device?->os;
+        $source = LibrenmsConfig::getOsSetting($this->device?->os, 'ports.label.source', 'ifDescr');
 
-        if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifname')) {
-            $label = $this->ifName;
-        } elseif (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifalias')) {
-            $label = $this->ifAlias;
-        }
-
-        if (empty($label)) {
-            $label = $this->ifDescr;
-
-            if (\App\Facades\LibrenmsConfig::getOsSetting($os, 'ifindex')) {
-                $label .= " $this->ifIndex";
+        $parts = [];
+        foreach ((array) $source as $column) {
+            $value = match ($column) {
+                'ifName' => (string) $this->ifName,
+                'ifAlias' => (string) $this->ifAlias,
+                'ifIndex' => (string) $this->ifIndex,
+                default => (string) $this->ifDescr,
+            };
+            if ($value !== '') {
+                $parts[] = $value;
             }
         }
+        $label = $parts !== [] ? implode(' ', $parts) : (string) $this->ifDescr;
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if', []) as $src => $val) {
+        foreach ((array) LibrenmsConfig::get('ports.label.rewrite', []) as $src => $val) {
             if (Str::contains(strtolower($label), strtolower((string) $src))) {
-                $label = $val;
+                $label = (string) $val;
             }
         }
 
-        foreach ((array) \App\Facades\LibrenmsConfig::get('rewrite_if_regexp', []) as $reg => $val) {
-            $label = preg_replace($reg . 'i', (string) $val, $label);
+        foreach ((array) LibrenmsConfig::get('ports.label.rewrite_regexp', []) as $reg => $val) {
+            $label = preg_replace($reg . 'i', (string) $val, $label) ?? $label;
         }
 
         return $label;
@@ -214,7 +236,7 @@ class Port extends DeviceRelatedModel
 
     // ---- Accessors/Mutators ----
 
-    public function getIfPhysAddressAttribute($mac)
+    public function getIfPhysAddressAttribute($mac): ?string
     {
         if (! empty($mac)) {
             return preg_replace('/(..)(..)(..)(..)(..)(..)/', '\\1:\\2:\\3:\\4:\\5:\\6', (string) $mac);
@@ -343,9 +365,20 @@ class Port extends DeviceRelatedModel
         ]);
     }
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): Builder
     {
         return $this->hasPortAccess($query, $user);
+    }
+
+    /**
+     * Ports the user can reach, without the port.view check: for items that belong to ports.
+     *
+     * @param  Builder<Port>  $query
+     * @return Builder<Port>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::wherePortReachable($query, $user, 'ports.port_id', 'ports.device_id');
     }
 
     public function scopeInPortGroup($query, $portGroup)
@@ -377,6 +410,13 @@ class Port extends DeviceRelatedModel
         });
     }
 
+    public function filterDiscards(Builder $query, mixed $value, array $config): void
+    {
+        $query->{$value ? 'whereHas' : 'whereDoesntHave'}('statistics', fn (Builder $query) => $query->where(
+            fn (Builder $query) => $query->where('ifInDiscards_delta', '>', 0)->orWhere('ifOutDiscards_delta', '>', 0)
+        ));
+    }
+
     /**
      * Handle the "State" filter.
      * up: Admin Up + Oper Up
@@ -391,6 +431,15 @@ class Port extends DeviceRelatedModel
             default => $q->where('ifOperStatus', '!=', 'up')
                 ->where(fn (Builder $sub) => $sub->where('ifAdminStatus', '!=', 'down')->orWhereNull('ifAdminStatus')),
         });
+    }
+
+    public function filterPoe(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyMappedFilter($query, $value, $config, fn (Builder $q, $state) => $q->whereHas('poe', fn (Builder $poe) => match ($state) {
+            'enabled' => $poe->where('enabled', true),
+            'disabled' => $poe->where('enabled', false),
+            default => $poe->whereNull('enabled'),
+        }));
     }
 
     /**
@@ -433,6 +482,14 @@ class Port extends DeviceRelatedModel
     public function adsl(): HasOne
     {
         return $this->hasOne(PortAdsl::class, 'port_id');
+    }
+
+    /**
+     * @return HasOne<PortPoe, $this>
+     */
+    public function poe(): HasOne
+    {
+        return $this->hasOne(PortPoe::class, 'port_id');
     }
 
     /**
@@ -536,7 +593,7 @@ class Port extends DeviceRelatedModel
      */
     public function xdpLinkedPorts(): BelongsToMany
     {
-        return $this->belongsToMany(Port::class, 'links', 'local_port_id', 'remote_port_id');
+        return $this->belongsToMany(self::class, 'links', 'local_port_id', 'remote_port_id');
     }
 
     /**
@@ -544,7 +601,7 @@ class Port extends DeviceRelatedModel
      */
     public function macLinkedPorts(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, Ipv4Mac::class, 'port_id', 'ifPhysAddress', 'port_id', 'mac_address')
+        return $this->hasManyThrough(self::class, Ipv4Mac::class, 'port_id', 'ifPhysAddress', 'port_id', 'mac_address')
             ->join('ipv4_addresses', function ($j): void {
                 $j->on('ipv4_mac.ipv4_address', 'ipv4_addresses.ipv4_address');
                 $j->on('ports.port_id', 'ipv4_addresses.port_id');
@@ -621,7 +678,7 @@ class Port extends DeviceRelatedModel
      */
     public function pagpParent(): BelongsTo
     {
-        return $this->belongsTo(Port::class, 'pagpGroupIfIndex', 'ifIndex');
+        return $this->belongsTo(self::class, 'pagpGroupIfIndex', 'ifIndex');
     }
 
     /**
@@ -653,7 +710,7 @@ class Port extends DeviceRelatedModel
      */
     public function stackChildren(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, PortStack::class, 'low_port_id', 'port_id', 'port_id', 'high_port_id');
+        return $this->hasManyThrough(self::class, PortStack::class, 'low_port_id', 'port_id', 'port_id', 'high_port_id');
     }
 
     /**
@@ -661,15 +718,15 @@ class Port extends DeviceRelatedModel
      */
     public function stackParent(): HasManyThrough
     {
-        return $this->hasManyThrough(Port::class, PortStack::class, 'high_port_id', 'port_id', 'port_id', 'low_port_id');
+        return $this->hasManyThrough(self::class, PortStack::class, 'high_port_id', 'port_id', 'port_id', 'low_port_id');
     }
 
     /**
-     * @return HasMany<PortStatistic, $this>
+     * @return HasOne<PortStatistic, $this>
      */
-    public function statistics(): HasMany
+    public function statistics(): HasOne
     {
-        return $this->hasMany(PortStatistic::class, 'port_id');
+        return $this->hasOne(PortStatistic::class, 'port_id');
     }
 
     /**

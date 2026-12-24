@@ -103,7 +103,7 @@ class MapDataController extends Controller
         }
 
         return $linkQuery->get()
-            ->groupBy(fn (Link $i) => $i->device->location->lat . '.' . $i->device->location->lng . '.' . $i->remoteDevice->location->lat . '.' . $i->remoteDevice->location->lng);
+            ->groupBy(fn (Link $i): string => $i->device->location->lat . '.' . $i->device->location->lng . '.' . $i->remoteDevice->location->lat . '.' . $i->remoteDevice->location->lng);
     }
 
     protected static function portsWithLinks(Request $request, string $remote_port_attr)
@@ -340,9 +340,9 @@ class MapDataController extends Controller
                         $q->hasAccess($request->user());
                     }, ])
                 ->get();
-            } else {
-                return $deviceQuery->get();
             }
+
+            return $deviceQuery->get();
         }
 
         if ($linkType == 'depends') {
@@ -356,9 +356,9 @@ class MapDataController extends Controller
                         ->inDeviceGroup($group_id);
                 }, ])
             ->get();
-        } else {
-            return $deviceQuery->get();
         }
+
+        return $deviceQuery->get();
     }
 
     protected function linkSpeedWidth(?int $speed): int
@@ -387,6 +387,9 @@ class MapDataController extends Controller
         return LibrenmsConfig::get("network_map_legend.$link_pct", '#000000');
     }
 
+    /**
+     * @return array<string, array<string, mixed>|null>
+     */
     protected function nodeDisabledStyle(): array
     {
         return [
@@ -401,6 +404,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function nodeHighlightStyle(): array
     {
         return [
@@ -414,6 +420,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, array<string, mixed>|null>
+     */
     protected function nodeDownStyle(): array
     {
         return [
@@ -429,6 +438,9 @@ class MapDataController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, null>
+     */
     protected function nodeUpStyle(): array
     {
         return [
@@ -502,7 +514,7 @@ class MapDataController extends Controller
                 'last_polled' => $device->last_polled,
                 'disabled' => $device->disabled,
                 'no_alerts' => $device->disable_notify,
-                'url' => route('device', ['device' => $device->device_id]),
+                'url' => route('device.overview', ['device' => $device->device_id]),
                 'style' => self::deviceStyle($device, $request->highlight_node),
                 'lat' => $device->location ? $device->location->lat : null,
                 'lng' => $device->location ? $device->location->lng : null,
@@ -522,7 +534,7 @@ class MapDataController extends Controller
                 $parent_only_ids = $parent_ids;
                 if ($device->children->count()) {
                     $child_ids = $device_list[$device->device_id]['children'];
-                    $parent_only_ids = $parent_only_ids->filter(fn (int $parent_id, int $k) => ! $child_ids->has($parent_id));
+                    $parent_only_ids = $parent_only_ids->filter(fn (int $parent_id, int $k): bool => ! $child_ids->has($parent_id));
                 }
 
                 // All parents are peers because they are also children
@@ -744,8 +756,8 @@ class MapDataController extends Controller
         foreach (self::geoLinks($request) as $location) {
             $link = $location[0];
             $capacity = $location->sum(fn (Link $l) => $l->port->ifSpeed);
-            $inRate = $location->sum(fn (Link $l) => $l->port->ifInOctets_rate * 8);
-            $outRate = $location->sum(fn (Link $l) => $l->port->ifOutOctets_rate * 8);
+            $inRate = $location->sum(fn (Link $l): int => $l->port->ifInOctets_rate * 8);
+            $outRate = $location->sum(fn (Link $l): int => $l->port->ifOutOctets_rate * 8);
             if ($capacity > 0) {
                 $link_used = max($inRate / $capacity * 100, $outRate / $capacity * 100);
             } elseif ($inRate > 0 || $outRate > 0) {
@@ -800,7 +812,7 @@ class MapDataController extends Controller
                 'icon' => $service->device->icon,
                 'icontitle' => $service->device->icon ? str_replace(['.svg', '.png'], '', basename((string) $service->device->icon)) : $service->device->os,
                 'device_name' => $service->device->shortDisplayName(),
-                'url' => route('device', ['device' => $service->device_id]),
+                'url' => route('device.overview', ['device' => $service->device_id]),
                 'updowntime' => $updowntime,
                 'compact' => LibrenmsConfig::get('webui.availability_map_compact'),
                 'box_size' => LibrenmsConfig::get('webui.availability_map_box_size'),

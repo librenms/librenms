@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * RancidProviderTest.php
  *
@@ -212,8 +214,8 @@ final class RancidProviderTest extends TestCase
 
         $groups = $provider->diff($this->makeDevice(), $old, $new);
 
-        $deleted = array_values(array_filter($groups, fn ($g) => $g['type'] === 'DELETED'));
-        $inserted = array_values(array_filter($groups, fn ($g) => $g['type'] === 'INSERTED'));
+        $deleted = array_values(array_filter($groups, fn (array $g): bool => $g['type'] === 'DELETED'));
+        $inserted = array_values(array_filter($groups, fn (array $g): bool => $g['type'] === 'INSERTED'));
 
         $this->assertNotEmpty($deleted);
         $this->assertNotEmpty($inserted);
@@ -293,6 +295,16 @@ final class RancidProviderTest extends TestCase
         $this->assertStringContainsString('ntp server 2.2.2.2', $provider->content($this->makeDevice(), 'current'));
     }
 
+    public function testHostnameCannotEscapeConfigsDirectory(): void
+    {
+        LibrenmsConfig::set('rancid_repo_type', 'cvs');
+        file_put_contents($this->repo . '/outside', "secret\n");
+        $provider = resolve(RancidProvider::class);
+
+        $this->assertFalse($provider->supportsDevice($this->makeDevice('../outside')));
+        $this->assertFalse($provider->supportsDevice($this->makeDevice('sub/../../outside', 43)));
+    }
+
     public function testDiffWithUnknownRevisionIsBackupNotFound(): void
     {
         $this->initGitRepo();
@@ -342,7 +354,7 @@ final class RancidProviderTest extends TestCase
         $eventlog = Mockery::mock(Eventlog::class);
         $eventlog->shouldReceive('_log')
             ->times($times)
-            ->withArgs(fn ($message, $device, $type, $severity) => str_contains($message, $text) && $type === 'config' && $severity === Severity::Warning);
+            ->withArgs(fn ($message, $device, $type, $severity): bool => str_contains($message, $text) && $type === 'config' && $severity === Severity::Warning);
         $this->app->instance(Eventlog::class, $eventlog);
     }
 
@@ -460,7 +472,7 @@ final class RancidProviderTest extends TestCase
         $this->assertSame([], $provider->diff($this->makeDevice(), $ids[1], $ids[0]));
 
         $groups = $provider->diff($this->makeDevice(), $ids[2], $ids[1]);
-        $texts = array_map(fn ($g) => $g['type'] . ' ' . ($g['original'][0]['line'] ?? $g['revised'][0]['line']) . ' ' . ($g['original'][0]['text'] ?? $g['revised'][0]['text']), $groups);
+        $texts = array_map(fn (array $g): string => $g['type'] . ' ' . ($g['original'][0]['line'] ?? $g['revised'][0]['line']) . ' ' . ($g['original'][0]['text'] ?? $g['revised'][0]['text']), $groups);
         $this->assertSame([
             'COMMON 6 e',
             'COMMON 7 f',

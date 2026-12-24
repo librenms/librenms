@@ -49,7 +49,7 @@ class Pagerduty extends Transport
         } else {
             // Legacy behaviour: strip tags and split into non-empty lines
             $safe_message = strip_tags($msg_raw) ?: 'Test';
-            $message = array_filter(explode("\n", $safe_message), fn ($value): bool => strlen((string) $value) > 0);
+            $message = array_filter(explode("\n", $safe_message), fn (string $value): bool => $value !== '');
             $custom_details = ['message' => $message];
         }
         $data = [
@@ -107,11 +107,12 @@ class Pagerduty extends Transport
                     'type' => 'text',
                     'name' => 'custom-url',
                     'descr' => 'Custom PagerDuty API URL',
+                    'visible_if' => ['region' => 'CUSTOM'],
                 ],
             ],
             'validation' => [
-                'region' => 'in:EU,US,CUSTOM',
-                'custom-url' => 'url',
+                'region' => 'required|in:EU,US,CUSTOM',
+                'custom-url' => 'exclude_unless:region,CUSTOM|required|url',
             ],
         ];
     }

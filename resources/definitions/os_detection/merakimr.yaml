@@ -2,7 +2,9 @@ os: merakimr
 text: 'Meraki AP'
 type: wireless
 icon: meraki
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 bad_uptime: true

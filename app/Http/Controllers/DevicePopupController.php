@@ -35,7 +35,7 @@ use LibreNMS\Util\Graph;
 
 class DevicePopupController
 {
-    public function __invoke(Request $request, Device $device)
+    public function __invoke(Request $request, Device $device): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         if (! LibrenmsConfig::get('web_mouseover', true)) {
             return response('Disabled');
@@ -47,7 +47,7 @@ class DevicePopupController
         return view('device.popup', [
             'device' => $device,
             'osText' => LibrenmsConfig::getOsSetting($device->os ?? '', 'text'),
-            'href' => route('device', ['device' => $device->device_id]),
+            'href' => route('device.overview', ['device' => $device->device_id]),
             'graphs' => $this->buildGraphs($request, $device),
         ]);
     }
@@ -97,6 +97,6 @@ class DevicePopupController
             return $default;
         }
 
-        return array_map(fn ($f) => ['from' => (string) $f], (array) $request->input('from'));
+        return array_map(fn ($f): array => ['from' => (string) $f], (array) $request->input('from'));
     }
 }
