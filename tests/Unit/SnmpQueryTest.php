@@ -21,7 +21,7 @@ use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class SnmpQueryTest extends TestCase
+final class SnmpQueryTest extends TestCase
 {
     private Device $device;
 

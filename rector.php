@@ -50,7 +50,6 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
 use Rector\Php74\Rector\StaticCall\ExportToReflectionFunctionRector;
-use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\Symfony\Symfony42\Rector\New_\StringToArrayArgumentProcessRector;
 use Rector\Transform\Rector\FuncCall\FuncCallToConstFetchRector;
@@ -67,7 +66,6 @@ use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromStrictConstructorRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -173,7 +171,6 @@ return RectorConfig::configure()
         CompleteMissingIfElseBracketRector::class,
         DocblockVarArrayFromPropertyDefaultsRector::class,
         ExplicitReturnNullRector::class,
-        FinalizeTestCaseClassRector::class,
         FuncCallToConstFetchRector::class,
         MakeInheritedMethodVisibilitySameAsParentRector::class,
         NumberCompareToMaxFuncCallRector::class,
@@ -185,7 +182,6 @@ return RectorConfig::configure()
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
         RemoveUselessTernaryRector::class,
         RemoveUselessUnionReturnDocblockRector::class,
-        SafeDeclareStrictTypesRector::class,
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         SortCallLikeNamedArgsRector::class,
         StringCastAssertStringContainsStringRector::class,
@@ -204,5 +200,6 @@ return RectorConfig::configure()
         phpunitNarrowAsserts: true,
         phpunitMockToStub: true,
     )
-    ->withComposerBased()
+    // Laravel set is bundled since Rector 2.9, not applied yet
+    ->withComposerBased(phpunit: true, symfony: true)
     ->withAttributesSets();

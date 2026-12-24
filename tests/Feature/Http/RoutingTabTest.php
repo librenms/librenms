@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class RoutingTabTest extends TestCase
+final class RoutingTabTest extends TestCase
 {
     use DatabaseTransactions;
 

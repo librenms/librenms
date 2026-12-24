@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Spatie\Permission\Models\Role;
 
-class GraphsPageControllerTest extends TestCase
+final class GraphsPageControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -109,6 +109,7 @@ class GraphsPageControllerTest extends TestCase
 
     public function testDeviceShowCommand(): void
     {
+        Rrd::partialMock()->shouldReceive('checkRrdExists')->andReturn(true);
         $device = Device::factory()->create();
 
         $response = $this->actingAs($this->adminUser())
@@ -328,7 +329,7 @@ class GraphsPageControllerTest extends TestCase
         $user = $this->adminUser();
         $this->actingAs($user)->postJson('/preferences', ['pref' => 'graph_renderer', 'value' => 'js'])->assertOk();
 
-        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_poller_perf");
+        $response = $this->actingAs($user)->get("/graphs?device={$device->device_id}&type=device_ucd_load");
 
         $response->assertOk();
         $response->assertDontSee(__('graph.interactive'));
@@ -336,7 +337,7 @@ class GraphsPageControllerTest extends TestCase
         $response->assertDontSee('x-data="timeSeriesGraph', false);
         $response->assertSee(__('graph.options.command'));
         $response->assertDontSee(__('graph.export_csv'));
-        $this->assertMatchesRegularExpression('/src="[^"]*type=device_poller_perf[^"]*"\s+fetchpriority="high"/', $response->getContent(), 'the main graph is an image');
+        $this->assertMatchesRegularExpression('/src="[^"]*type=device_ucd_load[^"]*"\s+fetchpriority="high"/', $response->getContent(), 'the main graph is an image');
     }
 
     public function testGraphPreferencesAreSavedAndShapeTheGraph(): void

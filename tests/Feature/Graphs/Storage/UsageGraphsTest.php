@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class UsageGraphsTest extends TestCase
+final class UsageGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

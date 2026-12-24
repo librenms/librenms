@@ -1268,6 +1268,15 @@ return [
                 'description' => 'Port',
                 'help' => 'The port to use to connect to the InfluxDB server',
             ],
+            'precision' => [
+                'description' => 'Timestamp precision',
+                'help' => 'Match the UDP listener precision or let InfluxDB timestamp each batch.',
+                'options' => [
+                    's' => 'Seconds',
+                    'n' => 'Nanoseconds',
+                    'server' => 'Server receipt time (legacy)',
+                ],
+            ],
             'timeout' => [
                 'description' => 'Timeout',
                 'help' => 'How long to wait for InfluxDB server, 0 means default timeout',
@@ -1555,6 +1564,10 @@ return [
                 'description' => 'MTU test packet size',
                 'help' => 'Size of packets for MTU test in bytes (blank to disable MTU tests)',
             ],
+            'fragmentation' => [
+                'description' => 'MTU test fragmentation',
+                'help' => 'How the MTU test handles packets that need fragmentation. See the Configuration documentation.',
+            ],
         ],
         'mydomain' => [
             'description' => 'Primary Domain',
@@ -1736,34 +1749,6 @@ return [
                 ],
             ],
         ],
-        'bad_if' => [
-            'description' => 'Bad Interface ifDescr',
-            'help' => 'Network interface IF-MIB:!:ifDescr to ignore',
-        ],
-        'bad_if_regexp' => [
-            'description' => 'Bad Interface ifDescr Regex',
-            'help' => 'Network interface IF-MIB:!:ifDescr to ignore, as regular expressions',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => 'Bad Interface ifAlias Regex',
-            'help' => 'Network interface IF-MIB:!:ifAlias to ignore, as regular expressions',
-        ],
-        'good_if' => [
-            'description' => 'Good Interface ifDescr',
-            'help' => 'Network interface IF-MIB:!:ifDescr to never ignore, even when a bad interface setting matches it',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => 'Bad Interface ifName Regex',
-            'help' => 'Network interface IF-MIB:!:ifName to ignore, as regular expressions',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => 'Bad Interface ifOperStatus Status',
-            'help' => 'Network interface IF-MIB:!:ifOperStatus to ignore',
-        ],
-        'bad_iftype' => [
-            'description' => 'Bad Interface ifType',
-            'help' => 'Network interface IF-MIB:!:ifType to ignore',
-        ],
         'ping' => [
             'description' => 'Path to ping',
         ],
@@ -1883,6 +1868,9 @@ return [
             'availability' => [
                 'description' => 'Availability',
             ],
+            'mtu' => [
+                'description' => 'MTU',
+            ],
             'entity-physical' => [
                 'description' => 'Entity Physical',
             ],
@@ -1943,10 +1931,89 @@ return [
                 'description' => 'Transceivers',
             ],
         ],
-        'polling' => [
-            'selected_ports' => [
+        'ports' => [
+            'default_group' => [
+                'description' => 'Default Port Group',
+                'help' => 'Newly discovered ports are assigned to this port group.',
+            ],
+            'description_parser' => [
+                'description' => 'Port Description Parser',
+                'help' => 'File in includes/ that parses port descriptions.',
+            ],
+            'exclude' => [
+                'empty_ifDescr' => [
+                    'description' => 'Exclude Empty ifDescr',
+                    'help' => 'Skip ports with an empty IF-MIB:!:ifDescr. Ports without ifDescr, ifName and ifAlias are always skipped.',
+                ],
+                'ifDescr' => [
+                    'description' => 'Exclude by ifDescr',
+                    'help' => 'Skip ports whose IF-MIB:!:ifDescr matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Exclude by ifName',
+                    'help' => 'Skip ports whose IF-MIB:!:ifName matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Exclude by ifAlias',
+                    'help' => 'Skip ports whose IF-MIB:!:ifAlias matches. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Exclude by ifType',
+                    'help' => 'Skip ports whose IF-MIB:!:ifType matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Exclude by ifOperStatus',
+                    'help' => 'Skip ports whose IF-MIB:!:ifOperStatus matches. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'unmappable' => [
+                    'description' => 'Exclude Unmappable Ports',
+                    'help' => 'Skip new ports without a value for the port association mode.',
+                ],
+            ],
+            'include' => [
+                'ifDescr' => [
+                    'description' => 'Include by ifDescr',
+                    'help' => 'Keep ports whose IF-MIB:!:ifDescr matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifName' => [
+                    'description' => 'Include by ifName',
+                    'help' => 'Keep ports whose IF-MIB:!:ifName matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Include by ifAlias',
+                    'help' => 'Keep ports whose IF-MIB:!:ifAlias matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case insensitive.',
+                ],
+                'ifType' => [
+                    'description' => 'Include by ifType',
+                    'help' => 'Keep ports whose IF-MIB:!:ifType matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Include by ifOperStatus',
+                    'help' => 'Keep ports whose IF-MIB:!:ifOperStatus matches, even when an exclude setting matches them. Substrings, or /regex/ patterns. Case sensitive.',
+                ],
+            ],
+            'label' => [
+                'rewrite' => [
+                    'description' => 'Rewrite ifDescr',
+                    'help' => 'Rewrite ifDescr to remove the interface type and number. For example, GigabitEthernet0/1 becomes GigabitEthernet.',
+                ],
+                'rewrite_regexp' => [
+                    'description' => 'Rewrite ifDescr Regex',
+                    'help' => 'Replace the parts of ifDescr that match these regular expressions with the given text. The match ignores case.',
+                ],
+            ],
+            'rrd_tune' => [
+                'description' => 'Tune all rrd port files to use max values',
+                'help' => "Set the maximum of each port's RRD files to the port speed, which removes impossible spikes from graphs.",
+            ],
+            'selected_polling' => [
                 'description' => 'Selected Port Polling',
                 'help' => 'Poll only the ports that are up and enabled',
+            ],
+            'version' => [
+                'description' => 'Ports module version',
+                'help' => 'Choose the implementation used for port discovery and polling.',
+                'options' => ['1' => 'Original (default)', '2' => 'Version 2 (experimental)'],
             ],
         ],
         'ports_fdb_purge' => [
@@ -2016,10 +2083,6 @@ return [
         'routes_max_number' => [
             'description' => 'Max number of routes allowed for discovery',
             'help' => 'No routes are discovered if the routing table is larger than this number',
-        ],
-        'default_port_group' => [
-            'description' => 'Default Port Group',
-            'help' => 'Newly discovered ports are assigned to this port group.',
         ],
         'nets' => [
             'description' => 'Autodiscovery Networks',
@@ -2103,14 +2166,6 @@ return [
                 'help' => 'Maximum number of times the same exception type is logged per minute. Without this limit, an error in common code can flood the log. Set to 0 to disable the limit.',
             ],
         ],
-        'rewrite_if' => [
-            'description' => 'Rewrite ifDescr',
-            'help' => 'Rewrite ifDescr to remove the interface type and number. For example, GigabitEthernet0/1 becomes GigabitEthernet.',
-        ],
-        'rewrite_if_regexp' => [
-            'description' => 'Rewrite ifDescr Regex',
-            'help' => 'Replace the parts of ifDescr that match these regular expressions with the given text. The match ignores case.',
-        ],
         'route_purge' => [
             'description' => 'Route entries older than',
             'help' => 'Cleanup done by daily.sh',
@@ -2143,10 +2198,6 @@ return [
         'rrdcached' => [
             'description' => 'Enable rrdcached (socket)',
             'help' => 'Set the location of the rrdcached socket to enable rrdcached. This can be a unix or network socket (unix:/run/rrdcached.sock or localhost:42217).',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune all rrd port files to use max values',
-            'help' => 'Auto tune maximum value for rrd port files',
         ],
         'rrdtool_version' => [
             'description' => 'Sets the version of rrdtool on your server',

@@ -44,7 +44,7 @@ class Qos extends Model implements Keyable
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(Qos::class, 'parent_id', 'qos_id');
+        return $this->belongsTo(self::class, 'parent_id', 'qos_id');
     }
 
     /**
@@ -52,6 +52,6 @@ class Qos extends Model implements Keyable
      */
     public function children(): HasMany
     {
-        return $this->hasMany(Qos::class, 'qos_id', 'parent_id');
+        return $this->hasMany(self::class, 'qos_id', 'parent_id');
     }
 }
