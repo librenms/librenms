@@ -28,7 +28,7 @@ namespace App\Http\Controllers\Search\Data;
 
 use LibreNMS\Util\IP;
 
-class HostKey
+readonly class HostKey
 {
     /**
      * @param  list<IP>  $ips
@@ -36,9 +36,9 @@ class HostKey
      * @param  string|null  $hostname  the name that resolved to the IPs
      */
     public function __construct(
-        public readonly array $ips = [],
-        public readonly array $macs = [],
-        public readonly ?string $hostname = null,
+        public array $ips = [],
+        public array $macs = [],
+        public ?string $hostname = null,
     ) {
     }
 

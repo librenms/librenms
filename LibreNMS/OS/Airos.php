@@ -88,9 +88,9 @@ class Airos extends OS implements
      * Discover wireless frequency.  This is in Hz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.1.1.4.1'; //UBNT-AirMAX-MIB::ubntRadioFreq.1
 
@@ -103,9 +103,9 @@ class Airos extends OS implements
      * Discover wireless capacity.  This is a percent. Type is capacity.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.6.1.4.1'; //UBNT-AirMAX-MIB::ubntAirMaxCapacity.1
 
@@ -118,9 +118,9 @@ class Airos extends OS implements
      * Discover wireless client connection quality.  This is a percent. Type is ccq.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessCcq()
+    public function discoverWirelessCcq(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.5.1.7.1'; //UBNT-AirMAX-MIB::ubntWlStatCcq.1
 
@@ -133,9 +133,9 @@ class Airos extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.5.1.15.1'; //UBNT-AirMAX-MIB::ubntWlStatStaCount.1
 
@@ -148,9 +148,9 @@ class Airos extends OS implements
      * Discover wireless distance.  This is in kilometers. Type is distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.1.1.7.1'; //UBNT-AirMAX-MIB::ubntRadioDistance.1
 
@@ -163,9 +163,9 @@ class Airos extends OS implements
      * Discover wireless noise floor. This is in dBm/Hz. Type is noise-floor.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.5.1.8.1'; //UBNT-AirMAX-MIB::ubntWlStatNoiseFloor.1
 
@@ -178,9 +178,9 @@ class Airos extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $tx_oid = '.1.3.6.1.4.1.41112.1.4.1.1.6.1'; //UBNT-AirMAX-MIB::ubntRadioTxPower.1
         $rx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.5.1'; //UBNT-AirMAX-MIB::ubntWlStatSignal.1
@@ -195,9 +195,9 @@ class Airos extends OS implements
      * Discover wireless quality.  This is a percent. Type is quality.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         $oidAirMax = '.1.3.6.1.4.1.41112.1.4.6.1.3.1'; //OLD UBNT-AirMAX-MIB::ubntAirMaxQuality.1
 
@@ -209,27 +209,43 @@ class Airos extends OS implements
     /**
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $tx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.9.1'; //UBNT-AirMAX-MIB::ubntWlStatTxRate.1
         $rx_oid = '.1.3.6.1.4.1.41112.1.4.5.1.10.1'; //UBNT-AirMAX-MIB::ubntWlStatRxRate.1
 
-        return [
+        $sensors = [
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $tx_oid, 'airos-tx', 1, 'Tx Rate'),
             new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), $rx_oid, 'airos-rx', 1, 'Rx Rate'),
         ];
+
+        if (\SnmpQuery::get('UBNT-AirMAX-MIB::ubntRadioMode.1')->value() != 1) { // sta(1)
+            return $sensors;
+        }
+
+        // Discovery does not apply the multiplier to the current value, so pass it already in bps.
+        $link = \SnmpQuery::numericIndex()->walk([
+            'UBNT-AirMAX-MIB::ubntStaTxCapacity',
+            'UBNT-AirMAX-MIB::ubntStaRxCapacity',
+        ])->valuesByIndex();
+        $index = array_key_first($link);
+
+        if (isset($link[$index]['UBNT-AirMAX-MIB::ubntStaTxCapacity'])) {
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.17.' . $index, 'airos-tx-capacity', 1, 'Tx Capacity', $link[$index]['UBNT-AirMAX-MIB::ubntStaTxCapacity'] * 1000, 1000);
+        }
+        if (isset($link[$index]['UBNT-AirMAX-MIB::ubntStaRxCapacity'])) {
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.4.7.1.18.' . $index, 'airos-rx-capacity', 1, 'Rx Capacity', $link[$index]['UBNT-AirMAX-MIB::ubntStaRxCapacity'] * 1000, 1000);
+        }
+
+        return $sensors;
     }
 
     /**
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.4.5.1.6.1'; //UBNT-AirMAX-MIB::ubntWlStatRssi.1
         $sensors = [
@@ -252,7 +268,10 @@ class Airos extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessUtilization()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessUtilization(): array
     {
         $oidAirTime = '.1.3.6.1.4.1.41112.1.4.6.1.7.1'; //UBNT-AirMMAX-MIB::ubntAirMaxAirtime.1
 

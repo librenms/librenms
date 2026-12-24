@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'RAID Level';
 $unitlen = 10;
 $bigdescrlen = 15;

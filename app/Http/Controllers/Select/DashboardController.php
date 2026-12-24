@@ -76,10 +76,6 @@ class DashboardController extends SelectController
         ];
     }
 
-    /**
-     * @param  Dashboard  $dashboard
-     * @return string
-     */
     private function describe(Dashboard $dashboard): string
     {
         if ($dashboard->dashboard_id == 0) {

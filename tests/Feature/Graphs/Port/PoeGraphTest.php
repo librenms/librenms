@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Port;
 
 use App\Data\Graphing\GraphParameters;
@@ -14,7 +16,7 @@ use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class PoeGraphTest extends TestCase
+final class PoeGraphTest extends TestCase
 {
     use RefreshDatabase;
 

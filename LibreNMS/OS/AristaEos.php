@@ -80,12 +80,12 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $port = null;
             foreach ($candidates as $alias) {
                 $port = $this->findPort($alias);
-                if ($port) {
+                if ($port instanceof Port) {
                     break;
                 }
             }
 
-            if (! $port) {
+            if (! $port instanceof Port) {
                 return null;
             }
 
@@ -138,8 +138,8 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     protected function entitySensor(Sensor $sensor, array $entry): ?Sensor
     {
         // DOM power is reported in 0.1 µW, polling converts it the same way
-        $toDbm = fn ($value) => UserFuncHelper::apply('uw_to_dbm', $value / 10);
-        $limitDbm = fn ($value) => is_numeric($dbmValue = $toDbm($value)) ? round($dbmValue, 2) : null;
+        $toDbm = fn ($value): mixed => UserFuncHelper::apply('uw_to_dbm', $value / 10);
+        $limitDbm = fn ($value): ?float => is_numeric($dbmValue = $toDbm($value)) ? round($dbmValue, 2) : null;
         $dbm = $sensor->sensor_class == 'power' && preg_match('/DOM [RT]x Power/i', $sensor->sensor_descr);
 
         if ($dbm) {
@@ -170,7 +170,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $sensor->group = 'SFPs';
             if (preg_match('/for\s+([^\s:]+)/i', $descr, $m)) {
                 $port = $this->findPort($m[1]);
-                if ($port) {
+                if ($port instanceof Port) {
                     $sensor->entPhysicalIndex = (string) $port->ifIndex;
                     $sensor->group = 'transceiver';
                 }

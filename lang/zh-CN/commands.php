@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => '连接数据库失败。请检查数据库服务是否正在运行以及连接设置。',

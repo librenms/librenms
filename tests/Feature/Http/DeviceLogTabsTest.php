@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -11,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class DeviceLogTabsTest extends TestCase
+final class DeviceLogTabsTest extends TestCase
 {
     use DatabaseTransactions;
 

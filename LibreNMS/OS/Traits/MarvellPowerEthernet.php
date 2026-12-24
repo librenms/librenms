@@ -51,7 +51,7 @@ trait MarvellPowerEthernet
         }
 
         return collect($rows)
-            ->filter(fn (array $row) => isset($row["$mib::rlPethPsePortOutputPower"]))
+            ->filter(fn (array $row): bool => isset($row["$mib::rlPethPsePortOutputPower"]))
             ->map(function (array $row) use ($mib): PortPoe {
                 $limit = $row["$mib::rlPethPsePortOperPowerLimit"] ?? $row["$mib::rlPethPsePortPowerLimit"] ?? null;
 

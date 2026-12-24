@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP 实例信息',
     'stp_ports' => 'STP 端口',

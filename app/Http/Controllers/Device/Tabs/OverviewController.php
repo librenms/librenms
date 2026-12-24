@@ -70,7 +70,7 @@ class OverviewController implements DeviceTab
     public function data(Device $device, Request $request): array
     {
         $device->load([
-            'applications.metrics',
+            'applications',
             'attribs',
             'groups' => fn ($query) => $query->orderBy('name'),
             'location',
@@ -78,11 +78,19 @@ class OverviewController implements DeviceTab
             'mempools',
             'printerSupplies',
             'processors',
-            'sensors.translations',
+            'sensors',
             'services' => fn ($query) => $query->orderBy('service_type'),
             'storage' => fn ($query) => $query->orderBy('storage_descr'),
             'transceivers.port',
         ]);
+
+        $puppetAgent = $device->applications->firstWhere('app_type', 'puppet-agent');
+        $puppetAgent?->loadMissing('metrics');
+
+        $stateSensors = $device->sensors->where('sensor_class', SensorType::State->value);
+        if ($stateSensors->isNotEmpty()) {
+            $stateSensors->load('translations');
+        }
 
         $device->loadCount([
             'ports as ports_total_count' => fn ($query) => $query->isNotDeleted(),
@@ -91,26 +99,38 @@ class OverviewController implements DeviceTab
             'ports as ports_disabled_count' => fn ($query) => $query->isDisabled(),
         ]);
 
+        $hasPorts = (int) $device->getAttribute('ports_total_count') > 0;
+
+        $activePorts = $hasPorts
+            ? $device->ports()
+                ->where('deleted', '!=', 1)
+                ->where('disabled', 0)
+                ->orderBy('ifName')
+                ->get()
+            : collect();
+
         $eventlogs = $device->eventlogs()->latest('datetime')->limit(10)->get();
-        $eventPorts = Port::query()
-            ->whereIn('port_id', $eventlogs->where('type', 'interface')->pluck('reference'))
-            ->get()
-            ->keyBy('port_id');
+        $eventPortIds = $eventlogs->where('type', 'interface')->pluck('reference')->filter()->unique();
+        $eventPorts = $activePorts->whereIn('port_id', $eventPortIds)->keyBy('port_id');
+        $missingEventPortIds = $eventPortIds->diff($eventPorts->keys());
+        if ($missingEventPortIds->isNotEmpty()) {
+            $eventPorts = $eventPorts->union(
+                Port::query()->whereIn('port_id', $missingEventPortIds)->get()->keyBy('port_id')
+            );
+        }
 
         $syslogs = LibrenmsConfig::get('enable_syslog')
             ? $device->syslogs()->latest('timestamp')->limit(20)->get()
             : collect();
 
-        $activePorts = $device->ports()
-            ->where('deleted', '!=', 1)
-            ->where('disabled', 0)
-            ->orderBy('ifName')
-            ->get();
-
-        $poeSummary = Gate::allows('viewAny', Port::class)
-            ? PortPoe::summarize(PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
-                ->get(['consumption', 'enabled', 'status']))
-            : null;
+        $poeSummary = null;
+        if (Gate::allows('viewAny', Port::class)) {
+            $poeReadings = $hasPorts
+                ? PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
+                    ->get(['consumption', 'enabled'])
+                : collect();
+            $poeSummary = PortPoe::summarize($poeReadings);
+        }
 
         return [
             'activePorts' => $activePorts,
@@ -123,9 +143,11 @@ class OverviewController implements DeviceTab
                 'loglevel' => LibrenmsConfig::get('graylog.device-page.loglevel', 7),
             ] : null,
             'pingGraph' => $device->os === 'ping' && Rrd::checkRrdExists(Rrd::name($device->hostname, 'icmp-perf')),
-            'pluginHtml' => Plugins::call('device_overview_container', [$device->toArray()]),
+            'pluginHtml' => Plugins::countHooks('device_overview_container')
+                ? Plugins::call('device_overview_container', [$device->toArray()])
+                : '',
             'pluginViews' => \PluginManager::call(DeviceOverviewHook::class, ['device' => $device]),
-            'puppetAgent' => $device->applications->firstWhere('app_type', 'puppet-agent'),
+            'puppetAgent' => $puppetAgent,
             'sensorPanels' => $this->sensorPanels($device),
             'syslogs' => $syslogs,
         ];

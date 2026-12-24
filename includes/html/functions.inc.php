@@ -59,14 +59,14 @@ function device_permitted($device_id)
  * @param  string  $text
  * @param  int[]  $color
  */
-function graph_error($text, $short = null, $color = [128, 0, 0])
+function graph_error($text, $short = null, $color = [128, 0, 0]): void
 {
     header('Content-Type: ' . ImageFormat::forGraph()->mediaType());
     echo LibreNMS\Util\Graph::error($text, $short, 300, null, $color);
 }
 
 /**
- * Return the rows from 'ports' for all ports of a certain type as parsed by port_descr_parser.
+ * Return the rows from 'ports' for all ports of a certain type as parsed by ports.description_parser.
  * One or an array of strings can be provided as an argument; if an array is passed, all ports matching
  * any of the types in the array are returned.
  *
@@ -127,11 +127,11 @@ function get_ports_from_type($given_types)
  * @param  string  $transparency  value of desired transparency applied to rrdtool options (values 01 - 99)
  * @return array containing transparency and stacked setup
  */
-function generate_stacked_graphs($force_stack = false, $transparency = '88')
+function generate_stacked_graphs($force_stack = false, $transparency = '88'): array
 {
-    if (LibrenmsConfig::get('webui.graph_stacked') == true || $force_stack == true) {
+    if (! LibrenmsConfig::get('graphs.split_axis', true) || $force_stack == true) {
         return ['transparency' => $transparency, 'stacked' => '1'];
-    } else {
-        return ['transparency' => '', 'stacked' => '-1'];
     }
+
+    return ['transparency' => '', 'stacked' => '-1'];
 }

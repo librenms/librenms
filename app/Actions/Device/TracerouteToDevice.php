@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Device;
 
 use App\Models\Device;
@@ -8,11 +10,11 @@ use LibreNMS\Polling\Method\Methods\IcmpPollingMethod;
 use LibreNMS\Util\Binaries;
 use Symfony\Component\Process\Process;
 
-class TracerouteToDevice
+readonly class TracerouteToDevice
 {
     public function __construct(
-        private readonly Binaries $binaries,
-        private readonly IcmpPollingMethod $icmp,
+        private Binaries $binaries,
+        private IcmpPollingMethod $icmp,
     ) {
     }
 

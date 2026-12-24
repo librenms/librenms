@@ -1595,6 +1595,11 @@ Input (JSON):
 - field: The column name within the database (can be an array of fields)
 - data: The data to update the column with (can be an array of data))
 
+The SNMP fields `snmp_disable`, `snmpver`, `port`, `transport`, `timeout`, `retries`,
+`port_association_mode`, `community`, `authlevel`, `authname`, `authpass`, `authalgo`,
+`cryptopass` and `cryptoalgo` update the device's SNMP polling method. Changed credentials
+update the device's SNMP secret when no other device uses it, otherwise a new secret is created.
+
 Examples:
 
 ```curl
