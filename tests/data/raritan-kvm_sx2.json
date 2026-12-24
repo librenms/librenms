@@ -183,7 +183,7 @@
                     "sensor_index": "portDataStatus.5",
                     "sensor_type": "RemoteKVMDevice-MIB::portDataTable",
                     "sensor_source": "yaml",
-                    "sensor_descr": "Internal Modem",
+                    "sensor_descr": "5: Internal Modem",
                     "group": "Serial Port",
                     "category": null,
                     "sensor_divisor": 1,
