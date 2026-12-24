@@ -54,12 +54,12 @@ readonly class SensorObserver
             self::calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
         } elseif ($sensor->sensor_custom === 'No') {
-            // keep existing limits when discovery does not provide them, unless the device reports them unavailable
-            foreach (Sensor::LIMITS as $column) {
-                if (! $sensor->isLimitUnavailable($column)) {
-                    $sensor->$column ??= $sensor->getOriginal($column);
-                }
+            // keep existing limits when discovery does not provide them
+            foreach (Sensor::LIMITS as $limit) {
+                $sensor->$limit ??= $sensor->getOriginal($limit);
             }
+
+            self::clearUnavailableLimits($sensor);
         }
     }
 
@@ -119,6 +119,10 @@ readonly class SensorObserver
 
     private static function calculateLimits(Sensor $sensor): void
     {
+        $guessHigh = $sensor->sensor_limit === null;
+        $guessLow = $sensor->sensor_limit_low === null;
+        self::clearUnavailableLimits($sensor);
+
         // fix inverted warn limits
         if ($sensor->sensor_limit_warn !== null && $sensor->sensor_limit_low_warn !== null && $sensor->sensor_limit_low_warn > $sensor->sensor_limit_warn) {
             Log::error('Fixing swapped sensor warn limits');
@@ -128,10 +132,7 @@ readonly class SensorObserver
         }
 
         if (LibrenmsConfig::get('sensors.guess_limits') && $sensor->sensor_current !== null) {
-            $sensor->guessLimits(
-                $sensor->sensor_limit === null && ! $sensor->isLimitUnavailable('sensor_limit'),
-                $sensor->sensor_limit_low === null && ! $sensor->isLimitUnavailable('sensor_limit_low'),
-            );
+            $sensor->guessLimits($guessHigh, $guessLow);
         }
 
         // Fix high/low thresholds (i.e. on negative numbers)
@@ -139,6 +140,18 @@ readonly class SensorObserver
             Log::error('Fixing swapped sensor limits');
 
             [$sensor->sensor_limit, $sensor->sensor_limit_low] = [$sensor->sensor_limit_low, $sensor->sensor_limit];
+        }
+    }
+
+    /**
+     * Discovery sets a limit to false when the device reports that it has none, null means it is not known.
+     */
+    private static function clearUnavailableLimits(Sensor $sensor): void
+    {
+        foreach (Sensor::LIMITS as $limit) {
+            if ($sensor->getAttribute($limit) === false) {
+                $sensor->setAttribute($limit, null);
+            }
         }
     }
 }

@@ -126,7 +126,7 @@ final class SyncsModelsTest extends TestCase
         $device = Device::factory()->create();
         $existing = $this->existingSensor(Sensor::class, $device, ['sensor_limit' => 50, 'sensor_limit_warn' => 40]);
 
-        $discovered = $existing->replicate(['sensor_custom'])->forceFill(['sensor_limit_warn' => null])->withoutLimits('sensor_limit');
+        $discovered = $existing->replicate(['sensor_custom'])->forceFill(['sensor_limit' => false, 'sensor_limit_warn' => null]);
         $this->syncDiscoveredSensor($discovered);
 
         $existing->refresh();
@@ -139,7 +139,7 @@ final class SyncsModelsTest extends TestCase
         $device = Device::factory()->create();
         $existing = $this->existingSensor(Sensor::class, $device, ['sensor_custom' => 'Reset', 'sensor_limit' => 50, 'sensor_current' => 30]);
 
-        $discovered = $existing->replicate(['sensor_custom'])->withoutLimits('sensor_limit');
+        $discovered = $existing->replicate(['sensor_custom'])->forceFill(['sensor_limit' => false]);
         $this->syncDiscoveredSensor($discovered);
 
         $existing->refresh();
@@ -153,11 +153,11 @@ final class SyncsModelsTest extends TestCase
         $sensor = Sensor::factory()->for($device)->make([
             'sensor_class' => 'temperature',
             'sensor_current' => 30,
-            'sensor_limit' => null,
+            'sensor_limit' => false,
             'sensor_limit_warn' => null,
             'sensor_limit_low_warn' => null,
             'sensor_limit_low' => null,
-        ])->withoutLimits('sensor_limit');
+        ]);
 
         $this->syncDiscoveredSensor($sensor);
 
