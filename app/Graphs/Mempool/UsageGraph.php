@@ -5,12 +5,11 @@ namespace App\Graphs\Mempool;
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphPageContext;
+use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
-use App\Data\Graphing\ThemeColor;
 use App\Graphs\AbstractSeriesGraph;
 use App\Models\Mempool;
 use LibreNMS\Exceptions\NoGraphData;
-use LibreNMS\Util\Color;
 
 /**
  * Used and free memory stacked up to the size of the memory pool
@@ -28,14 +27,14 @@ class UsageGraph extends AbstractSeriesGraph
     {
         $mempool = $this->findMempool();
 
-        return $mempool !== null && $this->canView($mempool);
+        return $mempool instanceof Mempool && $this->canView($mempool);
     }
 
     public function getPageContext(): GraphPageContext
     {
         $mempool = $this->findMempool();
 
-        return new GraphPageContext($mempool?->device, subtitle: $mempool ? __('graph.mempool.subtitle', ['descr' => $mempool->mempool_descr]) : null);
+        return new GraphPageContext($mempool?->device, subtitle: $mempool instanceof Mempool ? __('graph.mempool.subtitle', ['descr' => $mempool->mempool_descr]) : null);
     }
 
     public function getTitle(): string
@@ -45,6 +44,9 @@ class UsageGraph extends AbstractSeriesGraph
         return $mempool->device?->shortDisplayName() . '::' . $mempool->mempool_descr;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $mempool = $this->mempool();
@@ -53,9 +55,9 @@ class UsageGraph extends AbstractSeriesGraph
 
         return [
             'used' => new DataSeries($metric, 'used', __('graph.series.used'), $unit,
-                style: new SeriesStyle(color: Color::percentage($mempool->mempool_perc ?? 0, $mempool->mempool_perc_warn)['middle'], stacked: true)),
+                style: new SeriesStyle(SeriesRole::usage($mempool->mempool_perc ?? 0, $mempool->mempool_perc_warn), stacked: true)),
             'free' => new DataSeries($metric, 'free', __('graph.series.free'), $unit,
-                style: new SeriesStyle(color: new ThemeColor('D0D0D0', '3E444C'), stacked: true)),
+                style: new SeriesStyle(SeriesRole::Muted, stacked: true)),
         ];
     }
 

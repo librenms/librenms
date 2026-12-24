@@ -117,7 +117,7 @@ class NeighborFinder
         if ($os instanceof NeighborPortResolution) {
             $port = $os->findNeighborPort($neighbor, $ports);
 
-            if ($port !== null) {
+            if ($port instanceof Port) {
                 return $port;
             }
         }

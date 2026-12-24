@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Sensor;
 
 use App\Data\Graphing\GraphParameters;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class GenericGraphTest extends TestCase
+final class GenericGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -78,7 +80,7 @@ class GenericGraphTest extends TestCase
         $command = new GenericGraph(new GraphParameters(['type' => 'sensor_temperature', 'id' => $sensor->sensor_id]))->getDebugCommand();
 
         $this->assertStringContainsString('CDEF:ds0=ds0raw,1.8,*,32,+', $command);
-        $this->assertStringContainsString('GPRINT:ds0:LAST:%5.2lf%s°F', $command);
+        $this->assertStringContainsString('GPRINT:ds0:LAST: %7.2lf%s°F\g', $command);
         $this->assertStringContainsString('LINE1.5:212#FF0000:high = 212 °F\\l:dashes', $command);
     }
 }

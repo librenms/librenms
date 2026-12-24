@@ -10,17 +10,32 @@ use LibreNMS\Enum\ImageFormat;
 /**
  * The rrdtool graph options that come before the graph definition: time range, size, fonts, colors, title and scale
  */
-class RrdOptionsBuilder
+readonly class RrdOptionsBuilder
 {
     private const int TINY = 99;
     private const int MEDIUM_SMALL = 300;
     private const int MEDIUM = 350;
+    // measured, added to the graph width by the axis, by font size
+    private const array AXIS_PIXELS = [7 => 75, 8 => 81];
 
-    private readonly int $fontSize;
+    private int $fontSize;
 
-    public function __construct(private readonly GraphParameters $params)
+    public function __construct(private GraphParameters $params)
     {
-        $this->fontSize = $params->width <= self::MEDIUM_SMALL ? 7 : 8;
+        $this->fontSize = self::fontSize($params->width);
+    }
+
+    public static function fontSize(int $width): int
+    {
+        return $width <= self::MEDIUM_SMALL ? 7 : 8;
+    }
+
+    /**
+     * The requested width in full size mode, otherwise the graph and its axis
+     */
+    public static function imageWidth(GraphParameters $params): int
+    {
+        return $params->full_size ? $params->width : $params->width + self::AXIS_PIXELS[self::fontSize($params->width)];
     }
 
     /**
@@ -85,7 +100,7 @@ class RrdOptionsBuilder
     }
 
     /**
-     * The requested scale is used when the graph does not set one
+     * The requested scale is used when the graph does not set one, both widen to show every threshold
      *
      * @return array<int, string|int|float>
      */
@@ -95,6 +110,13 @@ class RrdOptionsBuilder
         $min = $graph->scaleMin ?? $this->params->scale_min;
         $max = $graph->scaleMax ?? $this->params->scale_max;
         $rigid = $graph->scaleRigid ?? $this->params->scale_rigid;
+        $bounds = $graph->thresholdBounds(! RrdSeriesDefinition::overlaid($graph));
+
+        // limits leave no threshold out
+        if ($bounds !== null) {
+            $min = $min === null ? null : min($min, $bounds[0]);
+            $max = $max === null ? null : max($max, $bounds[1]);
+        }
 
         if ($min === null && $max === null) {
             $options[] = '--alt-autoscale-max';

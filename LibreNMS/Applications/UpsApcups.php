@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -25,6 +27,7 @@ namespace LibreNMS\Applications;
 class UpsApcups extends ApplicationDefinition
 {
     public const string TYPE = 'ups-apcups';
+    protected const ?string DOCS = 'UPS-apcups';
     protected const ?string NAME = 'UPS apcups';
 
     protected const array GRAPHS = [

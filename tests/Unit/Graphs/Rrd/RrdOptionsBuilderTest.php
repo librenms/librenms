@@ -1,14 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphParameters;
+use App\Data\Graphing\SeriesRole;
+use App\Data\Graphing\Threshold;
 use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\RrdOptionsBuilder;
 use LibreNMS\Tests\TestCase;
 
-class RrdOptionsBuilderTest extends TestCase
+final class RrdOptionsBuilderTest extends TestCase
 {
     public function test_it_autoscales_without_limits(): void
     {
@@ -29,6 +33,14 @@ class RrdOptionsBuilderTest extends TestCase
         $options = $this->scaleOptions(new GraphOptions(scaleMin: 0, scaleMax: 100), ['scale_min' => '5']);
 
         $this->assertSame(['-l', '0', '-u', '100', '--slope-mode'], $options);
+    }
+
+    public function test_limits_widen_to_show_every_shown_threshold(): void
+    {
+        $thresholds = [new Threshold(-10, 'low', SeriesRole::LowLimit), new Threshold(110, 'high', SeriesRole::HighLimit), new Threshold(1000, 'off', SeriesRole::HighWarning, shown: false)];
+
+        $this->assertSame(['-l', '-16', '-u', '116', '--slope-mode'], $this->scaleOptions(new GraphOptions(scaleMin: 0, scaleMax: 100, thresholds: $thresholds), []));
+        $this->assertSame(['-l', '-100', '--slope-mode'], $this->scaleOptions(new GraphOptions(scaleMin: -100, thresholds: $thresholds), []), 'limits that already show them stay');
     }
 
     public function test_it_escapes_text_options(): void

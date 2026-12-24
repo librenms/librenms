@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $units = 'bps';
 $total_units = 'B';
 $colours_in = 'greens';

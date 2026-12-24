@@ -8,24 +8,16 @@
                     <div class="tw:bg-neutral-100 tw:px-2 tw:py-1 tw:font-bold tw:dark:bg-dark-gray-300">{{ $group }}</div>
                 @endif
                 @foreach($sensors as $data)
-                    <div class="tw:flex tw:items-center tw:gap-3 tw:px-2 tw:py-1 tw:hover:bg-neutral-100 tw:dark:hover:bg-dark-gray-300">
+                    @php($popupData = \App\View\Components\Graph::popupData($data['graphType'], ['id' => $data['sensor']->sensor_id], $device->display . ' - ' . $data['description']))
+                    <div class="tw:flex tw:items-center tw:gap-3 tw:px-2 tw:py-1 tw:hover:bg-neutral-100 tw:dark:hover:bg-dark-gray-300"@if($popupData) data-graph-popup="{{ $popupData }}"@endif>
                         <div class="tw:min-w-0 tw:flex-1 tw:truncate" title="{{ $data['description'] }}">
-                            <x-popup>
-                                <a href="{{ $data['graphLink'] }}">{{ $data['description'] }}</a>
-                                <x-slot name="title">{{ $device->display }} - {{ $data['description'] }}</x-slot>
-                                <x-slot name="body"><x-graph-row loading="lazy" :type="$data['graphType']" :vars="['id' => $data['sensor']->sensor_id]" /></x-slot>
-                            </x-popup>
+                            <a href="{{ $data['graphLink'] }}">{{ $data['description'] }}</a>
                         </div>
                         <div class="tw:hidden tw:w-25 tw:shrink-0 tw:justify-end tw:sm:flex">
-                            <x-graph :type="$data['graphType']" :vars="['id' => $data['sensor']->sensor_id]" width="100" height="24" popup
-                                     :popup-title="$device->display . ' - ' . $data['description']" />
+                            <x-graph :type="$data['graphType']" :vars="['id' => $data['sensor']->sensor_id]" width="100" height="24" />
                         </div>
                         <div class="tw:flex tw:w-28 tw:shrink-0 tw:justify-end">
-                            <x-popup>
-                                <a href="{{ $data['graphLink'] }}"><x-label :status="$data['sensor']->currentStatus()">{{ $data['sensor']->formatValue() }}</x-label></a>
-                                <x-slot name="title">{{ $device->display }} - {{ $data['description'] }}</x-slot>
-                                <x-slot name="body"><x-graph-row loading="lazy" :type="$data['graphType']" :vars="['id' => $data['sensor']->sensor_id]" /></x-slot>
-                            </x-popup>
+                            <a href="{{ $data['graphLink'] }}"><x-label :status="$data['sensor']->currentStatus()">{{ $data['sensor']->formatValue() }}</x-label></a>
                         </div>
                     </div>
                 @endforeach

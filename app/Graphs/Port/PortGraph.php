@@ -3,7 +3,6 @@
 namespace App\Graphs\Port;
 
 use App\Data\Graphing\GraphPageContext;
-use App\Facades\LibrenmsConfig;
 use App\Graphs\AbstractSeriesGraph;
 use App\Models\Port;
 use LibreNMS\Exceptions\NoGraphData;
@@ -22,7 +21,7 @@ abstract class PortGraph extends AbstractSeriesGraph
     {
         $port = $this->requestedPort();
 
-        return $port !== null && $port->device !== null && $this->canView($port);
+        return $port instanceof Port && $port->device !== null && $this->canView($port);
     }
 
     protected function port(): Port
@@ -38,14 +37,6 @@ abstract class PortGraph extends AbstractSeriesGraph
     protected function directions(string $in, string $out): array
     {
         return $this->params->inverse ? [$out, $in] : [$in, $out];
-    }
-
-    /**
-     * Out is drawn below the axis, unless both directions are stacked above it
-     */
-    protected function stacked(): bool
-    {
-        return (bool) LibrenmsConfig::get('webui.graph_stacked');
     }
 
     public function getTitle(): string

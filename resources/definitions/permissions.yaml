@@ -218,6 +218,7 @@ groups:
         - settings.update
 
     ssl-certificate:
+        - ssl-certificate.viewAll
         - ssl-certificate.view
         - ssl-certificate.create
         - ssl-certificate.update
@@ -251,6 +252,9 @@ groups:
         - vminfo.viewAll
         - vminfo.view
         - vminfo.update
+
+    vulnerability:
+        - vulnerability.view
 
     wireless-sensor:
         - wireless-sensor.viewAll

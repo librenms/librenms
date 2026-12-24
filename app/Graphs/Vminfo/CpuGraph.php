@@ -8,6 +8,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class CpuGraph extends VminfoGraph
 {
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         return [

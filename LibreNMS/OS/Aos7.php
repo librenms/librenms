@@ -33,6 +33,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
+use App\Models\PortPoe;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
 use App\Models\Transceiver;
@@ -42,11 +43,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
+use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\AlcatelMacAddressMib;
 use LibreNMS\Util\Bgp;
@@ -55,7 +58,7 @@ use LibreNMS\Util\Mac;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling
+class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery, TransceiverDiscovery, NacPolling, PoeDiscovery, PoePolling
 {
     use AlcatelMacAddressMib;
 
@@ -254,7 +257,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
 
         // Numeric indexes contain the ifIndex, six MAC octets, and the VLAN.
         $octets = array_slice($parts, 1, 6);
-        if (! array_all($octets, fn (string $octet) => ctype_digit($octet) && (int) $octet <= 255)) {
+        if (! array_all($octets, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
             return null;
         }
 
@@ -285,7 +288,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription')
-            ->mapTable(fn ($vlans, $vlan_id) => new Vlan([
+            ->mapTable(fn ($vlans, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
                 'vlan_name' => $vlans['ALCATEL-IND1-VLAN-MGR-MIB::vlanDescription'] ?? null,
                 'vlan_domain' => 1,
@@ -300,7 +303,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return SnmpQuery::walk('ALCATEL-IND1-VLAN-MGR-MIB::vpaType')
-            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex) {
+            ->mapTable(function ($data, $vpaVlanNumber, $vpaIfIndex): ?PortVlan {
                 $baseport = $this->bridgePortFromIfIndex($vpaIfIndex);
 
                 if (! $baseport) {
@@ -437,7 +440,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
     public function discoverFdbTable(): Collection
     {
         $fdb = SnmpQuery::walk('ALCATEL-IND1-MAC-ADDRESS-MIB::slMacAddressGblManagement')
-            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac) => $subId == 0
+            ->mapTable(fn ($data, $domain, $locale, $bridgePort, $vlan, $subId, $mac): ?\App\Models\PortsFdb => $subId == 0
                 ? $this->alcatelFdbEntry($vlan, $mac, (int) $bridgePort, $this->bridgePortIfIndexes())
                 : null)
             ->filter();
@@ -447,5 +450,50 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
         }
 
         return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
+    }
+
+    /**
+     * @return Collection<int, PortPoe>
+     */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(function (PortPoe $poe, string $index) {
+            // The PSE group encodes the VC member and slot, not the IF-MIB ifIndex.
+            [$group, $portNumber] = explode('.', $index);
+            $ifName = (intdiv((int) $group, 1000) + 1) . '/' . ((int) $group % 1000) . '/' . $portNumber;
+
+            return $poe->fill([
+                'port_id' => PortCache::getIdFromIfName($ifName, $this->getDevice()),
+                'poe_index' => $index,
+            ]);
+        })->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
+    public function pollPoe(): Collection
+    {
+        $supplies = SnmpQuery::walk([
+            'POWER-ETHERNET-MIB::pethPsePortAdminEnable',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum',
+            'ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($supplies)->map(function (array $supply): PortPoe {
+            $maximum = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerMaximum'] ?? null;
+            $actual = $supply['ALCATEL-IND1-INLINE-POWER-MIB::alaPethPsePortPowerActual'] ?? null;
+            $hasPower = is_numeric($maximum) && $maximum > 0 && is_numeric($actual) && $actual >= 0;
+
+            return new PortPoe([
+                'available' => $hasPower ? $maximum / 1000 : null,
+                'consumption' => $hasPower ? $actual / 1000 : null,
+                'enabled' => match ($supply['POWER-ETHERNET-MIB::pethPsePortAdminEnable'] ?? null) {
+                    '1' => true,
+                    '2' => false,
+                    default => null,
+                },
+            ]);
+        })->filter(fn (PortPoe $poe): bool => $poe->hasReadings());
     }
 }

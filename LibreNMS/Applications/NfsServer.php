@@ -22,6 +22,7 @@ use App\Models\Application;
 class NfsServer extends ApplicationDefinition
 {
     public const string TYPE = 'nfs-server';
+    protected const ?string DOCS = 'NFS Linux Server';
     protected const ?string NAME = 'NFS Server';
 
     protected const ?array OVERVIEW = [
@@ -62,7 +63,7 @@ class NfsServer extends ApplicationDefinition
 
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {
-        $sections = array_filter(self::SECTIONS, fn (string $section) => $this->hasRrd($application, $section), ARRAY_FILTER_USE_KEY);
+        $sections = array_filter(self::SECTIONS, fn (string $section): bool => $this->hasRrd($application, $section), ARRAY_FILTER_USE_KEY);
         $section = $page->option('app_section');
         if ($section === null || ! isset($sections[$section])) {
             $section = array_key_first($sections);

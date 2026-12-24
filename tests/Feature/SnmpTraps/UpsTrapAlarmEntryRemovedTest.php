@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UpsTrapAlarmEntryRemovedTest.php
  *
@@ -30,8 +32,6 @@ final class UpsTrapAlarmEntryRemovedTest extends SnmpTrapTestCase
     /**
      * Test UpsTrapAlarmEntryRemoved handle for an untranslated OID, as seen from
      * some APC NMC firmware that encodes the trap OID as enterprise.0.specific.
-     *
-     * @return void
      */
     public function testUpsTrapAlarmEntryRemovedUntranslated(): void
     {

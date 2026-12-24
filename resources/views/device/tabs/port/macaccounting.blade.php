@@ -52,7 +52,7 @@
                 <span>{{ __('In') }}: {{ \LibreNMS\Util\Number::formatSi($entry['mac']->bps_in, 2, 3, 'bps') }}</span>
                 <span>{{ __('Out') }}: {{ \LibreNMS\Util\Number::formatSi($entry['mac']->bps_out, 2, 3, 'bps') }}</span>
             </x-slot:heading>
-            <x-graph-row :type="'macaccounting_' . $graph" :vars="['id' => $entry['mac']->ma_id]" columns="responsive" />
+            <x-graph-row :type="'macaccounting_' . $graph" :vars="['id' => $entry['mac']->ma_id]" columns="responsive" legend="yes" />
         </x-panel>
     @endforeach
 @endif

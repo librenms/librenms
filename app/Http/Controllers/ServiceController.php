@@ -66,7 +66,7 @@ class ServiceController extends Controller
             ];
         }
 
-        return view('services.index', compact('devices', 'state', 'states'));
+        return view('services.index', ['devices' => $devices, 'state' => $state, 'states' => $states]);
     }
 
     public function legacy(string $legacy): RedirectResponse

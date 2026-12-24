@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoDHCPServerTrapTest.php
  *
@@ -32,8 +34,6 @@ final class CiscoConfigManEventTest extends SnmpTrapTestCase
 {
     /**
      * Test CiscoConfigManEvent trap handles
-     *
-     * @return void
      */
     #[TestDox('Cisco Config Man Event')]
     public function testCiscoConfigManEvent(): void

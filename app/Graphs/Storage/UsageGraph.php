@@ -5,12 +5,11 @@ namespace App\Graphs\Storage;
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\GraphPageContext;
+use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
-use App\Data\Graphing\ThemeColor;
 use App\Graphs\AbstractSeriesGraph;
 use App\Models\Storage;
 use LibreNMS\Exceptions\NoGraphData;
-use LibreNMS\Util\Color;
 
 /**
  * Used and free space stacked up to the size of the storage
@@ -28,14 +27,14 @@ class UsageGraph extends AbstractSeriesGraph
     {
         $storage = $this->findStorage();
 
-        return $storage !== null && $this->canView($storage);
+        return $storage instanceof Storage && $this->canView($storage);
     }
 
     public function getPageContext(): GraphPageContext
     {
         $storage = $this->findStorage();
 
-        return new GraphPageContext($storage?->device, subtitle: $storage ? __('graph.storage.subtitle', ['descr' => $storage->storage_descr]) : null);
+        return new GraphPageContext($storage?->device, subtitle: $storage instanceof Storage ? __('graph.storage.subtitle', ['descr' => $storage->storage_descr]) : null);
     }
 
     public function getTitle(): string
@@ -45,6 +44,9 @@ class UsageGraph extends AbstractSeriesGraph
         return $storage->device?->shortDisplayName() . '::' . $storage->storage_descr;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $storage = $this->storage();
@@ -54,9 +56,9 @@ class UsageGraph extends AbstractSeriesGraph
 
         return [
             'used' => new DataSeries($metric, 'used', __('graph.series.used'), $unit, $scale,
-                new SeriesStyle(color: Color::percentage($storage->storage_perc ?? 0, $storage->storage_perc_warn)['middle'], stacked: true)),
+                new SeriesStyle(SeriesRole::usage($storage->storage_perc ?? 0, $storage->storage_perc_warn), stacked: true)),
             'free' => new DataSeries($metric, 'free', __('graph.series.free'), $unit, $scale,
-                new SeriesStyle(color: new ThemeColor('D0D0D0', '3E444C'), stacked: true)),
+                new SeriesStyle(SeriesRole::Muted, stacked: true)),
         ];
     }
 

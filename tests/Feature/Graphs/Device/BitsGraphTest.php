@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
 use App\Data\Graphing\GraphParameters;
@@ -15,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -24,15 +26,15 @@ class BitsGraphTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        LibrenmsConfig::set('webui.graph_stacked', false);
+        LibrenmsConfig::set('graphs.split_axis', true);
         LibrenmsConfig::set('device_traffic_iftype', ['/loopback/', '/l2vlan/']);
         LibrenmsConfig::set('device_traffic_descr', ['/vlan/']);
         $this->device = Device::factory()->create(['os' => 'linux']);
     }
 
-    private function graph(): BitsGraph
+    private function graph(int $width = 400): BitsGraph
     {
-        return new BitsGraph(new GraphParameters(['type' => 'device_bits', 'device' => $this->device->device_id]));
+        return new BitsGraph(new GraphParameters(['type' => 'device_bits', 'device' => $this->device->device_id, 'width' => $width]));
     }
 
     /** @param array<string, mixed> $attributes */
@@ -106,29 +108,49 @@ class BitsGraphTest extends TestCase
         $this->assertSame(["in_$inside->port_id", "out_$inside->port_id", 'in', 'out', 'aggregate'], array_keys($this->graph()->getSeries()));
     }
 
-    public function test_each_port_shows_in_and_out_together_and_the_totals_get_percentiles(): void
+    public function test_each_port_shows_in_and_out_together_and_the_totals_draw_percentiles(): void
     {
         $this->port();
         $this->port(['ifIndex' => 2, 'ifDescr' => 'eth1', 'ifName' => 'eth1']);
         $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');
 
-        $command = app(GraphAccess::class)->trusted(fn () => $this->graph()->getDebugCommand());
+        // wide enough for the 95th column
+        $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph(700)->getDebugCommand());
 
         $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{6}:eth0 In +' .*'AREA:ds1drawn#[0-9A-F]{6}:eth0 Out +' .*'AREA:ds2#[0-9A-F]{6}:eth1 In +:STACK' .*'AREA:ds3drawn#[0-9A-F]{6}:eth1 Out +:STACK'/", $command);
         $this->assertStringContainsString("'CDEF:ds4=ds0,ds2,ADDNAN'", $command);
         $this->assertStringContainsString("'CDEF:ds5=ds1,ds3,ADDNAN'", $command);
         $this->assertStringContainsString("'CDEF:ds6=ds4,ds5,ADDNAN'", $command);
         $this->assertStringContainsString("'HRULE:0#00000000:Total In         '", $command);
-        $this->assertStringContainsString("'VDEF:ds4pct=ds4,95,PERCENT'", $command);
-        $this->assertStringContainsString("'VDEF:ds5pct=ds5,95,PERCENT'", $command);
-        $this->assertStringNotContainsString('ds0pct', $command);
-        $this->assertStringNotContainsString('ds6pct', $command);
+        // every row has the 95th, only the totals of in and out draw it
+        $this->assertStringContainsString("'GPRINT:ds0p0: %7.2lf%sbps\\n'", $command);
+        $this->assertStringContainsString("'VDEF:ds4p0=ds4,95,PERCENTNAN'", $command);
+        $this->assertStringContainsString("'HRULE:ds4p0#AA0000::dashes'", $command);
+        $this->assertStringContainsString("'HRULE:ds5p0line#AA0000::dashes'", $command);
+        $this->assertStringNotContainsString('HRULE:ds0p0', $command);
+        $this->assertStringNotContainsString('HRULE:ds6p0', $command);
+    }
+
+    public function test_stacked_graphs_overlay_out_on_in_without_adding_them_up(): void
+    {
+        LibrenmsConfig::set('graphs.split_axis', false);
+        $this->port();
+        $this->port(['ifIndex' => 2, 'ifDescr' => 'eth1', 'ifName' => 'eth1']);
+        $this->mock(RrdFileResolver::class)->shouldReceive('pathFor')->andReturn('host/port-id1.rrd');
+
+        $command = app(GraphAccess::class)->trusted(fn (): ?string => $this->graph()->getDebugCommand());
+
+        // out is drawn above the axis, but stacks on the out of the other ports, not on top of in
+        $this->assertStringNotContainsString('drawn', $command);
+        $this->assertStringContainsString("'CDEF:ds2base=0,ds0,ADDNAN'", $command);
+        $this->assertStringContainsString("'CDEF:ds3base=0,ds1,ADDNAN'", $command);
+        $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{8}:eth0 In +' .*'AREA:ds1#[0-9A-F]{8}:eth0 Out +' .*'LINE:ds2base#00000000' 'AREA:ds2#[0-9A-F]{8}:eth1 In +:STACK' .*'LINE:ds3base#00000000' 'AREA:ds3#[0-9A-F]{8}:eth1 Out +:STACK'/", $command);
     }
 
     public function test_it_reports_devices_without_ports(): void
     {
         $this->expectException(NoGraphData::class);
 
-        app(GraphAccess::class)->trusted(fn () => $this->graph()->getDebugCommand());
+        app(GraphAccess::class)->trusted(fn (): ?string => $this->graph()->getDebugCommand());
     }
 }

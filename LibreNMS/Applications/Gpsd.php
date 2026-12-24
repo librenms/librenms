@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -28,6 +30,7 @@ use App\Models\Application;
 class Gpsd extends ApplicationDefinition
 {
     public const string TYPE = 'gpsd';
+    protected const ?string DOCS = 'GPSD';
     protected const ?string NAME = 'GPSD';
 
     protected const ?array OVERVIEW = [

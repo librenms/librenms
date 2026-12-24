@@ -13,14 +13,14 @@
         <x-panel :class="$sla->opstatus == 2 ? 'panel-danger' : ''">
             <x-slot:heading>
                 <h3 class="panel-title">
-                    @if(in_array($sla->rtt_type, $detailTypes))
+                    @if($hasDetails[$sla->sla_id] ?? false)
                         <a href="{{ route('device.slas.show', ['device' => $device->device_id, 'sla' => $sla->sla_id]) }}">{{ $titles[$sla->sla_id] }}</a>
                     @else
                         {{ $titles[$sla->sla_id] }}
                     @endif
                 </h3>
             </x-slot:heading>
-            <x-graph-row type="device_sla" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" />
+            <x-graph-row type="device_sla" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" legend="yes" />
         </x-panel>
     @empty
         <x-panel><em>{{ __('No SLAs found.') }}</em></x-panel>
