@@ -194,8 +194,6 @@ class QueryBuilderParser implements \JsonSerializable
     }
 
     /**
-     * Parse a rule
-     *
      * @param  array{field: string, operator: string, value: mixed}  $rule
      * @param  bool  $expand  Expand macros?
      */
@@ -366,7 +364,7 @@ class QueryBuilderParser implements \JsonSerializable
      * @since 5.4.0
      */
     #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->builder;
     }

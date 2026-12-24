@@ -76,27 +76,31 @@ class RrdSeriesDefinition
             }
 
             $drawable[$key] = $series;
-            $inverted = $inverted || ($series->style->invert && ! $series->style->legendOnly);
+            $inverted = $inverted || ($series->style->invert && ! $series->style->legendOnly && ! $series->style->hidden);
         }
 
         if ($this->files === []) {
             throw new NoGraphData(__('graph.errors.no_data_files'));
         }
 
-        $legend = new RrdLegend($params, $this->options, $drawable, $this->percentileDef(...));
+        $legend = new RrdLegend($params, $this->options, array_filter($drawable, fn (DataSeries|SeriesSum $series): bool => ! $series->style->hidden), $this->percentileDef(...));
 
         $overlaid = self::overlaid($this->options);
         $theme = new GraphTheme($params->isDark(), $this->options->palette, $overlaid && $inverted);
         $extraLines = $params->height > self::EXTRA_LINES_MIN_HEIGHT;
         $traffic = $this->options->traffic instanceof \App\Data\Graphing\TrafficOptions ? new RrdTrafficDefinition($this->options->traffic, $params, $theme,
             $legend, fn (string $id, float $factor, string $color): array => $extraLines ? $this->percentileLines($id, $factor, $color) : []) : null;
-        $averaged = count(array_filter(array_keys($this->files), fn ($key) => $this->series[$key]->style->stackAverage));
+        $averaged = count(array_filter(array_keys($this->files), fn (int|string $key) => $this->series[$key]->style->stackAverage));
 
         $i = 0;
         foreach ($drawable as $key => $series) {
             $id = 'ds' . $i++;
             $this->ids[$key] = $id;
             $style = $series->style;
+            if ($style->hidden) {
+                continue; // the sums define its values
+            }
+
             $drawScale = $style->stackAverage ? $style->drawScale / $averaged : $style->drawScale;
             $factor = $style->invert && ! $overlaid ? -$drawScale : $drawScale;
             $label = $legend->label($series->description);
@@ -206,6 +210,13 @@ class RrdSeriesDefinition
             }
         }
 
+        // thresholds that are not drawn keep their value in the legend
+        foreach ($this->options->thresholds as $threshold) {
+            if (! $threshold->shown) {
+                $drawing[] = 'COMMENT:' . str_replace(':', '\\:', $threshold->label) . '\\l';
+            }
+        }
+
         // a value used by several series is defined once
         $defs = array_values(array_unique([...$defs, ...($traffic?->definitions() ?? []), ...$this->percentileDefs]));
 
@@ -301,7 +312,7 @@ class RrdSeriesDefinition
                 $values[] = $this->ids[$member] . $period;
             }
         }
-        $defs[] = self::sumDef($id, $values);
+        $defs[] = self::sumDef($id, $values, $series->average);
 
         return $defs;
     }
@@ -324,12 +335,16 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Sum the available members at each timestamp. A completely missing sample stays unknown.
+     * Sum, or average, the available members at each timestamp. A completely missing sample stays unknown.
      *
      * @param  list<string>  $members
      */
-    public static function sumDef(string $id, array $members): string
+    public static function sumDef(string $id, array $members, bool $average = false): string
     {
+        if ($average) {
+            return "CDEF:$id=" . implode(',', $members) . ',' . count($members) . ',AVG';
+        }
+
         return "CDEF:$id=" . implode(',', $members) . str_repeat(',ADDNAN', count($members) - 1);
     }
 
@@ -411,11 +426,11 @@ class RrdSeriesDefinition
     }
 
     /**
-     * Stacked graphs and graphs zoomed to the port speed draw series marked invert above the axis, over the others
+     * Graphs with split axis disabled and graphs zoomed to the port speed draw series marked invert above the axis, over the others
      */
     public static function overlaid(GraphOptions $options): bool
     {
-        return LibrenmsConfig::get('webui.graph_stacked') || ($options->traffic->speedZoom ?? false);
+        return ! LibrenmsConfig::get('graphs.split_axis', true) || ($options->traffic->speedZoom ?? false);
     }
 
     /**

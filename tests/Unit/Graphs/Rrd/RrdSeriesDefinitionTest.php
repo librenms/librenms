@@ -21,7 +21,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesDefinitionTest extends TestCase
+final class RrdSeriesDefinitionTest extends TestCase
 {
     private MetricIdentity $metric;
     private RrdFileResolver&Mockery\MockInterface $rrdFiles;
@@ -32,7 +32,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
         $this->rrdFiles = Mockery::mock(RrdFileResolver::class);
         $this->rrdFiles->shouldReceive('pathFor')->with($this->metric)->andReturn('host/test.rrd')->byDefault();
-        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
+        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturnUsing(fn ($key, $default = null) => $default);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()->andReturn(['FF0000']);
     }
@@ -263,6 +263,26 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertSame(array_unique($definition), $definition);
     }
 
+    public function test_hidden_series_are_only_read_for_sums_and_averages(): void
+    {
+        $hidden = new SeriesStyle(hidden: true, invert: true);
+
+        $definition = $this->build([
+            'a' => new DataSeries($this->metric, 'a', 'A hidden series with a long label', 'seconds', style: $hidden),
+            'b' => new DataSeries($this->metric, 'b', 'B hidden', style: $hidden),
+            'total' => new SeriesSum(['a', 'b'], 'Total', style: new SeriesStyle(stacked: true)),
+            'average' => new SeriesSum(['a', 'b'], 'Average', average: true),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        $this->assertContains('DEF:ds0=host/test.rrd:a:AVERAGE', $definition);
+        $this->assertContains('CDEF:ds2=ds0,ds1,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3=ds0,ds1,2,AVG', $definition);
+        $this->assertContains('CDEF:ds2prev=ds0prev,ds1prev,ADDNAN', $definition);
+        $this->assertSame(['AREA:ds2#FF0000:Total            ', 'LINE1.25:ds3#FF0000:Average          '],
+            array_values(preg_grep('/^(AREA|LINE1.25|HRULE):(?!previous)/', $definition)), 'hidden series are not drawn, widen the legend or add an axis');
+        $this->assertEmpty(preg_grep('/hidden|^GPRINT:ds[01]/', $definition));
+    }
+
     public function test_traffic_summarizes_the_selected_series_and_the_previous_period_of_sums(): void
     {
         $definition = $this->build([
@@ -307,7 +327,8 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE:8#00000000', $definition);
         $this->assertContains('LINE:52#00000000', $definition);
         $this->assertContains('LINE1.5:50#FF0000:high\\l:dashes', $definition, 'the last shown threshold ends the legend line');
-        $this->assertEmpty(preg_grep('/far|500/', $definition));
+        $this->assertContains('COMMENT:far\\l', $definition, 'a hidden threshold is only in the legend');
+        $this->assertEmpty(preg_grep('/500/', $definition));
     }
 
     public function test_inverted_and_mirrored_thresholds_are_drawn_below_the_axis_with_inverted_series(): void
@@ -324,7 +345,7 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE1.5:-20#000000::dashes', $definition, 'the mirrored line is in the legend once');
         $this->assertContains('LINE:-22#00000000', $definition);
 
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $stacked = $this->build($series, $options);
         $this->assertContains('LINE1.5:10#000000:out:dashes', $stacked, 'drawn above the axis with the series');
         $this->assertEmpty(preg_grep('/^LINE1.5:-/', $stacked));
@@ -382,7 +403,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_overlapping_areas_and_fills_are_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
 
         $definition = $this->build([
             'in' => new DataSeries($this->metric, 'a', 'In', style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true)),
@@ -399,7 +420,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_a_drawn_inverted_sum_makes_areas_translucent(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.greens')->andReturn(['00AA00']);
         LibrenmsConfig::shouldReceive('get')->with('graph_colours.purples')->andReturn(['AA00AA']);
 
@@ -415,7 +436,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_overlaid_inverted_stacked_series_start_their_own_stack(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
 
         $definition = $this->build([
             'in_a' => new DataSeries($this->metric, 'a', 'A', style: new SeriesStyle(stacked: true)),
@@ -441,7 +462,7 @@ class RrdSeriesDefinitionTest extends TestCase
 
     public function test_areas_without_overlapping_series_are_opaque(): void
     {
-        LibrenmsConfig::shouldReceive('get')->with('webui.graph_stacked')->andReturn(true);
+        LibrenmsConfig::shouldReceive('get')->with('graphs.split_axis', true)->andReturn(false);
         $missing = new MetricIdentity('missing', ['hostname' => 'localhost']);
         $this->rrdFiles->shouldReceive('pathFor')->with($missing)->andReturn(null);
         $legendOnly = new SeriesStyle(invert: true, legendOnly: true);

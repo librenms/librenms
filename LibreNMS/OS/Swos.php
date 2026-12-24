@@ -21,6 +21,8 @@
  * @link       https://www.librenms.org
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;

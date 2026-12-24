@@ -78,7 +78,7 @@ foreach ($interface_client_map as $interface => $client_list) {
         }
         $client = LibreNMS\Util\Clean::fileName($client);
 
-        array_push($mappings[$interface], $client);
+        $mappings[$interface][] = $client;
         $bytes_rcvd = is_numeric($client_data['bytes_rcvd'])
             ? $client_data['bytes_rcvd']
             : null;

@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Models\UserPref;
 use Illuminate\Support\Facades\DB;
 
-class HostExportTest extends SearchTestCase
+final class HostExportTest extends SearchTestCase
 {
     /**
      * @param  array<string, mixed>  $params

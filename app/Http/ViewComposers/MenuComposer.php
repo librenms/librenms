@@ -81,7 +81,7 @@ class MenuComposer
         // end global Settings
 
         //TODO: should be handled via CSS Themes
-        $vars['navbar'] = in_array($site_style, ['mono']) ? 'navbar-inverse' : '';
+        $vars['navbar'] = $site_style == 'mono' ? 'navbar-inverse' : '';
 
         $vars['project_name'] = LibrenmsConfig::get('project_name', 'LibreNMS');
 

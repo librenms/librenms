@@ -7,7 +7,7 @@ namespace LibreNMS\Tests\Unit;
 use LibreNMS\Applications\ApplicationDefinition;
 use LibreNMS\Tests\TestCase;
 
-class ApplicationsDocsTest extends TestCase
+final class ApplicationsDocsTest extends TestCase
 {
     /** @return list<string> */
     private function types(): array
