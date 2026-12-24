@@ -169,7 +169,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
         if (preg_match('/DOM /i', $descr)) {
             $sensor->group = 'SFPs';
             if (preg_match('/for\s+([^\s:]+)/i', $descr, $m)) {
-                $port = $this->findPort($m[1]);
+                $port = $this->findPort($m[1]) ?? $this->findLanePort($m[1]);
                 if ($port instanceof Port) {
                     $sensor->entPhysicalIndex = (string) $port->ifIndex;
                     $sensor->group = 'transceiver';
@@ -192,18 +192,25 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     }
 
     /**
-     * Resolve an Arista port by ifName, falling back to /1 for multi-lane QSFP ports.
+     * Resolve an Arista port by ifName, falling back to /1 for channelized QSFP ports.
      */
     private function findPort(string $name): ?Port
     {
-        $device = $this->getDevice();
-        $port = PortCache::getByIfName($name, $device)
-            ?? PortCache::getByIfName("$name/1", $device);
+        return PortCache::getByIfName($name, $this->getDevice())
+            ?? PortCache::getByIfName("$name/1", $this->getDevice());
+    }
 
-        if (! $port && preg_match('#^(.+)/\d+$#', $name, $m) && ! str_ends_with($name, '/1')) {
-            $port = PortCache::getByIfName("{$m[1]}/1", $device);
+    /**
+     * A QSFP port without breakout is EthernetX/1, but reports DOM sensors for each of its lanes, EthernetX/1 to EthernetX/8.
+     * Every breakout has a /3 or /5 port. The lanes of a breakout can not be matched by name.
+     */
+    private function findLanePort(string $name): ?Port
+    {
+        $parent = preg_replace('#/\d+$#', '', $name);
+        if (PortCache::getByIfName("$parent/3", $this->getDevice()) || PortCache::getByIfName("$parent/5", $this->getDevice())) {
+            return null;
         }
 
-        return $port;
+        return PortCache::getByIfName("$parent/1", $this->getDevice());
     }
 }
