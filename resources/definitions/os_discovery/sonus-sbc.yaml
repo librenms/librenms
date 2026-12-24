@@ -8,7 +8,6 @@ modules:
                 value: SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage
                 num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.17.1.3.{{ $index }}'
                 index: "{{ $index_string }}.{{ $index|slice(-2)|trim('.') }}"
-                type: '{{ $index_string }}'
                 descr: "{{ $index_string }} core {{ $index|slice(-2)|trim('.') }}"
     mempools:
         data:
@@ -41,7 +40,7 @@ modules:
                     index: 'srvsync.{{ $index }}'
                     descr: '{{ $index_string }} HA sync'
                     state_name: sonusSrvrSyncStatus
-                    states:
+                    states: &syncStates
                         - { value: 1, generic: 1, descr: syncInProgress }
                         - { value: 2, generic: 0, descr: syncCompleted }
                         - { value: 3, generic: 2, descr: unprotected }
@@ -54,12 +53,7 @@ modules:
                     index: 'modsync.{{ $index }}'
                     descr: 'Sync: {{ $index_string }}'
                     state_name: sonusSrvrSyncStatus
-                    states:
-                        - { value: 1, generic: 1, descr: syncInProgress }
-                        - { value: 2, generic: 0, descr: syncCompleted }
-                        - { value: 3, generic: 2, descr: unprotected }
-                        - { value: 4, generic: 2, descr: unprotectedRunningStandby }
-                        - { value: 5, generic: 3, descr: na }
+                    states: *syncStates
                 -
                     oid: SONUS-SYSTEM-MIB::sonusSystemHardDiskStatusTable
                     value: SONUS-SYSTEM-MIB::sonusSystemHardDiskStatusDiskStatus
