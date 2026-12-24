@@ -406,6 +406,7 @@ final class PortsTest extends InMemoryDbTestCase
 
     public function testAColumnThatFailsToWalkIsReadWithGets(): void
     {
+        LibrenmsConfig::set('snmp.max_oid', 1); // walks take fewer requests than gets
         $device = Device::factory()->create(['os' => 'generic']);
         DeviceCache::setPrimary($device->device_id);
         $known = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Port 1', 'ifAlias' => 'old']);
@@ -437,9 +438,13 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertDatabaseHas('ports', ['device_id' => $device->device_id, 'ifName' => 'eth2', 'deleted' => 0]);
         $this->assertDatabaseHas('ports', ['port_id' => $gone->port_id, 'deleted' => 1]);
 
-        $device->setAttrib('ports_if_mib_interfaces', '2');
-        $samples = $os->pollPorts($device->ports()->isValid()->get()->keyBy('ifIndex'));
+        $ports = $device->ports()->isValid()->get()->keyBy('ifIndex');
+        $samples = $os->pollPorts($ports);
         $this->assertSame(['500', '600'], [$samples[1]->counters['ifInOctets'], $samples[2]->counters['ifInOctets']]);
+
+        $this->fakeDevice($tables, $loop);
+        $this->expectException(SnmpException::class);
+        $os->pollPorts($ports);
     }
 
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
