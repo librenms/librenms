@@ -82,7 +82,7 @@ return new class extends Migration
     {
         $templates = DB::table('alert_templates')->get();
 
-        $replaceFunc = function ($str, &$changed) {
+        $replaceFunc = function ($str, &$changed): array|false|int|float|string|null {
             if (empty($str)) {
                 return $str;
             }

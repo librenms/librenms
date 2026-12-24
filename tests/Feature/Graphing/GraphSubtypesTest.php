@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphing;
 
 use App\Facades\LibrenmsConfig;
@@ -8,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 
-class GraphSubtypesTest extends TestCase
+final class GraphSubtypesTest extends TestCase
 {
     use RefreshDatabase;
 

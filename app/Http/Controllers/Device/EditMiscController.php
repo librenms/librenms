@@ -67,7 +67,7 @@ class EditMiscController
     {
         if ($value === true) {
             $device->setAttrib($attrib, 'true');
-        } elseif ($value === null || $value === '' || $value === false) {
+        } elseif (in_array($value, [null, '', false], true)) {
             $device->forgetAttrib($attrib);
         } else {
             $device->setAttrib($attrib, (string) $value);

@@ -3,7 +3,7 @@
 /**
  * NetSnmpSensors.php
  *
- * Sensors of the Net-SNMP agent: LM-SENSORS-MIB and the ups-nut extend
+ * Sensors of the ups-nut Net-SNMP extend
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -35,57 +35,16 @@ use SnmpQuery;
 trait NetSnmpSensors
 {
     /**
-     * LM-SENSORS-MIB temperature, fan and voltage tables
-     *
-     * @return Collection<int, Sensor>
-     */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
-    public function discoverLmSensors(): Collection
-    {
-        $sensors = new Collection;
-        $data = SnmpQuery::hideMib()->walk('LM-SENSORS-MIB::lmSensors')->table(1);
-
-        foreach ([
-            ['lmTempSensors', SensorType::Temperature, '.1.3.6.1.4.1.2021.13.16.2.1.3', 1000],
-            ['lmFanSensors', SensorType::Fanspeed, '.1.3.6.1.4.1.2021.13.16.3.1.3', 1],
-            ['lmVoltSensors', SensorType::Voltage, '.1.3.6.1.4.1.2021.13.16.4.1.3', 1000],
-        ] as [$table, $type, $oid, $divisor]) {
-            foreach ($data as $row) {
-                $index = $row[$table . 'Index'] ?? null;
-                if ($index === null || empty($row[$table . 'Device'])) {
-                    continue;
-                }
-
-                $sensors->push(new Sensor([
-                    'poller_type' => 'snmp',
-                    'sensor_class' => $type->value,
-                    'sensor_oid' => "$oid.$index",
-                    'sensor_index' => $index,
-                    'sensor_type' => 'lmsensors',
-                    'sensor_descr' => $row[$table . 'Device'],
-                    'sensor_divisor' => $divisor,
-                    'sensor_multiplier' => 1,
-                    'sensor_current' => (int) ($row[$table . 'Value'] ?? 0) / $divisor,
-                    'group' => 'lmsensors',
-                    'rrd_type' => 'GAUGE',
-                ]));
-            }
-        }
-
-        return $sensors;
-    }
-
-    /**
      * The ups-nut extend outputs one value per line, the line number tells what it is
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Charge, SensorType::Load, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('ups-nut', SensorType::Charge, SensorType::Load, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     public function discoverUpsNutSensors(): Collection
     {
         $sensors = new Collection;
-        $lines = SnmpQuery::hideMib()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutLine."ups-nut"')->table(3);
-        $lines = array_map(fn ($line) => $line['nsExtendOutLine'] ?? null, array_shift($lines) ?? []);
+        $lines = SnmpQuery::hideMib()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutLine."ups-nut"')->throwIfConnectionError()->table(3);
+        $lines = array_map(fn (array $line) => $line['nsExtendOutLine'] ?? null, array_shift($lines) ?? []);
         $oid = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.7.117.112.115.45.110.117.116';
 
         foreach ([

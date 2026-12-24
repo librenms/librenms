@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -12,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class AlertStatsTabTest extends TestCase
+final class AlertStatsTabTest extends TestCase
 {
     use DatabaseTransactions;
 

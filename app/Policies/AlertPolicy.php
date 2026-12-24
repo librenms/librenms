@@ -31,15 +31,17 @@ class AlertPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Alert $alert): bool
+    public function view(User $user, ?Alert $alert = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && ($user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
+            && (! $alert instanceof Alert || Permissions::canAccessDevice($alert->device_id, $user));
     }
 
     public function detail(User $user, Alert $alert): bool
@@ -50,21 +52,21 @@ class AlertPolicy
 
     /**
      * Determine whether the user can update the model.
-     * Without a model, only the global permission is checked.
+     * Without a model, whether the user can update the ones they can view.
      */
     public function update(User $user, ?Alert $alert = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && ($alert === null || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
+            && $this->view($user, $alert);
     }
 
     /**
      * Determine whether the user can delete the model.
-     * Without a model, only the global permission is checked.
+     * Without a model, whether the user can delete the ones they can view.
      */
     public function delete(User $user, ?Alert $alert = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && ($alert === null || $user->can('viewAll', \App\Models\Device::class) || Permissions::canAccessDevice($alert->device_id, $user));
+            && $this->view($user, $alert);
     }
 }

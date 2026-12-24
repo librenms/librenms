@@ -31,7 +31,7 @@ use LibreNMS\Enum\WirelessSensorType;
 
 trait CiscoCellular
 {
-    public function profileApn($index)
+    public function profileApn($index): string|array|null
     {
         $cwceLteProfileApn = snmpwalk_cache_oid($this->getDeviceArray(), 'cwceLteProfileApn', [], 'CISCO-WAN-CELL-EXT-MIB');
         $device = snmp_get($this->getDeviceArray(), 'entPhysicalName.' . $index, '-Oqv', 'ENTITY-MIB');
@@ -48,9 +48,9 @@ trait CiscoCellular
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
 
@@ -74,9 +74,9 @@ trait CiscoCellular
      * Discover wireless SNR (Signal-to-Noise Ratio). This is in dB. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
 
@@ -102,9 +102,9 @@ trait CiscoCellular
      * Discover wireless RSRQ (Reference Signal Received Quality). This is in dB. Type is rsrq.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRsrq()
+    public function discoverWirelessRsrq(): array
     {
         $sensors = [];
 
@@ -130,9 +130,9 @@ trait CiscoCellular
      * Discover wireless RSRP (Reference Signals Received Power). This is in dBm. Type is rsrp.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRsrp()
+    public function discoverWirelessRsrp(): array
     {
         $sensors = [];
 
@@ -156,9 +156,9 @@ trait CiscoCellular
      * Discover wireless SINR (Signal-to-Interference-plus-Noise Ratio). This is in dB. Type is sinr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessChannel()
+    public function discoverWirelessChannel(): array
     {
         $sensors = [];
 
@@ -182,9 +182,9 @@ trait CiscoCellular
      * Discover wireless Cellular Cell Id. This is in cell number. Type is cellid.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessCell()
+    public function discoverWirelessCell(): array
     {
         $sensors = [];
 

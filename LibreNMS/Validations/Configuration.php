@@ -33,19 +33,15 @@ use LibreNMS\Validator;
 
 class Configuration extends BaseValidation
 {
+    protected $directory = 'Configuration';
+    protected $name = 'configuration';
+
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
-        // Test transports
-        if (LibrenmsConfig::get('alerts.email.enable') == true) {
-            $validator->warn('You have the old alerting system enabled - this is to be deprecated on the 1st of June 2015: https://groups.google.com/forum/#!topic/librenms-project/1llxos4m0p4');
-        }
-
         if (config('app.debug')) {
             $validator->warn('Debug enabled.  This is a security risk.');
         }
@@ -65,11 +61,10 @@ class Configuration extends BaseValidation
         } else {
             LibrenmsConfig::persist('validation.encryption.test', \Crypt::encryptString('librenms'));
         }
+
+        parent::validate($validator);
     }
 
-    /**
-     * @param  Validator  $validator
-     */
     private function failKeyChanged(Validator $validator): void
     {
         $validator->fail(
