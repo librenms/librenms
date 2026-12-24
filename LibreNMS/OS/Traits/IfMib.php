@@ -5,6 +5,7 @@ namespace LibreNMS\OS\Traits;
 use App\Facades\LibrenmsConfig;
 use App\Models\Port;
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Ports\PortSample;
 use SnmpQuery;
@@ -101,7 +102,13 @@ trait IfMib
         }
         $excluded = $this->excludedIfXColumns();
         $ifX = $excluded === [] ? ['ifXTable'] : array_diff(self::IF_X_COLUMNS, $excluded);
-        $rows = IfMibParser::fromResponse(array_replace_recursive($raw, $this->walkPortColumns($this->ifMibOids($ifX), $context)));
+        try {
+            $rawX = $this->walkPortColumns($this->ifMibOids($ifX), $context);
+        } catch (SnmpException) {
+            // Find the broken column, the others can still be walked.
+            $rawX = $this->walkPortColumns($this->ifMibOids(array_values(array_diff(self::IF_X_COLUMNS, $excluded))), $context, array_keys($raw));
+        }
+        $rows = IfMibParser::fromResponse(array_replace_recursive($raw, $rawX));
         // Polling reads the columns an interface reports, a 32-bit counter only where its 64-bit counter is missing or stuck at 0.
         $metrics = array_filter(array_diff($this->portPollColumns(), IfMibParser::NAME_COLUMNS), function (string $field) use ($rows): bool {
             $wide = IfMibParser::HIGH_CAPACITY_COUNTERS[$field] ?? null;
@@ -245,7 +252,7 @@ trait IfMib
         // Starting a process costs about as much as five requests. A walk ends with a request past the column.
         $walkCost = count($columns) * (intdiv($interfaces, $perRequest) + 1 + 5);
         $getCost = (1 + 5) * (int) ceil(count($indexes) * count($columns) / max($snmp->maxOid, 1));
-        $rows = $getCost < $walkCost ? $this->getPortColumns($indexes, $columns, $context) : $this->walkPortColumns($columns, $context);
+        $rows = $getCost < $walkCost ? $this->getPortColumns($indexes, $columns, $context) : $this->walkPortColumns($columns, $context, $indexes);
 
         return array_intersect_key($rows, array_flip($indexes));
     }
@@ -262,17 +269,25 @@ trait IfMib
     }
 
     /**
-     * Walk each column. After a failure the rest would likely time out too, so stop at the first one.
+     * Walk each column. After a timeout the rest would likely time out too, so stop at the first one.
+     * Some agents repeat an entry forever, a column that fails to walk is read with gets for the given interfaces.
      *
      * @param  list<string>  $columns
+     * @param  list<int>  $indexes
      * @return array<array-key, array<string, mixed>>
      */
-    private function walkPortColumns(array $columns, string $context = ''): array
+    private function walkPortColumns(array $columns, string $context = '', array $indexes = []): array
     {
         $rows = [];
         $query = SnmpQuery::context($context)->enumStrings();
         foreach ($columns as $column) {
-            $query->walk($column)->throwIfFailed()->valuesByIndex($rows);
+            $response = $query->walk($column)->throwIfConnectionError();
+            if ($response->exitCode !== 0 && $indexes !== []) {
+                $rows = array_replace_recursive($rows, $this->getPortColumns($indexes, [$column], $context, true));
+
+                continue;
+            }
+            $response->throwIfFailed()->valuesByIndex($rows);
         }
 
         return $this->cleanPortValues($rows);
@@ -283,9 +298,10 @@ trait IfMib
      *
      * @param  list<int>  $indexes
      * @param  list<string>  $columns
+     * @param  bool  $complete  throw when any request fails
      * @return array<array-key, array<string, mixed>>
      */
-    private function getPortColumns(array $indexes, array $columns, string $context = ''): array
+    private function getPortColumns(array $indexes, array $columns, string $context = '', bool $complete = false): array
     {
         $oids = [];
         // An interface index is 1 to 2147483647. Net-snmp rejects a whole request holding another index.
@@ -297,7 +313,11 @@ trait IfMib
         $rows = [];
         $query = SnmpQuery::context($context)->enumStrings();
         foreach (array_chunk($oids, max($this->getDevice()->polling()->snmp()->maxOid, 1)) as $chunk) {
-            $query->get($chunk)->throwIfConnectionError()->valuesByIndex($rows);
+            $response = $query->get($chunk)->throwIfConnectionError();
+            if ($complete) {
+                $response->throwIfFailed();
+            }
+            $response->valuesByIndex($rows);
         }
 
         return $this->cleanPortValues($rows);
